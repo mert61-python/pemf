@@ -238,6 +238,12 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
   StrCmp $0 "4" pemf_estop_done
   Goto pemf_estop_gonder
   pemf_estop_done:
+  ; --- 2.4.5 #41: launcher açıkken Ayarlar'dan kaldırılınca bekçisi, aşağıda öldürülen backend'i "çöktü" sanıp yeniden AÇMASIN: sahiplik
+  ; dosyası süreçten ÖNCE silinir (`arka_uc_yeniden_acilabilir`). Backend her başlatılışta dosyayı yeniden yazar; veri değildir.
+  Delete "$INSTDIR\backend.sahiplik"
+  SetShellVarContext current
+  Delete "$LOCALAPPDATA\PEMF Vet Client\backend.sahiplik"
+  !insertmacro PEMF_BAGLAMI_GERI_YUKLE
   ; --- Ardından backend sürecini durdur (orphan runtime/ dosya kilidini bırak) ---
   ; (Servis modunda NSSM yeniden başlatır; o senaryo Inno-backend uninstaller'ının alanı.)
   ; taskkill'i kayıt-geri-yüklemeden ÖNCE yap; her iki yolda (atla/ilerle) yığın burada [$3o,$2o,$1o,$0o].

@@ -107,9 +107,14 @@ pub fn generate_health_nonce() -> String {
 /// (bkz. `install::ENV_HEALTH_NONCE`). `None`: eski davranış (yalnız HTTP 200) — nonce'u
 /// yansıtmayan ESKİ base.zip'ler için geriye uyum.
 pub fn wait_for_health(port: u16, timeout: Duration, expected_nonce: Option<&str>) -> bool {
+    wait_for_health_while(port, timeout, expected_nonce, &mut || true)
+}
+
+/// `wait_for_health` + sürdürme koşulu (2.4.5 #41): her yoklamadan önce sorulur, `false` → beklemeden vazgeçilir.
+pub fn wait_for_health_while(port: u16, timeout: Duration, expected_nonce: Option<&str>, surdur: &mut dyn FnMut() -> bool) -> bool {
     let url = health_url(port);
     let deadline = Instant::now() + timeout;
-    while Instant::now() < deadline {
+    while Instant::now() < deadline && surdur() {
         let ok = ureq::get(&url)
             .timeout(Duration::from_secs(2))
             .call()
@@ -930,6 +935,18 @@ pub fn start_and_wait_kimlikli(
     timeout: Duration,
     paket_kimligi: Option<&str>,
 ) -> Result<Child, BackendError> {
+    start_and_wait_iptalli(install_root, port, timeout, paket_kimligi, None)
+}
+
+/// `start_and_wait_kimlikli` + iptal (2.4.5 #41, arka uç bekçisi): `iptal` verilirse beklenirken sorulur; `true` dönerse ya da süreç açılışta
+/// ölürse süre dolması BEKLENMEZ. Yarım açılmış süreç, porta bağlandıysa bobin STOP'undan SONRA öldürülür. `None` = eski davranış.
+pub fn start_and_wait_iptalli(
+    install_root: &Path,
+    port: u16,
+    timeout: Duration,
+    paket_kimligi: Option<&str>,
+    iptal: Option<&dyn Fn() -> bool>,
+) -> Result<Child, BackendError> {
     let exe = install::backend_path(install_root);
     if !exe.exists() {
         return Err(BackendError::NotFound(exe.display().to_string()));
@@ -977,12 +994,16 @@ pub fn start_and_wait_kimlikli(
 
     let mut child = cmd.spawn().map_err(BackendError::Spawn)?;
 
-    if wait_for_health(port, timeout, verify_nonce.then_some(nonce.as_str())) {
+    let mut surdur = || iptal.is_none_or(|iptal| !iptal() && matches!(child.try_wait(), Ok(None)));
+    if wait_for_health_while(port, timeout, verify_nonce.then_some(nonce.as_str()), &mut surdur) {
         return Ok(child);
     }
 
     // Hazır olmadı: süreç kendi kendine mi öldü, yoksa asılı mı kaldı?
     let exited = child.try_wait().ok().flatten();
+    if iptal.is_some() {
+        vazgecilen_sureci_durdur(&mut child, port);
+    }
     let tail = read_tail(&mut child, &cocuk_env);
     let _ = child.kill();
     let _ = child.wait();
@@ -998,6 +1019,15 @@ pub fn start_and_wait_kimlikli(
             tail,
         },
     })
+}
+
+/// Açılmış ama kullanılmayacak süreci bırak (2.4.5 #41: kurtarma kesildi): porta bağlandıysa ÖNCE bobin STOP'u, sonra kill.
+pub fn vazgecilen_sureci_durdur(child: &mut Child, port: u16) {
+    if matches!(child.try_wait(), Ok(None)) && !backend_is_definitely_gone(port) {
+        safe_stop_coils(port);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// Başlangıç-hatası teşhisi.
@@ -3540,6 +3570,47 @@ mod tests {
         let sir = sahiplik_sirrini_oku(kok.path()).expect("başlatma sahiplik sırrını köke YAZMADI (sonraki açılış sahiplenemez)");
         assert_eq!(sir.len(), 64, "sır taze nonce değil");
         assert!(install::veri_kokunu_oku(kok.path()).is_some(), "başlatma veri kökünü kaydetmedi");
+    }
+
+    /// 2.4.5 #41: bekçinin başlatması süre dolmasını BEKLEMEZ — açılışta ölen süreç (`--port` bilinmeyen seçenek → hemen çıkar) çıkış koduyla
+    /// döner, iptal edilen başlatma ilk yoklamadan önce bırakılır. İptalsiz yol eskisi gibi süreyi sonuna kadar kullanır.
+    #[test]
+    fn KRITIK_245_41_iptalli_baslatma_OLEN_sureci_ve_IPTALI_beklemez() {
+        let kok = tempfile::tempdir().unwrap();
+        let exe = install::backend_path(kok.path());
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+        let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+        let bas = Instant::now();
+        let e = crate::flow::restart_backend(kok.path(), port, &|| false).unwrap_err();
+        assert!(matches!(e, crate::flow::FlowError::Backend(BackendError::Exited { .. })), "açılışta ölen süreç bildirilmedi: {e:?}");
+        let e = start_and_wait_iptalli(kok.path(), port, Duration::from_secs(180), None, Some(&|| true)).unwrap_err();
+        assert!(matches!(e, BackendError::Exited { .. } | BackendError::Timeout { .. }), "{e:?}");
+        assert!(bas.elapsed() < Duration::from_secs(90), "süre dolana dek beklendi");
+        let mut soruldu = 0;
+        assert!(!wait_for_health_while(port, Duration::from_secs(60), None, &mut || {
+            soruldu += 1;
+            soruldu < 2
+        }));
+        assert_eq!(soruldu, 2, "her yoklamadan önce sorulmuyor");
+        // Sağlık yanıtı gelince AYNI portta açılmış sayılır (sahte sağlık ucu ilk soruda açılır; süreç o anda henüz çıkmamıştır → birkaç deneme).
+        let acildi = (0..20).find_map(|_| {
+            let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+            let actim = std::cell::Cell::new(false);
+            let ac = || {
+                if !actim.replace(true) {
+                    let ln = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).unwrap();
+                    std::thread::spawn(move || {
+                        let (mut c, _) = ln.accept().unwrap();
+                        let _ = std::io::Read::read(&mut c, &mut [0u8; 1024]);
+                        let _ = std::io::Write::write_all(&mut c, b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
+                    });
+                }
+                false
+            };
+            crate::flow::restart_backend(kok.path(), port, &ac).ok().map(|(mut c, p)| (c.wait().is_ok(), p == port))
+        });
+        assert_eq!(acildi, Some((true, true)), "sağlıklı açılan süreç eski portuyla dönmedi");
     }
 
     /// YC1c (CI fark kapsamı — kanıtlı sahte backend'in meydan okumasız kolu): meydan okumasız kimlik yoklaması (`probe_pemf_backend`)

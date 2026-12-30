@@ -11,7 +11,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 
-use pemf_launcher_core::{auth, backend, extract, flow, install, net, platform, secret_store, verify};
+use pemf_launcher_core::{auth, backend, backend_watch, extract, flow, install, net, platform, secret_store, verify};
 use tauri::{Emitter, Manager};
 
 /// İndirme akış-kontrolü bayrağı (AppState.control): frontend pause/cancel komutları bunu set eder,
@@ -68,6 +68,8 @@ struct AppState {
     /// INC-C-35 (7): bu oturumda bir akış "GERİ ALINAMADI" ile bitti → cihazdaki sürüm doğrulanmamış; uygulama KENDİLİĞİNDEN başlatılmaz
     /// (`kendiliginden_baslatilabilir_ile`; kullanıcının "Başlat"ı serbest). Yalnız sağlık kapısından geçen kurulum / onarım / güncelleme düşürür.
     onarim_gerekli: Arc<AtomicBool>,
+    /// 2.4.5 #41: arka uç bekçisi — `proc`taki süreç bizim haberimiz olmadan biterse yeniden açılır, açılmazsa arayüz "çalışıyor" demez.
+    bekci: Arc<backend_watch::Bekci>,
 }
 
 const KAPANIS_NORMAL: u8 = 0;
@@ -92,6 +94,7 @@ impl Default for AppState {
             kapanis_yakma_beklendi: Arc::new(AtomicU8::new(KAPANIS_NORMAL)),
             kapanis_yakma_siniri: backend::YakmaBeklemeSiniri::default(),
             onarim_gerekli: Arc::new(AtomicBool::new(false)),
+            bekci: Arc::default(),
         }
     }
 }
@@ -120,8 +123,106 @@ struct Environment {
 use pemf_launcher_core::update_approval;
 
 fn stop_tracked_backend(state: &AppState, root: &std::path::Path) {
-    let tracked = state.proc.lock().unwrap().take();
+    let tracked = izlenen_backendi_al(state);
+    drop(state.bekci.kurtarma_kilidi()); // #41: açılmakta olan süreç de durdu (kurtarma kendi sürecini STOP + kill ile bırakır)
     stop_backend_for_teardown(tracked, root, state.session.clone());
+}
+
+/// 2.4.5 #41: bilinçli HER durdurmanın ilk adımı — izlenen backend'i `state.proc`tan al ve bekçiyi AYNI kilit altında kes. İkisi ayrı olsaydı
+/// arada ölen süreci bekçi "beklenmedik" sayar, güncelleme / kaldırma sürerken yeni bir backend açardı.
+fn izlenen_backendi_al(state: &AppState) -> Option<(std::process::Child, u16)> {
+    let mut proc = state.proc.lock().unwrap();
+    state.bekci.kes();
+    proc.take()
+}
+
+/// 2.4.5 #41: bekçinin bir turu (`shell.rs` kurulumda saniyede bir çağırır). İzlenen süreç bittiyse yeniden açar; BENİMSENEN (bizim
+/// başlatmadığımız) backend durduysa yalnız söyler: yeniden başlatmaz, öldürmez. Kurtarma sürdükçe BLOKLAR.
+fn arka_uc_bekcisi_turu<O: KomutOrtami>(ortam: &O, state: &AppState, root: &std::path::Path, beklemeler: &[std::time::Duration]) {
+    if state.bekci.benimsenen_durdu(backend::backend_is_definitely_gone) {
+        secret_store::oturum_gunlugune_yaz(root, "arka uc durdu (bu baslatici acmamisti) -> yeniden baslatilmadi, kullaniciya soylendi");
+        ortam.baslaticiyi_one_getir();
+        return;
+    }
+    let (kusak, port, kod) = {
+        let mut proc = state.proc.lock().unwrap();
+        let Some((cocuk, port)) = proc.as_mut() else { return };
+        let Ok(Some(kod)) = cocuk.try_wait() else { return };
+        let port = *port;
+        *proc = None;
+        (state.bekci.kusak(), port, kod)
+    };
+    state.bekci.oldu(std::time::Instant::now());
+    secret_store::oturum_gunlugune_yaz(root, &format!("arka uc beklenmedik kapandi: port={port} {kod}"));
+    let yeni = {
+        let _suruyor = state.bekci.kurtarma_kilidi();
+        arka_ucu_yeniden_ac(ortam, state, root, kusak, port, beklemeler)
+    }; // kilit BURADA bırakılır: aşağıdaki pencere çağrıları ana iş parçacığını bekleyebilir, o da kapanışta bu kilidi bekler
+    let Some(yeni) = yeni else {
+        if state.bekci.durdu(kusak) {
+            secret_store::oturum_gunlugune_yaz(root, "arka uc yeniden acilamadi -> kullaniciya 'Yeniden baslat' sunuldu");
+            ortam.baslaticiyi_one_getir(); // açık uygulama penceresi ölü; ne yapılacağı başlatıcıda yazıyor
+        }
+        return;
+    };
+    tauri::async_runtime::block_on(ortam.oturumu_devret(state, yeni));
+    ortam.rotasyonu_baslat(state, yeni);
+    // Aynı adresteki sağlam sayfa kendiliğinden yeniden bağlanır, YENİLENMEZ (açık form / ekran kaybolmasın).
+    if ortam.acik_pencere_portu().is_some_and(|p| p != yeni || PENCERE_SAYFASI_OLU.load(Ordering::Acquire)) {
+        ortam.uygulama_penceresini_yenile(yeni);
+    }
+}
+
+/// `arka_uc_bekcisi_turu`nun deneme döngüsü: bekle → hâlâ açılabilir mi → aç → `state.proc`a koy. Kesilirse açtığını STOP + kill ile bırakır.
+/// Dönüş: yeni port.
+fn arka_ucu_yeniden_ac<O: KomutOrtami>(
+    ortam: &O,
+    state: &AppState,
+    root: &std::path::Path,
+    kusak: u64,
+    eski_port: u16,
+    beklemeler: &[std::time::Duration],
+) -> Option<u16> {
+    let bekci = &state.bekci;
+    while let Some(sure) = bekci.sonraki_deneme(kusak, beklemeler) {
+        if !bekci.bekle(kusak, sure) || !arka_uc_yeniden_acilabilir(ortam, state, root) {
+            return None;
+        }
+        match ortam.backend_yeniden_baslat(root, eski_port, &|| bekci.kesildi(kusak)) {
+            Ok((mut cocuk, port)) => {
+                let mut proc = state.proc.lock().unwrap();
+                if bekci.kesildi(kusak) {
+                    drop(proc);
+                    backend::vazgecilen_sureci_durdur(&mut cocuk, port);
+                    return None;
+                }
+                let _ = std::fs::write(root.join("backend.port"), port.to_string());
+                *proc = Some((cocuk, port));
+                bekci.yeniden_calisti();
+                secret_store::oturum_gunlugune_yaz(root, &format!("arka uc yeniden acildi: port={port}"));
+                return Some(port);
+            }
+            // yalnız ilk satır: devamı arka uç günlüğünün sonudur, bu dosyaya kopyalanmaz
+            Err(e) => secret_store::oturum_gunlugune_yaz(root, &format!("arka uc yeniden acilamadi: {}", e.to_string().lines().next().unwrap_or_default())),
+        }
+    }
+    None
+}
+
+/// 2.4.5 #41: bekçi arka ucu ŞU AN yeniden açabilir mi? Hayır: Windows kapanıyor · uygulama kaldırılıyor (kaldırıcı sahiplik dosyasını
+/// süreci öldürmeden ÖNCE siler, `hooks.nsi`) · kurulum sürüyor / yarım / doğrulanmamış · başka bir backend zaten ayakta (ikincisi kartı
+/// süremez ama "boşta" görünürdü; kullanıcının "Yeniden başlat"ı onu sahiplenir).
+fn arka_uc_yeniden_acilabilir<O: KomutOrtami>(ortam: &O, state: &AppState, root: &std::path::Path) -> bool {
+    !backend_watch::windows_kapaniyor()
+        && root.join(backend::SAHIPLIK_DOSYASI).exists()
+        && kendiliginden_baslatilabilir_ile(state, root) == serde_json::json!(true)
+        && baslat_karari(ortam, root) == BaslatKarari::YeniBaslat
+}
+
+/// 2.4.5 #41: kullanıcının başlattığı akış süren kurtarmayı devralır. BLOKLAYAN bekleme olay döngüsünün dışında.
+async fn kurtarmayi_kes(state: &AppState) {
+    let bekci = state.bekci.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || bekci.kes_ve_bekle()).await;
 }
 
 /// `stop_tracked_backend`'in kilitten BAĞIMSIZ gövdesi.
@@ -446,6 +547,15 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     ) -> Result<(std::process::Child, String, u16), flow::FlowError>;
     /// Açık uygulama penceresini yeni arayüzle yenile (üretim: `uygulama_penceresini_yenile`).
     fn uygulama_penceresini_yenile(&self, port: u16) -> bool;
+    /// 2.4.5 #41: beklenmedik kapanan backend'i yeniden aç, iptal edilebilir (üretim: `flow::restart_backend` — gerçek süreç).
+    fn backend_yeniden_baslat(
+        &self,
+        root: &std::path::Path,
+        eski_port: u16,
+        iptal: &dyn Fn() -> bool,
+    ) -> Result<(std::process::Child, u16), flow::FlowError>;
+    /// 2.4.5 #41: başlatıcı penceresini öne getir (üretim: "main" → `unminimize` + `set_focus`).
+    fn baslaticiyi_one_getir(&self);
     /// DK (istem 61) madde 3: önbellek zip saklama kuralı — profil kurulumu / onarım başarıyla bitince ve sağlık kapısı geçince
     /// (üretim: `cache::zip_saklamasini_uygula` — gerçek disk ölçümü; kural ve eşik çekirdekte testli).
     fn zip_saklamasi(&self, manifest_raw: &str, root: &std::path::Path);
@@ -685,6 +795,17 @@ fn indirme_olayi_karari(olay: IndirmeOlayi<'_>, port: u16, ac: impl FnOnce(&str)
 /// yakalanan portla kalıyordu: backend yeniden başlayıp başka porta geçince PDF / CSV indirmesi (`blob:` — kendi kökeni) "başka köken" diye
 /// REDDEDİLİYOR, yükleme doğrulaması ölü portu yokluyordu. Pencere açılırken ve yenilenirken yazılır, kapanımlar O AN okur.
 static PENCERE_PORTU: AtomicU16 = AtomicU16::new(0);
+
+/// 2.4.5 #41: açık uygulama penceresi, backend kapalıyken yüklendi (kullanıcı F5'e bastı) → WebView hata sayfasında, kendini yenilemez.
+/// Bekçi backend'i aynı portta açsa da pencereyi yenilemesi gerekir.
+static PENCERE_SAYFASI_OLU: AtomicBool = AtomicBool::new(false);
+
+/// `on_page_load`un sağlık yoklaması; son sonuç bekçi için saklanır.
+fn pencere_sayfasi_saglikli_mi(port: u16) -> bool {
+    let saglikli = backend::probe_pemf_backend(port);
+    PENCERE_SAYFASI_OLU.store(!saglikli, Ordering::Release);
+    saglikli
+}
 
 /// Güncelleme indirme sayfası adresinin denetimi (`open_url` tarayıcıda açmadan ÖNCE) — KP-5 B3 (sahip kararı 2b): kabuktan ayrıldı,
 /// davranış AYNI. Manifest host-pinli kaynaktan gelir; yine de savunma: yalnız https + bilinen indirme host'ları (poisoned-manifest
@@ -1061,8 +1182,13 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         return Err(pemf_launcher_core::lang::t("rust.hata.uygulamaHalaKapaniyor"));
     }
     // Zaten bu oturumda çalışıyorsa: yeni süreç başlatma, uygulamayı pencerede tekrar göster.
+    // #41: bekçi tam o sırada yeniden açıyorsa önce o biter (yarımsa bırakır, açtıysa aşağıda bulunur); iki süreç aynı anda açılmaz.
+    if state.proc.lock().unwrap().is_none() {
+        kurtarmayi_kes(state).await;
+    }
     let running_port = state.proc.lock().unwrap().as_ref().map(|(_, p)| *p);
     if let Some(port) = running_port {
+        state.bekci.izle();
         // İDEMPOTENT: kullanıcı arada "Çıkış yap"/"Giriş yap" yapmış olabilir → oturumu tazele.
         ortam.oturumu_devret(state, port).await;
         pencereyi_calisana_bagla(ortam, port);
@@ -1112,6 +1238,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         // sonraki açılışta SessionRevoked → "Beni hatırla" SİLİNİR (saha arızasının açık kalan kolu).
         // Guard (senkron_baslamali) çift-Başlat'ta thread biriktirmeyi önler.
         ortam.rotasyonu_baslat(state, port);
+        state.bekci.benimse(port); // #41: durursa söylenir; bizim olmadığı için yeniden başlatılmaz
         pencereyi_calisana_bagla(ortam, port);
         return Ok(backend::app_url(port));
     }
@@ -1119,6 +1246,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     match karar {
         // INC-C-34 (1): yanıt veren ama kimliği KANITLANMAYAN backend'in açık penceresi → oturum / jeton DEVREDİLMEZ (GI3 GB-A3).
         BaslatKarari::PencereyeDon(port) => {
+            state.bekci.benimse(port);
             ortam.uygulama_penceresini_ac(port);
             return Ok(backend::app_url(port));
         }
@@ -1776,11 +1904,13 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
     let _kilit = install::kurulum_kilidi_al(&root)?;
     // Süreç + port'u kilitten ATOMİK al (state.proc `Send` değil → spawn_blocking'e taşınamaz;
     // durdurma işini burada kendi thread'imizde yapıp SONUCU bekliyoruz).
-    let tracked = state.proc.lock().unwrap().take();
+    let tracked = izlenen_backendi_al(state);
     let root2 = root.clone();
     let bellek2 = state.session.clone(); // [S4]
     let ortam2 = ortam.clone();
+    let bekci = state.bekci.clone();
     tauri::async_runtime::spawn_blocking(move || {
+        drop(bekci.kurtarma_kilidi()); // #41: açılmakta olan süreç de durmadan söküme geçilmez
         ortam2.sokum(tracked, &root2, bellek2);
     })
     .await
@@ -2307,8 +2437,12 @@ async fn apply_self_update_ile<O: KomutOrtami>(
         pencere_gunluk_satiri(&pencere_sonuc),
     );
     let pencere = pencere_sonuc.ok(); // akış değişmez: pencere hatası güncellemeyi DURDURMAZ
+    kurtarmayi_kes(state).await; // #41: kurucu backend'i kapatacak → bekçi yeniden AÇMAZ
     if let Err(e) = ortam.yeniden_baslaticiyi_baslat(&dest, pencere.as_deref()) {
         install::guncelleme_isaretini_temizle(&kok);
+        if state.proc.lock().unwrap().is_some() {
+            state.bekci.izle(); // güncelleme olmadı, program çalışıyor → izleme sürer
+        }
         return Err(e);
     }
     ortam.cik();
@@ -2627,9 +2761,9 @@ mod tests {
         ];
         // Senkron kalmasına İZİN verilen komutlar: yalnız ANLIK iş (atomik bayrak, kısa kilitli kopya, pencere yoklaması,
         // beklemeden süreç başlatma). Listede olmayan YENİ senkron komut → kırmızı: pencere iş parçacığında koşar, gözden geçir.
-        const ANLIK: [&str; 10] = [
+        const ANLIK: [&str; 11] = [
             "app_window_open", "get_progress", "get_prefetch_progress", "pause_install", "cancel_install", "resume_install",
-            "guncelleme_modu", "open_url", "dil_bilgisi", "dil_ayarla",
+            "guncelleme_modu", "open_url", "dil_bilgisi", "dil_ayarla", "arka_uc_durumu",
         ];
         let mut ihlal = Vec::new();
         for parca in soy.split("#[tauri::command]").skip(1).chain(soy_main.split("#[tauri::command]").skip(1)) {
@@ -6034,6 +6168,9 @@ Connection: close
         /// kanalda ne vardı (AYRI kayıt — mevcut `iz` sıra iddiaları değişmesin).
         ilerleme_kanala: bool,
         durdurda_ilerleme: Arc<Mutex<Vec<Option<serde_json::Value>>>>,
+        /// 2.4.5 #41: bekçinin yeniden başlatmaları sırayla ne verir (`None` ya da liste bitti → açılamadı) · başlatma SÜRERKEN kesilecek bekçi.
+        yeniden: Arc<Mutex<std::collections::VecDeque<Option<(std::process::Child, u16)>>>>,
+        kesilecek: Option<Arc<backend_watch::Bekci>>,
     }
 
     impl Kp6Ortam {
@@ -6246,6 +6383,21 @@ Connection: close
             self.yaz(format!("yenile:{port}"));
             true
         }
+        fn backend_yeniden_baslat(
+            &self,
+            _root: &std::path::Path,
+            eski_port: u16,
+            iptal: &dyn Fn() -> bool,
+        ) -> Result<(std::process::Child, u16), flow::FlowError> {
+            if let Some(b) = &self.kesilecek {
+                b.kes();
+            }
+            self.yaz(format!("yeniden_baslat:{eski_port}:iptal={}", iptal()));
+            self.yeniden.lock().unwrap().pop_front().flatten().ok_or_else(|| flow::FlowError::Io(std::io::Error::other("245 acilmadi")))
+        }
+        fn baslaticiyi_one_getir(&self) {
+            self.yaz("one_getir".into());
+        }
         fn zip_saklamasi(&self, _m: &str, root: &std::path::Path) {
             let kilitli = install::kurulum_kilidi_al(root).is_err();
             self.saklama.lock().unwrap().push((self.iz.lock().unwrap().len(), kilitli));
@@ -6300,6 +6452,225 @@ Connection: close
         fn aga_cikis_bildir(&self, jeton: &str) {
             self.yaz(format!("ag_cikis:{jeton}"));
         }
+    }
+
+    const KISA_BEKLEMELER: [std::time::Duration; 3] = [std::time::Duration::from_millis(1); 3];
+
+    /// #41 sahnesi: kurulu kök + sahiplik dosyası + `state.proc`ta kendi kendine BİTMİŞ süreç (kapalı portta).
+    #[cfg(windows)]
+    fn coken_backend_sahnesi(ad: &str) -> (AppState, std::path::PathBuf, u16) {
+        let kok = kp6_kurulu_kok(ad);
+        std::fs::write(kok.join(backend::SAHIPLIK_DOSYASI), "s").unwrap();
+        let arayuz = install::runtime_dir(&kok).join("PEMF_Backend/_internal/frontend/dist/index.html");
+        std::fs::create_dir_all(arayuz.parent().unwrap()).unwrap();
+        std::fs::write(arayuz, "<html>").unwrap();
+        install::record_base_sha(&kok, &"b".repeat(64));
+        let st = AppState::default();
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let mut cocuk = kp6_kisa_cocuk();
+        let _ = cocuk.wait();
+        *st.proc.lock().unwrap() = Some((cocuk, port));
+        st.bekci.izle();
+        (st, kok, port)
+    }
+
+    /// `PENCERE_SAYFASI_OLU` süreç geneli: onu okuyan / yazan testler sıraya girer.
+    static SAYFA_KILIDI: Mutex<()> = Mutex::new(());
+
+    fn arka_uc(st: &AppState) -> serde_json::Value {
+        serde_json::to_value(st.bekci.durum()).unwrap()
+    }
+
+    /// KRİTİK (2.4.5 #41, B07): arka uç bizim haberimiz olmadan kapanınca başlatıcı onu kendisi yeniden açar — düşen denemeden sonra yeniden
+    /// dener, yeni süreç izlenmeye başlar, E-stop adresi (`backend.port`) yazılır, oturum yeniden devredilir. Aynı adresteki sağlam pencere
+    /// yenilenmez; adres değiştiyse ya da sayfa backend kapalıyken yüklendiyse yenilenir. Pencere açılmaz, öne getirilmez.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_beklenmedik_kapanista_YENIDEN_ACAR_izler_devreder() {
+        let _k = SAYFA_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        for (ad, ayni_port, pencere, sayfa_olu, yenilenir) in [
+            ("ayni", true, true, false, false),
+            ("ayni_olu", true, true, true, true),
+            ("baska", false, true, false, true),
+            ("penceresiz", false, false, true, false),
+        ] {
+            let (st, kok, eski) = coken_backend_sahnesi(&format!("245_ac_{ad}"));
+            let yeni = if ayni_port { eski } else { KP6_PORT };
+            PENCERE_SAYFASI_OLU.store(sayfa_olu, Ordering::Release);
+            let o = Kp6Ortam { pencere_portu: pencere.then_some(eski), ..Default::default() };
+            o.yeniden.lock().unwrap().extend([None, Some((kp6_kisa_cocuk(), yeni))]);
+            arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+            PENCERE_SAYFASI_OLU.store(false, Ordering::Release);
+            let dene = format!("yeniden_baslat:{eski}:iptal=false");
+            let mut beklenen = vec!["calisan?".to_string(), dene.clone(), "calisan?".into(), dene, format!("devret:{yeni}"), format!("rotasyon:{yeni}")];
+            beklenen.extend(yenilenir.then(|| format!("yenile:{yeni}")));
+            assert_eq!(o.izler(), beklenen, "{ad}");
+            assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "calisiyor", "yeniden": 1 }), "{ad}");
+            assert_eq!(std::fs::read_to_string(kok.join("backend.port")).unwrap(), yeni.to_string(), "{ad}: E-stop adresi yazılmadı");
+            let gunluk = std::fs::read_to_string(secret_store::oturum_gunlugu_path(&kok)).unwrap();
+            assert!(gunluk.contains(&format!("beklenmedik kapandi: port={eski}")) && gunluk.contains(&format!("yeniden acildi: port={yeni}")), "{gunluk}");
+            let (mut c, p) = st.proc.lock().unwrap().take().expect("yeni süreç izlenmiyor");
+            assert_eq!(p, yeni);
+            let _ = c.wait();
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+    }
+
+    /// KRİTİK (#41): hak SINIRLI — bitince arayüz "durdu"yu görür, başlatıcı öne gelir, denemeler sürmez. Kaldırma (sahiplik dosyası silindi) ·
+    /// süren kurulum · doğrulanmamış sürüm · ayaktaki başka backend varken HİÇ açılmaz (ikinci süreç / yarım ağaç yok).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_hak_bitince_ve_ENGEL_varken_DURDU_der_acmaz() {
+        let kos = |ad: &str, hazirla: &dyn Fn(&AppState, &std::path::Path), calisan: Option<u16>| {
+            let (st, kok, _) = coken_backend_sahnesi(&format!("245_durdu_{ad}"));
+            hazirla(&st, &kok);
+            let o = Kp6Ortam { calisan, ..Default::default() };
+            arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+            assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "durdu" }), "{ad}: arayüze dürüst durum gitmiyor");
+            assert!(st.proc.lock().unwrap().is_none(), "{ad}");
+            let iz = o.izler();
+            assert_eq!(iz.last().map(String::as_str), Some("one_getir"), "{ad}: {iz:?}");
+            arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+            assert_eq!(o.izler(), iz, "{ad}: durduktan sonra denemeler sürdü");
+            let _ = std::fs::remove_dir_all(&kok);
+            iz.iter().filter(|x| x.starts_with("yeniden_baslat")).count()
+        };
+        assert_eq!(kos("hak", &|_, _| {}, None), KISA_BEKLEMELER.len(), "deneme sayısı");
+        assert_eq!(kos("kaldirma", &|_, k| std::fs::remove_file(k.join(backend::SAHIPLIK_DOSYASI)).unwrap(), None), 0, "kaldırılırken yeniden açıldı");
+        assert_eq!(kos("dogrulanmamis", &|s, _| s.onarim_gerekli.store(true, Ordering::Relaxed), None), 0, "doğrulanmamış sürüm açıldı");
+        assert_eq!(kos("baska_backend", &|_, _| {}, Some(KP6_PORT)), 0, "ayakta backend varken ikincisi açıldı");
+        let kilit = Mutex::new(None);
+        assert_eq!(kos("kurulum", &|_, k| *kilit.lock().unwrap() = install::kurulum_kilidi_al(k).ok(), None), 0, "kurulum sürerken açıldı");
+    }
+
+    /// KRİTİK (#41): bilinçli durdurma çöküş DEĞİLDİR — alınan süreç için kurtarma başlamaz, çalışan sürece dokunulmaz. Yeniden açma sürerken
+    /// gelen durdurma kazanır: açılan süreç izlenmez, ÖNCE bobin STOP'u alır, SONRA öldürülür.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_bilincli_durdurma_KAZANIR_acilan_surec_STOP_alip_olur() {
+        let (st, kok, _) = coken_backend_sahnesi("245_bilincli");
+        assert!(izlenen_backendi_al(&st).is_some());
+        let o = Kp6Ortam::default();
+        arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+        assert!(o.izler().is_empty(), "bilinçli durdurmadan sonra yeniden açıldı: {:?}", o.izler());
+        assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "yok" }));
+        let _ = std::fs::remove_dir_all(&kok);
+
+        let (st, kok, eski) = coken_backend_sahnesi("245_kesilen");
+        let (cocuk, pid, ad) = kp5_sahte_surec();
+        let ln = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = ln.local_addr().unwrap().port();
+        let kayit: Kp5Kayit = Arc::default();
+        let sunucu = kp5_sahte_backend(ln, ad.clone(), pid, kayit.clone());
+        let o = Kp6Ortam { kesilecek: Some(st.bekci.clone()), ..Default::default() };
+        o.yeniden.lock().unwrap().push_back(Some((cocuk, port)));
+        arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+        let _ = sunucu.join();
+        assert_eq!(o.izler(), vec!["calisan?".to_string(), format!("yeniden_baslat:{eski}:iptal=true")], "kesilen kurtarma sürdü");
+        assert!(st.proc.lock().unwrap().is_none(), "kesilen kurtarmanın süreci izlenmeye alındı");
+        assert!(!kp5_cocuk_canli_mi(&ad, pid), "açılan süreç arkada kaldı");
+        assert_eq!(kp5_yollar(&kayit), vec![kp5_cift("POST", "/api/hardware/kapanis_durdur")], "öldürmeden önce STOP gönderilmedi");
+        assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "yok" }));
+        // çalışan sürece dokunulmaz
+        let (cocuk, pid, ad) = kp5_sahte_surec();
+        *st.proc.lock().unwrap() = Some((cocuk, eski));
+        let o = Kp6Ortam::default();
+        arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+        assert!(o.izler().is_empty() && kp5_cocuk_canli_mi(&ad, pid));
+        let mut c = st.proc.lock().unwrap().take().unwrap().0;
+        let _ = c.kill();
+        let _ = c.wait();
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK (#41): güncelleme / kaldırma / kapanış, sürmekte olan yeniden açma GERÇEKTEN bitmeden ilerlemez (arkada açılan süreç dosyaları
+    /// kilitlerdi). Kullanıcının Başlat'ı da onu bekler; o arada açılmış süreci bulursa ikincisini açmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_durdurma_ve_Baslat_suren_kurtarmayi_BEKLER() {
+        let sahne = |ad: &str, is: &dyn Fn(&AppState, &std::path::Path)| {
+            let (st, kok, port) = coken_backend_sahnesi(ad);
+            let (bekci, bitti) = (st.bekci.clone(), Arc::new(AtomicBool::new(false)));
+            let cocuk = izlenen_backendi_al(&st);
+            let kusak = st.bekci.kusak();
+            let (b, (hazir, hazir_mi)) = (bitti.clone(), std::sync::mpsc::channel());
+            let kurtaran = std::thread::spawn(move || {
+                let _suruyor = bekci.kurtarma_kilidi();
+                hazir.send(()).unwrap();
+                bekci.bekle(kusak, std::time::Duration::from_secs(20));
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                b.store(true, Ordering::Release);
+            });
+            hazir_mi.recv().unwrap();
+            if ad.ends_with("durdur") {
+                *st.proc.lock().unwrap() = cocuk; // varsayılan porta (8000) istek gitmesin: izlenen süreç var
+            }
+            is(&st, &kok);
+            assert!(bitti.load(Ordering::Acquire), "{ad}: süren kurtarma beklenmedi");
+            kurtaran.join().unwrap();
+            let _ = std::fs::remove_dir_all(&kok);
+            port
+        };
+        sahne("245_bekle_durdur", &|st, kok| stop_tracked_backend(st, kok));
+        sahne("245_bekle_baslat", &|st, kok| {
+            let o = Kp6Ortam::default();
+            tauri::async_runtime::block_on(start_installed_ile(&o, st, kok.to_path_buf())).unwrap();
+            assert!(o.izler().iter().any(|x| x.starts_with("hazir:")), "Başlat backend'i açmadı");
+        });
+        sahne("245_bekle_kaldir", &|st, kok| {
+            let _ = tauri::async_runtime::block_on(uninstall_ile(&Kp6Ortam::default(), st, kok.to_path_buf()));
+        });
+    }
+
+    /// #41: başlatıcının açmadığı (benimsenen) arka uç durursa söylenir; yeniden başlatılmaz, hiçbir süreç durdurulmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_BENIMSENEN_durursa_SOYLER_yeniden_baslatmaz() {
+        let kok = kp6_kurulu_kok("245_benimsenen");
+        let st = AppState::default();
+        let (port, kapat, _y, h) = kp5_yanitlayan(|_, _| "{}".into());
+        let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
+        tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
+        assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "calisiyor", "yeniden": 0 }));
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        let o = Kp6Ortam::default();
+        for _ in 0..backend_watch::BENIMSENEN_ESIK + 2 {
+            arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+        }
+        assert_eq!(o.izler(), vec!["one_getir".to_string()]);
+        assert_eq!(arka_uc(&st), serde_json::json!({ "durum": "durdu" }));
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// #41: pencere yüklemesinin son sağlık sonucu bekçi için saklanır (ölü sayfa aynı portta da yenilensin).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_41_olu_yuklenen_sayfa_HATIRLANIR() {
+        let _k = SAYFA_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        let kapali = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        assert!(!pencere_sayfasi_saglikli_mi(kapali) && PENCERE_SAYFASI_OLU.load(Ordering::Acquire));
+        let (port, kapat, _y, h) = kp5_yanitlayan(|_, _| r#"{"service":"PEMF-Vet"}"#.into());
+        assert!(pencere_sayfasi_saglikli_mi(port) && !PENCERE_SAYFASI_OLU.load(Ordering::Acquire));
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+    }
+
+    /// #41 kabuk bağı: bekçi gerçek kökle sürekli döner; kapanışta ÖNCE bekçi kesilir, ana pencerede süren açma beklenir, SONRA söküm.
+    #[test]
+    fn KRITIK_245_41_kabuk_bagi_bekci_doner_kapanista_ONCE_kesilir() {
+        let soy = kabuk_soy();
+        assert!(soy.contains("std::thread::sleep(backend_watch::YOKLAMA);\n                arka_uc_bekcisi_turu(&h, &h.state::<AppState>(), &install::default_install_root(&home_dir()), &backend_watch::BEKLEMELER);"));
+        assert!(!soy.contains("proc.lock().unwrap().take()"), "kabuk izlenen süreci bekçiyi kesmeden alıyor");
+        let d = &soy[soy.find("if let tauri::WindowEvent::Destroyed = event").unwrap()..];
+        let (al, bekle, is) = (
+            d.find("izlenen_backendi_al(&state)").expect("kapanış bekçiyi kesmiyor"),
+            d.find("if is_main {\n                        drop(state.bekci.kurtarma_kilidi());").expect("ana pencere süren açmayı beklemiyor"),
+            d.find("let job = move || pencere_kapanis_isi(").unwrap(),
+        );
+        assert!(al < bekle && bekle < is);
+        let hazir = &soy[soy.find("fn on_backend_ready(").unwrap()..];
+        assert!(hazir[..hazir.find("\n}").unwrap()].contains("state.bekci.izle();"), "başlatılan backend izlenmiyor");
     }
 
     fn kp6_bos_manifest() -> String {
@@ -7043,7 +7414,7 @@ Connection: close
         let ow = &ow[..ow.find("\nfn ").expect("sonraki fn yok")];
         assert!(ow.contains("PageLoadEvent::Finished"), "yükleme bitiş olayına bağlı değil");
         assert!(
-            ow.contains("pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK)"),
+            ow.contains("pencere_yuklemesini_dogrula(&|| pencere_sayfasi_saglikli_mi(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK)"),
             "yükleme doğrulaması gerçek imzalı yoklamaya / sabit sınıra bağlı değil"
         );
         // INC-C-28: kapanımlar pencere kurulurken yakalanan ESKİ portu değil PENCERE_PORTU'nu O AN okur; port açılışta ve yenilemede yazılır.

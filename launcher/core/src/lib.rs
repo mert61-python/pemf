@@ -17,6 +17,7 @@ pub mod disk;
 pub mod firewall;
 pub mod auth;
 pub mod backend;
+pub mod backend_watch;
 pub mod extract;
 pub mod flow;
 pub mod update_approval;

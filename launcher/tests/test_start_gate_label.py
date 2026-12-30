@@ -77,6 +77,7 @@ def _kos(senaryo: str, tmp_path: Path, lang: str = "tr") -> dict:
             _fonksiyon(ham, "function startKapisiKapat()"),
             _fonksiyon(ham, "function startKapisiAc()"),
             _fonksiyon(ham, "function startKapisiKapaliMi()"),
+            duzenek.satir(ham, "const crashShown = "),  # 2.4.5 #41
             _fonksiyon(ham, "function startEtiketi(x)"),
             _fonksiyon(ham, "function setRunningUi(on)"),
             applylang,
@@ -87,7 +88,7 @@ def _kos(senaryo: str, tmp_path: Path, lang: str = "tr") -> dict:
 const SOZLUK = {json.dumps(_SOZLUK, ensure_ascii=False)};
 let LANG = {json.dumps(lang)};
 let appRunning = false;
-let backendState = "ok", appWindowOpen = false; // DC-02
+let backendState = "ok", closedReason = "", appWindowOpen = false; // DC-02
 const t = () => SOZLUK[LANG];
 
 // ⚠️ id BAŞINA AYRI nesne: tek nesne döndürülürse `dataset.kapi` ile `textContent` aynı nesnede

@@ -1972,6 +1972,7 @@
       //   "ok"      bilinen bir engel yok
       //   "pending" akış arka ucu DURDURDU, yeniden açılıp açılmayacağına daha karar verilmedi (duraklatılmış akış da böyle bekler)
       //   "closed"  kendiliğinden açılmadı; pencere açıksa içindeki sayfa ölüdür. `closedReason` ("" · kilit · kurulum · yarim) → `drawClosedMessage`
+      //             2.4.5 #41: beklenmedik kapandı → "restarting" (başlatıcı yeniden açıyor) · "crashed" (açamadı); ikisini `backendStatusArrived` yazar
       // `app_window_open` yalnız PENCERENİN varlığıdır; pencere kapanınca ölü sayfa kalmaz → "ok" (`syncRunningState`).
       let backendState = "ok", closedReason = "", appWindowOpen = false;
       function setBackendState(state, reason) {
@@ -1986,15 +1987,40 @@
         else if (r.rollback_error) setBackendState("closed", "kurulum");
         else setBackendState("pending");
       }
-      const CLOSED_TEXT = { kilit: "uygulamaKapaliBaskaPencere", kurulum: "uygulamaKapaliKaldi", yarim: "uygulamaKapaliYarim" };
+      const CLOSED_TEXT = { kilit: "uygulamaKapaliBaskaPencere", kurulum: "uygulamaKapaliKaldi", yarim: "uygulamaKapaliYarim", restarting: "crashRestarting", crashed: "crashStopped" };
       /** DC-03: "uygulama şu an kapalı" iletisi DURUMA bağlıdır (`#error` + `data-closed`): pencere kapanınca / uygulama açılınca kalkar, dil
        *  değişince yeni dilde çizilir, akışın KENDİ hatasını ezmez, Hazır'a dönünce geri gelir. */
       function drawClosedMessage() {
         const kutu = $("error"), key = CLOSED_TEXT[closedReason];
         if (backendState !== "closed" || !key || !appWindowOpen) { if (kutu.dataset.closed) clearErr(); return; }
-        if (busy || curScreen() !== "s-ready" || (!kutu.hidden && (!kutu.dataset.closed || kutu.textContent === t()[key]))) return;
-        fail(t()[key]); kutu.dataset.closed = "1";
+        const text = tf(key, restartTry);
+        if (busy || curScreen() !== "s-ready" || (!kutu.hidden && (!kutu.dataset.closed || kutu.textContent === text))) return;
+        fail(text); kutu.dataset.closed = "1";
       }
+
+      // 2.4.5 #41 (deneme B07): arka uç çökünce ekran süresiz "PEMF Vet çalışıyor" diyordu. Rust süreci izler ve yeniden açar; ekran 2 sn'de
+      // bir durumu sorar (`emit` güvenilir değil, Rust'taki `AppState.progress` notu).
+      let backendAsking = false, restartTry = {}, restartsSeen = 0;
+      const crashShown = () => backendState === "closed" && (closedReason === "restarting" || closedReason === "crashed");
+      async function watchBackend() {
+        if (backendAsking || busy || !appWindowOpen) return;
+        backendAsking = true;
+        try { backendStatusArrived(await invoke("arka_uc_durumu")); }
+        catch { /* eski başlatıcı / komut yok → durum olduğu gibi kalır */ }
+        finally { backendAsking = false; }
+      }
+      /** Yanıt geç gelebilir: bu arada bir akış başladıysa, pencere kapandıysa ya da uygulama başka nedenle kapalıysa sözü o durum söyler. */
+      function backendStatusArrived(d) {
+        if (!d || busy || !appWindowOpen || backendState === "pending" || (backendState === "closed" && !crashShown())) return;
+        if (d.durum === "yeniden_basliyor") { restartTry = { n: d.deneme, m: d.azami }; setBackendState("closed", "restarting"); }
+        else if (d.durum === "durdu") setBackendState("closed", "crashed");
+        else if (d.durum === "calisiyor") {
+          if (crashShown()) setBackendState("ok");
+          if (d.yeniden > restartsSeen) notice(t().crashRestarted);
+          restartsSeen = d.yeniden;
+        }
+      }
+      setInterval(watchBackend, 2000);
 
       // ── "BAŞLAT" KAPISI (sahip bildirimi 2026-08-16) ─────────────────────────────────────
       // ARIZA: kurulu cihazda ekran ADIM 1'de (yerel bilgiyle) çiziliyor ve "Başlat" HEMEN
@@ -2045,16 +2071,16 @@
       // Kapı kapalıysa BEKLEME SEBEBİ (dile göre çevrilmiş), aksi hâlde normal durum etiketi.
       // ⚠️ Etiketi bir değişkende saklayıp geri yazmak YETMEZ: metin tek dilde donardı.
       function startEtiketi(x) {
-        return startKapisiKapaliMi() ? x.startChecking : appRunning ? x.backToApp : x.start;
+        return startKapisiKapaliMi() ? x.startChecking : appRunning ? x.backToApp : crashShown() ? x.restartApp : x.start;
       }
 
       function setRunningUi(on) {
         appWindowOpen = !!on; appRunning = appWindowOpen && backendState === "ok"; // DC-02
         const x = t();
         $("t-start").textContent = startEtiketi(x);
-        $("t-ready-lead").textContent = appRunning ? x.runningLead : x.readyLead;
+        $("t-ready-lead").textContent = appRunning ? x.runningLead : crashShown() ? x.crashLead : x.readyLead;
         $("t-ready-lead").className = appRunning ? "lead run" : "lead";
-        $("t-ready-title").textContent = appRunning ? "PEMF Vet" : x.readyTitle;
+        $("t-ready-title").textContent = appRunning || crashShown() ? "PEMF Vet" : x.readyTitle;
         if (typeof drawClosedMessage === "function") drawClosedMessage();
       }
 

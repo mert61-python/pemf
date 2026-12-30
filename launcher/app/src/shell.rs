@@ -35,6 +35,7 @@ fn on_backend_ready(
     port: u16,
 ) {
     *state.proc.lock().unwrap() = Some((child, port));
+    state.bekci.izle(); // #41
     let _ = std::fs::write(
         install::default_install_root(&home_dir()).join("backend.port"),
         port.to_string(),
@@ -133,7 +134,7 @@ fn open_app_window(app: &tauri::AppHandle, port: u16) {
                     let yenile = || {
                         let _ = uygulama_penceresini_yenile(w.app_handle(), port());
                     };
-                    pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK);
+                    pencere_yuklemesini_dogrula(&|| pencere_sayfasi_saglikli_mi(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK);
                 });
             }
         })
@@ -315,6 +316,12 @@ fn uygulama_penceresini_yenile(app: &tauri::AppHandle, port: u16) -> bool {
 #[tauri::command]
 fn app_window_open(app: tauri::AppHandle) -> bool {
     app.get_webview_window("app").is_some()
+}
+
+/// 2.4.5 #41: arayüz 2 sn'de bir yoklar (`emit` neden değil: `AppState.progress` notu).
+#[tauri::command]
+fn arka_uc_durumu(state: tauri::State<'_, AppState>) -> backend_watch::ArkaUcDurumu {
+    state.bekci.durum()
 }
 
 #[tauri::command]
@@ -774,6 +781,12 @@ fn main() {
                     }
                 });
             }
+            // 2.4.5 #41: arka uç bekçisi (karar `arka_uc_bekcisi_turu`nda, testli; burada yalnız iş parçacığı + gerçek kök).
+            let h = app.handle().clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(backend_watch::YOKLAMA);
+                arka_uc_bekcisi_turu(&h, &h.state::<AppState>(), &install::default_install_root(&home_dir()), &backend_watch::BEKLEMELER);
+            });
             if let Some(w) = app.get_webview_window("main") {
                 let w2 = w.clone();
                 std::thread::spawn(move || {
@@ -820,6 +833,7 @@ fn main() {
             get_progress,
             get_prefetch_progress,
             app_window_open,
+            arka_uc_durumu,
             pause_install,
             cancel_install,
             resume_install,
@@ -908,7 +922,12 @@ fn main() {
                             let _ = appwin.hide();
                         }
                     }
-                    if let Some((child, port)) = state.proc.lock().unwrap().take() {
+                    // #41: önce bekçi kesilir → kapanışta backend yeniden AÇILMAZ; ana pencerede açılmakta olan süreç de beklenir.
+                    let izlenen = izlenen_backendi_al(&state);
+                    if is_main {
+                        drop(state.bekci.kurtarma_kilidi());
+                    }
+                    if let Some((child, port)) = izlenen {
                         let root = install::default_install_root(&home_dir());
                         let bellek = state.session.clone(); // [S4] job'a taşınır (F5 belleği de tazeler)
                         let sinir = kapanis_yakma_siniri(&state, is_main); // KI G1: ana pencerede bekleyicinin bütçesi
@@ -1152,6 +1171,20 @@ impl KomutOrtami for tauri::AppHandle {
     }
     fn uygulama_penceresini_yenile(&self, port: u16) -> bool {
         uygulama_penceresini_yenile(self, port)
+    }
+    fn backend_yeniden_baslat(
+        &self,
+        root: &std::path::Path,
+        eski_port: u16,
+        iptal: &dyn Fn() -> bool,
+    ) -> Result<(std::process::Child, u16), flow::FlowError> {
+        flow::restart_backend(root, eski_port, iptal)
+    }
+    fn baslaticiyi_one_getir(&self) {
+        if let Some(w) = self.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
     }
     fn zip_saklamasi(&self, manifest_raw: &str, root: &std::path::Path) {
         pemf_launcher_core::cache::zip_saklamasini_uygula(manifest_raw, root);

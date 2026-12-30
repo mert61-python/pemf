@@ -163,6 +163,8 @@ def state_parts(without: tuple[str, ...] = ()) -> list[str]:
     lines = (
         "let backendState = ",
         "const CLOSED_TEXT = ",
+        "let backendAsking = ",  # 2.4.5 #41
+        "const crashShown = ",
         "let prefetchFloor = ",
         "let fwUnread = ",
         "let cancelAsking = ",
@@ -172,6 +174,8 @@ def state_parts(without: tuple[str, ...] = ()) -> list[str]:
         "function downloadShare(p, floor)",
         "function keepShare(p)",
         "function setBackendState(state, reason)",
+        "async function watchBackend()",
+        "function backendStatusArrived(d)",
         "async function flowAnswered(r)",
         "function drawClosedMessage()",
         "async function backToRealScreen(needProfile)",
