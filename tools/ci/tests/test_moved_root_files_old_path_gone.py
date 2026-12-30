@@ -80,6 +80,8 @@ def _kalanlar(dosyalar: list[str]) -> list[str]:
             metin = (KOK / rel).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue  # ikili dosya ya da silinmiş yol
+        if not any(ad in metin for ad in TASINAN):
+            continue
         kalan += [f"{rel}:{i}: {s.strip()[:120]}" for i, s in enumerate(metin.splitlines(), 1) if _eski_yol_mu(rel, s)]
     return kalan
 
