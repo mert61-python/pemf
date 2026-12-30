@@ -125,3 +125,29 @@ describe("INC-A-34 (VG-2) — GEÇ GELEN VERİ: Kontrol kartı canlı ölçümle
     expect(u.getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.eklemAgrisi") }));
   }, 15000);
 });
+
+it("KRİTİK SIRA (2.4.5 #16): benimsenen seansın hastası, hedefi ve frekansı canlı durumla gelince kartta yazar; bilinmiyorken satır yok", async () => {
+  mockSnap = { ...snap(null), patient: null };
+  const u = render(<ControlScreen />);
+  await act(async () => {});
+  oturum = { is_active: true, db_session_id: 77, elapsed_sec: 0 };
+  const ws = { frequencyHz: 0, hastaAdi: null, hedef: null };
+  const ekran = (over: Record<string, unknown>) => ({ ...snap({ ...ws, ...over }), patient: null, coils: [] });
+  mockSnap = ekran({});
+  u.rerender(<ControlScreen />);
+  await act(async () => {});
+  const hz = () => within(u.getByTestId("kontrol-seans-karti")).queryAllByText(/ Hz$/).map((n) => n.props.children);
+  expect([u.queryByTestId("kontrol-seans-hasta"), u.queryByTestId("seans-hedef"), hz()]).toEqual([null, null, []]);
+  mockSnap = ekran({ frequencyHz: 10, hastaAdi: "Zeytin", hedef: "Kas Spazmı", baslatmaTuru: "toplu" });
+  u.rerender(<ControlScreen />);
+  await act(async () => {});
+  expect(within(u.getByTestId("kontrol-seans-hasta")).getByText("Zeytin")).toBeTruthy();
+  expect(u.getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.kasSpazmi") }));
+  expect(u.getByTestId("seans-baslatma-turu").props.children).toBe(i18n.t("seans.kart.baslatmaToplu"));
+  expect(hz()).toEqual(["10 Hz"]);
+  // Aynı seansta değer sonradan değişir (ad aynı → kopya yenilenmez): kart canlı olanı yazar.
+  mockSnap = ekran({ frequencyHz: 12, hastaAdi: "Zeytin", hedef: "Eklem Ağrısı", baslatmaTuru: "toplu" });
+  u.rerender(<ControlScreen />);
+  await act(async () => {});
+  expect([u.getByTestId("seans-hedef").props.children, hz()]).toEqual([i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.eklemAgrisi") }), ["12 Hz"]]);
+}, 15000);

@@ -228,9 +228,12 @@ export function SessionProgressCard({
           <Figure label={stale ? t("seans.kart.gecenSonBilinen") : t("seans.kart.gecen")}>
             <Text style={styles.figure} {...SURE_METNI}>{clockText(elapsedSec)}</Text>
           </Figure>
-          <Figure label={t("seans.kart.frekans")}>
-            <Text style={styles.figure}>{`${frekans} Hz`}</Text>
-          </Figure>
+          {/* 2.4.5 #16: seansın frekansı bilinmiyorsa (AI Pro duraklarken çalışan bobin yok, kopya 0) "0 Hz" yazılmaz, satır çizilmez. */}
+          {frekans !== "0" ? (
+            <Figure label={t("seans.kart.frekans")}>
+              <Text style={styles.figure}>{`${frekans} Hz`}</Text>
+            </Figure>
+          ) : null}
           {/* ⚠️ İKİ FARKLI YOĞUNLUK — ETİKET HANGİSİ OLDUĞUNU SÖYLER.
               M3 (denetim 2026-09-03): reçete mT'si CIHAZA GÖNDERİLMEZ (STM/ESP paketi mT
               taşımaz), yalnız kayda yazılır; FREKANS ile yan yana eşit gösterilince operatör

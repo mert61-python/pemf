@@ -210,3 +210,25 @@ it("KRİTİK SIRA (BG20): benimsenen hazır ayar seansının hedefi mutabakatta 
   await mutabakat();
   expect(within(kart(u)!).getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.dokuIyilesmesi") }));
 });
+
+describe("2.4.5 #16 — başka cihazda başlayan seansın hastası ve hedefi kartta; duraklayınca \"0 Hz\" yok", () => {
+  const hz = (u: ReturnType<typeof render>) => within(kart(u)!).queryAllByText(/ Hz$/).map((n) => n.props.children);
+  it("KRİTİK SIRA (geç gelen veri): kart önce adsız açılır; ad, hedef ve frekans canlı durumla gelince yazar, önceki hayvanın sahibi yazılmaz", async () => {
+    oturum = { ...AKTIF, frequency: 0 };
+    const dur = { ...WS_AKTIF, frequencyHz: 0 };
+    mockSnap = anlik({ patient: null, activeTreatment: dur });
+    const u = await ciz();
+    expect(u.queryByTestId("ana-seans-hasta")).toBeNull();
+    expect([u.queryByTestId("seans-hedef"), hz(u)]).toEqual([null, []]);
+    mockSnap = anlik({ activeTreatment: { ...dur, frequencyHz: 7.83, hastaAdi: "Zeytin", hedef: "Eklem Ağrısı" } }); // özet hâlâ Pamuk (Ayşe)
+    u.rerender(<DashboardScreen />);
+    expect(within(u.getByTestId("ana-seans-hasta")).getByText("Zeytin")).toBeTruthy();
+    expect(within(u.getByTestId("ana-seans-hasta")).queryByText(/Ayşe|Kedi/)).toBeNull();
+    expect(u.getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.eklemAgrisi") }));
+    expect(hz(u)).toEqual(["7,83 Hz"]);
+    // Aynı seansta değer sonradan değişir (ad aynı → kopya yenilenmez): kart canlı olanı yazar.
+    mockSnap = anlik({ activeTreatment: { ...dur, frequencyHz: 12, hastaAdi: "Zeytin", hedef: "Kas Spazmı" } });
+    u.rerender(<DashboardScreen />);
+    expect([u.getByTestId("seans-hedef").props.children, hz(u)]).toEqual([i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.kasSpazmi") }), ["12 Hz"]]);
+  });
+});

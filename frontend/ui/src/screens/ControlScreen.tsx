@@ -79,6 +79,7 @@ import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
 import { cihazYok } from "@/utils/homeView";
+import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
@@ -174,7 +175,8 @@ export function ControlScreen() {
     closed.current = false;
     return () => { closed.current = true; };
   }, []);
-  const canliHastaAdi = snapshot.patient?.name || "";
+  const canliHasta = liveSessionPatient(snapshot);
+  const canliHastaAdi = canliHasta.name;
   const seansiBenimse = useCallback((ws: ActiveTreatment) => {
     setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
     benimse(ws);
@@ -303,7 +305,7 @@ export function ControlScreen() {
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
   const seansHastaAdi = canliHastaAdi || baslatilanAd;
   // BG2: "Zeytin (Ayşe) için seans sürüyor" — sahip yalnız CANLI durumdan (ad da oradansa); bilinmiyorsa yalnız ad.
-  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, snapshot.patient?.owner, userMode) : baslatilanAd;
+  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, canliHasta.owner, userMode) : baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -1448,7 +1450,7 @@ export function ControlScreen() {
         subject={seansHastaAdi && !baglantiYok ? (
           <Text style={styles.subject} numberOfLines={2} testID="kontrol-seans-hasta">
             <Text style={styles.subjectName}>{seansHastaAdi}</Text>
-            {(canliHastaAdi ? [speciesLabel(t, snapshot.patient?.species), sahipYazisi(t, snapshot.patient?.owner, userMode)] : []).filter(Boolean).map((x) => ` · ${x}`).join("")}
+            {(canliHastaAdi ? [speciesLabel(t, canliHasta.species), sahipYazisi(t, canliHasta.owner, userMode)] : []).filter(Boolean).map((x) => ` · ${x}`).join("")}
           </Text>
         ) : null}
         // Yan tutulan telefonda kart kısa kalır (tasarım s. 161); dik telefonda ve genişte çizim kartın içinde (s. 29, 140).
@@ -1463,7 +1465,7 @@ export function ControlScreen() {
         paused={time.paused}
         // INC-A-34 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresiz / kapalıyken kaydın değeri.
         durationSec={isActive && kayitToplamSn > 0 ? time.elapsedSec + time.remainingSec : kayitToplamSn}
-        frequencyHz={treatment?.frequencyHz ?? 0}
+        {...sessionCardValues(wsSeans, treatment)}
         intensityMt={treatment?.intensityMt ?? 0}
         // D1.89 · İG-6.11 (b): ölçülen yoğunluk/tepe ve AI Pro duty temsili WS `activeTreatment`ten gelir — yerel kopya
         // (`useSessionControl`) bunları HİÇ doldurmuyordu, "(ölçülen)" rozeti üretimde çizilmiyordu.
@@ -1476,9 +1478,6 @@ export function ControlScreen() {
         odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
         // KT1 (Y395): bobinler farklı frekansta sürülebilir — çip kartın bildirdiği (ACK) çalışan bobin frekanslarından.
         bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
-        // KT1b (Y402): hangi Başlat düğmesiyle başladı (Toplu Başlat / Bobin Ayarlarıyla Başlat); bilinmiyorsa satır yok.
-        baslatmaTuru={treatment?.baslatmaTuru ?? null}
-        hedef={treatment?.hedef ?? null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}

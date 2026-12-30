@@ -48,6 +48,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { screenJustChanged } from "@/hooks/useTapGuard";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
+import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
 import { useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
@@ -109,8 +110,9 @@ export function DashboardScreen() {
   // Y212 · S-D67.11 (Kontrol ile AYNI kural): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te YOK → VAR geçişi) benimsenir
   // — geç gelen veri: kart, seans sonradan gelince de çizilir. Açılıştaki seans kancanın `/session/active` okumasından gelir.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
+  const seansHastasi = liveSessionPatient(snapshot);
   useSessionAdoption({
-    wsSeans, hastaAdi: snapshot.patient?.name || "", isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
+    wsSeans, hastaAdi: seansHastasi.name, isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
   });
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
   const kancaSeansi = seansAktif && treatment ? treatment : null;
@@ -216,7 +218,7 @@ export function DashboardScreen() {
   const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useObsNoteEdge({
     isActive: seansAktif,
     treatment,
-    patientName: snapshot.patient?.name || "",
+    patientName: seansHastasi.name,
     dbSessionId: dbSessionId ?? null,
     seansNesli,
     durduruluyor: sessionStopping,
@@ -367,10 +369,10 @@ export function DashboardScreen() {
         <View testID="ana-seans-karti">
           <SessionProgressCard
             isActive
-            subject={snapshot.patient?.name ? (
+            subject={seansHastasi.name ? (
               <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
-                <Text style={styles.seansHastaAdi}>{snapshot.patient.name}</Text>
-                {[speciesLabel(t, snapshot.patient.species), sahipYazisi(t, snapshot.patient.owner, userMode)].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                <Text style={styles.seansHastaAdi}>{seansHastasi.name}</Text>
+                {[speciesLabel(t, seansHastasi.species), sahipYazisi(t, seansHastasi.owner, userMode)].filter(Boolean).map((x) => ` · ${x}`).join("")}
               </Text>
             ) : null}
             // Telefonda kart kısa kalır, kabin Seans ekranında çizilir (tasarım s. 146).
@@ -385,7 +387,7 @@ export function DashboardScreen() {
             paused={time.paused}
             // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
             durationSec={seansKarti.durationSec > 0 ? time.elapsedSec + time.remainingSec : seansKarti.durationSec}
-            frequencyHz={seansKarti.frequencyHz}
+            {...sessionCardValues(wsSeans, seansKarti)}
             intensityMt={seansKarti.intensityMt}
             // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun
             // değeri — ölçüm DÜŞÜNCE (sensör sustu, D1.76 → null) "—"; `??` benimseme kopyasına düşüp eski mT'yi ölçülmüş gibi gösteriyordu (D1.89).
@@ -395,8 +397,6 @@ export function DashboardScreen() {
             odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
             bobinFrekanslari={coils.filter((c) => c.running).map((c) => c.frequencyHz)}
-            baslatmaTuru={seansKarti.baslatmaTuru ?? null}
-            hedef={seansKarti.hedef ?? null}
             onStop={kartDurdur}
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
