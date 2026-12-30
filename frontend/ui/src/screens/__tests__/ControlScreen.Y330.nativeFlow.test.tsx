@@ -47,10 +47,11 @@ jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import React from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { PinnedStopOutlet, PinnedStopProvider } from "@/components/ui/PinnedStop";
 
 beforeEach(() => {
   (global as { fetch: unknown }).fetch = jest.fn(() =>
@@ -67,4 +68,16 @@ it("KARŞIT Y330: yerelde düğme çizilir ve AKIŞTA kalır (sticky YOK)", asyn
   expect(stil.position).not.toBe("sticky");
   expect(u.queryAllByLabelText("Tüm bobinleri acil durdur")).toHaveLength(1);
   u.unmount();
+});
+
+it("C15 (Y792): kabuğun yuvası varken düğme yuvaya çizilir, sayfada ikincisi kalmaz; ekran sökülünce yuva boşalır", async () => {
+  const view = (open: boolean) => (
+    <PinnedStopProvider><PinnedStopOutlet render={(stop) => <View testID="yuva">{stop}</View>} />{open ? <View testID="sayfa"><ControlScreen /></View> : null}</PinnedStopProvider>
+  );
+  const u = render(view(true));
+  await act(async () => {});
+  expect(within(u.getByTestId("yuva")).getAllByTestId("kontrol-acil-durdur-tum")).toHaveLength(1);
+  expect(within(u.getByTestId("sayfa")).queryAllByTestId("kontrol-acil-durdur-tum")).toHaveLength(0);
+  u.rerender(view(false));
+  expect(u.queryByTestId("yuva")).toBeNull();
 });

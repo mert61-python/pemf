@@ -45,6 +45,8 @@ import { DataRootNetBand } from "@/components/domain/DataRootNetBand";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/OwnStopControl";
+import { PinnedStopOutlet, PinnedStopProvider } from "@/components/ui/PinnedStop";
+import { createCoastingStopTap } from "@/components/ui/coastingStopTap";
 import type { Olculebilir } from "@/utils/visibleArea";
 import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
 import { SubPageProvider, type SubPage } from "@/context/SubPageContext";
@@ -218,6 +220,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     alan: kaydirmaRef.current as unknown as Olculebilir,
     altPay: Math.max(altOrtuRef.current, tostBandiRef.current),
   }));
+  const [coastingTap] = useState(() => (Platform.OS === "android" ? createCoastingStopTap() : null)); // C15: kayan sayfadaki ilk dokunuş
   // Masaüstü client'ın kurduğu profiller (WelcomeScreen ile AYNI kaynak). null → kısıt yok (mobil).
   const installed = installedModes();
   const soleProfile = installed?.size === 1; // Y791: geçilecek başka profil yok → menü yalnız hesap menüsüdür
@@ -663,6 +666,9 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         {/* Sürüm farkı BİLGİSİ (bloklamaz, kapatılabilir, seansta gizli) — sahip kararı 2026-08-22 */}
         <VersionGapBanner />
 
+        {/* C15 (Y792) · HASTA GÜVENLİĞİ: Android'de ekranın kendi ACİL DURDUR'u kaydırılan alanın DIŞINDA durur; sayfa kayarken de ilk dokunuşta basılır. */}
+        <PinnedStopProvider>
+        <PinnedStopOutlet render={(stop) => <View style={s.pinnedStop} testID="kabuk-acil-durdur-yuvasi">{stop}</View>} />
         <ScrollView
           style={{ marginBottom: landscapeStopSpace }}
           contentContainerStyle={[
@@ -677,7 +683,11 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           scrollEventThrottle={SCROLL_THROTTLE_MS}
           // INC-G1-4: Android yerelde kısılan SON kaydırma olayı sonradan gönderilmez → savrulma / sürükleme bitişinde de yeniden ölç.
           onMomentumScrollEnd={gorunurAlanDegisti}
-          onScrollEndDrag={gorunurAlanDegisti}
+          {...coastingTap}
+          onScrollEndDrag={(e) => {
+            gorunurAlanDegisti();
+            coastingTap?.onScrollEndDrag(e);
+          }}
           onContentSizeChange={gorunurAlanDegisti}
           // [S2] Gerçek içerik genişliği (kap − iki kat iç boşluk) ölçülür ve aşağı taşınır.
           onLayout={(e) => {
@@ -689,6 +699,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             <ScrollToProvider value={scrollTo}><SubPageProvider value={setSubPage}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></SubPageProvider></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
+        </PinnedStopProvider>
       </KeyboardAvoidingView>
 
       {/* HASTA GÜVENLİĞİ: donanım çalışırken HER rotada erişilebilir durdurma. Alt navigasyonun
@@ -812,5 +823,6 @@ const createStyles = (d: Design) =>
     badge: { position: "absolute", top: 2, right: 0, minWidth: d.type.body + 5, height: d.type.body + 5, paddingHorizontal: d.space.xs, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
     badgeText: { color: colors.onAccent, fontSize: d.type.small, fontWeight: "700" },
     content: { gap: d.layout.gap, paddingHorizontal: d.layout.edge, paddingVertical: d.phone ? d.space.md : d.layout.gap },
+    pinnedStop: { paddingHorizontal: d.layout.edge, paddingTop: d.phone ? d.space.md : d.layout.gap },
     bottomNav: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", paddingTop: d.space.xs, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line },
   });
