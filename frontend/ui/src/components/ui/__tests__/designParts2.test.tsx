@@ -14,6 +14,7 @@ import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { BACK_COILS, FRONT_COILS, WELLS } from "@/components/ui/cabinPaths";
 import { CoilPicker } from "@/components/ui/CoilPicker";
 import { ResultPanel, ResultPanelSkeleton, ScoreScale } from "@/components/ui/ResultPanel";
+import { ExampleInput } from "@/components/ui/ExampleInput";
 import { TextField } from "@/components/ui/TextField";
 import { colors } from "@/theme/tokens";
 
@@ -24,7 +25,7 @@ const Icon = (p: { color?: string; size?: number }) => <View testID="icon" {...(
 
 describe("Giriş kutusu", () => {
   const input = () => screen.getByTestId("f");
-  const box = () => flat(input().parent?.parent?.props.style);
+  const box = () => flat(screen.UNSAFE_getByType(ExampleInput).parent?.props.style);
 
   it("KRİTİK: etiket kutunun üstünde yazar ve kutunun adıdır; birim adla birlikte okunur; öteki özellikler kutuya geçer", () => {
     const onChangeText = jest.fn();

@@ -58,6 +58,11 @@ it("KRİTİK: grup, içindeki her ileti okununca okunmuş; hepsi çözülünce �
   expect(one([{ ...info, id: 2, message: "D" }, info])).toEqual(["info", false, false]);
 });
 
+it("tanınmayan düzey (yeni sunucu) grubu düşürmez: en yeni iletinin düzeyi yazılır", () => {
+  const unknown = { level: "kritik" as never };
+  expect(groupNotifications([row(2, "A", 1, unknown), row(1, "B", 0, unknown)]).map((n) => n.level)).toEqual(["kritik"]);
+});
+
 it("boş liste", () => {
   expect([groupNotifications([]), unreadGroups(undefined)]).toEqual([[], 0]);
 });
