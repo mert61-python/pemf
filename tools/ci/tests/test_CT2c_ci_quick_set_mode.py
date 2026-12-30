@@ -230,6 +230,57 @@ def test_CRITICAL_push_to_the_base_branch_compares_with_the_previous_tip(pushed_
     assert (kip, degisen) == ("hizli", ["sonra.py"]) and before[:12] in neden
 
 
+def _concurrency_group(ref: str, sha: str) -> str:
+    """tests.yml `concurrency.group`un bu itmedeki değeri (`&&` / `||` Python'un and / or'u gibi işleneni döndürür)."""
+    github = {"workflow": "critical-path-tests", "event_name": "push", "ref": f"refs/heads/{ref}", "sha": sha}
+
+    def value(m):
+        ifade = re.sub(r"github\.(\w+)", lambda g: repr(github[g[1]]), m[1])
+        return str(eval(ifade.replace("&&", " and ").replace("||", " or "), {"__builtins__": {}}))
+
+    return re.sub(r"\$\{\{(.+?)\}\}", value, _tests_yml()["concurrency"]["group"])
+
+
+def _runs_that_survive(ref: str, tips: list[str]) -> list[str]:
+    """Arka arkaya itmelerden GitHub'ın koşturdukları. Aynı grupta: `cancel-in-progress` açıksa yalnız sonuncu; kapalıysa süren + sonuncu
+    (grupta tek bekleyen durur, yenisi onu iptal eder)."""
+    gruplar: dict[str, list[str]] = {}
+    for sha in tips:
+        gruplar.setdefault(_concurrency_group(ref, sha), []).append(sha)
+    iptal = _tests_yml()["concurrency"]["cancel-in-progress"]
+    return [s for g in gruplar.values() for s in (g[-1:] if iptal or len(g) == 1 else [g[0], g[-1]])]
+
+
+def _tests_yml() -> dict:
+    return yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))
+
+
+def test_CRITICAL_back_to_back_pushes_leave_no_file_unmeasured(pushed_branch):
+    """İNC G-1: `dalga-2`de her itme yalnız kendi farkını ölçer; iptal edilen (ya da sırada beklerken düşen) koşunun dosyaları hiç ölçülmüyordu."""
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=hk.KOK, capture_output=True, text=True, check=True).stdout.strip()
+
+    tips = [pushed_branch[1]]
+    for name in ("itme1.py", "itme2.py", "itme3.py"):
+        (hk.KOK / name).write_text("x = 1\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", name)
+        tips.append(git("rev-parse", "HEAD"))
+    measured = []
+    for sha in _runs_that_survive("duzeltme/dalga-2", tips[1:]):
+        git("checkout", "-q", "--detach", sha)
+        git("update-ref", "refs/remotes/origin/duzeltme/dalga-2", sha)
+        measured += hk.kip_belirle("push", "duzeltme/dalga-2", "", onceki=tips[tips.index(sha) - 1])[2]
+    assert sorted(measured) == ["itme1.py", "itme2.py", "itme3.py"]
+
+
+@pytest.mark.parametrize("ref", ["duzeltme/konu", "production-hardening"])
+def test_other_branches_still_run_only_the_last_push(ref):
+    """Yan dalda her koşu bütün dalı, yayın dalında bütün süiti ölçer: eskisini iptal etmek bir şey kaybettirmez."""
+    assert _runs_that_survive(ref, ["a" * 40, "b" * 40, "c" * 40]) == ["c" * 40]
+
+
 @pytest.mark.parametrize("before", ["", "0" * 40, "HEAD"], ids=["bos", "ilk-itme", "ayni-uc"])
 def test_CRITICAL_unknown_previous_tip_runs_the_full_suite(pushed_branch, before):
     assert hk.birlesme_tabani(before) is None
