@@ -104,7 +104,7 @@ def modul_engeli(modul: str | None, istek: Request) -> HTTPException | None:
 
 
 def modul_kapisi(modul: str) -> Callable[[Request], Awaitable[None]]:
-    """`Depends(modul_kapisi("yara"))`: istek gövdesi okunmadan önce karar verir. Yanlış kısa ad açılışta patlar, sahada değil."""
+    """`Depends(modul_kapisi("yara"))`: red gelirse ucun işlevi hiç koşmaz. Yanlış kısa ad açılışta patlar, sahada değil."""
     if modul not in MODULLER:
         raise ValueError(modul)
 

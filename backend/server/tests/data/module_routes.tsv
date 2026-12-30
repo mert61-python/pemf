@@ -1,7 +1,7 @@
 path	methods	module	pending	reason
 /api/ai/ai_pro/frame	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/disease	POST	on-degerlendirme		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/disease/kidney	POST	bobrek		yeni analiz başlatır; dosya okunmadan önce
+/api/ai/disease	POST	on-degerlendirme		yeni analiz başlatır
+/api/ai/disease/kidney	POST	bobrek		yeni analiz başlatır
 /api/ai/hazirlik	GET	-		durum / tanılama
 /api/ai/log	GET	-		kayıt
 /api/ai/log	POST	-		kayıt
@@ -35,19 +35,19 @@ path	methods	module	pending	reason
 /api/ai/pro/status	GET	-		durum
 /api/ai/pro/stop	POST	-		durdurma
 /api/ai/pro/surdur	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/rna/kidney	POST	bobrek		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/sound/cat	POST	on-degerlendirme		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/cat_organ	POST	klinik-goruntu		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/em_fantom	POST	petri-fantom		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/em_petri	POST	petri-fantom		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/histopath	POST	bobrek		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/kidney_ct	POST	bobrek		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/landmark	POST	on-degerlendirme		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/reticulocytes	POST	klinik-goruntu		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/scratch	POST	yara		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/scratch/isit	POST	yara		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/segmentation	POST	klinik-goruntu		yeni analiz başlatır; dosya okunmadan önce
-/api/ai/vision/thermal	POST	klinik-goruntu		yeni analiz başlatır; dosya okunmadan önce
+/api/ai/rna/kidney	POST	bobrek		yeni analiz başlatır
+/api/ai/sound/cat	POST	on-degerlendirme		yeni analiz başlatır
+/api/ai/vision/cat_organ	POST	klinik-goruntu		yeni analiz başlatır
+/api/ai/vision/em_fantom	POST	petri-fantom		yeni analiz başlatır
+/api/ai/vision/em_petri	POST	petri-fantom		yeni analiz başlatır
+/api/ai/vision/histopath	POST	bobrek		yeni analiz başlatır
+/api/ai/vision/kidney_ct	POST	bobrek		yeni analiz başlatır
+/api/ai/vision/landmark	POST	on-degerlendirme		yeni analiz başlatır
+/api/ai/vision/reticulocytes	POST	klinik-goruntu		yeni analiz başlatır
+/api/ai/vision/scratch	POST	yara		yeni analiz başlatır
+/api/ai/vision/scratch/isit	POST	yara		yeni analiz başlatır
+/api/ai/vision/segmentation	POST	klinik-goruntu		yeni analiz başlatır
+/api/ai/vision/thermal	POST	klinik-goruntu		yeni analiz başlatır
 /api/audit/events	GET	-		kayıt
 /api/auth/desktop-session	DELETE	-		hesap / ayar
 /api/auth/desktop-session	GET	-		hesap / ayar
