@@ -63,6 +63,7 @@ function sayfaKur(dil: "tr" | "en", updateUserHatasi: string | null) {
   w.supabase = {
     createClient: () => ({
       auth: {
+        initialize: async () => ({ error: null }),
         onAuthStateChange: (f: (olay: string, oturum: unknown) => void) => {
           f("PASSWORD_RECOVERY", kurtarma);
           return { data: { subscription: { unsubscribe: () => undefined } } };

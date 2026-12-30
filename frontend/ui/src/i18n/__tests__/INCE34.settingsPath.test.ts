@@ -65,6 +65,6 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
     const web = degerler(dil).filter(([k]) => k.startsWith("web:"));
     expect(web.some(([k]) => k.startsWith("web:yasal."))).toBe(true);
     // kvkk.41 ("süreyi değiştirebilirsiniz") 2.4.4 sitesinde kaldırıldı: adların saklama süresi 5 yıl, değiştirilmez (ffda2fcce).
-    expect(web.filter(([, v]) => v.includes(`${YOL_BASI[dil]} →`)).map(([k]) => k)).toEqual(["web:yasal.kvkk.39"]);
+    expect(web.filter(([, v]) => v.includes(`${YOL_BASI[dil]} →`)).map(([k]) => k)).toEqual(["web:yasal.gizlilik.23", "web:yasal.kvkk.34", "web:yasal.kvkk.39"]);
   });
 });

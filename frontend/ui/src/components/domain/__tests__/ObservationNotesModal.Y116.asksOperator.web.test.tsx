@@ -53,10 +53,10 @@ afterEach(async () => {
   uyari.mockRestore();
 });
 
-async function kur(operatorler: SahteOperator[]) {
+async function kur(operatorler: SahteOperator[], mod: UserMode = "veterinarian", kimliksizGovde: unknown = KIMLIKSIZ.govde) {
   const sunucu = sahteSunucu(operatorler, (yol, _g, yontem, operator) => {
     if (yontem === "POST" && yol === "/session/notes") {
-      return operator || !operatorler.length ? [200, { status: "success", session_id: 1, updated: true }] : [KIMLIKSIZ.durum, KIMLIKSIZ.govde];
+      return operator || !operatorler.length ? [200, { status: "success", session_id: 1, updated: true }] : [KIMLIKSIZ.durum, kimliksizGovde];
     }
     return undefined;
   });
@@ -66,7 +66,7 @@ async function kur(operatorler: SahteOperator[]) {
   await s.ciz(
     <AuthProvider>
       <UserModeProvider>
-        <Mod mod="veterinarian">
+        <Mod mod={mod}>
           <OperatorProvider>
             <ObservationNotesModal visible session={{ patientName: "Boncuk", mode: "Manuel", obsKey: 1, dbSessionId: 1 }} onClose={kapat} />
           </OperatorProvider>
@@ -108,4 +108,12 @@ it("KARŞIT Y116 · Kural 2: operatörsüz klinikte not jetonsuz kaydedilir, ope
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]);
   expect(kapat).toHaveBeenCalledTimes(1);
   expect(s.metin()).not.toContain("Hekim seçin");
+});
+
+it("#47: 428 gerekçesiz gelirse istem profilin kendi kişi adıyla yazılır", async () => {
+  await kur([AYSE], "researcher", {});
+  await s.yaz("Gözlem notları", NOT);
+  await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50);
+  expect(s.metin()).toContain("Araştırmacı seçin — seans notunu kaydetmek için hangi araştırmacı olduğunuzu seçin.");
 });

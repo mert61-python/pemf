@@ -39,6 +39,9 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/ui/ActionMenu.tsx": [1, "kendi"],
   "components/domain/SessionNoteDialog.tsx": [1, "kendi"],
   "components/UpgradeModal.tsx": [1, "korumali"],
+  // Hesap silme süren seansı kendisi durdurur, o yüzden sürüşte kapanmaz (Y808); şifre değiştirme de seansı beklemez (#39).
+  "components/domain/ChangePasswordDialog.tsx": [1, "kendi"],
+  "components/domain/DeleteAccountDialog.tsx": [1, "kendi"],
 };
 
 function kaynaklar(dizin: string, cikti: string[] = []): string[] {
