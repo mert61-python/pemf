@@ -861,6 +861,18 @@ function EvSonAnaliz() {
   );
 }
 
+/** Bilgisayarda Raporlar klasörüne yazılan dosyanın adı + [Klasörü aç]. */
+function RaporlaraKaydedildi({ ad, testID }: { ad: string; testID: string }) {
+  const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
+  return (
+    <View testID={testID} style={styles.dikey}>
+      <Text style={styles.metin} selectable>{t("seans.indir.raporlaraKaydedildiYalin", { ad })}</Text>
+      <Button block variant="secondary" icon={<FolderOpen />} label={t("seans.indir.klasoruAc")} accessibilityLabel={t("seans.indir.klasoruAcEtiketi")} onPress={() => void raporKlasorunuAc()} />
+    </View>
+  );
+}
+
 /**
  * UX-104 (B6, G5b-4a): sonuç kartında tek dokunuşla kaydın PDF'i (telefonda paylaş penceresi, bilgisayarda Raporlar klasörü;
  * `downloadFileWithAuth`). Kayıt yokken (yazılamadı / silindi) düğme yok. BG40: bilgisayarda düğme "gönder" demez; dosyanın adı, klasörü ve
@@ -892,12 +904,7 @@ function VeterinereGonder({ kayit, vurgulu }: { kayit: KayitSozu; /** Sıradaki 
           { kaydedildi: setKaydedilen },
         )}
       />
-      {kaydedilen ? (
-        <View testID="pet-rapor-kaydedildi" style={styles.dikey}>
-          <Text style={styles.metin} selectable>{t("seans.indir.raporlaraKaydedildiYalin", { ad: kaydedilen })}</Text>
-          <Button block variant="secondary" icon={<FolderOpen />} label={t("seans.indir.klasoruAc")} accessibilityLabel={t("seans.indir.klasoruAcEtiketi")} onPress={() => void raporKlasorunuAc()} />
-        </View>
-      ) : null}
+      {kaydedilen ? <RaporlaraKaydedildi testID="pet-rapor-kaydedildi" ad={kaydedilen} /> : null}
       {web ? <Text style={styles.kucuk}>{t("ai.hayvanSahibi.raporNasilGider")}</Text> : null}
     </View>
   );
@@ -1507,19 +1514,26 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const { showToast } = useToast();
+  // 2.4.5 #25: bilgisayarda dosya Raporlar klasörüne yazılır. Satır yalnız YAZILAN tabloya aittir — yeni sonuç gelince kaybolur.
+  const [kaydedilen, setKaydedilen] = useState<{ ad: string; metin: string } | null>(null);
   const web = Platform.OS === "web";
   return (
-    <View style={styles.satir}>
-      <Button grow variant="secondary" icon={<FileDown />} label={t("ai.disaAktar.csvIndir")} onPress={async () => {
-        const show = startJob(`csv:${dosyaAdi}`, showToast);
-        if (!(await csvIndir(dosyaAdi, csv()))) show(t("ai.disaAktar.olmadi"), "error");
-      }} />
-      <Button grow variant="secondary" icon={web ? <Copy /> : <Share2 />} label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
-        const show = startJob(`copy:${dosyaAdi}`, showToast);
-        const sonuc = await panoyaKopyala(csv());
-        if (!sonuc) show(t("ai.disaAktar.olmadi"), "error");
-        else if (sonuc === "kopyalandi") showToast(t("ai.disaAktar.kopyalandi"), "success"); // telefonda paylaşım sayfası kendisi söyler
-      }} />
+    <View style={styles.dikey}>
+      <View style={styles.satir}>
+        <Button grow variant="secondary" icon={<FileDown />} label={t("ai.disaAktar.csvIndir")} onPress={async () => {
+          const show = startJob(`csv:${dosyaAdi}`, showToast);
+          const metin = csv();
+          const sonuc = await csvIndir(dosyaAdi, metin, (ad) => setKaydedilen({ ad, metin }));
+          if (sonuc !== true) show(sonuc || t("ai.disaAktar.olmadi"), "error");
+        }} />
+        <Button grow variant="secondary" icon={web ? <Copy /> : <Share2 />} label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
+          const show = startJob(`copy:${dosyaAdi}`, showToast);
+          const sonuc = await panoyaKopyala(csv());
+          if (!sonuc) show(t("ai.disaAktar.olmadi"), "error");
+          else if (sonuc === "kopyalandi") showToast(t("ai.disaAktar.kopyalandi"), "success"); // telefonda paylaşım sayfası kendisi söyler
+        }} />
+      </View>
+      {kaydedilen?.metin === csv() ? <RaporlaraKaydedildi testID="sonuc-csv-kaydedildi" ad={kaydedilen.ad} /> : null}
     </View>
   );
 }

@@ -165,6 +165,9 @@ APP_ROOTS = [
     # yayinda degisir (goc partileri anahtar ekler) ve KODLA birlikte gitmeli: deps'te kalsalardi (1) her katalog degisikligi kliniklere
     # 1,49 GB indirtirdi, (2) yalniz app katmani guncellenince yeni kod ESKI katalogu okur, yeni anahtarlar anahtar adiyla gorunurdu.
     'PEMF_Backend/_internal/i18n',
+    # Y809 (2.4.5): kart yazilimi uyum kurali + onerilen imaj (~37 KB). DEPS'te kalsaydi kart surumu / kural her degistiginde kliniklere
+    # ~1,4 GB indirtirdi.
+    'PEMF_Backend/_internal/board_firmware',
     # TA (i) (OYZ4): lisans envanteri + tam metinler (LISANS_DOSYALARI) — exe'nin yaninda, her yayinda app katmaniyla tazelenir.
     'PEMF_Backend/THIRD_PARTY_LICENSES.md',
     'PEMF_Backend/licenses',

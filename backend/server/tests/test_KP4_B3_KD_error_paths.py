@@ -70,7 +70,7 @@ def _sd():
         ("olcum_eksik", {}, "ai.kalibrasyon.neden.olcumEksik", {}),
         ("cozum_yok", {}, "ai.kalibrasyon.neden.cozumYok", {}),
         ("kamera_duzlem_altinda", {}, "ai.kalibrasyon.neden.kameraDuzlemAltinda", {}),
-        ("izdusum_yuksek", {"px": 12.5}, "ai.kalibrasyon.neden.izdusumYuksek", {"px": "12.5"}),
+        ("izdusum_yuksek", {"px": 12.5}, "ai.kalibrasyon.neden.izdusumYuksek", {"px": "12,5"}),
         ("konum_yayilimi_az", {"cm": 3}, "ai.kalibrasyon.neden.konumYayilimiAz", {"cm": "3"}),
     ],
 )

@@ -170,12 +170,12 @@ BILDIRIMLER = [
     (
         "donanim.uyari.fazSenkron",
         {"hz": 120.0, "coil": 6, "esp_freq": 2.0},
-        "STM bobin-1 120.0 Hz çalışırken bobin 6 için 2.0 Hz istendi (≥50× ayrışma) — faz senkronu kilitlenmez, S3 DC-koruma latch'i devreye girebilir. Faz gerekmiyorsa sorun değil; gerekiyorsa frekansları yaklaştırın.",
+        "STM bobin-1 120,0 Hz çalışırken bobin 6 için 2,0 Hz istendi (≥50× ayrışma) — faz senkronu kilitlenmez, S3 DC-koruma latch'i devreye girebilir. Faz gerekmiyorsa sorun değil; gerekiyorsa frekansları yaklaştırın.",
     ),
     (
         "donanim.uyari.fazSenkronKisa",
         {"hz": 120.0, "coil": 6, "esp_freq": 2.0},
-        "STM bobin-1 120.0 Hz çalışırken bobin 6 için 2.0 Hz istendi (≥50× ayrışma) — faz senkronu kilitlenmez.",
+        "STM bobin-1 120,0 Hz çalışırken bobin 6 için 2,0 Hz istendi (≥50× ayrışma) — faz senkronu kilitlenmez.",
     ),
     (
         "seans.uyari.espErisilemez",

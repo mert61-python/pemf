@@ -333,6 +333,10 @@ _live_state = {
         # VAR — canlı durumun şekli seans türünden / sıradan bağımsız kalsın (D189 arayüz fikstürü kapısı).
         "odakDozMt": None,
         "odakBobinSayisi": None,
+        # 2.4.5 #16: seansın hastası, hedefi (veri değeri) ve Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); yoksa / seans bitince None.
+        "hastaAdi": None,
+        "hedef": None,
+        "baslatmaTuru": None,
         # ÖLÇÜLEN yoğunluk: STM'e bağlı MLX90393'ün seans boyunca gördüğü TEPE |B| (mT).
         # ⚠️ None = HİÇ ÖLÇÜM YOK (sensör bağlı değil / seans yok). 0.0 KOYULMAZ: aşağı
         # akış 0.0'ı "ölçüldü" sayar — bu deponun tekrarlayan arızası. Arayüz None iken
@@ -741,6 +745,51 @@ def cihaz_meta(tur: str, olay: str | None = None) -> dict:
     return {"tur": tur, "kanal": CIHAZ_BILDIRIM_TURLERI[tur], "olay": olay}
 
 
+# ── 2.4.5 #58 / #22 — ÇÖZÜLEN UYARI: neden ortadan kalkınca zil satırı `cozuldu` + `read` olur (Ana Ekran kırmızı kalmaz) ────────────
+#: «durma»: bobinler durmamış olabilir — kartın GERÇEK tüm-sıfır yanıtı ya da teyitli ACİL DURDUR çözer. «kilit»: kopma / kesinti / ACİL
+#: DURDUR uygulandı — ayrıca kilit AÇILMALI. Sınıf telefon türünden gelir; meta `cozum` verirse o geçerli. Listede olmayan tür ÇÖZÜLMEZ.
+_COZUM_SINIFI = {"BLD-1": "durma", "BLD-3": "kilit", "ACIL-DURDUR": "kilit"}
+#: Çözüm bekleyen satırlar: bildirim kimliği → {"sinif", "durdu": bu satırdan SONRA durma kanıtı geldi mi}. `_live_state_lock` altında.
+_cozum_bekleyen: dict[int, dict] = {}
+
+
+def _cozum_kaydet_locked(kimlik: int, meta: dict | None) -> None:
+    """Yeni ya da yinelenen uyarı satırını beklemeye alır: olay yeniden olduysa eski kanıt GEÇMEZ. Listeden düşen satırın kaydı silinir."""
+    tur = (meta or {}).get("tur")
+    sinif = (meta or {}).get("cozum") or _COZUM_SINIFI.get(tur)
+    if sinif:
+        # "ACİL DURDUR uygulandı" yalnız durdurma TEYİTLİYKEN yazılır (INC-D-52) → kanıtı baştan var, kilidin açılmasını bekler.
+        _cozum_bekleyen[kimlik] = {"sinif": sinif, "durdu": tur == "ACIL-DURDUR"}
+    if _cozum_bekleyen:
+        duran = {n.get("id") for n in _live_state["notifications"]}
+        for k in [k for k in _cozum_bekleyen if k not in duran]:
+            del _cozum_bekleyen[k]
+
+
+def uyarilari_coz(durdu: bool = False) -> bool:
+    """Nedeni ortadan kalkan uyarıları çözer — TEK yer. `durdu`: bobinlerin durduğu ŞU AN kanıtlandı (kartın tüm-sıfır yanıtı ya da
+    teyitli ACİL DURDUR); kilit açılınca (`Sıfırla`) argümansız çağrılır. Satırın metni ve düzeyi DEĞİŞMEZ (iz kalır); `cozuldu: true` +
+    `read: true` yazılır ve tam anlık görüntü yayınlanır. Yalnız GÖRÜNÜRLÜK — STOP / ACİL DURDUR'a dokunmaz (Ö.4-Y8). @return değişti mi."""
+    if not _cozum_bekleyen:
+        return False  # kart her sıfır yanıtında çağırır: bekleyen yokken kilit de yayın da yok
+    kilitli = estop_latch.mandalli_mi()
+    with _live_state_lock:
+        for b in _cozum_bekleyen.values():
+            b["durdu"] = b["durdu"] or durdu
+        cozulen = {k for k, b in _cozum_bekleyen.items() if b["durdu"] and (b["sinif"] == "durma" or not kilitli)}
+        for k in cozulen:
+            del _cozum_bekleyen[k]
+        satirlar = _live_state["notifications"]
+        degisen = [i for i, n in enumerate(satirlar) if n.get("id") in cozulen]
+        for i in degisen:
+            satirlar[i] = {**satirlar[i], "cozuldu": True, "read": True}
+        for k in [k for k, (kimlik, _t0) in _son_bildirim.items() if kimlik in cozulen]:
+            del _son_bildirim[k]  # aynı uyarı yeniden gelirse çözülmüş satırın sayacı değil YENİ satır
+    if degisen:
+        _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
+    return bool(degisen)
+
+
 def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
     """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`frontend/ui` `useDeviceNotice`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
     düzey / iki dilli metin / tekrar / zaman taşır: hasta adı, profil, dosya yolu YOK (kilit ekranı). Bulut push YOK — yalnız mevcut WS.
@@ -795,6 +844,7 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
     with _live_state_lock:
         birlesti, simdi = _tekrari_birlestir_locked(message, level)
         if birlesti:
+            _cozum_kaydet_locked(_son_bildirim[(level, message)][0], _BILDIRIM_META.get())
             return
         # Audit P3: ID artışını KİLİT altına al — paho MQTT callback + STM seri-loop thread'leri
         # aynı anda okuyup yazarsa iki bildirim aynı id'yi paylaşır (ID'ye göre dedup eden React
@@ -812,9 +862,12 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
             _live_state["notifications"].pop()
         if simdi is not None:
             _son_bildirim[(level, message)] = (notif["id"], simdi)
+        meta = _BILDIRIM_META.get()
+        _cozum_kaydet_locked(notif["id"], meta)
     _ws_broadcast_sync({"type": "notification", "data": notif})
-    meta = _BILDIRIM_META.get()
-    if meta:  # SHP-22: seçilmiş alt küme telefona (zil çift iletisi yukarıda birleşti → telefona da gitmez)
+    if meta and not meta.get(
+        "yalniz_zil"
+    ):  # SHP-22: seçilmiş alt küme telefona (zil çift iletisi yukarıda birleşti → telefona da gitmez)
         cihaz_bildirimi_yayinla(meta, notif.get("mesajlar") or {"tr": message}, level)
 
 
@@ -940,16 +993,24 @@ def stm_uyum_yaz(veri: dict) -> dict:
 
 #: OF1 e(i): arayüzün bant çizdiği kart güncelleme kodları (makine-okur; metin arayüz kataloğunda — sunucu metnine göre dallanılmaz).
 KART_GUNCELLEME_KODLARI = ("FW-YAKICI", "FW-STLINK")
+#: Y809 (2.4.5): kart denetiminin son hâli ve operatörün yapacağı iş (makine-okur; anlamları `update/firmware_manager.KD_*` / `EY_*`).
+KART_DURUMLARI = ("uyumlu", "guncellenecek", "internet_bekleniyor", "guncelleniyor", "basarisiz")
+KART_EYLEMLERI = ("yok", "internet", "seansi_bitir", "kilidi_ac", "yakici", "stlink", "destek")
 
 
 def kart_guncelleme_yaz(veri: dict) -> dict:
     """OF1 e(i) · Y321: otomatik kart güncellemesi GEREKLİ ama yapılamıyor (yakıcı yok `FW-YAKICI` / ST-Link seçilemedi `FW-STLINK`) →
     canlı durum + WS `kart_guncelleme`; `kod: None` bandı kaldırır. Yalnız GÖRÜNÜRLÜK — STOP / ACİL DURDUR'a dokunmaz (Ö.4-Y8).
-    `ayrinti` destek metnidir (teknik, Türkçe); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.*`)."""
+    `ayrinti` destek metnidir (teknik, Türkçe); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.*`).
+    Y809 (yalnız-ek): `durum` (kart yok / karar yok → None) · `eylem` · `kartSurum` / `hedefSurum` (kısa sürüm ya da "")."""
     v = veri if isinstance(veri, dict) else {}
     durum = {
         "kod": v.get("kod") if v.get("kod") in KART_GUNCELLEME_KODLARI else None,
         "ayrinti": str(v.get("ayrinti") or "")[:600],
+        "durum": v.get("durum") if v.get("durum") in KART_DURUMLARI else None,
+        "eylem": v.get("eylem") if v.get("eylem") in KART_EYLEMLERI else "yok",
+        "kartSurum": str(v.get("kartSurum") or "")[:20],
+        "hedefSurum": str(v.get("hedefSurum") or "")[:20],
     }
     with _live_state_lock:
         _live_state["kartGuncelleme"] = durum
@@ -983,18 +1044,25 @@ def estop_teyidi_yaz(teyitli: bool, kaynak: str = "estop", calisiyordu=_ALAN_YOK
             veri["calisiyordu"] = c
         _live_state["estopTeyit"] = veri
         _ws_broadcast_sync({"type": "estop_teyit", "data": dict(veri)})
+    if teyitli:
+        uyarilari_coz(durdu=True)
     return veri
 
 
 def estop_teyidi_stm_ack() -> bool:
-    """Kart GERÇEK bir ACK'le TÜM çıkışlarını sıfır bildirdi: bekleyen (teyitsiz) E-stop STM tarafından teyit edilir.
+    """Kart GERÇEK bir ACK'le TÜM çıkışlarını sıfır bildirdi: bekleyen (teyitsiz) E-stop STM tarafından teyit edilir ve «durmadı olabilir»
+    uyarıları çözülür (2.4.5 #58; kablo yeniden takılınca kanıt el sıkışmanın sıfır-duty yoklamasının yanıtıdır).
     Yalnız ESP kapalıyken (A-63: teyit STM'e göre) — ESP açıkken STM ACK'i ESP'yi teyit etmez. @return teyit verildi mi."""
+    if esp_etkin():
+        return False
     with _live_state_lock:
         mevcut = _live_state.get("estopTeyit")
-        if not mevcut or mevcut.get("teyitli") or esp_etkin():
-            return False
-    estop_teyidi_yaz(True, "stm_ack")
-    return True
+        bekliyor = bool(mevcut) and not mevcut.get("teyitli")
+    if bekliyor:
+        estop_teyidi_yaz(True, "stm_ack")
+    else:
+        uyarilari_coz(durdu=True)
+    return bekliyor
 
 
 def update_live_stm_status(connected: bool) -> None:
@@ -1052,6 +1120,9 @@ def update_live_session_state(
     odak_doz: float | None = None,
     odak_bobin: int | None = None,
     sure_isliyor: bool | None = None,
+    hasta_adi: str | None = None,
+    hedef: str | None = None,
+    baslatma_turu: str | None = None,
 ) -> bool:
     """React/WebSocket tarafındaki aktif tedavi özetini günceller. @return yazıldı mı (False = "aktif" yazımı ATLANDI).
 
@@ -1090,6 +1161,10 @@ def update_live_session_state(
                 # ODD K-11 (YALNIZ-EK): AI Pro ODAK seansında seçilen doz (mT, mühür) + planın sürdüğü bobin sayısı; yoksa None.
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
+                # 2.4.5 #16: "sürüyor" iletisiyle AYNI yazımda — ad sonradan gelince kart önce adsız ya da önceki hayvanla açılıyordu.
+                "hastaAdi": hasta_adi if is_active else None,
+                "hedef": hedef if is_active else None,
+                "baslatmaTuru": baslatma_turu if is_active else None,
                 "remainingMin": remaining_min,
                 "sureIsliyor": bool(sure_isliyor) if is_active and sure_isliyor is not None else None,
                 "elapsedSec": int(elapsed_sec),

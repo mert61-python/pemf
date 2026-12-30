@@ -420,16 +420,27 @@ def _fw_manifest_agi_kapali():
     """CY2 c2 · Y353-7 (sahip 30-11): STM 20 sn bağlanmazsa ürün firmware uyum varlığını GitHub'dan okur (sahada tasarım gereği).
     Süit bu ağ yoluna ÇIKMASIN: `PEMF_FW_MANIFEST_AG=0` (yalnız '0' kapatır; tanımsız = ürünün bugünkü davranışı). Ağ kolunu
     ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/server/tests/test_CY2c2_fw_manifest_net_isolation_key_IG948.py.
+    Y809 (2.4.5): uygulamayla gelen kural ve imaj da kapalıdır (`PEMF_FW_PAKET=0`): kaynaktan koşarken onlar bu deponun dosyalarıdır ve
+    internetsiz kolu "kart güncellenir"e çevirirdi — sahte yakıcı kurmayan bir test takılı GERÇEK karta yazabilirdi. Paket kolunu ölçen kapı
+    anahtarı kendisi siler: backend/server/tests/test_board_check_offline_and_every_connection_Y809.py. Süreç içi deneme kayıtları (aynı
+    kartı aynı açılışta ikinci kez yazmama) ve son kart kararı (kuralın ağdan mı paketten mi geldiği) testler arasında SIZMAZ.
     `_kabin_kamerasi_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
-    once = os.environ.get("PEMF_FW_MANIFEST_AG")
-    os.environ["PEMF_FW_MANIFEST_AG"] = "0"
+    once = {ad: os.environ.get(ad) for ad in ("PEMF_FW_MANIFEST_AG", "PEMF_FW_PAKET")}
+    for ad in once:
+        os.environ[ad] = "0"
+    fm = sys.modules.get("pemf_backend.update.firmware_manager")
+    if fm is not None:
+        fm._surec_denemeleri.clear()
+        fm._surec_kurtarmalari.clear()
+        fm._kart.update(durum=None, eylem=fm.EY_YOK, ag_okundu=True)
     try:
         yield
     finally:
-        if once is None:
-            os.environ.pop("PEMF_FW_MANIFEST_AG", None)
-        else:
-            os.environ["PEMF_FW_MANIFEST_AG"] = once
+        for ad, deger in once.items():
+            if deger is None:
+                os.environ.pop(ad, None)
+            else:
+                os.environ[ad] = deger
 
 
 @pytest.fixture(autouse=True)

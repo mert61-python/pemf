@@ -40,6 +40,7 @@ BUGUNKU = {
     "FRONTEND_DIST": "frontend/dist",
     "DEMA_DIST": "dema-simulator/dist",
     "ESKI_DEMA_DIST": "dema-terapi-simülatörü/dist",  # yalnız çalışma anı okur (2.4.4 boyunca); pakete yazılmaz
+    "KART_YAZILIMI": "board_firmware",  # Y809 (2.4.5): kart uyum kuralı + imajı, APP katmanı — bilinçli yeni yol
     "IKIZ_DIST": "ikiz/dist",  # DI2 (istem 98): dijital ikiz APP katmanı — bilinçli yeni yol
     "MODEL_MANIFESTI": "pemf_ai/ai_models_sha256.json",
     "AI_MODELLERI": "ai_models",
@@ -63,6 +64,7 @@ BUGUNKU = {
         "bin": "backend/server/bin",
         "moduller": "backend/server/modules",
         "pemf_ai": "backend/ai/src/pemf_ai",
+        "board_firmware": "assets/release",
     },
 }
 
@@ -92,6 +94,8 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
         "backend/ai/src/pemf_ai": "pemf_ai",
         "VERSION": ".",
         "frontend_version.json": ".",
+        "assets/release/firmware_uyum.json": "board_firmware",
+        "assets/release/firmware-images": "board_firmware/firmware-images",
     }
     assert dict(ps.URETILEN_GIRDILER) == {
         "frontend/ui/dist": "frontend/dist",

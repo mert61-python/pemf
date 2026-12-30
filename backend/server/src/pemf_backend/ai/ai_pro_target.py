@@ -785,7 +785,7 @@ def gorus_alani_on_cm():
 def kor_bolge_ipucu() -> str:
     """Numune HİÇ bulunamadığında ipucuna eklenen kör bölge cümlesi (kalibrasyonda ön kör şerit varsa); yoksa boş."""
     cm = gorus_alani_on_cm()
-    return "" if cm is None else " " + ceviri.t("ai.pro.ipucu.korBolge", cm=f"{cm:g}")
+    return "" if cm is None else " " + ceviri.t("ai.pro.ipucu.korBolge", cm=ceviri.kisa_sayi_metni(cm, 3))
 
 
 def secili_kamera_indeksi():
@@ -875,7 +875,7 @@ def kapi_metni(kod: str, olcum=None) -> str | None:
         return ceviri.t("ai.pemf.kapi.fantomDegil")
     if kod.startswith("kor_bolge_"):
         cm = gorus_alani_on_cm()
-        ek = "" if cm is None else " " + ceviri.t("ai.pemf.kapi.korBolgeOnSerit", cm=f"{cm:g}")
+        ek = "" if cm is None else " " + ceviri.t("ai.pemf.kapi.korBolgeOnSerit", cm=ceviri.kisa_sayi_metni(cm, 3))
         if kod == "kor_bolge_on":
             return ceviri.t("ai.pemf.kapi.korBolgeOn") + ek
         if kod == "kor_bolge_arka":

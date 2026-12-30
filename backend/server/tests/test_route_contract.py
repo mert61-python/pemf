@@ -139,6 +139,7 @@ GOLDEN_ROUTES = {
         "POST",
     ),  # Y342 (istem 63 YS3 e): İndir düğmelerinin Raporlar klasörünü cihazın kendi ekranından aç
     ("/api/history/pemf_vet_klasoru/ac", "POST"),  # DS-08 (2.4.4): Raporlar + Seans CSV'nin üst klasörü
+    ("/api/history/csv_kaydet", "POST"),  # 2.4.5 #25: petri / fantom sonucunun CSV'si Raporlar klasörüne
     ("/api/history/{session_id}", "DELETE"),
     ("/api/history/{session_id}", "GET"),
     ("/api/history/{session_id}/coil_runs.csv", "GET"),
@@ -342,4 +343,5 @@ def test_route_contract_unchanged():
     # → 161 (+2 DS-08: ai/log/delete_bulk POST + history/pemf_vet_klasoru/ac POST), 2026-12-28 (2.4.4 d24/sunucu)
     # → 163 (+2 BG79: session/interrupted GET + /{session_id}/seen POST), 2026-12-28 (2.4.4 d24/sunucu)
     # → 171 (+8 simülasyon hesabı: simulation/cat-runs POST, /{run_id} GET+DELETE, /result GET · simulation/elmer GET+DELETE, /download POST+DELETE), 2026-12-30 (2.4.5 #E1 · Y812)
-    assert len(current) == len(beklenen) == 171 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 172 (+1 #25 sonuç tablosu: history/csv_kaydet POST), 2026-12-30 (2.4.5 C şeridi)
+    assert len(current) == len(beklenen) == 172 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

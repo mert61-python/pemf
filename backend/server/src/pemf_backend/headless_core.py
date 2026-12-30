@@ -705,6 +705,7 @@ class HeadlessCore:
             self.stm_is_connected = bool(connected)  # gecisi kilit ALTINDA muhurle
             if not connected:
                 self._stm_kart_uid = None  # OF1b: kopan bağlantının UID'i sonraki karta YAPIŞMAZ
+                self._stm_kopus_no = getattr(self, "_stm_kopus_no", 0) + 1  # Y809: kimlik hangi bağlantıda okundu
             # Y285: MLX bekcisi yalniz bagliyken sayar; baglaninca izlenen bobinlerin suresi BU andan baslar. Hata gecisi BOZMAZ.
             try:
                 if connected:
@@ -752,6 +753,8 @@ class HeadlessCore:
             # D1.114 (B-4.6): oto-firmware yakmasından SONRA kart kimliği portu BIRAKMADAN bu okuyucudan alınır
             # (`stm_banner_isareti` / `stm_banner_bekle`) — sayaç + son satır, kilit altında.
             self._stm_banner_sayaci = int(getattr(self, "_stm_banner_sayaci", 0)) + 1
+            if uid_gecerli:
+                self._stm_banner_kopus_no = getattr(self, "_stm_kopus_no", 0)
             self._stm_son_banner = ham
         self._stm_uyumu_hesapla("banner")
 
@@ -796,6 +799,8 @@ class HeadlessCore:
             d["okunamadi"] = False
             d["dogrulanamadi"] = False
             self._stm_kart_uid = kimlik.kart_uid if uid_gecerli else None  # OF1b: resetsiz bağlantıda UID buradan
+            if uid_gecerli:
+                self._stm_sorgu_kopus_no = getattr(self, "_stm_kopus_no", 0)
         self._stm_uyumu_hesapla("kimlik sorgusu")
 
     def _stm_paket_yanitini_isle(self, satir: str) -> None:
@@ -918,6 +923,17 @@ class HeadlessCore:
         zaman buradan alır (`backend_service._karar_surumu`)."""
         with self._stm_state_lock:
             return self._stm_kanit()["sorgu"]
+
+    def stm_bu_baglanti_kimligi(self) -> tuple:
+        """Y809 (2.4.5): (banner kimliği, `STM_ID` kimliği) — YALNIZ son kopuştan SONRA okunanlar; okunmayan None.
+
+        `stm_kimlik` / sorgu yanıtı kopuşta silinmez (kart resetlenmeden bağlanınca ekran sürümü yitirmesin). Kart güncelleme kararı ise
+        her bağlantıda verilir: önceki kartın sürümü yeni takılan karta YAPIŞMAMALI."""
+        with self._stm_state_lock:
+            no = getattr(self, "_stm_kopus_no", 0)
+            banner = self.stm_kimlik if getattr(self, "_stm_banner_kopus_no", None) == no else None
+            sorgu = self._stm_kanit()["sorgu"] if getattr(self, "_stm_sorgu_kopus_no", None) == no else None
+            return banner, sorgu
 
     def stm_banner_bekle(self, isaret: int, sure: float) -> str | None:
         """D1.114 (B-4.6): `isaret`ten SONRA okunan ilk `STM_READY` satırını `sure` sn bekler (yoksa None).

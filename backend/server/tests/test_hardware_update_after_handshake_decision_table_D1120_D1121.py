@@ -279,7 +279,7 @@ def tetik(monkeypatch):
     kilit = threading.Lock()
     davranis = {"olcum_sure": 0.0}
 
-    def _kayitci(core, logger, *, yalniz_olcum=False):
+    def _kayitci(core, logger, *, yalniz_olcum=False, kart_degisti=None):
         bas = time.monotonic()
         if yalniz_olcum and davranis["olcum_sure"]:
             time.sleep(davranis["olcum_sure"])
@@ -298,9 +298,10 @@ def _bekle(kosul, sure=3.0):
         time.sleep(0.02)
 
 
-def test_KRITIK_yeniden_baglanma_IKINCI_karar_URETMEZ(tetik, monkeypatch):
+def test_KRITIK_ilk_karar_EL_SIKISMADAN_once_verilmez_yeniden_baglanma_YENI_karar_uretir(tetik, monkeypatch):
+    """Y809 (2.4.5): "süreç başına BİR karar" kuralı kalktı — program açıkken takılan başka kart da denetlenir. Ard arda gelen bağlantıların
+    birleşmesi ve yan yana koşmaması: test_board_check_offline_and_every_connection_Y809.py."""
     import logging
-    import time
 
     bs, cagrilar, _ = tetik
     monkeypatch.setattr(bs, "DONANIM_KARAR_YEDEK_S", 30.0)
@@ -308,11 +309,10 @@ def test_KRITIK_yeniden_baglanma_IKINCI_karar_URETMEZ(tetik, monkeypatch):
     bs._donanim_guncellemesi_kur(_Cekirdek(), logging.getLogger("d1121"), bus)
     assert "hardware.stm.connected" in bus.geri, "karar STM bağlantı olayına bağlanmadı"
     assert cagrilar == [], f"karar el sıkışmadan ÖNCE verildi: {cagrilar}"
-    for _ in range(3):  # el sıkışma + iki yeniden bağlanma
+    for n in (1, 2):  # el sıkışma + yeniden bağlanma
         bus.geri["hardware.stm.connected"](object())
-    _bekle(lambda: cagrilar)
-    time.sleep(0.3)
-    assert [c["olcum"] for c in cagrilar] == [False], f"süreç başına BİR karar beklenirdi: {cagrilar}"
+        _bekle(lambda n=n: len(cagrilar) >= n)
+        assert [c["olcum"] for c in cagrilar] == [False] * n, f"{n}. bağlantının kararı yok: {cagrilar}"
 
 
 def test_KRITIK_kurulumdan_ONCE_baglanmissa_HEMEN_karar(tetik, monkeypatch):

@@ -565,6 +565,65 @@ def _rust_bolumu() -> str:
     )
 
 
+#: Y809 (2.4.5): kurulum paketi kart yazılımı imajını da taşır → imaja derlenen üçüncü taraf kod (kaynağı `firmware/stm32_pemf/Drivers`).
+#: Sürümler başlık dosyalarından (`__STM32F4xx_CMSIS_VERSION_*`, `__CM_CMSIS_VERSION_*`) ve sürücü kaynağından okunmuştur.
+_KART_YAZILIMI_BASLIGI = "### Kart yazılımı (`_internal/board_firmware/`)"
+KART_YAZILIMI_BILESENLERI = (
+    ("STM32F4xx HAL sürücüsü (STMicroelectronics)", "{hal}", "BSD-3-Clause"),
+    ("CMSIS aygıt dosyaları STM32F4xx (STMicroelectronics)", "2.6.11", "Apache-2.0"),
+    ("CMSIS-Core (M) (Arm Limited)", "5.6", "Apache-2.0"),
+    (
+        "newlib-nano (C kitaplığı, statik)",
+        "araç zinciriyle gelen",
+        "BSD türü izin veren lisanslar (newlib COPYING.NEWLIB)",
+    ),
+    ("libgcc (statik)", "araç zinciriyle gelen", "GPL-3.0 + GCC Runtime Library Exception"),
+)
+_HAL_KAYNAGI = KOK / "firmware" / "stm32_pemf" / "Drivers" / "STM32F4xx_HAL_Driver" / "Src" / "stm32f4xx_hal.c"
+
+
+def _hal_surumu() -> str:
+    """`__STM32F4xx_HAL_VERSION_MAIN / SUB1 / SUB2` (onaltılık) → noktalı sürüm."""
+    metin = _HAL_KAYNAGI.read_text(encoding="utf-8", errors="replace")
+    return ".".join(
+        str(int(re.search(rf"__STM32F4xx_HAL_VERSION_{ad}\s+\(0x([0-9A-Fa-f]+)U\)", metin).group(1), 16))
+        for ad in ("MAIN", "SUB1", "SUB2")
+    )
+
+
+def _kart_yazilimi_bolumu() -> str:
+    satirlar = "\n".join(f"| {ad} | {s.format(hal=_hal_surumu())} | {li} |" for ad, s, li in KART_YAZILIMI_BILESENLERI)
+    return (
+        f"\n{_KART_YAZILIMI_BASLIGI}\n\n"
+        "Kurulum paketi cihazın STM32 kartının yazılımını (`firmware-images/*.bin`) taşır; internet yokken de kart güncellenebilir.\n"
+        "Yazılım bize aittir; içine derlenen üçüncü taraf bileşenler aşağıdadır.\n\n"
+        "| Bileşen | Sürüm | Lisans |\n|---|---|---|\n" + satirlar + "\n\n"
+        "STM32F4xx HAL lisans metni (BSD-3-Clause):\n\n```text\n"
+        "Copyright (c) 2017 STMicroelectronics. All rights reserved.\n\n"
+        "Redistribution and use in source and binary forms, with or without modification,\n"
+        "are permitted provided that the following conditions are met:\n"
+        "1. Redistributions of source code must retain the above copyright notice, this\n"
+        "   list of conditions and the following disclaimer.\n"
+        "2. Redistributions in binary form must reproduce the above copyright notice,\n"
+        "   this list of conditions and the following disclaimer in the documentation\n"
+        "   and/or other materials provided with the distribution.\n"
+        "3. Neither the name of the copyright holder nor the names of its contributors\n"
+        "   may be used to endorse or promote products derived from this software\n"
+        "   without specific prior written permission.\n\n"
+        "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\n"
+        "ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\n"
+        "WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n"
+        "DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\n"
+        "FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n"
+        "DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\n"
+        "SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\n"
+        "CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\n"
+        "OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n"
+        "OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n```\n\n"
+        "Apache-2.0 metni: https://www.apache.org/licenses/LICENSE-2.0\n"
+    )
+
+
 def _yakici_bolumu() -> str:
     """OF1 b · Y321: kart yazılımı yakıcısının atfı — sürüm sabit listeden (`tools/build/stm32prog_dosyalari.json`)."""
     veri = json.loads(_YAKICI_LISTESI.read_text(encoding="utf-8"))
@@ -725,6 +784,7 @@ def main() -> int:
         + _npm_bolumu()
         + _yazi_tipi_bolumu()
         + _rust_bolumu()
+        + _kart_yazilimi_bolumu()
         + _stlink_bolumu()
         + _yakici_bolumu()
         + _lgpl_bolumu()

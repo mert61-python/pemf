@@ -173,9 +173,10 @@ def test_KRITIK_sahip_SUNUCUDA_cozulur_istemci_beyani_DEGIL():
     `payload.operator_email` yaz → KIRMIZI.
     """
     src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
-    assert "_operator_kimligi = cozumlenmis_operator(request, payload.operator_email)" in src, (
+    assert "        e = cozumlenmis_operator(request, payload.operator_email)\n        return e, " in src, (
         "seans sahibi artik SUNUCUDA cozulmuyor -> istemci baskasinin adina seans acabilir"
     )
+    assert "_operator_kimligi, _operator_adi = await kimlik_is_parcaciginda(_operator_karari)" in src
     assert "operator_email=_operator_kimligi or None" in src, "cozumlenmis kimlik DB'ye yazilmiyor"
 
 

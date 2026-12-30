@@ -3,13 +3,14 @@ import io
 import logging
 import math
 import os
+import re
 import time
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from pemf_backend.api.settings_router import rapor_kurum_alani
@@ -35,12 +36,15 @@ from pemf_backend.session.session_status import (
 
 
 def _sure_hucresi(seans: dict):
-    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük — 30 sn'lik seans "0" görünmez); ötekilerde
-    kayıtlı dakika."""
-    surus = seans.get("surus_sn")
-    if surus is None:
-        return seans.get("duration_minutes", "")
-    dk = round(surus / 60.0, 1)
+    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük); ötekilerde kayıtlı dakika. 1 dakikadan kısa
+    seansta gerçek süre iki ondalıkla (2.4.5 #19: 4 sn → 0,07; eskiden "0" / "0,1") — PDF tablosuyla aynı (R4-D.8). Kayıtlı dakika
+    0 iken damga ≥ 60 sn ise hiç sürülmemiş AI Pro seansıdır (INC-D-27) → 0."""
+    saniye, kayitli = seans.get("surus_sn"), seans.get("duration_minutes", "")
+    if saniye is None:
+        saniye = seans.get("damga_sn")
+        if kayitli != 0 or saniye is None or not 0 <= saniye < 60:
+            return kayitli
+    dk = round(saniye / 60.0, 2 if saniye < 60 else 1)
     return int(dk) if dk == int(dk) else dk
 
 
@@ -75,6 +79,13 @@ class HistoryBulkDeletePayload(BaseModel):
 
     session_ids: list[int] = []
     confirm: str = ""
+
+
+class SonucCsvPayload(BaseModel):
+    """Ekranın ürettiği sonuç tablosu (petri kuyuları, fantom tümörleri) — `csv_kaydet`."""
+
+    ad: str = Field(min_length=1, max_length=120)
+    metin: str = Field(min_length=1, max_length=1_000_000)
 
 
 # Canonical veri klasörü — api_server (gözlem-notu/KPI/AI-log) ile AYNI olmalı,
@@ -906,6 +917,22 @@ def raporlar_klasorunu_ac(request: Request):
     return _klasoru_ac(
         request, seans_alan_kaydi.raporlar_dizini, lambda yol: ceviri.t("gecmis.raporKlasoru.acilamadi", yol=yol)
     )
+
+
+@router.post("/csv_kaydet")
+def sonuc_csv_kaydet(request: Request, payload: SonucCsvPayload):
+    """2.4.5 #25: ekranın ürettiği sonuç tablosunu İndir'in öteki dosyaları gibi Raporlar klasörüne yazar (`_diske_kaydet`, Y342).
+    YALNIZ cihazın kendi ekranından: ağdaki istemci bu bilgisayara dosya yazdıramaz, "uzak" yanıtıyla dosyayı kendisi indirir. Basit
+    (ön-uçuşsuz) POST'u gövde modeli reddeder (422) — başka bir sayfa cihazın tarayıcısından dosya yazdıramaz.
+    Kapı: backend/server/tests/test_result_csv_to_reports_folder_S245_25.py"""
+    if not _masaustune_yazilir_mi(1, request):
+        return {"status": "uzak"}
+    ad = re.split(r"[\\/]", payload.ad)[-1].removesuffix(".csv") + ".csv"
+    try:
+        return _diske_kaydet(payload.metin.encode("utf-8-sig"), ad)
+    except OSError as e:
+        logger.error("Sonuc tablosu yazilamadi: %s", e)
+        raise http_error(e, ceviri.t("gecmis.hata.csvKaydedilemedi")) from None
 
 
 @router.post("/pemf_vet_klasoru/ac")

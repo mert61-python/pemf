@@ -243,6 +243,12 @@ datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 deploy_dir = os.path.join(project_path, 'infra', 'deploy')
 datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/deploy`)
 
+# Y809 (2.4.5): kart yazılımı uyum kuralı + önerilen imaj → `_internal/board_firmware` (APP kökü; `update/firmware_manager.paket_kurali`).
+# C0: ikisi de zorunlu. Kural ↔ imaj (SHA) kapısı: tools/build/tests/test_board_firmware_in_app_layer_Y809.py
+kart_dizini = os.path.join(project_path, 'assets', 'release')
+datas.append((os.path.join(kart_dizini, 'firmware_uyum.json'), _ps.PY.KART_YAZILIMI))
+datas.append((os.path.join(kart_dizini, 'firmware-images'), _ps.hedef(_ps.PY.KART_YAZILIMI + '/firmware-images')))
+
 # cloudflared (opt-in uzaktan erişim tüneli) — REPODA varsa bundle (offline saha için elle eklenir)
 # C0: ÜRETİLEN / dış girdi (git dışı) — yoksa yukarıda adı basıldı; yayın paketinde paket yol tabanı KIRMIZI.
 cloudflared_dir = os.path.join(project_path, 'backend', 'server', 'bin', 'cloudflared')

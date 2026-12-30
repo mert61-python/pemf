@@ -60,6 +60,10 @@ ESKI_DEMA_DIST = "dema-terapi-simülatörü/dist"
 # DI2 (istem 98 · Y436): dijital ikiz — öğrencinin çevrimdışı derlemesi (FastAPI '/ikiz'). APP katmanı (`make_base_zip.APP_ROOTS`
 # `_internal/ikiz`). Kaynak `frontend/digital-twin/dist` varsa ve `ikiz-paketi.json` tutarsa gömülür; yoksa pakette yok.
 IKIZ_DIST = "ikiz/dist"
+# Y809 (2.4.5): kart yazılımı uyum kuralı (`firmware_uyum.json`) + kuralın önerdiği imaj (`firmware-images/<ad>.bin`) — internetsiz klinikte de
+# kart denetlenir ve güncellenir (`update/firmware_manager.paket_kurali`). APP katmanı: DEPS'te dursaydı her kural değişikliği sahada ~1,4 GB
+# indirtirdi. Kaynakta ikisi `assets/release/` altındadır (KAYNAK_DIZINI).
+KART_YAZILIMI = "board_firmware"
 # C6 (istem 91): paket içi yol → kaynaktaki DERLEME ÇIKTISI (depo köküne göre). Kaynaktan koşan sunucu (`path_utils.packaged_resource_path`,
 # yalnız donmamış kip) ve derleme tarafı (`package_contract.URETILEN_GIRDILER`) AYNI tabloyu okur → kök `frontend/dist` aynası kalktı:
 # ayna bayatladığında kaynaktan koşan sunucu ESKİ arayüzü sunardı. Donmuş EXE bu tabloyu HİÇ kullanmaz.
@@ -73,6 +77,7 @@ KAYNAK_DIZINI = {
     "bin": "backend/server/bin",
     "moduller": "backend/server/modules",
     KORUMALI_PAKET: "backend/ai/src/pemf_ai",
+    "board_firmware": "assets/release",
 }
 # Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
 MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"

@@ -143,6 +143,10 @@ def _dunya(o, kart: _Kart, varlik: dict, bayrak: str | None = None) -> dict:
             once = o.hc.stop_all_cagri
             o.api._emergency_stop_all("v27-pencere")
             kayit["estop_pencere"].append(o.hc.stop_all_cagri - once)
+            # Y809: ACİL DURDUR kilidi kapalıyken SONRAKİ yakma başlamaz → operatör kilidi açar (sonraki açılışın ön koşulu).
+            from pemf_backend.device import estop_latch
+
+            estop_latch.sifirla("v27-operatör")
             kart.n += 1
             return 0, "Flash written and verified! jolly good!"
         if "read" in arg:

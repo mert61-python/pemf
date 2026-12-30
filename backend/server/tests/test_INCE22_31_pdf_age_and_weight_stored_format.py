@@ -48,17 +48,17 @@ YASLAR = [
     ("0.01", "1 ay", "1 month"),  # 0.12 → en az 1
     ("0.375", "5 ay", "5 months"),  # 4.5 → 5 (yarım YUKARI, arayüz Math.round; banker yuvarlaması 4 derdi)
     ("0,5", "6 ay", "6 months"),  # TR virgül
-    ("1", "1 yıl", "1 year"),
-    ("3", "3 yıl", "3 years"),
-    ("2.5", "2,5 yıl", "2.5 years"),
-    ("12.25", "12,25 yıl", "12.25 years"),  # yuvarlanmaz
-    ("0", "0 yıl", "0 years"),
-    (" 3 ", "3 yıl", "3 years"),
+    ("1", "1 yaş", "1 year"),
+    ("3", "3 yaş", "3 years"),
+    ("2.5", "2,5 yaş", "2.5 years"),
+    ("12.25", "12,25 yaş", "12.25 years"),  # yuvarlanmaz
+    ("0", "0 yaş", "0 years"),
+    (" 3 ", "3 yaş", "3 years"),
 ]
 
 
 @pytest.mark.parametrize("kayit,tr,en", YASLAR)
-def test_INCE22_yas_arayuz_karti_gibi_AY_ya_da_YIL(kayit, tr, en):
+def test_INCE22_yas_arayuz_karti_gibi_AY_ya_da_YAS(kayit, tr, en):
     assert (_yas("tr", kayit), _yas("en", kayit)) == (tr, en)
 
 

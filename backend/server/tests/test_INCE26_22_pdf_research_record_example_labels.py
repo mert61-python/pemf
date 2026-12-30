@@ -159,7 +159,7 @@ def test_INCE22_arastirma_kaydinda_DOLU_yas_agirlik_BASILIR(o, dil):
     etiketler, d = _satirlar(_baslik(o, dil, dict(ORNEK, age="2", weight="0.03")))
     assert etiketler == B[dil]["ornekDolu"], f"dolu yaş / ağırlık satırı düştü ({dil}): {etiketler}"
     # INC-E-22 / INC-E-31 (2): arayüz kartı biçimi
-    beklenen = {"tr": ("2 yıl", "0,03 kg"), "en": ("2 years", "0.03 kg")}[dil]
+    beklenen = {"tr": ("2 yaş", "0,03 kg"), "en": ("2 years", "0.03 kg")}[dil]
     assert (d[B[dil]["ornekDolu"][1]], d[B[dil]["ornekDolu"][4]]) == beklenen, d
 
 

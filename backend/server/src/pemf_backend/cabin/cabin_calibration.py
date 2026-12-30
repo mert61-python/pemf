@@ -151,9 +151,9 @@ def neden_metni(kod: str, **ek) -> str:
     if kod == "kamera_duzlem_altinda":
         return ceviri.t("ai.kalibrasyon.neden.kameraDuzlemAltinda")
     if kod == "izdusum_yuksek":
-        return ceviri.t("ai.kalibrasyon.neden.izdusumYuksek", px=str(ek.get("px", "?")))
+        return ceviri.t("ai.kalibrasyon.neden.izdusumYuksek", px=ek.get("px", "?"))
     if kod == "konum_yayilimi_az":
-        return ceviri.t("ai.kalibrasyon.neden.konumYayilimiAz", cm=str(ek.get("cm", "?")))
+        return ceviri.t("ai.kalibrasyon.neden.konumYayilimiAz", cm=ek.get("cm", "?"))
     return kod
 
 
@@ -423,7 +423,9 @@ def _yanit(r: dict) -> dict:
     nedenler = [
         {
             "kod": n,
-            "metin": neden_metni(n, px=r.get("izdusum_hatasi_px"), cm=f"{sd.KONUM_YAYILIM_ESIGI_MM / 10.0:g}"),
+            "metin": neden_metni(
+                n, px=r.get("izdusum_hatasi_px"), cm=ceviri.kisa_sayi_metni(sd.KONUM_YAYILIM_ESIGI_MM / 10.0)
+            ),
         }
         for n in r.get("nedenler") or []
     ]
@@ -768,7 +770,10 @@ def kalibrasyon_kaydet(g: HesaplaGirdisi):
     if not r.get("gecerli"):
         raise HTTPException(status_code=422, detail={"mesaj": ceviri.t("ai.kalibrasyon.reddedildi"), "sonuc": y})
     if r.get("lens_uyarisi") and not g.lensUyarisiniOnayla:
-        fark = {"yatay": f"{y['lensYatayFarkiCm'] or 0:.1f}", "dikey": f"{y['lensDikeyFarkiCm'] or 0:.1f}"}
+        fark = {
+            "yatay": ceviri.sayi_metni(y["lensYatayFarkiCm"] or 0, 1),
+            "dikey": ceviri.sayi_metni(y["lensDikeyFarkiCm"] or 0, 1),
+        }
         raise HTTPException(
             status_code=409,
             detail={
@@ -957,7 +962,10 @@ def kalibrasyon_taban(g: TabanGirdisi):
         raise HTTPException(status_code=409, detail=ceviri.t("ai.kalibrasyon.lensYuksekligiYok"))
     yukseltme_cm = float(lens_taban) - float(g.lensUzaklikCm) if _sonlu(g.lensUzaklikCm) else float("nan")
     if not _sonlu(yukseltme_cm) or not (-0.5 <= yukseltme_cm <= sd.TABAN_YUKSELTME_AZAMI_MM / 10.0):
-        sinir = {"lens": f"{float(lens_taban):g}", "azami": f"{sd.TABAN_YUKSELTME_AZAMI_MM / 10.0:g}"}
+        sinir = {
+            "lens": ceviri.kisa_sayi_metni(lens_taban),
+            "azami": ceviri.kisa_sayi_metni(sd.TABAN_YUKSELTME_AZAMI_MM / 10.0),
+        }
         raise HTTPException(status_code=422, detail=ceviri.t("ai.kalibrasyon.tabanGecersiz", **sinir))
     ayar = {
         "yukseltme_mm": round(max(0.0, yukseltme_cm) * 10.0, 2),
@@ -1013,7 +1021,7 @@ def kalibrasyon_sahne_yenile(_g: BosGovde):
     kucuk = bool(s.get("olculdu")) and float(s.get("kayma_px", 1e9)) <= sd.SAHNE_YENILEME_ESIGI_PX
     if not kucuk or (ka is not None and not ka["gecti"]):
         _denetim_izi("kabin_kalibrasyonu_sahne_yenileme_reddedildi", {"sahne": s, "kuyu_araligi": ka})
-        kayma = {"px": str(s.get("kayma_px", "?")), "esik": f"{sd.SAHNE_YENILEME_ESIGI_PX:g}"}
+        kayma = {"px": s.get("kayma_px", "?"), "esik": ceviri.kisa_sayi_metni(sd.SAHNE_YENILEME_ESIGI_PX)}
         raise HTTPException(status_code=409, detail=ceviri.t("ai.kalibrasyon.sahneYenilemeBuyuk", **kayma))
     kayit = {
         "tarih": sd.zaman_damgasi(),

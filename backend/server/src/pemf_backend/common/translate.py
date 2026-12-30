@@ -181,7 +181,8 @@ def _bul(duz: dict[str, str], anahtar: str, p: dict) -> str | None:
 
 
 def t(anahtar: str, dil: str | None = None, **p) -> str:
-    """Anahtar → metin (istek dilinde). `{{ad}}` yer tutucular `p`'den; `count` verilirse `_one` / `_other` seçilir."""
+    """Anahtar → metin (istek dilinde). `{{ad}}` yer tutucular `p`'den; `count` verilirse `_one` / `_other` seçilir. Ondalık sayı (float)
+    dilin ayracıyla yazılır (2.4.5 #5: "7.83" ↔ "7,83"); metin olarak verilen değer AYNEN — basamak isteyen `sayi_metni` kullanır."""
     d = gecerli_dil(dil) or etkin_dil()
     k = kataloglar()
     metin = _bul(k.get(d, {}), anahtar, p)
@@ -196,7 +197,8 @@ def t(anahtar: str, dil: str | None = None, **p) -> str:
     def doldur(m):
         ad = m.group(1)
         if ad in p and p[ad] is not None:
-            return str(p[ad])
+            deger = str(p[ad])
+            return deger.replace(".", ",") if isinstance(p[ad], float) and d == "tr" else deger
         if _kati():
             raise KeyError(f"ceviri: '{anahtar}' için '{ad}' yer tutucusu verilmedi")
         return ""

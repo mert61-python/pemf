@@ -5,15 +5,20 @@
  * - `csvMetni`: biçim dilden (BG10) — Türkçe: ayraç ";" + ondalık virgül (Türkçe Excel'in liste ayracı; virgülle her satır tek hücreye
  *   yığılıyordu), İngilizce: "," + nokta. Sunucudaki eşi `common/export_format.py:CsvWriter`; `sep=;` satırı YOK (Excel onu görünce BOM'u
  *   yok sayıp Türkçe harfleri bozar). Ayraç / tırnak / satır sonu içeren hücre tırnaklanır, tırnak ikilenir; null → boş.
- * - `csvIndir`: web → Blob + `<a download>` (CabinCalibrationPack deseni); telefon → önbelleğe yaz + paylaşım sayfası
- *   (expo-sharing). Başta UTF-8 BOM: Excel Türkçe harfleri bozmasın.
+ * - `csvIndir`: bilgisayarda (sunucu bu makinede) → sunucu Raporlar klasörüne yazar, `kaydedildi(ad)` çağrılır (2.4.5 #25: eskiden
+ *   İndirilenler'e düşüyor, yeri söylenmiyordu); başka tarayıcıda Blob + `<a download>` (CabinCalibrationPack deseni); telefon → önbelleğe
+ *   yaz + paylaşım sayfası (expo-sharing). Başta UTF-8 BOM: Excel Türkçe harfleri bozmasın.
  * - `panoyaKopyala`: web → `navigator.clipboard`; telefonda pano modülü YOK (paket kurulmaz) → sistem paylaşım sayfası
  *   (içinde "Kopyala" var) → "kopyalandi" | "paylasildi" | null (çağıran web'de "kopyalandı" der; telefonda sayfa kendisi söyler).
- *   csvIndir başarıda true, aksi hâlde false (çağıran ileti gösterir); hata sessiz başarı OLMAZ.
+ *   csvIndir başarıda true, aksi hâlde false ya da sunucunun yazdığı neden (çağıran ileti gösterir); hata sessiz başarı OLMAZ.
  */
 import { Platform, Share } from "react-native";
 import * as FileSystemLegacy from "expo-file-system/legacy";
+import i18n from "i18next";
 import { etkinDilDegeri } from "@/i18n/state";
+import { apiPost } from "@/services/apiClient";
+import { backendBuMakinede } from "@/services/backendPlace";
+import { tanitimGecidiAcik } from "@/services/tourGateway";
 
 export type CsvHucre = string | number | null | undefined;
 
@@ -31,8 +36,20 @@ export function csvMetni(basliklar: string[], satirlar: CsvHucre[][]): string {
   return [basliklar, ...satirlar].map((r) => r.map(hucre).join(ayrac)).join("\r\n") + "\r\n";
 }
 
-export async function csvIndir(dosyaAdi: string, metin: string): Promise<boolean> {
+export async function csvIndir(dosyaAdi: string, metin: string, kaydedildi?: (ad: string) => void): Promise<boolean | string> {
   try {
+    // Tanıtımda örnek tablo hastanın Raporlar klasörüne yazılmaz; tarayıcı yolu sürer.
+    if (Platform.OS === "web" && backendBuMakinede() && !tanitimGecidiAcik()) {
+      let neden = i18n.t("seans.indir.hata");
+      const g = await apiPost<{ status: string; ad?: string } | null>("/history/csv_kaydet", { ad: dosyaAdi, metin }, null, {
+        silent: true, onHttpError: (_durum, detay) => { neden = detay || neden; },
+      });
+      if (g?.status === "success") {
+        kaydedildi?.(g.ad ?? dosyaAdi);
+        return true;
+      }
+      if (g?.status !== "uzak") return neden;
+    }
     if (Platform.OS === "web") {
       const url = URL.createObjectURL(new Blob([BOM + metin], { type: "text/csv;charset=utf-8" }));
       const a = document.createElement("a");
