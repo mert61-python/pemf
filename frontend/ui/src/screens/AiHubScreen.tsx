@@ -3664,7 +3664,7 @@ function RnaModule() {
     if (!file) return;
     ucus.baslat(async () => {
       const y = await rnaDegerlendir(file, isiHaritasi);
-      if (y.hata === undefined) logAiResult(hasta, "Böbrek RNA (KIRC)", `${y.veri.n_patients} hasta`, { moduleId: "kidney_rna", inputType: "csv", detail: y.veri });
+      if (y.hata === undefined) logAiResult(hasta, "Böbrek RNA (KIRC)", `${y.veri.n_patients} örnek`, { moduleId: "kidney_rna", inputType: "csv", detail: y.veri });
       return { ...y, girdi: file };
     });
   };

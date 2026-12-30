@@ -876,10 +876,10 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(isModuleOpen(u, "Böbrek RNA")).toBe(true);
     expect(u.getByText("Gen ekspresyon tablosundan KIRC sınıflandırması.")).toBeTruthy();
     expect(u.getByText("CSV formatı")).toBeTruthy();
-    expect(u.getByText("Satır = hasta, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
-    expect(u.getByText("1. sütun = hasta ID (metin)")).toBeTruthy();
+    expect(u.getByText("Satır = örnek, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
+    expect(u.getByText("1. sütun = örnek adı (metin)")).toBeTruthy();
     expect(u.getByText("CSV Seç")).toBeTruthy();
-    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 hasta)")).toBeTruthy();
+    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -890,10 +890,10 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     fireEvent.press(u.getByLabelText("Kidney RNA"));
     expect(isModuleOpen(u, "Kidney RNA")).toBe(true);
     expect(u.getByText("CSV format")).toBeTruthy();
-    expect(u.getByText("Row = patient, column = 20531 genes (in the training order)")).toBeTruthy();
-    expect(u.getByText("Column 1 = patient ID (text)")).toBeTruthy();
+    expect(u.getByText("Row = sample, column = 20531 genes (in the training order)")).toBeTruthy();
+    expect(u.getByText("Column 1 = sample name (text)")).toBeTruthy();
     expect(u.getByText("Choose CSV")).toBeTruthy();
-    expect(u.getByText("Show driver genes (up to 25 patients)")).toBeTruthy();
+    expect(u.getByText("Show driver genes (up to 25 samples)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
@@ -910,13 +910,13 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     });
     await bos();
     expect(tr.getByRole("header", { name: "1/2 örnekte KIRC işareti" })).toBeTruthy();
-    expect(tr.getByText("Hasta sayısı 2")).toBeTruthy();
+    expect(tr.getByText("Örnek sayısı 2")).toBeTruthy();
     expect(rowLabels(tr, "rna-tablo")).toEqual(["P1 · KIRC işareti · KIRC olasılığı %93 · Güven %93", "P2 · KIRC değil · KIRC olasılığı %20 · Güven %80"]);
     expect(tr.getByText("Sürükleyen genler: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek RNA (KIRC)");
-    expect(trKayit[0].summary).toBe("2 hasta");
+    expect(trKayit[0].summary).toBe("2 örnek");
     tr.unmount();
     mockApiPost.mockReset().mockResolvedValue(null);
     mockHastaNo += 1;
@@ -931,7 +931,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     });
     await bos();
     expect(en.getByRole("header", { name: "KIRC marker in 1/2 samples" })).toBeTruthy();
-    expect(en.getByText("Number of patients 2")).toBeTruthy();
+    expect(en.getByText("Number of samples 2")).toBeTruthy();
     expect(rowLabels(en, "rna-tablo")).toEqual(["P1 · KIRC marker · KIRC probability 93% · Confidence 93%", "P2 · Not KIRC · KIRC probability 20% · Confidence 80%"]);
     expect(en.getByText("Driver genes: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const enKayit = logKayitlari();
@@ -1290,7 +1290,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(u.getByText("Dikey")).toBeTruthy();
     expect(u.getByText("Yatay")).toBeTruthy();
     expect(u.getByText("Objektif")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0,0016 mm/px. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.")).toBeTruthy();
+    expect(u.getByText("1 piksel = 0,0016 mm. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.")).toBeTruthy();
     expect(u.getByText("Isı haritası üret (bölgesel model ilgisi)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
@@ -1306,7 +1306,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(u.getByText("Vertical")).toBeTruthy();
     expect(u.getByText("Horizontal")).toBeTruthy();
     expect(u.getByText("Objective")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0.0016 mm/px. Select the objective used for the capture; the accuracy of the measurements depends on it.")).toBeTruthy();
+    expect(u.getByText("1 pixel = 0.0016 mm. Select the objective used for the capture; the accuracy of the measurements depends on it.")).toBeTruthy();
     expect(u.getByText("Generate heat map (regional model attention)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
