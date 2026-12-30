@@ -74,6 +74,8 @@ interface Props {
   /** TE-14 (f) (tezgâh 15-12): seans yüzünden kilitli kartta NEDEN + ne yapılacağı (üst ekran seansın kaynağına göre verir). Yalnız
    *  kilit seanstan geliyorsa çizilir; bağlantı kilidinin kendi iletisi var. Durdur düğmesi hiçbir zaman kilitlenmez. */
   kilitNedeni?: string;
+  /** 2.4.5 #9: cihaz kilitli (ACİL DURDUR mandalı) — Başlat kapalı, nedeni ve yapılacağı. Durdur hiçbir zaman kilitlenmez. */
+  latchReason?: string;
   layout?: CoilRowLayout;
   /** Duty ve faz kutuları görünür mü ("Gelişmiş")? Kapalıyken üst satırdan farklı bir duty / faz satırda YAZAR: görünmeyen değerle sürüş olmaz. */
   showAdvanced?: boolean;
@@ -130,6 +132,7 @@ export function CoilParameterPanel({
   onBaslatmaUcusta,
   girisAcik = false,
   kilitNedeni,
+  latchReason,
   layout = "stacked",
   showAdvanced = true,
   selected = false,
@@ -464,9 +467,9 @@ export function CoilParameterPanel({
           icon={d.phone ? undefined : running ? <RefreshCw /> : <Play />}
           label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
           accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
-          accessibilityHint={disabled ? kilitNedeni : undefined}
+          accessibilityHint={disabled ? kilitNedeni : latchReason}
           onPress={() => void sendCommand(true)}
-          disabled={isDisabled || loading}
+          disabled={isDisabled || loading || latchReason !== undefined}
         />
       )}
       {running ? (

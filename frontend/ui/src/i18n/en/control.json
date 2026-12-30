@@ -175,6 +175,7 @@
     "onceBaglanin": "Connect to the device first — a session cannot be started without a connection.",
     "onceHedef": "Select the session goal first.",
     "onceHedefSecin": "Select the session goal first. The dose comes from the goal you select.",
+    "onceKilidiAcin": "Emergency stop is locked, so a session cannot start. Press “{{dugme}}” at the top of the page first.",
     "oneriAlinamadi": "The literature recommendation for \"{{hedef}}\" could not be fetched — the goal and the values were not changed (\"{{secili}}\" is selected). To try again, select \"{{hedef}}\" again.",
     "oneriAlinamadiBos": "The literature recommendation for \"{{hedef}}\" could not be fetched. \"{{secili}}\" is selected; enter the dose manually. To try again, select \"{{hedef}}\" again.",
     "oneriAlinamadiElle": "The literature recommendation for \"{{hedef}}\" could not be fetched — \"{{hedef}}\" stays selected and the values you entered are kept; the fields you did not edit still have their previous values, check them. To try again, select \"{{hedef}}\" again; if the recommendation arrives, it replaces the values you entered.",

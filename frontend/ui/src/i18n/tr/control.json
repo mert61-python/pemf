@@ -175,6 +175,7 @@
     "onceBaglanin": "Önce cihaza bağlanın — bağlantı yokken seans başlatılamaz.",
     "onceHedef": "Önce seans hedefini seçin.",
     "onceHedefSecin": "Önce seans hedefini seçin. Doz, seçtiğiniz hedefe göre gelir.",
+    "onceKilidiAcin": "Acil durdurma kilitli, seans başlatılamaz. Önce sayfanın üstündeki «{{dugme}}» düğmesine basın.",
     "oneriAlinamadi": "\"{{hedef}}\" için literatür önerisi alınamadı — hedef ve değerler değişmedi (\"{{secili}}\" seçili). Yeniden denemek için \"{{hedef}}\" hedefini yeniden seçin.",
     "oneriAlinamadiBos": "\"{{hedef}}\" için literatür önerisi alınamadı. \"{{secili}}\" seçili; dozu elle yazın. Yeniden denemek için \"{{hedef}}\" hedefini yeniden seçin.",
     "oneriAlinamadiElle": "\"{{hedef}}\" için literatür önerisi alınamadı — \"{{hedef}}\" seçili kaldı, yazdığınız değerler duruyor; yazmadığınız alanlar önceki değerinde, kontrol edin. Yeniden denemek için \"{{hedef}}\" hedefini yeniden seçin; öneri gelirse yazdığınız değerlerin yerine geçer.",

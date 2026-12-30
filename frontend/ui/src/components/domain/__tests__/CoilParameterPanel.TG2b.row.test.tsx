@@ -3,6 +3,7 @@
 const mockPost = jest.fn();
 jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPost(...a) }));
 
+import i18n from "i18next";
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
@@ -198,4 +199,13 @@ it("bilgisayarda çalışan bobinin düğmesi güncelleme simgesi, duranınki ba
     size.mockRestore();
   }
   expect(draw({ layout: "compact", ...RUNNING }).UNSAFE_queryAllByType(RefreshCw)).toHaveLength(0);
+});
+
+it("KRİTİK (2.4.5 #9): cihaz kilitliyken satırın Başlat'ı kapalı ve nedeni okunur; Durdur açık", () => {
+  const start = (u: ReturnType<typeof draw>) => u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi")).props;
+  const locked = draw({ latchReason: "KİLİT" });
+  expect([start(locked).accessibilityState.disabled, start(locked).accessibilityHint]).toEqual([true, "KİLİT"]);
+  expect(locked.getByLabelText(i18n.t("kontrol.panel.durdurEtiketi")).props.accessibilityState?.disabled).toBeFalsy();
+  locked.unmount();
+  expect(start(draw({})).accessibilityState.disabled).toBe(false);
 });

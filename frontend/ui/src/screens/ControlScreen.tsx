@@ -1100,10 +1100,15 @@ export function ControlScreen() {
   const satirDuzeni: CoilRowLayout = design.phone || alcak ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
 
+  // 2.4.5 #9: cihaz kilitliyken sunucu her başlatmayı reddeder → Başlat'lar kapalı, nedeni üstlerinde (karar her çizimde canlı durumdan).
+  const baslatKapali = baglantiYok || mandalAktif;
+  const kilitMetni = snapshot.estopMandali?.bostaKapanis === true ? t("guvenlik.mandal.pcKapandi") : t("kontrol.ekran.onceKilidiAcin", { dugme: t("guvenlik.mandal.sifirla") });
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+  ) : mandalAktif ? (
+    <LockReason text={kilitMetni} testID="kontrol-once-kilit" />
   ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
     <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
   ) : null;
@@ -1203,7 +1208,7 @@ export function ControlScreen() {
         icon={<Play />}
         label={t("kontrol.ekran.otomatikBaslat")}
         onPress={handleStartAuto}
-        disabled={loading || baglantiYok || hastaYok || autoLoading || elleDozBekliyor || dozBos}
+        disabled={loading || baslatKapali || hastaYok || autoLoading || elleDozBekliyor || dozBos}
         testID="kontrol-otomatik-baslat"
       />
     </View>
@@ -1313,6 +1318,7 @@ export function ControlScreen() {
             // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
             girisAcik={isActive && uygulaKaynagi === "bobin"}
             kilitNedeni={kilitNedeni}
+            latchReason={mandalAktif ? kilitMetni : undefined}
           />
         ))}
       </List>
@@ -1334,13 +1340,13 @@ export function ControlScreen() {
               {seansiYapanSatiri}
               <View style={styles.start} testID="kontrol-baslat-satiri">
                 <View style={styles.action} testID="kontrol-baslat-hucre">
-                  <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baglantiYok}
+                  <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baslatKapali}
                     testID="kontrol-toplu-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
                 </View>
                 <View style={styles.action} testID="kontrol-baslat-hucre">
                   <Button block variant="secondary" size="lg" icon={<SlidersVertical />} label={t("kontrol.ekran.bobinAyarlariylaBaslat")} onPress={handleStartBobin}
-                    disabled={loading || baglantiYok} testID="kontrol-bobin-ayarlariyla-baslat" />
+                    disabled={loading || baslatKapali} testID="kontrol-bobin-ayarlariyla-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
                 </View>
               </View>

@@ -37,6 +37,7 @@ jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -105,4 +106,36 @@ it("BG31: tek başına açılan bobinde 'seans bağlamı dışında' denmez, dur
   mockSnap = anlik({ coils: [bobin(1, true)] });
   const u = await ekran();
   expect(u.getByText("DONANIM ÇALIŞIYOR — 1 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.")).toBeTruthy();
+});
+
+describe("2.4.5 #9 — cihaz kilitliyken Başlat düğmeleri kapalı, nedeni üstlerinde", () => {
+  const STARTS: Record<string, string[]> = { manual: ["kontrol-toplu-baslat", "kontrol-bobin-ayarlariyla-baslat"], automatic: ["kontrol-otomatik-baslat"] };
+  const REASON = () => T("kontrol.ekran.onceKilidiAcin", { dugme: T("guvenlik.mandal.sifirla") });
+  const off = (u: Awaited<ReturnType<typeof ekran>>, id: string) => u.getByTestId(id).props.accessibilityState.disabled;
+
+  it.each(Object.entries(STARTS))("KRİTİK SIRA (geç gelen kilit): %s — kilit gelince kapanır ve neden yazar, açılınca döner", async (tab, ids) => {
+    const u = await ekran();
+    await act(async () => { fireEvent.press(u.getByTestId(`kontrol-sekme-${tab}`)); });
+    await act(async () => { await new Promise((r) => { setTimeout(r, TAP_GUARD_MS + 20); }); }); // sekme değişince ilk basış yutulur (BG92)
+    if (tab === "automatic") for (const id of ["kontrol-hedef-0", "kontrol-oneri-elle-sec"]) await act(async () => { fireEvent.press(u.getByTestId(id)); });
+    if (tab === "automatic") for (const box of ["frekansHz", "dutyYuzde", "sureDk"]) await act(async () => { fireEvent.changeText(u.getByLabelText(T(`kontrol.panel.${box}`)), "20"); });
+    const state = () => [ids.map((id) => off(u, id)), u.queryAllByText(REASON()).length];
+    expect(state()).toEqual([ids.map(() => false), 0]);
+    mockSnap = anlik({ estopMandali: { aktif: true, neden: "manual" } });
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(state()).toEqual([ids.map(() => true), 1]);
+    mockSnap = anlik({ estopMandali: { aktif: false } });
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(state()).toEqual([ids.map(() => false), 0]);
+  });
+
+  it("bilgisayardaki uygulama kapatıldıysa «Kilidi aç» düğmesi yoktur → neden onu istemez; ACİL DURDUR ve Durdur açık kalır", async () => {
+    mockSnap = anlik({ estopMandali: { aktif: true, neden: "uygulama_kapanisi", bostaKapanis: true } });
+    const u = await ekran();
+    await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
+    expect(u.getByTestId("kontrol-once-kilit")).toHaveTextContent(T("guvenlik.mandal.pcKapandi"));
+    expect(off(u, "kontrol-toplu-baslat")).toBe(true);
+    expect(off(u, "kontrol-durdur")).toBe(false);
+    expect(u.getByTestId("kontrol-acil-durdur-tum").props.accessibilityState?.disabled).toBeFalsy();
+  });
 });
