@@ -34,6 +34,7 @@ import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useRetryOnReconnect } from "@/hooks/useRetryOnReconnect";
 import { useSidePanel } from "@/hooks/useSidePanel";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
@@ -252,6 +253,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   const unpaired = useUnpaired(fetchHistory);
 
   // Açılışta ve aranan değişince. Arama silinince / hasta süzgeci kalkınca liste baştan kurulur (arada eksik günler kalmasın).
+  useRetryOnReconnect(loadError, fetchHistory);
   const opened = useRef(false);
   useEffect(() => {
     void load(!searchPage || !opened.current, opened.current);

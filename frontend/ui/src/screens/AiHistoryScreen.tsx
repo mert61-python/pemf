@@ -30,6 +30,7 @@ import { useUserMode } from "@/context/UserModeContext";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useRetryOnReconnect } from "@/hooks/useRetryOnReconnect";
 import { useSidePanel } from "@/hooks/useSidePanel";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { deleteAiRecords } from "@/services/aiRecordDelete";
@@ -199,6 +200,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     setLoading(false);
   }, []);
   const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti
+  useRetryOnReconnect(error, load);
 
   // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ kayıtları siler
   // (backend kapsamı); sahipsizler ve başka hekimlerinki yalnız cihazın kendi ekranından. Metin gerçeği söyler.

@@ -15,6 +15,7 @@ import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useRetryOnReconnect } from "@/hooks/useRetryOnReconnect";
 import { useSidePanel } from "@/hooks/useSidePanel";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
@@ -309,6 +310,7 @@ export function PatientScreen() {
   useEffect(() => {
     loadPatients();
   }, []);
+  useRetryOnReconnect(loadError, loadPatients); // bilgisayar geri gelince liste kendini yeniler
 
   useEffect(
     () =>
