@@ -226,7 +226,8 @@ def test_CRITICAL_a_measurement_begun_for_the_previous_patient_is_dropped(o, mon
     inside, release, calls = threading.Event(), threading.Event(), []
 
     def localize(frame, oid, quality, **k):
-        calls.append((oid, (air._ai_organ_cache.get("hazirlik_kimligi") or {}).get("patient_id")))
+        c = air._ai_organ_cache
+        calls.append((oid, (c.get("hazirlik_kimligi") or {}).get("patient_id"), c["localized"]))
         if len(calls) == 1:
             inside.set()
             assert release.wait(10)
@@ -245,6 +246,6 @@ def test_CRITICAL_a_measurement_begun_for_the_previous_patient_is_dropped(o, mon
     thread.join(10)
     air._ai_hazirlik_active = False
     assert not thread.is_alive()
-    assert calls[:2] == [(2, "hasta-1"), (2, "hasta-2")]
+    assert calls[:2] == [(2, "hasta-1", False), (2, "hasta-2", False)], "Mia'nın ölçümü Tom'a yazıldı"
     c = air._ai_organ_cache
     assert (c["x_mm"], c["hazirlik_kimligi"]["patient_id"]) == (7.0, "hasta-2")
