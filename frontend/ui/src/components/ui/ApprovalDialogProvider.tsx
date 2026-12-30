@@ -182,6 +182,8 @@ const createStyles = (d: Design) =>
     icon: { width: d.control.icon + 7 },
     title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
     text: { color: colors.text, fontSize: d.type.body, lineHeight: Math.round(d.type.body * 1.45) },
-    actions: { flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },
-    action: d.phone ? { flex: 1 } : { minWidth: 136, maxWidth: "60%" },
+    // Telefonda üç düğme («Rapor hazır») tek satıra sığmaz: asıl eylem kendi satırında, en üstte. Bölünen satır düğmenin en dar hâlinden
+    // (`Button` › `dismiss`) küçük olursa düğmeler üst üste biner (2.4.5 #24).
+    actions: { flexDirection: "row", flexWrap: d.phone ? "wrap-reverse" : "nowrap", justifyContent: "flex-end", gap: d.space.md },
+    action: d.phone ? { flexGrow: 1, flexBasis: d.control.main * 2 + d.space.lg } : { minWidth: 136, maxWidth: "60%" },
   });
