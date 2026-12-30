@@ -122,6 +122,7 @@ _R244_BASLATICI = {
     "launcher/core/src/lib.rs",  # DC-01 / BG97: iki yeni modülün kaydı
     "launcher/core/src/single_instance.rs",  # DC-01 (INC-C-36): ikinci başlatıcı açık olanı öne getirir (yeni)
     "launcher/core/src/overall_progress.rs",  # BG97: akışın tek toplam yüzdesi (yeni)
+    "launcher/core/src/lock_retry.rs",  # R4-P.1 (yeni): takas, klasörü başka süreç tutuyorsa bekleyip yineler
     *(
         f"launcher/app/ui/fonts/inter-{k}.woff2" for k in (400, 600, 700, 800)
     ),  # TG 61: uygulamanın yazı tipi, ağsız (yeni)
@@ -255,6 +256,7 @@ _R244_KENDI_TABANINDAN = {
     "launcher/core/src/lib.rs": "DC-01 / BG97: `single_instance` ve `overall_progress` modüllerinin kaydı",
     "launcher/core/src/single_instance.rs": "DC-01 (yeni): ikinci başlatıcı açık olanı öne getirir",
     "launcher/core/src/overall_progress.rs": "BG97 (yeni): akışın tek toplam yüzdesi",
+    "launcher/core/src/lock_retry.rs": "R4-P.1 (yeni): takasta klasörü başka süreç tutuyorsa kısa süre bekleyip yineler",
     "launcher/core/src/update_approval.rs": "DC-08: kurulamayan paket özette ayrı söylenir",
     **{
         f"launcher/app/ui/fonts/inter-{k}.woff2": "TG 61 (yeni): uygulamanın yazı tipi, ağsız"

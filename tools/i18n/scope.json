@@ -370,7 +370,7 @@
    "aciklama": "launcher Rust iletileri — çekirdek (launcher/core)",
    "durum": "tamam",
    "metin": 139,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 22
   },
   {
    "ad": "launcher-11d-nsis",
@@ -19746,6 +19746,17 @@
    "not": ""
   },
   "launcher/core/src/lib.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "launcher/core/src/lock_retry.rs": {
    "yuzey": "launcher",
    "grup": "launcher-11c-rust-cekirdek",
    "sira": 11,
