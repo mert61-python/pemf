@@ -4619,17 +4619,19 @@ mod kp2_testleri {
         fs::write(yeni.join("x"), b"Y").unwrap();
         let _yeni_kilit = fs::File::open(yeni.join("x")).unwrap(); // kalıcı: yeni ağaç hiç taşınamaz
         let eski_exe = eski.join("PEMF_Backend").join(crate::platform::backend_exe_name());
-        let tutan = std::thread::spawn(move || loop {
-            if let Ok(f) = fs::File::open(&eski_exe) {
-                break f; // ilk adım biter bitmez eski ağaç da kilitlenir
-            }
-        });
+        // ilk adım biter bitmez eski ağaç da kilitlenir
+        let tutan = std::thread::spawn(move || std::iter::repeat_with(|| fs::File::open(&eski_exe)).flatten().next());
         let r = atomik_takas(&root);
         drop(tutan.join().unwrap());
         assert!(matches!(&r, Err(FlowError::GeriAlinamadi(m)) if m.contains("GERİ ALINAMADI")), "{r:?}");
         assert!(onarim_gerekir_mi(&r.unwrap_err()));
         assert_eq!(exe_icerigi(&eski), b"ESKI-EXE", "çalışan sürüm kayboldu");
         assert!(!install::runtime_dir(&root).exists());
+
+        // Geri konacak eski sürüm hiç yoksa hata AYNEN döner: "GERİ ALINAMADI" demek olmayan bir sürümden söz ederdi.
+        let bos = tempfile::tempdir().unwrap();
+        let r = atomik_takas(bos.path());
+        assert!(matches!(&r, Err(FlowError::Io(io)) if io.kind() == std::io::ErrorKind::NotFound), "{r:?}");
     }
 
     /// Yarım takas kurtarma: runtime VAR ama yapısal bozuk + (a) yedek YOK → false; (b) yedek var ama kök listesi yok (geri
