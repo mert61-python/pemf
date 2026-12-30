@@ -769,8 +769,8 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
         <ModelChoiceCards modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} kilitli kilitNedeni="K" kurulum={{ fantom: "hazir", petri: "eksik" }} arastirmaAcik={false} />,
       ),
     );
-    for (const s of ["Model kurulu", "Araştırma model paketi bu cihazda kurulu değil", "Deneysel — şimdilik yalnız görüntüleme"]) expect(k).toContain(s);
-    expect(k).toContain("Bu sürümde fantom/petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz.");
+    for (const s of ["Model kurulu", "Araştırma model paketi bu cihazda kurulu değil", "AI Pro sürüşü bu cihazda kapalı — yalnız görüntüleme"]) expect(k).toContain(s);
+    expect(k).toContain("Fantom ve petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.");
     const p = modelProfili("petri");
     expect([p.baslik, p.ozne, p.hedefEtiketi, p.hedefEtiketiKucuk, p.ozneIpucu]).toEqual([
       "Petri Kuyu",
@@ -802,9 +802,9 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
         <ModelChoiceCards modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} kilitli kilitNedeni="K" kurulum={{ fantom: "hazir", petri: "eksik" }} arastirmaAcik={false} />,
       ),
     );
-    for (const s of ["Model installed", "The research model package is not installed on this device", "Experimental — view-only for now"]) expect(k).toContain(s);
+    for (const s of ["Model installed", "The research model package is not installed on this device", "AI Pro driving is off on this device — view only"]) expect(k).toContain(s);
     expect(k).toContain(
-      "In this version a dose for a phantom/well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement.",
+      "AI Pro doses for phantom and well plate targets are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
     );
     const p = modelProfili("petri");
     expect([p.baslik, p.ozne, p.hedefEtiketi, p.hedefEtiketiKucuk, p.ozneIpucu]).toEqual([

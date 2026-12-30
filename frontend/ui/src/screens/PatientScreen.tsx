@@ -379,11 +379,14 @@ export function PatientScreen() {
 
     if (res.status === "success") {
       // UX-110 (PatientScreen kolu): ev sahibi YENİ hayvan ekleyince o hayvan SEÇİLİ olur — Teşhis'e dönünce "hayvanınızı seçin" demez
-      // (+2 dokunuş). Düzenleme ve klinik / araştırma profili seçimi DEĞİŞTİRMEZ (hekim seçimi "Seans başlat"la yapar).
+      // (+2 dokunuş). Düzenleme seçimi DEĞİŞTİRMEZ; klinik / araştırmada listeden eklemek de (hekim seçimi "Seans başlat"la yapar). 2.4.5 #12: Seans /
+      // Teşhis / AI Pro istediği için eklenen hasta ya da örnek seçili döner — ekran onu yeniden sormaz.
       // H4-2.2: yanıt beklenirken başka hayvan seçildiyse ya da kişi değiştiyse o seçim ezilmez.
-      if (evSahibi && !editingId && res.patient_id && selectionMark?.() === markBefore) {
+      if (!editingId && res.patient_id && selectionMark?.() === markBefore) {
+        const added = secilenHasta({ ...normalized, id: res.patient_id });
         // INC-D-73 (1): seçimi kullanıcı yapmadı → kendiliğinden (INC-A-56): yalnız ev sahibi profilinde geçerli, Veteriner'e / Araştırma'ya geçmez.
-        setSelectedPatient({ ...secilenHasta({ ...normalized, id: res.patient_id }), kendiliginden: "pet_owner" });
+        if (evSahibi) setSelectedPatient({ ...added, kendiliginden: "pet_owner" });
+        else if (returnTo.current?.key === savedForm) setSelectedPatient(added);
       }
       // BG37: seçili hayvan düzenlenince seçim de tazelenir (veteriner telefonu / kilo eski kalmasın) — YANIT ANINDAKİ seçime bakılır.
       if (editingId) refreshSelectedPatient?.(secilenHasta({ ...normalized, id: editingId }));

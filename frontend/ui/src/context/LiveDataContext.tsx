@@ -593,6 +593,9 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       // New notification from bridge
       case "notification": {
         const n = msg.data as AppNotification;
+        // Sunucu önce listeye yazar, sonra yayınlar: arada gelen anlık görüntü bunu taşıdıysa ikinci satır açılmaz, sayılmaz (2.4.5 #27).
+        // Numara sunucu yeniden başlayınca baştan sayar → zamanla birlikte bakılır.
+        if (snapshotRef.current.notifications?.some((x) => x.id === n.id && x.timestamp === n.timestamp)) break;
         setSnapshot((prev) => {
           const notifications = [n, ...(prev.notifications ?? [])].slice(0, 50);
           const updated = { ...prev, notifications };

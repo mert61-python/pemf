@@ -82,6 +82,7 @@
 >   görüntüleme" rozetiyle AÇIK. Gerekçe: hazırlık önizlemesi bayraktan bağımsız çalışıyor ve
 >   sahibin karar #6 tezgâh ölçümü (hedef düzlemini ölçüp yazmak) tam bu önizlemeyi gerektiriyor.
 >   Doz/sürüş yolu backend'de 409 ile kapalı kalıyor; kart bunu peşinen yazıyor.
+>   *(2.4.5, Y805: petri sürüşü üründe varsayılan AÇIK, "Deneysel" sözü kalktı; bayrak bilerek kapatılırsa kart "yalnız görüntüleme" der.)*
 > - "Model seçilmeden başlat" için uyarı penceresi yerine **düğme pasif + GÖRÜNÜR sebep** satırı
 >   (sebep yalnız a11y ipucunda kalsaydı ekran okuyucu kullanmayan operatör "düğme bozuk" sanardı).
 > - **Mobil araştırma kapalı** (karar #15 pariteti): telefon kamerası kabin çerçevesinin dışında →

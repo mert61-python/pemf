@@ -60,7 +60,7 @@
     "operatorSecin": "Operatör seçin",
     "ortakKullanimAciklama": "Bu cihazı ortak kullanan {{cogul}} arasında PIN ile hızlı geçiş. E-posta hesabını değiştirmek ya da eklemek için \"E-posta hesapları\"nı açın.",
     "pasifAdPin": "Görünen adınızı yazın ve 6 haneli PIN belirleyin.",
-    "pasifKayitliYok": "Bu cihazda kayıtlı {{tekil}} yok — önce \"Bu cihaza kaydol\".",
+    "pasifKayitliYok": "Önce \"Bu cihaza kaydol\".",
     "pasifListedenSec": "Listeden {{tekil}} seçin ve 6 haneli PIN'i girin.",
     "pasifMevcutPin": "Mevcut 6 haneli PIN'inizi girin.",
     "pasifPinBelirle": "6 haneli PIN belirleyin.",

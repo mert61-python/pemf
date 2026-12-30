@@ -66,7 +66,7 @@ jest.mock("expo-audio", () => ({
 
 import React from "react";
 import { TextInput } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
@@ -93,6 +93,12 @@ afterEach(async () => {
     await dilSec("tr", depo);
   });
 });
+
+/** Analiz hatası modülün içindeki kutuda yazar, ayrıca bildirim çıkmaz (2.4.5 #20). */
+const errorBox = (u: ReturnType<typeof render>) => {
+  expect(mockShowToast).not.toHaveBeenCalled();
+  return within(u.getByTestId("analiz-hata-kutusu")).getByRole("alert").props.children;
+};
 
 async function enYap() {
   __bayrakTestiAyarla(true);
@@ -275,24 +281,24 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Hastalık"));
     await bas(tr, "Belirtileri değerlendir");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 belirti seçin.", "error");
+    expect(errorBox(tr)).toBe("Lütfen en az 2 belirti seçin.");
     fireEvent.press(tr.getByText("Kusma"));
     fireEvent.press(tr.getByText("Öksürük"));
     fireEvent.changeText(field(tr, "Yaş"), "99");
     await bas(tr, "Belirtileri değerlendir");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Yaş geçersiz (0–40 aralığında olmalı).", "error");
+    expect(errorBox(tr)).toBe("Yaş geçersiz (0–40 aralığında olmalı).");
     tr.unmount();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Disease"));
     await bas(en, "Evaluate signs");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 signs.", "error");
+    expect(errorBox(en)).toBe("Please select at least 2 signs.");
     fireEvent.press(en.getByText("Vomiting"));
     fireEvent.press(en.getByText("Coughing"));
     fireEvent.changeText(field(en, "Age"), "99");
     await bas(en, "Evaluate signs");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Age is invalid (must be between 0 and 40).", "error");
+    expect(errorBox(en)).toBe("Age is invalid (must be between 0 and 40).");
   });
 
   async function analizeGit(u: ReturnType<typeof render>, tani: string, semptomlar: string[], dugme: string) {
@@ -775,13 +781,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await act(async () => {
       fireEvent.press(actionButton(tr, "Değerlendir"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: sayı girin (ör. 0,6).", "error");
+    expect(errorBox(tr)).toBe("Kuyu skoru eşiği: sayı girin (ör. 0,6).");
     fireEvent.changeText(tr.getByLabelText("Kuyu skoru eşiği"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
       fireEvent.press(actionButton(tr, "Değerlendir"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: 0 – 1 aralığında olmalı (girilen 5).", "error");
+    expect(errorBox(tr)).toBe("Kuyu skoru eşiği: 0 – 1 aralığında olmalı (girilen 5).");
     tr.unmount();
     mockHastaNo += 1;
     await enYap();
@@ -795,13 +801,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await act(async () => {
       fireEvent.press(actionButton(en, "Evaluate"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: enter a number (e.g. 0.6).", "error");
+    expect(errorBox(en)).toBe("Well score threshold: enter a number (e.g. 0.6).");
     fireEvent.changeText(en.getByLabelText("Well score threshold"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
       fireEvent.press(actionButton(en, "Evaluate"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: must be between 0 and 1 (entered: 5).", "error");
+    expect(errorBox(en)).toBe("Well score threshold: must be between 0 and 1 (entered: 5).");
   });
 
   it("sonuç: özet / kuyu satırları / gerekçe / etkin ayarlar / köprü iki dilde; AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
@@ -870,10 +876,10 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(isModuleOpen(u, "Böbrek RNA")).toBe(true);
     expect(u.getByText("Gen ekspresyon tablosundan KIRC sınıflandırması.")).toBeTruthy();
     expect(u.getByText("CSV formatı")).toBeTruthy();
-    expect(u.getByText("Satır = hasta, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
-    expect(u.getByText("1. sütun = hasta ID (metin)")).toBeTruthy();
+    expect(u.getByText("Satır = örnek, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
+    expect(u.getByText("1. sütun = örnek adı (metin)")).toBeTruthy();
     expect(u.getByText("CSV Seç")).toBeTruthy();
-    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 hasta)")).toBeTruthy();
+    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -884,10 +890,10 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     fireEvent.press(u.getByLabelText("Kidney RNA"));
     expect(isModuleOpen(u, "Kidney RNA")).toBe(true);
     expect(u.getByText("CSV format")).toBeTruthy();
-    expect(u.getByText("Row = patient, column = 20531 genes (in the training order)")).toBeTruthy();
-    expect(u.getByText("Column 1 = patient ID (text)")).toBeTruthy();
+    expect(u.getByText("Row = sample, column = 20531 genes (in the training order)")).toBeTruthy();
+    expect(u.getByText("Column 1 = sample name (text)")).toBeTruthy();
     expect(u.getByText("Choose CSV")).toBeTruthy();
-    expect(u.getByText("Show driver genes (up to 25 patients)")).toBeTruthy();
+    expect(u.getByText("Show driver genes (up to 25 samples)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
@@ -904,13 +910,13 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     });
     await bos();
     expect(tr.getByRole("header", { name: "1/2 örnekte KIRC işareti" })).toBeTruthy();
-    expect(tr.getByText("Hasta sayısı 2")).toBeTruthy();
+    expect(tr.getByText("Örnek sayısı 2")).toBeTruthy();
     expect(rowLabels(tr, "rna-tablo")).toEqual(["P1 · KIRC işareti · KIRC olasılığı %93 · Güven %93", "P2 · KIRC değil · KIRC olasılığı %20 · Güven %80"]);
     expect(tr.getByText("Sürükleyen genler: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek RNA (KIRC)");
-    expect(trKayit[0].summary).toBe("2 hasta");
+    expect(trKayit[0].summary).toBe("2 örnek");
     tr.unmount();
     mockApiPost.mockReset().mockResolvedValue(null);
     mockHastaNo += 1;
@@ -925,7 +931,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     });
     await bos();
     expect(en.getByRole("header", { name: "KIRC marker in 1/2 samples" })).toBeTruthy();
-    expect(en.getByText("Number of patients 2")).toBeTruthy();
+    expect(en.getByText("Number of samples 2")).toBeTruthy();
     expect(rowLabels(en, "rna-tablo")).toEqual(["P1 · KIRC marker · KIRC probability 93% · Confidence 93%", "P2 · Not KIRC · KIRC probability 20% · Confidence 80%"]);
     expect(en.getByText("Driver genes: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const enKayit = logKayitlari();
@@ -1284,7 +1290,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(u.getByText("Dikey")).toBeTruthy();
     expect(u.getByText("Yatay")).toBeTruthy();
     expect(u.getByText("Objektif")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0,0016 mm/px. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.")).toBeTruthy();
+    expect(u.getByText("1 piksel = 0,0016 mm. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.")).toBeTruthy();
     expect(u.getByText("Isı haritası üret (bölgesel model ilgisi)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
@@ -1300,7 +1306,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(u.getByText("Vertical")).toBeTruthy();
     expect(u.getByText("Horizontal")).toBeTruthy();
     expect(u.getByText("Objective")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0.0016 mm/px. Select the objective used for the capture; the accuracy of the measurements depends on it.")).toBeTruthy();
+    expect(u.getByText("1 pixel = 0.0016 mm. Select the objective used for the capture; the accuracy of the measurements depends on it.")).toBeTruthy();
     expect(u.getByText("Generate heat map (regional model attention)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });

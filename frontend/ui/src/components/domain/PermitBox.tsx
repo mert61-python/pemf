@@ -15,6 +15,7 @@ import { getRecordingPermissionsAsync } from "expo-audio";
 import { useTranslation } from "react-i18next";
 import { Camera, Mic, TriangleAlert } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
+import { useBringIntoView } from "@/context/ScrollToContext";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { backendBuMakinede } from "@/services/backendPlace";
 import type { Design } from "@/theme/design";
@@ -22,9 +23,10 @@ import { colors, radius } from "@/theme/tokens";
 
 export type IzinTuru = "mikrofon" | "kamera";
 
+/** `red`: her rette YENİ nesne — kutu açıkken yeniden basan kullanıcıya da kutu gösterilir. */
 export function useIzinRed() {
-  const [red, setRed] = useState<IzinTuru | null>(null);
-  return { red, reddet: setRed, kapat: () => setRed(null) };
+  const [red, setRed] = useState<{ tur: IzinTuru } | null>(null);
+  return { red, reddet: (tur: IzinTuru) => setRed({ tur }), kapat: () => setRed(null) };
 }
 
 /** Mikrofon izni verilmiş mi — okunamıyorsa (eski tarayıcı) null. Web'de tarayıcıya doğrudan sorulur: `expo-audio`nun sorgusu orada izin
@@ -60,10 +62,13 @@ export function IzinNedeni({ tur }: { tur: IzinTuru }) {
   );
 }
 
-export function PermitBox({ tur, onKapat }: { tur: IzinTuru | null; onKapat: () => void }) {
+/** 2.4.5 #4: kutu, basılan düğmenin ekranında ama görünen parçanın dışında açılıyordu → sayfa kutuya kayar. */
+export function PermitBox({ red, onKapat }: { red: { tur: IzinTuru } | null; onKapat: () => void }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
-  if (!tur) return null;
+  const kutu = useBringIntoView(red);
+  if (!red) return null;
+  const { tur } = red;
   const web = Platform.OS === "web";
   const mikrofon = tur === "mikrofon";
   const ileti = web
@@ -77,7 +82,7 @@ export function PermitBox({ tur, onKapat }: { tur: IzinTuru | null; onKapat: () 
       ? [mikrofon ? t("ai.izin.masaustuMikrofon") : t("ai.izin.masaustuKamera"), t("ai.izin.webIpucu")]
       : [t("ai.izin.webIpucu")];
   return (
-    <View testID="izin-kutusu" accessibilityRole="alert" style={s.kutu}>
+    <View ref={kutu} testID="izin-kutusu" accessibilityRole="alert" style={s.kutu}>
       <View style={s.ileti}>
         <TriangleAlert color={colors.warn} size={s.simge.width} />
         <View style={s.metinler}>

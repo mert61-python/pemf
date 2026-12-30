@@ -98,6 +98,26 @@ describe("WS iletileri", () => {
     expect(JSON.stringify(ctx.snapshot)).toBe(once);
   });
 
+  // 2.4.5 #27: sunucu bildirimi ÖNCE listeye yazar, SONRA yayınlar → arada giden anlık görüntü onu zaten taşır.
+  it.each([["okunmamış", false], ["okunmuş", true]])(
+    "KRİTİK SIRA: anlık görüntünün getirdiği bildirim (%s) ardından tek başına da gelirse zilde bir satır kalır, sayaç artmaz", async (_ad, okundu) => {
+      await kur();
+      const b = { id: 7, message: "Analiz bitti", level: "success", timestamp: "2026-12-30T10:00:00" };
+      await ilet({ type: "snapshot", data: { ...ANLIK, notifications: [{ ...b, read: okundu }] } });
+      await ilet({ type: "notification", data: b });
+      expect(ctx.snapshot.notifications).toEqual([{ ...b, read: okundu }]);
+      expect(ctx.unreadCount).toBe(okundu ? 0 : 1);
+    });
+
+  it("KARŞIT: sunucu yeniden başlayınca numara baştan sayar → aynı numaralı ama başka zamanlı bildirim yeni satırdır", async () => {
+    await kur();
+    const b = { id: 1, message: "Eski", level: "info", timestamp: "2026-12-30T10:00:00" };
+    await ilet({ type: "snapshot", data: { ...ANLIK, notifications: [b] } });
+    await ilet({ type: "notification", data: { ...b, message: "Yeni", timestamp: "2026-12-30T11:00:00" } });
+    expect(ctx.snapshot.notifications.map((n) => n.message)).toEqual(["Yeni", "Eski"]);
+    expect(ctx.unreadCount).toBe(2);
+  });
+
   it("ACİL DURDUR sonrası 3 sn içinde geç 'çalışıyor' iletileri bobini / seansı geri ÇALIŞTIRAMAZ; 3 sn sonra gerçek değer yazılır", async () => {
     await kur();
     await ilet({ type: "snapshot", data: { ...ANLIK, coils: ANLIK.coils.map((c) => ({ ...c, running: true })) } });

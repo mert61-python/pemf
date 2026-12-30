@@ -132,7 +132,6 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   // Balonun «ÖRNEK» sonuç kartı da güvence yazabilir (`ornek`) → bu bölümlerde o kart yok.
   expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => a.ornek === "agriYok" || kosulsuz.some((k) => a.metin().includes(k))).map((a) => a.id)).toEqual([]);
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
-  expect(metin("a2.a3")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
   // Telefonda sorunun KISA adı yazar → balon onu söyler (uzun ad ekranda yok).
   for (const s of ["ses", "belirti"] as const) expect(metin(`st4.${s}`)).toContain(`"${i18n.t(`ai.hayvanSahibi.kisa.${s}`)}"`);
@@ -157,9 +156,9 @@ it.each(["tr", "en"] as const)("INC-E-43 + INC-E-45 (2) (4): düğmenin yeri, on
   expect(metin("a3.a7").match(/PDF|Excel|CSV/g)).toEqual(bicimler);
   // INC-E-45 (4): mikrofon izninden hemen sonra gelen "gerekmiyor" neyin gerekmediğini söyler.
   expect(metin("st4.a1")).toMatch(dil === "tr" ? /Şimdi kaydetmeniz gerekmiyor\./ : /No need to record now\./);
-  // DA-45 (TD-G83-4): petri dozu teslimde kapalıdır → kapalıyken ne OLMAYACAĞI söylenir, öneri penceresi koşula bağlanır.
-  expect(metin("a2.a3")).toMatch(dil === "tr" ? /petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz/ : /sessions are off here; you only see wells/);
-  expect(metin("a2.a6")).toMatch(dil === "tr" ? /^Doz açıksa öneri penceresinde/ : /^With sessions on, the recommendation window/);
+  // 2.4.5 #55 (Y805): petri dozu üründe açık → ders "kapalı olabilir" demez, öneri penceresini koşulsuz anlatır.
+  expect(metin("a2.a6")).toMatch(dil === "tr" ? /^Öneri penceresinde plakanın haritası açılır/ : /^The recommendation window shows a plate map/);
+  expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => /petri dozu kapalı|Doz açıksa|sessions are off|With sessions on|Deneysel|Experimental —/.test(a.metin())).map((a) => a.id)).toEqual([]);
 });
 
 it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gittiğini varsaymaz — pencere düzenine, platforma ve sunucunun yerine göre değişir (%s)", async (dil) => {
@@ -241,10 +240,8 @@ it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona do
   expect(sira.indexOf("at1.a2")).toBeLessThan(sira.indexOf("at1.a3"));
 });
 
-it("A2: petri dozunun kapalı olabileceği, öneri ve onaydan ÖNCE kartın üstünde söylenir (teslimde kapalı — PEMF_ARASTIRMA_AIPRO)", () => {
-  const adimlar = ARASTIRMA_BILGISAYAR[1].adimlar;
-  expect(adimlar.map((a) => a.id)).toEqual(["a2.a1", "a2.a2", "a2.a3", "a2.a4", "a2.a5", "a2.a6", "a2.a7"]);
-  expect([adimlar[2].hedef, adimlar[2].beklenen]).toEqual([adimlar[1].hedef, "ileri"]);
+it("A2 (Y805): kart seçilince ders doğrudan plakayı koymaya geçer — «petri dozu kapalı» adımı yok", () => {
+  expect(ARASTIRMA_BILGISAYAR[1].adimlar.map((a) => a.id)).toEqual(["a2.a1", "a2.a2", "a2.a4", "a2.a5", "a2.a6", "a2.a7"]);
 });
 
 it("AI Pro: kamera kutusu model kartından SONRA — kutu, kart seçilince çizilir; adım kartın adımına bağlı (yarıda kalırsa oradan sürer)", () => {

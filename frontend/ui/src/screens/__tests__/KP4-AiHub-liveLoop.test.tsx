@@ -72,7 +72,7 @@ jest.mock("expo-image-manipulator", () => ({
 
 import React from "react";
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
+import { act, fireEvent, render, type RenderResult, within } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
@@ -279,8 +279,8 @@ describe("Petri / Fantom canlı (telefon kamerası)", () => {
     await ilerle(1100);
     expect(mockFoto).toHaveBeenCalledTimes(1);
     expect(cagrilar("/ai/vision/em_petri")).toHaveLength(0);
-    expect(mockToast).toHaveBeenCalledWith(
-      T("ai.petri.aralikDisi", { etiket: T("ai.petri.ayar.kuyuSkorEsigi.etiket"), alt: 0, ust: 1, ham: "5" }), "error");
+    expect(within(u.getByTestId("analiz-hata-kutusu")).getByRole("alert")).toHaveTextContent(
+      T("ai.petri.aralikDisi", { etiket: T("ai.petri.ayar.kuyuSkorEsigi.etiket"), alt: 0, ust: 1, ham: "5" }));
     expect(u.queryByTestId("em-canli-kutusu")).toBeNull();
     expect(u.getByRole("button", { name: T("ai.gorsel.canliKamera") })).toBeTruthy();
     await ilerle(3000);
@@ -460,7 +460,8 @@ describe("Hastalık modülü vital girişleri", () => {
     fireEvent.changeText(u.getByLabelText(T("ai.hastalik.form.atesEtiketi")), "50");
     await bas(u, T("ai.hastalik.teshisiBaslat"));
     expect(cagrilar("/ai/disease")).toHaveLength(0);
-    expect(mockToast).toHaveBeenCalledWith(T("ai.hastalik.gecersizAralik", { label: T("ai.hastalik.form.ates"), lo: 25, hi: 46 }), "error");
+    expect(within(u.getByTestId("analiz-hata-kutusu")).getByRole("alert")).toHaveTextContent(
+      T("ai.hastalik.gecersizAralik", { label: T("ai.hastalik.form.ates"), lo: 25, hi: 46 }));
   });
 });
 

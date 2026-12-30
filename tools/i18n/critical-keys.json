@@ -1911,14 +1911,14 @@
    "anahtar": "ai.pro.model.dozOnaylanamaz",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx",
-   "aciklama": "fantom / petri hedefine doz ONAYLANAMAZ (eski backend — fantom alanı yok)"
+   "aciklama": "bu cihazda fantom / petri hedefine doz verme kapalı (eski backend — fantom alanı yok)"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "ai.pro.model.petriDozOnaylanamaz",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx",
-   "aciklama": "FK1b · Y422: fantom sürüşü açık, petri hedefine doz ONAYLANAMAZ"
+   "aciklama": "Y422 · Y805: cihaz petri dozunu bilerek kapattı (PEMF_ARASTIRMA_AIPRO=0), fantom açık"
   },
   {
    "yuzey": "arayuz",

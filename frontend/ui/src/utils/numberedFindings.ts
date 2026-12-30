@@ -68,13 +68,25 @@ function grown(f: { left: number; top: number; width: number; height: number }) 
 /** Bundan küçük bulgunun (böbrek taşı) çerçevesi bu boya büyür: görüntüde seçilebilsin. */
 const MIN_FRAME = 14;
 
-/** Bulguları gösterilen kutunun ölçüsüne taşır; rozet çerçevenin köşesine (küçük çerçevede örtmesin diye dışına), önceki rozetlere binmeyecek ilk yere konur ve görüntüden taşmaz. */
+/** Görüntünün `area` (x1, y1, x2, y2) çevresi: görüntüyle aynı oranda, onun içinde kalan bölge. En çok on kat yakınlaşır. */
+export function closeUpRegion([x1, y1, x2, y2]: number[], image: { w: number; h: number }): { x: number; y: number; w: number; h: number } {
+  const share = Math.min(Math.max((x2 - x1) / image.w, (y2 - y1) / image.h, 0.1), 1);
+  const [w, h] = [image.w * share, image.h * share];
+  const start = (middle: number, size: number, max: number) => Math.min(Math.max(middle - size / 2, 0), max - size);
+  return { x: start((x1 + x2) / 2, w, image.w), y: start((y1 + y2) / 2, h, image.h), w, h };
+}
+
+/**
+ * Bulguları gösterilen kutunun ölçüsüne taşır; rozet çerçevenin köşesine (küçük çerçevede örtmesin diye dışına), önceki rozetlere binmeyecek ilk
+ * yere konur ve görüntüden taşmaz. `quiet` işaret bir yerin adıdır: kaydırılırsa başka yeri gösterir → yalnız kendi yerine yazılır (yuvarlak rozetler kenarından
+ * biraz değebilir), sığmazsa yazılmaz.
+ */
 export function placeMarks(marks: FindingMark[], image: { w: number; h: number }, shown: { width: number; height: number }, badge: number): PlacedMark[] {
   const kx = shown.width / image.w;
   const ky = shown.height / image.h;
   const used: { left: number; top: number }[] = [];
   const inside = (v: number, max: number) => Math.min(Math.max(v, 0), Math.max(max - badge, 0));
-  return marks.map((mark) => {
+  return marks.flatMap((mark) => {
     const [cx, cy] = [mark.center[0] * kx, mark.center[1] * ky];
     const frame = mark.box
       ? grown({ left: mark.box[0] * kx, top: mark.box[1] * ky, width: (mark.box[2] - mark.box[0]) * kx, height: (mark.box[3] - mark.box[1]) * ky })
@@ -83,10 +95,12 @@ export function placeMarks(marks: FindingMark[], image: { w: number; h: number }
     const out = frame && Math.min(frame.width, frame.height) < badge ? half : 0;
     const corners: [number, number][] = frame
       ? [[frame.left + frame.width + out, frame.top - out], [frame.left - out, frame.top - out], [frame.left + frame.width + out, frame.top + frame.height + out], [frame.left - out, frame.top + frame.height + out]]
-      : [[cx, cy], [cx + badge, cy], [cx - badge, cy], [cx, cy + badge], [cx, cy - badge]];
+      : mark.quiet ? [[cx, cy]] : [[cx, cy], [cx + badge, cy], [cx - badge, cy], [cx, cy + badge], [cx, cy - badge]];
     const spots = corners.map(([x, y]) => ({ left: inside(x - half, shown.width), top: inside(y - half, shown.height) }));
-    const free = spots.find((p) => used.every((u) => Math.abs(u.left - p.left) >= badge || Math.abs(u.top - p.top) >= badge)) ?? spots[0];
+    const apart = badge * (mark.quiet ? 0.7 : 1);
+    const free = spots.find((p) => used.every((u) => Math.abs(u.left - p.left) >= apart || Math.abs(u.top - p.top) >= apart)) ?? (mark.quiet ? null : spots[0]);
+    if (!free) return [];
     used.push(free);
-    return { ...mark, frame, badge: free };
+    return [{ ...mark, frame, badge: free }];
   });
 }

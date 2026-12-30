@@ -137,12 +137,25 @@ describe("AI Hub: tek modül açık, sonuçlar yerinde", () => {
     expect(fetchMock.mock.calls.length).toBe(istek);
   });
 
-  it("açık sekmeye yeniden dokunmak modülü kapatır, liste gelir; öteki modüller etkilenmez", () => {
+  it("KRİTİK geniş ekran (2.4.5 #31): açık sekmeye yeniden basmak modülü KAPATMAZ; fotoğraf ve sonuç yerinde kalır", async () => {
+    mockGenis = true;
+    const u = render(<AiHubScreen />);
+    ac(u, YUZ);
+    await degerlendir(u, "Galeriden Seç");
+    const istek = fetchMock.mock.calls.length;
+    fireEvent.press(u.getByRole("tab", { name: YUZ }));
+    expect(isModuleOpen(u, YUZ)).toBe(true);
+    expect(u.queryAllByText("Ne değerlendirelim?")).toHaveLength(0);
+    expect(agriSonucu(u)).toEqual([1, "FGS Skoru: 4 / 10"]);
+    expect(fetchMock.mock.calls.length).toBe(istek);
+  });
+
+  it("geniş ekranda listeye «Tüm analizler» döndürür; öteki modüller etkilenmez", () => {
     mockGenis = true;
     const u = render(<AiHubScreen />);
     ac(u, YUZ);
     expect(u.queryAllByText("Ne değerlendirelim?")).toHaveLength(0);
-    ac(u, YUZ);
+    fireEvent.press(u.getByRole("button", { name: "Tüm analizler" }));
     expect(u.getByText("Ne değerlendirelim?")).toBeTruthy();
     expect(u.queryAllByRole("tab")).toHaveLength(0);
     for (const ad of TUMU) expect(u.getAllByRole("button", { name: ad })).toHaveLength(1);

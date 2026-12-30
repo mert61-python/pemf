@@ -795,7 +795,8 @@
     "nasilCalisirGovdeArastirma": "Tap a module, choose a file or the camera, then press Evaluate. The result is added to the selected sample's history.",
     "sonAnalizler": "Recent analyses",
     "telefonNotu": "Tap a module, then choose a file or the camera. Results are a preliminary assessment.",
-    "telefonNotuArastirma": "For research use only; not for clinical decisions."
+    "telefonNotuArastirma": "For research use only; not for clinical decisions.",
+    "tumAnalizler": "All analyses"
   },
   "izin": {
     "ayarlariAc": "Open phone settings",
@@ -1207,6 +1208,7 @@
     "a1KoseSecenek": "A1 corner {{secenek}}",
     "a1Notu": "The A1 corner is not read from the image (laboratory item): automatic = top-left for a horizontal plate, top-right for a vertical one. If the plate was rotated 180°, choose the opposite corner.",
     "aciklama": "Finds the wells and classifies each one.",
+    "adNotu": "Each well shows its name; wells classified as cancer are outlined (none in this photo). In the other images, red = cancer, green = healthy.",
     "advNotPlaka": "In plate mode the plate geometry determines where the wells are; detection confidence and the \"not a petri dish\" thresholds do not change the result in this mode (they are shown only in single-dish mode). A field you leave empty stays at its default.",
     "advNotTekil": "If wells cannot be found, the first two levers to try: lowering detection confidence and turning on downscaling. A field you leave empty stays at its default.",
     "advNotYalnizPlaka": "The plate geometry determines where the wells are. A field you leave empty stays at its default.",
@@ -1433,6 +1435,10 @@
       "surer": "Measuring the position"
     },
     "hazirlikIptal": "Cancel the preparation",
+    "hazirlikKesildi": {
+      "hasta": "The previous preparation was stopped because the patient changed. Start it again to continue.",
+      "ornek": "The previous preparation was stopped because the sample changed. Start it again to continue."
+    },
     "hedef": {
       "adsiz": "target",
       "baslik": "Targets (select on the frame or here)",
@@ -1476,10 +1482,12 @@
       "hedefGorunuyor": "{{ad}} visible · confidence {{guven}}%",
       "hedefGorunuyorYuzdesiz": "{{ad}} visible",
       "izinBekleniyor": "Waiting for camera permission…",
+      "kapali": "Camera is off",
       "konumDogrulanmadi": "{{ad}} position not verified",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
       "modelSecildi": "{{ad}} model selected",
       "sonGoruntu": "AI Pro stopped — last image, not live",
+      "sonGoruntuSeanssiz": "Last image, not live",
       "sunucuAciliyor": "Opening the server camera… waiting for image",
       "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
@@ -1524,14 +1532,14 @@
     "model": {
       "baslik": "Target model",
       "degistirIpucu": "Changes the target model",
-      "deneysel": "Experimental — view-only for now",
-      "dozOnaylanamaz": "In this version a dose for a phantom/well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement.",
+      "dozOnaylanamaz": "AI Pro doses for phantom and well plate targets are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
       "dugme": "Target model · installed",
       "kurulu": "Model installed",
       "kurulumBilinmiyor": "Installation status could not be read",
       "kurulumEksik": "The research model package is not installed on this device",
       "kurulumOkunuyor": "Reading installation status…",
-      "petriDozOnaylanamaz": "In this version a dose for a well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement."
+      "petriDozOnaylanamaz": "AI Pro doses for a well plate target are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
+      "surusKapali": "AI Pro driving is off on this device — view only"
     },
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
     "not": {
@@ -1723,6 +1731,7 @@
       "konumlandirmaTamamlanamadiGovde": "The animal could not be found in the frame for two minutes; the camera was stopped (battery protection). Increase the light, bring the phone 1-2 meters away, get the animal fully in the frame, then start again.",
       "konumlandirmaTamamlanamadiGovdeArastirma": "For two minutes the {{ozne}} could not be located by the cabin camera; the preview was stopped. {{neden}}{{ozneIpucu}} Then start the preparation again.",
       "konumlandirmaTamamlanamadiGovdeKabin": "The animal could not be found by the cabin camera for two minutes; the preview was stopped. Place the animal in the middle of the cabin, check the cabin light and start again.",
+      "konumlandirmaTamamlanamadiGovdeKalibrasyon": "The position could not be measured for two minutes; the preview was stopped. {{neden}}",
       "modelSecilmedi": "No model selected",
       "modelSecilmediGovde": "Select the Phantom or Well Plate card first.",
       "organDegistirilemedi": "Could not change the organ",
@@ -1761,13 +1770,13 @@
     "basarisiz": "Analysis failed. Check the file and the connection, then try again.",
     "baskaCsv": "Choose Another CSV",
     "csvBaslik": "CSV format",
-    "csvKimlik": "Column 1 = patient ID (text)",
+    "csvKimlik": "Column 1 = sample name (text)",
     "csvLab": "The output of a sequencing laboratory — not a photo",
-    "csvSatir": "Row = patient, column = 20531 genes (in the training order)",
+    "csvSatir": "Row = sample, column = 20531 genes (in the training order)",
     "csvSec": "Choose CSV",
-    "genleriGoster": "Show driver genes (up to 25 patients)",
+    "genleriGoster": "Show driver genes (up to 25 samples)",
     "guven": "Confidence",
-    "hastaSayisi": "Number of patients",
+    "hastaSayisi": "Number of samples",
     "kircDegil": "Not KIRC",
     "kircIsareti": "KIRC marker",
     "kircOlasiligi": "KIRC probability",
@@ -1835,7 +1844,7 @@
       "karsilastirma": "Comparison of the last two analyses"
     },
     "objektif": "Objective",
-    "objektifNotu": "pixel_mm = {{pmm}} mm/px. Select the objective used for the capture; the accuracy of the measurements depends on it.",
+    "objektifNotu": "1 pixel = {{pmm}} mm. Select the objective used for the capture; the accuracy of the measurements depends on it.",
     "olcek": "Scale",
     "olculemedi": "Could not be measured",
     "onizlemeEtiketi": "Input image preview: {{ad}}",

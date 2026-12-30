@@ -5,7 +5,7 @@ import { act, render } from "@testing-library/react-native";
 import { ToastProvider, tostSuresi } from "@/components/ui/ToastProvider";
 import { apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
-import { ANALYSIS_JOB, closeAnalysisError, emitToast, noteAnalysisError } from "@/services/toastBridge";
+import { ANALYSIS_JOB, closeAnalysisError, emitToast, noteJobError } from "@/services/toastBridge";
 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -21,7 +21,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 const goster = (metin: string, tur: "success" | "error" | "info" = "error") => act(() => { emitToast(metin, tur); });
-const analizHatasi = (metin = ANALIZ) => act(() => { emitToast(metin, "error"); noteAnalysisError(metin); });
+const analizHatasi = (metin = ANALIZ) => act(() => { emitToast(metin, "error"); noteJobError(ANALYSIS_JOB, metin); });
 const yeniAnaliz = () => act(() => closeAnalysisError());
 const gecir = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
 

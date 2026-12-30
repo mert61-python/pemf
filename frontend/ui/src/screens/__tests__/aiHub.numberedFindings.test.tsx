@@ -159,13 +159,26 @@ describe("petri: kuyu adları plakanın kendi fotoğrafının üstünde", () => 
     await act(async () => { fireEvent.press(u.getByTestId("petri-sahne-cip-06_predictions")); }); // sunucunun görüntüsü sırada durur
     expect(numaralar(u)).toBeNull();
   });
-  it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not eski", async () => {
+  it("bütün kabini gösteren fotoğrafta plaka küçüktür: sayfa plakanın çevresini büyütür, 24 adın hepsi kendi kuyusunun üstünde (2.4.5 #26)", async () => {
+    const harf = "ABCD";
+    const wells = Array.from({ length: 24 }, (_, i) => kuyu(`${harf[Math.floor(i / 6)]}${(i % 6) + 1}`, "healthy", 520 + (i % 6) * 43, 450 + Math.floor(i / 6) * 40, { bbox_px: [508 + (i % 6) * 43, 440 + Math.floor(i / 6) * 40, 25, 20] }));
+    const u = await petri({ ...PETRI, n_cancer: 0, resize: { from: [3000, 4000], to: [1125, 1500], max: 1500 }, wells });
+    expect(numaralar(u)).toEqual(wells.map((w) => w.well_id));
+    const kutu = StyleSheet.flatten(u.getByTestId("petri-sahne-kutu").props.style);
+    const foto = StyleSheet.flatten(u.getByTestId("numarali-bulgular-foto").props.style) as { left: number; width: number };
+    const oran = foto.width / 1125;
+    expect(oran * 1125).toBeGreaterThan(kutu.width * 3); // plaka kutuyu dolduracak kadar yakın
+    expect(foto.left + 508 * oran).toBeGreaterThan(0); // ilk ve son sütun kutunun içinde
+    expect(foto.left + (508 + 5 * 43 + 25) * oran).toBeLessThan(kutu.width);
+  });
+  it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not yalnız adları anlatır", async () => {
     const u = await petri({ ...PETRI, wells: [kuyu("A1", "healthy", 30, 30, { centroid_px: undefined }), kuyu("A2", "cancer", 100, 30, { bbox_px: undefined })] });
     expect(numaralar(u)).toEqual(["A2"]);
     expect(cerceveler(u)).toBe(0);
     const saglam = await petri({ ...PETRI, n_cancer: 0, wells: [kuyu("A1", "healthy", 30, 30)] });
     expect(saglam.queryAllByText(T("ai.petri.cerceveNotu"))).toHaveLength(0);
-    expect(saglam.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(1);
+    expect(saglam.queryAllByText(T("ai.petri.adNotu"))).toHaveLength(1); // 2.4.5 #26: bu sayfada işaret değil ad var
+    expect(saglam.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(0);
   });
   it("KARŞIT: boyutu bilinmeyen fotoğrafta (telefon uygulaması) ya da kuyu yeri yoksa sayfa eklenmez, sunucunun görüntüsü açılır", async () => {
     for (const ek of [{ resize: {} }, { wells: PETRI.wells.map((w) => ({ ...w, centroid_px: undefined })) }]) {

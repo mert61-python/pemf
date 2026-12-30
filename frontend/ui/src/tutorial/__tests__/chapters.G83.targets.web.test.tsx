@@ -111,10 +111,10 @@ import { tanitimDeposu } from "@/tutorial/tourCard";
 import { AuthGate } from "@/PemfApp";
 
 const KOD = "A3F9K2MP";
-/** Gerçek sunucu: cihazın eşleştirme kodu (Ayarlar › Telefonlar) ve AI Pro durumu (teslim ayarı: petri dozu KAPALI) okunur, öteki uçlar 404. */
+/** Gerçek sunucu: cihazın eşleştirme kodu (Ayarlar › Telefonlar) ve AI Pro durumu (teslim ayarı: petri dozu açık, Y805) okunur, öteki uçlar 404. */
 const YANITLAR: Record<string, object> = {
   "/health": { status: "ok", pairingCode: KOD, deviceId: "cihaz-1" },
-  "/ai/pro/status": { arastirmaAiProAcik: false, arastirmaAiProFantomAcik: true },
+  "/ai/pro/status": { arastirmaAiProAcik: true, arastirmaAiProFantomAcik: true },
 };
 const fetchMock = jest.fn(async (u: string, _i?: RequestInit) => {
   const yol = Object.keys(YANITLAR).find((y) => String(u).endsWith(y));
@@ -190,7 +190,6 @@ const seansKarti = () => [
 ];
 /** Balonun "burada" dediği, vurgulanan öğenin İÇİNDE (vurgu yoksa ekranda) olması gereken öğeler — her küme için en az biri. */
 const METNIN_OGELERI: Record<string, () => Element[][]> = {
-  "a2.a3": () => [yazili(i18n.t("ai.pro.model.deneysel"))],
   "at1.a1": seansKarti,
   "gosterim.a2": seansKarti,
   "st1.a5": () => [etiketli(`${i18n.t("hasta.sozluk.sahip.tekil")}: `)],

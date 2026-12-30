@@ -8,16 +8,11 @@
  * değilken kartları yeniden açar.
  *
  * ⚠️ Kartlar yetki vermez: seçim yalnız isteklerin `model` alanını belirler. Doz onayı ve sürüş
- * backend'de mühür + `PEMF_ARASTIRMA_AIPRO` bayrağıyla kapılıdır (bkz. ai/ai_pro_target.py).
+ * backend'de mühürle kapılıdır (bkz. ai/ai_pro_target.py).
  *
- * ⚠️ Bayrak KAPALIYKEN kart PASİF DEĞİL, "yalnız görüntüleme" olarak işaretlenir: hazırlık
- * önizlemesi (kamera + hedef + 3B konum rozeti) bayraktan bağımsız çalışır ve sahibin tezgâh
- * ölçümü (plan kararı #6: hedef düzlemini ölçüp yazmak) tam bu önizlemeyi gerektirir. Öneri/sürüş
- * yolunu backend 409 ile kapatır ve kart bunu peşinen söyler.
- *
- * FK1b · Y422 (sahip 05-12): FANTOM sürüşü üründe AÇIK — backend `arastirmaAiProFantomAcik: true` gönderir; genel bayrak yalnız petriyi
- * kapatır ve not yalnız petriyi söyler. Eski backend alanı göndermezse fantom genel bayrağa düşer (eski "fantom/petri" notu);
- * T-f dönemi backend fantomu kapalı bildirirse kart genel "Deneysel" rozetini taşır (fantoma özel kilit metni kaldırıldı).
+ * Y422 · Y805: fantom ve petri sürüşü üründe AÇIK → rozet ve not yok. Cihaz petriyi bilerek kapattıysa (`PEMF_ARASTIRMA_AIPRO=0`,
+ * `arastirmaAiProAcik: false`) kart PASİF DEĞİL, "yalnız görüntüleme" olarak işaretlenir: önizleme çalışır, sürüşü backend 409 ile
+ * reddeder ve kart bunu peşinen söyler. Fantom alanını göndermeyen eski backend'de fantom genel bayrağa düşer.
  */
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -91,7 +86,7 @@ export function ModelChoiceCards({
           <View style={s.compactText}>
             <Text style={s.title}>{baslik}</Text>
             <Text style={s.description}>{kurulum?.[secili] === "hazir" ? t("ai.pro.model.dugme") : t("ai.pro.model.baslik")}</Text>
-            {surusAcik(secili) === false ? <View style={s.badges}><Badge tone="warn" label={t("ai.pro.model.deneysel")} /></View> : null}
+            {surusAcik(secili) === false ? <View style={s.badges}><Badge tone="warn" label={t("ai.pro.model.surusKapali")} /></View> : null}
           </View>
           {kilitli ? <Lock color={colors.textTertiary} size={s.icon.width} /> : <ChevronDown color={colors.textTertiary} size={s.icon.width} />}
         </Pressable>
@@ -139,7 +134,7 @@ export function ModelChoiceCards({
                     label={eksik ? t("ai.pro.model.kurulumEksik") : durum === "okunuyor" ? t("ai.pro.model.kurulumOkunuyor") : t("ai.pro.model.kurulumBilinmiyor")}
                   />
                 )}
-                {surusAcik(m) === false ? <Badge tone="warn" label={t("ai.pro.model.deneysel")} /> : null}
+                {surusAcik(m) === false ? <Badge tone="warn" label={t("ai.pro.model.surusKapali")} /> : null}
               </View>
             </Pressable>
           );

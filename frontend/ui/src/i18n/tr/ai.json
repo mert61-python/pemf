@@ -795,7 +795,8 @@
     "nasilCalisirGovdeArastirma": "Bir modüle dokunun, dosyayı ya da kamerayı seçin, Değerlendir'e basın. Sonuç seçili örneğin geçmişine işlenir.",
     "sonAnalizler": "Son analizler",
     "telefonNotu": "Bir modüle dokunun, dosyayı ya da kamerayı seçin. Sonuçlar ön değerlendirmedir.",
-    "telefonNotuArastirma": "Araştırma amaçlıdır; klinik karar için kullanılmaz."
+    "telefonNotuArastirma": "Araştırma amaçlıdır; klinik karar için kullanılmaz.",
+    "tumAnalizler": "Tüm analizler"
   },
   "izin": {
     "ayarlariAc": "Telefon ayarlarını aç",
@@ -1207,6 +1208,7 @@
     "a1KoseSecenek": "A1 köşesi {{secenek}}",
     "a1Notu": "A1 köşesi görüntüden okunmaz (laboratuvar maddesi): otomatik = yatay plakada sol-üst, dikeyde sağ-üst. Plaka 180° çevrildiyse karşı köşeyi seçin.",
     "aciklama": "Kuyucukları bulur, her kuyuyu sınıflandırır.",
+    "adNotu": "Kuyuların üstünde adları yazar; kanser olarak sınıflanan kuyu çerçevelenir (bu fotoğrafta yok). Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
     "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
     "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
     "advNotYalnizPlaka": "Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
@@ -1433,6 +1435,10 @@
       "surer": "Konum ölçülüyor"
     },
     "hazirlikIptal": "Hazırlığı iptal et",
+    "hazirlikKesildi": {
+      "hasta": "Hasta değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın.",
+      "ornek": "Örnek değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın."
+    },
     "hedef": {
       "adsiz": "hedef",
       "baslik": "Hedefler (kare üstünden ya da buradan seçin)",
@@ -1476,10 +1482,12 @@
       "hedefGorunuyor": "{{ad}} görünüyor · güven %{{guven}}",
       "hedefGorunuyorYuzdesiz": "{{ad}} görünüyor",
       "izinBekleniyor": "Kamera izni bekleniyor…",
+      "kapali": "Kamera kapalı",
       "konumDogrulanmadi": "{{ad}} konumu doğrulanmadı",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
       "modelSecildi": "{{ad}} modeli seçildi",
       "sonGoruntu": "AI Pro durdu — son görüntü, canlı değil",
+      "sonGoruntuSeanssiz": "Son görüntü, canlı değil",
       "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",
       "yenidenBaglandi": "Kamera yeniden bağlandı — konum yeniden ölçülüyor."
     },
@@ -1524,14 +1532,14 @@
     "model": {
       "baslik": "Hedef modeli",
       "degistirIpucu": "Hedef modelini değiştirir",
-      "deneysel": "Deneysel — şimdilik yalnız görüntüleme",
-      "dozOnaylanamaz": "Bu sürümde fantom/petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz.",
+      "dozOnaylanamaz": "Fantom ve petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.",
       "dugme": "Hedef modeli · kurulu",
       "kurulu": "Model kurulu",
       "kurulumBilinmiyor": "Kurulum durumu okunamadı",
       "kurulumEksik": "Araştırma model paketi bu cihazda kurulu değil",
       "kurulumOkunuyor": "Kurulum durumu okunuyor…",
-      "petriDozOnaylanamaz": "Bu sürümde petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz."
+      "petriDozOnaylanamaz": "Petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.",
+      "surusKapali": "AI Pro sürüşü bu cihazda kapalı — yalnız görüntüleme"
     },
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {
@@ -1723,6 +1731,7 @@
       "konumlandirmaTamamlanamadiGovde": "Hayvan iki dakikadır kadrajda bulunamadı; kamera durduruldu (pil koruması). Ortamın ışığını artırın, telefonu 1-2 metre mesafeye getirin ve hayvanı kadraja tam alın, sonra tekrar başlatın.",
       "konumlandirmaTamamlanamadiGovdeArastirma": "İki dakikadır {{ozne}} kabin kamerasında konumlandırılamadı; önizleme durduruldu. {{neden}}{{ozneIpucu}} Sonra Hazırlığı yeniden başlatın.",
       "konumlandirmaTamamlanamadiGovdeKabin": "Hayvan iki dakikadır kabin kamerasında bulunamadı; önizleme durduruldu. Hayvanı kabinin ortasına alın, kabin ışığını kontrol edin ve tekrar başlatın.",
+      "konumlandirmaTamamlanamadiGovdeKalibrasyon": "İki dakikadır konum ölçülemedi; önizleme durduruldu. {{neden}}",
       "modelSecilmedi": "Model seçilmedi",
       "modelSecilmediGovde": "Önce Fantom ya da Petri kartını seçin.",
       "organDegistirilemedi": "Organ değiştirilemedi",
@@ -1761,13 +1770,13 @@
     "basarisiz": "Analiz başarısız. Dosyayı ve bağlantıyı kontrol edip tekrar deneyin.",
     "baskaCsv": "Başka CSV Seç",
     "csvBaslik": "CSV formatı",
-    "csvKimlik": "1. sütun = hasta ID (metin)",
+    "csvKimlik": "1. sütun = örnek adı (metin)",
     "csvLab": "Bir sekans laboratuvarı çıktısı — fotoğraf değil",
-    "csvSatir": "Satır = hasta, sütun = 20531 gen (eğitim sırasında)",
+    "csvSatir": "Satır = örnek, sütun = 20531 gen (eğitim sırasında)",
     "csvSec": "CSV Seç",
-    "genleriGoster": "Sürükleyen genleri göster (en fazla 25 hasta)",
+    "genleriGoster": "Sürükleyen genleri göster (en fazla 25 örnek)",
     "guven": "Güven",
-    "hastaSayisi": "Hasta sayısı",
+    "hastaSayisi": "Örnek sayısı",
     "kircDegil": "KIRC değil",
     "kircIsareti": "KIRC işareti",
     "kircOlasiligi": "KIRC olasılığı",
@@ -1835,7 +1844,7 @@
       "karsilastirma": "Son iki analizin karşılaştırması"
     },
     "objektif": "Objektif",
-    "objektifNotu": "pixel_mm = {{pmm}} mm/px. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.",
+    "objektifNotu": "1 piksel = {{pmm}} mm. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.",
     "olcek": "Ölçek",
     "olculemedi": "Ölçülemedi",
     "onizlemeEtiketi": "Girdi görüntüsü önizlemesi: {{ad}}",

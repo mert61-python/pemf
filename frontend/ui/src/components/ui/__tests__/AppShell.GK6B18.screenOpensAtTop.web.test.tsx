@@ -49,6 +49,7 @@ import { View } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { ResultAnchor } from "@/components/domain/ResultAnchor";
+import { useBringIntoView } from "@/context/ScrollToContext";
 import { useSubPage } from "@/context/SubPageContext";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { spacing } from "@/theme/tokens";
@@ -105,6 +106,11 @@ const WithResult = ({ of }: { of: object }) => <View testID="screen"><View {...a
 function OwnStop({ y }: { y: number }) {
   const button = useRef<View>(null);
   return <View testID="screen"><View ref={button} {...at(y)} /><KendiDurdurmaIsareti hedef={button} /></View>;
+}
+/** Basılan düğmenin yanıtı (ret / hata kutusu), sayfanın `y` yerinde. */
+function WithAnswer({ y, answer }: { y: number; answer: object | null }) {
+  const box = useBringIntoView(answer);
+  return <View testID="screen">{answer ? <View ref={box} {...at(y)} /> : null}</View>;
 }
 function WithSubPage({ open }: { open: boolean }) {
   useSubPage(open ? "Bölüm" : null, () => {});
@@ -200,5 +206,37 @@ describe("yüzen ACİL DURDUR yeni yerden ölçülür", () => {
     await userScrolls(483);
     await show("control", <OwnStop y={100} />);
     expect([position, floating()]).toEqual([0, false]);
+  });
+});
+
+describe("2.4.5 #4 / #20: düğmenin yanıtı (ret / hata kutusu) görünen yere gelir", () => {
+  it.each([
+    ["yukarıda kaldı", false, 600, 100],
+    ["aşağıda kaldı", false, 0, 900],
+    ["telefonda alt menünün arkasında", false, 0, 640],
+    ["bilgisayarda yukarıda kaldı", true, 600, 100],
+  ])("KRİTİK: kutu %s → sayfa kutuya kayar", async (_ad, wide, from, y) => {
+    mockWide = wide;
+    await show("ai", <WithAnswer y={y} answer={null} />);
+    await userScrolls(from);
+    await show("ai", <WithAnswer y={y} answer={{}} />);
+    expect(calls.map((c) => c.top)).toEqual([y - spacing.md]);
+  });
+
+  it("KARŞIT: kutu zaten görünüyorsa sayfa oynamaz", async () => {
+    await show("ai", <WithAnswer y={500} answer={null} />);
+    await userScrolls(300);
+    await show("ai", <WithAnswer y={500} answer={{}} />);
+    expect([position, calls]).toEqual([300, []]);
+  });
+
+  it("aynı yanıt yeniden çizilince oynamaz; yeni yanıt yine gösterilir", async () => {
+    const first = {};
+    await show("ai", <WithAnswer y={100} answer={first} />);
+    await userScrolls(600);
+    await show("ai", <WithAnswer y={100} answer={first} />);
+    expect([position, calls]).toEqual([600, []]);
+    await show("ai", <WithAnswer y={100} answer={{}} />);
+    expect(position).toBe(100 - spacing.md);
   });
 });

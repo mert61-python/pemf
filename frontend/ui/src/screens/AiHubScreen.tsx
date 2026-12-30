@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { createContext, useState, useContext, useEffect, useRef, useCallback, type ComponentProps, type MutableRefObject, type ReactNode } from "react";
-import { StyleSheet, Text, type TextInput, View, Image, ActivityIndicator, Platform, Linking } from "react-native";
+import { AccessibilityInfo, StyleSheet, Text, type TextInput, View, Image, ActivityIndicator, Platform, Linking } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystemLegacy from "expo-file-system/legacy";
 import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecordingPermissionsAsync } from "expo-audio";
@@ -12,7 +12,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
 import { EmptyStage, ModuleWorkspace, NextStepPanel, TipsPanel } from "@/components/ai/ModuleWorkspace";
-import { FindingList, FindingMarks, type FindingRow } from "@/components/ai/NumberedFindings";
+import { FindingCloseUp, FindingList, FindingMarks, type FindingRow } from "@/components/ai/NumberedFindings";
 import { CheckRow, Segmented } from "@/components/ai/OptionControls";
 import { ProbabilityBars } from "@/components/ai/ProbabilityBars";
 import { QuestionCards } from "@/components/ai/QuestionCards";
@@ -64,7 +64,7 @@ import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
 import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } from "@/services/apiClient";
-import { ANALYSIS_JOB, analysisErrorNoted, noteAnalysisError, startJob } from "@/services/toastBridge";
+import { ANALYSIS_JOB, analysisErrorNoted, startJob } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
@@ -91,7 +91,7 @@ import { ckdBasligi, ctDusukGuvenli, ctOzeti, dereceAdi, fantomBasligi, kanserMi
 import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
-import { PAGE_START, useScrollTo } from "@/context/ScrollToContext";
+import { PAGE_START, useBringIntoView, useScrollTo } from "@/context/ScrollToContext";
 import { useTanitimDurumu } from "@/tutorial/tourCard";
 import { useAuth } from "@/context/AuthContext";
 import { useOperator } from "@/context/OperatorContext";
@@ -508,17 +508,19 @@ export function AiHubScreen() {
       <PatientGate>
         {acik ? (
           <>
-            {phone ? (
-              <View style={styles.baglantiSatiri}>
-                <Button variant="ghost" icon={<ArrowLeft />} label={kisaAd(acik.label)} accessibilityLabel={t("ai.hub.listeyeDon", { ad: acik.label })} onPress={() => setAktif(null)} testID="modul-geri" />
-              </View>
-            ) : (
+            {/* Listeye yalnız bu düğme döndürür (2.4.5 #31): açık sekmeye basmak modülü kapatıyor, yarım kalan iş kaybolmuş sanılıyordu. */}
+            <View style={styles.baglantiSatiri}>
+              <Button
+                variant="ghost" icon={<ArrowLeft />} testID="modul-geri" onPress={() => setAktif(null)}
+                label={phone ? kisaAd(acik.label) : t("ai.hub.tumAnalizler")} accessibilityLabel={phone ? t("ai.hub.listeyeDon", { ad: acik.label }) : undefined}
+              />
+            </View>
+            {phone ? null : (
               <Tabs<AiModule>
                 testID="modul-sekmeleri"
                 items={[...anaModuller, ...gelismisModuller.filter((m) => gelismisAcik || m.id === aktif)].map(({ id, label, icon: Icon }) => ({ key: id, label: kisaAd(label), accessibilityLabel: label, icon: <Icon /> }))}
                 value={acik.id}
-                // Açık sekmeye yeniden dokunmak modül listesine döndürür.
-                onChange={(id) => setAktif(id === acik.id ? null : id)}
+                onChange={setAktif}
               />
             )}
             <ModulAdi.Provider value={acik.label}>{renderModuleBody(acik.id)}</ModulAdi.Provider>
@@ -904,7 +906,7 @@ function PetOwnerFaceCard() {
   const { phone } = useDesign();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { hataGoster, analizHatasi } = useAnalizHatasi(true);  // UX-067
+  const { hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const { selectedPatient: secili } = useAppNav();
   // Sonuç + görüntü modül-cache'ten init → tab değişip geri gelince KAYBOLMAZ (yeni analize/hastaya kadar kalıcı).
   const [imageUri, setImageUri] = useState<string | null>(moduleCache.pet_owner?.imageUri ?? null);
@@ -927,6 +929,7 @@ function PetOwnerFaceCard() {
     // KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — tam boyutlu görüntüler bellekte birikiyordu.
     if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
     ucus.birak(); // INC-B-29: uçuştaki değerlendirme İPTAL (eski yanıt ne ekrana ne kayda)
+    analizHatasi.kapat(); // 2.4.5 #23: kaldırılan fotoğrafın hatası yeni fotoğrafın ekranında durmaz
     // ⚠️ Sonuç da temizlenir: yoksa girdi gidiyor ama ESKİ TEŞHİS ekranda kalıyordu — hayvan sahibi, henüz yüklemediği bir fotoğrafın
     // sonucuna bakıyor sanıyordu.
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null); setKayit(null);
@@ -995,7 +998,7 @@ function PetOwnerFaceCard() {
           <Button block={phone} variant={kameraVar ? "secondary" : "primary"} label={galeriEtiketi()} icon={<ImageIcon />} onPress={gorsel.galeriden} testID="pet-galeri" />
         </EmptyStage>
       )}
-      {imageUri ? null : <PermitBox tur={izin.red} onKapat={izin.kapat} />}
+      {imageUri ? null : <PermitBox red={izin.red} onKapat={izin.kapat} />}
     </ModuleWorkspace>
   );
 }
@@ -1083,7 +1086,7 @@ function PetOwnerSoundCard() {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const { phone } = useDesign();
-  const { hataGoster, anlikToast, analizHatasi } = useAnalizHatasi(true);  // UX-067
+  const { hataGoster, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.pet_owner_sound?.audioUri ?? null);
   const [fileName, setFileName] = useState<string>(moduleCache.pet_owner_sound?.fileName ?? "");
   const [webFile, setWebFile] = useState<any>(moduleCache.pet_owner_sound?.webFile ?? null);
@@ -1165,7 +1168,7 @@ function PetOwnerSoundCard() {
     { label: t("ai.ses.sesYukle"), variant: "secondary", icon: <FileUp />, onPress: pickAudio, disabled: isRecording },
   ];
   const izinNedeni = isRecording ? null : <IzinNedeni tur="mikrofon" />;
-  const izinKutusu = <PermitBox tur={izin.red} onKapat={izin.kapat} />;
+  const izinKutusu = <PermitBox red={izin.red} onKapat={izin.kapat} />;
   return (
     <ModuleWorkspace
       description={t("ai.ses.aciklama")}
@@ -1412,18 +1415,24 @@ function numaraliSatirlar(result: AiResult | null, { onEk, tur }: { onEk?: strin
  * Plakanın kendi fotoğrafı, her kuyunun üstünde sonuç listesindeki adı; kanser sınıfındaki kuyu çerçevelidir (tasarım s. 97). Sunucunun
  * sayfalarındaki yazılar kuyuları örter; onlar sırada durur. Kuyuların yeri ANALİZ EDİLEN karenin pikselindedir: kare küçültüldüyse boyutu
  * yanıttadır, küçültülmediyse fotoğrafın kendi boyutudur (mercek düzeltmesi yeri en çok kare eninin %1,5'i kaydırır — kuyu boyunun altında).
- * Telefon uygulaması o boyutu küçültülmüş bildirebilir → orada sayfa eklenmez.
+ * Telefon uygulaması o boyutu küçültülmüş bildirebilir → orada sayfa eklenmez. Bütün kabini gösteren fotoğrafta plaka küçüktür: bu sayfa plakanın
+ * çevresini büyütür, fotoğrafın tamamı «Girdi»dedir.
  */
 function kuyuAdlari(result: AiResult | null, uri: string | null) {
   const boyut = result?.resize?.to;
+  const kutular: number[][] = [];
   const marks = (result?.wells ?? []).flatMap((w, i): FindingMark[] => {
-    const [x, y, en, boy] = w.bbox_px ?? [];
-    return w.centroid_px ? [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }] : [];
+    if (!w.centroid_px) return [];
+    const [x, y, en, boy] = w.bbox_px ?? [...w.centroid_px, 0, 0];
+    kutular.push([x, y, x + en, y + boy]);
+    return [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }];
   });
   if (!uri || !marks.length || !(boyut || Platform.OS === "web")) return null;
   const sayfa: SahneSayfasi = { k: "kuyu_adlari", ad: i18n.t("ai.gorsel.sayfaSonuc"), uri, numarali: true, ...(boyut ? { image_w: boyut[0], image_h: boyut[1] } : null) };
+  const pay = Math.max(...kutular.map((k) => k[2] - k[0])); // plakanın kenarı da görünsün
+  const plaka = [0, 1, 2, 3].map((n) => (n < 2 ? Math.min(...kutular.map((k) => k[n])) - pay : Math.max(...kutular.map((k) => k[n])) + pay));
   const katman: ImageStageProps["ustKatman"] = (kutu, gosterilen, kaynak) =>
-    gosterilen.numarali && kaynak ? <FindingMarks testID="numarali-bulgular" marks={marks} image={kaynak} shown={kutu} /> : null;
+    gosterilen.numarali && kaynak ? <FindingCloseUp testID="numarali-bulgular" uri={uri} area={plaka} marks={marks} image={kaynak} shown={kutu} /> : null;
   return { sayfa, katman };
 }
 
@@ -1567,29 +1576,19 @@ function useUzunBekleme(bas: number | null): boolean {
 /** UX-116: fantom tümör listesi bu sayıdan uzunsa katlı başlar. */
 const FANTOM_KATLAMA_ESIGI = 5;
 
-/** UX-067: analiz hatası yalnız 3 sn'lik tostta görünüp kayboluyordu ("bastım, olmadı"; 37 sözcüklü iletiyi okumaya süre yetmiyordu).
- *  Hata tostu AYNEN gider (anlık dikkat) + modülün içinde KALICI kutu: ileti + "Ne yapmalı" + [Tekrar dene] / [Kapat]. Kutu yeni analiz
- *  başlayınca (yükleme) kendiliğinden kalkar. Modülün `useToast` çağrısının yerine geçer — hata dışı tostlar değişmez.
- *  `anlikToast` ve `kapat` STABİL: modüllerde effect / useCallback bağımlılığında durur (VisionModule otonom yönlendirmesi). Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı —
- *  [Tekrar dene] onları düzeltmez, analizi yollardı) `anlikToast` ile yalnız tostta kalır.
- *  BG41: ev sahibinin fotoğraf / ses ekranında aynı cümle hem kutuda hem bildirimde duruyordu → orada `duyur`: yalnız kutu yazılır, ekran
- *  okuyucuya o okunur. */
-function useAnalizHatasi(duyur = false) {
+/** UX-067: analiz hatası modülün içinde KALICI kutudadır: ileti + "Ne yapmalı" + [Tekrar dene] / [Kapat]. Kutu yeni analiz başlayınca
+ *  (yükleme) kendiliğinden kalkar. BG41 · 2.4.5 #20: aynı cümle ayrıca bildirim olarak ÇIKMAZ — kutu ekranda değilse sayfa ona kayar ve ekran
+ *  okuyucuya kutu okunur. Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı — [Tekrar dene] onları düzeltmez, analizi yollardı)
+ *  `anlikToast` ile yalnız bildirimde kalır. `anlikToast`, `hataGoster` ve `kapat` STABİL: modüllerde effect / useCallback bağımlılığında durur. */
+function useAnalizHatasi() {
   const { showToast: anlikToast } = useToast();
-  const [hata, setHata] = useState<AnalizHatasi | null>(null);
-  const hataGoster = useCallback((h: AnalizHatasi) => {
-    setHata(h);
-    if (duyur || h.bildirildi) return;
-    anlikToast(h.hata, "error");
-    noteAnalysisError(h.hata);
-  }, [anlikToast, duyur]);
-  const kapat = useCallback(() => setHata(null), []);
-  return { hataGoster, anlikToast, analizHatasi: { hata, kapat, duyur } };
+  const [hata, hataGoster] = useState<AnalizHatasi | null>(null);
+  const kapat = useCallback(() => hataGoster(null), []);
+  return { hataGoster, anlikToast, analizHatasi: { hata, kapat } };
 }
 
 function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, girdi }: {
-  /** `duyur`: iletinin bildirimi (tost) yok → kutu ekran okuyucuya kendisi okunur (`alert`). */
-  durum: { hata: AnalizHatasi | null; kapat: () => void; duyur?: boolean };
+  durum: { hata: AnalizHatasi | null; kapat: () => void };
   yukleniyor: boolean;
   onTekrar: () => void;
   /** K-b22 #1 (B-G5AI-2): modülün GİRDİSİ (görüntü / dosya / ses / belirti + form; ilkel ya da durum nesnesi). Girdi değişince eski hata
@@ -1612,16 +1611,19 @@ function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, gi
     sonGirdi.current = girdi;
     kapat();
   }, [girdi, kapat]);
-  if (!durum.hata || yukleniyor) return null;
-  // Bildirim de çıkıyorsa rol `alert` YOK: anlık duyuruyu hata tostu (ToastProvider `role="alert"`) zaten yapar — kutu KALICI içeriktir; ikinci `alert`
-  // ekran okuyucuya aynı iletiyi iki kez okutur ve ekrandaki iletiyi `[role="alert"]` ile okuyan kapıları kutuya yöneltirdi.
+  const gorunen = yukleniyor ? null : durum.hata;
+  const kutu = useBringIntoView(gorunen);
+  // Zaman aşımını `apiPost` bildirdiyse okutulmaz: ekran okuyucu iki iletiyi birden okurdu. Telefonda duyuru, web'de rol `alert` okutur.
+  const okunacak = gorunen && !gorunen.bildirildi ? gorunen.hata : null;
+  useEffect(() => { if (okunacak) AccessibilityInfo.announceForAccessibility(okunacak); }, [gorunen, okunacak]);
+  if (!gorunen) return null;
   return (
-    <View testID="analiz-hata-kutusu" style={styles.hataKutusu}>
+    <View ref={kutu} testID="analiz-hata-kutusu" style={styles.hataKutusu}>
       <View style={styles.hataSatiri}>
         <TriangleAlert color={colors.dangerText} size={styles.simge.width} />
-        <Text style={styles.hataMetni} accessibilityRole={durum.duyur ? "alert" : undefined}>{durum.hata.hata}</Text>
+        <Text style={styles.hataMetni} accessibilityRole={okunacak ? "alert" : undefined}>{gorunen.hata}</Text>
       </View>
-      {durum.hata.nedenli ? null : <Text style={styles.kucuk}>{t("ai.hataKutusu.neYapmali")}</Text>}
+      {gorunen.nedenli ? null : <Text style={styles.kucuk}>{t("ai.hataKutusu.neYapmali")}</Text>}
       <View style={styles.satir}>
         <Button grow variant="secondary" icon={<RotateCw />} label={t("ai.hataKutusu.tekrarDene")} onPress={onTekrar} disabled={tekrarOlmaz} />
         <Button grow variant="secondary" label={t("ai.izin.kapat")} onPress={kapat} />
@@ -2462,7 +2464,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
         </ModulYani>
       )}
     >
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {/* ⚠️ CANLI KAMERA ve SONUÇ GALERİSİ AYRI DALLAR (ADIM 4). Eskiden ikisi de sabit
           yükseklikli tek bir kapta çiziliyordu ve sonuç dalı şu ternary'ydi:
             `uri: result?.image_base64 ? 'data:…' : imageUri`
@@ -3178,7 +3180,7 @@ function PhantomModule() {
         </ModulYani>
       )}
     >
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {/* T3 · Y190: canlı kamera (önizleme + otomatik analiz) — son analiz edilen kare ve sonucu aşağıdaki galeride. */}
       <EmCanliKutusu c={canli} yukseklik={sahneH} />
       {/* ⚠️ ÇOK PANELLİ GALERİ (ADIM 4). Eskiden burada şu ternary vardı:
@@ -3479,7 +3481,7 @@ function PetriModule() {
         </ModulYani>
       )}
     >
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {/* T3 · Y190: canlı kamera (önizleme + otomatik analiz) — son analiz edilen kare ve sonucu aşağıdaki galeride. */}
       <EmCanliKutusu c={canli} yukseklik={sahneH} />
       <ImageStage
@@ -3530,7 +3532,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
   const elenen = Array.isArray(result.plate?.elenen_kuyular) ? result.plate.elenen_kuyular : [];
   return (
     <SonucPaneli
-      sonuc={result} headline={baslik} note={adli && nc > 0 ? t("ai.petri.cerceveNotu") : t("ai.petri.nokta1")} eylemler={kopru}
+      sonuc={result} headline={baslik} note={!adli ? t("ai.petri.nokta1") : nc > 0 ? t("ai.petri.cerceveNotu") : t("ai.petri.adNotu")} eylemler={kopru}
       details={kuyular.length ? {
         label: t("ai.petri.ayrinti"), testID: "petri-ayrinti",
         content: (
@@ -3668,7 +3670,7 @@ function RnaModule() {
     if (!file) return;
     ucus.baslat(async () => {
       const y = await rnaDegerlendir(file, isiHaritasi);
-      if (y.hata === undefined) logAiResult(hasta, "Böbrek RNA (KIRC)", `${y.veri.n_patients} hasta`, { moduleId: "kidney_rna", inputType: "csv", detail: y.veri });
+      if (y.hata === undefined) logAiResult(hasta, "Böbrek RNA (KIRC)", `${y.veri.n_patients} örnek`, { moduleId: "kidney_rna", inputType: "csv", detail: y.veri });
       return { ...y, girdi: file };
     });
   };
@@ -4035,7 +4037,7 @@ function CatSoundModule() {
         </ModulYani>
       )}
     >
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       <SesAlani kaydediyor={isRecording} kaynak={girdi} ad={fileName} bosBaslik={t("ai.ses.sesSecilmedi")} bosIpucu={t("ai.ses.kayitIpucu")}>
         {alanda ? kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block={phone} />) : null}
       </SesAlani>
@@ -4812,7 +4814,7 @@ function CatOrganModule() {
         </ModulYani>
       )}
     >
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {/* ⚠️ CANLI KAMERA ve SONUÇ GALERİSİ AYRI DALLAR (ADIM 4) — eski ternary
             `uri: result?.image_base64 ? 'data:…' : imageUri`
           sonuç gelince kullanıcının GİRDİSİNİ ekrandan siliyordu. Canlı daldaki

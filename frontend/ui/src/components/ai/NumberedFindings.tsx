@@ -1,11 +1,11 @@
 // Author: mertaygn, cglrgrkn
 /** Görüntüde numara, adı yanda (tasarım s. 53, 57, 99, 101): `FindingMarks` görüntünün üstüne, `FindingList` sonuç panelinin içine çizilir. */
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { List } from "@/components/ui/ListRow";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
-import { type FindingMark, placeMarks } from "@/utils/numberedFindings";
+import { closeUpRegion, type FindingMark, placeMarks } from "@/utils/numberedFindings";
 
 /** `frames` false: çerçeveler görüntüye çizilmiş gelir (hücreler) ya da gerekmez (maske); yalnız numara konur. */
 export function FindingMarks({ marks, image, shown, frames = true, testID }: { marks: FindingMark[]; image: { w: number; h: number }; shown: { width: number; height: number }; frames?: boolean; testID?: string }) {
@@ -18,6 +18,19 @@ export function FindingMarks({ marks, image, shown, frames = true, testID }: { m
           <View style={[s.badge, s.onImage, m.quiet && s.quiet, m.badge]}><Text style={[s.badgeText, m.quiet && s.quietText]} maxFontSizeMultiplier={1}>{m.label}</Text></View>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** Fotoğrafın `area` çevresi kutuyu doldurur, işaretler ona göre konur: plaka fotoğrafta küçükken adlar üst üste binmesin. */
+export function FindingCloseUp({ uri, area, marks, image, shown, testID }: { uri: string; area: number[]; marks: FindingMark[]; image: { w: number; h: number }; shown: { width: number; height: number }; testID?: string }) {
+  const { x, y, w, h } = closeUpRegion(area, image);
+  const [kx, ky] = [shown.width / w, shown.height / h];
+  const moved = marks.map((m) => ({ ...m, center: [m.center[0] - x, m.center[1] - y], box: m.box && [m.box[0] - x, m.box[1] - y, m.box[2] - x, m.box[3] - y] }));
+  return (
+    <View style={[StyleSheet.absoluteFill, { overflow: "hidden" }]} pointerEvents="none">
+      <Image source={{ uri }} accessible={false} resizeMode="stretch" style={{ position: "absolute", left: -x * kx, top: -y * ky, width: image.w * kx, height: image.h * ky }} testID={`${testID}-foto`} />
+      <FindingMarks marks={moved} image={{ w, h }} shown={shown} testID={testID} />
     </View>
   );
 }

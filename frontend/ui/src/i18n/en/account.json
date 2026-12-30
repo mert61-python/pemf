@@ -60,7 +60,7 @@
     "operatorSecin": "Select an operator",
     "ortakKullanimAciklama": "PIN-based quick switching between {{cogul}} who share this device. To switch or add an email account, open \"Email accounts\".",
     "pasifAdPin": "Enter your display name and set a 6-digit PIN.",
-    "pasifKayitliYok": "No {{tekil}} is registered on this device — first choose \"Register on this device\".",
+    "pasifKayitliYok": "First choose \"Register on this device\".",
     "pasifListedenSec": "Select a {{tekil}} from the list and enter the 6-digit PIN.",
     "pasifMevcutPin": "Enter your current 6-digit PIN.",
     "pasifPinBelirle": "Set a 6-digit PIN.",

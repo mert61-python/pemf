@@ -59,8 +59,9 @@ test("KRİTİK: liste BOŞKEN 'Geçiş yap' görünür biçimde PASİF ve NEDEN�
   const d = s.etiket("Geçiş yap");
   expect(d.getAttribute("aria-disabled")).toBe("true");
   expect(window.getComputedStyle(d).backgroundColor).toBe(KAPALI); // sarı dolu değil: kapalı düğme gri zeminde (tasarım s. 5)
-  expect(metin("operator-pasif-nedeni")).toBe('Bu cihazda kayıtlı hekim yok — önce "Bu cihaza kaydol".');
-  expect(s.metin()).toContain("Bu cihazda kayıtlı hekim yok.");
+  // 2.4.5 #32: durum bir kez yazılır (gövdede), düğmenin yanında yalnız ne yapılacağı.
+  expect(metin("operator-pasif-nedeni")).toBe('Önce "Bu cihaza kaydol".');
+  expect(s.metin().split("Bu cihazda kayıtlı hekim yok")).toHaveLength(2);
 });
 
 test("KRİTİK: seçim / PIN eksikken neden söylenir; PIN tamamlanınca düğme ETKİN olur (karşıt)", async () => {

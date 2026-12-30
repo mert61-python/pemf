@@ -45,8 +45,8 @@ import { DataRootNetBand } from "@/components/domain/DataRootNetBand";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/OwnStopControl";
-import type { Olculebilir } from "@/utils/visibleArea";
-import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
+import { dugmeAlandaMi, type Olculebilir } from "@/utils/visibleArea";
+import { ScrollToProvider, scrollAreaTo, type ScrollArea, type ScrollTo } from "@/context/ScrollToContext";
 import { SubPageProvider, type SubPage } from "@/context/SubPageContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
@@ -201,8 +201,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
   const kaydirmaRef = useRef<ScrollView>(null);
   // DA-52: the open screen asks for one of its parts (Settings section) to be brought to the top.
-  const scrollTo = useCallback((target: Olculebilir) => scrollAreaTo(kaydirmaRef.current as ScrollArea, target, STOP_BAR_GAP), []);
   const altOrtuRef = useRef(0);
+  const scrollTo = useCallback<ScrollTo>((target, options) => {
+    const move = () => scrollAreaTo(kaydirmaRef.current as ScrollArea, target, STOP_BAR_GAP);
+    if (!options?.ifHidden) return move();
+    dugmeAlandaMi(kaydirmaRef.current as unknown as Olculebilir, altOrtuRef.current, target, (visible) => { if (!visible) move(); });
+  }, []);
   // INC-A-1: telefonda altta görünen tostun bandı da alanın altını örter (tost düğmeyi 3–4 sn gizler) → ölçü payı ikisinin büyüğü.
   const tostBandi = useAltTostBandi();
   const tostBandiRef = useRef(0);
