@@ -25,7 +25,7 @@ import React, { useState } from "react";
 import { BackHandler, Text } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { useSubPage } from "@/context/SubPageContext";
+import { useBackTarget, useSubPage } from "@/context/SubPageContext";
 import type { RouteKey } from "@/types/domain";
 
 let listeners: (() => boolean | null | undefined)[] = [];
@@ -67,6 +67,26 @@ it("KRİTİK: geri tuşu önce alt sayfayı kapatır, ikinci basış ana ekrana 
   const go = show("settings");
   openPage();
   systemBack();
+  expect([screen.queryByText("ana sayfa") === null, go.mock.calls]).toEqual([false, []]);
+  systemBack();
+  expect(go.mock.calls).toEqual([["dashboard"]]);
+});
+
+it("KRİTİK: adını kendi satırında yazan alt sayfada (AI modülü) geri tuşu ve menüdeki adı listeye döner; üst çubuk değişmez (2.4.5 #21)", () => {
+  const Hub = () => {
+    const [open, setOpen] = useState(false);
+    useBackTarget(open, () => setOpen(false));
+    return <Text onPress={() => setOpen(true)}>{open ? "alt sayfa" : "ana sayfa"}</Text>;
+  };
+  const go = jest.fn();
+  render(<AppShell activeRoute="ai" onRouteChange={go}><Hub /></AppShell>);
+  const before = heading();
+  openPage();
+  expect([heading(), screen.queryByTestId("kabuk-geri")]).toEqual([before, null]);
+  systemBack();
+  expect([screen.queryByText("ana sayfa") === null, go.mock.calls]).toEqual([false, []]);
+  openPage();
+  fireEvent.press(screen.getByTestId("menu-ai"));
   expect([screen.queryByText("ana sayfa") === null, go.mock.calls]).toEqual([false, []]);
   systemBack();
   expect(go.mock.calls).toEqual([["dashboard"]]);

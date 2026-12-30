@@ -426,7 +426,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
   const cipAltta = phone && responsive.width / fontScale < 390;
   // YENİ-B12: çip adın yanındayken uzun ad (araştırma «Deney (AI Pro)») iki satıra bölünürdü → alt menüdeki kısa ad; ekran okuyucu tam adı söyler.
-  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage ? KISA_ETIKET[activeRoute] : undefined;
+  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage?.title ? KISA_ETIKET[activeRoute] : undefined;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -553,12 +553,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         <View style={[s.header, responsive.isShort && s.headerShort]} testID="kabuk-baslik">
           <View style={[s.headerRow, responsive.isShort && s.headerRowShort]} testID="kabuk-baslik-satir">
             <View style={s.headerLeft} onLayout={(e) => setTitleBox(e.nativeEvent.layout)} testID="kabuk-baslik-sol">
-              {subPage ? (
+              {subPage?.title ? (
                 <IconButton label={t("ortak.geri")} onPress={subPage.onBack} style={s.back} testID="kabuk-geri">
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
+              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
                 onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{kisaBaslik ?? subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
