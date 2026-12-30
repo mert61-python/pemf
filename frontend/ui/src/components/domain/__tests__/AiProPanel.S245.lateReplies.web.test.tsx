@@ -433,6 +433,9 @@ describe("öteki ekranlar", () => {
     mockDurum = { ...BOSTA };
     await bekle(6000);
     expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+    await bas("aipro-ayarlara-don"); // «Son seans» kartı notu göstermez; ayarlara dönülünce de çıkmamalı
+    expect(screen.getByTestId("ai-pro-ayarlar")).toBeTruthy();
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
   });
   it("KARŞIT: hazırlığın sürüp sürmediğini söylemeyen eski sunucuda hazırlık sürer", async () => {
     await suruyor();
