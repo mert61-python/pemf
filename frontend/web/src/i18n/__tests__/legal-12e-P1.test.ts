@@ -61,7 +61,7 @@ const ALTIN: Record<string, string> = {
   "yasal.gizlilik.16": "<kalin>Supabase</kalin> — kimlik doğrulama, hesap ve uygulama verilerinin barındırılması/altyapı hizmeti.",
   "yasal.gizlilik.17": "Bu sağlayıcılar, verileri yalnızca hizmetin gerektirdiği amaçla ve kendi gizlilik/güvenlik yükümlülükleri çerçevesinde işler.",
   "yasal.gizlilik.18": "4. Veri Güvenliği",
-  "yasal.gizlilik.19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur.",
+  "yasal.gizlilik.19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur. İnternetsiz açılış için şifrenizden türetilen ve geri döndürülemeyen bir değer yalnız bu bilgisayarda saklanır.",
   "yasal.gizlilik.20": "5. Çerezler",
   "yasal.gizlilik.21": "İnternet sitemizde çerezler kullanılmaktadır. Ayrıntılar için Çerez Politikası'nı inceleyebilirsiniz.",
   "yasal.gizlilik.22": "6. Haklarınız ve İletişim",

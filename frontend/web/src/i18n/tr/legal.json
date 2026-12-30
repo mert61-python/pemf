@@ -32,7 +32,7 @@
     "16": "<kalin>Supabase</kalin> — kimlik doğrulama, hesap ve uygulama verilerinin barındırılması/altyapı hizmeti.",
     "17": "Bu sağlayıcılar, verileri yalnızca hizmetin gerektirdiği amaçla ve kendi gizlilik/güvenlik yükümlülükleri çerçevesinde işler.",
     "18": "4. Veri Güvenliği",
-    "19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur.",
+    "19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur. İnternetsiz açılış için şifrenizden türetilen ve geri döndürülemeyen bir değer yalnız bu bilgisayarda saklanır.",
     "20": "5. Çerezler",
     "21": "İnternet sitemizde çerezler kullanılmaktadır. Ayrıntılar için Çerez Politikası'nı inceleyebilirsiniz.",
     "22": "6. Haklarınız ve İletişim",

@@ -32,7 +32,7 @@
     "16": "<kalin>Supabase</kalin> — authentication, hosting of account and application data / infrastructure service.",
     "17": "These providers process data only for the purposes required by the service and within the framework of their own privacy/security obligations.",
     "18": "4. Data Security",
-    "19": "Administrative and technical measures (encryption, access controls, secure communication, etc.) are applied to protect your personal data against unauthorised access, loss and disclosure. Clinical/patient data is, as a rule, kept encrypted on the user’s device.",
+    "19": "Administrative and technical measures (encryption, access controls, secure communication, etc.) are applied to protect your personal data against unauthorised access, loss and disclosure. Clinical/patient data is, as a rule, kept encrypted on the user’s device. To allow starting without an internet connection, a value derived from your password that cannot be reversed is stored only on this computer.",
     "20": "5. Cookies",
     "21": "Cookies are used on our website. For details, you can review the Cookie Policy.",
     "22": "6. Your Rights and Contact",
