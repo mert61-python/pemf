@@ -195,12 +195,13 @@ ESKI = [
         "Böbrek hastalığı analizi yapılamadı — model dosyası veya bağımlılık eksik olabilir; sunucu günlüğünü (kidney_disease inference error) kontrol edin.",
     ),
     ("ai.hata.xaiYontemi", {"xai_method": "foo"}, "xai_method geçersiz: foo"),
+    # 2.4.5 #38 TR DEĞİŞTİ: RNA yalnız araştırmadadır, «hasta» yerine «örnek» (xaiEnFazla25 da)
     (
         "ai.hata.genSutunSayisi",
         {"beklenen": 100, "gelen": 90},
-        "Gen sütun sayısı uyuşmuyor: beklenen 100 (eğitim/TCGA sırası), gelen 90. 1. sütun hasta ID olmalı.",
+        "Gen sütun sayısı uyuşmuyor: beklenen 100 (eğitim/TCGA sırası), gelen 90. 1. sütun örnek adı olmalı.",
     ),
-    ("ai.hata.xaiEnFazla25", {}, "Açıklama en fazla 25 hastalık CSV için üretilir (IG maliyeti)."),
+    ("ai.hata.xaiEnFazla25", {}, "Açıklama en fazla 25 örneklik CSV için üretilir (IG maliyeti)."),
     (
         "ai.hata.sesSessiz",
         {},

@@ -24,7 +24,7 @@ RECORDS = [
     ("disease", "Hastalık Analizi", "Gastroenterit (%64)", {"results": [{"disease": "Gastroenteritis", "probability": 0.64}]}, "Disease Analysis", "Gastroenteritis (inflammation of the stomach and intestines) 64%"),
     ("em_fantom", "Fantom Tümör Analizi", "3 tümör", {"n_tumor": 3}, "Tumor Phantom Analysis", "Tumors: 3"),
     ("em_petri", "Petri Kuyu Analizi", "24 kuyu (0 kanser)", {"n_wells": 24, "n_cancer": 0}, "Well Plate Analysis", "Wells: 24 (cancer: 0)"),
-    ("kidney_rna", "Böbrek RNA (KIRC)", "5 hasta", {"n_patients": 5}, "Kidney RNA (KIRC)", "Patients: 5"),
+    ("kidney_rna", "Böbrek RNA (KIRC)", "5 örnek", {"n_patients": 5}, "Kidney RNA (KIRC)", "Samples: 5"),
     ("kidney_disease", "Böbrek Hastalığı (CKD)", "KBH yok (sağlıklı) %11.5", {"label": "notckd", "prob_pct": 11.5}, "Kidney Disease (CKD)", "No signs of chronic kidney disease 12%"),
     ("kidney_ct", "Böbrek CT", "3 tespit (taş:2 kist:1)", {"n_detections": 3, "class_counts": {"Kidney Stone": 2, "Kidney Cyst": 1}}, "Kidney CT", "Findings: 3 (stones: 2, cysts: 1)"),
     ("histopath", "Böbrek Patoloji", "Derece 2 %70", {"top_1_class": "Grade2", "top_1_prob": 0.7}, "Kidney Pathology", "Grade 2 70%"),
