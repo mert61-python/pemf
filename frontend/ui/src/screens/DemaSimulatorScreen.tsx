@@ -67,6 +67,7 @@ export function DemaSimulatorScreen() {
   // paketsiz sürümde (bugün) seçim yoktur. Keşif sonucu adres başına bellekte tutulur, her yeniden yüklemede yeniden sorulur.
   const [ikizVar, setIkizVar] = useState<boolean>(() => ikizKesifOnbellegi.get(baseUrl) === true);
   const [gorunum, setGorunum] = useState<"studio" | "ikiz">("studio");
+  const [visit, setVisit] = useState(0); // görünüm kaç kez değişti
   const ikiz = ikizVar && gorunum === "ikiz";
   useEffect(() => {
     let iptal = false;
@@ -82,8 +83,9 @@ export function DemaSimulatorScreen() {
   // `yerel=1`: telefonun WebView'ı sayfayı üst belge olarak açar; sunucu orada CSP `sandbox` yönergesini koymaz (`api_server._simulator_csp`).
   const simulatorKaynak = dilParametresiEkle(`${sayfaKoku}index.html${Platform.OS === "web" || ikiz ? "" : "?yerel=1"}`);
   // İki görünümün çerçevesi AYRI anahtar taşır (görünüm değişince çerçeve yeniden kurulur, eski çerçeveye ileti gitmez); `ikiz:` öneki
-  // tanımlayıcıdır (K-2: sona eklenen sözcük ekran metni sayılıyordu).
-  const cerceveAnahtari = ikiz ? `ikiz:${key}:${i18n.language}` : `${key}:${i18n.language}`;
+  // tanımlayıcıdır (K-2: sona eklenen sözcük ekran metni sayılıyordu). `visit`: el sıkışmadan bırakılan görünümden dönülen sayfa yeni
+  // belgedir; eski anahtarı taşırsa ne kanalını alır ne de yüklenmesi ilk yükleme sayılır ("başka adrese geçti" uyarısı).
+  const cerceveAnahtari = `${ikiz ? "ikiz:" : ""}${key}.${visit}:${i18n.language}`;
 
   // GA (istem 53) A4 — KÖPRÜ (sözleşme v1): el sıkışan çerçeveye SALT OKUR `pemf.ikiz.durum` (2 Hz); ikize ayrıca `pemf.ikiz.alan`. Çerçeveden
   // `hazir` ve (yalnız Studio'dan) `studioBridge.ts`te adı geçen işler tanınır — cihaza KOMUT YOLU YOK. Y812: Studio da ikiz gibi yalıtılmış
@@ -132,7 +134,7 @@ export function DemaSimulatorScreen() {
 
   // Y812: Studio'nun istekleri (Elmer, dosya, bilimsel kaynak, saklanan iki kayıt, telefonda sayfa boyu). İkizden istek kabul edilmez.
   const scrollTo = useScrollTo();
-  const studioIstegi = useStudioBridge(baseUrl, { onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START) });
+  const studioIstegi = useStudioBridge({ onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START) });
   useEffect(() => {
     const port = kanal?.port;
     if (ikiz || !port) return undefined;
@@ -188,6 +190,7 @@ export function DemaSimulatorScreen() {
             setLoading(true);
             setFailed(false);
             setOlculenH(null);
+            setVisit((n) => n + 1);
             setGorunum(g);
           }}
           label={t("dema.gorunum")}

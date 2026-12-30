@@ -4,6 +4,5 @@
   "slicer-dicom": "https://slicer.readthedocs.io/en/latest/user_guide/modules/dicom.html",
   "embodi3d": "https://www.embodi3d.com/files/file/67709-abdomen-soft-tissue/",
   "sparc-catspine3": "https://discover.pennsieve.io/datasets/482",
-  "cc-by-4": "https://creativecommons.org/licenses/by/4.0/",
-  "studio-license": "LICENSE"
+  "cc-by-4": "https://creativecommons.org/licenses/by/4.0/"
 }

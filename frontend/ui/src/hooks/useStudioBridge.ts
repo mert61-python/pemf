@@ -52,7 +52,7 @@ async function savedRecords(): Promise<Record<string, string>> {
   return records;
 }
 
-export function useStudioBridge(baseUrl: string, page: Page): StudioReceiver {
+export function useStudioBridge(page: Page): StudioReceiver {
   const { t } = useTranslation();
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -80,12 +80,9 @@ export function useStudioBridge(baseUrl: string, page: Page): StudioReceiver {
         case "write":
           AsyncStorage.setItem(STORE + request.key, request.value).catch(() => {}); // depo dolu: kayıt bu oturumda sayfada kalır
           return;
-        case "link": {
-          const address = STUDIO_LINKS[request.id];
-          const url = address.startsWith("https:") ? address : `${baseUrl}/simulator/${address}`;
-          Linking.openURL(url).catch(() => emitToast(t("dema.baglantiAcilamadi"), "error"));
+        case "link":
+          Linking.openURL(STUDIO_LINKS[request.id]).catch(() => emitToast(t("dema.baglantiAcilamadi"), "error"));
           return;
-        }
         case "hold":
           pageRef.current.onHold(request.held);
           return;
@@ -96,6 +93,6 @@ export function useStudioBridge(baseUrl: string, page: Page): StudioReceiver {
         default:
       }
     },
-    [baseUrl, t],
+    [t],
   );
 }

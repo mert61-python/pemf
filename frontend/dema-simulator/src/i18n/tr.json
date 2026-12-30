@@ -49,7 +49,9 @@
     "running": "Canlı: bobinlerin şu anki ayarı.",
     "stale": "Uygulamadan 3 saniyedir veri gelmiyor. Bu görünüm şu an canlı değil.",
     "stopped": "Bobinler duruyor, alan sıfır.",
+    "stopping": "Durduruluyor. Kart durduğunu henüz doğrulamadı. Alan gösterilmiyor.",
     "title": "Canlı seans",
+    "unconfirmed": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın. Alan gösterilmiyor.",
     "waiting": "Uygulamadan veri bekleniyor. Bu görünüm henüz canlı değil."
   },
   "notice": "Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez.",

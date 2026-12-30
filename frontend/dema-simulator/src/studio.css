@@ -6,6 +6,8 @@ canvas { touch-action: auto; }
 
 #studio-notice { margin: 0; padding: 8px 16px; text-align: center; font-size: .87rem; color: #ffd9a8; background: #2b2417; border-bottom: 1px solid #55441f; }
 #studio-credit { padding: 14px 16px 18px; text-align: center; color: var(--muted); font-size: .8rem; }
+#studio-credit summary { cursor: pointer; }
+#studio-credit pre { max-width: 80ch; max-height: none; margin: 10px auto 0; text-align: left; white-space: pre-wrap; }
 
 /* Durumu uygulama yazar (Elmer bölümü); hocanın sunucu rozeti, günlük bağlantıları ve CW-FT-50 çöz düğmesi görünmez. */
 #solver, #solve, #cat-field-log, #cat-result-log, #log-box { display: none !important; }
@@ -34,12 +36,15 @@ body:not(.elmer-ready) #solve-cat-field { display: none; }
 #live-toggle[aria-pressed="true"]::before { background: #ff9f43; }
 #live-panel { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
 #live-panel[data-state="running"] { border-color: var(--accent); }
-#live-panel[data-state="estop"], #live-panel[data-state="stale"] { border-color: #ffba95; }
+#live-panel:is([data-state="estop"], [data-state="stale"], [data-state="stopping"], [data-state="unconfirmed"]) { border-color: #ffba95; }
+#live-panel[data-state="unconfirmed"] #live-status { font-weight: 650; }
 #live-panel p { margin: 0; font-size: .87rem; }
 #live-panel p.muted { font-size: .8rem; }
 .live-table { width: 100%; margin: 8px 0; }
 /* Canlı seans görünümünde elle ayarın bobin tablosu ve başka görünümler kapalıdır; çıkınca olduğu gibi geri gelir. */
 .live-session #cat-coils, .live-session #cat-page .panel-header .tabs:has([data-cat-view]) { display: none; }
+/* Bobinlerin ne yaptığı bilinmiyorken sıfır alan da yazılmaz. */
+.live-unknown #cat-page :is(.field-panel, #scene-summary, .scene-legend) { display: none; }
 
 @media (max-width: 540px) {
   .live-table th, .live-table td { padding: 4px 3px; font-size: .78rem; }

@@ -5,7 +5,8 @@
  * =====================================================================================================================================
  * Uygulama → ikiz (veri HER ZAMAN JSON METNİ):
  *   `pemf.ikiz.durum` (2 Hz): cihaz bağlı mı · ACİL DURDUR mandalı · 7 bobin (aktif / frekans / duty % / faz / sürüş kipi / ölçülen alan) ·
- *     sensör (MLX) ölçümü · seans türü + süresi. HASTA BİLGİSİ YOK.
+ *     sensör (MLX) ölçümü · seans türü + süresi. HASTA BİLGİSİ YOK. `durdurmaTeyidi`: durdurma doğrulanmadı (`yok`), yanıtı bekleniyor
+ *     (`bekleniyor`) ya da sorun yok (null) — sunucu bobinleri yanıttan önce de `running:false` yayınlar, o "durdu" kanıtı değildir.
  *   `pemf.ikiz.alan` (1 Hz, YALNIZ ikiz `pemf.ikiz.hazir` dedikten sonra — DEMA demez, sunucu hesabı hiç başlamaz): sunucunun kalibre
  *     alan haritası (`alan_haritasi` sürüm 1) aynen — "model tahmini" bayrağı dahil.
  * İkiz → uygulama: YALNIZ `pemf.ikiz.hazir`. Başka her ileti yok sayılır; köprüde KOMUT YOLU YOKTUR (ikiz cihaza komut gönderemez).
@@ -13,10 +14,14 @@
 import type { AlanHaritasiVerisi } from "@/services/fieldMap";
 import { alanGosterilebilir } from "@/utils/fieldRead";
 import { stmBobiniMi, tumSlotIdleri } from "@/services/coilVisibility";
+import { awaitingStopProof, estopTeyitsizMi } from "@/services/estopReasons";
+import type { DashboardSnapshot } from "@/types/domain";
 
 export const IKIZ_SURUM = 1;
 /** `pemf.ikiz.durum` aralığı (2 Hz — PLAN §1.2 "saniyede 2–5"). */
 export const DURUM_ARALIK_MS = 500;
+/** Bobin çalışırken sunucu saniyede iki kez veri yollar; bundan eski veri "şu anki durum" diye gönderilmez. */
+export const VERI_OMRU_MS = 5000;
 
 type Bobin = {
   id?: number;
@@ -75,8 +80,10 @@ function olculenMt(c: Bobin): number | null {
   return sayi(c.magneticMt);
 }
 
-export function durumIletisi(anlik: unknown, zaman: number = Date.now() / 1000): Record<string, unknown> {
+/** `teyitsiz`: anlık görüntüde olmayan teyitsizlik (bu cihazdaki basış doğrulanamadı / yanıt beklenen sürede gelmedi). */
+export function durumIletisi(anlik: unknown, zaman: number = Date.now() / 1000, teyitsiz = false): Record<string, unknown> {
   const snapshot = anlik as Anlik;
+  const stop = (anlik ?? {}) as Partial<DashboardSnapshot>;
   const coils = Array.isArray(snapshot?.coils) ? snapshot!.coils! : [];
   const bobinler = tumSlotIdleri()
     .filter(stmBobiniMi) // bobin sayısı TEK KAYNAK (D5.42) — slot 8 ESP'dir
@@ -101,6 +108,7 @@ export function durumIletisi(anlik: unknown, zaman: number = Date.now() / 1000):
     zaman,
     cihazBagli: snapshot?.stm === "online",
     acilDurdur: snapshot?.estopMandali?.aktif === true,
+    durdurmaTeyidi: teyitsiz || estopTeyitsizMi(stop) ? "yok" : awaitingStopProof(stop) ? "bekleniyor" : null,
     bobinler,
     olculenAlan: olculen,
     seans: at?.isActive ? { tur: String(at.mode ?? ""), sureSn: sayi(at.durationSec), gecenSn: gecenSn(at, zaman) } : null,

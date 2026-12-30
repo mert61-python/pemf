@@ -37,6 +37,9 @@ ALTIN = {
     "live.stopped": "Bobinler duruyor, alan sıfır.",
     "live.estop": "ACİL DURDUR etkin. Bobinler kapalı, alan sıfır.",
     "live.offline": "Cihaz bağlı değil. Alan gösterilmiyor.",
+    "live.stopping": "Durduruluyor. Kart durduğunu henüz doğrulamadı. Alan gösterilmiyor.",
+    "live.unconfirmed": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın. "
+    "Alan gösterilmiyor.",
 }
 
 

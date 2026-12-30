@@ -18,13 +18,16 @@ export type DeviceCoil = {
   fazDerece: number | null;
   surusKipi: 'tek' | 'cift' | null;
 };
-export type DeviceStatus = { cihazBagli: boolean; acilDurdur: boolean; bobinler: DeviceCoil[] };
+/** `durdurmaTeyidi`: durdurmayı kart doğrulamadı (`yok`) ya da yanıtı bekleniyor. Sunucu bobinleri yanıttan önce de kapalı bildirir. */
+export type DeviceStatus = { cihazBagli: boolean; acilDurdur: boolean; durdurmaTeyidi?: 'bekleniyor' | 'yok' | null; bobinler: DeviceCoil[] };
 export type DeviceCurrent = { bobin: number; tepeA: number | null; doygun: boolean | null };
 /** `swing` (A): en dik eğimi bu bobininkiyle aynı olan sinüsün genliği, |E| için; yoksa akım zaten sinüstür. */
 export type SceneCoil = { on: boolean; current: number; phase: number; frequency?: number; swing?: number };
 /** `phase` hesabın açısı (darbenin temel bileşeni), `phaseSetting` kullanıcının Kontrol'de gördüğü faz ayarı. */
 export type LiveCoil = SceneCoil & { device: number; frequency: number; duty: number; phaseSetting: number; measured: boolean };
-export type LiveState = 'waiting' | 'stale' | 'offline' | 'estop' | 'stopped' | 'running';
+export type LiveState = 'waiting' | 'stale' | 'offline' | 'stopping' | 'unconfirmed' | 'estop' | 'stopped' | 'running';
+/** Bobinlerin ne yaptığı biliniyor mu. Bilinmiyorsa ekran ne alan ne de «kapalı» yazar. */
+export const fieldKnown = (state: LiveState): boolean => state === 'running' || state === 'estop' || state === 'stopped';
 
 /** Bu süre boyunca durum iletisi gelmezse sahne "canlı" sayılmaz (ikiz sözleşmesi v1 ile aynı süre). */
 export const STALE_MS = 3000;
@@ -78,9 +81,12 @@ const wrap = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 360
 export function liveState(status: DeviceStatus | null, receivedAt: number, now: number): LiveState {
   if (!status) return 'waiting';
   if (now - receivedAt > STALE_MS) return 'stale';
+  const running = status.bobinler.some((coil) => coil.aktif);
+  // Doğrulanmamış durdurma, kart kopsa da kilit açılsa da geçerlidir; yalnız yeniden sürülen bobin onu eskitir.
+  if (status.durdurmaTeyidi === 'yok' && (status.acilDurdur || !running)) return 'unconfirmed';
   if (!status.cihazBagli) return 'offline';
-  if (status.acilDurdur) return 'estop';
-  return status.bobinler.some((coil) => coil.aktif) ? 'running' : 'stopped';
+  if (status.acilDurdur) return running || status.durdurmaTeyidi === 'bekleniyor' ? 'stopping' : 'estop';
+  return running ? 'running' : 'stopped';
 }
 
 /** Sahnenin yedi bobini, cabinet.json sırasıyla. `running` dışındaki her durumda hepsi kapalıdır: alan sıfıra iner. */
