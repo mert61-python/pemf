@@ -94,8 +94,10 @@ def test_record_only_logs_and_lets_through(tak, uygulama, caplog):
 def test_locked_answer(tak, uygulama, hak, kod, neden, bitis):
     tak("uygula", lambda istek: {"yara": hak, "seans": Hak("open")})
     y = _yolla(uygulama)
-    ileti = y.json()["detail"].pop("message")
-    assert (y.status_code, y.headers["X-PEMF-Neden"]) == (kod, neden) and ileti
+    bas, son = neden.split("_") if "_" in neden else (neden, "")
+    metinler = json.loads((_KATALOG / "tr.json").read_text(encoding="utf-8"))["modulKilidi"]
+    assert y.json()["detail"]["message"] == metinler[bas + son.capitalize()]
+    assert (y.status_code, y.headers["X-PEMF-Neden"]) == (kod, neden)
     assert (
         y.json()["detail"].items()
         >= {"code": "modul_kilitli", "reason": neden, "module": "yara", "until": bitis}.items()
@@ -206,4 +208,4 @@ def test_short_names_are_the_same_in_database_and_screen():
 def test_lock_reasons_are_the_same_on_screen():
     ts = (kok() / "frontend/ui/src/hooks/useModule.ts").read_text(encoding="utf-8")
     ekran = set(re.findall(r'"(\w+)"', re.search(r"LockReason = (.*?);", ts)[1]))
-    assert ekran == {n for n, _k, _a in mg._NEDENLER.values()} | {mg._OKUNAMADI[0]}
+    assert ekran == {n for n, _k in mg._NEDENLER.values()} | {mg._OKUNAMADI[0]}

@@ -56,14 +56,24 @@ class Hak:
 HakKaynagi = Callable[[Request], Optional[Mapping[str, Hak]]]
 _kaynak: HakKaynagi | None = None
 
-#: durum → (neden kodu, HTTP, ileti anahtarı). Tabloda olmayan her durum "okunamadi" sayılır: satın almış birine "almadınız" denmez.
+#: durum → (neden kodu, HTTP). Tabloda olmayan her durum "okunamadi" sayılır: satın almış birine "almadınız" denmez.
 _NEDENLER = {
-    "none": ("satin_alinmadi", 402, "modulKilidi.satinAlinmadi"),
-    "closed": ("satin_alinmadi", 402, "modulKilidi.satinAlinmadi"),
-    "expired": ("suresi_bitti", 402, "modulKilidi.suresiBitti"),
-    "not_given": ("size_verilmedi", 403, "modulKilidi.sizeVerilmedi"),
+    "none": ("satin_alinmadi", 402),
+    "closed": ("satin_alinmadi", 402),
+    "expired": ("suresi_bitti", 402),
+    "not_given": ("size_verilmedi", 403),
 }
-_OKUNAMADI = ("okunamadi", 402, "modulKilidi.okunamadi")
+_OKUNAMADI = ("okunamadi", 402)
+
+
+def _ileti(neden: str) -> str:
+    """Nedenin kullanıcı metni, isteğin dilinde."""
+    return {
+        "satin_alinmadi": ceviri.t("modulKilidi.satinAlinmadi"),
+        "suresi_bitti": ceviri.t("modulKilidi.suresiBitti"),
+        "size_verilmedi": ceviri.t("modulKilidi.sizeVerilmedi"),
+        "okunamadi": ceviri.t("modulKilidi.okunamadi"),
+    }[neden]
 
 
 def kaynak_tak(kaynak: HakKaynagi | None) -> None:
@@ -86,7 +96,7 @@ def modul_engeli(modul: str | None, istek: Request) -> HTTPException | None:
         hak = (haklar or {}).get(modul) or Hak("")
         if hak.durum == "open":
             return None
-        neden, kod, anahtar = _NEDENLER.get(hak.durum, _OKUNAMADI)
+        neden, kod = _NEDENLER.get(hak.durum, _OKUNAMADI)
         if KIP != "uygula":
             logger.info("Modül kilidi (yalnız kayıt): %s reddedilirdi, neden %s", modul, neden)
             return None
@@ -95,7 +105,7 @@ def modul_engeli(modul: str | None, istek: Request) -> HTTPException | None:
             "reason": neden,
             "module": modul,
             "until": hak.bitis,
-            "message": ceviri.t(anahtar),
+            "message": _ileti(neden),
         }
         return HTTPException(status_code=kod, detail=govde, headers={"X-PEMF-Neden": neden})
     except Exception:
