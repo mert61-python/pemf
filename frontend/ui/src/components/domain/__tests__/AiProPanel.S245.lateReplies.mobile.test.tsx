@@ -47,8 +47,11 @@ const PAMUK: SelectedPatient = { id: "h-pamuk", name: "Pamuk" };
 const MIA: SelectedPatient = { id: "h-mia", name: "Mia" };
 const KARE = { ...OK, detected: true, catDetected: true, reliability: 0.9, image_base64: "QUJD" };
 let nav: ReturnType<typeof useAppNav>;
+let goster = true;
+let ciz: (g: boolean) => Promise<void>;
 function Tasiyici() {
   nav = useAppNav();
+  if (!goster) return null;
   return <AiProPanel patientName={nav.selectedPatient?.name ?? ""} kullaniciKipi="veterinarian" />;
 }
 const cagrilar = (yol: string) => mockPost.mock.calls.filter((k) => k[0] === yol);
@@ -75,7 +78,10 @@ beforeEach(async () => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => kare() })) as unknown as typeof fetch;
   mockPost.mockReset().mockImplementation(async (y) => (y === "/ai/pro/propose" ? ONERI : OK));
   (platformAlert as jest.Mock).mockClear();
-  render(<AppNavProvider navigateTo={() => {}} profil="veterinarian"><Tasiyici /></AppNavProvider>);
+  goster = true;
+  const kabuk = () => <AppNavProvider navigateTo={() => {}} profil="veterinarian"><Tasiyici /></AppNavProvider>;
+  const u = render(kabuk());
+  ciz = (g) => act(async () => { goster = g; u.rerender(kabuk()); });
   await act(async () => {});
   await sec(PAMUK);
 });
@@ -167,4 +173,26 @@ it("KARŞIT: hasta aynıyken «Yeniden Konumla» yanıtı hazırlığı sürdür
   const once = (global.fetch as jest.Mock).mock.calls.length;
   await ilerlet(4);
   expect((global.fetch as jest.Mock).mock.calls.length).toBeGreaterThan(once);
+});
+
+it("İNC A-1 KRİTİK: hazırlık sürerken çıkılıp hasta değişir, bilgisayarda hazırlık sürer → telefon onu durdurmaz, benimsemez", async () => {
+  await baslat();
+  await ilerlet(3);
+  await ciz(false);
+  await sec(MIA);
+  mockDurum = { active: false, hazirlikActive: true, model: "kedi", hazirlikKimligi: { patient_id: "h-pamuk", client_mode: "veterinarian" } };
+  await ciz(true);
+  await ilerlet(7);
+  expect(cagrilar("/ai/pro/hazirlik/durdur")).toHaveLength(0);
+  expect(hazirlikta()).toBe(false);
+});
+
+it("İNC A-1 KARŞIT: telefonun hazırlığı sunucuda sürmez; durum yanıtındaki «hazırlık yok» ya da başkasınınki onu kesmez", async () => {
+  await baslat();
+  mockDurum = { active: false, hazirlikActive: false };
+  await ilerlet(4);
+  expect(hazirlikta()).toBe(true);
+  mockDurum = { active: false, hazirlikActive: true, hazirlikKimligi: { patient_id: "h-boncuk", client_mode: "veterinarian" } };
+  await ilerlet(4);
+  expect(hazirlikta()).toBe(true);
 });

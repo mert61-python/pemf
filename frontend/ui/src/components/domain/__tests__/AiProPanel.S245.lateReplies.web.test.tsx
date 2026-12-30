@@ -333,3 +333,149 @@ describe("hazırlık sürerken", () => {
     expect(screen.queryByTestId("aipro-isaret-sonucu")).toBeNull();
   });
 });
+
+/** İNC A-1 — sunucuda tek hazırlık vardır; bu pencere yalnız KENDİ hazırlığını durdurur, kendi hazırlığı durursa bunu öğrenir. */
+describe("öteki ekranlar", () => {
+  const suren = (patient_id?: string, ek: Record<string, unknown> = {}) => ({
+    ...BOSTA, hazirlikActive: true, ...(patient_id === undefined ? {} : { hazirlikKimligi: { patient_id, client_mode: "researcher" } }), ...ek,
+  });
+  /** Birinci örneğin hazırlığı sürerken ekrandan çıkılır, ikinci örnek seçilir; `ilk` = dönüşteki ilk durum okuması. */
+  async function ornekDegisipDonus(ilk: Record<string, unknown>) {
+    const u = await petri();
+    await baslat();
+    mockDurum = suren("o-1");
+    await bekle();
+    await act(async () => { u.rerender(<Kabuk goster={false} />); });
+    await sec(IKI);
+    mockDurum = ilk;
+    await act(async () => { u.rerender(<Kabuk />); });
+    await act(async () => {});
+  }
+
+  it.each([
+    ["kendi eski hazırlığı", suren("o-1"), 1],
+    ["kimlik söylemeyen sunucu", suren(), 1],
+    ["başka örneğin hazırlığı", suren("o-9"), 0],
+    ["aynı örneğin başka hedefle hazırlığı", suren("o-1", { model: "fantom" }), 0],
+  ])("KRİTİK: dönüşte süren %s → durdurma isteği", async (_ad, durum, adet) => {
+    await ornekDegisipDonus(durum);
+    await bekle(6000);
+    expect(cagrilar(DURDUR)).toHaveLength(adet);
+    expect(screen.queryAllByTestId("aipro-hazirlik-notu")).toHaveLength(adet);
+    expect(hazirlikta()).toBe(false);
+  });
+
+  it.each([
+    ["başka örnekle", suren("o-9")],
+    ["aynı örnekle", suren("o-1")],
+    ["kimliksiz", suren()],
+  ])("KRİTİK SIRA: eski hazırlık çoktan bitti, sonra başka pencere %s başlattı → durdurulmaz", async (_ad, durum) => {
+    await ornekDegisipDonus({ ...BOSTA });
+    await bekle();
+    mockDurum = durum;
+    await bekle(6000);
+    expect(cagrilar(DURDUR)).toHaveLength(0);
+  });
+
+  it("KRİTİK SIRA: başlatma yanıtı yoldayken okunan durum yeni hazırlığı gösterir → kendi hazırlığı durdurulmaz", async () => {
+    await ornekDegisipDonus({ ...BOSTA });
+    const istek = askida(BASLAT);
+    await baslat();
+    mockDurum = suren();
+    await bekle();
+    await istek.yanitla(OK);
+    await bekle();
+    expect(cagrilar(DURDUR)).toHaveLength(0);
+    expect(hazirlikta()).toBe(true);
+  });
+
+  async function suruyor() {
+    await petri();
+    await baslat();
+    mockDurum = suren("o-1", { model: "petri" });
+    await bekle();
+    expect(hazirlikta()).toBe(true); // KARŞIT: kendi hazırlığı sürer
+    mockPost.mockClear();
+  }
+  it.each([
+    ["durdurdu", { ...BOSTA, hazirlikActive: false }, 1],
+    ["başka örnekle yeniden başlattı", suren("o-9"), 1],
+    ["başka hedefle yeniden başlattı", suren("o-1", { model: "fantom" }), 1],
+    ["seans başlattı", { ...BOSTA, active: true, hazirlikActive: false, ownerClientId: "baska" }, 0],
+  ])("KRİTİK: başka ekran bu hazırlığı %s → ekran hemen öğrenir, yanlış neden yazmaz, başkasınınkine dokunmaz", async (_ad, durum, not) => {
+    await suruyor();
+    mockDurum = durum;
+    await bekle();
+    expect(hazirlikta()).toBe(false);
+    expect(screen.queryAllByText(/^Hazırlık durdu: başka bir ekran/)).toHaveLength(not);
+    await bekle(130_000);
+    expect(platformAlert).not.toHaveBeenCalled();
+    expect(cagrilar(DURDUR)).toHaveLength(0);
+  });
+
+  it("KARŞIT: hazırlığın sürüp sürmediğini söylemeyen eski sunucuda hazırlık sürer", async () => {
+    await suruyor();
+    mockDurum = { ...BOSTA };
+    await bekle(6000);
+    expect(hazirlikta()).toBe(true);
+  });
+
+  it("KARŞIT: öneri alınırken önizlemenin bırakılması «başka ekran durdurdu» sayılmaz", async () => {
+    await suruyor();
+    const istek = askida("/ai/pro/propose");
+    mockDurum = { ...HAZIR };
+    await bekle();
+    mockDurum = { ...BOSTA, hazirlikActive: false };
+    await bekle();
+    expect(hazirlikta()).toBe(true);
+    await istek.yanitla(ONERI);
+    expect(pencere()).toBe(true);
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+  });
+
+  it("KARŞIT: sunucu önizlemeyi kendi süre sınırında bitirir → neden bulunamayan konumdur", async () => {
+    await suruyor();
+    await bekle(113_000);
+    mockDurum = { ...BOSTA, hazirlikActive: false };
+    await bekle(6000);
+    expect(platformAlert).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+  });
+
+  it("KARŞIT: önizleme hatayla bittiyse neden o hatadır", async () => {
+    await suruyor();
+    mockDurum = { ...BOSTA, hazirlikActive: false, hazirlikHata: "Kamera açılamadı" };
+    await bekle();
+    expect(platformAlert).toHaveBeenCalledWith(expect.any(String), "Kamera açılamadı");
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+  });
+
+  it("KRİTİK: konum tazelenirken başka ekran kendi hazırlığını başlatır → onunki durdurulmaz, konumu bizim öneriye girmez", async () => {
+    await onayda();
+    fireEvent.press(screen.getByTestId("ai-onay-ayrintilar-ac"));
+    await bas("odak-konum-tazele");
+    mockDurum = { ...suren("o-9"), localized: true };
+    await bekle(6000);
+    expect(cagrilar(DURDUR)).toHaveLength(0);
+    expect(cagrilar("/ai/pro/propose")).toHaveLength(0);
+    expect(pencere()).toBe(true);
+    expect(ekran()).toContain("Konum tazelenemedi");
+  });
+});
+
+it.each([
+  ["vazgeçilir", () => bas("ai-pro-hazirlik-durdur"), 0],
+  ["örnek değişir", () => sec(IKI), 1],
+])("İNC A-2: yeniden konumlama yoldayken %s → «örnek değişti» notu yalnız örnek değişince yazılır", async (_ad, eylem, adet) => {
+  await petri();
+  await baslat();
+  mockDurum = { ...BOSTA, hazirlikActive: true, kapiUyari: "UYARI" };
+  await bekle(6000);
+  const istek = askida(BASLAT);
+  await bas("aipro-kapi-tekrar-dene");
+  await eylem();
+  await istek.yanitla(OK);
+  expect(hazirlikta()).toBe(false);
+  expect(screen.queryAllByText(/^Örnek değiştiği için/)).toHaveLength(adet);
+  expect(cagrilar(DURDUR)).toHaveLength(2); // vazgeçiş / değişim + sonradan açılan önizleme
+});
