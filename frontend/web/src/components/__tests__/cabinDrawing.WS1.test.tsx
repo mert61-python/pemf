@@ -73,7 +73,7 @@ describe('sitede alan haritası yok', () => {
     const kucuk = (a: string) => (a === 'session' ? 960 : a === 'session-phone' ? 300 : 800)
     const dosyalar = ['en', 'tr'].flatMap((d) => adlar.flatMap((a) => [`${d}/${a}.webp`, `${d}/${a}-${kucuk(a)}.webp`]))
     expect(EKRANLAR.map((y) => y.replace('/public/app-screens/', '')).sort()).toEqual(dosyalar.sort())
-    const kullanilan = new Set(Object.values(SAYFA_KAYNAKLARI).flatMap((s) => [...s.matchAll(/(?:EkranGorseli ad="|\{ ad: ')([\w-]+)["']/g)].map((m) => m[1])))
+    const kullanilan = new Set(Object.values(SAYFA_KAYNAKLARI).flatMap((s) => [...s.matchAll(/(?:EkranGorseli\s+ad="|\{ ad: ')([\w-]+)["']/g)].map((m) => m[1])))
     expect([...kullanilan].sort()).toEqual(adlar)
   })
 })
