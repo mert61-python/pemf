@@ -343,6 +343,9 @@ async def lifespan(app: FastAPI):
             stop_mdns()
         except Exception:
             pass
+        from pemf_backend.simulation.router import close as _close_simulation
+
+        _close_simulation()  # süren Elmer süreci öldürülür (yetim kalmaz)
 
 
 # ⚠️ Multipart form-alanı limitini FastAPI app'i oluşturmadan ÖNCE yükselt (saha bulgusu
@@ -954,6 +957,10 @@ app.include_router(ikiz_kamera_router)
 from pemf_backend.api.session_plan_router import router as seans_sablonu_router  # noqa: E402
 
 app.include_router(seans_sablonu_router)
+# Y812 (2.4.5): Simülasyon sekmesinin Elmer hesabı — KİMLİKLİ `/api/simulation/*` (kimliksiz `/simulator` statik kökünde DEĞİL).
+from pemf_backend.simulation.router import router as simulation_router  # noqa: E402
+
+app.include_router(simulation_router)
 
 
 # (audit B-2.2) /api/update/* uçları api/update_router.py'ye taşındı (modüler ayrım).
