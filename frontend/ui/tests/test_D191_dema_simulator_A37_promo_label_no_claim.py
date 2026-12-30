@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D1.91 · B-7.29 · B-7.30 · A-37 (sahip) — DEMA simülatörü TANITIM/EĞİTİM aracıdır ve öyle etiketlenir.
+"""D1.91 · B-7.29 · B-7.30 · A-37 → Y812 (sahip, 2026-12-30) — Simülasyon sekmesindeki DEMA Studio dayanaksız iddia taşımaz.
 
-Sahip kararı A-37 (b): açık etiket "tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez"; dayanaksız "ISO 13485"
-iddiası ve fiziksel modeli olmayan "E-Alan" göstergesi (V/m + "Canlı" rozeti; değer = frekans × yoğunluk / 100) kalkar.
+Y812 ile sekmenin içi hocanın PEMF / DEMA Studio'su oldu; A-37'nin etiketi yeni cümleye döndü: «Hesaplanmış değerlerdir, cihaz ölçümü
+değildir. Seans ayarı önermez.» (iki dilde). "ISO 13485" ve "tek DEMA" yasağı AYNEN; V/m göstergesi yasak, hesaplanan mV/m serbest;
+bağsız "Canlı" rozeti yasak, «Canlı seans» görünümünün adı serbest. Studio'nun dışa açılan ileti / kod katkısı bağlantıları da yasak.
 Simülatör dizini CANLI — SİLİNMEZ.
 
 ÖLÇÜLEN KUSUR (07 §B-7.29/B-7.30; 1.9.50'de VAR): başlık "EU ISO 13485 Tıbbi Cihazlar yönetmeliğine uyumlu tek DEMA terapi
@@ -18,6 +19,7 @@ bayat ve temiz bir dist'le KOŞTURULUR — bayatta derleme DURUR, temizde gömü
 from __future__ import annotations
 
 import ast
+import json
 import os
 from pathlib import Path
 
@@ -28,38 +30,57 @@ from pemf_testkit import kok
 _KOK = kok()
 _DEMA = _KOK / "frontend" / "dema-simulator"
 
-from tools.build.dema_claim_check import ZORUNLU_ETIKET, denetle  # noqa: E402
+from tools.build.dema_claim_check import ZORUNLU_ETIKET, ZORUNLU_ETIKET_EN, denetle  # noqa: E402
 
 _BAYAT_JS = (
     'h1("EU ISO 13485 Tıbbi Cihazlar yönetmeliğine uyumlu tek DEMA terapi cihazıdır.");span("V/m");span("Canlı");'
 )
 
 
-def _kaynak_kopyasi(tmp_path: Path) -> Path:
-    hedef = tmp_path / "kaynak"
-    (hedef / "src" / "i18n").mkdir(parents=True)
-    # I18N-0: görünen metinler çeviri kataloğuna taşınır — katalog (iki dil) da taranmazsa yasaklı iddia oraya kaçardı.
-    katalog = [p.relative_to(_DEMA).as_posix() for p in sorted((_DEMA / "src" / "i18n").glob("*.json"))]
-    assert katalog, "DEMA çeviri kataloğu yok (src/i18n/*.json)"
-    for rel in ("src/App.tsx", "index.html", "metadata.json", *katalog):
-        (hedef / rel).write_bytes((_DEMA / rel).read_bytes())
-    return hedef
-
-
-def test_KRITIK_simulator_kaynagi_A37_ile_UYUMLU(tmp_path):
+def test_KRITIK_simulator_kaynagi_Y812_ile_UYUMLU():
     assert _DEMA.is_dir(), "simulator dizini SILINMEMELI (A-37)"
-    sorunlar = denetle(_kaynak_kopyasi(tmp_path))
-    assert sorunlar == [], f"simulator kaynagi A-37 ile celisiyor: {sorunlar}"
-    # I18N-P1 (dema-13): etiket kataloğa taşındı → GÖRÜNEN metin = App.tsx + kullandığı anahtarların TR değeri
-    from pemf_testkit import i18n_helper as iy
-
-    assert ZORUNLU_ETIKET in iy.gorunen_metinler("frontend/dema-simulator/src/App.tsx", yuzey="dema")
+    # Uyarlamanın bütün kaynağı + iki dilin kataloğu. Hocanın dosyaları (`upstream/`) yamadan ÖNCE dış bağlantı taşır; yamalanmış hâli
+    # derlemenin çıktısıdır: `tests/build.test.ts` + aşağıdaki gerçek dist denetimi.
+    sorunlar = denetle(_DEMA / "src")
+    assert sorunlar == [], f"simulator kaynagi Y812 ile celisiyor: {sorunlar}"
+    for dil, etiket in (("tr", ZORUNLU_ETIKET), ("en", ZORUNLU_ETIKET_EN)):
+        katalog = json.loads((_DEMA / "src" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))
+        assert katalog["notice"] == etiket, f"{dil}: her görünümde duran cümle değişmiş"
 
 
 def test_KARSIT_olcut_bayat_iddialari_YAKALAR(tmp_path):
     (tmp_path / "index.js").write_text(_BAYAT_JS, encoding="utf-8")
     sorunlar = denetle(tmp_path)
-    assert len(sorunlar) == 5, sorunlar  # 4 iddia + etiket yok
+    assert len(sorunlar) == 6, sorunlar  # 4 iddia + iki dilde etiket yok
+
+
+@pytest.mark.parametrize(
+    ("metin", "beklenen"),
+    [
+        ('"|E| 12,4 mV/m"', 0),
+        ('"0,012 V/m"', 1),
+        ('"3 kV/m"', 1),
+        ('"Canlı seans"', 0),
+        ('"Canlı: bobinlerin şu anki ayarı."', 0),
+        ('"Canlı"', 1),
+        ('"Canlı ölçüm"', 1),
+        ('"https://wa.me/90555"', 1),
+        ('"https://github.com/x/y/issues"', 1),
+        ('"https://x.github.io/oyun"', 1),
+        ('"https://doi.org/10.26275/mwdy-ycay"', 0),
+        ('"iso 13485"', 1),
+        ('"tek DEMA"', 1),
+    ],
+)
+def test_KRITIK_Y812_yeni_anlam_serbest_eski_iddia_yasak(tmp_path, metin, beklenen):
+    (tmp_path / "a.js").write_text(f'n("{ZORUNLU_ETIKET}", "{ZORUNLU_ETIKET_EN}", {metin})', encoding="utf-8")
+    assert len(denetle(tmp_path)) == beklenen, denetle(tmp_path)
+
+
+@pytest.mark.parametrize("kalan", [ZORUNLU_ETIKET, ZORUNLU_ETIKET_EN])
+def test_KRITIK_Y812_cumle_IKI_dilde_zorunlu(tmp_path, kalan):
+    (tmp_path / "a.js").write_text(f'n("{kalan}")', encoding="utf-8")
+    assert len(denetle(tmp_path)) == 1, denetle(tmp_path)
 
 
 def _spec_sim_blogu() -> ast.Module:
@@ -95,7 +116,7 @@ def test_KARSIT_derleme_TEMIZ_disti_gomer(tmp_path):
     temiz = tmp_path / "dist"
     temiz.mkdir()
     (temiz / "index.html").write_text(
-        f"<title>DEMA Simülatörü — tanıtım/eğitim amaçlıdır, {ZORUNLU_ETIKET}</title>", encoding="utf-8"
+        f"<title>PEMF / DEMA Studio</title><p>{ZORUNLU_ETIKET}</p><p>{ZORUNLU_ETIKET_EN}</p>", encoding="utf-8"
     )
     datas = _spec_kos(temiz)
     assert datas and datas[0][0] == str(temiz), datas

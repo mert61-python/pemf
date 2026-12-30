@@ -13,14 +13,15 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # frontend/dema-simulator/upstream: hocanın dosyaları bayt bayt kaynaktaki hâli (SHA256SUMS); biçim düzeltilmez, 5 MB'lık voksel örneği içerir.
       - id: trailing-whitespace
         # firmware/stm32_pemf: vendored ST HAL + CubeIDE uretimi — masaustu derleme
         # ortamiyla BAYT-BAYT karsilastirilabilir kalmali; beyazbosluk 'duzeltmesi' ayristirir.
-        exclude: '^firmware/stm32_pemf/'
+        exclude: '^(firmware/stm32_pemf|frontend/dema-simulator/upstream)/'
       - id: end-of-file-fixer
         # ⚠️ Model artefaktlarina DOKUNMA: `.onnx`/`.pkl` ikili, `best_model.txt` ise uretici
         # betigin yazdigi tek satirlik cikti. Sonuna newline eklemek zararsiz ama gereksiz gurultu.
-        exclude: '^(assets/models/ai_models|firmware/stm32_pemf)/'
+        exclude: '^(assets/models/ai_models|firmware/stm32_pemf|frontend/dema-simulator/upstream)/'
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=2048]
@@ -30,7 +31,7 @@ repos:
         # Gercek tavan (GitHub'in 100 MiB sert siniri) `backend/ai/tests/test_backup_scope.py` ile kilitli:
         # o dizine 100 MiB ustu bir dosya girerse test KIRILIR.
         # (KU2 · Y364-4: eski ikinci istisna `training_archive/` depodan kaldırıldı — YALNIZ SSD.)
-        exclude: '^(assets/models/ai_models|firmware/stm32_pemf)/'
+        exclude: '^(assets/models/ai_models|firmware/stm32_pemf|frontend/dema-simulator/upstream)/'
       - id: detect-private-key   # *.p8/*.p12/PEM özel anahtarı commit'e girerse DURDUR
 
   # ── SIR TARAMASI (denetim 2026-08-04, P0) ──────────────────────────────────

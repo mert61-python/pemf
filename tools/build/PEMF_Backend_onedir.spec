@@ -297,14 +297,14 @@ datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))  # C0: 
 # C0: ÜRETİLEN girdi (DEMA derlemesi) — yoksa adı basıldı; yayında paket yol tabanı KIRMIZI. APP katmanı (`_internal/dema-simulator`).
 sim_dir = os.path.join(project_path, 'frontend', 'dema-simulator', 'dist')
 if os.path.exists(sim_dir):
-    # D1.91 · A-37 (sahip): dist depoda TAKİPSİZ (yerelde derlenir) — kaynak düzeltilse de bayat bir dist dayanaksız
-    # "ISO 13485" / "Canlı" V/m iddialarını pakete taşırdı. Gömmeden önce denetlenir; sorun varsa derleme DURUR.
+    # D1.91 · A-37 → Y812 (sahip): dist depoda TAKİPSİZ (yerelde derlenir) — kaynak düzeltilse de bayat bir dist dayanaksız
+    # "ISO 13485" / bağsız "Canlı" / V/m iddialarını pakete taşırdı. Gömmeden önce denetlenir; sorun varsa derleme DURUR.
     from tools.build.dema_claim_check import denetle as _dema_denetle
 
     _dema_sorun = _dema_denetle(sim_dir)
     if _dema_sorun:
         raise SystemExit(
-            "DEMA simülatör dist'i A-37 ile çelişiyor (frontend/dema-simulator içinde `npm run build` ile yeniden "
+            "DEMA simülatör dist'i Y812 / A-37 ile çelişiyor (frontend/dema-simulator içinde `npm run build` ile yeniden "
             "derleyin): " + "; ".join(_dema_sorun)
         )
     datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))

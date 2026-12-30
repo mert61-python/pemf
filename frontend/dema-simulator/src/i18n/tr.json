@@ -1,24 +1,76 @@
 {
-  "alt": {
-    "uyari": "Bu simülatör tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez. DEMA terapisi uygulamadan önce mutlaka bir sağlık profesyoneline danışın."
+  "app": {
+    "noReply": "Uygulamadan yanıt gelmedi. Yeniden deneyin."
   },
-  "baslik": {
-    "belge": "DEMA Simülatörü — tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez"
+  "credit": "PEMF / DEMA Studio · Adnan Kaya · MIT",
+  "elmer": {
+    "absent": "Bu hesap Elmer programıyla yapılır. Program bilgisayara bir kez indirilir ({{size}}) ve {{disk}} yer kaplar. 3B sahne ve hazır örnekler Elmer olmadan da çalışır.",
+    "cancelRun": "Hesabı iptal et",
+    "cancelled": "Hesap iptal edildi.",
+    "checking": "Elmer durumu soruluyor…",
+    "done": "Hesap bitti.",
+    "download": "Elmer’i indir ({{size}})",
+    "downloading": "Elmer iniyor: %{{percent}} · {{done}} / {{total}}",
+    "failed": "Elmer hesabı tamamlanamadı. Yeniden deneyin.",
+    "missing": "Bu kurulumda Elmer hesabı yok. 3B sahne ve hazır örnekler çalışır.",
+    "progress": "İndirme ilerlemesi",
+    "queued": "Hesap sırada. Önünde {{count}} hesap var.",
+    "queuedNext": "Hesap sırada. Birazdan başlar.",
+    "ready": "Elmer hazır (sürüm {{version}}).",
+    "remove": "Elmer’i kaldır",
+    "removeAgain": "Kaldırmak için yeniden basın",
+    "resume": "İndirmeyi sürdür ({{size}} kaldı)",
+    "running": "Elmer hesaplıyor. Birkaç dakika sürebilir.",
+    "session": "Seans sürerken hesap başlatılmaz. Seans bitince yeniden deneyin.",
+    "stop": "İndirmeyi durdur",
+    "unpacking": "Elmer açılıyor. Birkaç dakika sürebilir.",
+    "unsupported": "Bu bilgisayarda Elmer çalışmıyor. 3B sahne ve hazır örnekler çalışır."
   },
-  "cizim": {
-    "baslik": "Manyetik alanın dokudaki etkisi",
-    "derinlik": "Etki derinliği"
+  "license": "Lisans",
+  "live": {
+    "calculated": "Akımlar 24 V besleme ve bobin modeliyle hesaplanır (*).",
+    "close": "Canlı seanstan çık",
+    "coil": "Bobin",
+    "current": "Tepe akım",
+    "duty": "Doluluk",
+    "estop": "ACİL DURDUR etkin. Bobinler kapalı, alan sıfır.",
+    "frequencies": "Farklı frekanstaki bobinlerin alanları kareler toplamıyla birleştirilir.",
+    "frequency": "Frekans",
+    "measured": "Akımlar cihazda ölçülüyor.",
+    "mixed": "Akımların bir kısmı cihazda ölçülüyor, * olanlar 24 V besleme ve bobin modeliyle hesaplanır.",
+    "off": "kapalı",
+    "offline": "Cihaz bağlı değil. Alan gösterilmiyor.",
+    "open": "Canlı seans",
+    "phase": "Faz",
+    "placement": "Kedinin yerini cihaz bilmez. Yerleşimi yandaki listeden seçin.",
+    "running": "Canlı: bobinlerin şu anki ayarı.",
+    "stale": "Uygulamadan 3 saniyedir veri gelmiyor. Bu görünüm şu an canlı değil.",
+    "stopped": "Bobinler duruyor, alan sıfır.",
+    "title": "Canlı seans",
+    "waiting": "Uygulamadan veri bekleniyor. Bu görünüm henüz canlı değil."
   },
-  "doku": {
-    "deri": "Deri",
-    "kas": "Kas",
-    "yag": "Yağ dokusu"
+  "notice": "Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez.",
+  "quantity": {
+    "B": "|B| manyetik alan",
+    "E": "|E| elektrik alan",
+    "captionE": "Vücut bölgelerinde |E| (mV/m) · Sahnede vurgulamak için bölgeye tıklayın",
+    "frequency": "Frekans (Hz)",
+    "label": "Gösterilen alan"
   },
-  "parametre": {
-    "animasyon": "Animasyon",
-    "baslik": "Ayarlar",
-    "frekans": "Frekans",
-    "yogunluk": "Yoğunluk"
+  "scene": {
+    "tiltDown": "Aşağı eğ",
+    "tiltUp": "Yukarı eğ"
   },
-  "yenile": "Yenile"
+  "source": {
+    "cageIn": "Alüminyum kafes dahildir.",
+    "cageOut": "Alüminyum kafes dahil değildir.",
+    "elmer": "Kaynak: Elmer hesabı, {{frequency}} Hz.",
+    "elmerLive": "Kaynak: Elmer hesabı, bobinlerin kendi frekansında.",
+    "formula": "Kaynak: formül (havada ince halka). Alüminyum kafes ve doku dahil değildir.",
+    "noElectricFile": "|E| için yedi bobinin Elmer alan dosyası gerekir. Bu kurulumda yok.",
+    "noElectricTorus": "Alt bobinler SP-FT-180 iken |E| gösterilemez.",
+    "puzzleElmer": "Alan kaynağı: Elmer hesabı.",
+    "puzzleFormula": "Alan kaynağı: formül.",
+    "tissue": "Vücudun iletkenliği her yerde {{conductivity}} S/m alınır."
+  }
 }

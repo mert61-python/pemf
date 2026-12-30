@@ -151,7 +151,8 @@ def test_K1_paketin_BUTUN_npm_projeleri_ozette(kh):
     tanim.loader.exec_module(cp)
     npm = [yol.rsplit("/", 1)[0] for _e, yol, *_ in kh.EK_KILITLER if yol.endswith("package-lock.json")]
     assert npm == [p for p, _ek in cp.NPM_PROJELERI] and len(npm) == 3
-    assert [len(izler) > 100 for _e, izler in kh.ek_kilit_izleri(KOK)] == [True] * 4, "vakum: parmak izi bulunamadı"
+    # Y812 (2.4.5): DEMA kilidinden React + babel ağacı çıktı (parmak izi ~180 → ~60)
+    assert [len(izler) > 50 for _e, izler in kh.ek_kilit_izleri(KOK)] == [True] * 4, "vakum: parmak izi bulunamadı"
 
 
 def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):

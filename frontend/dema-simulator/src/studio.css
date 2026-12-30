@@ -1,0 +1,58 @@
+/* Uygulamanın Studio'ya ekleri. Hocanın stil dosyası (upstream/web/style.css) değişmez. */
+
+/* Dokunmatik ekranda tuvaller sayfa kaydırmayı kilitlemez; döndürülen iki sahne yatay sürüklemeyi alır. */
+canvas { touch-action: auto; }
+#cat-scene, #plot { touch-action: pan-y; }
+
+#studio-notice { margin: 0; padding: 8px 16px; text-align: center; font-size: .87rem; color: #ffd9a8; background: #2b2417; border-bottom: 1px solid #55441f; }
+#studio-credit { padding: 14px 16px 18px; text-align: center; color: var(--muted); font-size: .8rem; }
+
+/* Durumu uygulama yazar (Elmer bölümü); hocanın sunucu rozeti, günlük bağlantıları ve CW-FT-50 çöz düğmesi görünmez. */
+#solver, #solve, #cat-field-log, #cat-result-log, #log-box { display: none !important; }
+body:not(.elmer-ready) #solve-cat-field { display: none; }
+
+#elmer-panel { display: grid; gap: 8px; margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+#elmer-panel p { margin: 0; }
+#elmer-panel progress { width: 100%; accent-color: var(--accent); }
+#elmer-panel .quiet { justify-self: start; }
+#solve-cat-field + .quiet { margin-top: 8px; }
+
+.field-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px 0; }
+.field-panel p { margin: 0; font-size: .83rem; }
+#field-source { flex: 1 1 260px; }
+#field-why { flex-basis: 100%; }
+#field-why:empty, #puzzle-source:empty { display: none; }
+.field-frequency { display: flex; align-items: center; gap: 8px; }
+.field-frequency input { width: 96px; padding: 5px 8px; }
+/* Hocanın ipucu yazısı dar çerçevede 10 px'e iniyordu. */
+.play-hint { font-size: clamp(.72rem, 2vw, .85rem); }
+#puzzle-source { margin: 0; padding: 0 16px 10px; text-align: center; font-size: .83rem; }
+
+#live-toggle::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--muted); }
+#live-toggle[aria-pressed="true"]::before { background: #ff9f43; }
+#live-panel { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+#live-panel[data-state="running"] { border-color: var(--accent); }
+#live-panel[data-state="estop"], #live-panel[data-state="stale"] { border-color: #ffba95; }
+#live-panel p { margin: 0; font-size: .87rem; }
+#live-panel p.muted { font-size: .8rem; }
+.live-table { width: 100%; margin: 8px 0; }
+/* Canlı seans görünümünde elle ayarın bobin tablosu ve başka görünümler kapalıdır; çıkınca olduğu gibi geri gelir. */
+.live-session #cat-coils, .live-session #cat-page .panel-header .tabs:has([data-cat-view]) { display: none; }
+
+@media (max-width: 540px) {
+  .live-table th, .live-table td { padding: 4px 3px; font-size: .78rem; }
+}
+
+/* Telefon: WebView içerik boyunda, `vh` sayfanın tamamı demek olur; yükseklikler sabit. */
+.phone { overflow: hidden; }
+.phone :is(button, select, summary, .button, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])) { min-height: 44px; }
+.phone canvas { height: 330px; }
+.phone #cat-scene { height: 380px; }
+.phone #cat-field-map { height: 300px; }
+.phone #photo-canvas, .phone #top-photo-canvas, .phone #voxel-slice { height: 290px; }
+.phone #cat-wave-plot { height: 100px; }
+.phone #cat-result-wave { height: 110px; }
+.phone #puzzle-canvas { height: auto; }
+.phone #play-front { height: 100%; }
+.phone #play-cat { height: 81.17%; }
+.phone dialog { position: absolute; margin-top: var(--touched, 80px); }

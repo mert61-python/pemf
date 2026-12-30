@@ -1,62 +1,59 @@
 # Author: mertaygn, cglrgrkn
-"""INC-D-1 (K-d1, Y585 · SHP-14 g) — DEMA simülatörü çiziminde etiketler dar kutuda (telefon / dar çerçeve) ÜST ÜSTE biniyordu: rozetler kutuya
-göre yüzdeyle, yazılar sabit boyda yerleşiyordu. Onaylı tasarımda (s. 62, 150) çizim iki ölçüde SVG'dir: her doku adı KENDİ katman bandının içinde,
-derinlik yazısı dokunun sağındaki boşlukta durur. DEMA'nın birim test koşucusu yok (Vite uygulaması) → sözleşme çizimin ölçülerinden hesaplanır:
-yazının boyu bandına sığar, dar pencerede bile ekranda okunur; görsel teyit gerçek ekranda (rapor).
+"""INC-D-1 (K-d1, Y585 · SHP-14 g) → Y812 (2026-12-30) — Simülasyon sayfasının yazısı dar çerçevede (telefon) de OKUNUR ve ÜST ÜSTE binmez.
+
+Eski sayfada doku çiziminin etiketleri dar kutuda üst üste biniyordu; kapı çizimin ölçülerinden hesaplıyordu. Y812 ile o çizim kalktı, sayfa
+hocanın DEMA Studio'su oldu. Aynı kural yeni sayfaya döndü:
+  * ekrana yazılan hiçbir metin (CSS + tuval) 11 px'in altında değil;
+  * telefonda çalışma alanı TEK SÜTUN (hocanın 800 px kuralı), kontroller en az 44 px;
+  * 3B sahnedeki bobin / bölge etiketleri ve tablo taşmaz — gerçek tarayıcı görüntüsü raporda.
 """
 
 from __future__ import annotations
 
 import re
 
-import pytest
-
 from pemf_testkit import kok
 
-DEMA = kok() / "frontend" / "dema-simulator" / "src"
-APP = (DEMA / "App.tsx").read_text(encoding="utf-8")
-CSS = (DEMA / "index.css").read_text(encoding="utf-8")
-#: `.drawing text` boyları: pencere tavanı (px; yoksa sınırsız) → SVG biriminde yazı boyu.
-BOYLAR = {
-    int(w): float(b)
-    for w, b in re.findall(r"@media \(max-width: (\d+)px\) \{ \.drawing text \{ font-size: ([\d.]+)px", CSS)
-}
-TABAN_BOY = float(re.search(r"^\.drawing text \{ font-size: ([\d.]+)px", CSS, re.M).group(1))
-TELEFON_ESIGI = int(re.search(r"matchMedia\('\(max-width: (\d+)px\)'\)", APP).group(1))
+DEMA = kok() / "frontend" / "dema-simulator"
+HOCA = DEMA / "upstream" / "web"
+BIZIM = (DEMA / "src" / "studio.css").read_text(encoding="utf-8")
+KOK_PX = 16.0
 
 
-def _olcu(ad: str) -> dict:
-    govde = re.search(rf"const {ad}: Layout = \{{(.*?)\n\}};", APP, re.S).group(1)
-    sayi = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", govde)}
-    return {**sayi, "layers": [float(x) for x in re.search(r"layers: \[([^\]]+)\]", govde).group(1).split(",")]}
+def _css_boylari(css: str) -> list[float]:
+    css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
+    ham = re.findall(r"font(?:-size)?:[^;}]*?([\d.]+)(rem|px)", css)
+    return [float(s) * (KOK_PX if birim == "rem" else 1) for s, birim in ham]
 
 
-def _boylar(ad: str) -> list[float]:
-    dar = {w: b for w, b in BOYLAR.items() if w <= TELEFON_ESIGI}
-    return list(dar.values()) if ad == "PHONE" else [TABAN_BOY, *(b for w, b in BOYLAR.items() if w not in dar)]
+def _uygulanan(css: str) -> str:
+    """Hocanın stili — yazı boyunu `studio.css`in yeniden yazdığı kurallar hariç (bizimki sonra yüklenir)."""
+    bizde = {s.strip() for s in re.findall(r"^([^{}\n]+?) \{[^}]*font-size", BIZIM, re.M)}
+    return "\n".join(k for k in css.splitlines() if k.split(" {")[0].strip() not in bizde)
 
 
-@pytest.mark.parametrize("ad", ["WIDE", "PHONE"])
-def test_KRITIK_INCD1_her_doku_adi_KENDI_bandinda_en_buyuk_yazida_bile(ad):
-    o = _olcu(ad)
-    deri, yag, kas, son = o["layers"]
-    for bas, bit, y in ((deri, yag, (deri + yag) / 2), (yag, kas, (yag + kas) / 2), (kas, son, kas + 26)):
-        for boy in _boylar(ad):
-            assert bas <= y - boy * 0.6 and y + boy * 0.6 <= bit, f"{ad}: {boy} px yazı bandından taşıyor ({bas}–{bit})"
-    assert o["left"] < o["labelX"] < o["right"] <= o["width"]
+def _tuval_boylari() -> list[float]:
+    kaynak = [p.read_text(encoding="utf-8") for p in sorted(HOCA.glob("*.*js"))]
+    return [float(x) for k in kaynak for x in re.findall(r"\.font\s*=\s*[\"'`][^\"'`]*?([\d.]+)px", k)]
 
 
-def test_KRITIK_INCD1_adlar_bant_ortasina_yazilir_ve_derinlik_dokunun_SAGINDA():
-    assert "y={(skin + fat) / 2}" in APP and "y={(fat + muscle) / 2}" in APP and "y={muscle + 26}" in APP
-    assert "x={o.right + 46}" in APP and "dominant-baseline: central" in CSS
+def test_KRITIK_INCD1_hicbir_yazi_11_pikselin_ALTINDA_degil():
+    css = "\n".join(p.read_text(encoding="utf-8") for p in sorted(HOCA.glob("*.css")))
+    boylar = _css_boylari(_uygulanan(css)) + _css_boylari(BIZIM) + _tuval_boylari()
+    assert len(boylar) >= 60, "yazı boyları okunamadı — kapı bayat"
+    assert min(boylar) >= 11, f"en küçük yazı {min(boylar):.1f} px"
 
 
-@pytest.mark.parametrize("pencere", [290, 326, 600, 819, 820, 1000, 1099, 1100, 1250, 1399, 1400, 1700])
-def test_KRITIK_yazi_her_pencerede_OKUNUR(pencere):
-    """Çizim kutusu daralınca SVG yazısı da küçülür; pencere basamakları bunu geri alır: ekranda ≥ 11 px (290 px çerçeve dahil)."""
-    o = _olcu("PHONE" if pencere <= TELEFON_ESIGI else "WIDE")
-    boy = (
-        BOYLAR[min((w for w in BOYLAR if pencere <= w), default=0)] if any(pencere <= w for w in BOYLAR) else TABAN_BOY
-    )
-    kutu = pencere - 30 if pencere <= 819 else pencere - 20 - min(440, pencere * 0.45) - 42
-    assert boy * kutu / o["width"] >= 11, f"{pencere} px: {boy * kutu / o['width']:.1f} px"
+def test_KRITIK_INCD1_olcucu_kucuk_yaziyi_GORUR():
+    assert _css_boylari(".a { font-size: .5rem; } .b { font: bold 9px sans-serif; }") == [8.0, 9.0]
+    assert ".play-hint" not in _uygulanan(".play-hint { font-size: 9px; }\n.b { font-size: 9px; }")
+    assert _css_boylari("/* font-size: 4px */ .a { color: red; }") == []
+
+
+def test_KRITIK_INCD1_telefonda_TEK_SUTUN_ve_parmak_boyu_kontroller():
+    hoca = (HOCA / "style.css").read_text(encoding="utf-8")
+    dar = re.search(r"@media \(max-width: 800px\) \{(.*?)\n\}", hoca, re.S)
+    assert dar and re.search(r"\.workspace \{ grid-template-columns: 1fr;", dar.group(1)), "telefonda tek sütun değil"
+    kural = re.search(r"\.phone :is\(([^)]*(?:\([^)]*\)[^)]*)*)\) \{ min-height: (\d+)px; \}", BIZIM)
+    assert kural and int(kural.group(2)) >= 44, "telefonda kontroller parmak boyu (44 px) değil (studio.css)"
+    assert {"button", "select"} <= {x.strip() for x in kural.group(1).split(",")}

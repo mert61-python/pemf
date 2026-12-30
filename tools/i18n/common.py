@@ -201,7 +201,7 @@ YUZEYLER = {
         "uzanti": (".ts", ".tsx", ".html"),
     },
     "dema": {
-        "onek": ("frontend/dema-simulator/src/", "frontend/dema-simulator/index.html"),
+        "onek": ("frontend/dema-simulator/src/",),
         "uzanti": (".ts", ".tsx", ".html"),
     },
 }

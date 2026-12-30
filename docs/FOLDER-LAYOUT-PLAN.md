@@ -20,7 +20,7 @@ guii/
 ├─ frontend/
 │  ├─ ui/            Telefon + masaüstü arayüzü (Expo / React Native) · tests/
 │  ├─ web/           Tanıtım ve indirme sitesi (Vite, Vercel) · tests/
-│  ├─ dema-simulator/  DEMA simülatörü (Vite)
+│  ├─ dema-simulator/  Simülasyon sekmesi: DEMA Studio + uyarlama (Vite)
 │  └─ digital-twin/  Dijital ikiz paketinin yeri ve örneği
 ├─ launcher/         Başlatıcı (Rust / Tauri): core/ · app/ · tests/
 ├─ firmware/         Kart yazılımı: stm32_pemf/ · esps3_pemf_coil/ · esp8266_pemf_coil/ · tests/ (koşum takımı tests/host/)

@@ -120,7 +120,7 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 |---|---|
 | [`frontend/ui/`](frontend/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı; `dist/` (ÜRETİLEN) = backend'in `/` kökünden sunduğu web bundle |
 | [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
-| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | DEMA terapi simülatörü (React+Vite); derlenmişi üründe `/simulator` adresinde |
+| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | Simülasyon sekmesi: Adnan Kaya'nın PEMF / DEMA Studio'su (MIT) + uyarlama katmanımız (Vite); derlenmişi üründe `/simulator` adresinde |
 | [`frontend/digital-twin/`](frontend/digital-twin/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
 
 ### Build / Dağıtım / Launcher

@@ -1,0 +1,135 @@
+/**
+ * Hocanın dosyalarına elle dokunulan HER yer burada durur; `upstream/` altındaki kopyalar değişmez.
+ *
+ * `find` metni dosyada TAM BİR KEZ geçmelidir. Kaynağın yeni sürümünde tutmayan yama derlemeyi durdurur: ya yama yeni metne göre yazılır ya
+ * da artık gerekmiyorsa silinir. `EXPECTED` satırları değiştirilmez, yalnız yerinde durduğu denetlenir (uyarlama katmanı onlara yaslanır).
+ */
+export type Patch = { file: string; why: string; find: string; replace: string };
+
+const LINK = 'target="_blank" rel="noopener noreferrer"';
+const REPOSITORY = "https://github.com/cellular1973-ai/pemf-dema-studio";
+
+export const PATCHES: Patch[] = [
+  // Sayfa -------------------------------------------------------------------------------------------------------------------------------
+  {
+    file: "index.html", why: "içerik güvenlik politikası sunucudan gelir (yalıtılmış çerçevede 'self' güvenilmez)",
+    find: `  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'">\n`, replace: "",
+  },
+  {
+    file: "index.html", why: "uyarlama katmanı hocanın betiklerinden önce kurulur",
+    find: `  <script src="waveforms.js" defer></script>`,
+    replace: `  <link rel="stylesheet" href="app/studio.css">\n  <script src="app/bridge.js" type="module" crossorigin></script>\n  <script src="waveforms.js" defer></script>`,
+  },
+  {
+    file: "index.html", why: "uygulamanın ekleri (canlı seans, Elmer, kaynak satırı) hocanın betiklerinden sonra kurulur",
+    find: `  <script src="voxel.js" defer></script>`,
+    replace: `  <script src="voxel.js" defer></script>\n  <script src="app/panels.js" type="module" crossorigin></script>`,
+  },
+  {
+    file: "index.html", why: "GitHub öneri ve kod katkısı bağlantıları ürüne girmez",
+    find: `    <nav class="project-feedback" aria-label="GitHub geri bildirim ve katkı">
+      <a href="${REPOSITORY}/issues/new" ${LINK}>Öneri veya hata bildir <span aria-hidden="true">↗</span></a>
+      <a href="${REPOSITORY}/pulls" ${LINK}>Kod katkısı <span aria-hidden="true">↗</span></a>
+    </nav>\n`,
+    replace: "",
+  },
+  {
+    file: "index.html", why: "WhatsApp paylaşımı ürüne girmez",
+    find: `          <a id="puzzle-whatsapp" class="primary" ${LINK}>WhatsApp’ta paylaş</a>\n`, replace: "",
+  },
+  {
+    file: "index.html", why: "H köprüsü sayfası bağlantısı ürüne girmez",
+    find: `              <a href="https://cellular1973-ai.github.io/kutu-h-koprusu/" ${LINK}>H köprüsü kartını ve devre animasyonunu aç</a>\n`,
+    replace: "",
+  },
+  {
+    file: "index.html", why: "GitHub kurulum bağlantısı ürüne girmez (kedi hesabı)",
+    find: `          <p class="muted web-only">Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır. <a href="${REPOSITORY}">Kurulum</a></p>\n`,
+    replace: "",
+  },
+  {
+    file: "index.html", why: "GitHub kurulum bağlantısı ürüne girmez (CW-FT-50)",
+    find: `          <p class="muted web-only own-note">Bu bobinin Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır. <a href="${REPOSITORY}">Kurulum</a></p>\n`,
+    replace: "",
+  },
+  // Bulmaca -----------------------------------------------------------------------------------------------------------------------------
+  {
+    file: "puzzle-play.mjs", why: "kopyalanan sonuçta github.io adresi olmaz",
+    find: `const ADDRESS = "https://cellular1973-ai.github.io/pemf-dema-studio/#bulmaca";`, replace: `const ADDRESS = "PEMF Vet";`,
+  },
+  {
+    file: "puzzle-play.mjs", why: "WhatsApp düğmesi yok",
+    find: `for (const id of ["puzzle-whatsapp", "puzzle-copy", "puzzle-next"])`, replace: `for (const id of ["puzzle-copy", "puzzle-next"])`,
+  },
+  {
+    file: "puzzle-play.mjs", why: "WhatsApp düğmesi yok",
+    find: `  el("puzzle-whatsapp").href = \`https://wa.me/?text=\${encodeURIComponent(text)}\`;\n`, replace: "",
+  },
+  {
+    file: "puzzle-play.mjs", why: "geç gelen alan dosyası: bulmaca alanını dosya geldikten (ya da gelmeyeceği anlaşıldıktan) sonra kurar",
+    find: `await Promise.all([api("api/cabinet"), api("api/cat-model")])`,
+    replace: `await Promise.all([api("api/cabinet"), api("api/cat-model"), studioScene.fieldsSettled])`,
+  },
+  {
+    file: "field-puzzle.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
+    find: `import { bodyGrid, unitFields } from "./coil-field.mjs";`, replace: `import { bodyGrid, unitFields } from "./app/field-source.js";`,
+  },
+  // 3B sahne ----------------------------------------------------------------------------------------------------------------------------
+  {
+    file: "cat-scene.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
+    find: `torusFields, torusRings, unitFields } from "./coil-field.mjs";`, replace: `torusFields, torusRings, unitFields } from "./app/field-source.js";`,
+  },
+  {
+    file: "cat-scene.mjs", why: "canlı seans görünümü kullanıcının ayarını bozmadan sahneye kendi senaryosunu verir",
+    find: `const shown = [live(), pinned].filter(Boolean);`, replace: `const shown = studioScene.shown(live(), pinned);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "canlı seansta karşılaştırma yarısı çizilmez; hangi alanın çizildiği ekrana yazılır",
+    find: `  if (!pinned) remove(1);`, replace: `  if (shown.length < 2) remove(1);\n  studioScene.drawn(shown);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "|B| yanında |E| seçilebilir (birim)",
+    find: "limit ? `≥ ${number.format(limit)} mT` : \"—\"", replace: "limit ? `≥ ${number.format(limit)} ${studioScene.unit()}` : \"—\"",
+  },
+  // Çalışma alanı -----------------------------------------------------------------------------------------------------------------------
+  {
+    file: "workspace.js", why: "hazır örneğin adı veri dosyasından gelir, sayfa dilinde yazılır",
+    find: `el("result-label").textContent = result?.label ?? "—";`, replace: `el("result-label").textContent = __t(result?.label ?? "—");`,
+  },
+];
+
+/** Uyarlama katmanının yaslandığı adlar (`src/bridge.ts`, `src/panels.ts`): biri yeni sürümde yoksa derleme durur. */
+export const EXPECTED: [file: string, text: string][] = [
+  ["workspace.js", "const el = (id) => document.getElementById(id);"],
+  ["workspace.js", "async function api(url, options) {"],
+  ["workspace.js", "function download(name, content, type) {"],
+  ["workspace.js", "function setPage(page) {"],
+  ["workspace.js", "function renderCat() {"],
+  ["workspace.js", "function listRecent() {"],
+  ["workspace.js", "function validProject(data) {"],
+  ["workspace.js", "let recent = [];"],
+  ["workspace.js", `let catView = "3d";`],
+  ["workspace.js", `JSON.parse(localStorage.getItem("pemf-recent-v2") || "[]")`],
+  ["workspace.js", `api("api/status").then(({ solver, web, shared }) => {`],
+  ["cat-photo.js", `const { id } = await api("api/cat-runs", {`],
+  ["cat-photo.js", "const endpoint = `api/runs/${id}`;"],
+  ["cat-photo.js", "let catFieldBusy = false;"],
+  ["cat-photo.js", "function updateFit() {"],
+  ["cat-scene.mjs", "window.catScene = { render, load, state: () => copy(live()), compared: () => pinned && copy(pinned) };"],
+  ["cat-scene.mjs", "function scenarioFields(scenario) {"],
+  ["voxel.js", `new Worker("voxel-worker.mjs", { type: "module" })`],
+  ["puzzle-play.mjs", `const STORE = "pemf-puzzle-v1";`],
+];
+
+export function applyPatches(file: string, source: string, patches: Patch[] = PATCHES, expected = EXPECTED): string {
+  let text = source;
+  for (const patch of patches.filter((item) => item.file === file)) {
+    const count = text.split(patch.find).length - 1;
+    if (count !== 1) throw Error(`Yama tutmuyor: ${file} — ${patch.why} (aranan metin ${count} kez bulundu, 1 olmalı). Bkz. UPSTREAM.md`);
+    text = text.split(patch.find).join(patch.replace);
+  }
+  for (const [name, line] of expected) {
+    if (name === file && !source.includes(line)) throw Error(`Uyarlama katmanının beklediği satır yok: ${file} — ${line}. Bkz. UPSTREAM.md`);
+  }
+  return text;
+}

@@ -1,46 +1,64 @@
-# DEMA Terapi Simülatörü — tanıtım / eğitim aracı
+# Simülasyon sekmesi — PEMF / DEMA Studio
 
-Manyetik alanın dokudaki etkisini fikir verecek biçimde canlandıran tek sayfalık bir React + Vite uygulaması: solda bobin, alan
-çizgileri ve deri / yağ dokusu / kas kesiti, sağda ayarlar (frekans, yoğunluk, animasyon). Renkleri ve ölçüleri uygulamanınkiyle
-aynıdır; yazı tipi pakettedir (`src/fonts/`), sayfa internete bağlanmaz. **Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil
-etmez** (sahip kararı A-37): cihaza bağlanmaz, bobin sürmez, ölçüm göstermez. Dayanaksız uyumluluk iddiası ve fiziksel
-modeli olmayan alan göstergesi D1.91'de kaldırıldı. Dizin CANLI — silinmez (D5.36 kapısı:
+Uygulamanın Simülasyon sekmesinde açılan sayfa: Adnan Kaya'nın [PEMF / DEMA Studio](UPSTREAM.md) uygulaması (MIT) ve onu ürüne bağlayan
+uyarlama katmanımız (sahip kararı Y812). Kabinin ve yedi bobinin 3B sahnesi, senaryo karşılaştırma, hazır örnekler, voksel anatomi, fotoğrafla
+ölçü, Elmer hesabı, kedi oyunu ve bulmaca buradadır.
+
+**Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez.** Bu cümle her görünümde durur. Sayfa cihaza komut gönderemez, hasta
+bilgisi almaz, internete bağlanmaz. Dizin CANLI — silinmez (D5.36 kapısı:
 [`tools/ci/tests/test_dirs_thought_deletable_alive.py`](../../tools/ci/tests/test_dirs_thought_deletable_alive.py)).
 
-> Bu dosya eskiden Google AI Studio şablonunun İngilizce README'siydi (yerelde çalıştırma + Gemini API anahtarı
-> talimatı). Simülatörün kaynağı Gemini'yi ÇAĞIRMAZ (`src/` içinde `@google/genai` / `GEMINI_API_KEY` kullanımı yok);
-> çalıştırmak için anahtar GEREKMEZ. Şablon artığı `vite.config.ts` `GEMINI_API_KEY` tanımı, AI Studio HMR anahtarı ve
-> `.env.example` kaldırıldı (Y211 · S-D67.8). Kullanılmayan `@google/genai` paket kaydı da `package.json` ve kilit dosyasından
-> kaldırıldı (YH-A2, 2026-11-16, `npm uninstall @google/genai`).
+## Dizin
+
+| Yer | İçerik |
+|---|---|
+| `upstream/` | hocanın dosyaları, DEĞİŞTİRİLMEZ (`SHA256SUMS` ile denetlenir) — kaynak, sürüm ve yenileme: [`UPSTREAM.md`](UPSTREAM.md) |
+| `tools/patches.ts` | hocanın dosyasında değişen her yer; tutmayan yama derlemeyi durdurur |
+| `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + `src/` → `dist/` |
+| `src/` | uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, telefon düzeni, iki dilin metinleri |
+| `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin ve yönü (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py)) |
+| `unit-fields/` | varsa yedi bobinin Elmer birim alanları (`unit-fields.bin`, `unit-fields.mjs`); yoksa sahne hocanın formülünü kullanır ve bunu yazar |
+| `tests/` | `npm test` (hocanın testleri de koşar) |
 
 ## Üründe nerede
 
 - **Derleme:** kurulum paketi hazırlanırken [`tools/build/build_installer.ps1`](../../tools/build/build_installer.ps1) "Adım 4.6"
   bu dizinde `npm ci` → `npm run lint` (tip denetimi) → `npm run build` koşar; çıktı `dist/` (depoda TAKİPSİZ, `.gitignore`).
 - **Paketleme:** [`tools/build/PEMF_Backend_onedir.spec`](../../tools/build/PEMF_Backend_onedir.spec) `dist/`i gömmeden önce
-  [`tools/build/dema_claim_check.py`](../../tools/build/dema_claim_check.py) ile denetler; A-37 ile çelişen bayat bir
-  `dist` derlemeyi DURDURUR (yeniden `npm run build`).
-- **Sunum:** backend `dist/`i `/simulator` yolundan sunar (`backend/server/src/pemf_backend/api/api_server.py`, "DEMA Simülatörü host etme");
-  arayüzün DEMA ekranı (`frontend/ui/src/screens/DemaSimulatorScreen.tsx`) onu `/simulator/index.html?dil=…` ile çerçevede açar.
+  [`tools/build/dema_claim_check.py`](../../tools/build/dema_claim_check.py) ile denetler; dayanaksız iddia taşıyan ya da zorunlu cümlesi
+  eksik bayat bir `dist` derlemeyi DURDURUR (yeniden `npm run build`).
+- **Sunum:** backend `dist/`i `/simulator` yolundan sunar (`backend/server/src/pemf_backend/api/api_server.py`, "DEMA Simülatörü host etme").
+  Yanıt kendi içerik güvenlik politikasını taşır: sayfa yalıtılmış çerçevede (opak köken) koşar, uygulamanın depolarına, kimlik anahtarına ve
+  `/api`, `/ws` uçlarına erişemez. Arayüzün Simülasyon ekranı (`frontend/ui/src/screens/DemaSimulatorScreen.tsx`) onu
+  `/simulator/index.html?dil=…` ile açar.
+
+## Uygulamayla konuşma
+
+Ekran sayfaya bir kez bir kanal portu verir (`pemf.ikiz.kanal`); bütün iletiler o porttan geçer. Sayfa → uygulama iletileri adı belli birkaç
+iştir (Elmer durumu / indirme / hesap, dosya kaydetme, bilimsel kaynağı açma, son çalışmaları saklama, telefon yüksekliği); uygulama her
+birini kendi tarafında denetler (`frontend/ui/src/services/studioBridge.ts`). Uygulama → sayfa: bobinlerin o anki ayarı (`pemf.ikiz.durum`)
+ve sensör okuması (`pemf.ikiz.sensor`), isteklerin yanıtı (`pemf.studio.yanit`). Cihaza komut taşıyan ileti YOKTUR.
 
 ## Dil
 
-Metinler `src/i18n/tr.json` ve `src/i18n/en.json`'da (i18next YOK; `src/i18n/index.ts`). Sayfa dili `?dil=tr|en`, yoksa
-tarayıcı dili; İngilizce bayrağı (`src/i18n/flag.ts`) kapalıyken her durumda Türkçe. Yeni metin iki dilde eklenir.
+Sayfa dili `?dil=tr|en`, yoksa tarayıcı dili; İngilizce bayrağı (`src/i18n/flag.ts`) kapalıyken her durumda Türkçe. Kendi metinlerimiz
+`src/i18n/tr.json` ve `en.json`'da, hocanın metinleri `src/i18n/upstream.json`'da (i18next YOK). Sözlükte olmayan metin derlemeyi durdurur.
 
 ## Geliştirme
 
-Önkoşul: Node.js.
+Önkoşul: Node.js 22 ya da üstü.
 
 ```bash
-npm install
-npm run dev      # Vite geliştirme sunucusu (:3000)
+npm ci
 npm run lint     # tsc --noEmit
+npm test         # uyarlama testleri + hocanın testleri; tek dosya: npm test -- live
 npm run build    # dist/ — ürüne giren çıktı
+npm run preview  # dist/i yerelde açar (uygulama kanalı olmadan: canlı seans ve Elmer çalışmaz)
 ```
 
 ## Kapılar
 
-- [`frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py`](../../frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py) — etiket ve iddiasız kaynak; bayat `dist` derlemeyi durdurur.
-- [`tools/i18n/tests/test_i18n_dema_infra.py`](../../tools/i18n/tests/test_i18n_dema_infra.py), [`frontend/ui/tests/test_dema_messages_P1.py`](../../frontend/ui/tests/test_dema_messages_P1.py) — dil altyapısı ve katalog.
+- [`frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py`](../../frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py) — zorunlu cümle ve iddiasız kaynak; bayat `dist` derlemeyi durdurur.
+- [`frontend/ui/tests/test_studio_adapter_suite.py`](../../frontend/ui/tests/test_studio_adapter_suite.py) — bu dizinin `npm test` koşusu.
+- [`tools/i18n/tests/test_i18n_dema_infra.py`](../../tools/i18n/tests/test_i18n_dema_infra.py), [`frontend/ui/tests/test_dema_messages_P1.py`](../../frontend/ui/tests/test_dema_messages_P1.py) — dil altyapısı ve metinler.
 - [`frontend/ui/tests/test_dema_README_tells_truth_L1_7_7.py`](../../frontend/ui/tests/test_dema_README_tells_truth_L1_7_7.py) — bu belge.

@@ -1,0 +1,12 @@
+{
+ "aciklama": "Cihazdaki bobin (1-7) ile Studio sahnesindeki bobin (cabinet.json sirasi, 1-7). flip: cihazda faz 0 iken alan yonu Studio'nun arti akim yonunun tersi. Kaynak: focus kalibrasyonu esleme_gercek_cst + eylul_ref_yon_cst x isaret, coil_geometry.json. Kapi: frontend/ui/tests/test_studio_coil_map.py",
+ "coils": [
+  { "device": 1, "studio": 1, "flip": false },
+  { "device": 2, "studio": 2, "flip": false },
+  { "device": 3, "studio": 5, "flip": true },
+  { "device": 4, "studio": 3, "flip": false },
+  { "device": 5, "studio": 4, "flip": false },
+  { "device": 6, "studio": 7, "flip": false },
+  { "device": 7, "studio": 6, "flip": true }
+ ]
+}

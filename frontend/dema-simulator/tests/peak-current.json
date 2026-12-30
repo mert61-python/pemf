@@ -1,0 +1,29 @@
+{
+  "drive": {"volt": 24.0, "ohm": 8.7, "henry": 0.027, "decay": 1.5},
+  "rows": [
+    {"bipolar": true, "frequency": 10, "duty": 0.05, "peak": 2.20782},
+    {"bipolar": true, "frequency": 10, "duty": 0.25, "peak": 2.75775},
+    {"bipolar": true, "frequency": 10, "duty": 0.5, "peak": 2.75862},
+    {"bipolar": true, "frequency": 50, "duty": 0.05, "peak": 0.75286},
+    {"bipolar": true, "frequency": 50, "duty": 0.25, "peak": 2.16918},
+    {"bipolar": true, "frequency": 50, "duty": 0.5, "peak": 2.5471},
+    {"bipolar": true, "frequency": 100, "duty": 0.05, "peak": 0.37429},
+    {"bipolar": true, "frequency": 100, "duty": 0.25, "peak": 1.34627},
+    {"bipolar": true, "frequency": 100, "duty": 0.5, "peak": 1.84036},
+    {"bipolar": true, "frequency": 300, "duty": 0.05, "peak": 0.09886},
+    {"bipolar": true, "frequency": 300, "duty": 0.25, "peak": 0.42992},
+    {"bipolar": true, "frequency": 300, "duty": 0.5, "peak": 0.72344},
+    {"bipolar": false, "frequency": 10, "duty": 0.05, "peak": 2.20782},
+    {"bipolar": false, "frequency": 10, "duty": 0.25, "peak": 2.75775},
+    {"bipolar": false, "frequency": 10, "duty": 0.5, "peak": 2.75862},
+    {"bipolar": false, "frequency": 50, "duty": 0.05, "peak": 0.75995},
+    {"bipolar": false, "frequency": 50, "duty": 0.25, "peak": 2.20813},
+    {"bipolar": false, "frequency": 50, "duty": 0.5, "peak": 2.64949},
+    {"bipolar": false, "frequency": 100, "duty": 0.05, "peak": 0.41406},
+    {"bipolar": false, "frequency": 100, "duty": 0.25, "peak": 1.54435},
+    {"bipolar": false, "frequency": 100, "duty": 0.5, "peak": 2.24786},
+    {"bipolar": false, "frequency": 300, "duty": 0.05, "peak": 0.18146},
+    {"bipolar": false, "frequency": 300, "duty": 0.25, "peak": 0.84187},
+    {"bipolar": false, "frequency": 300, "duty": 0.5, "peak": 1.55146}
+  ]
+}
