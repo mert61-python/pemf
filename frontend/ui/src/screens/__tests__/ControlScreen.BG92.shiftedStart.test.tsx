@@ -176,6 +176,19 @@ it("KRİTİK: kartın «Durdur»u yerini «Başlat»a bırakınca (öteki bobin 
   expect(coilCalls()).toEqual([[2, true], [1, true]]);
 });
 
+it("KRİTİK: hızlı listeden seçime çift basış bobini sessizce seçimden çıkarmaz (seans 6 bobinle gitmesin); yarım saniye sonra çıkarır", async () => {
+  const u = await manual();
+  const coil = () => u.getAllByLabelText(new RegExp(`^Bobin 3, ${T("kontrol.ekran.secili")},`))[0];
+  await openList(u);
+  await press(rows(u)[0]);
+  await press(coil());
+  expect(coil()).toBeTruthy();
+  await pass();
+  await press(coil());
+  await startBulk(u);
+  expect(mockStart.mock.calls.map((c) => (c[0] as { coilIds: number[] }).coilIds)).toEqual([[1, 2, 4, 5, 6, 7]]);
+});
+
 it("ekran yeni açıldıysa ikinci basış tedavi hedefini değiştirmez", async () => {
   const u = await manual();
   await press(u.getByTestId("kontrol-sekme-automatic"));

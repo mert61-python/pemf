@@ -283,6 +283,7 @@ export function ControlScreen() {
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
   const toggleCoil = useCallback((id: number) => {
+    if (screenJustChanged()) return; // hızlı listeden seçime çift basış bobini sessizce seçimden çıkarmasın
     setSelectedCoils((prev) => {
       const next = new Set(prev);
       if (next.has(id)) { next.delete(id); } else { next.add(id); }
