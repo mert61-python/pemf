@@ -70,6 +70,14 @@ test("çevirisi olmayan metin bulunur: betikte, şablonda, sayfada ve öznitelik
   assert.deepEqual(untranslated(["Yeni metin", "Bilinen", "12 · 3", "{0}", "teknik", "Yeni metin"], { texts: { Bilinen: { en: "Known" } }, neutral: ["teknik"] }), ["Yeni metin"]);
 });
 
+test("sözlükte karşılığı olmayan ekran metni derlemeyi durdurur", () => {
+  const [missing] = Object.keys(dictionary.texts);
+  failsWith(/Çevirisi olmayan 1 metin/, (folder) => {
+    const texts = { ...dictionary.texts, [missing]: undefined };
+    writeFileSync(path.join(folder, "src/i18n/upstream.json"), JSON.stringify({ ...dictionary, texts }));
+  });
+});
+
 test("çevrilen dizgi sözlük çağrısı olur, boşlukların kendi metni de çevrilir", () => {
   const known = (word: string) => ["{0} bobin", "açık"].includes(word);
   assert.equal(translateScript('a = `${on ? "açık" : "x"} bobin`;', known), 'a = __t("{0} bobin", (on ? __t("açık") : "x"));');
