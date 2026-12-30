@@ -548,7 +548,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `get-proto` | 1.0.1 | MIT | site |
 | `getenv` | 2.0.0 | MIT | arayüz |
 | `getpass` | 0.1.7 | MIT | site |
-| `glob` | 14.0.6 | BlueOak-1.0.0 | arayüz |
+| `glob` | 15.0.9 | BlueOak-1.0.0 | arayüz |
 | `gopd` | 1.2.0 | MIT | site |
 | `graceful-fs` | 4.2.11 | ISC | arayüz |
 | `has-flag` | 3.0.0 | MIT | arayüz |
@@ -592,7 +592,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `jest-worker` | 29.7.0 | MIT | arayüz |
 | `jimp-compact` | 0.16.1 | MIT | arayüz |
 | `js-tokens` | 4.0.0 | MIT | arayüz |
-| `js-yaml` | 4.2.0 | MIT | arayüz |
+| `js-yaml` | 4.3.3 | MIT | arayüz |
 | `jsbn` | 0.1.1 | MIT | site |
 | `jsc-safe-url` | 0.2.4 | 0BSD | arayüz |
 | `jsesc` | 3.1.0 | MIT | arayüz |
@@ -621,7 +621,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `log-symbols` | 2.2.0 | MIT | arayüz |
 | `loose-envify` | 1.4.0 | MIT | arayüz |
 | `lru-cache` | 10.4.3 | ISC | arayüz |
-| `lru-cache` | 11.5.4 | BlueOak-1.0.0 | arayüz |
 | `lru-cache` | 5.1.1 | ISC | arayüz |
 | `lucide-react-native` | 0.546.0 | ISC | arayüz |
 | `makeerror` | 1.0.12 | BSD-3-Clause | arayüz |
@@ -655,7 +654,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
 | `minimatch` | 11.0.31 | BlueOak-1.0.0 | arayüz |
-| `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
 | `ms` | 2.0.0 | MIT | arayüz |
 | `ms` | 2.1.3 | MIT | arayüz, site |
@@ -685,7 +683,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `parseurl` | 1.3.3 | MIT | arayüz |
 | `path-key` | 3.1.1 | MIT | arayüz |
 | `path-parse` | 1.0.7 | MIT | arayüz |
-| `path-scurry` | 3.0.3 | BlueOak-1.0.0 | arayüz |
+| `path-scurry` | 4.1.5 | BlueOak-1.0.0 | arayüz |
 | `paths-js` | 0.4.11 | Apache-2.0 | arayüz |
 | `picocolors` | 1.1.1 | ISC | arayüz |
 | `picomatch` | 2.3.2 | MIT | arayüz |
@@ -848,8 +846,8 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `whatwg-url-minimum` | 0.1.2 | MIT | arayüz |
 | `which` | 2.0.2 | ISC | arayüz |
 | `wrap-ansi` | 7.0.0 | MIT | arayüz |
-| `ws` | 7.5.14 | MIT | arayüz |
-| `ws` | 8.23.1 | MIT | arayüz |
+| `ws` | 7.5.16 | MIT | arayüz |
+| `ws` | 8.23.4 | MIT | arayüz |
 | `xcode` | 3.0.1 | Apache-2.0 | arayüz |
 | `xml2js` | 0.6.0 | MIT | arayüz |
 | `xmlbuilder` | 11.0.1 | MIT | arayüz |

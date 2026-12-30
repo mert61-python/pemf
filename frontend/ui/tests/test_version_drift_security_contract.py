@@ -168,7 +168,7 @@ def test_KRITIK_surum_farki_bandi_BLOKLAMAZ():
     shell = (_KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(
         encoding="utf-8", errors="replace"
     )
-    assert "<VersionGapBanner />" in shell, "bant hicbir ekrana baglanmamis"
+    assert re.search(r"<VersionGapBanner\b[^>]*/>", shell), "bant hicbir ekrana baglanmamis"
 
 
 #: D5.43 (B-10.19): BAĞLANTI YOLU — keşif, sağlık yoklaması, istemci, WS, eşleşme, taban adresi + sürüm bandı. Dosya YOKSA FAIL
