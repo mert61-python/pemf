@@ -508,17 +508,19 @@ export function AiHubScreen() {
       <PatientGate>
         {acik ? (
           <>
-            {phone ? (
-              <View style={styles.baglantiSatiri}>
-                <Button variant="ghost" icon={<ArrowLeft />} label={kisaAd(acik.label)} accessibilityLabel={t("ai.hub.listeyeDon", { ad: acik.label })} onPress={() => setAktif(null)} testID="modul-geri" />
-              </View>
-            ) : (
+            {/* Listeye yalnız bu düğme döndürür (2.4.5 #31): açık sekmeye basmak modülü kapatıyor, yarım kalan iş kaybolmuş sanılıyordu. */}
+            <View style={styles.baglantiSatiri}>
+              <Button
+                variant="ghost" icon={<ArrowLeft />} testID="modul-geri" onPress={() => setAktif(null)}
+                label={phone ? kisaAd(acik.label) : t("ai.hub.tumAnalizler")} accessibilityLabel={phone ? t("ai.hub.listeyeDon", { ad: acik.label }) : undefined}
+              />
+            </View>
+            {phone ? null : (
               <Tabs<AiModule>
                 testID="modul-sekmeleri"
                 items={[...anaModuller, ...gelismisModuller.filter((m) => gelismisAcik || m.id === aktif)].map(({ id, label, icon: Icon }) => ({ key: id, label: kisaAd(label), accessibilityLabel: label, icon: <Icon /> }))}
                 value={acik.id}
-                // Açık sekmeye yeniden dokunmak modül listesine döndürür.
-                onChange={(id) => setAktif(id === acik.id ? null : id)}
+                onChange={setAktif}
               />
             )}
             <ModulAdi.Provider value={acik.label}>{renderModuleBody(acik.id)}</ModulAdi.Provider>

@@ -795,7 +795,8 @@
     "nasilCalisirGovdeArastirma": "Tap a module, choose a file or the camera, then press Evaluate. The result is added to the selected sample's history.",
     "sonAnalizler": "Recent analyses",
     "telefonNotu": "Tap a module, then choose a file or the camera. Results are a preliminary assessment.",
-    "telefonNotuArastirma": "For research use only; not for clinical decisions."
+    "telefonNotuArastirma": "For research use only; not for clinical decisions.",
+    "tumAnalizler": "All analyses"
   },
   "izin": {
     "ayarlariAc": "Open phone settings",

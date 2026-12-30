@@ -795,7 +795,8 @@
     "nasilCalisirGovdeArastirma": "Bir modüle dokunun, dosyayı ya da kamerayı seçin, Değerlendir'e basın. Sonuç seçili örneğin geçmişine işlenir.",
     "sonAnalizler": "Son analizler",
     "telefonNotu": "Bir modüle dokunun, dosyayı ya da kamerayı seçin. Sonuçlar ön değerlendirmedir.",
-    "telefonNotuArastirma": "Araştırma amaçlıdır; klinik karar için kullanılmaz."
+    "telefonNotuArastirma": "Araştırma amaçlıdır; klinik karar için kullanılmaz.",
+    "tumAnalizler": "Tüm analizler"
   },
   "izin": {
     "ayarlariAc": "Telefon ayarlarını aç",
