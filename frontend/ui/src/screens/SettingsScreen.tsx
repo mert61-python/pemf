@@ -725,7 +725,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const degerler: Partial<Record<AyarBolumu, string>> = {
     hesap: kayitliAd || session?.email || undefined,
     baglanti: deviceStateText(t, cihazDurumu),
-    bildirimler: izin === null ? undefined : izin === "verildi" ? t("ayarlar.deger.acik") : t("ayarlar.deger.kapali"),
+    bildirimler: izin === null ? undefined : izin === "verildi" ? t("ayarlar.deger.acik") : izin === "sorulmadi" ? t("bildirim.izin.dugme") : t("ayarlar.deger.kapali"),
     dil: i18n.language === "en" ? t("ayarlar.dil.secenekEn") : t("ayarlar.dil.secenekTr"),
     yedek: retention?.needsDecision ? t("ayarlar.saklama.kararBekliyor") : undefined,
     hakkinda: appVersion() ? t("ayarlar.hakkinda.surum", { surum: appVersion() }) : undefined,

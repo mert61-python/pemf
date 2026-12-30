@@ -165,6 +165,17 @@ it("KRİTİK (geç gelen veri): saklama kararı, bildirim izni ve cihaz durumu s
   expect(row("baglanti")).toBe("Cihaz bağlantısı|Çevrimdışı");
 });
 
+it("KRİTİK (2.4.5 #1): izin hiç sorulmadıysa satır «Kapalı» değil «İzin ver» der; izin verilince «Açık» olur", async () => {
+  mockPermission.mockResolvedValue("sorulmadi");
+  await open();
+  expect(row("bildirimler")).toBe("Bildirimler|İzin ver");
+  mockPermission.mockResolvedValue("verildi");
+  await setVisible("hidden");
+  await setVisible("visible");
+  await s.bosalt(3);
+  expect(row("bildirimler")).toBe("Bildirimler|Açık");
+});
+
 it("bildirim izni telefonun kendi ayarından değişince liste yeniden okur; arkadayken ve başka bölümdeyken okumaz", async () => {
   await open();
   expect([row("bildirimler"), mockPermission.mock.calls.length]).toEqual(["Bildirimler|Kapalı", 1]);
