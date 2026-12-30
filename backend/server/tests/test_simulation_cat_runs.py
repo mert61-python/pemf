@@ -340,11 +340,21 @@ def test_cancel_kills_the_running_solver(make, solver):
 
 def test_KRITIK_session_stops_waiting_and_running_calculations(make, solver, monkeypatch):
     monkeypatch.setattr(cat_runs, "BLOCK_CHECK_S", 0.1)
-    session = threading.Event()
+    session, checks = threading.Event(), []
+
+    def blocked():
+        checks.append(1)
+        return session.is_set()
+
     solver.mode("sleep")
-    runs = make(blocked=session.is_set)
+    runs = make(blocked=blocked)
     running, waiting = runs.start(SETTINGS), runs.start(SETTINGS)
     pid = solver.seen()["pid"]
+    end = time.monotonic() + 20
+    while len(checks) < 3 and time.monotonic() < end:
+        time.sleep(0.02)
+    # başlarken bir, hesap sürerken en az iki denetim: seans yokken hesap sürer
+    assert len(checks) >= 3 and runs.status(running)["durum"] == "hesapliyor"
     session.set()
     for run_id in (running, waiting):
         state = _wait(runs, run_id)
