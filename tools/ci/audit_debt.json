@@ -157,18 +157,6 @@
     "tavsiye": "GHSA-w3rx-r6r6-pgpr"
    },
    {
-    "paket": "js-yaml",
-    "tavsiye": "GHSA-2883-xcg3-v3hh"
-   },
-   {
-    "paket": "js-yaml",
-    "tavsiye": "GHSA-52cp-r559-cp3m"
-   },
-   {
-    "paket": "js-yaml",
-    "tavsiye": "GHSA-5p4m-2wfm-xmqj"
-   },
-   {
     "paket": "nanoid",
     "tavsiye": "GHSA-28wg-ghj8-5hjv"
    },

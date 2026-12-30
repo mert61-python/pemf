@@ -21,6 +21,8 @@ DS-19 (istem 143, 28-12): `npm audit` glob 7.x için GHSA-c6wh-w8c3-cv3g'yi art�
 KALDI: bakımı biten glob 7.x yalnız jest'in geliştirme ağacında durur, ürüne girerse yine KIRMIZI.
 2.4.4 yayını (istem 146, 29-12): 28-12'de çıkan yedi `node-forge` tavsiyesi (2'si yüksek; < 1.5.0) → 1.5.0, `@expo/cli`nin `^1.3.3` aralığında. Yalnız
 derleme aracında (iOS imzası), web çıktısında ve telefon paketinde yok.
+2.4.5 (30-12): altı yeni kayıt → ws 7.5.16 / 8.23.4 (< 7.5.15 · 8.x < 8.23.2), js-yaml 3.15.3 / 4.3.3 (< 3.15.3 · 4.x < 4.3.3), glob 14.0.6 → 15.0.9
+(GHSA-ph72: 10.4.0–15.0.4; 15'te kalkan `globStream`i Expo tek yerde, `tsconfig.json` yokken çağırır; bizde var). Önce-KIRMIZI: `c18ff20ca` kilidi.
 """
 
 from __future__ import annotations
@@ -114,14 +116,18 @@ def ui_yama_hatalari(kilit: dict) -> list[str]:
             h.append(f"node-forge {v['version']} < 1.5.0 ({yol}) — GHSA-2g46 / GHSA-w73w / GHSA-9qhm")
     for yol, v in _ornekler(kilit, "ws"):
         s = _surum(v["version"])
-        if (s[0] == 7 and s < (7, 5, 14)) or (s[0] == 8 and s < (8, 23, 0)):
-            h.append(f"ws {v['version']} yamasız ({yol}) — GHSA-37g9")
+        if (s[0] == 7 and s < (7, 5, 15)) or (s[0] == 8 and s < (8, 23, 2)):
+            h.append(f"ws {v['version']} yamasız ({yol}) — GHSA-37g9 / GHSA-rx28 / GHSA-w7p6")
+    for yol, v in _ornekler(kilit, "js-yaml"):
+        s = _surum(v["version"])
+        if s < (3, 15, 3) or (4,) <= s < (4, 3, 3):
+            h.append(f"js-yaml {v['version']} yamasız ({yol}) — GHSA-2xrw")
     for yol, v in _ornekler(kilit, "terser"):
         if (5,) <= _surum(v["version"]) < (5, 51, 3):
             h.append(f"terser {v['version']} < 5.51.3 ({yol}) — GHSA-6jpm")
     h += _minimatch_hatalari(kilit)
     for yol, v in _ornekler(kilit, "glob"):
-        if _surum(v["version"]) >= (14, 0, 6):
+        if _surum(v["version"]) >= (15, 0, 5):
             continue
         if not v.get("dev") or _ebeveyn(yol) not in GLOB_EBEVEYN:
             h.append(f"glob {v['version']} ({yol}) jest dışı / üretim ağacında — eski çizgi ürüne girmez")
@@ -291,12 +297,18 @@ def _kilit(**paketler) -> dict:
         ("node_modules/node-forge", {"version": "1.4.6"}, "node-forge 1.4.6"),
         ("node_modules/metro/node_modules/ws", {"version": "7.5.11"}, "ws 7.5.11"),
         ("node_modules/ws", {"version": "8.21.0"}, "ws 8.21.0"),
+        ("node_modules/metro/node_modules/ws", {"version": "7.5.14"}, "ws 7.5.14"),
+        ("node_modules/ws", {"version": "8.23.1"}, "ws 8.23.1"),
+        ("node_modules/js-yaml", {"version": "4.3.2"}, "js-yaml 4.3.2"),
+        ("node_modules/@istanbuljs/load-nyc-config/node_modules/js-yaml", {"version": "3.15.2"}, "js-yaml 3.15.2"),
         ("node_modules/terser", {"version": "5.48.0"}, "terser 5.48.0"),
         ("node_modules/minimatch", {"version": "10.2.6"}, "minimatch 10.2.6"),
         ("node_modules/glob/node_modules/minimatch", {"version": "11.0.9"}, "minimatch 11.0.9"),
         ("node_modules/glob", {"version": "7.2.3", "dev": True}, "jest dışı"),
         ("node_modules/jest-config/node_modules/glob", {"version": "7.2.3"}, "jest dışı"),
         ("node_modules/expo/node_modules/glob", {"version": "13.0.6", "dev": True}, "jest dışı"),
+        ("node_modules/glob", {"version": "14.0.9"}, "glob 14.0.9"),
+        ("node_modules/glob", {"version": "15.0.4"}, "glob 15.0.4"),
     ],
 )
 def test_KARSIT_ui_yamasiz_ya_da_kosul_disi_KIRMIZI(yol, kayit, beklenen):
@@ -308,12 +320,14 @@ def test_KARSIT_ui_yamali_ve_kosul_ici_YESIL():
     k = _kilit(
         **{
             "node_modules/node-forge": {"version": "1.5.0"},
-            "node_modules/ws": {"version": "8.23.1"},
-            "node_modules/metro/node_modules/ws": {"version": "7.5.14"},
+            "node_modules/ws": {"version": "8.23.2"},
+            "node_modules/metro/node_modules/ws": {"version": "7.5.15"},
+            "node_modules/js-yaml": {"version": "4.3.3"},
+            "node_modules/@istanbuljs/load-nyc-config/node_modules/js-yaml": {"version": "3.15.3"},
             "node_modules/terser": {"version": "5.51.4"},
             "node_modules/minimatch": {"version": "11.0.31"},
             "node_modules/eslint/node_modules/minimatch": {"version": "3.1.5", "dev": True},
-            "node_modules/glob": {"version": "14.0.6"},
+            "node_modules/glob": {"version": "15.0.5"},
             "node_modules/test-exclude/node_modules/glob": {"version": "7.2.3", "dev": True},
         }
     )
