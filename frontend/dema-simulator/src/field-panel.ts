@@ -10,7 +10,10 @@ const DEFAULT_FREQUENCY = 100;
  * formülü denetlenmedi, bobin kabinde ölçülmedi: ideal hesap olduğu yazılır.
  */
 export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scene, 'file' | 'frequency' | 'live' | 'quantity' | 'torus'>, format: Intl.NumberFormat): string {
-  if (quantity === 'B') return `${t(file && !torus ? 'source.formulaChecked' : 'source.formula')} ${t(torus ? 'source.adjustedTorus' : 'source.adjusted')}`;
+  if (quantity === 'B') {
+    const formula = file && !torus ? t('source.formulaChecked') : t('source.formula');
+    return `${formula} ${torus ? t('source.adjustedTorus') : t('source.adjusted')}`;
+  }
   return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file!.header.conductivity) });
 }
 
