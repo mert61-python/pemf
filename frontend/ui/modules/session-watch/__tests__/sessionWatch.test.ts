@@ -1,7 +1,8 @@
 /**
  * DA-30 · modules/session-watch — yerel modülün JS yüzü:
  *  - modül yoksa (web / iOS / eski APK) hiçbir işlev atmaz, görev kaydedilmez;
- *  - "çalışıyor" yalnız görev GERÇEKTEN başlayınca duyurulur; durdurunca görevin sözü çözülür (hizmet kendini durdurur);
+ *  - "çalışıyor" yalnız görev GERÇEKTEN başlayınca duyurulur; durdurunca görevin sözü çözülür VE yerel `finish` çağrılır: React Native 0.85'in
+ *    yeni mimarisinde sözün çözüldüğü yerel tarafa ulaşmaz, «Seans izleniyor» bildirimi 4 saat kalıyordu (2.4.5 #10);
  *  - durdurma görev başlamadan gelirse görev başlar başlamaz biter (yerel tarafa erken "durdur" gitmez — uygulama ölürdü).
  * SAHTE: expo-modules-core + react-native (platform sınırı; modül YÜKLENİRKEN okur → izole yüklenir, bkz. KP3-apk-installer-wrapper).
  */
@@ -39,7 +40,8 @@ it.each([["ios", {}], ["android", null]])("modül yoksa (%s) görev kaydı yok, 
 
 it("KRİTİK: 'çalışıyor' görev başlayınca duyurulur; durdurunca görev biter ve bir kez duyurulur", async () => {
   const start = jest.fn(async () => true);
-  const { m, gorevBasla } = yukle("android", { start });
+  const finish = jest.fn();
+  const { m, gorevBasla } = yukle("android", { start, finish });
   const duyuru: boolean[] = [];
   const birak = m.onSessionWatchChange((a) => duyuru.push(a));
   expect(m.sessionWatchSupported()).toBe(true);
@@ -49,9 +51,11 @@ it("KRİTİK: 'çalışıyor' görev başlayınca duyurulur; durdurunca görev b
   const bittiMi = gorevBasla();
   expect(duyuru).toEqual([true]);
   expect(await bittiMi()).toBe(false);
+  expect(finish).not.toHaveBeenCalled();
   m.stopSessionWatch();
   m.stopSessionWatch();
   expect(await bittiMi()).toBe(true);
+  expect(finish).toHaveBeenCalledTimes(1);
   expect(duyuru).toEqual([true, false]);
   birak();
   void m.startSessionWatch(METIN);
@@ -60,12 +64,15 @@ it("KRİTİK: 'çalışıyor' görev başlayınca duyurulur; durdurunca görev b
 });
 
 it("KRİTİK (sıra): durdurma görevden ÖNCE gelirse görev hemen biter, 'çalışıyor' duyurulmaz", async () => {
-  const { m, gorevBasla } = yukle("android", { start: async () => true });
+  const finish = jest.fn();
+  const { m, gorevBasla } = yukle("android", { start: async () => true, finish });
   const duyuru: boolean[] = [];
   m.onSessionWatchChange((a) => duyuru.push(a));
   await m.startSessionWatch(METIN);
   m.stopSessionWatch();
+  expect(finish).not.toHaveBeenCalled(); // hizmet daha ön plana geçmedi
   expect(await gorevBasla()()).toBe(true);
+  expect(finish).toHaveBeenCalledTimes(1);
   expect(duyuru).toEqual([]);
 });
 

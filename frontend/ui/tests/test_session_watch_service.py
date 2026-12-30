@@ -6,7 +6,9 @@ Kotlin bu depoda koşulmaz (derleme Android aracıyla): kapı kaynağın SIRASIN
   1. `startForeground` ilk iş değilse Android uygulamayı ÖLDÜRÜR (saha çökmesi 2026-08-29, bkz. test_foreground_service.py).
   2. Tür (`connectedDevice`) bildirilip izni ya da ağ izni istenmezse `startForeground` SecurityException atar — aynı çökme.
   3. Hizmet kendiliğinden dirilir ya da hiç bitmezse telefonun pili boşalır.
-  4. JS ile Kotlin aynı görev adını kullanmazsa görev hiç başlamaz, hizmet sessizce boş durur.
+  4. Görevin bittiği yerel tarafa ulaşmazsa bildirim seanstan sonra da kalır (2.4.5 #10): React Native'in «görev bitti» modülü
+     (`HeadlessJsTaskSupport`) yeni mimarinin paketinde kayıtlı değil → bitişi kendi modülümüz bildirir.
+  5. JS ile Kotlin aynı görev adını kullanmazsa görev hiç başlamaz, hizmet sessizce boş durur.
 JS kuralı (ne zaman başlar / biter): `useSessionWatch.DA30.test.tsx`; sarmalayıcı: `sessionWatch.test.ts`.
 """
 
@@ -68,6 +70,21 @@ def test_KRITIK_modul_erken_durdurma_SUNMAZ():
     kod = kotlin_soy(_oku(_KT / "SessionWatchModule.kt"))
     assert "stopService" not in kod
     assert "catch (e: Exception)" in _govde(_oku(_KT / "SessionWatchModule.kt"), 'AsyncFunction("start")')
+
+
+def test_KRITIK_gorev_bitince_hizmet_kapanir():
+    modul = kotlin_soy(_oku(_KT / "SessionWatchModule.kt"))
+    assert re.search(r'Function\("finish"\) \{\s*SessionWatchService\.finish\(\)\s*\}', modul)
+    kaynak = _oku(_KT / "SessionWatchService.kt")
+    # Yalnız ön plana GEÇMİŞ hizmet kapatılır; daha başlamamışsa istek boşa gider, görev başlayınca JavaScript yeniden bildirir.
+    baslat = _govde(kaynak, "override fun onStartCommand")
+    assert baslat.rindex("startForeground(") < baslat.index("running = this") < baslat.index("startTask(")
+    assert "UiThreadUtil.runOnUiThread { running?.finishTask() }" in kotlin_soy(kaynak)
+    assert "running = null" in _govde(kaynak, "override fun onDestroy")
+    # `stopSelf()` ulaşmamış yeni başlatmayı da durdurur → Android uygulamayı öldürür; yalnız gördüğümüz son başlatma durdurulur.
+    bitis = _govde(kaynak, "override fun onHeadlessJsTaskFinish")
+    assert "stopSelfResult(lastStartId)" in bitis and "watching = false" in bitis
+    assert not re.search(r"\bstopSelf\(|super\.onHeadlessJsTaskFinish", kotlin_soy(kaynak))
 
 
 def test_KRITIK_manifest_turu_izinleri_ve_kapanisi():
