@@ -117,6 +117,7 @@ jobs:
       KMP_BLOCKTIME: "0"
     outputs:
       kip: ${{ steps.kip.outputs.kip }}
+      taban: ${{ steps.kip.outputs.taban }}   # yalnız hızlı kipte: kümenin ölçüldüğü commit
     strategy:
       fail-fast: false          # bir parçanın düşmesi diğerlerinin sonucunu gizlemesin
       matrix:
@@ -144,7 +145,8 @@ jobs:
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
 
       # CH2: bu parçanın test dosyaları (tam kipte bütün süit, diğer kiplerde küme) — belirlenimci LPT; boş parça (küçük küme) hazırlığı
       # ve pytest'i ATLAR, 0 testli junit yazar (birleştirme her parçadan bir junit bekler). Toplama parçası planı denetler (her hedef
@@ -432,6 +434,7 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       CI_KIP: ${{ needs.backend-parca.outputs.kip }}
+      CI_FARK_TABANI: ${{ needs.backend-parca.outputs.taban }}
       CI_PARCA_TOPLAM: ${{ inputs.parca_sayisi || '6' }}
     strategy:
       fail-fast: false
@@ -525,10 +528,11 @@ jobs:
         shell: bash
         # CT2 c: hızlı kipte paket toplamı ölçülmez (`--yalniz-json`: yalnız fark kapsamı girdisi yazılır); fark kapsamı tam + hızlı kipte
         # ENGELLEYİCİ. CH2: hedefli kip (yalnız düşen testler) dalın bütün değişikliğini koşmaz → fark kapsamı yalnız RAPOR edilir (hedefli
-        # koşu yayın kapısını zaten geçmez — ci_state.py `ci-kip-tam`).
+        # koşu yayın kapısını zaten geçmez — ci_state.py `ci-kip-tam`). Hızlı kipte fark, kümenin seçildiği tabandan ölçülür
+        # (`CI_FARK_TABANI`); tam kipte boştur ve diff_cov.py kendi tabanını bulur (dalın kendisine itmede yayındaki commit).
         run: |
           if [ "$CI_KIP" = tam ]; then python tools/ci/cov_baseline_gate.py --json coverage.json; else python tools/ci/cov_baseline_gate.py --json coverage.json --yalniz-json; fi
-          python tools/ci/diff_cov.py --covjson coverage.json || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
+          python tools/ci/diff_cov.py --covjson coverage.json ${CI_FARK_TABANI:+--taban "$CI_FARK_TABANI"} || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
 
       # CT2 d (katman 7): kapsam raporu ESER olarak (kırmızıda da) — satır satır ölçüm (coverage.json) + junit.
       - name: Kapsam raporu eseri
@@ -588,6 +592,8 @@ jobs:
     name: launcher (cargo)
     runs-on: windows-latest      # üretim platformu; Windows'a özgü yollar burada derlenir
     timeout-minutes: 45          # Y243: + kapsam derlemesi (enstrümanlı) ve cargo-llvm-cov kurulumu
+    outputs:
+      alan: ${{ steps.alan.outputs.alan }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -596,12 +602,15 @@ jobs:
       # koşar ve yeşil biter (gerekli durum denetimi her push'ta yazılır); tam kipte (production-hardening / gece) her zaman koşar.
       # CH2 (ölçüldü 47582067706): hedefli kipte alan adımı da `testler` / `taban` alır — almazsa betik 2 ile çıkar ve iş KIRMIZI olur;
       # alan, kırmızı koşunun commit'inden (`taban`) beri değiştiyse koşar. Serbest metin ortamdan (komut satırına gömülmez).
+      # `alan` çıktısı: iş yeşil biter ama testleri koşmadıysa `CI özeti` işinin ADINDA "atlandı" görünür (gerekli iş adı değişemez).
       - name: Alan (başlatıcı değişti mi?)
+        id: alan
         shell: bash
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
       - name: Başlatıcı değişmedi — cargo adımları atlandı
         if: env.CI_ALAN != '1'
         shell: bash
@@ -691,6 +700,8 @@ jobs:
     name: firmware (STM32 + bilgisayar)
     runs-on: windows-latest
     timeout-minutes: 45
+    outputs:
+      alan: ${{ steps.alan.outputs.alan }}
     env:
       PYTHONIOENCODING: utf-8
     steps:
@@ -702,11 +713,13 @@ jobs:
           python-version: "3.11.9"   # CT2 b: ürün yaması (tools/ci/ci_contract.json urun_python)
           cache: pip
       - name: Alan (kart yazılımı değişti mi?)
+        id: alan
         shell: bash
         env:  # CH2: hedefli kipte testler / taban (launcher işindeki nota bakın)
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
       - name: Arm GNU araç zinciri (12.3.rel1, sabit özet)
         shell: bash
         run: |
@@ -771,7 +784,7 @@ jobs:
   # CT2 d (Y326 katman 7): DAL / COMMIT BAŞINA TEK ÖZET — bu iş akışının bütün işlerinin sonucu tek tabloda (kırmızıda hangi iş, nereye
   # bakılır). Gerekli liste DIŞINDA (kendisi bir toplama; gerekli işler tools/ci/ci_contract.json).
   ozet:
-    name: CI özeti
+    name: ${{ format('CI özeti{0}{1}', needs.launcher.outputs.alan == '0' && ' · launcher testleri atlandı' || '', needs.firmware.outputs.alan == '0' && ' · firmware testleri atlandı' || '') }}
     needs: [backend-parca, backend, sir-taramasi, launcher, firmware]
     if: always()
     runs-on: ubuntu-latest

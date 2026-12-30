@@ -55,6 +55,17 @@ def test_KRITIK_isler_tablosu_KIRMIZIDA_cikis_1(monkeypatch, tmp_path):
     assert oz.main(["--isler-env", "SNC", "--cikti", str(cikti)]) == 0
 
 
+def test_CRITICAL_green_job_that_skipped_its_tests_is_marked(monkeypatch, tmp_path):
+    cikti = tmp_path / "ozet.md"
+    isler = {
+        ad: {"result": "success", "outputs": {"alan": alan}} for ad, alan in (("launcher", "0"), ("firmware", "1"))
+    }
+    monkeypatch.setenv("SNC", json.dumps(isler | {"backend": {"result": "success", "outputs": {}}}))
+    assert oz.main(["--isler-env", "SNC", "--cikti", str(cikti)]) == 0
+    t = cikti.read_text(encoding="utf-8")
+    assert "| launcher | ✅ success · ⏭️ testler atlandı (alan değişmedi) |" in t and t.count("atlandı") == 1
+
+
 def test_fw_boyut_bin_ozeti(tmp_path, monkeypatch):
     assert "pemf.elf` yok" in oz.fw_boyut(tmp_path)
     (tmp_path / "pemf.elf").write_bytes(b"\x7fELF")
