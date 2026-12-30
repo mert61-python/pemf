@@ -820,7 +820,9 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.uygulandi"),
         ekle(tek
-          ? t("kontrol.ekran.uygulandiGovde", { count: surulen.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: tek.durationMinutes })
+          ? t("kontrol.ekran.uygulandiGovde", {
+              count: surulen.length, freq: decimalText(String(tek.frequency)), duty: decimalText(String(tek.duty)), phase: decimalText(String(tek.phase)), duration: tek.durationMinutes,
+            })
           : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: surulen.length, duration: kalanDk })),
       );
     } else {
@@ -829,7 +831,7 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.kartTazelenemedi"),
         ekle(tek
-          ? t("kontrol.ekran.kartTazelenemediGovde", { freq: tek.frequency })
+          ? t("kontrol.ekran.kartTazelenemediGovde", { freq: decimalText(String(tek.frequency)) })
           : t("kontrol.ekran.kartTazelenemediGovdeBobinBasina")),
       );
     }

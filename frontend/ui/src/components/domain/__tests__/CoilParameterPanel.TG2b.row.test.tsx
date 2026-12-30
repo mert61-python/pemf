@@ -209,3 +209,26 @@ it("KRİTİK (2.4.5 #9): cihaz kilitliyken satırın Başlat'ı kapalı ve neden
   locked.unmount();
   expect(start(draw({})).accessibilityState.disabled).toBe(false);
 });
+
+describe("2.4.5 #5 — ondalık ayracı satırda da dilinki (üstteki kutu 7,83 yazarken satır 7.83 yazıyordu)", () => {
+  it.each(["columns", "compact"] as const)("KRİTİK (%s): kutu, kapalı satır özeti ve gizli fark virgülle yazar", (layout) => {
+    const u = draw({ layout, showAdvanced: false, defaultFreq: 7.83, defaultDuty: 12.5, baslangicAl: () => ({ freq: "7.83", duty: "33.5", phase: "0", duration: "5" }) });
+    if (layout === "compact") {
+      expect(u.getByText(i18n.t("kontrol.panel.ozet", { hz: "7,83", dk: "5" }))).toBeTruthy();
+      fireEvent.press(u.getByTestId(`coil-row-toggle-${coil.coilId}`));
+    }
+    expect(u.getByText(i18n.t("kontrol.panel.ozetGelismis", { duty: "33,5", faz: "0" }))).toBeTruthy();
+    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
+  });
+  it("KRİTİK: virgülle yazılan değer karta doğru gider; okunamayan değer yazıldığı gibi söylenir", async () => {
+    const u = draw({ layout: "columns" });
+    fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7,83");
+    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
+    await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi"))); });
+    expect(mockPost.mock.calls[0][1]).toMatchObject({ freq: 7.83, start: true });
+    await act(async () => { await new Promise((done) => setTimeout(done, 420)); }); // Button aynı düğmenin ikinci basışını 400 ms yutar
+    fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7,8,3");
+    await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi"))); });
+    expect(u.getByText(new RegExp('"7,8,3"'))).toBeTruthy();
+  });
+});

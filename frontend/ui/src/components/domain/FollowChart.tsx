@@ -16,6 +16,7 @@ import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { decimalText } from "@/utils/driveInputs";
 import type { TakipSerisi } from "@/utils/followSeries";
 import { useTranslation } from "react-i18next";
 
@@ -48,7 +49,7 @@ export function FollowChart({ seri, hasta, testID = "takip-grafigi" }: {
       title={t("ai.pro.takip.baslik", { ad: hasta, baslik: seri.baslik })}
       action={
         <Text style={[s.fark, farkRengi]} testID={`${testID}-fark`}>
-          {fark > 0 ? "▲" : fark < 0 ? "▼" : "■"} {farkBuyuklugu}
+          {fark > 0 ? "▲" : fark < 0 ? "▼" : "■"} {decimalText(String(farkBuyuklugu))}
           {seri.birim}
         </Text>
       }
@@ -58,7 +59,7 @@ export function FollowChart({ seri, hasta, testID = "takip-grafigi" }: {
         {seri.noktalar.map((n, i) => (
           <View key={`${n.t}-${i}`} style={s.sutun}>
             <Text style={s.deger} numberOfLines={1}>
-              {n.deger}
+              {decimalText(String(n.deger))}
               {seri.birim}
             </Text>
             <View style={s.cubukYuvasi}>

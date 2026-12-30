@@ -170,9 +170,31 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     expect(govde).toEqual({ id: "h1", weight: "3.5" });
   });
 
+  it("KRİTİK (2.4.5 #5): yaş ve kilo kutuda dilin ondalık ayracıyla açılır; dokunulmayan ikisi de GÖNDERİLMEZ, değişen noktayla gider", async () => {
+    const edit = async () => {
+      const u = await ekran([HASTA("h1", "Mia", { age: "2.5", weight: "4.2" })]);
+      await openPatient(u, "Mia");
+      fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+      return u;
+    };
+    const save = async (u: Awaited<ReturnType<typeof ekran>>) => {
+      await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+      return mockApiPost.mock.calls.at(-1)?.[1];
+    };
+    const weight = (u: Awaited<ReturnType<typeof ekran>>) => u.getByLabelText(i18n.t("hasta.form.kiloEtiketi"));
+    let u = await edit();
+    expect([yasKutusu(u).props.value, weight(u).props.value]).toEqual(["2,5", "4,2"]);
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Mia 2");
+    expect(await save(u)).toEqual({ id: "h1", name: "Mia 2" });
+    u.unmount();
+    u = await edit();
+    fireEvent.changeText(weight(u), "4,3");
+    expect(await save(u)).toEqual({ id: "h1", weight: "4.3" });
+  });
+
   it("INC-E-25 (2): ay karşılığı birebir dönmeyen eski kayıt (0.4) YIL kalır — kaydetmede 0.42'ye yuvarlanmaz; 1 yaş ve üstü yıl", async () => {
     const a = await duzenle("0.4");
-    expect([yasKutusu(a).props.value, secili(a, "yil")]).toEqual(["0.4", true]);
+    expect([yasKutusu(a).props.value, secili(a, "yil")]).toEqual(["0,4", true]); // 2.4.5 #5: kutu ekranın diliyle yazar; dokunulmayan yaş yine gönderilmez
     await act(async () => { fireEvent.press(a.getByText(i18n.t("guncelleme.guncelle"))); });
     expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1" });
     a.unmount();

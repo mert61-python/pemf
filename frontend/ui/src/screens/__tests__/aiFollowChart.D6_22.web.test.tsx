@@ -192,9 +192,9 @@ test("KRİTİK İG-6.134: Yara Kapanma GERÇEK (iç içe closure.closure_pct) ka
     kayit(42, "14", "cell_scratch", "Yara Kapanma (Scratch)", scratch(41.62)),
     kayit(41, "13", "cell_scratch", "Yara Kapanma (Scratch)", scratch(29.3)),
   ]);
-  expect(cubukDegerleri()).toEqual(["29.3%", "41.62%"]);
+  expect(cubukDegerleri()).toEqual(["29,3%", "41,62%"]);
   const f = farkEl();
-  expect(f.textContent).toBe("▲ 12.32%"); // kayan nokta artığı (12.319999999999997) gösterilmez
+  expect(f.textContent).toBe("▲ 12,32%"); // kayan nokta artığı (12.319999999999997) gösterilmez
   expect(renk(f)).toBe(rgb(colors.good));
 });
 
@@ -204,7 +204,7 @@ test("KARŞIT İG-6.134: kapanma AZALIRSA uyarı rengi (yön bilinen ölçüt)",
     kayit(51, "13", "cell_scratch", "Yara Kapanma (Scratch)", scratch(41.62)),
   ]);
   const f = farkEl();
-  expect(f.textContent).toBe("▼ 12.32%");
+  expect(f.textContent).toBe("▼ 12,32%");
   expect(renk(f)).toBe(rgb(colors.warn));
 });
 

@@ -266,3 +266,18 @@ it("KT1b: 'Bobin Ayarlarıyla Başlat' düğmesi her bobini KENDİ kartıyla, ay
   const u = await manuelEkran();
   expect(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslatIpucu"))).toBeTruthy();
 });
+
+it("KRİTİK (2.4.5 #5): uygulanan kesirli değer iletide dilin ondalık ayracıyla yazar; karta giden sayı aynı", async () => {
+  mockSnap = calisanSnap();
+  let saved: unknown = { status: "success" };
+  mockApiPost.mockImplementation(async (yol: string) => (yol === "/coil/batch" ? { status: "success", results: [] } : saved));
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.frekansHz", 0, "7,83");
+  await uygula(u);
+  expect(cagrilar("/session/parametre_guncelle")[0]).toMatchObject({ frequency: 7.83 });
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.uygulandi"), T("kontrol.ekran.uygulandiGovde", { count: 7, freq: "7,83", duty: 25, phase: 0, duration: 20 }));
+  saved = null;
+  await act(async () => { await new Promise((done) => setTimeout(done, 420)); }); // Button aynı düğmenin ikinci basışını 400 ms yutar
+  await uygula(u);
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.kartTazelenemedi"), T("kontrol.ekran.kartTazelenemediGovde", { freq: "7,83" }));
+});
