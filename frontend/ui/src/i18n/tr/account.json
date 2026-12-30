@@ -55,6 +55,7 @@
     "listeyeDon": "Listeye dön",
     "listeyeDonEtiketi": "Listeye dön",
     "mevcutPin": "Mevcut PIN",
+    "mevcutPinHatali": "Mevcut PIN hatalı.",
     "mevcutPinYer": "Mevcut PIN'iniz",
     "operatorSecEtiketi": "Operatör seç",
     "operatorSecin": "Operatör seçin",
@@ -72,6 +73,7 @@
     "pinHatali": "PIN hatalı.",
     "pinYer": "6 haneli PIN",
     "secEtiketi": "Seç: {{ad}}",
+    "yeniPin": "Yeni PIN",
     "yeniPinYer": "Yeni 6 haneli PIN",
     "zatenKayitli": "Bu e-posta bu cihazda zaten kayıtlı. PIN'i değiştirmek için mevcut PIN'inizi girin."
   },

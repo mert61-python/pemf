@@ -121,8 +121,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     if (r.error === "need_old_pin") {
       // ⚠️ 2026-08-09: e-posta zaten kayıtlı. Bu bir hata değil, PIN DEĞİŞTİRME akışıdır —
       // sahipliği kanıtlamak için mevcut PIN istenir (bkz. auth_db.enroll_operator).
+      // Mevcut PIN gönderilmişse sunucunun aynı yanıtı "PIN yanlış" demektir (2.4.5 #43): yeni PIN yazılı kalır, yalnız yanlış olan silinir.
       setEskiPinGerek(true); setEskiPin("");
-      setHata(t("hesap.operator.zatenKayitli"));
+      setHata(eskiPin ? t("hesap.operator.mevcutPinHatali") : t("hesap.operator.zatenKayitli"));
       return;
     }
     if (r.error === "locked") {
@@ -259,7 +260,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
         )}
 
         {!yalnizHesap && (secili || kayitKipi) ? (
-          <TextField label={t("hesap.operator.pin")} value={pin} onChangeText={(v) => setPin(rakam(v))} icon={<Lock />}
+          <TextField label={eskiPinGerek ? t("hesap.operator.yeniPin") : t("hesap.operator.pin")} value={pin} onChangeText={(v) => setPin(rakam(v))} icon={<Lock />}
             placeholder={eskiPinGerek ? t("hesap.operator.yeniPinYer") : t("hesap.operator.pinYer")}
             keyboardType="number-pad" secureTextEntry maxLength={PIN_UZUNLUK} />
         ) : null}

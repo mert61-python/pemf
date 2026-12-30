@@ -55,6 +55,7 @@
     "listeyeDon": "Back to list",
     "listeyeDonEtiketi": "Back to list",
     "mevcutPin": "Current PIN",
+    "mevcutPinHatali": "The current PIN is wrong.",
     "mevcutPinYer": "Your current PIN",
     "operatorSecEtiketi": "Select operator",
     "operatorSecin": "Select an operator",
@@ -72,6 +73,7 @@
     "pinHatali": "Incorrect PIN.",
     "pinYer": "6-digit PIN",
     "secEtiketi": "Select: {{ad}}",
+    "yeniPin": "New PIN",
     "yeniPinYer": "New 6-digit PIN",
     "zatenKayitli": "This email is already registered on this device. To change the PIN, enter your current PIN."
   },
