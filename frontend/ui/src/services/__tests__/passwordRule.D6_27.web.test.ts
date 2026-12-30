@@ -111,6 +111,14 @@ it("ARA: sayfa ve uygulama AYNI asgari uzunluğu uygular (8)", async () => {
   expect(uygulamaKurali()).toBe(8);
 });
 
+it.each(["tr", "en"] as const)("KRİTİK (2.4.5, %s): boşlukla başlayan / biten şifre reddedilir ve nedeni yazar (program girişte bu boşluğu atar)", async (dil) => {
+  sayfaKur(dil, null);
+  const neden = (dil === "tr" ? TR : EN)["authSayfa.reset.hata.bosluk"];
+  expect(neden).toBeTruthy();
+  for (const pw of [` ${sifre(9)}`, `${sifre(9)} `]) expect(await gonder(pw)).toBe(neden);
+  expect(await gonder(`${sifre(5)} ${sifre(5)}`)).not.toBe(neden); // ortadaki boşluk serbest
+});
+
 it.each(["tr", "en"] as const)("KRİTİK (%s): reset.html yer tutucusu sayfanın uyguladığı asgari uzunluğu söyler", async (dil) => {
   const kural = await sayfaKurali();
   sayfaKur(dil, null);

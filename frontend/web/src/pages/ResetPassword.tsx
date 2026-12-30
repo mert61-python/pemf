@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { kurtarmaKullanicisi, supabase, supabaseReady } from '../lib/supabase'
-import { authHatasiTurkce, SIFRE_KURALI, sifreGecerliMi } from '../lib/authErrors'
+import { authHatasiTurkce, newPasswordProblem, SIFRE_KURALI } from '../lib/authErrors'
 import { useTranslation } from 'react-i18next'
 
 /* Şifre sıfırlama — e-postadaki linkin döndüğü sayfa.
@@ -50,9 +50,8 @@ export default function ResetPassword() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setErr(null)
-    if (!sifreGecerliMi(pw)) {
-      return setErr(t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama }))
-    }
+    const problem = newPasswordProblem(pw)
+    if (problem) return setErr(problem)
     if (pw !== pw2) return setErr(t('hesap.hata.sifrelerEslesmiyor'))
     setBusy(true)
     // Gönderim anında oturum HÂLÂ kurtarma bağlantısının kullanıcısı mı? (arada başka sekmede başka hesapla giriş / çıkış olabilir)

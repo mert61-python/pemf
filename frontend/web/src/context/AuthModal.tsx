@@ -5,7 +5,7 @@ import {
 import type { ParseKeys } from 'i18next'
 import { useAuth } from './AuthContext'
 import { Close } from '../components/Icons'
-import { SIFRE_KURALI, sifreGecerliMi } from '../lib/authErrors'
+import { newPasswordProblem, SIFRE_KURALI } from '../lib/authErrors'
 import { COMPANY } from '../config'
 import { useTranslation } from 'react-i18next'
 
@@ -110,15 +110,16 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    const problem = mode === 'signup' ? newPasswordProblem(pw) : null
     setMsg(null); setInfo(null); setBusy(true)
     try {
       if (mode === 'login') {
         const { error } = await signIn(email.trim(), pw)
         if (error) setMsg(error)
-      } else if (!sifreGecerliMi(pw)) {
+      } else if (problem) {
         // Kuralı SUNUCUYA bırakmak, kullanıcıya İngilizce "Password should be at least…" mesajı
         // döndürüyordu; burada Türkçe ve tam kuralı söyleyerek erken uyar.
-        setMsg(t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama }))
+        setMsg(problem)
       } else {
         // Rol + profil bilgilerini Supabase user_metadata'ya yaz (abonelik e-postaya bağlanır).
         const meta: Record<string, unknown> = {

@@ -619,6 +619,19 @@ describe('KP-3 · ResetPassword — yeni şifre', () => {
     expect(sb.d.cagri).toHaveLength(0)
   })
 
+  it.each([` ${GECERLI}`, `${GECERLI} `, `${GECERLI}\t`])('KRİTİK (2.4.5): boşlukla başlayan / biten şifre (%j) → nedeni yazılır, sunucuya GİDİLMEZ (program o şifreyi kabul etmezdi)', async (pw) => {
+    await kurtarmaGelir()
+    await doldurGonder(pw, pw)
+    expect(metin(c.agac)).toContain(t('hesap.hata.sifreBosluk'))
+    expect(sb.d.cagri).toHaveLength(0)
+  })
+
+  it('ortasında boşluk olan şifre kabul edilir', async () => {
+    await kurtarmaGelir()
+    await doldurGonder('Guclu Sifre 2026', 'Guclu Sifre 2026')
+    expect(sb.d.cagri).toEqual([{ password: 'Guclu Sifre 2026' }])
+  })
+
   it('iki şifre eşleşmiyor → eşleşmiyor iletisi, sunucuya GİDİLMEZ', async () => {
     await kurtarmaGelir()
     await doldurGonder(GECERLI, GECERLI + 'x')

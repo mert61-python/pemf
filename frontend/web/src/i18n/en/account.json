@@ -46,6 +46,7 @@
     "hesapZatenVar": "An account with this email address already exists. Try signing in, or reset your password with \"Forgot password\".",
     "islemTamamlanamadi": "The operation could not be completed. Please try again; if the problem continues, write to {{email}}.",
     "sifreAyni": "The new password cannot be the same as the old one. Choose a different password.",
+    "sifreBosluk": "The password cannot start or end with a space. Remove the space at the beginning or end.",
     "sifreZayif": "The password is not strong enough. {{aciklama}}",
     "sifrelerEslesmiyor": "The passwords do not match.",
     "sunucuyaUlasilamadi": "Could not reach the server. Check your internet connection and try again."

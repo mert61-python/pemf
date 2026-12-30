@@ -114,6 +114,8 @@
       // >=8 karakter + büyük + küçük + rakam). Burada yalnız "en az 6" aranıyordu → sıfırlama,
       // kayıt politikasını atlatan bir arka kapıydı: mevcut bir hesap 6 haneli zayıf bir şifreye
       // DÜŞÜRÜLEBİLİYORDU.
+      // Program girişte baştaki ve sondaki boşluğu atar (supabaseAuth.ts trimPw): böyle şifreyle programa girilemezdi.
+      if (pw !== pw.trim()) return setMsg(tf("authSayfa.reset.hata.bosluk"), false);
       if (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw)) {
         return setMsg(tf("authSayfa.reset.hata.kurallar"), false);
       }

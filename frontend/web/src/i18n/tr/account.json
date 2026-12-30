@@ -46,6 +46,7 @@
     "hesapZatenVar": "Bu e-posta adresiyle zaten kayıtlı bir hesap var. Giriş yapmayı ya da \"Şifremi unuttum\" ile şifrenizi yenilemeyi deneyin.",
     "islemTamamlanamadi": "İşlem tamamlanamadı. Lütfen tekrar deneyin; sorun sürerse {{email}} adresine yazın.",
     "sifreAyni": "Yeni şifre eskisiyle aynı olamaz. Farklı bir şifre belirleyin.",
+    "sifreBosluk": "Şifre boşlukla başlayamaz ve bitemez. Baştaki ve sondaki boşluğu silin.",
     "sifreZayif": "Şifre yeterince güçlü değil. {{aciklama}}",
     "sifrelerEslesmiyor": "Şifreler eşleşmiyor.",
     "sunucuyaUlasilamadi": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."

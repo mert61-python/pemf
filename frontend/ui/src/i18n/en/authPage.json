@@ -13,6 +13,7 @@
       "ayni": "The new password cannot be the same as the old one.",
       "baglanti": "Connection error. Check your internet connection.",
       "basarisiz": "The operation failed. Please try again.",
+      "bosluk": "The password cannot start or end with a space. Remove the space at the beginning or end.",
       "cokDeneme": "Too many attempts. Wait a bit and try again.",
       "en6": "The password must be at least 8 characters.",
       "eslesmiyor": "Passwords do not match.",

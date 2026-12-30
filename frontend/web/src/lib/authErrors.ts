@@ -38,6 +38,15 @@ export function sifreGecerliMi(pw: string): boolean {
 }
 
 /**
+ * Yeni belirlenen şifrenin (kayıt, sıfırlama) neden kabul edilmediği; uygunsa `null`.
+ * Program girişte baştaki ve sondaki boşluğu atar: burada kabul edilirse kişi programa hiç giremezdi.
+ */
+export function newPasswordProblem(pw: string): string | null {
+  if (pw !== pw.trim()) return i18n.t('hesap.hata.sifreBosluk')
+  return sifreGecerliMi(pw) ? null : i18n.t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama })
+}
+
+/**
  * Supabase mesaj metinleri → kullanıcının anlayacağı, EYLEM SÖYLEYEN karşılık (etkin dilde; tablo katalog ANAHTARI saklar).
  *
  * Eşleşme KÜÇÜK HARFE indirgenmiş "içerir" mantığıyla yapılır: Supabase mesajları sürümler

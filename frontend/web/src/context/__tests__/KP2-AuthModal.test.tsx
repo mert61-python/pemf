@@ -632,6 +632,23 @@ describe('AuthModal — kayıt', () => {
     expect(metin(diyalog())).toContain(t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama }))
   })
 
+  it.each([' GucluSifre1', 'GucluSifre1 '])('KRİTİK (2.4.5): boşlukla başlayan / biten şifre (%j) → nedeni yazılır, sunucuya GİDİLMEZ (program o şifreyi kabul etmezdi)', async (pw) => {
+    await ac(undefined, 'checkout', 'signup')
+    await c.yaz(eposta(), 'vet@ornek.test')
+    await c.yaz(sifre(), pw)
+    await c.gonder(form())
+    expect(sb.d.cagri.filter(([ad]) => ad === 'signUp')).toHaveLength(0)
+    expect(metin(diyalog())).toContain(t('hesap.hata.sifreBosluk'))
+  })
+
+  it('GİRİŞTE kural dayatılmaz: boşlukla biten eski şifre sunucuya olduğu gibi gider', async () => {
+    await ac()
+    await c.yaz(eposta(), 'vet@ornek.test')
+    await c.yaz(sifre(), 'GucluSifre1 ')
+    await c.gonder(form())
+    expect(sb.d.cagri).toContainEqual(['signInWithPassword', { email: 'vet@ornek.test', password: 'GucluSifre1 ' }])
+  })
+
   it('bireysel hesap → meta YALNIZ hesap türü + kırpılmış ad; abonelik akışında doğrulama bilgisi', async () => {
     await ac(undefined, 'checkout', 'signup')
     await c.yaz(yerTutucu('hesap.alan.adSoyad'), '  Ayşe Yılmaz ')

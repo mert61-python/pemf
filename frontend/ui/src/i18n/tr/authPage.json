@@ -13,6 +13,7 @@
       "ayni": "Yeni şifre eskisiyle aynı olamaz.",
       "baglanti": "Bağlantı hatası. İnternetinizi kontrol edin.",
       "basarisiz": "İşlem başarısız. Lütfen tekrar deneyin.",
+      "bosluk": "Şifre boşlukla başlayamaz ve bitemez. Baştaki ve sondaki boşluğu silin.",
       "cokDeneme": "Çok fazla deneme. Biraz bekleyip tekrar deneyin.",
       "en6": "Şifre en az 8 karakter olmalı.",
       "eslesmiyor": "Şifreler eşleşmiyor.",
