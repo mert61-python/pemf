@@ -1769,6 +1769,8 @@
       // onu gizlemez — "Sonra hatırlat"a basılana ya da hedef seçilene dek. Kayıt açılışta yazılır: uyarı o oturumda ekrandan
       // kalkmadığı için "görüldü" demektir (öneri "kayıt yalnız not kutuda kaldıysa"ydı; kalmayı süreklilik sağlıyor, zamanlayıcı gerekmez).
       let yedekHatirlatmaAcik = false, yedekErtelemeAni = 0;
+      /** 2.4.5 #52: hedef seçilmemiş ama henüz hasta kaydı da yok — «yedekler AYNI diskte» denmez, haftalık hak da yakılmaz. */
+      const yedekUyarisiBos = (d) => !d.yol && d.veri_var === false;
       /** Haftalık hatırlatma şimdi gösterilmeli mi: oturumda açıldıysa EVET (ertelenene dek); değilse haftalık kural (açılırsa kaydedilir). */
       function yedekHatirlatmaGerekli() {
         const simdi = Date.now();
@@ -1805,6 +1807,7 @@
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
         if (d.yol && d.erisilebilir) { yedekHatirlatmaKapat(false); return; } // yapılandırılmış ve erişilebilir — kalan "ulaşılamıyor" uyarısı da kalkar
+        if (yedekUyarisiBos(d)) return;
         if (!yedekHatirlatmaGerekli()) return;                // UX-062: haftada bir · INC-C-17: oturumda açıldıysa ertelenene dek
         // INC-C-21: yanıt GEÇ geldi (yanıt vermeyen ağ paylaşımında saniyeler) ve bu arada kutuya yeni not yazıldı → o not EZİLMEZ,
         // hatırlatma KENDİ kartına (refreshEnv'in "kutu doluysa kart" koluyla aynı yer).
@@ -2363,7 +2366,7 @@
         if (ilk && !yedekSorusuSon) yedekIlkSoru = false;
         // UX-062: kutu doluyken refreshEnv'in hatırlatması da haftada bir; İLK kurulumun sorusu her zaman. INC-C-17: oturumda açılan
         // hatırlatma ertelenene dek KALIR (ikinci refreshEnv gizlemez).
-        if (yedekSorusuSon && !ilk && !yedekHatirlatmaGerekli()) yedekSorusuSon = null;
+        if (yedekSorusuSon && !ilk && (yedekUyarisiBos(d) || !yedekHatirlatmaGerekli())) yedekSorusuSon = null;
         yedekSorusuCiz();
       }
 
