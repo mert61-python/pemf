@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useRe
 import { StyleSheet, Text, View, Animated, AccessibilityInfo, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
+import { liftOverStops, ownStopTargets } from "@/components/ui/ownStops";
 import { bottomMenuSpace, STOP_BAR_GAP, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -11,6 +12,7 @@ import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
+import type { Olculebilir } from "@/utils/visibleArea";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
 import { HeaderToastAreaContext, type HeaderToastArea } from "@/components/ui/headerToastArea";
 import { ToastContentContext } from "@/components/ui/ModalToast";
@@ -151,6 +153,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
   const altBosluk = insets.bottom + altPay + STOP_BAR_MIN_HEIGHT + 2 * STOP_BAR_GAP;
+  // 2.4.5 #3: sayfanın kendi durdurma düğmesi iletinin yerine denk gelirse ileti onun üstüne çıkar. `bant` bundan etkilenmez: ileti ölçülene
+  // dek düğme örtülü sayılır ve yüzen ACİL DURDUR geri gelir.
+  const boxRef = useRef<View | null>(null);
+  const [lifted, setLifted] = useState<{ id: string; by: number } | null>(null);
+  const lift = altta && toast && lifted?.id === toast.id ? lifted.by : 0;
+  const liftRef = useRef(lift);
+  liftRef.current = lift;
+  const toastId = altta ? toast?.id : undefined;
+  useEffect(() => {
+    if (!toastId) return undefined;
+    let current = true;
+    const measure = (node: Olculebilir) => new Promise<{ top: number; height: number }>((done) => node?.measureInWindow?.((_x, top, _w, height) => done({ top, height })));
+    void Promise.all([measure(boxRef.current), ...ownStopTargets().map(measure)]).then(([box, ...stops]) => {
+      if (current) setLifted({ id: toastId, by: liftOverStops({ top: box.top + liftRef.current, height: box.height }, stops, STOP_BAR_GAP, insets.top) });
+    });
+    return () => { current = false; };
+  }, [toastId, altBosluk, tostYukseklik, insets.top]);
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
   // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın
@@ -161,7 +180,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     && (headerArea.width >= s.toast.maxWidth || toast.message.length * s.message.fontSize * CHAR_WIDTH <= twoLines) ? headerArea : null;
   const place = inHeader
     ? { left: inHeader.left, top: inHeader.top, width: inHeader.width, minHeight: inHeader.height, alignItems: "flex-end" as const }
-    : { ...(altta ? { bottom: altBosluk } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
+    : { ...(altta ? { bottom: altBosluk + lift } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
 
   const content = toast && tone ? (
     // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
@@ -172,6 +191,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // hedefi de 20 → 0: eski değer toast'ı her açılışta 20 px aşağı bırakıyordu.
     // INC-A-1: gövde de `none` — tost bilgi verir, dokunuş ALMAZ; altında kalan ACİL DURDUR (ve her düğme) basılabilir kalır.
     <Animated.View
+      ref={boxRef}
       pointerEvents="box-none"
       onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
       style={[
