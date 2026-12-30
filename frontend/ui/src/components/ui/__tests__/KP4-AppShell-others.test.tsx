@@ -102,11 +102,11 @@ beforeEach(() => {
 
 it("telefonda alt bar sekmesi o rotaya götürür", async () => {
   const { u, git } = await kur();
-  // UX-072 / UX-111: alt barda "Seans" (Kontrol ekranı) ve "Geçmiş"; Yapay zekâ "Daha Fazla"da.
+  // UX-072 / UX-111 / Y806: alt barda "Seans" (Kontrol ekranı) ve "Yapay zekâ"; Geçmiş "Daha Fazla"da.
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.seans"))); });
   expect(git).toHaveBeenLastCalledWith("control");
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.gecmis"))); });
-  expect(git).toHaveBeenLastCalledWith("gecmis");
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.yapayZeka"))); });
+  expect(git).toHaveBeenLastCalledWith("ai");
 });
 
 it("KRİTİK: 'Daha Fazla' sayfası geri tuşuyla da, boşluğa dokununca da KAPANIR (rota değişmeden)", async () => {

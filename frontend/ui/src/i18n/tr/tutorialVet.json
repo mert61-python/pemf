@@ -83,7 +83,8 @@
     "baslik": "Telefona gelen bildirimler"
   },
   "vt4": {
-    "a1": "Biten seanslar menüdeki Geçmiş'te. Dokunun.",
+    "a1": "Biten seanslar Geçmiş'te; Geçmiş, menüdeki Daha Fazla'nın içinde. Dokunun.",
+    "a1g": "Daha Fazla'da Geçmiş'e dokunun.",
     "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
     "a3": "Ayrıntı penceresinde süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
     "a4": "PDF raporu WhatsApp ya da e-postayla paylaşırsınız; dar ekranda ⋮ menüsündedir. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",

@@ -102,15 +102,15 @@ const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean, kayitSi
  * UX-072 (+109 / +111; Y562 karar 1, taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`): menü 10 → 6 + "Daha fazla".
  *  - `ana`: kenar çubuğu / rayda SIRAYLA çizilen öğeler; kalan erişilebilir rotalar "Daha fazla ▸" altında (Sensörler · Raporlar · Simülasyon —
  *    seyrek işler; AI Geçmişi B4'ten beri Geçmiş'in sekmesi). Ev sahibinde kalan YOK → "Daha fazla" çizilmez.
- *  - `alt`: telefonun alt menüsü (UX-111: Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" çekmecesi; ev sahibinde Kedim · Hayvanlarım ·
- *    Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
+ *  - `alt`: telefonun alt menüsü (UX-111 + Y806: Ana Ekran · Seans · Hastalar · Yapay zekâ + başında Geçmiş duran "Daha Fazla" çekmecesi; ev
+ *    sahibinde Kedim · Hayvanlarım · Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
  * ERİŞİM burada DEĞİL: düzende olup profilin erişemediği rota çizilmez (`canAccess`), düzende olmayan erişilebilir rota "Daha fazla"ya düşer —
  * yeni bir rota menüden sessizce kaybolmaz. Kapı: AppShell.UX072.menuLayout.test.tsx.
  */
 const MENU_DUZENI: Record<"klinik" | "evSahibi", { ana: RouteKey[]; alt: RouteKey[] }> = {
   klinik: {
     ana: ["dashboard", "control", "patients", "ai", "gecmis", "settings"],
-    alt: ["dashboard", "control", "patients", "gecmis"],
+    alt: ["dashboard", "control", "patients", "ai"],
   },
   evSahibi: {
     ana: ["ai", "patients", "gecmis", "settings"],

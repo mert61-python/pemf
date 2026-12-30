@@ -110,8 +110,8 @@ it("KRİTİK: her başlık ve balon TR + EN dolu, iki dilde farklı ve ≤ 20 s�
 const URUN_ADLARI: Record<string, () => string[]> = {
   "v1.a3": () => [i18n.t("hasta.sozluk.klinik.ekle")], "vt2.a2": () => [i18n.t("hasta.sozluk.klinik.ekle")],
   "v1.a3h": () => [i18n.t("kontrol.hedef.dokuIyilesmesi")], "vt2.a2h": () => [i18n.t("kontrol.hedef.dokuIyilesmesi")],
-  "v1.a9": () => [i18n.t("kabuk.menu.gecmis")], "vt4.a1": () => [i18n.t("kabuk.menu.gecmis")], "a1.a10": () => [i18n.t("kabuk.menu.gecmis")],
-  "at1.a4": () => [i18n.t("kabuk.menu.gecmis")], "vt1.a4": () => [i18n.t("kabuk.menu.seans")],
+  "v1.a9": () => [i18n.t("kabuk.menu.gecmis")], "vt4.a1": () => [i18n.t("kabuk.menu.gecmis"), i18n.t("kabuk.menu.dahaFazla")], "vt4.a1g": () => [i18n.t("kabuk.menu.dahaFazla"), i18n.t("kabuk.menu.gecmis")], "a1.a10": () => [i18n.t("kabuk.menu.gecmis")],
+  "at1.a4": () => [i18n.t("kabuk.menu.gecmis"), i18n.t("kabuk.menu.dahaFazla")], "vt1.a4": () => [i18n.t("kabuk.menu.seans")],
   "v2.a4": () => [i18n.t("hasta.form.yasBirimAy")], "v2.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a6": () => [i18n.t("hasta.sayfa.deneyBaslat")], "st1.a4": () => [i18n.t("ayarlar.kaydet")],
   "v3.a4": () => [i18n.t("guvenlik.mandal.sifirla")], "vt4.a3": () => [i18n.t("ortak.kapat")],
   "v5.a5": () => [i18n.t("ai.fgs.ayrintiAc").split(" — ")[0]],
@@ -154,10 +154,10 @@ it("telefonda dokunuş dinlenemez: [İleri] yolu — `yap` koşullu her adımı 
 
 /** ACİL DURDUR öğesi mi — testID'yle de, okunan adıyla da verilmiş olsa (K-G84-3). */
 const acilHedefi = (h: Hedef | null): boolean =>
-  !!h && (typeof h === "string" ? h.includes("acil-durdur") : "ad" in h ? acilDurdurEtiketiMi(h.ad()) : h.kapsayan.some(acilHedefi));
+  !!h && (typeof h === "string" ? h.includes("acil-durdur") : "ad" in h ? acilDurdurEtiketiMi(h.ad()) : ("ilk" in h ? h.ilk : h.kapsayan).some(acilHedefi));
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; V1'de Durdur'dan ÖNCE anlatılır", () => {
-  expect([{ ad: () => i18n.t("guvenlik.acilDurdur.erisimEtiketi") }, "ana-acil-durdur", { kapsayan: ["x", "ana-acil-durdur"] }, "ana-seans-karti"].map(acilHedefi)).toEqual([true, true, true, false]);
+  expect([{ ad: () => i18n.t("guvenlik.acilDurdur.erisimEtiketi") }, "ana-acil-durdur", { kapsayan: ["x", "ana-acil-durdur"] }, { ilk: ["x", "ana-acil-durdur"] }, "ana-seans-karti"].map(acilHedefi)).toEqual([true, true, true, true, false]);
   const acil = hepsi().flatMap(([, b]) => b.adimlar.filter((a) => acilHedefi(a.hedef)));
   expect(acil.map((a) => a.id)).toEqual(["v1.a6", "v3.a1", "vt1.a2", "at1.a2", "at1.a2"]); // AT1: tablet uygulaması + telefon (K-e68)
   expect(acil.filter((a) => a.beklenen === "hedef" || a.yap)).toEqual([]);

@@ -83,7 +83,8 @@
     "baslik": "Notifications on the phone"
   },
   "vt4": {
-    "a1": "Finished sessions are in History in the menu. Tap it.",
+    "a1": "Finished sessions are in History, under More in the menu. Tap it.",
+    "a1g": "Under More, tap History.",
     "a2": "Tap the row; the session details open.",
     "a3": "The details window shows duration, coils and readings. Tap Close to go back to the list.",
     "a4": "Share the PDF (on phones: ⋮ menu) by WhatsApp or e-mail. The tour creates no file. End of this part!",

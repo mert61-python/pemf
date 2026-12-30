@@ -17,6 +17,7 @@ import { Platform } from "react-native";
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/tutorial/registry";
 import type { Bolum, Hedef } from "@/tutorial/engine";
+import { GECMIS_MENUDE } from "@/tutorial/sections/historyMenu";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/tutorial/tourCard";
 
 /**
@@ -51,7 +52,7 @@ const A1: Bolum = {
     { id: "a1.a7", ekran: "control", acan: "a1.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a1.a7"), beklenen: "ileri" },
     { id: "a1.a8", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a8"), beklenen: "ileri" },
     { id: "a1.a9", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a9"), beklenen: "ileri" },
-    { id: "a1.a10", ekran: null, hedef: "menu-gecmis", metin: () => i18n.t("ogreticiArastirma.a1.a10"), beklenen: "ileri" },
+    { id: "a1.a10", ekran: null, hedef: GECMIS_MENUDE, metin: () => i18n.t("ogreticiArastirma.a1.a10"), beklenen: "ileri" },
   ],
 };
 
@@ -138,7 +139,7 @@ const AT1: Bolum = {
       id: "at1.a3", ekran: "dashboard", hedef: { ad: () => i18n.t("seans.kart.durdurEtiketi"), kap: "ana-seans-karti" },
       metin: () => i18n.t("ogreticiArastirma.at1.a3"), beklenen: "hedef", tamam: (d) => d.seans === null, yap: (a) => a.seansBitir(),
     },
-    { id: "at1.a4", ekran: "dashboard", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiArastirma.at1.a4"), beklenen: "ileri" },
+    { id: "at1.a4", ekran: "dashboard", hedef: GECMIS_MENUDE, metin: () => i18n.t("ogreticiArastirma.at1.a4"), beklenen: "ileri" },
   ],
 };
 

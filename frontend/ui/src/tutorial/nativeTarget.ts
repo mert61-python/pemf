@@ -88,6 +88,7 @@ class Olcu {
   bul(h: Hedef): Fiber | null {
     if (typeof h === "string") return this.ogeler.find((f) => prop(f, "testID") === h) ?? null;
     if ("kapsayan" in h) return this.kapsayici(h.kapsayan.map((k) => this.bul(k)));
+    if ("ilk" in h) return h.ilk.map((k) => this.bul(k)).find((f) => f) ?? null;
     const kap = h.kap ? this.bul(h.kap) : null;
     const ad = h.ad();
     const uyan = this.ogeler.filter((f) => adli(f) && adi(f) === ad && (!h.kap || (!!kap && icinde(kap, f))));

@@ -123,6 +123,15 @@ it("KRİTİK SIRA: kap içinde arama ve kapsayan kutu — ağaç yeniden çizild
   expect([bul({ ad: () => "Durdur", kap: "yok" }), bul({ kapsayan: ["b", "yok"] }), bul({ kapsayan: ["yok"] })]).toEqual([null, null, null]);
 });
 
+it("KRİTİK (Y806): `ilk` — ekranda olan ilk öğe; Geçmiş menüde görünmüyorsa Daha Fazla'nın halkası", async () => {
+  Object.assign(yerler, { "menu-daha-fazla": [320, 700, 80, 60], "menu-gecmis": [240, 700, 80, 60] });
+  const h: Hedef = { ilk: ["menu-gecmis", "menu-daha-fazla"] };
+  const yeniden = await ciz(<Dugme id="menu-daha-fazla" ad="Daha Fazla" />);
+  expect([bul(h)?.name, bul({ ilk: ["yok"] })]).toEqual(["Daha Fazla", null]);
+  await yeniden(<><Dugme id="menu-daha-fazla" ad="Daha Fazla" /><Dugme id="menu-gecmis" ad="Geçmiş" /></>);
+  expect(bul(h)?.name).toBe("Geçmiş");
+});
+
 it("KRİTİK (Y221): halka ACİL DURDUR'a değecekse çizilmez, ad söylenir; ders ACİL DURDUR'u gösteriyorsa çizilir", async () => {
   Object.assign(yerler, { d: [0, 690, 400, 44], "acil-durdur-cubugu": [0, 736, 400, 60], "EMERGENCY STOP": [0, 100, 90, 44], x: [0, 146, 90, 44] });
   await ciz(

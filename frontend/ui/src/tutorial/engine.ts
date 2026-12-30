@@ -20,8 +20,9 @@ export type Beklenen = "hedef" | "ileri" | "anladim";
  * Vurgulanan GERÇEK öğe: testID ya da — testID'si olmayan öğede — erişilebilir ADI (ekran okuyucu etiketi, yoksa yazısı; `kap` verilirse o
  * testID'li kabın içinde). Ad ürünle AYNI katalog anahtarından gelir → düğmenin adı değişince hedef de değişir (kapı: bolumler testi).
  * `kapsayan`: verilen öğelerin HEPSİNİ içeren en küçük kutu (tek öğede hemen üstündeki kutu) — kendi testID'si / adı olmayan satır ve kartlar için.
+ * `ilk`: sıradakilerden ekranda OLAN ilki — yeri düzene göre değişen öğe için (`sections/historyMenu.ts`).
  */
-export type Hedef = string | { ad: () => string; kap?: string } | { kapsayan: Hedef[] };
+export type Hedef = string | { ad: () => string; kap?: string } | { kapsayan: Hedef[] } | { ilk: Hedef[] };
 
 export interface Adim {
   /** Kalıcı kimlik (kaldığı yer bununla değil sırayla tutulur; kimlik kapı testleri içindir). */

@@ -67,8 +67,8 @@ describe("SHP-13 KAPI — menü öğelerinin kalıcı testID'leri", () => {
     mockKabuk = "bottom";
     const git = jest.fn();
     const u = ciz(git);
-    // UX-111: alt menü Ana Ekran · Seans · Hastalar · Geçmiş; Yapay zekâ ve Ayarlar çekmecede.
-    for (const r of ["dashboard", "control", "patients", "gecmis"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
+    // UX-111 · Y806: alt menü Ana Ekran · Seans · Hastalar · Yapay zekâ; Geçmiş ve Ayarlar çekmecede.
+    for (const r of ["dashboard", "control", "patients", "ai"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
     expect(u.queryByTestId("menu-daha-fazla")).not.toBeNull();
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
     for (const r of ["ai", "sensors", "kpi", "simulator", "settings"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
