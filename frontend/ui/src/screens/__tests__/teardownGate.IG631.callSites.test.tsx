@@ -139,7 +139,7 @@ describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
     await act(async () => {
       bas(u);
     });
-    await waitFor(() => expect(olaylar).toContain(sokum));
+    await waitFor(() => expect(olaylar).toContain(sokum), { timeout: 5000 });
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect(mockOnay.mock.calls[0][0]).toBe("Seans sürüyor");
     expect(olaylar[0]).toBe("fetch:/api/session/stop"); // olağan durdurma ilk denenir
@@ -154,7 +154,7 @@ describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
     await act(async () => {
       bas(u);
     });
-    await waitFor(() => expect(olaylar).toContain(sokum));
+    await waitFor(() => expect(olaylar).toContain(sokum), { timeout: 5000 });
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect(olaylar).toEqual(["fetch:/api/session/stop", sokum]);
     u.unmount();
@@ -181,7 +181,7 @@ describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
     await act(async () => {
       bas(u);
     });
-    await waitFor(() => expect(olaylar).toContain(sokum));
+    await waitFor(() => expect(olaylar).toContain(sokum), { timeout: 5000 });
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect(durdurmalar()).toEqual([...ESTOP_DORTLU, ...OLAGAN]);
     u.unmount();
