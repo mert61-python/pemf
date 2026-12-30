@@ -61,3 +61,28 @@ def test_KRITIK_download_kritigi_YALNIZ_indir_capasina_pinli():
             f"/download kritiği {k['css']!r} — çıpasız geri düşüş (ör. `main button`) Windows indirme düğmesi gizlense de "
             "başka bir düğmeyle karşılanır (D5.37 / B-10.217)"
         )
+
+
+def test_KRITIK_tarayicinin_DIS_AGI_kapali_acilir(monkeypatch, tmp_path):
+    """WS3 (istem 141): kapı tarayıcıyı dış ağ AÇIK başlatıyordu → İndir sayfasının sayacı her koşuda CANLI Supabase'i okuyordu. Dış adlar
+    çözülmez, yalnız kapının kendi sunucusu (127.0.0.1) açıktır; her hedef aynı işlevle açıldığı için kural hepsinde geçerli."""
+    m = _modul()
+    acilan: list[list[str]] = []
+
+    class _Popen:
+        def __init__(self, argv, **k):
+            acilan.append(argv)
+
+    class _Yanit:
+        def read(self):
+            return b"{}"
+
+    monkeypatch.setattr(m.subprocess, "Popen", _Popen)
+    monkeypatch.setattr(m.urllib.request, "urlopen", lambda *a, **k: _Yanit())
+    m.tarayici_baslat("tarayici.exe", tmp_path / "p")
+    (argv,) = acilan
+    assert [b for b in argv if b.startswith("--host-resolver-rules")] == [
+        "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"
+    ], argv
+    assert {"--disable-background-networking", "--disable-sync"} <= set(argv), argv
+    assert argv[-1] == "about:blank", argv

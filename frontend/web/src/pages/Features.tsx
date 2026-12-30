@@ -19,6 +19,9 @@ const BOLUMLER = [
   { ad: 'experiment', baslik: 'ozellikler.bolum.deney.baslik', metin: 'ozellikler.bolum.deney.metin', alt: 'ana.kisi.arastirmaci.gorsel' },
 ] as const satisfies readonly { ad: string; baslik: ParseKeys; metin: ParseKeys; alt: ParseKeys }[]
 
+/** Bölüm görüntüsünün eni: 12 sütunun 8'i, telefonda tam en. */
+const BOLUM_SIZES = '(min-width: 1536px) 789px, (min-width: 1024px) 757px, calc(100vw - 40px)'
+
 export default function Features() {
   const { t } = useTranslation()
   return (
@@ -56,7 +59,7 @@ export default function Features() {
                   <h3 className="text-3xl">{t(b.baslik)}</h3>
                   <p className="mt-3 max-w-xl text-muted">{t(b.metin)}</p>
                 </div>
-                <EkranGorseli ad={b.ad} en={1100} boy={616} alt={t(b.alt)} />
+                <EkranGorseli ad={b.ad} en={1100} boy={616} sizes={BOLUM_SIZES} alt={t(b.alt)} />
               </div>
             ))}
           </div>

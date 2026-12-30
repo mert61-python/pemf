@@ -4168,7 +4168,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "{{yol}}-{{kucuk}}.webp {{kucuk3}}w, {{yol4}}.webp {{en}}w",
+     "gerekce": "görüntü boyu seçimi (`sizes` / `srcset`): tarayıcıya verilen ölçü, ekranda görünmez (WS3)",
+     "turler": [
+      "oznitelik?"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "WS1'de katalogla doğdu (sabit metin yok)"
   },
@@ -20548,7 +20556,15 @@
    "durum": "tamam",
    "metin": 10,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "(min-width: 1536px) 789px, (min-width: 1024px) 757px, calc(100vw - 40px)",
+     "gerekce": "görüntü boyu seçimi (`sizes` / `srcset`): tarayıcıya verilen ölçü, ekranda görünmez (WS3)",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "Uçtan uca terapi kontrolü",
@@ -20615,6 +20631,27 @@
      "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
      "turler": [
       "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "(min-width: 1536px) 568px, (min-width: 1024px) 544px, calc(100vw - 40px)",
+     "gerekce": "görüntü boyu seçimi (`sizes` / `srcset`): tarayıcıya verilen ölçü, ekranda görünmez (WS3)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "(min-width: 1536px) 943px, (min-width: 1232px) 905px, calc(78.5vw - 62px)",
+     "gerekce": "görüntü boyu seçimi (`sizes` / `srcset`): tarayıcıya verilen ölçü, ekranda görünmez (WS3)",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "(min-width: 1232px) 265px, (min-width: 640px) 21.5vw, 288px",
+     "gerekce": "görüntü boyu seçimi (`sizes` / `srcset`): tarayıcıya verilen ölçü, ekranda görünmez (WS3)",
+     "turler": [
+      "oznitelik?"
      ]
     }
    ],
@@ -22132,6 +22169,13 @@
       "yasal.kvkk.40"
      ],
      "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": ", veteriner hekim gözetiminde kullanılmak üzere tasarlanmış bir klinik destek yazılımıdır. Akıllı teşhis ve yapay zekâ analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri de dâhil olmak üzere tüm klinik kararlar ve uygulamalar, ilgili veteriner hekimin gözetimi ve sorumluluğu altındadır.",
+     "sonra": [
+      "yasal.kullanim.13"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS3 (istem 141): Kullanım Şartları da altlıkla aynı sözü söyler, 'Akıllı teşhis' yerine 'Yapay zekâ ile ön değerlendirme' (Y799, Y771'in devamı)"
     }
    ],
    "not": ""

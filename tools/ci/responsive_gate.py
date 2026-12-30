@@ -550,6 +550,14 @@ def sunucu_baslat(dizin: Path) -> tuple[ThreadingHTTPServer, int]:
 # sandbox'ı POSIX'te kapatmak kabul edilebilir bir bedel; Windows/macOS'ta dokunulmuyor.
 _SANDBOX_BAYRAKLARI = [] if os.name == "nt" else ["--no-sandbox", "--disable-dev-shm-usage"]
 
+# WS3 (istem 141): tarayıcının DIŞ AĞI KAPALI — ölçülen sayfalar yalnız 127.0.0.1'den ya da dosyadan açılır. Açıkken İndir sayfasının
+# sayacı her kapı koşusunda CANLI Supabase'i okuyordu. IP adresleri de eşleme kuralına girer → 127.0.0.1 ayrıca hariç tutulur.
+_AG_KAPALI_BAYRAKLARI = [
+    "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+    "--disable-background-networking",
+    "--disable-sync",
+]
+
 
 def tarayici_baslat(exe: str, profil: Path, dil: str = "tr-TR") -> tuple[subprocess.Popen, int]:
     port = bos_port()
@@ -572,6 +580,7 @@ def tarayici_baslat(exe: str, profil: Path, dil: str = "tr-TR") -> tuple[subproc
             "--font-render-hinting=none",
             "--disable-extensions",
             *_SANDBOX_BAYRAKLARI,
+            *_AG_KAPALI_BAYRAKLARI,
             f"--remote-debugging-port={port}",
             f"--user-data-dir={profil}",
             "about:blank",

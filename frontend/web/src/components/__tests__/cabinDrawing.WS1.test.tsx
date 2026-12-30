@@ -70,7 +70,9 @@ describe('sitede alan haritası yok', () => {
   })
   it('program görüntüleri TANIMLI kümeden (yeni görüntü bakılmadan giremez) ve iki dilde de var', () => {
     const adlar = ['aipro', 'cards', 'cat', 'demo', 'experiment', 'history', 'manual', 'saved', 'session', 'session-phone']
-    expect(EKRANLAR.map((y) => y.replace('/public/app-screens/', '')).sort()).toEqual(['en', 'tr'].flatMap((d) => adlar.map((a) => `${d}/${a}.webp`)).sort())
+    const kucuk = (a: string) => (a === 'session' ? 960 : a === 'session-phone' ? 300 : 800)
+    const dosyalar = ['en', 'tr'].flatMap((d) => adlar.flatMap((a) => [`${d}/${a}.webp`, `${d}/${a}-${kucuk(a)}.webp`]))
+    expect(EKRANLAR.map((y) => y.replace('/public/app-screens/', '')).sort()).toEqual(dosyalar.sort())
     const kullanilan = new Set(Object.values(SAYFA_KAYNAKLARI).flatMap((s) => [...s.matchAll(/(?:EkranGorseli ad="|\{ ad: ')([\w-]+)["']/g)].map((m) => m[1])))
     expect([...kullanilan].sort()).toEqual(adlar)
   })

@@ -40,11 +40,27 @@ export function Levha({ baslik, satirlar }: { baslik: string; satirlar: readonly
   )
 }
 
+type EkranOlcusu = { ad: string; en: number; boy: number; kucuk?: number; sizes: string; alt: string; className?: string }
+
 /** Programın KENDİ ekranı, etkin dilde (`public/app-screens/<dil>/<ad>.webp`). Ölçü verilir → görüntü inerken sayfa kaymaz.
+ *  İki genişlik durur (`<ad>-<kucuk>.webp` + tam boy); tarayıcı `sizes`'a (görüntünün o sayfadaki eni) bakıp ekranına yeteni indirir (WS3).
+ *  `sizes` ile `loading` adresten ÖNCE yazılır: React öznitelikleri sırayla koyar, sonradan gelirse tam boy inmeye başlamış olur.
  *  ⚠️ Alan haritası gösteren görüntü KONMAZ (sahip kararı Y767). */
-export function EkranGorseli({ ad, en, boy, alt, className = '' }: { ad: string; en: number; boy: number; alt: string; className?: string }) {
+export function EkranGorseli({ ad, en, boy, kucuk = 800, sizes, alt, className = '' }: EkranOlcusu) {
   const { i18n } = useTranslation()
-  return <img src={`/app-screens/${i18n.language}/${ad}.webp`} width={en} height={boy} alt={alt} loading="lazy" className={`ekran ${className}`} />
+  const yol = `/app-screens/${i18n.language}/${ad}`
+  return (
+    <img
+      loading="lazy"
+      sizes={sizes}
+      srcSet={`${yol}-${kucuk}.webp ${kucuk}w, ${yol}.webp ${en}w`}
+      src={`${yol}.webp`}
+      width={en}
+      height={boy}
+      alt={alt}
+      className={`ekran ${className}`}
+    />
+  )
 }
 
 /** "Seans için kabin gerekir … bize yazın": kabini soran ziyaretçi, sitede zaten olan adrese yazar (yeni form / fiyat / satış sözü YOK). */

@@ -26,6 +26,9 @@ const SEANS_MADDELERI = [
   { baslik: 'ana.seans.bobin.baslik', metin: 'ana.seans.bobin.metin' },
 ] as const
 
+/** "Kabininiz var mı?" altındaki görüntülerin eni: iki sütun, telefonda tam en. */
+const KISI_SIZES = '(min-width: 1536px) 568px, (min-width: 1024px) 544px, calc(100vw - 40px)'
+
 export default function Home() {
   const { t } = useTranslation()
   const yakinda = [CLIENT.downloads.macos, CLIENT.downloads.linux].filter((d) => !d.ready).map((d) => d.label)
@@ -85,19 +88,19 @@ export default function Home() {
             <div className="min-w-0 space-y-12 lg:pr-12">
               <h3 className="text-primary">{t('ana.soru.var')}</h3>
               <Kisi baslik={t('ana.kisi.veteriner.baslik')} metin={t('ana.kisi.veteriner.metin')}>
-                <EkranGorseli ad="cards" en={1100} boy={616} alt={t('ana.kisi.veteriner.gorsel')} />
+                <EkranGorseli ad="cards" en={1100} boy={616} sizes={KISI_SIZES} alt={t('ana.kisi.veteriner.gorsel')} />
               </Kisi>
               <Kisi baslik={t('ana.kisi.arastirmaci.baslik')} metin={t('ana.kisi.arastirmaci.metin')}>
-                <EkranGorseli ad="experiment" en={1100} boy={616} alt={t('ana.kisi.arastirmaci.gorsel')} />
+                <EkranGorseli ad="experiment" en={1100} boy={616} sizes={KISI_SIZES} alt={t('ana.kisi.arastirmaci.gorsel')} />
               </Kisi>
             </div>
             <div className="min-w-0 space-y-12 border-t border-border pt-12 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
               <h3 className="text-primary">{t('ana.soru.yok')}</h3>
               <Kisi baslik={t('ana.kisi.sahip.baslik')} metin={t('ana.kisi.sahip.metin')}>
-                <EkranGorseli ad="cat" en={1100} boy={616} alt={t('ana.kisi.sahip.gorsel')} />
+                <EkranGorseli ad="cat" en={1100} boy={616} sizes={KISI_SIZES} alt={t('ana.kisi.sahip.gorsel')} />
               </Kisi>
               <Kisi baslik={t('ana.kisi.gosterim.baslik')} metin={t('ana.kisi.gosterim.metin')}>
-                <EkranGorseli ad="demo" en={1100} boy={616} alt={t('ana.kisi.gosterim.gorsel')} />
+                <EkranGorseli ad="demo" en={1100} boy={616} sizes={KISI_SIZES} alt={t('ana.kisi.gosterim.gorsel')} />
               </Kisi>
             </div>
           </div>
@@ -113,8 +116,14 @@ export default function Home() {
           </div>
           {/* Telefonda yalnız telefon ekranı: 350 px'e inen bilgisayar görüntüsü okunmuyor (gizliyken indirilmez de). */}
           <div className="mt-10 grid items-end gap-6 sm:grid-cols-[minmax(0,1fr)_21.5%]">
-            <EkranGorseli ad="session" en={1600} boy={1032} alt={t('ana.seans.gorselBilgisayar')} className="max-sm:hidden" />
-            <EkranGorseli ad="session-phone" en={585} boy={1266} alt={t('ana.seans.gorselTelefon')} className="mx-auto max-w-72" />
+            <EkranGorseli
+              ad="session" en={1600} boy={1032} kucuk={960} sizes="(min-width: 1536px) 943px, (min-width: 1232px) 905px, calc(78.5vw - 62px)"
+              alt={t('ana.seans.gorselBilgisayar')} className="max-sm:hidden"
+            />
+            <EkranGorseli
+              ad="session-phone" en={585} boy={1266} kucuk={300} sizes="(min-width: 1232px) 265px, (min-width: 640px) 21.5vw, 288px"
+              alt={t('ana.seans.gorselTelefon')} className="mx-auto max-w-72"
+            />
           </div>
           <dl className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
             {SEANS_MADDELERI.map((m) => (
