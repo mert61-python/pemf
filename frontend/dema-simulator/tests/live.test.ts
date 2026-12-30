@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COIL_MAP, currentSource, type DeviceStatus, frequencyCount, liveCoils, liveState, peakCurrent, sceneChanged, STALE_MS } from "../src/live";
+import { COIL_MAP, currentSource, type DeviceStatus, frequencyCount, liveCoils, liveState, peakCurrent, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
 import { LiveFeed, liveText, shouldRedraw } from "../src/live-panel";
 
 const coil = (bobin: number, over = {}) => ({ bobin, aktif: true, frekansHz: 50, dutyYuzde: 25, fazDerece: 0, surusKipi: "cift" as const, ...over });
@@ -13,11 +13,17 @@ test("yedi bobin sahnenin sırasına birebir dağılır", () => {
   for (const { device, studio } of COIL_MAP) assert.equal(coils[studio - 1].device, device);
 });
 
+test("yönü ters olan bobinler cihazdaki numaralarıyla, iki dilde sayılır", () => {
+  assert.deepEqual([reversedCoils("tr"), reversedCoils("en")], ["3 ve 7", "3 and 7"]);
+});
+
 test("sahnede ters bakan bobinin fazı 180 derece kayar, gecikme eksi faz olur", () => {
   const coils = liveCoils(status([coil(1, { fazDerece: 30 }), coil(3, { fazDerece: 30 })]), [], "running");
   const phase = (device: number) => coils.find((item) => item.device === device)?.phase;
   assert.equal(phase(1), -75); // −30 − 180 × 0,25
   assert.equal(phase(3), 105);
+  // Tabloda cihazın kendi faz ayarı yazar; hesapta kullanılan açı kullanıcının Kontrol'de gördüğü sayı değildir.
+  assert.deepEqual([1, 3].map((device) => coils.find((item) => item.device === device)?.phaseSetting), [30, 30]);
 });
 
 test("ölçülen tepe akım kullanılır; doymuş, boş ya da gelmeyen ölçümde model", () => {

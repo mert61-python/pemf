@@ -1,12 +1,16 @@
 /** Uygulama kanalı, Elmer durumları, yalıtılmış sayfa uyarlamaları, dosya ve bağlantı iletileri. */
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { AppError, createChannel } from "../src/channel";
 import { filePayload, linkId } from "../src/downloads";
 import { bytes, elmerView, jobFrom, studioApi } from "../src/elmer";
 import { t, translate } from "../src/i18n";
 import { turnsScene } from "../src/phone";
-import { localizedNumberFormat, MemoryStorage, studioFetch, workerSource } from "../src/shims";
+import { installShims, localizedNumberFormat, MemoryStorage, studioFetch, workerSource } from "../src/shims";
 
 type Sent = { data: string; target?: string };
 function page(native = false) {
@@ -140,8 +144,47 @@ test("İngilizce sayfada sayılar İngilizce biçimde; başka dil istenirse doku
   assert.equal(new Format("de-DE").format(1.5), "1,5");
 });
 
-test("işçi betiği önce hazırlığı, sonra hocanın dosyasını mutlak adresle yükler", () => {
-  assert.equal(workerSource("voxel-worker.mjs", "http://pc/simulator/"), 'import "http://pc/simulator/app/worker-prelude.js";\nimport "http://pc/simulator/voxel-worker.mjs";');
+/** İşçinin genel kapsamı burada: betik `addEventListener` / `dispatchEvent`'i oradan alır, tarayıcıdaki gibi. */
+async function startWorker(files: Record<string, string>) {
+  const folder = mkdtempSync(join(tmpdir(), "studio-worker-")), scope = new EventTarget();
+  mkdirSync(join(folder, "app"));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+  const failures: unknown[] = [];
+  const source = workerSource("worker.mjs", `${pathToFileURL(folder).href}/`);
+  const host = { log: [] as string[], scope };
+  Object.assign(globalThis, { studioWorker: host });
+  writeFileSync(join(folder, "start.mjs"), `const { scope } = globalThis.studioWorker, on = (name) => scope[name].bind(scope);
+export default (setTimeout) => { const addEventListener = on("addEventListener"), removeEventListener = on("removeEventListener"), dispatchEvent = on("dispatchEvent");\n${source}\n};`);
+  const start = (await import(pathToFileURL(join(folder, "start.mjs")).href)) as { default: (later: (run: () => void) => void) => void };
+  start.default((run) => { try { run(); } catch (error) { failures.push(error); } });
+  return { ...host, failures, send: (data: unknown) => scope.dispatchEvent(new MessageEvent("message", { data })), end: () => rmSync(folder, { recursive: true }) };
+}
+const listens = 'const { log, scope } = globalThis.studioWorker; log.push("işçi"); scope.addEventListener("message", ({ data }) => log.push(data));';
+
+test("işçi: önce hazırlık, sonra hocanın dosyası; dosya inerken gelen iletiler sırasıyla, bir kez ulaşır", async () => {
+  const worker = await startWorker({ "app/worker-prelude.js": 'globalThis.studioWorker.log.push("hazırlık");', "worker.mjs": listens });
+  worker.send("yükle");
+  worker.send("kesit");
+  await until(() => worker.log.length > 3);
+  worker.send("sonraki");
+  worker.end();
+  assert.deepEqual(worker.log, ["hazırlık", "işçi", "yükle", "kesit", "sonraki"]);
+  assert.deepEqual(worker.failures, []);
+});
+
+test("işçi dosyası açılamazsa hata işçiden dışarı atılır, sayfa bunu gösterir", async () => {
+  const worker = await startWorker({ "app/worker-prelude.js": "" });
+  await until(() => worker.failures.length > 0);
+  worker.end();
+  assert.match(String(worker.failures[0]), /worker\.mjs/);
+});
+
+test("işçi klasik türde başlar: yalıtılmış sayfada tarayıcı modül işçisini açmaz", () => {
+  const started: unknown[] = [];
+  const host = { Worker: class { constructor(_url: string, options: unknown) { started.push(options); } }, Image: class {}, Intl: { NumberFormat: Intl.NumberFormat }, navigator: {}, fetch };
+  installShims(host as unknown as Window & typeof globalThis, "http://pc/simulator/", "en", new MemoryStorage(() => {}));
+  new host.Worker("voxel-worker.mjs", { type: "module" });
+  assert.deepEqual(started, [{ name: "en" }]);
 });
 
 test("dosya iletisi: metin olduğu gibi, resim base64", async () => {

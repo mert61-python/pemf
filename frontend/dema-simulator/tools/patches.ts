@@ -74,6 +74,30 @@ export const PATCHES: Patch[] = [
     file: "field-puzzle.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
     find: `import { bodyGrid, unitFields } from "./coil-field.mjs";`, replace: `import { bodyGrid, unitFields } from "./app/field-source.js";`,
   },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "${next.coil + 1} numaralı", replace: "${studioScene.coilNumber(next.coil)} numaralı",
+  },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "${faulty + 1} numaralı", replace: "${studioScene.coilNumber(faulty)} numaralı",
+  },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "`${k + 1} ${state > 0", replace: "`${studioScene.coilNumber(k)} ${state > 0",
+  },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: `.filter(Boolean).join(", ")`, replace: `.filter(Boolean).sort().join(", ")`,
+  },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "[k + 1, broken", replace: "[studioScene.coilNumber(k), broken",
+  },
+  {
+    file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "`Bobin ${k + 1}, ${PLACES[k]}", replace: "`Bobin ${studioScene.coilNumber(k)}, ${PLACES[k]}",
+  },
   // 3B sahne ----------------------------------------------------------------------------------------------------------------------------
   {
     file: "cat-scene.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
@@ -90,6 +114,34 @@ export const PATCHES: Patch[] = [
   {
     file: "cat-scene.mjs", why: "|B| yanında |E| seçilebilir (birim)",
     find: "limit ? `≥ ${number.format(limit)} mT` : \"—\"", replace: "limit ? `≥ ${number.format(limit)} ${studioScene.unit()}` : \"—\"",
+  },
+  {
+    file: "cat-scene.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "label.textContent = k + 1;", replace: "label.textContent = studioScene.coilNumber(k);",
+  },
+  {
+    file: "cat-scene.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "name.textContent = `${k + 1} · ${", replace: "name.textContent = `${studioScene.coilNumber(k)} · ${",
+  },
+  {
+    file: "cat-scene.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "`Bobin ${k + 1} ${label}`", replace: "`Bobin ${studioScene.coilNumber(k)} ${label}`",
+  },
+  {
+    file: "cat-scene.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
+    find: "name.textContent = k + 1;", replace: "name.textContent = studioScene.coilNumber(k);",
+  },
+  {
+    file: "cat-scene.mjs", why: "bobin satırları cihazın numara sırasındadır",
+    find: `el("coil-rows").replaceChildren(...coils.map((_, k) => {`, replace: `el("coil-rows").replaceChildren(...studioScene.coilOrder.map((k) => {`,
+  },
+  {
+    file: "cat-scene.mjs", why: "bobin satırları cihazın numara sırasındadır",
+    find: `querySelectorAll("tr").forEach((row, k) => {`, replace: `querySelectorAll("tr").forEach((row, i) => {\n    const k = studioScene.coilOrder[i];`,
+  },
+  {
+    file: "cat-scene.mjs", why: "bobin satırları cihazın numara sırasındadır",
+    find: `querySelectorAll("[data-name]").forEach((name, k) => {`, replace: `querySelectorAll("[data-name]").forEach((name, i) => {\n    const k = studioScene.coilOrder[i];`,
   },
   // Çalışma alanı -----------------------------------------------------------------------------------------------------------------------
   {

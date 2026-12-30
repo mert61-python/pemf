@@ -4,7 +4,7 @@
  * Hocanın sahnesi buraya dört noktadan bağlanır (`tools/patches.ts`): `shown`, `drawn`, `unit` ve bulmacanın beklediği `fieldsSettled`.
  * Elmer dosyası sonradan gelir: geldiğinde sahne yeniden çizilir, dosya yoksa / bozuksa / noktaları tutmuyorsa formül kalır.
  */
-import type { SceneCoil } from './live';
+import { COIL_MAP, type SceneCoil } from './live';
 
 export type Quantity = 'B' | 'E';
 export type Method = 'elmer' | 'formula';
@@ -75,6 +75,10 @@ export function createScene() {
       scene.onDrawn?.();
       if (scene.method === 'formula' && !scene.torus && scene.elmerFits()) queueMicrotask(() => scene.onFields?.());
     },
+    /** Sahnedeki sıradan cihazın bobin numarası: aynı bobin uygulamanın her ekranında aynı numarayı taşır. */
+    coilNumber: (index: number): number => COIL_MAP.find((coil) => coil.studio === index + 1)!.device,
+    /** Bobin satırları cihazın numara sırasında; değerler sahnedeki sıralardır. */
+    coilOrder: COIL_MAP.map((coil) => coil.studio - 1),
     unit: (): string => (scene.quantity === 'E' ? 'mV/m' : 'mT'),
   };
   return scene;

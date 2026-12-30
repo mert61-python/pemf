@@ -4,21 +4,19 @@ import { installDownloads, installLinks } from './downloads';
 import { installElmerPanel } from './elmer-panel';
 import { installFieldPanel } from './field-panel';
 import { channel, embedded, storage } from './host';
-import { t } from './i18n';
+import { DIL, t } from './i18n';
+import { reversedCoils } from './live';
 import { installLivePanel } from './live-panel';
 import { installPhone, installTilt } from './phone';
 import { scene } from './scene';
 
-const updateField = installFieldPanel(scene);
-const updateLabels = embedded ? installLivePanel(scene, channel) : () => {};
-scene.onDrawn = () => {
-  updateField();
-  updateLabels();
-};
+scene.onDrawn = installFieldPanel(scene);
+if (embedded) installLivePanel(scene, channel);
 scene.onFields = renderCat;
 
 document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice', textContent: t('notice') }));
 document.body.append(build('footer', { id: 'studio-credit' }, t('credit'), ' · ', build('a', { href: 'LICENSE', textContent: t('license') })));
+el('coil-equal').before(build('p', { id: 'coil-note', className: 'muted', textContent: t('coils.note', { coils: reversedCoils(DIL) }) }));
 el('puzzle-canvas').parentElement?.nextElementSibling?.after(build('p', { id: 'puzzle-source', className: 'muted' }));
 void scene.fieldsSettled.then(() => {
   el('puzzle-source').textContent = scene.elmer ? t('source.puzzleElmer') : t('source.puzzleFormula');

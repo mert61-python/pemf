@@ -57,7 +57,7 @@ export function liveText(state: LiveState, coils: LiveCoil[]): string {
   return lines.join(' ');
 }
 
-export function installLivePanel(scene: Scene, channel: Channel): () => void {
+export function installLivePanel(scene: Scene, channel: Channel): void {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat(DIL, { style: 'percent', maximumFractionDigits: 1 });
   const feed = new LiveFeed();
@@ -80,10 +80,10 @@ export function installLivePanel(scene: Scene, channel: Channel): () => void {
     if (text.textContent !== line) text.textContent = line;
     panel.dataset.state = state;
     const names = [...el('coil-rows').querySelectorAll('[data-name]')].map((name) => name.textContent?.split(' · ')[1] ?? '');
-    const byDevice = coils.map((coil, i) => ({ ...coil, place: names[i] })).sort((a, b) => a.device - b.device);
+    const byDevice = coils.map((coil) => ({ ...coil, place: names[coil.device - 1] })).sort((a, b) => a.device - b.device);
     rows.replaceChildren(...byDevice.map((coil) => {
       const cells = coil.on
-        ? [`${format.format(coil.frequency)} Hz`, percent.format(coil.duty), `${format.format(coil.phase)}°`,
+        ? [`${format.format(coil.frequency)} Hz`, percent.format(coil.duty), `${format.format(coil.phaseSetting)}°`,
           `${format.format(coil.current)} A${coil.measured ? '' : ' *'}`]
         : ['—', '—', '—', t('live.off')];
       return build('tr', {}, build('th', { scope: 'row', textContent: `${coil.device} · ${coil.place}` }), ...cells.map((value) => build('td', { textContent: value })));
@@ -142,11 +142,4 @@ export function installLivePanel(scene: Scene, channel: Channel): () => void {
   });
   channel.on('pemf.ikiz.sensor', (message) => feed.onSensor(message, Date.now()));
   setInterval(update, TICK_MS);
-
-  // Sahnedeki numaralar: canlı görünümde cihazın bobin numaraları, elle ayarda modelin sırası.
-  return () => {
-    [...el('scene-labels').children].forEach((label, i) => {
-      label.textContent = String(scene.live && shown ? shown[i].device : (i % 7) + 1);
-    });
-  };
 }

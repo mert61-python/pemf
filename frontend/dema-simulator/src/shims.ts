@@ -52,9 +52,19 @@ export function localizedNumberFormat(original: typeof Intl.NumberFormat, locale
   });
 }
 
-/** İşçi betiğini başlatan blob: önce ortak hazırlık, sonra hocanın dosyası (mutlak adresle). */
-export const workerSource = (file: string, base: string): string =>
-  ['app/worker-prelude.js', file].map((path) => `import ${JSON.stringify(new URL(path, base).href)};`).join('\n');
+/**
+ * İşçiyi başlatan blob: önce ortak hazırlık, sonra hocanın dosyası (mutlak adresle). Klasik işçidir, çünkü tarayıcı yalıtılmış
+ * (opak kökenli) sayfada modül işçisini blob'dan açmaz. Dosyalar inerken gelen iletiler saklanıp sırayla verilir.
+ */
+export const workerSource = (file: string, base: string): string => {
+  const [prelude, worker] = ['app/worker-prelude.js', file].map((path) => JSON.stringify(new URL(path, base).href));
+  return `const early = [], keep = ({ data }) => early.push(data);
+addEventListener("message", keep);
+import(${prelude}).then(() => import(${worker})).then(() => {
+  removeEventListener("message", keep);
+  for (const data of early) dispatchEvent(new MessageEvent("message", { data }));
+}).catch((error) => setTimeout(() => { throw error; }));`;
+};
 
 export function copyText(page: Document, text: string): Promise<void> {
   const area = page.createElement('textarea');
@@ -76,7 +86,7 @@ export function installShims(host: Window & typeof globalThis, base: string, lan
   const NativeWorker = host.Worker, NativeImage = host.Image;
   define(host, 'Worker', function StudioWorker(file: string) {
     const url = URL.createObjectURL(new Blob([workerSource(file, base)], { type: 'text/javascript' }));
-    return new NativeWorker(url, { type: 'module', name: language });
+    return new NativeWorker(url, { name: language });
   });
   define(host, 'Image', function StudioImage() {
     const image = new NativeImage();

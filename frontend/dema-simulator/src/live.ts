@@ -18,12 +18,16 @@ export type DeviceCoil = {
 export type DeviceStatus = { cihazBagli: boolean; acilDurdur: boolean; bobinler: DeviceCoil[] };
 export type DeviceCurrent = { bobin: number; tepeA: number | null; doygun: boolean | null };
 export type SceneCoil = { on: boolean; current: number; phase: number; frequency?: number };
-export type LiveCoil = SceneCoil & { device: number; frequency: number; duty: number; measured: boolean };
+/** `phase` hesabın açısı (darbenin temel bileşeni), `phaseSetting` kullanıcının Kontrol'de gördüğü faz ayarı. */
+export type LiveCoil = SceneCoil & { device: number; frequency: number; duty: number; phaseSetting: number; measured: boolean };
 export type LiveState = 'waiting' | 'stale' | 'offline' | 'estop' | 'stopped' | 'running';
 
 /** Bu süre boyunca durum iletisi gelmezse sahne "canlı" sayılmaz (ikiz sözleşmesi v1 ile aynı süre). */
 export const STALE_MS = 3000;
 export const COIL_MAP: readonly { device: number; studio: number; flip: boolean }[] = coilMap.coils;
+/** Artı yönü sahnede ters olan bobinlerin cihazdaki numaraları, cümle içinde: «3 ve 7». */
+export const reversedCoils = (language: string): string =>
+  new Intl.ListFormat(language).format(COIL_MAP.filter((coil) => coil.flip).map((coil) => String(coil.device)));
 /** Ürünün akım modeli: besleme, bobin direnci ve indüktansı, kapalı yarıda sönüm katı. */
 export const DRIVE = { volt: 24, ohm: 8.7, henry: 0.027, decay: 1.5 };
 
@@ -59,8 +63,9 @@ export function liveCoils(status: DeviceStatus | null, currents: DeviceCurrent[]
     // Sürüş kipi bilinmiyorsa bobin 6–7 donanımda tek yönlü, ötekiler çift yönlüdür.
     const bipolar = item?.surusKipi ? item.surusKipi === 'cift' : device <= 5;
     const current = !on ? 0 : measured ? Math.abs(reading.tepeA as number) : peakCurrent(duty, frequency, bipolar);
-    const phase = on ? wrap(-(item.fazDerece ?? 0) - 180 * duty + (flip ? 180 : 0)) : 0;
-    coils[studio - 1] = { device, on, current, phase, frequency, duty, measured };
+    const phaseSetting = item?.fazDerece ?? 0;
+    const phase = on ? wrap(-phaseSetting - 180 * duty + (flip ? 180 : 0)) : 0;
+    coils[studio - 1] = { device, on, current, phase, frequency, duty, phaseSetting, measured };
   }
   return coils;
 }

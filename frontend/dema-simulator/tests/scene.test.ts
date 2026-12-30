@@ -125,6 +125,11 @@ test("canlı seans kullanıcının ayarı yerine geçer, yerleşim listeden geli
   assert.deepEqual(live.shown(user, null), [user]);
 });
 
+test("bobinler cihazdaki numaralarıyla ve o sırayla yazılır", () => {
+  assert.deepEqual(coils.map((_, index) => scene.coilNumber(index)), [1, 2, 4, 5, 3, 7, 6]);
+  assert.deepEqual(scene.coilOrder.map(scene.coilNumber), [1, 2, 3, 4, 5, 6, 7]);
+});
+
 test("alan: Elmer yöntemi dosyadan, formül yöntemi hocanın hesabından", () => {
   const fields = unitFields(cabinet, "coils", surface);
   bodyGrid(cat);

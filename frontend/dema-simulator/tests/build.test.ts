@@ -50,6 +50,14 @@ test("yeni sürümde tutmayan yama derlemeyi durdurur", () => {
   assert.throws(() => applyPatches("a.js", "kod", [], [["a.js", "function el("]]), /beklediği satır yok: a\.js — function el\(/);
 });
 
+test("hocanın sırasındaki bobin numarası hiçbir ekrana yazılmaz, cihazın numarası yazılır", () => {
+  const raw = /\$\{(?:k|next\.coil|faulty) \+ 1\}|textContent = k \+ 1|\[k \+ 1,/;
+  for (const [name, places] of [["cat-scene.mjs", 4], ["puzzle-play.mjs", 5]] as const) {
+    assert.doesNotMatch(text(name), raw, name);
+    assert.equal(text(name).split("studioScene.coilNumber(").length - 1, places, name);
+  }
+});
+
 test("her yama ve beklenen satır var olan bir dosyaya aittir", () => {
   for (const file of [...PATCHES.map((patch) => patch.file), ...EXPECTED.map(([file]) => file)]) assert.ok(files.has(file), file);
 });

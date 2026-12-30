@@ -19,6 +19,8 @@ body:not(.elmer-ready) #solve-cat-field { display: none; }
 
 .field-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px 0; }
 .field-panel p { margin: 0; font-size: .83rem; }
+/* Alan satırı 3B sahneye aittir: öteki görünümlerde ve WebGL açılamadığında boş bölümler görünmez. */
+.field-panel:has(~ #scene-summary[hidden]), #cat-page:has(#scene-status:not(:empty)) :is(.field-panel, #scene-summary, .scene-legend) { display: none; }
 #field-source { flex: 1 1 260px; }
 #field-why { flex-basis: 100%; }
 #field-why:empty, #puzzle-source:empty { display: none; }
@@ -45,7 +47,7 @@ body:not(.elmer-ready) #solve-cat-field { display: none; }
 
 /* Telefon: WebView içerik boyunda, `vh` sayfanın tamamı demek olur; yükseklikler sabit. */
 .phone { overflow: hidden; }
-.phone :is(button, select, summary, .button, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])) { min-height: 44px; }
+.phone :is(button, select, summary, .button, input:not([type="range"], [type="checkbox"], [type="radio"])) { min-height: 44px; }
 .phone canvas { height: 330px; }
 .phone #cat-scene { height: 380px; }
 .phone #cat-field-map { height: 300px; }

@@ -2,6 +2,9 @@
   "app": {
     "noReply": "Uygulamadan yanıt gelmedi. Yeniden deneyin."
   },
+  "coils": {
+    "note": "Bobin numaraları cihazdakiyle aynıdır. {{coils}} numaralı bobinlerin artı yönü bu modelde terstir: cihazdaki 0° faz burada 180° olur."
+  },
   "credit": "PEMF / DEMA Studio · Adnan Kaya · MIT",
   "elmer": {
     "absent": "Bu hesap Elmer programıyla yapılır. Program bilgisayara bir kez indirilir ({{size}}) ve {{disk}} yer kaplar. 3B sahne ve hazır örnekler Elmer olmadan da çalışır.",

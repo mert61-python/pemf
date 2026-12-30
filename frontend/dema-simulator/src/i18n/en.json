@@ -2,6 +2,9 @@
   "app": {
     "noReply": "The app did not reply. Try again."
   },
+  "coils": {
+    "note": "Coil numbers match the device. Coils {{coils}} point the opposite way in this model: a phase of 0° on the device is 180° here."
+  },
   "credit": "PEMF / DEMA Studio · Adnan Kaya · MIT",
   "elmer": {
     "absent": "This calculation uses the Elmer program. It is downloaded to the computer once ({{size}}) and takes {{disk}} of disk space. The 3D scene and the ready-made examples work without Elmer.",
