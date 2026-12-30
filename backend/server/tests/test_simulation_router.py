@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import types
 
@@ -205,8 +206,17 @@ def test_calculation_from_start_to_result(kit):
 
 def test_calculation_refusals(kit):
     path = "/api/simulation/cat-runs"
-    for body in ({**BODY, "length": 700}, {**BODY, "coil": "x"}, [1], None):
+    for body in ({**BODY, "length": 700}, {**BODY, "coil": "x"}, {}):
         _refused(kit.client.post(path, json=body), 422, "olcu", "150–600", "60–300", "50–300")
+    for options in (
+        {},
+        {"json": [1]},
+        {"content": json.dumps(BODY), "headers": {"content-type": "text/plain"}},
+        {"data": {"length": "300"}},
+    ):
+        assert (
+            kit.client.post(path, **options).status_code == 422
+        )  # başka sayfadan ön-uçuşsuz gelen istek hesap başlatamaz
     _refused(kit.client.post(path, json=BODY), 409, "elmer_yok")
     kit.package.state, kit.session.active = "hazir", True
     _refused(kit.client.post(path, json=BODY), 409, "seans")

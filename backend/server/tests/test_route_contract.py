@@ -230,6 +230,15 @@ GOLDEN_ROUTES = {
     ("/api/seans-sablonlari/{kimlik}", "PUT"),
     ("/api/seans-sablonlari/{kimlik}", "DELETE"),
     ("/api/seans-sablonlari/{kimlik}/yukle", "POST"),
+    # 2026-12-30: 2.4.5 #E1 (Y812) kedi kesiti hesabı + Elmer paketinin indirilmesi / kaldırılması:
+    ("/api/simulation/cat-runs", "POST"),
+    ("/api/simulation/cat-runs/{run_id}", "GET"),
+    ("/api/simulation/cat-runs/{run_id}", "DELETE"),
+    ("/api/simulation/cat-runs/{run_id}/result", "GET"),
+    ("/api/simulation/elmer", "GET"),
+    ("/api/simulation/elmer", "DELETE"),
+    ("/api/simulation/elmer/download", "POST"),
+    ("/api/simulation/elmer/download", "DELETE"),
     ("/api/update/apply", "POST"),
     ("/api/update/rollback", "POST"),
     ("/api/update/status", "GET"),
@@ -332,4 +341,5 @@ def test_route_contract_unchanged():
     # → 159 (+1 INC-D-20 yara modeli modül açılınca ısıtma: ai/vision/scratch/isit POST), 2026-12-24 (R243 B:G5b-4a)
     # → 161 (+2 DS-08: ai/log/delete_bulk POST + history/pemf_vet_klasoru/ac POST), 2026-12-28 (2.4.4 d24/sunucu)
     # → 163 (+2 BG79: session/interrupted GET + /{session_id}/seen POST), 2026-12-28 (2.4.4 d24/sunucu)
-    assert len(current) == len(beklenen) == 163 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 171 (+8 simülasyon hesabı: simulation/cat-runs POST, /{run_id} GET+DELETE, /result GET · simulation/elmer GET+DELETE, /download POST+DELETE), 2026-12-30 (2.4.5 #E1 · Y812)
+    assert len(current) == len(beklenen) == 171 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

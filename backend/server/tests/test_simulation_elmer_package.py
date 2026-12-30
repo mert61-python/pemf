@@ -41,6 +41,7 @@ class _Server:
     def __init__(self, data: bytes):
         self.data, self.cut, self.ranges, self.error, self.gate = data, None, True, None, None
         self.requests: list[dict] = []
+        self.reads = 0
 
     def __call__(self, url, timeout, headers):
         assert url == ep.URL
@@ -66,6 +67,7 @@ class _Response:
 
     def read(self, size):
         server = self.server
+        server.reads += 1
         if server.gate is not None:
             server.gate.wait(10)
         if server.cut is not None and self.position >= server.cut:
@@ -207,7 +209,7 @@ def test_cancel_deletes_the_part_and_returns_without_waiting_for_the_network(kit
     assert time.monotonic() - started < 2 and kit.package.status()["durum"] == "yok"
     kit.server.gate.set()
     assert (_finish(kit.package)["durum"], kit.package.status()["neden"]) == ("yok", "")
-    assert list(kit.root.iterdir()) == []
+    assert kit.server.reads <= 1 and list(kit.root.iterdir()) == []  # gerisi indirilmez
     kit.package.start()  # vazgeçtikten sonra yeniden indirilebilir
     assert _finish(kit.package)["durum"] == "hazir"
 

@@ -4,14 +4,14 @@
   * `GET / DELETE /elmer`, `POST / DELETE /elmer/download` — Elmer'in durumu, indir, vazgeç, kaldır (`elmer_package.py`).
   * `POST /cat-runs`, `GET / DELETE /cat-runs/{id}`, `GET /cat-runs/{id}/result` — hocanın kedi kesiti hesabı (`cat_runs.py`).
 Karta / seansa / veritabanına dokunmaz, port açmaz. Hata yanıtı `{"detail": <istek dilinde metin>}` + `X-PEMF-Neden: <kod>`.
-D5: gövdesiz POST yalnız `application/json` isteğini yürütür (başka sayfadan ön-uçuşsuz istek indirme başlatamaz).
+D5: iki POST da yalnız `application/json` isteğini yürütür (başka sayfadan ön-uçuşsuz istek indirme ya da hesap başlatamaz).
 """
 
 from __future__ import annotations
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, HTTPException, Path, Request
+from fastapi import APIRouter, HTTPException, Path, Request
 from fastapi.responses import JSONResponse
 
 from pemf_backend.common import translate as ceviri
@@ -96,7 +96,7 @@ def elmer_remove() -> dict:
 
 
 @router.post("/cat-runs", status_code=202)
-def run_start(body: Annotated[Any, Body()] = None) -> dict:
+def run_start(body: dict[str, Any]) -> dict:
     try:
         settings = cat_field.cat_settings(body)
     except ValueError as e:
