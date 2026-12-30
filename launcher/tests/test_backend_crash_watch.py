@@ -20,7 +20,7 @@ _needs_node = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason
 
 _EYE = r"""
 $("bar").appendChild(document.createElement("i")); for (const id of ["error", "notice", "fw-unread"]) $(id).hidden = true; // sayfadaki başlangıç
-const look = () => ({ running: appRunning, title: $("t-ready-title").textContent, lead: $("t-ready-lead").textContent, button: $("t-start").textContent,
+const look = () => ({ running: appRunning, title: $("t-ready-title").textContent, lead: $("t-ready-lead").textContent, button: $("t-start").textContent, tick: !$("ready-check").hidden,
   err: $("error").hidden ? null : $("error").textContent, note: $("notice").hidden ? null : $("notice").textContent, state: backendState });
 const poll = async (d) => { CEVAP.arka_uc_durumu = d; await aralikTik(); return look(); };
 const RESTARTING = (n) => ({ durum: "yeniden_basliyor", deneme: n, azami: 3 });
@@ -64,9 +64,10 @@ def test_KRITIK_41_crash_is_SAID_then_recovery_or_restart_button(tmp_path, lang)
     ):
         seen = out[when]
         assert seen["running"] is False, f"#41 {when}: arka uç kapalıyken ekran 'çalışıyor' diyor: {seen}"
+        assert seen["tick"] is False, f"#41 {when}: program kapalıyken yeşil onay işareti duruyor"
         assert seen["err"] == _text(lang, key, **values), seen
         assert seen["lead"] == _text(lang, "crashLead") and seen["button"] == _text(lang, "restartApp"), seen
-    assert out["back"]["running"] is True and out["back"]["err"] is None, out["back"]
+    assert out["back"]["running"] is True and out["back"]["err"] is None and out["back"]["tick"] is True, out["back"]
     assert out["back"]["note"] == _text(lang, "crashRestarted"), "yeniden açıldığı ve seansın durduğu söylenmedi"
     assert out["later"]["note"] is None, "aynı yeniden başlatma ikinci kez bildirildi"
     assert out["starts"] == 1 and out["restarted"]["running"] is True and out["restarted"]["err"] is None, out

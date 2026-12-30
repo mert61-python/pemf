@@ -718,7 +718,7 @@
           <div class="ready-main">
             <div class="ready-left">
               <div class="ready-head">
-                <span class="check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="check" id="ready-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
                 <h2 class="title" id="t-ready-title">Hazır!</h2>
               </div>
               <div class="ready-line">
@@ -2081,6 +2081,7 @@
         $("t-ready-lead").textContent = appRunning ? x.runningLead : crashShown() ? x.crashLead : x.readyLead;
         $("t-ready-lead").className = appRunning ? "lead run" : "lead";
         $("t-ready-title").textContent = appRunning || crashShown() ? "PEMF Vet" : x.readyTitle;
+        $("ready-check").hidden = crashShown(); // #41: program kapalıyken yeşil onay işareti durmaz
         if (typeof drawClosedMessage === "function") drawClosedMessage();
       }
 

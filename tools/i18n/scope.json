@@ -370,7 +370,7 @@
    "aciklama": "launcher Rust iletileri — çekirdek (launcher/core)",
    "durum": "tamam",
    "metin": 139,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 24
   },
   {
    "ad": "launcher-11d-nsis",
@@ -19217,6 +19217,41 @@
      "turler": [
       "rust-sablon"
      ]
+    },
+    {
+     "metin": "arka uc durdu (bu baslatici acmamisti) -> yeniden baslatilmadi, kullaniciya soylendi",
+     "gerekce": "#41 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust"
+     ]
+    },
+    {
+     "metin": "arka uc beklenmedik kapandi: port={{port}} {{kod}}",
+     "gerekce": "#41 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "arka uc yeniden acilamadi -> kullaniciya 'Yeniden baslat' sunuldu",
+     "gerekce": "#41 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust"
+     ]
+    },
+    {
+     "metin": "arka uc yeniden acildi: port={{port}}",
+     "gerekce": "#41 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "arka uc yeniden acilamadi: {{deger1}}",
+     "gerekce": "#41 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust-sablon"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -19322,6 +19357,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "launcher/core/src/backend_watch.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "#41 (2.4.5): arka uç bekçisi — kullanıcıya görünen metin YOK (iletiler launcher/i18n `ui.crash*`)"
   },
   "launcher/core/src/lang.rs": {
    "yuzey": "launcher",
@@ -19653,6 +19699,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "launcher/core/src/offline_account.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "#40 (2.4.5): çevrimdışı açma kaydı — kullanıcıya görünen metin YOK"
+  },
   "launcher/core/src/update_approval.rs": {
    "yuzey": "launcher",
    "grup": "launcher-11c-rust-cekirdek",
@@ -19793,7 +19850,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "eski model dosyalari silindi: {{deger1}} dosya, {{deger2}} MB",
+     "gerekce": "#56 oturum tanı günlüğü satırı (`launcher_oturum.log`) — ekranda gösterilmez",
+     "turler": [
+      "rust-sablon"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "DK (istem 61) madde 1–2: profil dosya listesi + yetim temizliği — kullanıcıya görünen metin YOK (hata metni flow.rs `silme_hatasi` / katalog)"
   },
