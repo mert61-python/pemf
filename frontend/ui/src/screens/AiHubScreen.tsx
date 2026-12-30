@@ -1501,7 +1501,10 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
     <View style={styles.satir}>
       <Button grow variant="secondary" icon={<FileDown />} label={t("ai.disaAktar.csvIndir")} onPress={async () => {
         const show = startJob(`csv:${dosyaAdi}`, showToast);
-        if (!(await csvIndir(dosyaAdi, csv()))) show(t("ai.disaAktar.olmadi"), "error");
+        const saved = await csvIndir(dosyaAdi, csv());
+        if (!saved) show(t("ai.disaAktar.olmadi"), "error");
+        else if (saved.place === "reports") show(t("seans.indir.raporlaraKaydedildi", { ad: saved.name }), "success");
+        else if (saved.place === "downloads") show(t("ai.disaAktar.indirilenlere", { ad: saved.name }), "success"); // telefonda paylaşım sayfası kendisi söyler
       }} />
       <Button grow variant="secondary" icon={web ? <Copy /> : <Share2 />} label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
         const show = startJob(`copy:${dosyaAdi}`, showToast);

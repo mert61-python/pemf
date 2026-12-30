@@ -4,7 +4,7 @@
  * yazıyordu; üç odak fantomun dışındaydı. SÖZLEŞME: kalınlık yokken "doğrulanmadı" + ne yapılacağı + "5 olası odak"; kalınlık girilip yeniden
  * bakılınca yazı yeniden hesaplanır. Dosyadan fotoğraf ve "güvenilir değil" yazısı eskisi gibi; odak listesi ve CSV hiç değişmez.
  */
-const mockIndir = jest.fn(async (_ad: string, _metin: string) => true);
+const mockIndir = jest.fn(async (name: string, _metin: string) => ({ place: "shared", name }));
 jest.mock("@/utils/resultExport", () => ({ ...jest.requireActual("@/utils/resultExport"), csvIndir: (a: string, m: string) => mockIndir(a, m) }));
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),

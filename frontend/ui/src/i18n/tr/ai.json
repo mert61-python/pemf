@@ -227,6 +227,7 @@
   },
   "disaAktar": {
     "csvIndir": "CSV indir",
+    "indirilenlere": "İndirilenler klasörüne indiriliyor: {{ad}}",
     "kopyala": "Panoya kopyala",
     "kopyalandi": "Panoya kopyalandı.",
     "olmadi": "Dışa aktarılamadı — tarayıcı / telefon izin vermedi. Yeniden deneyin.",
