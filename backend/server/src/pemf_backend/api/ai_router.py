@@ -189,6 +189,20 @@ def _petri_reject_message(plausibility) -> str:
     return ai_gate_text.petri_ret_metni(plausibility)
 
 
+async def _petri_ret(plausibility, img=None, *, file=None, image_base64=None) -> HTTPException:
+    """Petri makullik reddi. #20: plaka KARANLIK diye bulunamadıysa "bu petri fotoğrafı değil" denmez. Mikroservis yolunda kare elde kalmaz
+    (`_kapili_devret` onu devretti), ret anında yeniden okunur."""
+    if img is None:
+        if file is not None:
+            await file.seek(0)
+        img = await _decode_image(file, image_base64, label="em_petri_ret")
+    from pemf_backend.ai import image_domain as _imgdom
+
+    if _imgdom.cok_karanlik(img):
+        return _nedenli_ret(422, GORUNTU_KARANLIK, ai_gate_text.karanlik_metni())
+    return _nedenli_ret(422, GORUNTU_TURU, _petri_reject_message(plausibility))
+
+
 from pemf_backend.common.path_utils import ai_paket_koku
 
 # AI paketini (`pemf_ai`) taşıyan dizin içe aktarma yoluna girer.
@@ -324,7 +338,8 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
 
         _imgdom.check(img, label)
     except _ImgDomainMismatch as _dm:
-        raise HTTPException(status_code=422, detail=ai_gate_text.alan_ret_metni(_dm)) from None
+        _kod = GORUNTU_KARANLIK if isinstance(_dm, _imgdom.GoruntuKaranlik) else GORUNTU_TURU  # 2.4.5 #20
+        raise _nedenli_ret(422, _kod, ai_gate_text.alan_ret_metni(_dm)) from None
     except HTTPException:
         raise
     except Exception:
@@ -1550,6 +1565,8 @@ def _arastirma_aipro_kapisi(saglayici) -> None:
 NEDEN_BASLIGI = "X-PEMF-Neden"
 #: #11 / #57: istenen hedef numarası seçili modelde yok (ret başlığı + hazırlık yanıtının `neden` alanı)
 HEDEF_UYMUYOR = "hedef_uymuyor"
+#: #20: fotoğraf analizi uçlarının 422'si — fotoğraf karanlık / modülün beklediği türde değil
+GORUNTU_KARANLIK, GORUNTU_TURU = "goruntu_karanlik", "goruntu_turu"
 
 
 def _nedenli_ret(status: int, kod: str, metin: str) -> HTTPException:
@@ -5522,7 +5539,7 @@ async def analyze_em_petri(
             # aynen çalıştırır) ve JSON `error` alanıyla telden geçer. Burada da 422'ye çevrilmeli;
             # aksi halde GPU dağıtımında kullanıcı yine sessiz bir "no_detection" görürdü.
             if isinstance(_remote, dict) and _remote.get("error") == _PETRI_NOT_PLATE:
-                raise HTTPException(status_code=422, detail=_petri_reject_message(_remote.get("plausibility")))
+                raise await _petri_ret(_remote.get("plausibility"), file=file, image_base64=image_base64)
             return _panel_adlarini_cevir(_remote, _PETRI_PANEL_ADLARI)  # I18NI-A3.2
         img = await _decode_image(file, image_base64, label="em_petri")
 
@@ -5554,7 +5571,7 @@ async def analyze_em_petri(
         # alamadığını anlamaz, tekrar dener). 422 + NE yapması gerektiğini söyleyen Türkçe mesaj.
         # `_ai_fail` HTTPException'ı aynen geçirir → aşağıdaki except bunu 500'e çevirmez.
         if result.error == _PETRI_NOT_PLATE:
-            raise HTTPException(status_code=422, detail=_petri_reject_message(result.plausibility))
+            raise await _petri_ret(result.plausibility, img)
 
         if result.success:
             # I18NI-A3.3: görsel metni istek dilinde (fantom ucuyla aynı).

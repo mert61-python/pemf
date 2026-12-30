@@ -445,6 +445,27 @@ class YuzIcinTermal(DomainMismatch):
         return YUZ_TERMAL_MESAJI
 
 
+#: 2.4.5 #20: gri tonların %99'luk dilimi (en parlak %1'in alt sınırı) bunun altındaysa görüntü KARANLIKTIR. ÖLÇÜLDÜ (30-12, depo + model
+#: test görüntüleri): karartılınca "gri" sayılan fotoğraflar 5–101, gerçek CT kesitleri 216–238. Ortalama ayırmaz (CT 18–23, karanlık oda 3–56).
+_KARANLIK_P99 = 120.0
+
+KARANLIK_MESAJI = "Fotoğraf çok karanlık — ışığı açıp yeniden çekin."
+
+
+class GoruntuKaranlik(DomainMismatch):
+    """#20: renkli beklenen uca KARANLIK fotoğraf geldi. Karanlıkta kanal farkı `_ACHROMATIC_CHROMA`nın altına iner, her fotoğraf "gri tonlamalı
+    tıbbi görüntü" sayılır; ret aynı kalır (analiz yapılmaz) ama neden doğru söylenir."""
+
+    def user_message(self) -> str:
+        return KARANLIK_MESAJI
+
+
+def cok_karanlik(img: np.ndarray) -> bool:
+    """Görüntünün hiçbir yeri aydınlık değil mi (bkz. `_KARANLIK_P99`)? Saf, yan etkisiz."""
+    gri = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    return float(np.percentile(gri, 99)) < _KARANLIK_P99
+
+
 def termal_girdi_dogrulamasi(img: np.ndarray) -> dict:
     """Termal yanıtına eklenen girdi doğrulaması: {durum, dogrulandi, uyari, yon_notu, olcum}. Arayüz yalnız GÖSTERİR (kural burada).
 
@@ -679,6 +700,8 @@ def check(img: np.ndarray, label: str) -> None:
     logger.warning(
         "ALAN UYUŞMAZLIĞI [%s]: beklenen=%s algılanan=%s ölçüm=%s", label, sorted(expected), detected, metrics
     )
+    if detected == GRAYSCALE and cok_karanlik(img):
+        raise GoruntuKaranlik(label, detected, expected, metrics)
     raise DomainMismatch(label, detected, expected, metrics)
 
 

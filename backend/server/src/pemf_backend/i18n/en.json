@@ -12,6 +12,7 @@
       "denetimCalismadi": "The image type (modality) check could not be run; the analysis was NOT PERFORMED so that no misleading result is produced from an image of the wrong type. Upload the image again; if the problem persists, send the server log to technical support.",
       "denetimKisa": "The image type (modality) check could not be run; the analysis was NOT PERFORMED.",
       "gri": "grayscale medical image (CT / X-ray / ultrasound)",
+      "karanlik": "The photo is too dark — turn on the light and take it again.",
       "renkli": "color photograph",
       "uyusmuyor": "This module expects {{bekl}}; the uploaded image looks like {{tespit}}. A result produced with the wrong image would be misleading — please upload an image of the right type.",
       "yuzTermal": "This is a thermal (heat) camera image — the facial pain assessment works on color photos. Take a color photo of the cat's face straight on."
