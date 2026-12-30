@@ -130,24 +130,24 @@ revoke all on public.modules, public.roles, public.role_modules, public.clinics,
 -- ── BAŞLANGIÇ VERİSİ (var olan satıra dokunulmaz) ────────────────────────────
 
 insert into public.modules (code, name_tr, name_en, sort, open_to_all) values
-  ('seans',            'Seans yönetimi',            'Session management',            1, true),
-  ('ai-pro-kedi',      'AI Pro (kedi)',             'AI Pro (cat)',                  2, false),
-  ('on-degerlendirme', 'Ön değerlendirme',          'Preliminary assessment',        3, false),
-  ('klinik-goruntu',   'Klinik görüntüleme',        'Clinical imaging',              4, false),
-  ('petri-fantom',     'Petri ve fantom deneyleri', 'Petri and phantom experiments', 5, false),
-  ('bobrek',           'Böbrek araştırma seti',     'Kidney research set',           6, false),
-  ('yara',             'Yara kapanma analizi',      'Wound closure analysis',        7, false),
-  ('simulasyon',       'Simülasyon',                'Simulation',                    8, false)
+  ('seans',            'Seans yönetimi',            'Session management',                 1, true),
+  ('ai-pro-kedi',      'AI Pro (kedi)',             'AI Pro (cat)',                       2, false),
+  ('on-degerlendirme', 'Ön değerlendirme',          'Preliminary assessment',             3, false),
+  ('klinik-goruntu',   'Klinik görüntüleme',        'Clinical imaging',                   4, false),
+  ('petri-fantom',     'Petri ve fantom deneyleri', 'Well plate and phantom experiments', 5, false),
+  ('bobrek',           'Böbrek araştırma seti',     'Kidney research set',                6, false),
+  ('yara',             'Yara kapanma analizi',      'Wound closure analysis',             7, false),
+  ('simulasyon',       'Simülasyon',                'Simulation',                         8, false)
 on conflict (code) do nothing;
 
 -- Roller ve dağılım TASLAKTIR (Y822-3); mimari gelince satırları değişir. İkisi de yalnız tablo BOŞKEN yazılır: sonradan sildiğiniz ya da
 -- değiştirdiğiniz satır yeniden çalıştırınca geri gelmez.
 insert into public.roles (code, name_tr, name_en, sort, manages)
 select v.* from (values
-  ('clinic_admin', 'Klinik yöneticisi', 'Clinic administrator', 1, true),
-  ('veterinarian', 'Veteriner',         'Veterinarian',         2, false),
-  ('technician',   'Teknisyen',         'Technician',           3, false),
-  ('researcher',   'Araştırmacı',       'Researcher',           4, false)
+  ('clinic_admin', 'Klinik yöneticisi', 'Clinic administrator',               1, true),
+  ('veterinarian', 'Veteriner',         'Veterinarian',                       2, false),
+  ('technician',   'Teknisyen',         'Technician',                         3, false),
+  ('researcher',   'Araştırmacı',       'Researcher',                         4, false)
 ) as v (code, name_tr, name_en, sort, manages)
  where not exists (select 1 from public.roles);
 
