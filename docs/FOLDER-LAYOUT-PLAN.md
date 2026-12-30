@@ -71,6 +71,7 @@ Kurulu üründeki yerler kaynak düzeninden bağımsızdır ve tek tabloda durur
 | `backend/ai/src/pemf_ai` | `pemf_ai` (derlenmiş `.pyd`; 2.4.x'e kadar `ai_hub`) |
 | `assets/models/ai_models` | `ai_models` |
 | `infra/deploy` | `deploy` |
+| `assets/release` | `board_firmware` (yalnız kart uyum kuralı ve kuralın önerdiği kart yazılımı imajı) |
 
 `ai_hub` adı **model verisinde** yaşamaya devam eder (`ai_hub/<modül>/<ağırlık>`): değişseydi klinikler ~2,5 GB modeli yeniden indirirdi.
 

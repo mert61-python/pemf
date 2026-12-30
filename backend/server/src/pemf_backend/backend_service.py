@@ -6,7 +6,6 @@ import os
 import signal
 import sys
 import threading
-import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -989,6 +988,8 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
     `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`; yeniden deneme:
     `backend/server/tests/test_board_check_offline_and_every_connection_Y809.py`."""
+    import time
+
     from pemf_backend.update import firmware_manager as fm
 
     bus = event_bus or get_event_bus()

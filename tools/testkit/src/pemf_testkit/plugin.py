@@ -414,14 +414,16 @@ def _fw_manifest_agi_kapali():
     Y809 (2.4.5): uygulamayla gelen kural ve imaj da kapalıdır (`PEMF_FW_PAKET=0`): kaynaktan koşarken onlar bu deponun dosyalarıdır ve
     internetsiz kolu "kart güncellenir"e çevirirdi — sahte yakıcı kurmayan bir test takılı GERÇEK karta yazabilirdi. Paket kolunu ölçen kapı
     anahtarı kendisi siler: backend/server/tests/test_board_check_offline_and_every_connection_Y809.py. Süreç içi deneme kayıtları (aynı
-    kartı aynı açılışta ikinci kez yazmama) testler arasında SIZMAZ.
+    kartı aynı açılışta ikinci kez yazmama) ve son kart kararı (kuralın ağdan mı paketten mi geldiği) testler arasında SIZMAZ.
     `_kabin_kamerasi_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = {ad: os.environ.get(ad) for ad in ("PEMF_FW_MANIFEST_AG", "PEMF_FW_PAKET")}
-    os.environ.update(dict.fromkeys(once, "0"))
+    for ad in once:
+        os.environ[ad] = "0"
     fm = sys.modules.get("pemf_backend.update.firmware_manager")
     if fm is not None:
         fm._surec_denemeleri.clear()
         fm._surec_kurtarmalari.clear()
+        fm._kart.update(durum=None, eylem=fm.EY_YOK, ag_okundu=True)
     try:
         yield
     finally:

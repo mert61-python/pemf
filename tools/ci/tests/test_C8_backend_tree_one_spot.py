@@ -89,14 +89,18 @@ def test_KRITIK_kaynaktan_kosarken_paket_ici_klasorler_BACKEND_SERVERda_bulunur(
     # derlemenin okuduğu kaynak = çalışma anının okuduğu kaynak
     girdiler = {h: k for k, h in (*package_contract.ZORUNLU_GIRDILER, *package_contract.URETILEN_GIRDILER)}
     for ad, yer in package_paths.KAYNAK_DIZINI.items():
-        beklenen = (
-            "backend/ai/src/pemf_ai"
-            if ad == package_paths.KORUMALI_PAKET
-            else f"backend/server/{'modules' if ad == 'moduller' else ad}"
-        )
+        beklenen = {
+            package_paths.KORUMALI_PAKET: "backend/ai/src/pemf_ai",
+            package_paths.KART_YAZILIMI: "assets/release",  # Y809: kart uyum kuralı + imajı yayın hazırlığının dosyalarıdır
+            "moduller": "backend/server/modules",
+        }.get(ad, f"backend/server/{ad}")
         assert (KOK / yer).is_dir() and yer == beklenen
         for hedef, kaynak in girdiler.items():
             if hedef == ad or hedef.startswith(ad + "/"):
+                if (
+                    KOK / kaynak
+                ).is_file():  # tek dosya hedef KLASÖRE konur (kart uyum kuralı): okunan yer dosyanın klasörüdür
+                    kaynak = kaynak.rsplit("/", 1)[0]
                 assert kaynak == yer + hedef[len(ad) :], f"{hedef}: derleme {kaynak}, sunucu {yer} okuyor"
 
 
