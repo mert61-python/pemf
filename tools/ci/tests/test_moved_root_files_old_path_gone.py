@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -28,7 +29,7 @@ TARIHI = re.compile(
     r"^(?:CHANGELOG\.md|docs/(?:audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
     r"xai-integration-plan)\.md)$"
 )
-#: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad, kilit başlığı): dosya → satırda geçen parça.
+#: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad): dosya → satırda geçen parça.
 PAKET_ICI = {
     "tools/build/make_base_zip.py": (
         "LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md'",
@@ -41,10 +42,6 @@ PAKET_ICI = {
     ),
     "tools/ci/package_path_base.json": ('"THIRD_PARTY_LICENSES.md",',),
     "launcher/app/tauri.conf.json": ('": "THIRD_PARTY_LICENSES.md"',),
-    # Kilit dosyasının baytı çevrimdışı paketin kimliğidir (`lock_hash.py:kilitsha8`): başlığındaki kaynak ADI aynen kalır.
-    "tools/python/requirements-test.txt": ("# Grup: test · kaynak: requirements-test.txt",),
-    "tools/python/requirements-dev.txt": ("# Grup: dev · kaynak: requirements-dev.txt",),
-    "tools/python/lock_hash.py": ('"test": "requirements-test.txt', '"dev": "requirements-dev.txt'),
 }
 BU_DOSYA = "tools/ci/tests/test_moved_root_files_old_path_gone.py"
 _AD = r"(requirements(?:-dev|-test)?\.txt|BUILD\.md|THIRD_PARTY_LICENSES\.md)(?![\w-])"
@@ -60,6 +57,12 @@ def _izlenen() -> list[str]:
     return [x.decode("utf-8") for x in c.stdout.split(b"\x00") if x]
 
 
+def _komsu_mu(kok: Path, rel: str, ad: str) -> bool:
+    """Aynı ya da üst klasörde (depo kökü hariç) o adda dosya varsa yalın ad onu gösterir: `docs/` içinde `BUILD.md`, `tools/python/`
+    içindeki hash'li kilitler. `upstream/` altındaki üst kaynak kopyası kendi deposunun yollarını anar."""
+    return "/upstream/" in rel or any((kok / ust / ad).is_file() for ust in Path(rel).parents if ust != Path("."))
+
+
 def _eski_yol_mu(rel: str, satir: str) -> bool:
     for p in PAKET_ICI.get(rel, ()):  # yalnız parçanın kendisi düşer; satırın kalanı (ör. Tauri kaynağı) yine aranır
         satir = satir.replace(p, "")
@@ -67,8 +70,7 @@ def _eski_yol_mu(rel: str, satir: str) -> bool:
     for m in GORELI.finditer(satir):
         if m.group(1) == "../" * derinlik or (m.group(1) == "./" and not derinlik):
             return True
-    komsu = rel.startswith("docs/") and derinlik == 1
-    return any(not (komsu and m.group(1) == "BUILD.md") and rel != TASINAN[m.group(1)] for m in YALIN.finditer(satir))
+    return any(not _komsu_mu(KOK, rel, m.group(1)) for m in YALIN.finditer(satir))
 
 
 def _kalanlar(dosyalar: list[str]) -> list[str]:
@@ -109,6 +111,7 @@ def test_CRITICAL_old_root_paths_are_gone():
         ("README.md", "[lisanslar](./THIRD_PARTY_LICENSES.md)"),
         ("launcher/app/tauri.conf.json", '      "../../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",'),
         ("tools/build/make_base_zip.py", "open('THIRD_PARTY_LICENSES.md')"),
+        ("tools/python/lock_hash.py", 'd["uretim"] = kok / "requirements.txt"'),
     ],
 )
 def test_old_path_forms_are_caught(rel, satir):
@@ -126,6 +129,8 @@ def test_old_path_forms_are_caught(rel, satir):
         ("launcher/app/tauri.conf.json", '"../../docs/licenses/THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",'),
         ("launcher/core/tests/upgrade_drill.rs", '    "PEMF_Backend/THIRD_PARTY_LICENSES.md",'),
         ("tools/build/make_base_zip.py", "LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md']"),
+        ("tools/python/lock_hash.py", '    "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",'),
+        ("frontend/dema-simulator/upstream/README.md", "python -m pip install -r requirements.txt"),
     ],
 )
 def test_new_path_and_installed_names_are_not_flagged(rel, satir):
