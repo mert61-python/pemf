@@ -262,7 +262,7 @@
    "aciklama": "jeton / abonelik / erişim",
    "durum": "tamam",
    "metin": 18,
-   "dosyaSayisi": 8
+   "dosyaSayisi": 9
   },
   {
    "ad": "arayuz-09-yardimci",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 155
+   "dosyaSayisi": 156
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -8549,6 +8549,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/config/moduleCatalog.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-08-jeton",
+   "sira": 8,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y823): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/config/fgsAutonomous.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
@@ -9073,6 +9084,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/hooks/useModule.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y823): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/hooks/useNetworkReachability.ts": {
    "yuzey": "arayuz",

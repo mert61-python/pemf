@@ -1,0 +1,12 @@
+{
+  "name": {
+    "aiProCat": "AI Pro (cat)",
+    "assessment": "Preliminary assessment",
+    "clinicalImaging": "Clinical imaging",
+    "kidney": "Kidney research set",
+    "petriPhantom": "Petri and phantom experiments",
+    "session": "Session management",
+    "simulation": "Simulation",
+    "wound": "Wound closure analysis"
+  }
+}
