@@ -54,7 +54,7 @@ it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve 
   gosterimiBosalt();
   bolumleriKaydet();
   expect((["masaustu", "telefon"] as const).map((c) => [kimlikler("researcher", c), kimlikler("pet_owner", c), gosterimBolumu(c, null)?.id])).toEqual([
-    [["at1", "a1", "a2", "a3", "a4"], ["sp1"], "gosterim"], [["at1"], ["st1", "st2", "st3", "st4"], "gosterim"],
+    [["at1", "a1", "a2", "a3", "a4", "sim"], ["sp1"], "gosterim"], [["at1", "sim"], ["st1", "st2", "st3", "st4"], "gosterim"],
   ]);
 });
 
@@ -67,8 +67,8 @@ describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) ba�
   };
 
   it("tablet uygulaması A1 / A2'yi listelemez (ana düğme orada hep soluk), önce AT1'i (izleme ve durdurma, K-e68) gösterir; bilgisayarda A1–A4", () => {
-    expect((["android", "ios"] as const).map((os) => listelenen(os, "masaustu"))).toEqual([["at1", "a3", "a4"], ["at1", "a3", "a4"]]);
-    expect([listelenen("web", "masaustu"), listelenen("android", "telefon")]).toEqual([["a1", "a2", "a3", "a4"], ["at1"]]);
+    expect((["android", "ios"] as const).map((os) => listelenen(os, "masaustu"))).toEqual([["at1", "a3", "a4", "sim"], ["at1", "a3", "a4", "sim"]]);
+    expect([listelenen("web", "masaustu"), listelenen("android", "telefon")]).toEqual([["a1", "a2", "a3", "a4", "sim"], ["at1", "sim"]]);
   });
 
   it("KRİTİK (K-e68): tablette ve telefonda AYNI dersin adımları; metin cihazın adını söylemez (tablette 'telefon' yazmaz)", async () => {

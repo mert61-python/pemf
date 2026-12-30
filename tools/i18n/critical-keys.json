@@ -1288,7 +1288,7 @@
    "anahtar": "dema.egitimEtiketi",
    "tur": "donanim",
    "kaynak": "frontend/ui/src/screens/DemaSimulatorScreen.tsx",
-   "aciklama": "K-5 bekleyen: Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez."
+   "aciklama": "Y812: Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez."
   },
   {
    "yuzey": "arayuz",

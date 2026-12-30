@@ -21,12 +21,14 @@ import {
   durumIletisi,
   hazirBilgisi,
   type HazirBilgisi,
+  type IkizYetenegi,
 } from "@/services/twinBridge";
 
 const ayniHazir = (a: HazirBilgisi | null, b: HazirBilgisi) =>
   !!a && a.surum === b.surum && a.yetenekler.join(",") === b.yetenekler.join(",");
 
-export function useTwinBridge(gonder: ((metin: string) => void) | null): {
+/** `yalniz` (Y812, Simülasyon sayfası): sayfa ne isterse istesin bobin durumu dışında yalnız bu yetenekler gider, alan haritası gitmez. */
+export function useTwinBridge(gonder: ((metin: string) => void) | null, yalniz?: readonly IkizYetenegi[]): {
   gelen: (veri: unknown) => void;
   hazir: boolean;
   hazirBilgi: HazirBilgisi | null;
@@ -40,7 +42,7 @@ export function useTwinBridge(gonder: ((metin: string) => void) | null): {
   bagliRef.current = wsConnected;
   const [hazirBilgi, setHazirBilgi] = useState<HazirBilgisi | null>(null);
   const hazir = hazirBilgi !== null;
-  const harita = useFieldMap(hazir && gonder !== null);
+  const harita = useFieldMap(!yalniz && hazir && gonder !== null);
 
   const guvenliGonder = useCallback(
     (o: object) => {
@@ -108,8 +110,10 @@ export function useTwinBridge(gonder: ((metin: string) => void) | null): {
   );
 
   const gelen = useCallback((veri: unknown) => {
-    const b = hazirBilgisi(veri);
-    if (b) setHazirBilgi((once) => (ayniHazir(once, b) ? once : b));
-  }, []);
+    const istenen = hazirBilgisi(veri);
+    if (!istenen) return;
+    const b = yalniz ? { ...istenen, yetenekler: istenen.yetenekler.filter((y) => yalniz.includes(y)) } : istenen;
+    setHazirBilgi((once) => (ayniHazir(once, b) ? once : b));
+  }, [yalniz]);
   return { gelen, hazir, hazirBilgi };
 }

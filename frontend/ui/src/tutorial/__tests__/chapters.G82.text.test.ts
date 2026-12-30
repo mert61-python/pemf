@@ -38,8 +38,8 @@ afterAll(async () => {
 });
 
 it("veteriner bölümleri iki cihazda da kayıtlı, sırasıyla ve bir kez", () => {
-  expect(kayitliBolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5", "v6", "v7"]);
-  expect(kayitliBolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt3", "vt4"]);
+  expect(kayitliBolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5", "v6", "v7", "sim"]); // sim: ortak Simülasyon bölümü (Y812)
+  expect(kayitliBolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt3", "vt4", "sim"]);
 });
 
 it.each([["tr", /alt menü|alttaki (Seans|Deney|Geçmiş)/i], ["en", /bottom menu|(Session|Experiment|History) (below|at the bottom)/i]])(

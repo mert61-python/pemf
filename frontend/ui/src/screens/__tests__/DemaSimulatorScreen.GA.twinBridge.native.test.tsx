@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * GA (istem 53) A4 — Simülasyon sekmesi ikiz köprüsü (MOBİL WebView): yüklenince `WebView.postMessage` ile `pemf.ikiz.durum`; mevcut
- * yükseklik iletisi AYNEN çalışır; `pemf.ikiz.hazir` → alan aboneliği; başka ileti yok sayılır.
+ * GA (istem 53) A4 · Y812 — Simülasyon sekmesi köprüsü (MOBİL WebView): Studio `pemf.ikiz.hazir` deyince `WebView.postMessage` ile
+ * `pemf.ikiz.durum` (2 Hz); el sıkışmadan önce ileti yok; sunucunun alan haritası istenmez; tanınmayan ileti yok sayılır.
  */
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 const mockWV: { props: Record<string, any> | null; gonderilen: string[] } = { props: null, gonderilen: [] };
@@ -26,23 +26,21 @@ import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { DemaSimulatorScreen } from "@/screens/DemaSimulatorScreen";
 
-it("GA: mobil WebView — yüklenince durum, yükseklik iletisi korunur, hazir → abonelik", () => {
+it("GA · Y812: mobil WebView — el sıkışmadan sonra 2 Hz durum, alan haritası aboneliği yok", () => {
   jest.useFakeTimers();
   try {
     mockCtx.snapshot = { stm: "online", coils: [] };
     const u = render(<DemaSimulatorScreen />);
-    act(() => jest.advanceTimersByTime(1000));
-    expect(mockWV.gonderilen).toEqual([]);
     act(() => mockWV.props!.onLoadStart());
     act(() => mockWV.props!.onLoadEnd());
-    expect(mockWV.gonderilen.map((m) => JSON.parse(m).tur)).toEqual(["pemf.ikiz.durum"]);
-    act(() => mockWV.props!.onMessage({ nativeEvent: { data: "1840" } })); // DEMA yükseklik iletisi
-    expect(mockCtx.alanAbone).not.toHaveBeenCalled();
-    expect(JSON.stringify(u.toJSON())).toContain("1840");
+    act(() => jest.advanceTimersByTime(1500));
+    act(() => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.ikiz.komut"}' } }));
+    expect(mockWV.gonderilen).toEqual([]);
     act(() => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.ikiz.hazir","surum":1}' } }));
-    expect(mockCtx.alanAbone.mock.calls).toEqual([[true]]);
+    act(() => jest.advanceTimersByTime(1000));
+    expect(mockWV.gonderilen.map((m) => JSON.parse(m).tur)).toEqual(["pemf.ikiz.durum", "pemf.ikiz.durum", "pemf.ikiz.durum"]);
+    expect(mockCtx.alanAbone).not.toHaveBeenCalled();
     u.unmount();
-    expect(mockCtx.alanAbone.mock.calls).toEqual([[true], [false]]);
   } finally {
     jest.useRealTimers();
   }

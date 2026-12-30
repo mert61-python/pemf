@@ -52,6 +52,12 @@ def test_KRITIK_C6_taban_metinleri_DEFTERDEKI_dosyalara_DUSER_vakum_yok():
         var, toplam = dusen.get(m["yuzey"], (0, 0))
         dusen[m["yuzey"]] = (var + (m["dosya"] in DEFTER["dosyalar"]), toplam + 1)
     assert set(dusen) >= {"arayuz", "site", "sunucu", "launcher", "dema"}, dusen
+    # Y812 (2.4.5): simülasyon sayfası BÜTÜNÜYLE başka bir kaynak oldu (PEMF / DEMA Studio); tabanın bu yüzeydeki dosyaları taşınmadı, silindi.
+    # Yeni metinlerin sayfada Türkçe / İngilizce tam olduğunu `test_i18n_dema_infra.py` ile sayfanın kendi testleri ölçer.
+    kalan = [m["dosya"] for m in metinler if m["yuzey"] == "dema" and (KOK / m["dosya"]).exists()]
+    assert dusen.pop("dema")[0] == 0 and not kalan, (
+        f"eski simülasyon dosyası geri geldi, metinleri kıyaslanmalı: {kalan}"
+    )
     assert not {y: v for y, v in dusen.items() if v[0] < 0.9 * v[1]}, f"taban metinleri kıyas dışında kalıyor: {dusen}"
 
 

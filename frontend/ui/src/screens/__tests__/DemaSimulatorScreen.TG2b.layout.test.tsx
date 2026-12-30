@@ -2,7 +2,7 @@
 /**
  * TG2b (tasarım s. 62, 150) — Simülasyon ekranının düzeni:
  *  - Simülasyon sayfası dar içerikte tek sütundur → çerçeve daha yüksek; geniş içerikte pencereyle büyür (geç gelen genişlikte yeniden hesaplanır).
- *  - DEMA'da uygulama kendi başlık kartını ÇİZMEZ (sayfanın kendi başlığı ve yenile düğmesi var).
+ *  - Uygulama kendi başlık kartını ÇİZMEZ (sayfanın kendi başlığı var).
  */
 let mockSize: "sahteTelefon" | "sahteMasaustu" = "sahteTelefon";
 jest.mock("@/hooks/useResponsive", () => ({

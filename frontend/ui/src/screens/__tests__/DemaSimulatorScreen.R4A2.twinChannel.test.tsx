@@ -4,7 +4,7 @@
  * belgesi başka adrese gidip `load`'u askıda tutarsa (bitmeyen alt kaynak) iletileri süresiz okurdu; iletiler `hazir`dan önce de gidiyordu.
  * SÖZLEŞME: ikize el sıkışmadan (İLK `pemf.ikiz.hazir`) önce HİÇ ileti yok; `hazir`a yanıt olarak çerçeveye TEK `pemf.ikiz.kanal` + aktarılan
  * MessageChannel portu; sonraki bütün iletiler YALNIZ porttan (pencereye "*" ileti YOK); aynı çerçevede ikinci `hazir` yeni kanal AÇMAZ;
- * gezinme / yeniden yükleme / ekrandan çıkış portu KAPATIR. DEMA (köken hedefli) BİREBİR. Yerel yol: `.native.test.tsx`.
+ * gezinme / yeniden yükleme / ekrandan çıkış portu KAPATIR. Y812: Studio da aynı el sıkışmayı kullanır. Yerel yol: `.native.test.tsx`.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -30,13 +30,13 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { DemaSimulatorScreen, ikizKesifOnbellegi } from "@/screens/DemaSimulatorScreen";
+import { fakePort, type FakePort } from "@/screens/__tests__/simulatorFrame";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const KOKEN = "http://192.168.1.5:8000";
 const HAZIR = JSON.stringify({ tur: "pemf.ikiz.hazir", surum: 2, yetenekler: ["geometri", "kamera"] });
 
-type Port = { postMessage: jest.Mock; close: jest.Mock };
-type Kanal = { port1: Port; port2: { aktarilan: number } };
+type Kanal = { port1: FakePort; port2: { aktarilan: number } };
 
 describe("R4-A.2 ikiz köprüsü — web MessageChannel", () => {
   let dinleyiciler: ((e: unknown) => void)[];
@@ -67,7 +67,7 @@ describe("R4-A.2 ikiz köprüsü — web MessageChannel", () => {
     });
     eskiKanal = g.MessageChannel;
     g.MessageChannel = jest.fn(() => {
-      const k: Kanal = { port1: { postMessage: jest.fn(), close: jest.fn() }, port2: { aktarilan: kanallar.length + 1 } };
+      const k: Kanal = { port1: fakePort(), port2: { aktarilan: kanallar.length + 1 } };
       kanallar.push(k);
       return k;
     });
@@ -96,6 +96,7 @@ describe("R4-A.2 ikiz köprüsü — web MessageChannel", () => {
   async function ikizYuklu() {
     const u = ciz();
     await act(async () => {});
+    await act(async () => fireEvent.press(u.getByRole("tab", { name: T("dema.ikizBaslik") })));
     act(() => cerceve(u).props.onLoad());
     return u;
   }
@@ -172,14 +173,16 @@ describe("R4-A.2 ikiz köprüsü — web MessageChannel", () => {
     expect(kanallar[0].port1.close).toHaveBeenCalled();
   });
 
-  it("KARŞIT: DEMA (paket yok) BİREBİR — kanal yok, durum yüklenince çerçeve KÖKENİNE", async () => {
+  it("Y812: Studio (paket yok) — aynı el sıkışma: yüklenince ileti yok, hazir'dan sonra yalnız porttan", async () => {
     mockKesif.mockResolvedValue(false);
     const u = ciz();
     await act(async () => {});
     act(() => cerceve(u).props.onLoad());
-    expect(turler(son())).toEqual(["pemf.ikiz.durum"]);
-    expect(son().postMessage.mock.calls[0][1]).toBe(KOKEN);
-    expect(g.MessageChannel).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(1000));
+    expect(son().postMessage).not.toHaveBeenCalled();
+    await ilet(son(), HAZIR);
+    expect(son().postMessage).toHaveBeenCalledTimes(1);
+    expect(turler(kanallar[0].port1)).toEqual(["pemf.ikiz.durum"]);
     u.unmount();
   });
 });

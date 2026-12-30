@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 155
+   "dosyaSayisi": 159
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4435,9 +4435,31 @@
      "turler": [
       "oznitelik?"
      ]
+    },
+    {
+     "metin": "?yerel=1",
+     "gerekce": "Y812 sayfa adresinin sorgusu: tanımlayıcı",
+     "turler": [
+      "sablon-parcasi"
+     ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "DEMA Terapi Simülatörü",
+     "sonra": [
+      "dema.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ: sekmenin içi PEMF / DEMA Studio oldu, sayfanın adı ürün adıdır (Y812; 2.4.5 #S-1)"
+    },
+    {
+     "once": "Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez.",
+     "sonra": [
+      "dema.egitimEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ: A-37 etiketi yerine Y812 cümlesi (hesaplanmış değer, cihaz ölçümü değil, seans ayarı önermez; 2.4.5 #S-9)"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/screens/SensorMonitorScreen.tsx": {
@@ -9052,6 +9074,17 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
+  "frontend/ui/src/hooks/useStudioBridge.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
+  },
   "frontend/ui/src/hooks/useKeyboard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9356,6 +9389,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-23 veteriner bölümleri — metin yalnız t(ogreticiVeteriner.*)"
+  },
+  "frontend/ui/src/tutorial/sections/simulation.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.ogretici.*)"
   },
   "frontend/ui/src/tutorial/device.ts": {
    "yuzey": "arayuz",
@@ -9730,6 +9774,36 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
+  },
+  "frontend/ui/src/services/studioFiles.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, kullanıcı metni yok"
+  },
+  "frontend/ui/src/services/studioBridge.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "pemf-dema-studio",
+     "gerekce": "adı boş gelen dosyanın kayıt adı: ürün adı",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, kullanıcı metni yok"
   },
   "frontend/ui/src/services/downloadSource.ts": {
    "yuzey": "arayuz",
@@ -11009,6 +11083,20 @@
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "default-src 'none'; script-src {{k}} blob:; style-src {{k2}} 'unsafe-inline'; img-src {{k3}} blob: data:; font-src {{k4}} data:; connect-src {{deger5}}; worker-src blob:; frame-ancestors {{deger6}}; base-uri 'none'; form-action 'none'",
+     "gerekce": "Y812 simülasyon sayfası CSP üst bilgisi değeri: protokol",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "{{politika}}; sandbox allow-scripts allow-forms",
+     "gerekce": "Y812 simülasyon sayfası CSP `sandbox` yönergesi: protokol",
+     "turler": [
+      "donus"
      ]
     }
    ],

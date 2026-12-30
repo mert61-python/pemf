@@ -486,6 +486,10 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API DELETE Hatası [${response.status}]: ${url}`);
+      if (opts?.onHttpError) { // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
+        const govde = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+        opts.onHttpError(response.status, typeof govde?.detail === "string" && govde.detail.trim() ? govde.detail.trim() : undefined, govde);
+      }
       if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.silmeHatasi"));
       return fallback;
     }

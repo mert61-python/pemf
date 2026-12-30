@@ -37,7 +37,7 @@ beforeEach(() => {
 describe("SHP-12 e — ham adres yazılmaz", () => {
   it("KRİTİK: ekranda 'http://' / '127.0.0.1' / '/simulator/' geçen metin YOK; çerçeve yine yerel adresten yüklenir", () => {
     const u = render(<DemaSimulatorScreen />);
-    expect(yuklemeler).toEqual(["http://127.0.0.1:8000/simulator/index.html?dil=tr"]);
+    expect(yuklemeler).toEqual(["http://127.0.0.1:8000/simulator/index.html?yerel=1&dil=tr"]);
     expect(u.queryAllByText(/http:\/\/|127\.0\.0\.1|\/simulator\//)).toHaveLength(0);
     expect(u.queryAllByText(T("dema.yukleniyor"))).toHaveLength(1);
   });
