@@ -135,5 +135,8 @@ it("KARŞIT UX-083: kedi şeridinde ilerleme satırı YOK (kedi şeridi AYNEN)",
   await ilerle(3000);
   expect(u.queryByTestId("aipro-hazirlik-metni")).not.toBeNull();
   expect(u.queryByTestId("aipro-hazirlik-ilerleme")).toBeNull();
+  expect(u.queryByText("Konum ölçülüyor")).toBeNull(); // 2.4.5 #33: hayvan aranırken ölçüm yoktur
+  mockDurum = { ...mockDurum, subjectDetected: true };
+  await ilerle(3000);
   expect(u.getByText("Konum ölçülüyor")).toBeTruthy(); // GK6 B23: cümle yalnız örnek satırları çizilirken susar
 });

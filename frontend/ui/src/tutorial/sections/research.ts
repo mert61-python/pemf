@@ -5,7 +5,7 @@
  * - Hedefler ekrandaki GERÇEK öğeler; kapı `bolumler.G83.hedefler` her adımı gerçek ekranda dolaşır (TR + EN).
  * - AI Pro'nun hazırlığı, önerisi ve onayı ANLATILIR, canlandırılmaz: tanıtımda sunucuya hazırlık isteği gitmez, uydurma öneri gösterilmez.
  *   Ana düğmenin KABI vurgulanır (fantom kalınlığı girilmemiş cihazda düğme soluktur; soluk düğme hedef olmaz).
- * - Petri dozu teslimde KAPALI, yalnız doğrulanmış cihazda açık (`PEMF_ARASTIRMA_AIPRO`) → A2 kartın rozetini gösterir, sonrasını koşula bağlar.
+ * - Petri dozu teslimde AÇIK (Y805; `PEMF_ARASTIRMA_AIPRO=0` yalnız kapatır) → A2 karttan doğrudan plakayı koymaya ve öneriye geçer.
  * - Görüntü kutusu geniş ekranda model seçilince çizilir → kart kamera kutusundan ÖNCE anlatılır. Telefon genişliğindeki tarayıcıda kutu
  *   hazırlık başlayınca çıkar; adım orada vurgusuz okunur ([İleri] ile geçilir).
  * - AI Pro deneyi uygulamada (telefon VE tablet) başlatılamaz: kabin kamerası bilgisayara bağlı, `AiProPanel` ana düğmesi orada hep soluk →
