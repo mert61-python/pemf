@@ -317,7 +317,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(u.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
     expect(u.getByText("En olası · olası")).toBeTruthy();
     expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80"]); // TR önek biçimi
-    expect(u.getByText("Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
+    expect(u.getByText("Kararı sürükleyenler: Öksürük")).toBeTruthy();
     expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
@@ -338,7 +338,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(en.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
     expect(en.getByText("Most likely · likely")).toBeTruthy();
     expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80%"]); // EN sonek biçimi
-    expect(en.getByText("Decision drivers: Coughing ↑")).toBeTruthy();
+    expect(en.getByText("Decision drivers: Coughing")).toBeTruthy();
     expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, the average of a healthy cat was used: /)).toBeTruthy();
     const enKayit = logCagrisi();
     expect(enKayit).toHaveLength(1);
@@ -906,7 +906,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(tr.getByRole("header", { name: "1/2 örnekte KIRC işareti" })).toBeTruthy();
     expect(tr.getByText("Hasta sayısı 2")).toBeTruthy();
     expect(rowLabels(tr, "rna-tablo")).toEqual(["P1 · KIRC işareti · KIRC olasılığı %93 · Güven %93", "P2 · KIRC değil · KIRC olasılığı %20 · Güven %80"]);
-    expect(tr.getByText("Sürükleyen genler: VHL ↑ · EPAS1 ↓")).toBeTruthy();
+    expect(tr.getByText("Sürükleyen genler: VHL · Karşı yönde: EPAS1")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek RNA (KIRC)");
@@ -927,7 +927,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(en.getByRole("header", { name: "KIRC marker in 1/2 samples" })).toBeTruthy();
     expect(en.getByText("Number of patients 2")).toBeTruthy();
     expect(rowLabels(en, "rna-tablo")).toEqual(["P1 · KIRC marker · KIRC probability 93% · Confidence 93%", "P2 · Not KIRC · KIRC probability 20% · Confidence 80%"]);
-    expect(en.getByText("Driver genes: VHL ↑ · EPAS1 ↓")).toBeTruthy();
+    expect(en.getByText("Driver genes: VHL · Pointing the other way: EPAS1")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -973,7 +973,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(rowLabels(tr, "ckd-olasilik")).toEqual(["CKD olasılığı %87"]);
     expect(tr.getByText(/Girilen klinik değerlere göre model %87 olasılıkla kronik böbrek hastalığına \(CKD\) işaret ediyor\./)).toBeTruthy();
     expect(tr.getByText("Model: ExtraTrees")).toBeTruthy();
-    expect(tr.getByText("Kararı sürükleyenler: Kreatinin (mg/dL) ↑")).toBeTruthy();
+    expect(tr.getByText("Kararı sürükleyenler: Kreatinin (mg/dL)")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek Hastalığı (CKD)");
@@ -987,7 +987,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(rowLabels(en, "ckd-olasilik")).toEqual(["CKD probability 87%"]);
     expect(en.getByText(/According to the entered clinical values, the model indicates chronic kidney disease \(CKD\) with 87% probability\./)).toBeTruthy();
     expect(en.getByText("Model: ExtraTrees")).toBeTruthy();
-    expect(en.getByText("Decision drivers: Creatinine (mg/dL) ↑")).toBeTruthy();
+    expect(en.getByText("Decision drivers: Creatinine (mg/dL)")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);

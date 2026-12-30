@@ -42,6 +42,7 @@ import { groupFindings, individualMarks, readFindings, type FindingGroup, type F
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDoseRow";
+import { attributionText } from "@/utils/attributionText";
 import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/resultExport";
 import { measureText } from "@/utils/measureText";
 import { PermitBox, IzinNedeni, useIzinRed } from "@/components/domain/PermitBox";
@@ -1704,7 +1705,7 @@ const vitalGirildi = (v: string): boolean => !!formSayisi(v);
  *  Geniş tutuldu: ağır üşüme ve sıcak çarpması aralığın içinde kalır (modelin eğitim verisi 39,0 ± 0,6 °C). */
 const OLASI_ATES = { alt: 32, ust: 43 };
 
-/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
+/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük, Süre · Karşı yönde: Nabız" (yön sözle: `attributionText`). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
@@ -1717,7 +1718,7 @@ function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) =
     return belirtiler.length ? <Text style={styles.metin}>{t("ai.xai.enCokEtkileyen", { metin: belirtiler.join(", ") })}</Text> : null;
   }
   if (!etkenler.length) return null;
-  return <Text style={styles.metin}>{t("ai.xai.kararSurukleyenler", { metin: etkenler.map((oz) => `${etiketle(oz.feature)} ${oz.attribution >= 0 ? "↑" : "↓"}`).join(" · ") })}</Text>;
+  return <Text style={styles.metin}>{t("ai.xai.kararSurukleyenler", { metin: attributionText(t, etkenler.map((oz) => ({ name: etiketle(oz.feature), attribution: oz.attribution }))) })}</Text>;
 }
 /** Kayıttaki "4.5" → arayüz dilinde "4,5"; sayı değilse boş (form yanlış değerle dolmaz). */
 const kayittanSayi = (v: string | undefined): string => {
@@ -3744,7 +3745,7 @@ function RnaTablosu({ result }: { result: AiResult }) {
           extra: surukleyen.length ? (
             // Sahip 2026-09-12: genler iki satıra sığmayınca devamı üç noktanın arkasında kalıyordu.
             <ExpandableText style={styles.kucuk} satir={2} testID="xai-genler">
-              {t("ai.rna.surukleyenGenler", { genler: surukleyen.slice(0, 5).map((g) => `${g.gene} ${g.attribution >= 0 ? "↑" : "↓"}`).join("  ·  ") })}
+              {t("ai.rna.surukleyenGenler", { genler: attributionText(t, surukleyen.slice(0, 5).map((g) => ({ name: g.gene, attribution: g.attribution }))) })}
             </ExpandableText>
           ) : null,
         };

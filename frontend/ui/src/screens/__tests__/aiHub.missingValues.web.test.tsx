@@ -207,7 +207,7 @@ describe("böbrek hastalığı formu", () => {
     expect(govde()).not.toContain(T("ai.ckd.onceCekirdek"));
   });
 
-  it("durum paneli tek kopyadır ve sonuçtan sonra da durur; model adı gelmezse satırı yok; kararı zayıflatan etken ↓", async () => {
+  it("durum paneli tek kopyadır ve sonuçtan sonra da durur; model adı gelmezse satırı yok; kararı zayıflatan etken «Karşı yönde» yazar, ok yok (2.4.5 #18)", async () => {
     ozel = (yol) => (yol === "/ai/disease/kidney" ? [200, { status: "success", label: "ckd", prob_pct: 80,
       xai: { top_features: [{ feature: "htn", attribution: 0.6 }, { feature: "sc", attribution: 0.4 }, { feature: "hemo", attribution: -0.3 }, { feature: "pcv", attribution: -0.2 }] } }] : undefined);
     await modulAc("researcher", "ai.modul.bobrekHastaligi.ad");
@@ -219,7 +219,7 @@ describe("böbrek hastalığı formu", () => {
     expect(panelSayisi()).toBe(1);
     expect(govde()).not.toContain(T("ai.ckd.model", { ad: "" }).trim());
     // YENİ-A8: hipertansiyon ve hemoglobin girilmedi (yerlerine ortalama gider) → etken değil; kayıtta da yok.
-    expect(govde()).toContain(T("ai.xai.kararSurukleyenler", { metin: `${T("ai.ckd.alan.sc")} ↑ · ${T("ai.ckd.alan.pcv")} ↓` }));
+    expect(govde()).toContain(T("ai.xai.kararSurukleyenler", { metin: `${T("ai.ckd.alan.sc")} · ${T("ai.xai.karsiYonde", { metin: T("ai.ckd.alan.pcv") })}` }));
     expect((postlar("/ai/log")[0].govde as { result_detail: { xai: object } }).result_detail.xai)
       .toEqual({ top_features: [{ feature: "sc", attribution: 0.4 }, { feature: "pcv", attribution: -0.2 }] });
   });

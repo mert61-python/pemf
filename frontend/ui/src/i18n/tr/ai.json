@@ -1997,6 +1997,7 @@
     "isiHaritasiUret": "Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret",
     "kararSurukleyenler": "Kararı sürükleyenler: {{metin}}",
+    "karsiYonde": "Karşı yönde: {{metin}}",
     "konturBaslik": "Modelin dikkat ettiği bölge",
     "konturBaslikHasta": "Modelin dikkat ettiği bölge — “riskli” kararı",
     "konturBaslikSaglikli": "Modelin dikkat ettiği bölge — “sağlıklı” kararı",

@@ -1997,6 +1997,7 @@
     "isiHaritasiUret": "Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map",
     "kararSurukleyenler": "Decision drivers: {{metin}}",
+    "karsiYonde": "Pointing the other way: {{metin}}",
     "konturBaslik": "Where the model focused",
     "konturBaslikHasta": "Where the model focused — “at risk” decision",
     "konturBaslikSaglikli": "Where the model focused — “healthy” decision",
