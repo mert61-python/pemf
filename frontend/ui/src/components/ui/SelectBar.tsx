@@ -142,6 +142,7 @@ export function SelectionPanel({ items, testID = "secim-cubugu", ...sil }: Delet
     <Panel
       title={t("kabuk.secim.secilenler")}
       flush
+      pinFooter // çok kayıt seçilince silme düğmesi ekranın altında kalmasın (2.4.5 #36)
       testID={`${testID}-panel`}
       footer={
         <View style={s.panelFooter}>
