@@ -92,11 +92,11 @@ test("uyarlama betikleri hocanınkilerden önce ve sonra yüklenir", () => {
   assert.equal(order.at(-1), "app/panels.js");
 });
 
-test("sahne ve bulmaca alanı uyarlama katmanından alır", () => {
-  for (const name of ["cat-scene.mjs", "field-puzzle.mjs"]) {
-    assert.match(text(name), /unitFields } from "\.\/app\/field-source\.js"/);
-    assert.doesNotMatch(text(name), /from "\.\/coil-field\.mjs"/);
-  }
+test("sahne alanı uyarlama katmanından, bulmaca hocanın formülünden alır; |E| başlığı sahneden gelir", () => {
+  assert.match(text("cat-scene.mjs"), /unitFields } from "\.\/app\/field-source\.js"/);
+  assert.doesNotMatch(text("cat-scene.mjs"), /from "\.\/coil-field\.mjs"/);
+  assert.match(text("cat-scene.mjs"), /\]\)\.map\(studioScene\.heading\)\.map\(text =>/);
+  assert.match(text("field-puzzle.mjs"), /unitFields } from "\.\/coil-field\.mjs"/);
 });
 
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;

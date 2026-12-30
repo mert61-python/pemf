@@ -1,10 +1,8 @@
 /**
- * Yedi bobinin Elmer alan dosyası (E şeridi üretir, derleme `unit-fields/` altına aynen kopyalar). Dosya yoksa, okunamazsa ya da 15 sn'de
- * gelmezse sahne hocanın formülüyle çalışır; sonradan gelen dosya yine uygulanır.
+ * Yedi bobinin kedi içindeki |E| dosyası (`unit-fields/`, derleme aynen kopyalar). Dosya yoksa ya da okunamazsa |E| seçilemez, sayfanın gerisi
+ * çalışır; geç gelen dosya geldiği anda uygulanır.
  */
 import type { Scene, UnitFields } from './scene';
-
-export const FIELDS_LIMIT_MS = 15_000;
 
 async function read(base: string): Promise<UnitFields> {
   const file = (name: string) => new URL(`unit-fields/${name}`, base).href;
@@ -13,14 +11,6 @@ async function read(base: string): Promise<UnitFields> {
   return (decoder as { decodeUnitFields(data: ArrayBuffer): Promise<UnitFields> }).decodeUnitFields(await response.arrayBuffer());
 }
 
-export function loadUnitFields(scene: Scene, base: string, packaged: boolean, load: (base: string) => Promise<UnitFields> = read): Promise<unknown> {
-  if (!packaged) return Promise.resolve();
-  const arrived = load(base).then((fields) => scene.setElmer(fields), (error: unknown) => console.warn('unit-fields', error));
-  return new Promise((resolve) => {
-    const limit = setTimeout(resolve, FIELDS_LIMIT_MS, undefined);
-    void arrived.then(() => {
-      clearTimeout(limit);
-      resolve(undefined);
-    });
-  });
+export async function loadUnitFields(scene: Scene, base: string, packaged: boolean, load: (base: string) => Promise<UnitFields> = read): Promise<void> {
+  if (packaged) await load(base).then((file) => scene.setFile(file), (error: unknown) => console.warn('unit-fields', error));
 }

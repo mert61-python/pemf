@@ -1,16 +1,13 @@
 /** Kedi hesabı formundaki Elmer bölümü: indir → iniyor (yüzde, durdur) → hazır → hesap (iptal). */
 import { AppError } from './channel';
 import { build, button } from './dom';
-import { askElmer, type ElmerRequest, type ElmerStatus, elmerView, studioApi } from './elmer';
+import { askElmer, type ElmerRequest, type ElmerStatus, elmerView, isMoving, type KnownStatus, pollEvery, studioApi } from './elmer';
 import { channel } from './host';
 import { DIL, t } from './i18n';
 
-const FAST_MS = 1000;
-const SLOW_MS = 5000;
-
 export function installElmerPanel(): void {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 1 });
-  let status: ElmerStatus | null | 'missing' = null, problem = '', runId = '', armed = false, asking = false;
+  let status: KnownStatus = null, problem = '', runId = '', armed = false, asking = false;
   const text = build('p', { className: 'photo-note', id: 'elmer-status' });
   text.setAttribute('role', 'status');
   const bar = build('progress', { max: 100, id: 'elmer-progress' });
@@ -80,12 +77,11 @@ export function installElmerPanel(): void {
   let last = 0;
   const tick = (): void => {
     show();
-    const moving = status !== null && status !== 'missing' && (status.durum === 'iniyor' || status.durum === 'aciliyor');
-    const visible = !document.hidden && (!el('cat-page').hidden || moving);
-    if (!visible || Date.now() - last < (moving ? FAST_MS : SLOW_MS)) return;
+    const visible = !document.hidden && (!el('cat-page').hidden || isMoving(status));
+    if (!visible || Date.now() - last < pollEvery(status)) return;
     last = Date.now();
     void ask({ is: 'durum' });
   };
-  setInterval(tick, FAST_MS);
+  setInterval(tick, 1000);
   tick();
 }

@@ -66,15 +66,6 @@ export const PATCHES: Patch[] = [
     find: `  el("puzzle-whatsapp").href = \`https://wa.me/?text=\${encodeURIComponent(text)}\`;\n`, replace: "",
   },
   {
-    file: "puzzle-play.mjs", why: "geç gelen alan dosyası: bulmaca alanını dosya geldikten (ya da gelmeyeceği anlaşıldıktan) sonra kurar",
-    find: `await Promise.all([api("api/cabinet"), api("api/cat-model")])`,
-    replace: `await Promise.all([api("api/cabinet"), api("api/cat-model"), studioScene.fieldsSettled])`,
-  },
-  {
-    file: "field-puzzle.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
-    find: `import { bodyGrid, unitFields } from "./coil-field.mjs";`, replace: `import { bodyGrid, unitFields } from "./app/field-source.js";`,
-  },
-  {
     file: "puzzle-play.mjs", why: "bobinler cihazdaki numaralarıyla yazılır (`src/coil-map.json`)",
     find: "${next.coil + 1} numaralı", replace: "${studioScene.coilNumber(next.coil)} numaralı",
   },
@@ -100,7 +91,7 @@ export const PATCHES: Patch[] = [
   },
   // 3B sahne ----------------------------------------------------------------------------------------------------------------------------
   {
-    file: "cat-scene.mjs", why: "yedi bobinin Elmer alanı (yoksa hocanın formülü)",
+    file: "cat-scene.mjs", why: "|E| yedi bobinin alan dosyasından; farklı frekanslar kareler toplamıyla",
     find: `torusFields, torusRings, unitFields } from "./coil-field.mjs";`, replace: `torusFields, torusRings, unitFields } from "./app/field-source.js";`,
   },
   {
@@ -110,6 +101,10 @@ export const PATCHES: Patch[] = [
   {
     file: "cat-scene.mjs", why: "canlı seansta karşılaştırma yarısı çizilmez; hangi alanın çizildiği ekrana yazılır",
     find: `  if (!pinned) remove(1);`, replace: `  if (shown.length < 2) remove(1);\n  studioScene.drawn(shown);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "|E| tablosunda «en yüksek» yerine yüzde 99'luk değer: başlık bunu söyler",
+    find: `: ["Bölge", "Ortalama", "En yüksek"]).map(text => {`, replace: `: ["Bölge", "Ortalama", "En yüksek"]).map(studioScene.heading).map(text => {`,
   },
   {
     file: "cat-scene.mjs", why: "|B| yanında |E| seçilebilir (birim)",

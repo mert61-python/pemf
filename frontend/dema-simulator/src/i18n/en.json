@@ -24,7 +24,7 @@
     "removeAgain": "Press again to remove",
     "resume": "Resume the download ({{size}} left)",
     "running": "Elmer is calculating. This can take a few minutes.",
-    "session": "A calculation cannot start while a session is running. Try again when the session ends.",
+    "session": "A calculation cannot start while AI Pro is running. Try again when AI Pro finishes.",
     "stop": "Stop the download",
     "unpacking": "Unpacking Elmer. This can take a few minutes.",
     "unsupported": "Elmer does not run on this computer. The 3D scene and the ready-made examples work."
@@ -39,6 +39,7 @@
     "estop": "EMERGENCY STOP is active. The coils are off and the field is zero.",
     "frequencies": "Fields of coils with different frequencies are combined as the root of the sum of squares.",
     "frequency": "Frequency",
+    "ideal": "The field is calculated with ideal coils. AI Pro shows values adjusted by measurement; for the same coil they can be up to about a third lower or higher than these.",
     "measured": "Currents are measured by the device.",
     "mixed": "Some currents are measured by the device. Those marked * are calculated from the 24 V supply and the coil model.",
     "off": "off",
@@ -56,24 +57,22 @@
   "quantity": {
     "B": "|B| magnetic field",
     "E": "|E| electric field",
-    "captionE": "|E| in body regions (mV/m) · Click a region to highlight it in the scene",
+    "captionE": "|E| by body region (mV/m) · 99%: the value is lower than this at 99% of the points · Click a region to highlight it in the scene",
     "frequency": "Frequency (Hz)",
-    "label": "Displayed field"
+    "label": "Displayed field",
+    "most": "99%"
   },
   "scene": {
     "tiltDown": "Tilt down",
     "tiltUp": "Tilt up"
   },
   "source": {
-    "cageIn": "The aluminium cage is included.",
-    "cageOut": "The aluminium cage is not included.",
-    "elmer": "Source: Elmer calculation, {{frequency}} Hz.",
-    "elmerLive": "Source: Elmer calculation at each coil’s own frequency.",
-    "formula": "Source: formula (thin ring in air). The aluminium cage and the tissue are not included.",
-    "noElectricFile": "|E| needs the Elmer field file for the seven coils. This installation does not have it.",
+    "electric": "Source: numerical calculation in cat tissue ({{frequency}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere.",
+    "formula": "Source: formula (thin wire in air). The aluminium cage and the tissue are not included.",
+    "formulaChecked": "Source: formula (thin wire in air), checked with Elmer. The aluminium cage and the tissue are not included.",
+    "noElectricFile": "|E| needs the field file for the seven coils. This installation does not have it.",
     "noElectricTorus": "|E| cannot be shown while the lower coils are SP-FT-180.",
-    "puzzleElmer": "Field source: Elmer calculation.",
-    "puzzleFormula": "Field source: formula.",
-    "tissue": "The conductivity of the body is taken as {{conductivity}} S/m everywhere."
+    "ownFrequency": "each coil’s own frequency",
+    "puzzle": "Field source: formula."
   }
 }

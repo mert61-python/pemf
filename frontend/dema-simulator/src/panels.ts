@@ -17,10 +17,7 @@ scene.onFields = renderCat;
 document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice', textContent: t('notice') }));
 document.body.append(build('footer', { id: 'studio-credit' }, t('credit'), ' · ', build('a', { href: 'LICENSE', textContent: t('license') })));
 el('coil-equal').before(build('p', { id: 'coil-note', className: 'muted', textContent: t('coils.note', { coils: reversedCoils(DIL) }) }));
-el('puzzle-canvas').parentElement?.nextElementSibling?.after(build('p', { id: 'puzzle-source', className: 'muted' }));
-void scene.fieldsSettled.then(() => {
-  el('puzzle-source').textContent = scene.elmer ? t('source.puzzleElmer') : t('source.puzzleFormula');
-});
+el('puzzle-canvas').parentElement?.nextElementSibling?.after(build('p', { id: 'puzzle-source', className: 'muted', textContent: t('source.puzzle') }));
 
 installTilt();
 if (embedded) {

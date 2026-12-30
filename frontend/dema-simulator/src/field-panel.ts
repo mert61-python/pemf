@@ -1,21 +1,20 @@
-/** Sahnenin altındaki satır: |B| / |E| seçimi, |E| için frekans ve değerlerin nereden geldiği (Elmer hesabı ya da formül). */
+/** Sahnenin altındaki satır: |B| / |E| seçimi, |E| için frekans ve değerlerin nereden geldiği. */
 import { build, button } from './dom';
 import { DIL, t } from './i18n';
 import type { Quantity, Scene } from './scene';
 
 const DEFAULT_FREQUENCY = 100;
 
-export function sourceText(scene: Pick<Scene, 'method' | 'elmer' | 'frequency' | 'live'>, quantity: Quantity, format: Intl.NumberFormat): string {
-  if (scene.method === 'formula') return t('source.formula');
-  const cage = scene.elmer?.header.cage ? t('source.cageIn') : t('source.cageOut');
-  const parts = [scene.live ? t('source.elmerLive') : t('source.elmer', { frequency: format.format(scene.frequency) }), cage];
-  if (quantity === 'E') parts.push(t('source.tissue', { conductivity: format.format(scene.elmer?.header.conductivity ?? 0) }));
-  return parts.join(' ');
+/** Yedi dairesel bobinin formülü alan dosyası hazırlanırken Elmer ile denetlendi; torusun formülü denetlenmedi. */
+export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scene, 'file' | 'frequency' | 'live' | 'quantity' | 'torus'>, format: Intl.NumberFormat): string {
+  if (!file || torus) return t('source.formula');
+  if (quantity === 'B') return t('source.formulaChecked');
+  return t('source.electric', { frequency: live ? t('source.ownFrequency') : `${format.format(frequency)} Hz`, conductivity: format.format(file.header.conductivity) });
 }
 
 /** |E| neden seçilemiyor: dosya yok ya da alt bobinler SP-FT-180. Seçilebiliyorsa boş. */
-export function electricProblem(scene: Pick<Scene, 'method' | 'torus'>): string {
-  if (scene.method === 'elmer') return '';
+export function electricProblem(scene: Pick<Scene, 'electric' | 'torus'>): string {
+  if (scene.electric) return '';
   return scene.torus ? t('source.noElectricTorus') : t('source.noElectricFile');
 }
 
@@ -46,7 +45,7 @@ export function installFieldPanel(scene: Scene): () => void {
   el('scene-summary').before(build('div', { id: 'field-panel', className: 'field-panel' }, tabs, frequencyRow, source, why));
   const caption = el('scene-summary').querySelector('caption') as HTMLElement, captionB = caption.textContent;
   frequencyInput.addEventListener('input', () => {
-    if (scene.method === 'elmer' && !scene.live) renderCat();
+    if (scene.quantity === 'E' && !scene.live) renderCat();
   });
 
   return () => {
@@ -54,10 +53,9 @@ export function installFieldPanel(scene: Scene): () => void {
     for (const [name, choice] of Object.entries(choices)) choice.setAttribute('aria-pressed', String(name === scene.quantity));
     choices.E.disabled = problem !== '';
     why.textContent = problem;
-    source.textContent = sourceText(scene, scene.quantity, format);
-    source.dataset.method = scene.method;
+    source.textContent = sourceText(scene, format);
     caption.textContent = scene.quantity === 'E' ? t('quantity.captionE') : captionB;
-    frequencyRow.hidden = scene.method !== 'elmer' || scene.live !== null;
+    frequencyRow.hidden = scene.quantity !== 'E' || scene.live !== null;
     if (document.activeElement !== frequency) frequency.value = String(scene.frequency);
   };
 }

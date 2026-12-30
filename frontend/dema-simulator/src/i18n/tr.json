@@ -24,7 +24,7 @@
     "removeAgain": "Kaldırmak için yeniden basın",
     "resume": "İndirmeyi sürdür ({{size}} kaldı)",
     "running": "Elmer hesaplıyor. Birkaç dakika sürebilir.",
-    "session": "Seans sürerken hesap başlatılmaz. Seans bitince yeniden deneyin.",
+    "session": "AI Pro çalışırken hesap başlatılmaz. AI Pro bitince yeniden deneyin.",
     "stop": "İndirmeyi durdur",
     "unpacking": "Elmer açılıyor. Birkaç dakika sürebilir.",
     "unsupported": "Bu bilgisayarda Elmer çalışmıyor. 3B sahne ve hazır örnekler çalışır."
@@ -39,6 +39,7 @@
     "estop": "ACİL DURDUR etkin. Bobinler kapalı, alan sıfır.",
     "frequencies": "Farklı frekanstaki bobinlerin alanları kareler toplamıyla birleştirilir.",
     "frequency": "Frekans",
+    "ideal": "Alan ideal bobinlerle hesaplanır. AI Pro ölçümle ayarlanmış değer gösterir; aynı bobinde bundan üçte bir kadar az ya da çok olabilir.",
     "measured": "Akımlar cihazda ölçülüyor.",
     "mixed": "Akımların bir kısmı cihazda ölçülüyor, * olanlar 24 V besleme ve bobin modeliyle hesaplanır.",
     "off": "kapalı",
@@ -56,24 +57,22 @@
   "quantity": {
     "B": "|B| manyetik alan",
     "E": "|E| elektrik alan",
-    "captionE": "Vücut bölgelerinde |E| (mV/m) · Sahnede vurgulamak için bölgeye tıklayın",
+    "captionE": "Vücut bölgelerinde |E| (mV/m) · %99: noktaların %99’unda değer bundan düşüktür · Sahnede vurgulamak için bölgeye tıklayın",
     "frequency": "Frekans (Hz)",
-    "label": "Gösterilen alan"
+    "label": "Gösterilen alan",
+    "most": "%99"
   },
   "scene": {
     "tiltDown": "Aşağı eğ",
     "tiltUp": "Yukarı eğ"
   },
   "source": {
-    "cageIn": "Alüminyum kafes dahildir.",
-    "cageOut": "Alüminyum kafes dahil değildir.",
-    "elmer": "Kaynak: Elmer hesabı, {{frequency}} Hz.",
-    "elmerLive": "Kaynak: Elmer hesabı, bobinlerin kendi frekansında.",
-    "formula": "Kaynak: formül (havada ince halka). Alüminyum kafes ve doku dahil değildir.",
-    "noElectricFile": "|E| için yedi bobinin Elmer alan dosyası gerekir. Bu kurulumda yok.",
+    "electric": "Kaynak: kedi dokusunda sayısal hesap ({{frequency}}), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde {{conductivity}} S/m alınır.",
+    "formula": "Kaynak: formül (havada ince tel). Alüminyum kafes ve doku dahil değildir.",
+    "formulaChecked": "Kaynak: formül (havada ince tel), Elmer ile denetlendi. Alüminyum kafes ve doku dahil değildir.",
+    "noElectricFile": "|E| için yedi bobinin alan dosyası gerekir. Bu kurulumda yok.",
     "noElectricTorus": "Alt bobinler SP-FT-180 iken |E| gösterilemez.",
-    "puzzleElmer": "Alan kaynağı: Elmer hesabı.",
-    "puzzleFormula": "Alan kaynağı: formül.",
-    "tissue": "Vücudun iletkenliği her yerde {{conductivity}} S/m alınır."
+    "ownFrequency": "bobinlerin kendi frekansı",
+    "puzzle": "Alan kaynağı: formül."
   }
 }

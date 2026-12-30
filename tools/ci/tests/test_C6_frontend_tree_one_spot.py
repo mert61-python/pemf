@@ -131,7 +131,7 @@ def _taban(tmp_path: Path, *metinler: dict) -> Path:
     [
         ("apps/ui/src/screens/AiHubScreen.tsx", "frontend/ui/src/screens/AiHubScreen.tsx", "arayuz"),
         ("apps/web/src/config.ts", "frontend/web/src/config.ts", "site"),
-        ("dema-terapi-simülatörü/src/App.tsx", "frontend/dema-simulator/src/App.tsx", "dema"),
+        ("dema-terapi-simülatörü/src/panels.ts", "frontend/dema-simulator/src/panels.ts", "dema"),
         ("frontend/ui/src/screens/AiHubScreen.tsx", "frontend/ui/src/screens/AiHubScreen.tsx", "arayuz"),
         ("apps/backend/servers/api_server.py", "backend/server/src/pemf_backend/api/api_server.py", "sunucu"),  # C8
         (

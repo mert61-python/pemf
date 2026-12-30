@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { AppError, createChannel } from "../src/channel";
 import { filePayload, linkId } from "../src/downloads";
-import { bytes, elmerView, jobFrom, studioApi } from "../src/elmer";
+import { bytes, elmerView, jobFrom, pollEvery, studioApi } from "../src/elmer";
 import { t, translate } from "../src/i18n";
 import { turnsScene } from "../src/phone";
 import { installShims, localizedNumberFormat, MemoryStorage, studioFetch, workerSource } from "../src/shims";
@@ -91,6 +91,12 @@ test("Elmer durumları: ne yazar, hangi düğme görünür", () => {
   assert.equal(elmerView({ durum: "hata", ileti: "Disk dolu." }, format).text, "Disk dolu.");
   assert.equal(elmerView({ durum: "iniyor", boyut: 312e6, inen: 100e6, yuzde: 32.4 }, format).text, "Elmer iniyor: %32 · 100 MB / 312 MB");
   assert.equal(bytes(1.42e9, format), "1,4 GB");
+});
+
+test("Elmer durumu inerken saniyede, dururken 5 saniyede, bu bölümü olmayan sunucuya dakikada bir sorulur", () => {
+  assert.deepEqual([{ durum: "iniyor" }, { durum: "aciliyor" }].map(pollEvery), [1000, 1000]);
+  assert.deepEqual([{ durum: "hazir" }, { durum: "yok" }, null].map(pollEvery), [5000, 5000, 5000]);
+  assert.equal(pollEvery("missing"), 60_000);
 });
 
 test("hesap durumu hocanın iş nesnesine çevrilir", () => {

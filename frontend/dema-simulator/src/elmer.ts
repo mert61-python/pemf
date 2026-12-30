@@ -34,7 +34,7 @@ export const bytes = (value: number | undefined, format: Intl.NumberFormat = siz
 };
 
 /** Sunucunun durum nesnesi → ekranda ne yazar, hangi düğmeler görünür. `null` = henüz yanıt yok, `'missing'` = sunucuda bu bölüm yok. */
-export function elmerView(status: ElmerStatus | null | 'missing', format?: Intl.NumberFormat): ElmerView {
+export function elmerView(status: KnownStatus, format?: Intl.NumberFormat): ElmerView {
   const view: ElmerView = { kind: 'checking', text: t('elmer.checking'), percent: null, download: null, cancel: false, remove: false, solve: false };
   if (status === null) return view;
   if (status === 'missing') return { ...view, kind: 'missing', text: t('elmer.missing') };
@@ -58,6 +58,11 @@ export function elmerView(status: ElmerStatus | null | 'missing', format?: Intl.
       return { ...view, kind: 'absent', text: t('elmer.absent', { size: total, disk: bytes(status.kurulu_boyut, format) }), download };
   }
 }
+
+export type KnownStatus = ElmerStatus | null | 'missing';
+export const isMoving = (status: KnownStatus): boolean => status !== null && status !== 'missing' && (status.durum === 'iniyor' || status.durum === 'aciliyor');
+/** Durum kaç ms'de bir sorulur. Bu bölümü olmayan (eski) sunucu da seyrek sorulur: güncellenince sayfa kendiliğinden öğrenir. */
+export const pollEvery = (status: KnownStatus): number => (isMoving(status) ? 1000 : status === 'missing' ? 60_000 : 5000);
 
 export type RunStatus = { id?: string; durum?: string; onunde?: number; ileti?: string };
 export type Job = { state: 'running' | 'complete' | 'failed'; message: string };

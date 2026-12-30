@@ -12,5 +12,5 @@ globalThis.studioScene = scene;
 installShims(window, base, DIL, storage);
 document.documentElement.lang = DIL;
 translatePage(document, translate);
-scene.fieldsSettled = loadUnitFields(scene, base, __UNIT_FIELDS__);
+void loadUnitFields(scene, base, __UNIT_FIELDS__);
 channel.connect();

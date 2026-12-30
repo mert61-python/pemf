@@ -70,7 +70,7 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
   const rows = build('tbody');
   const head = build('tr', {}, ...[t('live.coil'), t('live.frequency'), t('live.duty'), t('live.phase'), t('live.current')].map((textContent) => build('th', { scope: 'col', textContent })));
   const table = build('table', { className: 'scene-summary live-table' }, build('thead', {}, head), rows);
-  const panel = build('section', { id: 'live-panel', hidden: true }, text, table, build('p', { className: 'muted', textContent: t('live.placement') }));
+  const panel = build('section', { id: 'live-panel', hidden: true }, text, table, build('p', { className: 'muted', textContent: t('live.placement') }), build('p', { className: 'muted', textContent: t('live.ideal') }));
   panel.setAttribute('aria-label', t('live.title'));
   el('scene-summary').before(panel);
   (el('cat-view-title').parentElement as HTMLElement).append(toggle);
