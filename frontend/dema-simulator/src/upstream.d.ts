@@ -1,3 +1,7 @@
+declare module '*/examples.mjs' {
+  type Scenario = import('./scene').Scenario;
+  export const EXAMPLES: { id: string; text: string; project?: Scenario & { region?: string; compare?: Scenario } }[];
+}
 declare module '*/coil-field.mjs' {
   type Coil = { on: boolean; current: number; phase: number };
   type Points = number[][];

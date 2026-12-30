@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { combine, statistics, unitFields } from "../src/field-source";
+import { combine, statistics, torusFields, unitFields } from "../src/field-source";
 import { electricProblem, sourceText } from "../src/field-panel";
+import coilMap from "../src/coil-map.json";
 import { createScene, type Points, type Scenario, scene, type UnitFields } from "../src/scene";
 import { loadUnitFields } from "../src/unit-fields";
 import * as formula from "../upstream/web/coil-field.mjs";
@@ -34,6 +35,9 @@ const pretend = (matches = true): UnitFields & { asked: object[] } => {
 };
 const on = (current = 1, phase = 0, frequency?: number) => ({ on: true, current, phase, frequency });
 const coils = Array.from({ length: 7 }, () => on());
+/** Akımları bobinin ölçüm kazancıyla çarpar; `ideal` sıradakiler (torus) olduğu gibi kalır. */
+const tuned = <T extends { current: number }>(list: T[], ideal: number[] = []): T[] =>
+  list.map((coil, i) => ({ ...coil, current: coil.current * (ideal.includes(i) ? 1 : coilMap.coils.find((row) => row.studio === i + 1)!.gain) }));
 const user: Scenario = { placement: "coils", lower: "ring", coils };
 
 test("dosya geç gelir: ilk çizimde |E| kapalı, sonra sahne yeniden çizilir ve |E| açılır", async () => {
@@ -105,15 +109,16 @@ test("|E| yalnız alan dosyasıyla; torus seçiliyken |B|, nedeni yazılır", ()
   assert.equal(picked.electric, true);
 });
 
-test("kaynak satırı: |B| formül, |E| dokuda hesap; denetlendiği yalnız dosya varken ve torus yokken yazılır", () => {
+test("kaynak satırı: formül ya da dokuda hesap, kabin ölçümüyle ayarlı; torusta ideal hesap; denetlendiği yalnız dosya varken", () => {
   const format = new Intl.NumberFormat("tr", { maximumFractionDigits: 3 });
   const base = { file: null, frequency: 60, live: null, quantity: "B", torus: false } as const, file = pretend();
-  const formulaOnly = "Kaynak: formül (havada ince tel). Alüminyum kafes ve doku dahil değildir.";
-  assert.equal(sourceText(base, format), formulaOnly);
-  assert.equal(sourceText({ ...base, file, torus: true }, format), formulaOnly);
-  assert.equal(sourceText({ ...base, file }, format), "Kaynak: formül (havada ince tel), Elmer ile denetlendi. Alüminyum kafes ve doku dahil değildir.");
+  const adjusted = "Formül alüminyum kafesi ve dokuyu içermez; değerler kabinde yapılan ölçümlerle ayarlanmıştır.";
+  assert.equal(sourceText(base, format), `Kaynak: formül (havada ince tel). ${adjusted}`);
+  assert.equal(sourceText({ ...base, live: user }, format), sourceText(base, format)); // canlıda ve elle ayarda aynı kural
+  assert.equal(sourceText({ ...base, file }, format), `Kaynak: formül (havada ince tel), Elmer ile denetlendi. ${adjusted}`);
+  assert.match(sourceText({ ...base, file, torus: true }, format), /^Kaynak: formül \(havada ince tel\)\. .*iki SP-FT-180 kabinde ölçülmedi, ideal bobin olarak hesaplanır; öteki beş bobinin değerleri kabinde yapılan ölçümlerle/);
   const electric = sourceText({ ...base, file, quantity: "E" }, format);
-  assert.equal(electric, "Kaynak: kedi dokusunda sayısal hesap (60 Hz sinüs akımı), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde 0,3 S/m alınır.");
+  assert.equal(electric, "Kaynak: kedi dokusunda sayısal hesap (60 Hz sinüs akımı), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde 0,3 S/m alınır. Değerler kabinde yapılan manyetik alan ölçümleriyle ayarlanmıştır.");
   assert.match(sourceText({ ...base, file, quantity: "E", live: user }, format), /\(akımın en hızlı değiştiği an\)/);
 });
 
@@ -145,30 +150,35 @@ test("bobinler cihazdaki numaralarıyla ve o sırayla yazılır", () => {
   assert.deepEqual(scene.coilOrder.map(scene.coilNumber), [1, 2, 3, 4, 5, 6, 7]);
 });
 
-test("alan: |E| dosyadan, |B| dosya varken de hocanın formülünden", () => {
+test("alan: |E| dosyadan, |B| dosya varken de hocanın formülünden, ikisi de bobinin ölçüm kazancıyla", () => {
   const fields = unitFields(cabinet, "coils", surface);
   const inside = unitFields(cabinet, "frame", volume);
-  near(combine(fields, coils), formula.combine(fields, coils));
+  near(combine(fields, coils), formula.combine(fields, tuned(coils)));
   const file = pretend();
   scene.setFile(file);
   scene.shown(user, null);
-  near(combine(fields, coils), formula.combine(fields, coils));
+  near(combine(fields, coils), formula.combine(fields, tuned(coils)));
   assert.deepEqual([scene.electric, file.asked], [true, []]);
   scene.wanted = "E";
   scene.shown(user, null);
-  near(combine(fields, coils), formula.combine(fields, coils).map((value) => value * scene.frequency * 0.1));
-  near(combine(inside, coils), formula.combine(inside, coils).map((value) => value * scene.frequency * 0.1));
-  near(combine(fields, coils.map((item) => ({ ...item, swing: 3 }))), formula.combine(fields, coils).map((value) => 3 * value * scene.frequency * 0.1));
+  near(combine(fields, coils), formula.combine(fields, tuned(coils)).map((value) => value * scene.frequency * 0.1));
+  near(combine(inside, coils), formula.combine(inside, tuned(coils)).map((value) => value * scene.frequency * 0.1));
+  near(combine(fields, coils.map((item) => ({ ...item, swing: 3 }))), formula.combine(fields, tuned(coils)).map((value) => 3 * value * scene.frequency * 0.1));
   scene.wanted = "B";
   scene.setFile(null);
   scene.shown(user, null);
 });
 
+test("SP-FT-180 kabinde ölçülmedi: alanı ideal hesap kalır, yanındaki beş bobininki kazançla çarpılır", () => {
+  const rings = unitFields(cabinet, "coils", surface), torus = [...torusFields(cabinet, surface), ...rings.slice(2)];
+  near(combine(torus, coils), formula.combine(torus, tuned(coils, [0, 1])));
+});
+
 test("farklı frekanslar faz toplamıyla değil kareler toplamıyla birleşir; aynı frekans fazlı toplanır", () => {
   const fields = unitFields(cabinet, "coils", surface);
   const pair = (phase: number, frequency: number) => coils.map((_, k) => (k === 0 ? on(1, 0, 50) : k === 1 ? on(1, phase, frequency) : { on: false, current: 0, phase: 0 }));
-  const alone = [0, 1].map((k) => formula.combine(fields, coils.map((_, i) => ({ on: i === k, current: 1, phase: 0 }))));
+  const alone = [0, 1].map((k) => formula.combine(fields, tuned(coils.map((_, i) => ({ on: i === k, current: 1, phase: 0 })))));
   near(combine(fields, pair(180, 60)), alone[0].map((value, i) => Math.hypot(value, alone[1][i])));
   near(combine(fields, pair(0, 60)), combine(fields, pair(180, 60)));
-  near(combine(fields, pair(180, 50)), formula.combine(fields, pair(180, 50)));
+  near(combine(fields, pair(180, 50)), formula.combine(fields, tuned(pair(180, 50))));
 });

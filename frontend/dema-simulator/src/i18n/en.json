@@ -31,7 +31,7 @@
   },
   "license": "License",
   "live": {
-    "calculated": "Currents are calculated from the 24 V supply and the coil model (*).",
+    "calculated": "Currents are calculated with the duty curve measured in the cabinet (*).",
     "close": "Leave the live session",
     "coil": "Coil",
     "current": "Peak current",
@@ -39,9 +39,8 @@
     "estop": "EMERGENCY STOP is active. The coils are off and the field is zero.",
     "frequencies": "Fields of coils with different frequencies are combined as the root of the sum of squares.",
     "frequency": "Frequency",
-    "ideal": "The field is calculated with ideal coils. AI Pro shows values adjusted by measurement; for the same coil they can be up to about a third lower or higher than these.",
     "measured": "Currents are measured by the device.",
-    "mixed": "Some currents are measured by the device. Those marked * are calculated from the 24 V supply and the coil model.",
+    "mixed": "Some currents are measured by the device. Those marked * are calculated with the duty curve measured in the cabinet.",
     "off": "off",
     "offline": "The device is not connected. No field is shown.",
     "open": "Live session",
@@ -67,12 +66,14 @@
     "tiltUp": "Tilt up"
   },
   "source": {
-    "electric": "Source: numerical calculation in cat tissue ({{current}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere.",
-    "formula": "Source: formula (thin wire in air). The aluminium cage and the tissue are not included.",
-    "formulaChecked": "Source: formula (thin wire in air), checked with Elmer. The aluminium cage and the tissue are not included.",
+    "adjusted": "The formula does not include the aluminium cage or the tissue; the values are adjusted with measurements made in the cabinet.",
+    "adjustedTorus": "The formula does not include the aluminium cage or the tissue. The two SP-FT-180 below were not measured in the cabinet and are calculated as ideal coils; the values of the other five coils are adjusted with measurements made in the cabinet.",
+    "electric": "Source: numerical calculation in cat tissue ({{current}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere. The values are adjusted with magnetic field measurements made in the cabinet.",
+    "formula": "Source: formula (thin wire in air).",
+    "formulaChecked": "Source: formula (thin wire in air), checked with Elmer.",
     "noElectricFile": "|E| needs the field file for the seven coils. This installation does not have it.",
     "noElectricTorus": "|E| cannot be shown while the lower coils are SP-FT-180.",
-    "puzzle": "Field source: formula.",
+    "puzzle": "Field source: formula, ideal coils.",
     "sine": "{{frequency}} Hz sine current",
     "steepest": "at the moment the current changes fastest"
   }

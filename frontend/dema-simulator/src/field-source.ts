@@ -1,17 +1,27 @@
 /**
  * Hocanın `coil-field.mjs` modülünün 3B sahnedeki yerine geçer (yama: `cat-scene.mjs`): aynı adlar, aynı değişkenler.
  *
- * |B| hocanın formülüyle, |E| yedi bobinin alan dosyasıyla hesaplanır. Farklı frekanstaki bobinler faz toplamıyla toplanmaz: her frekans
+ * |B| hocanın formülüyle, |E| yedi bobinin alan dosyasıyla hesaplanır; ikisi de bobin başına AI Pro'nun ölçüm kazancıyla çarpılır (Y816).
+ * SP-FT-180 kabinde ölçülmedi: onun alanı ideal hesap olarak kalır. Farklı frekanstaki bobinler faz toplamıyla toplanmaz: her frekans
  * kendi içinde fazlı toplanır, frekansların büyüklükleri kareler toplamıyla birleşir.
  */
 import * as formula from '../upstream/web/coil-field.mjs';
-import type { SceneCoil } from './live';
+import { COIL_MAP, type SceneCoil } from './live';
 import { type Placement, type Points, scene } from './scene';
 
-export const { bodyGrid, cabinetToCat, torusFields, torusRings } = formula;
+export const { bodyGrid, cabinetToCat, torusRings } = formula;
 
 const origin = new WeakMap<object, { placement: Placement; count: number }>();
 const OFF: SceneCoil = { on: false, current: 0, phase: 0 };
+const unmeasured = new WeakSet<Float32Array>();
+/** Sahne sırasıyla (cabinet.json) kazançlar. */
+const GAINS = [...COIL_MAP].sort((a, b) => a.studio - b.studio).map((coil) => coil.gain);
+
+export function torusFields(cabinet: object, points: Points): Float32Array[] {
+  const fields = formula.torusFields(cabinet, points);
+  for (const field of fields) unmeasured.add(field);
+  return fields;
+}
 
 export function unitFields(cabinet: object, placement: Placement, points: Points): Float32Array[] {
   scene.remember(points);
@@ -20,7 +30,11 @@ export function unitFields(cabinet: object, placement: Placement, points: Points
   return fields;
 }
 
-export function combine(fields: Float32Array[], coils: SceneCoil[]): Float64Array {
+export function combine(fields: Float32Array[], settings: SceneCoil[]): Float64Array {
+  const coils = settings.map((coil, i) => {
+    const gain = unmeasured.has(fields[i]) ? 1 : GAINS[i];
+    return { ...coil, current: coil.current * gain, swing: coil.swing === undefined ? undefined : coil.swing * gain };
+  });
   const magnitude = (group: SceneCoil[], frequency: number): Float64Array => {
     if (scene.quantity === 'B') return formula.combine(fields, group);
     const { placement, count } = origin.get(fields)!, file = scene.file!;

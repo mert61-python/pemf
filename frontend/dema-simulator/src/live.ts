@@ -1,12 +1,14 @@
 /**
  * Canlı seans: uygulamanın 2 Hz durum iletisi → 3B sahnenin senaryosu (tepe akım, faz, frekans).
  *
- * Bobin sırası ve yönü `coil-map.json`'dan gelir. Akım ölçülüyorsa ölçülen tepe değeri kullanılır; ölçülmüyorsa ürünün 24 V kaynak ve R–L
- * bobin modeliyle (`pemf_ai.focus.field.rl_dalga_bicimi`, kapalı biçimi) hesaplanır. Hocanın dalga modelinde olduğu gibi |B| TEPE akımla
- * ölçeklenir. |E| akımın değişim hızıyla orantılıdır ve cihaz sinüs değil darbe sürer: o anki en dik eğim kullanılır. Bobinler arası açı,
- * darbenin temel bileşeninin açısıdır (darbe başı gecikmesi + darbenin yarısı).
+ * Bobin sırası ve yönü `coil-map.json`'dan gelir. Akım ölçülüyorsa ölçülen tepe değeri kullanılır; ölçülmüyorsa (algılayıcı bugün kapalı,
+ * Y154) AI Pro'nun kabinde ölçülmüş doluluk eğrisinden (`drive-curve.json`, Y816) hesaplanır; dalganın biçimi ve başka frekansa taşınması
+ * ürünün R–L modelidir (`pemf_ai.focus.field.AlanModeli`). Hocanın dalga modelinde olduğu gibi |B| TEPE akımla ölçeklenir. |E| akımın değişim
+ * hızıyla orantılıdır ve cihaz sinüs değil darbe sürer: o anki en dik eğim kullanılır. Bobinler arası açı, darbenin temel bileşeninin
+ * açısıdır (darbe başı gecikmesi + darbenin yarısı).
  */
 import coilMap from './coil-map.json';
+import curve from './drive-curve.json';
 
 export type DeviceCoil = {
   bobin: number;
@@ -26,22 +28,49 @@ export type LiveState = 'waiting' | 'stale' | 'offline' | 'estop' | 'stopped' | 
 
 /** Bu süre boyunca durum iletisi gelmezse sahne "canlı" sayılmaz (ikiz sözleşmesi v1 ile aynı süre). */
 export const STALE_MS = 3000;
-export const COIL_MAP: readonly { device: number; studio: number; flip: boolean }[] = coilMap.coils;
+/** `gain`: AI Pro'nun kabinde ölçülerek ayarlanmış alanı ÷ hocanın ideal bobin alanı (Y816); |B|'ye de |E|'ye de uygulanır (`field-source.ts`). */
+export const COIL_MAP: readonly { device: number; gain: number; studio: number; flip: boolean }[] = coilMap.coils;
 /** Artı yönü sahnede ters olan bobinlerin cihazdaki numaraları, cümle içinde: «3 ve 7». */
 export const reversedCoils = (language: string): string =>
   new Intl.ListFormat(language).format(COIL_MAP.filter((coil) => coil.flip).map((coil) => String(coil.device)));
 /** Ürünün akım modeli: besleme, bobin direnci ve indüktansı, kapalı yarıda sönüm katı. */
 export const DRIVE = { volt: 24, ohm: 8.7, henry: 0.027, decay: 1.5 };
 
-/** Kararlı durumda darbenin tepe akımı (A) ve en dik eğimi (A/sn). Çift yönlüde iki yarının darbesi eşittir ve yarı periyodu aşamaz. */
-export function pulse(duty: number, frequency: number, bipolar: boolean): { peak: number; slope: number } {
+/** R–L modeli: kararlı durumda darbenin tepe akımı (A) ve en dik eğimi (A/sn). Çift yönlüde iki yarının darbesi eşittir ve yarı periyodu aşamaz. */
+export function pulse(duty: number, frequency: number, bipolar: boolean, decay = DRIVE.decay): { peak: number; slope: number } {
   const limit = bipolar ? 0.5 : 1, on = Math.min(Math.max(duty, 0), limit);
   if (!on || !(frequency > 0)) return { peak: 0, slope: 0 };
   const rate = DRIVE.ohm / DRIVE.henry, full = DRIVE.volt / DRIVE.ohm, sign = bipolar ? 1 : -1;
-  const rise = Math.exp((-on * rate) / frequency), fall = Math.exp((-DRIVE.decay * (limit - on) * rate) / frequency);
+  const rise = Math.exp((-on * rate) / frequency), fall = Math.exp((-decay * (limit - on) * rate) / frequency);
   const peak = (full * (1 - rise)) / (1 + sign * rise * fall);
-  const start = rate * (full + sign * peak * fall), end = on < limit ? DRIVE.decay * rate * peak : 0; // darbenin başı ve bitişi
+  const start = rate * (full + sign * peak * fall), end = on < limit ? decay * rate * peak : 0; // darbenin başı ve bitişi
   return { peak, slope: Math.max(start, end) };
+}
+
+/** Doğrusal ara değer; eğrinin sıfır doluluktaki akımı sıfırdır. */
+function between(row: readonly number[], duty: number): number {
+  const i = curve.duty.findIndex((next) => duty <= next), from = i ? curve.duty[i - 1] : 0, before = i ? row[i - 1] : 0;
+  return before + ((row[i] - before) * (duty - from)) / (curve.duty[i] - from);
+}
+
+/**
+ * Cihaz bobininin tepe akımı ve en dik eğimi, AI Pro'nun eğrisiyle. Eğri %50'ye kadar ölçüldü; üstünde ve başka frekansta R–L modelinin
+ * oranıyla sürdürülür, akım dolulukla azalmaz (`AlanModeli.a_tab` ile aynı kural). Bobin 6–7 yalnız tek yönlüdür (eğrileri kendi
+ * satırlarında); 1–5 tek yönlü sürülünce ayrı ölçülmüş eğri geçerlidir.
+ */
+export function drive(device: number, duty: number, frequency: number, bipolar: boolean): { peak: number; slope: number } {
+  const turned = !bipolar && device <= curve.unipolar.length, decay = turned ? curve.unipolarDecay : DRIVE.decay;
+  const model = pulse(duty, frequency, bipolar, decay);
+  if (!model.peak) return model;
+  const row = (turned ? curve.unipolar : curve.native)[device - 1], last = curve.duty[curve.duty.length - 1];
+  const correction = turned ? ((curve.correction as Record<string, number[]>)[String(frequency)]?.[device - 1] ?? 1) : 1;
+  const at = (value: number): number => {
+    const known = Math.min(value, last);
+    return (correction * between(row, known) * pulse(value, frequency, bipolar, decay).peak) / pulse(known, curve.frequency, bipolar, decay).peak;
+  };
+  let peak = at(duty);
+  for (let step = 0.01; step < duty; step += 0.01) peak = Math.max(peak, at(step));
+  return { peak, slope: (model.slope / model.peak) * peak };
 }
 
 const wrap = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 360) - 180;
@@ -65,7 +94,7 @@ export function liveCoils(status: DeviceStatus | null, currents: DeviceCurrent[]
     const measured = on && reading !== undefined && reading.tepeA !== null && reading.doygun !== true;
     // Sürüş kipi bilinmiyorsa bobin 6–7 donanımda tek yönlü, ötekiler çift yönlüdür.
     const bipolar = item?.surusKipi ? item.surusKipi === 'cift' : device <= 5;
-    const { peak, slope } = pulse(on ? duty : 0, frequency, bipolar);
+    const { peak, slope } = drive(device, on ? duty : 0, frequency, bipolar);
     const current = measured ? Math.abs(reading.tepeA as number) : peak;
     const swing = on ? ((current / peak) * slope) / (2 * Math.PI * frequency) : 0;
     const phaseSetting = item?.fazDerece ?? 0;

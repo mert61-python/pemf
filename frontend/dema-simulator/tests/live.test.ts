@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COIL_MAP, currentSource, type DeviceStatus, frequencyCount, liveCoils, liveState, pulse, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
+import { COIL_MAP, currentSource, type DeviceStatus, drive, frequencyCount, liveCoils, liveState, pulse, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
 import { LiveFeed, liveText, shouldRedraw } from "../src/live-panel";
 
 const coil = (bobin: number, over = {}) => ({ bobin, aktif: true, frekansHz: 50, dutyYuzde: 25, fazDerece: 0, surusKipi: "cift" as const, ...over });
@@ -31,8 +31,7 @@ test("ölçülen tepe akım kullanılır; doymuş, boş ya da gelmeyen ölçümd
   const coils = liveCoils(status(), readings, "running");
   const of = (device: number) => coils.find((item) => item.device === device)!;
   assert.deepEqual([of(1).current, of(1).measured], [1.4, true]);
-  const model = pulse(0.25, 50, true).peak;
-  for (const device of [2, 3, 4]) assert.deepEqual([of(device).current, of(device).measured], [model, false]);
+  for (const device of [2, 3, 4]) assert.deepEqual([of(device).current, of(device).measured], [drive(device, 0.25, 50, true).peak, false]);
   assert.equal(currentSource(coils), "mixed");
   assert.equal(currentSource(liveCoils(status(), [], "running")), "calculated");
   assert.equal(currentSource(liveCoils(status([coil(1)]), readings, "running")), "measured");
@@ -44,7 +43,7 @@ test("|E| akımın en dik eğimiyle: eş sinüsün genliği darbeden gelir, öl�
     liveCoils(status([coil(1, { frekansHz })]), [{ bobin: 1, tepeA, doygun: false }], "running").find((item) => item.device === 1)!;
   const slope = (item: { swing?: number; frequency: number }) => 2 * Math.PI * item.frequency * item.swing!;
   for (const frequency of [7.8, 50, 1000]) {
-    const model = pulse(0.25, frequency, true);
+    const model = drive(1, 0.25, frequency, true);
     assert.ok(Math.abs(slope(equal(frequency, null)) - model.slope) < 1e-9 * model.slope);
     assert.ok(Math.abs(slope(equal(frequency, model.peak / 2)) - model.slope / 2) < 1e-9 * model.slope);
   }
@@ -56,8 +55,8 @@ test("|E| akımın en dik eğimiyle: eş sinüsün genliği darbeden gelir, öl�
 
 test("sürüş kipi bilinmiyorsa 6 ve 7 tek yönlü sayılır", () => {
   const coils = liveCoils(status([coil(5, { surusKipi: null }), coil(6, { surusKipi: null })]), [], "running");
-  assert.equal(coils.find((item) => item.device === 5)?.current, pulse(0.25, 50, true).peak);
-  assert.equal(coils.find((item) => item.device === 6)?.current, pulse(0.25, 50, false).peak);
+  assert.equal(coils.find((item) => item.device === 5)?.current, drive(5, 0.25, 50, true).peak);
+  assert.equal(coils.find((item) => item.device === 6)?.current, drive(6, 0.25, 50, false).peak);
 });
 
 test("çalışmıyorsa, durduysa, bağlantı yoksa alan sıfır", () => {

@@ -16,9 +16,18 @@ bilgisi almaz, internete bağlanmaz. Dizin CANLI — silinmez (D5.36 kapısı:
 | `tools/patches.ts` | hocanın dosyasında değişen her yer; tutmayan yama derlemeyi durdurur |
 | `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + `src/` → `dist/` |
 | `src/` | uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, telefon düzeni, iki dilin metinleri |
-| `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin ve yönü (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py)) |
-| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülüdür |
+| `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin, yönü ve ölçüm kazancı (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py), kayıtlı tezgâh ölçümleriyle [`test_studio_gain_bench.py`](../ui/tests/test_studio_gain_bench.py)) |
+| `src/drive-curve.json` | AI Pro'nun kabinde ölçülmüş doluluk → tepe akım eğrisi (canlı seans) |
+| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülünden gelir |
 | `tests/` | `npm test` (hocanın testleri de koşar) |
+
+## Değerler nereden gelir
+
+Hocanın formülü ideal bobini hesaplar. Kabindeki yedi bobinin \|B\| ve \|E\| değeri, bobin başına AI Pro'nun ölçüm kazancıyla çarpılır (sahip
+kararı Y816); canlı seansta, elle ayarda ve hazır örneklerde aynı kural geçerlidir. Kazancın amper ölçeği AI Pro'nun akım eğrisininkidir, akım
+algılayıcısının okuması değildir. Kabinde ölçülmemiş bobinler (SP-FT-180, CW-FT-50, Elmer bölümünde tarif edilen tek bobin) ve bulmaca ideal
+hesap olarak kalır; ekran bunu yazar. Kalibrasyon değişirse iki tablo da yenilenir: testler ürünün kalibrasyonundan yeniden hesaplar ve
+ayrılığı KIRMIZI gösterir. Örnek kartlarındaki mT sayıları `src/i18n/upstream.json`'dadır, `tests/examples.test.ts` denetler.
 
 ## Üründe nerede
 

@@ -117,13 +117,16 @@
       "en": "Comparison of pulse and sine for current, magnetic flux density and induced electric field"
     },
     "Akımlar 1 A, yalnızca fazlar farklı. Gövde ortalaması 0,44 mT’den 0,55 mT’ye çıkar.": {
-      "en": "Currents are 1 A, only the phases differ. The trunk mean rises from 0.44 mT to 0.55 mT."
+      "en": "Currents are 1 A, only the phases differ. The trunk mean rises from 0.40 mT to 0.47 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Gövde ortalaması 0,40 mT’den 0,47 mT’ye çıkar."
     },
     "Akımlar 1 A, yalnızca fazlar farklı. Ortalama değişmeden en yüksek değer 1,36 mT’den 1,12 mT’ye iner.": {
-      "en": "Currents are 1 A, only the phases differ. The mean stays the same while the maximum drops from 1.36 mT to 1.12 mT."
+      "en": "Currents are 1 A, only the phases differ. The mean stays almost the same while the maximum drops from 1.19 mT to 0.90 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Ortalama neredeyse aynı kalır, en yüksek değer 1,19 mT’den 0,90 mT’ye iner."
     },
     "Akımlar 1 A, yalnızca fazlar farklı. Vücut ortalaması 0,52 mT’den 0,56 mT’ye çıkar.": {
-      "en": "Currents are 1 A, only the phases differ. The body mean rises from 0.52 mT to 0.56 mT."
+      "en": "Currents are 1 A, only the phases differ. The body mean rises from 0.45 mT to 0.48 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Vücut ortalaması 0,45 mT’den 0,48 mT’ye çıkar."
     },
     "Alan bulmacası": {
       "en": "Field puzzle"
@@ -198,7 +201,8 @@
       "en": "Archived Elmer solution"
     },
     "Ayarları dolu gelir, tek tıklamayla açılır. Kedi örneklerindeki değerler havadaki |B| içindir.": {
-      "en": "They come with their settings filled in and open with one click. The values in the cat examples are |B| in air."
+      "en": "They come with their settings filled in and open with one click. The values in the cat examples are |B|, adjusted with the measurements made in the cabinet.",
+      "tr": "Ayarları dolu gelir, tek tıklamayla açılır. Kedi örneklerindeki değerler |B| içindir ve kabindeki ölçümlerle ayarlanmıştır."
     },
     "Aynı duruşta üstten çekin. Omuz ve sağrıyı, ardından gövdenin sol ve sağ kenarını işaretleyin.": {
       "en": "Take it from above in the same pose. Mark the shoulder and the rump, then the left and right edges of the trunk."
@@ -358,7 +362,8 @@
       "en": "Region"
     },
     "Bütün bobinler 1 A ve aynı fazda. Vücut ortalaması Konum 2’de 0,52 mT, Konum 1’de 0,63 mT.": {
-      "en": "All coils at 1 A and in phase. The body mean is 0.52 mT in Position 2 and 0.63 mT in Position 1."
+      "en": "All coils at 1 A and in phase. The body mean is 0.45 mT in Position 2 and 0.57 mT in Position 1.",
+      "tr": "Bütün bobinler 1 A ve aynı fazda. Vücut ortalaması Konum 2’de 0,45 mT, Konum 1’de 0,57 mT."
     },
     "Büyüklükler Elmer referansından düşük frekans yaklaşımıyla ölçeklenir.": {
       "en": "Values are scaled from the Elmer reference with a low-frequency approximation."
@@ -403,8 +408,8 @@
       "en": "Circular coil · 200 turns"
     },
     "Dairesel bobinler 200 sarım, 120 mm yarıçap. SP-FT-180’in üst yüzü kedinin 3 mm altındadır. Alan havada, aynı frekansta sinüs akımı için hesaplanır. Alüminyum kafesin ve dokunun etkisi dahil değildir. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir.": {
-      "en": "Circular coils have 200 turns and a radius of 120 mm. The top of the SP-FT-180 is 3 mm below the cat. The Elmer calculation below is a separate model with a single coil.",
-      "tr": "Dairesel bobinler 200 sarım, 120 mm yarıçap. SP-FT-180’in üst yüzü kedinin 3 mm altındadır. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir."
+      "en": "Circular coils have 200 turns and a radius of 120 mm; their values are adjusted with the measurements made in the cabinet. The top of the SP-FT-180 is 3 mm below the cat; it was not measured in the cabinet and is calculated as an ideal coil. The Elmer calculation below is a separate model with a single coil.",
+      "tr": "Dairesel bobinler 200 sarım, 120 mm yarıçap; değerleri kabindeki ölçümlerle ayarlanmıştır. SP-FT-180’in üst yüzü kedinin 3 mm altındadır; kabinde ölçülmedi, ideal bobin olarak hesaplanır. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir."
     },
     "Dairesel referans halka": {
       "en": "Circular reference loop"
@@ -491,7 +496,8 @@
       "en": "Elmer FEM is ready"
     },
     "Elmer FEM · Harmonik manyetodinamik · 1 Hz–10 kHz": {
-      "en": "Elmer FEM · Harmonic magnetodynamics · 1 Hz–10 kHz"
+      "en": "Elmer FEM · Harmonic magnetodynamics · 1 Hz–10 kHz · ideal coil, not adjusted with cabinet measurements",
+      "tr": "Elmer FEM · Harmonik manyetodinamik · 1 Hz–10 kHz · ideal bobin hesabı, kabin ölçümüyle ayarlanmaz"
     },
     "Elmer SaveLine · Ölçüm noktalarının birimi seçili profille aynı olmalı.": {
       "en": "Elmer SaveLine · Measured points must use the unit of the selected profile."
@@ -548,7 +554,8 @@
       "en": "Elmer is switched off right now"
     },
     "Elmer, havadaki statik manyetik alanı hesaplar. Seçilen sinyal bu alanı zamanla ölçekler. Klinik değerlendirme veteriner hekime aittir.": {
-      "en": "Elmer calculates the static magnetic field in air. The selected signal scales this field over time. Clinical judgement belongs to the veterinarian."
+      "en": "Elmer calculates the static magnetic field in air for an ideal coil; the result is not adjusted with the measurements made in the cabinet. The selected signal scales this field over time. Clinical judgement belongs to the veterinarian.",
+      "tr": "Elmer, havadaki statik manyetik alanı ideal bir bobin için hesaplar; sonuç kabindeki ölçümlerle ayarlanmaz. Seçilen sinyal bu alanı zamanla ölçekler. Klinik değerlendirme veteriner hekime aittir."
     },
     "ElmerSolver bulunamadı": {
       "en": "ElmerSolver was not found"
@@ -560,7 +567,8 @@
       "en": "Switch on at least one coil."
     },
     "En düzgün dağılım": {
-      "en": "Most even distribution"
+      "en": "More even distribution",
+      "tr": "Daha düzgün dağılım"
     },
     "En iyi ayar": {
       "en": "Best setting"
@@ -575,7 +583,8 @@
       "en": "Maximum"
     },
     "En yüksek ortalama": {
-      "en": "Highest mean"
+      "en": "Higher mean",
+      "tr": "Daha yüksek ortalama"
     },
     "Epidural yağ": {
       "en": "Epidural fat"
@@ -762,7 +771,8 @@
       "en": "Go to the calculation"
     },
     "Kabin simülasyonundan alınan akım ve fazlar. Kedi alt bobinlerin üzerinde, vücut ortalaması 0,50 mT.": {
-      "en": "Currents and phases taken from the cabinet simulation. The cat lies above the lower coils, body mean 0.50 mT."
+      "en": "Currents and phases taken from the cabinet simulation. The cat lies above the lower coils, body mean 0.43 mT.",
+      "tr": "Kabin simülasyonundan alınan akım ve fazlar. Kedi alt bobinlerin üzerinde, vücut ortalaması 0,43 mT."
     },
     "Kafes bobinleri": {
       "en": "Cage coils"
@@ -846,7 +856,8 @@
       "en": "Name of the cat"
     },
     "Kedinin altındaki iki bobin SP-FT-180 olur, hepsi 1 A. Vücut ortalaması 0,52 mT’den 0,16 mT’ye iner.": {
-      "en": "The two coils under the cat become SP-FT-180, all at 1 A. The body mean drops from 0.52 mT to 0.16 mT."
+      "en": "The two coils under the cat become SP-FT-180 (calculated as ideal coils), all at 1 A. The body mean drops from 0.45 mT to 0.17 mT.",
+      "tr": "Kedinin altındaki iki bobin SP-FT-180 olur (ideal bobin hesabı), hepsi 1 A. Vücut ortalaması 0,45 mT’den 0,17 mT’ye iner."
     },
     "Kedinin her yeri birbirine yakın renkte olsun.": {
       "en": "Give every part of the cat a similar colour."

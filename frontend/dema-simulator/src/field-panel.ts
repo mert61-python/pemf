@@ -5,11 +5,13 @@ import type { Quantity, Scene } from './scene';
 
 const DEFAULT_FREQUENCY = 100;
 
-/** Yedi dairesel bobinin formülü alan dosyası hazırlanırken Elmer ile denetlendi; torusun formülü denetlenmedi. */
+/**
+ * Yedi dairesel bobinin formülü alan dosyası hazırlanırken Elmer ile denetlendi, değerleri kabin ölçümleriyle ayarlandı (Y816). Torusun
+ * formülü denetlenmedi, bobin kabinde ölçülmedi: ideal hesap olduğu yazılır.
+ */
 export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scene, 'file' | 'frequency' | 'live' | 'quantity' | 'torus'>, format: Intl.NumberFormat): string {
-  if (!file || torus) return t('source.formula');
-  if (quantity === 'B') return t('source.formulaChecked');
-  return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file.header.conductivity) });
+  if (quantity === 'B') return `${t(file && !torus ? 'source.formulaChecked' : 'source.formula')} ${t(torus ? 'source.adjustedTorus' : 'source.adjusted')}`;
+  return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file!.header.conductivity) });
 }
 
 /** |E| neden seçilemiyor: dosya yok ya da alt bobinler SP-FT-180. Seçilebiliyorsa boş. */
