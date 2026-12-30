@@ -519,6 +519,8 @@
         "dozUretmedi": "Model bu konum için sürülebilir bir parametre üretmedi (tüm duty=0). Lokalizasyonu tekrarlayın.",
         "frekansGecersiz": "AI Pro frekansı {{frek}} Hz desteklenmiyor — şunlardan birini seçin: {{izinli}} Hz.",
         "guncellemeSuruyor": "Güncelleme uygulanıyor; işlem bitene kadar AI Pro başlatılamaz.",
+        "hazirlikBaskaHasta": "Bu önizleme başka bir hasta ya da örnek için (veya hiçbiri seçilmeden) yapıldı. Önizlemeyi yeniden başlatın; konum seçili hasta için yeniden ölçülür.",
+        "hazirlikBaskaProfil": "Bu önizleme başka bir profilde yapıldı. Önizlemeyi bu profilde yeniden başlatın.",
         "hedefDesteklenmiyor": "Hedef {{oid}} '{{model}}' için desteklenmiyor (geçerli: {{gecerli}}).",
         "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
         "konumBayat": "{{ad}} için konum ölçümü eski (2 dakikadan önce) — öneri bu konumla yeniden hesaplanamaz. Pencerede «Konumu tazele ve yeniden hesapla»ya basın (kamera kısa süre açılır, aynı doz ve kiple yeniden hesaplanır) ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
@@ -539,6 +541,7 @@
         "surdurSeansYok": "Süren bir AI Pro seansı yok — sürdürülecek sürüş yok. Yeni seans için öneri alıp onaylayın."
       },
       "hazirlik": {
+        "hedefUymuyor": "Seçilen hedef ({{oid}}) '{{model}}' modelinde yok; '{{hedef}}' aranıyor. Başka bir hedef için listeden seçin.",
         "kamera": "Kamera açılamadı. Kablosunu ve başka bir uygulamanın kamerayı kullanmadığını kontrol edip hazırlığı yeniden başlatın.",
         "kameraSecilmedi": "Kabin kamerası seçilmedi. Analiz ya da AI Pro ekranındaki \"Kabin kamerası\" bölümünden kabin kamerasını seçip yeniden deneyin.",
         "modelPaketi": "'{{ad}}' model paketi bu cihazda kurulu değil. Masaüstü PEMF uygulamasının kurulum adımından ilgili model paketini ekleyip bu ekrana dönün.",
