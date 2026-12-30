@@ -384,13 +384,14 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
           )}
         </form>
 
+        {/* `gap-1`: `.tap` esnek kutudur, sorunun sonundaki boşluğu yutar ("Hesabınız yok mu?Kayıt olun"). */}
         <div className="mt-4 shrink-0 text-center text-base text-muted">
           {mode === 'login' ? (
-            <button onClick={() => { setMode('signup'); setMsg(null); setInfo(null) }} className="tap hover:text-fg">
+            <button onClick={() => { setMode('signup'); setMsg(null); setInfo(null) }} className="tap gap-1 hover:text-fg">
               {t('hesap.hesabinizYok')}<span className="font-bold text-primary">{t('hesap.kayitOlun')}</span>
             </button>
           ) : (
-            <button onClick={() => { setMode('login'); setMsg(null); setInfo(null) }} className="tap hover:text-fg">
+            <button onClick={() => { setMode('login'); setMsg(null); setInfo(null) }} className="tap gap-1 hover:text-fg">
               {t('hesap.hesabinizVar')}<span className="font-bold text-primary">{t('hesap.girisYapin')}</span>
             </button>
           )}
