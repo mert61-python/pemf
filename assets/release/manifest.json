@@ -7,8 +7,8 @@
     "win-x64": {
       "app": {
         "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/base-app.zip",
-        "sha256": "5dbb9fe52f91f02fd3e535ca3c26810da1187814b82156413f9a3ebab59ad7c6",
-        "size": 89460165,
+        "sha256": "de5d2924f164ed61ef06e0cc8412d34c938e83c4d095b507ee8934ff54299a59",
+        "size": 89460166,
         "kind": "zip"
       },
       "deps": {
@@ -77,8 +77,8 @@
     "version": "2.4.4",
     "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup.exe",
     "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup-2.4.4.exe",
-    "sha256": "81581fbd684b28c460cdeb381136afa56bdb062a244589d985e520ad890eed95",
-    "size": 302598109,
+    "sha256": "a9203b145059b7296831daf31b9c4780b84bf60e4144915c72c5f5ed7c5bfb09",
+    "size": 302601768,
     "rollout": 100,
     "notes": "Yeni görünüm. İkinci kez açınca yeni pencere gelmez, açık olan öne çıkar. İndirmede tek toplam yüzde var; İptal önce sorar. Hatalar görünür yerde.",
     "notes_en": "New look. Opening it twice brings the open window forward. Downloads show one total percentage; Cancel asks first. Errors are easy to see."

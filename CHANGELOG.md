@@ -85,7 +85,7 @@
 
 ## app 2.4.4 — 2026-12-30 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.4 bölümünde)
 
-Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `5dbb9fe52f91` · içerik kimliği `acaecea9e64b`.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `de5d2924f164` · içerik kimliği `c03c6f358c8b`.
 Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ: Veteriner `9214214b3e31` ~470 MB · Araştırma `0733c3fc9b58` ~1,34 GB (değişmedi, URL korunur — client-app-v2.4.2). Bağımlılık katmanı YENİ (`22a05053509a`, ~1,38 GB; Python 3.11) — bu güncellemede bir kez iner.
 
 ## launcher 2.4.3 — 2026-12-26 · app 2.4.3 · mobile 2.4.3
