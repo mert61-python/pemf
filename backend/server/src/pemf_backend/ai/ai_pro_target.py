@@ -656,8 +656,8 @@ def saglayici_al(model: "str | None"):
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # ARAŞTIRMA SAĞLAYICILARI — Fantom Tümör / Petri Kuyu (Faz 2, 2026-09-09)
 # ══════════════════════════════════════════════════════════════════════════════════════════
-# ⚠️ PETRİ SÜRÜŞÜ BAYRAK ARKASINDA: `PEMF_ARASTIRMA_AIPRO` kapalıyken petri ile ÖNERİ ve SEANS reddedilir (ai_router
-# `_arastirma_aipro_kapisi`). FANTOM bayraktan BAĞIMSIZ (FK1b · Y422: üründe açık; sabit düzlem kalibrasyonu + PEMF kapısı yine şart). Eski neden: phantom_cv_v3/petri_cv_v2 koordinat dönüşümü
+# PETRİ (Y805) ve FANTOM (FK1b · Y422) sürüşü üründe AÇIK; `PEMF_ARASTIRMA_AIPRO=0` petriyi KAPATIR (ÖNERİ ve SEANS 409 — ai_router
+# `_arastirma_aipro_kapisi`). İkisinde de sabit düzlem kalibrasyonu + PEMF kapısı şart. ArUco yolunun eski sınırı: phantom_cv_v3/petri_cv_v2 dönüşümü
 # marker→kabin ROTASYONUNU uygulamıyor ve kesişimi kabin Z=plate_z düzleminde alıyor; kedi hattı
 # kabin-merkezli PnP kullanıyor → iki hattın AYNI çerçeveyi ürettiği KANITLANMADI (plan kararı #6).
 # Hazırlık/önizleme ve AI Hub tek-foto analizi bayraktan BAĞIMSIZ çalışır.

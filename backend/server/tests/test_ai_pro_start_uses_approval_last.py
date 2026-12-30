@@ -103,11 +103,11 @@ def test_KRITIK_d_STM_RED_409_onay_KORUNUR_globaller_DEGISMEZ(o):
     "kurulum, beklenen",
     [
         ({"organ": 9, "model": "kedi"}, 422),  # kedi 0-6 dışı hedef
-        ({"organ": 0, "model": "petri"}, 409),  # araştırma bayrağı kapalı
+        ({"organ": 0, "model": "petri"}, 409),  # araştırma bayrağıyla kapatılmış
     ],
 )
 def test_KRITIK_dogrulamada_REDDEDILEN_start_onayi_YAKMAZ(o, kurulum, beklenen, monkeypatch):
-    monkeypatch.delenv(o.air.ARASTIRMA_AIPRO_BAYRAGI, raising=False)
+    monkeypatch.setenv(o.air.ARASTIRMA_AIPRO_BAYRAGI, "0")
     once = _globaller(o.air)
     pid = _onay(organ=kurulum["organ"], model=kurulum["model"])
     r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})

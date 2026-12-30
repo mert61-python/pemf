@@ -513,7 +513,7 @@
     "pro": {
       "hata": {
         "aktifModel": "Aktif model '{{ad}}'; '{{model}}' için hedef değiştirilemez.",
-        "arastirmaDogrulama": "'{{model}}' ile otonom seans tezgâh doğrulaması bekliyor: bu modelin 3B konum ölçümü kabin kalibrasyonuyla henüz karşılaştırılmadı. Bu sürümde analiz ve önizleme yapılabilir, bobin sürülmez.",
+        "arastirmaDogrulama": "'{{model}}' ile AI Pro sürüşü bu cihazda kapalı. Analizi ve önizlemeyi kullanabilirsiniz; deneyi Deney ekranından elle başlatın.",
         "baslatilmadiNeden": "AI Pro BAŞLATILMADI — {{sebep}}",
         "baslatmaSirasindaDurduruldu": "Başlatma sırasında durdurma/acil durdurma geldi; AI Pro BAŞLATILMADI.",
         "dozUretmedi": "Model bu konum için sürülebilir bir parametre üretmedi (tüm duty=0). Lokalizasyonu tekrarlayın.",

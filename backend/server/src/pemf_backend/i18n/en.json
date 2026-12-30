@@ -513,7 +513,7 @@
     "pro": {
       "hata": {
         "aktifModel": "The active model is '{{ad}}'; the target cannot be changed for '{{model}}'.",
-        "arastirmaDogrulama": "An autonomous session with '{{model}}' is awaiting bench validation: this model's 3D position measurement has not yet been compared with the cabin calibration. In this version analysis and preview are available, but the coils are not driven.",
+        "arastirmaDogrulama": "AI Pro driving with '{{model}}' is turned off on this device. You can use the analysis and the preview; start the experiment manually from the Experiment screen.",
         "baslatilmadiNeden": "AI Pro was NOT STARTED — {{sebep}}",
         "baslatmaSirasindaDurduruldu": "A stop / emergency stop arrived during startup; AI Pro was NOT STARTED.",
         "dozUretmedi": "The model produced no drivable parameter for this position (all duty = 0). Repeat the localization.",

@@ -89,14 +89,10 @@ def test_KRITIK_arastirma_saglayicilari_BAYRAKLA_kapali():
     )
 
 
-def test_KRITIK_arastirma_bayragi_VARSAYILAN_KAPALI():
-    """Varsayilan `1` olsaydi kopya kod sahada bobin surerdi."""
+def test_KRITIK_servis_profili_arastirma_bayragina_deger_YAZMAZ():
+    """Y805: varsayilan sunucudadir (acik); servis profili deger yazarsa urun varsayilanini sessizce ezer."""
     satirlar = [s.strip() for s in _DEVICE_ENV.read_text(encoding="utf-8").splitlines()]
-    hedef = [s for s in satirlar if s.startswith("PEMF_ARASTIRMA_AIPRO=")]
-    assert hedef == ["PEMF_ARASTIRMA_AIPRO=0"], (
-        f"arastirma AI Pro bayragi varsayilan KAPALI degil: {hedef} -> kopya CV kodu sahada "
-        "bobin surer ve A2 ertelemesi gecersiz olur"
-    )
+    assert [s for s in satirlar if s.startswith("PEMF_ARASTIRMA_AIPRO=")] == []
 
 
 def test_KRITIK_erteleme_GEREKCESI_kodda_yazili():

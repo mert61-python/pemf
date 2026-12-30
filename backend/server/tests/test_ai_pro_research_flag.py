@@ -66,7 +66,7 @@ def env(monkeypatch):
             return None
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "sahte", _Sag())
-    monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)  # varsayılan KAPALI
+    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # Y805: ürün varsayılanı AÇIK — bu dosya KAPALI kolu sınar
 
     snap_cache = dict(air._ai_organ_cache)
     snap = (air._ai_hedef_modeli, air._ai_organ_id, air._ai_owner_client)
@@ -124,8 +124,8 @@ def test_KRITIK_bayrak_KAPALIYKEN_arastirma_modeli_onerisi_409(env):
 
     assert r.status_code == 409, f"bayrak kapalıyken araştırma modeli önerisi verildi ({r.status_code})"
     detay = r.json().get("detail", "")
-    assert "tezgâh" in detay.lower() or "tezgah" in detay.lower(), f"409 metni nedeni söylemiyor: {detay!r}"
-    assert "bobin sürülmez" in detay.lower(), f"metin ne yapılabildiğini söylemiyor: {detay!r}"
+    assert "bu cihazda kapalı" in detay.lower(), f"409 metni nedeni söylemiyor: {detay!r}"
+    assert "elle başlatın" in detay.lower(), f"metin ne yapılabildiğini söylemiyor: {detay!r}"
 
 
 def test_KRITIK_bayrak_KEDIYI_etkilemez(env):
@@ -163,7 +163,7 @@ def test_KRITIK_bayrak_ACIKKEN_alinan_onay_bayrak_KAPANINCA_baslatilamaz(env):
     pid = r.json()["proposalId"]
     assert client.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": "t@t"}).status_code == 200
 
-    mp.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)  # bayrak KAPATILDI
+    mp.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # bayrak KAPATILDI
     rs = client.post("/api/ai/pro/start", json={"proposal_id": pid, "client_id": "S"})
 
     assert rs.status_code == 409, f"bayrak kapandığı hâlde eldeki onay başlatıldı ({rs.status_code})"
@@ -173,7 +173,7 @@ def test_KRITIK_bayrak_ACIKKEN_alinan_onay_bayrak_KAPANINCA_baslatilamaz(env):
 
 
 def test_KRITIK_bayrak_durumu_STATUS_ve_HAZIRLIK_uclarinda_gorunur(env):
-    """Panel kartları "Deneysel — tezgâh doğrulaması bekleniyor" diye pasifleştirebilsin; sahada
+    """Panel kartları kapatılan sürüşü söyleyebilsin; sahada
     "neden Onayla açılmıyor?" sorusu tek istekle yanıtlanabilsin (frozen EXE'de env'in servise
     geçtiğinin kanıtı da bu)."""
     air, apis, client, taze, mp = env
@@ -192,16 +192,12 @@ def test_KRITIK_bayrak_durumu_STATUS_ve_HAZIRLIK_uclarinda_gorunur(env):
     assert st2.get("arastirmaAiProAcik") is True, "bayrak açıldı ama status hâlâ kapalı diyor"
 
 
-def test_YAPISAL_bayrak_device_env_ile_TASINIR(env):
-    """Bayrağın taşıyıcısı yazılı olmalı: `infra/deploy/device.env` satırı kurulumla servis ortamına
-    iner (backend `.env` dosyasını KENDİ okumaz — api_server bunu açıkça belirtir).
-    MUTASYON: satırı device.env'den silin → KIRMIZI (bayrak sahada hiç açılamaz)."""
+def test_YAPISAL_kapatma_yolu_device_envde_YAZILI(env):
+    """`infra/deploy/device.env` kurulumla servis ortamına iner (backend `.env` dosyasını KENDİ okumaz): nasıl kapatılacağı orada
+    yazar, değer yazılmaz (Y805 — varsayılan sunucuda). MUTASYON: satırı silin ya da değer yazın → KIRMIZI."""
 
     kok = pemf_testkit.kok()
     env_dosyasi = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
-    assert "PEMF_ARASTIRMA_AIPRO=" in env_dosyasi, (
-        "infra/deploy/device.env bayrağı taşımıyor — saha kurulumunda araştırma AI Pro hiç açılamaz "
-        "(kurulum env'leri bu dosyadan NSSM'e yazar)"
-    )
-    satir = [s for s in env_dosyasi.splitlines() if s.startswith("PEMF_ARASTIRMA_AIPRO=")]
-    assert satir == ["PEMF_ARASTIRMA_AIPRO=0"], f"varsayılan KAPALI olmalı (tezgâh doğrulanmadı): {satir}"
+    satirlar = env_dosyasi.splitlines()
+    assert "# PEMF_ARASTIRMA_AIPRO=0" in satirlar, "kapatma satırı device.env'de yazmıyor"
+    assert not [s for s in satirlar if s.startswith("PEMF_ARASTIRMA_AIPRO=")]

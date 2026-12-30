@@ -87,7 +87,7 @@ def test_KRITIK_B510_bayrak_KAPALIYKEN_arastirma_modeli_muhurlu_seansta_frame_SU
     monkeypatch.setenv(o.air.ARASTIRMA_AIPRO_BAYRAGI, "1")
     _pid, r = ap.onayli_baslat(o, model="petri", organ=ai_pro_hedef.saglayici_al("petri").varsayilan_hedef)
     assert r.status_code == 200 and r.json().get("status") == "success", f"aparat: petri seansı açılmadı {r.text[:200]}"
-    monkeypatch.delenv(o.air.ARASTIRMA_AIPRO_BAYRAGI)
+    monkeypatch.setenv(o.air.ARASTIRMA_AIPRO_BAYRAGI, "0")
     n = ap.paket_sayisi(o)
     j = ap.kare(o).json()
     assert not _ai_dozu(o, n) and j.get("driven") is not True, "bayrak kapalıyken araştırma modeli /frame'de SÜRDÜ"

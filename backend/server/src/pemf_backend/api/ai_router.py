@@ -1503,26 +1503,23 @@ def _localize_organ_gpu(frame, organ_id):
 _ai_hedef_yerel = _ai_threading.local()
 
 
-#: Araştırma modellerinin (kedi DIŞI) kapalı-döngü sürüşünü açan bayrak. VARSAYILAN KAPALI.
-#: Neden: fantom/petri koordinat dönüşümü ArUco modunda marker→kabin ROTASYONUNU uygulamıyor ve
-#: kesişimi kabin Z=plate_z düzleminde alıyor; kedi hattı ise kabin-merkezli PnP kullanıyor. İki
-#: hattın AYNI 3B çerçeveyi ürettiği KANITLANMADI (fantom eğitim aralığı da çok dar) → tezgâh
-#: doğrulaması ve hoca kararı (#6) gelmeden bobinler bu modellerin koordinatıyla SÜRÜLMEZ.
-#: ⚠️ Kapı UI'da değil BACKEND'de: AI Pro uçları sahip kararıyla auth-muaf ve backend istemci
-#: profilini bilmez → yalnız düğmeyi gizlemek yeterli değildi (eski/yanlış istemci ya da curl
-#: doğrudan propose+approve+start yapabilirdi).
-#: Taşıyıcı: infra/deploy/device.env satırı (kurulum NSSM ortamına yazar; backend .env'i KENDİ okumaz).
-#: Bu bayrak YALNIZ PETRİ'yi (ve kedi / fantom DIŞI araştırma modellerini) açar. Bu makinede ve LattePanda'da petri için AÇIK (Y145 / T3).
-#: FK1b · Y422 (sahip 05-12 — "2.4.0'da açılsın"): FANTOM bayraktan BAĞIMSIZ, üründe AÇIK. T-f'nin (Y195) ayrı fantom bayrağı
-#: (`PEMF_ARASTIRMA_AIPRO_FANTOM`) KALDIRILDI — backend OKUMAZ; launcher (`install.rs`) onu hâlâ "0" taşıyabilir, etkisizdir. T-f'nin
-#: nedeni (fantom hattı boş kabinde "tümör" buluyordu) FK1'de kapandı: ayar güdümlü tespit FK0 kayıtlarında boş kabin / sensör /
-#: karanlıkta 0 hedef; sabit düzlem kalibrasyonu (Y259) ve PEMF kapısı fantom için yine ŞART.
+#: Y805 (sahip 30-12, Y145'in yerine): PETRİ AI Pro kapalı döngü SÜRÜŞÜ üründe AÇIK; bu bayrak kedininki gibi (Y764) KAPATMA bayrağıdır.
+#: Sürüş yalnız ODAK planıyla yapılır; korumalar AYNEN: sabit düzlem kalibrasyonu (Y259), kuyu aralığı + kabin içi kapıları, operatör
+#: onayı, görev oranı ≤ %50, ACİL DURDUR. Anlam: yok / boş = ürün varsayılanı; `1|true|yes|on` açar; başka HER değer (yazım hatası dahil)
+#: kapatır. Fantom bayraktan BAĞIMSIZ açıktır (FK1b · Y422); kedinin kendi bayrağı var. Kapalıyken analiz ve önizleme çalışır, öneri /
+#: başlatma / sürüş 409 (kapı BACKEND'de: AI Pro uçları auth-muaf, düğmeyi gizlemek yetmez).
+#: Taşıyıcılar kendiliğinden değer YAZMAZ (`infra/deploy/device.env`, başlatıcı `install.rs`), yalnız operatörünkini geçirir.
+#: ⚠️ 2.4.4 ve öncesi başlatıcı "0" gönderir: yalnız sunucu paketi yenilenmişse petri, başlatıcı güncellenene dek kapalı kalır.
+#: Kapılar: test_petri_ai_pro_drive_default.py (varsayılan + taşıyıcı) · test_ai_pro_research_flag.py (kapalı kol).
 ARASTIRMA_AIPRO_BAYRAGI = "PEMF_ARASTIRMA_AIPRO"
+ARASTIRMA_AIPRO_VARSAYILAN_ACIK = True
 
 
 def _arastirma_aipro_acik() -> bool:
-    """Petri (araştırma modelleri; kedi / fantom HARİÇ) ile kapalı-döngü sürüşe izin var mı (env bayrağı; varsayılan HAYIR)."""
-    return str(os.environ.get(ARASTIRMA_AIPRO_BAYRAGI, "")).strip().lower() in ("1", "true", "yes", "on")
+    """Petri (araştırma modelleri; kedi / fantom HARİÇ) ile kapalı-döngü sürüşe izin var mı: bayrak verilmemişse ürün varsayılanı
+    (açık); yazım hatası KAPATIR (Y805)."""
+    deger = str(os.environ.get(ARASTIRMA_AIPRO_BAYRAGI, "")).strip().lower()
+    return deger in ("1", "true", "yes", "on") if deger else ARASTIRMA_AIPRO_VARSAYILAN_ACIK
 
 
 def _fantom_modeli_mi(saglayici) -> bool:
@@ -1532,7 +1529,7 @@ def _fantom_modeli_mi(saglayici) -> bool:
 def _arastirma_aipro_kapisi(saglayici) -> None:
     """Kedi ve fantom DIŞI bir model için sürüş/öneri isteniyorsa bayrağı denetle → 409.
 
-    Metin operatöre durumu ve nedenini söyler; "hata" değil "henüz doğrulanmadı" durumudur.
+    Metin operatöre sürüşün bu cihazda kapatıldığını ve ne yapabileceğini söyler (Y805: ürün varsayılanı açık).
     FK1b · Y422: FANTOM bayrak GEREKTİRMEZ (üründe açık). Kedinin kendi kapısı var (Y142 `_kedi_aipro_surus_kapisi`)."""
     if getattr(saglayici, "ad", "kedi") == ai_pro_hedef.VARSAYILAN_MODEL:
         return
@@ -4568,8 +4565,7 @@ def ai_pro_status():
         ),
         "hazirlikHata": _hazirlik_hata_goster(),
         "hazirlikHataKodu": _ai_hazirlik_hata_kodu,  # YALNIZ-EK (2026-09-09)
-        # YALNIZ-EK (2026-09-09): araştırma modelleriyle sürüş açık mı? Panel model kartlarını
-        # buna göre "Deneysel — tezgâh doğrulaması bekleniyor" diye pasifleştirir.
+        # YALNIZ-EK (2026-09-09): petri ile sürüş açık mı (Y805: ürün varsayılanı açık; False = bu cihazda kapatılmış).
         "arastirmaAiProAcik": _arastirma_aipro_acik(),
         # YALNIZ-EK (T-f, Y195) · FK1b Y422: FANTOM AI Pro sürüşü üründe AÇIK (bayrak yok) — alan eski istemciler için kalır (yoksa
         # `arastirmaAiProAcik`e düşüp fantomu petri bayrağıyla "Deneysel" gösterirlerdi).
@@ -6628,7 +6624,13 @@ async def ai_hazirlik(derin: int = 0):
         "bayrak": ARASTIRMA_AIPRO_BAYRAGI,
         # T-f (yalnız-ek) · FK1b Y422: fantom sürüşü bayraksız, üründe AÇIK (ayrı fantom bayrağı kaldırıldı).
         "fantomAcik": True,
-        "neden": ("" if _arastirma_aipro_acik() else "Petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6)."),
+        "neden": (
+            ""
+            if _arastirma_aipro_acik()
+            else ceviri.t(
+                "ai.pro.hata.arastirmaDogrulama", model=ai_pro_hedef.model_adi(ai_pro_hedef.saglayici_al("petri"))
+            )
+        ),
     }
     return yanit
 

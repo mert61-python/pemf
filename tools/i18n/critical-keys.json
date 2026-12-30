@@ -2912,7 +2912,7 @@
    "anahtar": "ai.pro.hata.arastirmaDogrulama",
    "tur": "seans",
    "kaynak": "backend/server/src/pemf_backend/api/ai_router.py",
-   "aciklama": "araştırma modeli tezgâh doğrulaması bekliyor; bobin sürülmez"
+   "aciklama": "petri AI Pro sürüşü bu cihazda kapatılmış; bobin sürülmez"
   },
   {
    "yuzey": "sunucu",

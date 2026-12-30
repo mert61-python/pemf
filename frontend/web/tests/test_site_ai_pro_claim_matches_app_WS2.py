@@ -3,8 +3,7 @@
 """WS2 (istem 141 · Y764) — sitenin AI Pro ve petri sözü ürünün BUGÜNKÜ davranışıyla aynı.
 
 🔴 ÖLÇÜLEN (86a796c46): site AI Pro'yu "sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan" diye anlatıyordu; ürün hedefin yerini YALNIZ
-kamerayla bulur, sıcaklık ve alan ölçümü bobin ayarını değiştirmez. Araştırma metni petride de programın önerisiyle deney başlatmayı vaat ediyordu; o yol yeni
-kurulumda kapalıdır (`PEMF_ARASTIRMA_AIPRO`), petri deneyi ayarları elle girilerek başlatılır.
+kamerayla bulur, sıcaklık ve alan ölçümü bobin ayarını değiştirmez. Petride programın önerisiyle deney 2.4.5'ten beri yeni kurulumda da açıktır (Y805).
 
 ÖLÇÜT: açık / kapalı bilgisi ürünün KENDİ işlevinden okunur (ortam değişkeni verilmemişken). Ürün varsayılanı değişir de site metni değişmezse KIRMIZI.
 """
@@ -33,10 +32,12 @@ SENSOR_SOZU = {
     "en": re.compile(r"AI Pro[^.!?]*(?:sensor|measurements)", re.I),
 }
 PETRI = ("ana.kisi.arastirmaci.metin", "ozellikler.bolum.deney.metin")
-PETRI_ELLE = {
-    "tr": "etri deneyinin ayarlarını şimdilik elle girersiniz",
-    "en": "or now you enter the settings of a well plate experiment by hand",
+#: Petride de öneriyle deney: "petri plakasını kabine koy … öneri … onay" aynı metinde; "elle girersiniz" sözü kalkar.
+PETRI_ONERI = {
+    "tr": ("petri plakasını kabine koy", "öneri", "onayla"),
+    "en": ("the well plate in the cabin", "suggestion", "approve"),
 }
+PETRI_ELLE = {"tr": "elle gir", "en": "by hand"}
 
 
 def _site(dil: str) -> dict[str, str]:
@@ -88,10 +89,9 @@ def test_AI_Pro_yalniz_veteriner_profilinde_ve_yalniz_kedi():
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
-def test_petri_dozu_yeni_kurulumda_KAPALI_ve_site_oyle_soyler(urun, dil):
-    assert not urun._arastirma_aipro_acik(), (
-        "petri dozu ürün varsayılanında açıldı: sitedeki 'ayarları şimdilik elle girersiniz' sözü bayat"
-    )
+def test_petri_onerisi_yeni_kurulumda_ACIK_ve_site_oyle_soyler(urun, dil):
+    assert urun._arastirma_aipro_acik(), "petri AI Pro üründe kapandı: site onu açık diye anlatamaz"
     k = _site(dil)
     for anahtar in PETRI:
-        assert PETRI_ELLE[dil] in k[anahtar], f"[{dil}] {anahtar}: {k[anahtar]!r}"
+        assert all(p in k[anahtar] for p in PETRI_ONERI[dil]), f"[{dil}] {anahtar}: {k[anahtar]!r}"
+        assert PETRI_ELLE[dil] not in k[anahtar], f"[{dil}] {anahtar}: {k[anahtar]!r}"

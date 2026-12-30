@@ -73,7 +73,7 @@ ESKI = [
     (
         "ai.pro.hata.arastirmaDogrulama",
         {"model": "Petri Kuyu"},
-        "'Petri Kuyu' ile otonom seans tezgâh doğrulaması bekliyor: bu modelin 3B konum ölçümü kabin kalibrasyonuyla henüz karşılaştırılmadı. Bu sürümde analiz ve önizleme yapılabilir, bobin sürülmez.",
+        "'Petri Kuyu' ile AI Pro sürüşü bu cihazda kapalı. Analizi ve önizlemeyi kullanabilirsiniz; deneyi Deney ekranından elle başlatın.",
     ),
     (
         "ai.pro.hata.modelTanimsiz",
