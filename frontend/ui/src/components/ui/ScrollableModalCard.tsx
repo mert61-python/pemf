@@ -122,7 +122,7 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible || closing} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
+    <Modal visible={visible || closing} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
       <TapGuardLayer closing={closing}>
         <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
           {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}

@@ -11,8 +11,10 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [], activeTreatment: { isActive: false } } }) }));
 
 import React, { act } from "react";
+import { Text } from "react-native";
 import { createRoot, type Root } from "react-dom/client";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
+import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { uygulamaIciOnay } from "@/services/okBridge";
 
@@ -66,4 +68,21 @@ it("KRİTİK: soruyu açan düğmeye çift basış soruyu yanıtlamaz; tek baş�
   await act(async () => { void uygulamaIciOnay({ baslik: "Uyarı", govde: "a", tur: "uyari" })!.then(() => { read = true; }); });
   await click(byId("onay-penceresi-onay")!);
   expect(read).toBe(true);
+});
+
+it("KRİTİK (İNC K-2): basışla kapanan pencere yerinde beklerken Esc kapatma işini bir daha çalıştırmaz", async () => {
+  const dismissed = jest.fn();
+  const Asker = () => {
+    const [open, setOpen] = React.useState(true);
+    return <ScrollableModalCard visible={open} onRequestClose={dismissed} animate={false}><Text testID="onayla" onPress={() => setOpen(false)}>Onayla</Text></ScrollableModalCard>;
+  };
+  const escape = () => act(async () => { document.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", bubbles: true })); });
+  await act(async () => root.render(<Asker />));
+  await wait(1000);
+  await escape();
+  expect(dismissed).toHaveBeenCalledTimes(1); // açıkken Esc çalışır
+  await click(byId("onayla")!);
+  await escape();
+  expect(byId("onayla")).not.toBeNull(); // hâlâ yerinde
+  expect(dismissed).toHaveBeenCalledTimes(1);
 });

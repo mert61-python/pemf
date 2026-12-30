@@ -7,7 +7,7 @@
 let mockSnapshot: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnapshot }) }));
 
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { StmCompatBand, stmUyumBandiMetni } from "@/components/domain/StmCompatBand";
 import type { KartGuncelleme } from "@/types/domain";
@@ -49,13 +49,35 @@ it("KRİTİK: kart yazılırken kimlik okunamaz; bant «SİYAH düğmeye basın�
   const unknown = { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" };
   expect(shown({ durum: "guncelleniyor", eylem: "yok" }, unknown)).toEqual(["bilgi", expect.stringContaining("USB kablosunu çıkarmayın")]);
   expect(shown({ durum: "guncellenecek", eylem: "yok" }, unknown)).toEqual(["sari", expect.stringContaining("SİYAH")]);
-  expect(stmUyumBandiMetni(INCOMPATIBLE as never, kg({ durum: "guncelleniyor", eylem: "yok" }))?.ayrinti).toBe(""); // «yeniden açın» da demez
+  expect(stmUyumBandiMetni(INCOMPATIBLE as never, kg({ durum: "guncelleniyor", eylem: "yok", ayrinti: "ham neden" }))?.ayrinti).toBe(""); // «yeniden açın» da demez
 });
 
 it("yakıcı / ST-Link eylemi kod gelmese de kendi metnini yazar; kod gelirse o metin durumdan önce gelir", () => {
   expect(shown({ durum: "basarisiz", eylem: "yakici" })).toEqual(["sari", expect.stringContaining("(kod: FW-YAKICI)")]);
   expect(shown({ durum: "basarisiz", eylem: "stlink" })).toEqual(["sari", expect.stringContaining("(kod: FW-STLINK)")]);
   expect(shown({ kod: "FW-STLINK", durum: "basarisiz", eylem: "stlink" })).toEqual(["sari", expect.stringContaining("(kod: FW-STLINK)")]);
+});
+
+/** Sunucu yazma aracı / ST-Link yokken «güncellenecek» + eylem + kod gönderir (`firmware_manager.py`): karta yazılamaz, kullanıcı aracı onarmalı. */
+it.each([
+  ["yakici", "FW-YAKICI", "kart yazılımı yakıcısı bulunamadı"],
+  ["stlink", "FW-STLINK", "karta bağlanılamadı"],
+])("KRİTİK (İNC K-1): uyumsuz kart + %s eksik → kırmızı bandın altında eksik araç ve yapılacak iş yazar, «güncellenecek» demez", (eylem, kod, neden) => {
+  mockSnapshot = { stm: "online", stmUyum: INCOMPATIBLE, kartGuncelleme: kg({ durum: "guncellenecek", eylem: eylem as never, kod: kod as never, kartSurum: "2.3", hedefSurum: "2.6", ayrinti: "ham neden" }) };
+  const u = render(<StmCompatBand />);
+  expect(u.queryByText("Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz.")).not.toBeNull();
+  const plan = u.getByTestId("stm-uyum-plan").props.children as string;
+  expect(plan).toContain(neden);
+  expect(plan).toContain(`(kod: ${kod.replace("-", "\u2011")})`); // destek kodu satır sonunda bölünmez
+  expect(plan).not.toContain("güncellenecek");
+  expect(u.queryByText("ham neden")).toBeNull();
+  fireEvent.press(u.getByLabelText("Teknik ayrıntıyı göster (destek için)"));
+  expect(u.queryByText("ham neden")).not.toBeNull();
+  // Araç takılınca (yeni denetim) bant güncellemeyi söyler, ayrıntı kalkar.
+  mockSnapshot = { ...mockSnapshot, kartGuncelleme: kg({ durum: "guncelleniyor", eylem: "yok" }) };
+  u.rerender(<StmCompatBand />);
+  expect(u.getByTestId("stm-uyum-plan").props.children).toContain("güncelleniyor");
+  expect(u.queryByText("ham neden")).toBeNull();
 });
 
 it("KRİTİK SIRA: ekran açıkken durum değişince bant yeniden yazılır, uyumlu olunca kalkar", () => {

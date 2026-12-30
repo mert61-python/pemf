@@ -207,7 +207,7 @@ export function DevicePairingGuide({
   };
 
   return (
-    <Modal visible={visible || closing} transparent animationType="slide" onRequestClose={() => (scanning ? setScanning(false) : onClose())}>
+    <Modal visible={visible || closing} transparent animationType="slide" onRequestClose={closing ? undefined : () => (scanning ? setScanning(false) : onClose())}>
       <TapGuardLayer closing={closing}>
         <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
           <View style={[s.sheet, { paddingBottom: bottomSpace }]}>
