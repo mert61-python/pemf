@@ -100,11 +100,13 @@ it("KRİTİK: sunucu kamerası AÇILAMAZSA (status hazirlikHata) hazırlık bite
   expect(platformAlert).toHaveBeenCalledWith("Sunucu kamerası başlatılamadı", expect.stringMatching(/kamera/));
 });
 
-it("KARŞIT-KANIT: salt hazirlikActive:false (hata metni YOK) hazırlığı KESMEZ (propose→durdur arası poll)", async () => {
+// 2.4.5 İNC A-1: eskiden burada hazırlık 120 sn sürüyormuş gibi kalıyordu. propose→durdur arası yoklamanın onu kesmediği `S245.lateReplies.web`de.
+it("KARŞIT-KANIT: salt hazirlikActive:false (hata metni YOK) → kamera hatası DENMEZ, hazırlığın durduğu yazar", async () => {
   const u = await baslat();
   mockDurum = { active: false, localized: false, hazirlikActive: false, hazirlikHata: "" };
   await poll(u);
-  expect(u.getByText(/Hazırlanıyor/)).toBeTruthy();
+  expect(u.queryByText(/Hazırlanıyor/)).toBeNull();
+  expect(u.getByTestId("aipro-hazirlik-notu")).toBeTruthy();
   expect(platformAlert).not.toHaveBeenCalled();
 });
 

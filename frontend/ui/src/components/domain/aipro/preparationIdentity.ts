@@ -20,3 +20,10 @@ export type PreparationOwner = { patient_id?: string; client_mode?: string } | n
 
 export const ownsPreparation = (owner: PreparationOwner, patientId: string, profile: string): boolean =>
   !owner || (owner.patient_id === patientId && owner.client_mode === profile);
+
+/** Süren önizleme, bu ekranın bıraktığı `identity`nin mi (İNC A-1: başkasınınki durdurulmaz). Sunucu kimlik söylemiyorsa yalnız model bakılır. */
+export const isPreparationOf = (identity: string, owner: PreparationOwner, model?: string): boolean => {
+  const ownModel = identity.split("|")[1];
+  if (model && model !== ownModel) return false;
+  return !owner || identity === preparationIdentity(owner.client_mode ?? "", { id: owner.patient_id }, ownModel);
+};

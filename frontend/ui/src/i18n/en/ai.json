@@ -1436,6 +1436,7 @@
     },
     "hazirlikIptal": "Cancel the preparation",
     "hazirlikKesildi": {
+      "baskaEkran": "The preparation stopped: another screen may have stopped it or started its own. If no one else is using the cabin, start it again.",
       "hasta": "The previous preparation was stopped because the patient changed. Start it again to continue.",
       "ornek": "The previous preparation was stopped because the sample changed. Start it again to continue."
     },

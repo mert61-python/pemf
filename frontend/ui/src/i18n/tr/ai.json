@@ -1436,6 +1436,7 @@
     },
     "hazirlikIptal": "Hazırlığı iptal et",
     "hazirlikKesildi": {
+      "baskaEkran": "Hazırlık durdu: başka bir ekran onu durdurmuş ya da kendi hazırlığını başlatmış olabilir. Kabini başka kimse kullanmıyorsa yeniden başlatın.",
       "hasta": "Hasta değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın.",
       "ornek": "Örnek değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın."
     },
