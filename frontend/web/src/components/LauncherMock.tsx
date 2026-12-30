@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 export default function LauncherMock() {
   const { t, i18n } = useTranslation()
   /** Dil düğmesi de sayfanın dilini gösterir (İngilizce yazılı pencerede "Türkçe" seçili görünmesin). */
-  const dil = (d: string) => (i18n.language === d ? 'maket-secili rounded-md px-2 py-1' : 'px-2 py-1 text-muted')
+  const en = i18n.language === 'en'
   return (
     <div className="maket overflow-hidden rounded-xl border border-border">
       <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
@@ -23,8 +23,8 @@ export default function LauncherMock() {
         <span className="font-bold">PEMF Vet</span>
         <span className="text-sm text-muted">{CLIENT.version}</span>
         <span className="ml-auto flex shrink-0 rounded-lg border border-border p-0.5 text-sm font-semibold">
-          <span className={dil('tr')} lang="tr">Türkçe</span>
-          <span className={dil('en')} lang="en">English</span>
+          <span className={en ? 'px-2 py-1 text-muted' : 'maket-secili rounded-md px-2 py-1'} lang="tr">Türkçe</span>
+          <span className={en ? 'maket-secili rounded-md px-2 py-1' : 'px-2 py-1 text-muted'} lang="en">English</span>
         </span>
       </div>
 
