@@ -412,8 +412,13 @@ turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
 ## ⏳ 15 — Araştırma AI Pro: fantom/petri 3B çerçevesi ve kapalı döngü (KABİN TEZGÂHI · SAHİBİN ELLE YAPACAĞI ADIM)
 
 **Bağlam:** Araştırma modunda AI Pro artık kedi yerine iki modelle çalışıyor (Fantom Tümör, Petri
-Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`). Sürüş bilinçli olarak **kapalı**:
-`PEMF_ARASTIRMA_AIPRO=0` (bkz. `infra/deploy/device.env`). Sebep ölçülmüş bir belirsizlik, tahmin değil:
+Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`).
+
+> **GÜNCEL (30-12-2026 · Y805, 2.4.5):** petri sürüşü üründe **AÇIK** (fantom Y422'den beri açık); konum kabin kalibrasyonundan gelir,
+> kalibrasyon + kuyu aralığı + kabin içi kapıları ve operatör onayı şart. `PEMF_ARASTIRMA_AIPRO=0` yalnız KAPATIR. Aşağısı ArUco
+> dönemindeki kapalı kararın TARİHÇESİDİR.
+
+O dönemde sürüş kapalıydı. Sebep ölçülmüş bir belirsizlik, tahmin değil:
 
   · Karar #6'ya göre fantom/petri kabinde YATAY, tabanın hemen üstünde duracak. ~~Kamera lensi de
     taban hizasında (Y=−25 cm) olduğu için ışın hedef düzlemini SIĞ açıyla keser: gerçek bir
@@ -461,13 +466,14 @@ Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`). Sürüş bilinçli
 4. Fantom için: fantomu modelin eğitim aralığına (kabin ortasına) yükseltmek mi, kamerayı üst
    köşeye taşımak mı — karar ölçüme göre verilir. Kamera taşınırsa **kedi akışı yeniden
    doğrulanmalıdır** (aynı kamera onu da besliyor).
-5. Ölçüm kabul edilirse `PEMF_ARASTIRMA_AIPRO=1` yapılır (sahip kararı Y145: bugün KAPALI — açma kararı sahibin).
+5. Y805'ten beri petri varsayılan açıktır; bir cihazda kapatmak için `PEMF_ARASTIRMA_AIPRO=0` yazılır.
    **NSSM servis kipinde** kurulum bunu servis ortamına yazar; **launcher kipinde** `device.env`'e yazmak ETKİSİZDİR — launcher
-   bayrağı yalnız kendi ortamında TANIMLIYSA aynen geçirir (`launcher/core/src/install.rs` `ENV_ARASTIRMA_AIPRO`; 2.4.5'ten beri varsayılan yazmaz, Y805); backend `.env`i
+   bayrağı yalnız kendi ortamında TANIMLIYSA aynen geçirir (`launcher/core/src/install.rs` `ENV_ARASTIRMA_AIPRO`; 2.4.5'ten beri
+   varsayılan yazmaz, 2.4.4 ve öncesi `0` yazardı); backend `.env`i
    KENDİ okumaz. Doğrulama: `GET /api/ai/hazirlik?derin=1` yanıtında
    `arastirmaAiPro.acik == true`.
 
-**Kabul kriterleri (bayrak açıldıktan sonra, bobinler BAĞLI):**
+**Kabul kriterleri (bobinler BAĞLI):**
   · Hazırlık şeridi özneyi bulur ("fantom/petri plakası aranıyor" → "konumlandı").
   · 3B rozet "kabin işaretiyle doğrulandı ✓" der; işaret kadrajdan çıkarılınca öneri ÜRETİLMEZ
     (güven tavanı 0,25 < eşik 0,3) ve şerit sebebi söyler.

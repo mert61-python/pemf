@@ -9,7 +9,10 @@ kendiliğinden bulunur; kullanıcıdan ölçü / köşe / lens İSTENMEZ, ayrı 
     eski (sürüm 2) elle kalibrasyon ya da bozuk dosya varsa, ya da kayıtlı pozdan ANLAMLI fark varsa (numune düzleminde
     `POZ_FARK_MM`) — fark = "kamera oynamış" günlüğü + denetim izi + yeni poz. Fark yoksa diske yazılmaz; fark küçük ama SABİT SAHNE kare
     denetimini kesecek kadar kaymışsa (R4-B.3) poz + referans kare yine tazelenir ("oynamış" kaydı olmadan).
-  * Sürüm 2 dosya ilk üzerine yazımdan ÖNCE `kabin_kalibrasyonu_yedek/<zaman>-elle/` altına bayt bayt yedeklenir (geri dönüş yolu).
+  * Üzerine yazılan HER dosya önce `kabin_kalibrasyonu_yedek/<zaman>-elle/` (sürüm 2 / bozuk; silinmez) ya da `<zaman>-isaret/` (sürüm 3;
+    son `AZAMI_ISARET_YEDEGI`) altına bayt bayt yedeklenir (geri dönüş yolu).
+  * 2.4.5: kayıtlı konum, KİMLİĞİ okunamayan ya da kalibrasyondakinden FARKLI bir kameradan kendiliğinden değiştirilmez (denemede sanal kamera
+    gerçek dosyayı ezmişti); yalnız operatörün "İşaretleri denetle"si değiştirir.
     Fantom ayarı, numune tabanı yükseltmesi ve plaka yüksekliği (sahibin ölçüleri; kamera duruşuyla ilgisiz) yeni pozda KORUNUR.
   * İşaret pozu bulunamazsa / kalitesi eşiğin altındaysa hiçbir şey yazılmaz: kayıtlı poz (sürüm 2 ya da 3) kullanılmaya devam eder
     (kamera oynadıysa kare başına sabit sahne denetimi `kamera_oynamis` ile keser); dosya hiç yoksa AI Pro alan sürüşü bugünkü
@@ -35,6 +38,8 @@ logger = logging.getLogger(__name__)
 ISARET_ARALIGI_SN = 10.0
 #: Sürüm 2 dosyanın yedeklendiği klasör (KK1 içe aktarma yedeğiyle AYNI kök).
 YEDEK_DIZINI = "kabin_kalibrasyonu_yedek"
+#: Kamera oynadıkça biriken sürüm 3 yedeklerinden tutulan (elle kalibrasyon yedekleri hiç silinmez).
+AZAMI_ISARET_YEDEGI = 10
 #: Dosyada tutulan "kamera oynamış" kayıtları.
 AZAMI_OYNAMA_KAYDI = 20
 #: KA KP3 (istem 112): kayıtlıdan farklı yeterli poz "aday"dır; ikinci uyumlu çözüm onu doğrular. Aday doluyken sürüş / kapı denemesi
@@ -115,6 +120,10 @@ def eylem_metni(neden: str | None, kalite: str | None = None) -> str | None:
         return ceviri.t("ai.kalibrasyon.isaret.neden.yetersiz")
     if neden == "kamera_yeri":
         return ceviri.t("ai.kalibrasyon.isaret.neden.kameraYeri")
+    if neden == "kamera_kimliksiz":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.kameraKimliksiz")
+    if neden == "kamera_farkli":
+        return ceviri.t("ai.pemf.kapi.kameraFarkli")
     if neden == "aday":
         return ceviri.t("ai.kalibrasyon.isaret.neden.aday")
     if neden == "isaret_yok":
@@ -170,20 +179,46 @@ def _onceki_poz(kal, w: int, h: int):
         return None
 
 
-def _v2_yedekle(kok, kal) -> str | None:
-    """Sürüm 2 (elle) dosyayı + referans karesini bayt bayt yedekle → yedek klasörü."""
+def _yedekle(kok, kal, ek: str) -> str:
+    """Üzerine yazılacak dosyayı + referans karesini bayt bayt yedekle → yedek klasörü (`<zaman>-<ek>`)."""
     sd = _sd()
     k = sd.klasor(kok)
-    hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + "-elle")
+    hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + f"-{ek}")
     n = 1
     while hedef.exists():
         n += 1
-        hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + f"-elle_{n}")
+        hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + f"-{ek}_{n}")
     hedef.mkdir(parents=True)
     for ad in (sd.DOSYA_ADI, str((kal.get("referans") or {}).get("dosya") or sd.REFERANS_ADI)):
         if (k / ad).is_file():
             shutil.copy2(k / ad, hedef / ad)
     return str(hedef)
+
+
+def _eski_isaret_yedeklerini_sil(kok) -> None:
+    """Yalnız bu modülün `-isaret` yedekleri; en yeni `AZAMI_ISARET_YEDEGI` kalır. Hata yazımı DURDURMAZ."""
+    try:
+        adaylar = sorted((Path(kok) / YEDEK_DIZINI).glob("*-isaret*"), key=lambda p: p.stat().st_mtime_ns)
+        for p in adaylar[:-AZAMI_ISARET_YEDEGI]:
+            shutil.rmtree(p)
+    except OSError:
+        logger.warning("kabin işaretleri: eski yedekler silinemedi", exc_info=True)
+
+
+def _kendiliginden_yazilamaz(kaynak: str, kare: dict, eski: dict | None, eski_hata) -> str | None:
+    """2.4.5: kayıtlı konum bu kameradan KENDİLİĞİNDEN değiştirilemez mi → neden kodu; değiştirilebilirse None. Operatörün "İşaretleri
+    denetle"si (`ekran`) ve ezilecek dosyanın olmadığı ilk yazım serbest. Eski kayıtta kimlik yoksa sürüş kapısı gibi indekse bakılır."""
+    if kaynak == "ekran" or (eski is None and not eski_hata):
+        return None
+    if not (kare.get("kimlik") or {}).get("vidpid"):
+        return "kamera_kimliksiz"
+    if eski is None:
+        return None  # bozuk dosya: kamerası okunamaz; yedeklenip yenilenir (KI1)
+    kayitli = eski["kamera"]
+    ayni = _sd().kimlik_ayni(kayitli.get("kimlik"), kare["kimlik"])
+    if ayni is None:
+        ayni = kayitli.get("indeks") == kare.get("indeks")
+    return None if ayni else "kamera_farkli"
 
 
 def kal_kur(sonuc: dict, *, und, intr, yol, kare: dict, ext, eski: dict | None) -> dict:
@@ -408,6 +443,14 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     ):
         _aday.clear()
         return _bitir(ozet)  # kayıtlı işaret pozu güncel (R4-B.3: sahne de kaymamış) — diske yazılmaz
+    engel = _kendiliginden_yazilamaz(kaynak, kare, eski, eski_hata)
+    if engel:
+        _aday.clear()
+        ozet["neden"] = engel
+        logger.warning(
+            "kabin işaretleri: kayıtlı kalibrasyon bu kameradan kendiliğinden DEĞİŞTİRİLMEDİ (%s, %s)", engel, kaynak
+        )
+        return _bitir(ozet)
     # KA KP3 ARDIŞIK DOĞRULAMA: yazım için ya bu çağrıdaki ≥ 2 yeterli kare birbirine ≤ ARDISIK_UYUM_MM (İşaretleri denetle, 3 kare) ya
     # da bir önceki çağrının adayı yeni çözüme ≤ ARDISIK_UYUM_MM. Değilse yeni çözüm ADAY olur (dosya yazılmaz; tek karelik sıçrama
     # yazılmaz). TE-3: "oynamış" eşiği (`POZ_FARK_MM`) yükseldi, bu süzgeç AYNEN (KA1 doğrulaması).
@@ -433,16 +476,15 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
         )
         _denetim_izi("kabin_kamerasi_oynadi", kayit)
     try:
-        if eski is not None and not ayni_kaynak:
-            ozet["yedek"] = _v2_yedekle(kok, eski)
-        elif eski is None and eski_hata:
-            ozet["yedek"] = _v2_yedekle(kok, {})  # bozuk dosya da ezilmeden önce saklanır
+        if eski is not None or eski_hata:  # bozuk dosya da ezilmeden önce saklanır
+            ozet["yedek"] = _yedekle(kok, eski or {}, "isaret" if ayni_kaynak else "elle")
         sd.kaydet(kok, yeni, referans_bgr=und)
     except OSError as e:
         logger.warning("kabin işaret pozu yazılamadı: %r", e)
         ozet["neden"] = "yazilamadi"
         return _bitir(ozet)
     ozet["yazildi"] = True
+    _eski_isaret_yedeklerini_sil(kok)
     _denetim_izi(
         "kabin_isaret_pozu_yazildi",
         {

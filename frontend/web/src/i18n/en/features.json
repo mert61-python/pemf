@@ -9,7 +9,7 @@
     },
     "deney": {
       "baslik": "Phantom and well plate experiments",
-      "metin": "You put the phantom in the cabin; the camera finds the tumor, the program prepares a suggestion, and the experiment starts when you approve it. It also finds the wells on a well plate; for now you enter the settings of a well plate experiment by hand. Kidney RNA, tomography and pathology analyses do not need the cabin."
+      "metin": "You put the phantom or the well plate in the cabin; the camera finds the tumor or the wells, the program prepares a suggestion, and the experiment starts when you approve it. Kidney RNA, tomography and pathology analyses do not need the cabin."
     },
     "hasta": {
       "baslik": "A card and a history for every animal",

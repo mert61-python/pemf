@@ -66,6 +66,9 @@ def ortam(monkeypatch, tmp_path):
         join_timeout_s = 11.0
         varsayilan_hedef = 0
 
+        def olcumu_unut(self):
+            return None
+
         def hedef_idleri(self):
             return frozenset({0, 1})
 

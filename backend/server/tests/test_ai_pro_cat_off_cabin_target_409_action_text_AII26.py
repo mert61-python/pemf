@@ -54,6 +54,7 @@ def kedi(monkeypatch):
     yield air, sag, durum
     sag._meta = eski
     sag.__dict__.pop("_kabin_disi", None)
+    sag.__dict__.pop("_isaretten_kalibre", None)
 
 
 def _propose(air, sag, durum, organs, oid=2):

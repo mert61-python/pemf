@@ -36,6 +36,10 @@ def denetim_calismadi(dil: str | None = None) -> str:
     return ceviri.t("ai.alan.denetimCalismadi", dil=dil)
 
 
+def karanlik_metni(dil: str | None = None) -> str:
+    return ceviri.t("ai.alan.karanlik", dil=dil)
+
+
 def alan_ret_metni(dm, dil: str | None = None) -> str:
     """`DomainMismatch` (ve alt sınıfları) için kullanıcı iletisi — yaprak modülün `user_message()` karşılığı, istek dilinde."""
     if isinstance(dm, _dom.ScratchUyumsuz):
@@ -44,6 +48,8 @@ def alan_ret_metni(dm, dil: str | None = None) -> str:
         return ceviri.t("ai.termal.uyumsuz", dil=dil)
     if isinstance(dm, _dom.YuzIcinTermal):  # UX-002
         return ceviri.t("ai.alan.yuzTermal", dil=dil)
+    if isinstance(dm, _dom.GoruntuKaranlik):  # 2.4.5 #20
+        return karanlik_metni(dil)
     bekl = ceviri.t("ai.alan.ayrac", dil=dil).join(sorted(modalite_adi(e, dil) for e in dm.expected))
     return ceviri.t("ai.alan.uyusmuyor", dil=dil, bekl=bekl, tespit=modalite_adi(dm.detected, dil))
 

@@ -25,7 +25,7 @@
     "arastirmaci": {
       "baslik": "Araştırmacı",
       "gorsel": "Araştırma ana ekranı: yeni deney kartı ve son deneyler",
-      "metin": "Fantomu kabine koyar, programın önerisini onaylayıp deneyi başlatırsınız. Petri deneyinin ayarlarını şimdilik elle girersiniz. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+      "metin": "Fantomu ya da petri plakasını kabine koyar, programın önerisini onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
     },
     "gosterim": {
       "baslik": "Yalnız bakmak isteyen",

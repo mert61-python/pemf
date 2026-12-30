@@ -72,14 +72,11 @@ def test_ic_ice_uyari_kodu_COZULUR():
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.parametrize("bayrak", ["1", None], ids=["bayrak_ACIK", "bayrak_KAPALI"])
+@pytest.mark.parametrize("bayrak", ["1", "0"], ids=["bayrak_ACIK", "bayrak_KAPALI"])
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_saglayici_GECERSIZ_sonucu_LOKALIZE_saymaz(sag, monkeypatch, bayrak, model, boz, neden):
     hedef, fantom, petri, ong = sag
-    if bayrak:
-        monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
-    else:
-        monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)
+    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
     s = fantom if model == "fantom" else petri
     _Hat.kuyruk = [_Sonuc(**boz)]
     lz, x, y, z, guven, _ov, ozne, dokum = s.localize(np.zeros((8, 8, 3), np.uint8), 0)
@@ -203,14 +200,11 @@ def dongu(sag, monkeypatch):
         apis._active_session.update(sess)
 
 
-@pytest.mark.parametrize("bayrak", ["1", None], ids=["bayrak_ACIK", "bayrak_KAPALI"])
+@pytest.mark.parametrize("bayrak", ["1", "0"], ids=["bayrak_ACIK", "bayrak_KAPALI"])
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_seans_dongusu_GECERSIZ_sonucla_TAHMIN_ve_SURUS_YOK(dongu, monkeypatch, bayrak, model, boz, neden):
     air, iz, kos = dongu
-    if bayrak:
-        monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
-    else:
-        monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)
+    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
     kos(model, _Sonuc(**boz))
     assert iz["tahmin"] == [] and iz["surus"] == [], f"{neden}: _predict_and_drive / bobin çağrıldı ({iz})"
     assert air._ai_organ_cache["localized"] is False
@@ -229,17 +223,14 @@ def test_KARSIT_seans_dongusu_GECERLI_sonucla_TAHMIN_cagrilir(dongu, monkeypatch
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.parametrize("bayrak", ["1", None], ids=["bayrak_ACIK", "bayrak_KAPALI"])
+@pytest.mark.parametrize("bayrak", ["1", "0"], ids=["bayrak_ACIK", "bayrak_KAPALI"])
 def test_KRITIK_propose_GECERSIZ_petri_karesinde_409(sag, monkeypatch, bayrak):
     import pemf_backend.api.ai_router as air
     import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     hedef, fantom, petri, ong = sag
-    if bayrak:
-        monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
-    else:
-        monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)
+    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
     tahmin = []
     monkeypatch.setattr(air, "_predict_and_drive", lambda *a, **k: tahmin.append(a) or ([0.3] * 7, [0.0] * 7, 0.5))
     monkeypatch.setattr(air, "_ai_hedef_modeli", "petri")
@@ -266,10 +257,10 @@ def test_KRITIK_propose_GECERSIZ_petri_karesinde_409(sag, monkeypatch, bayrak):
             "/api/ai/pro/propose", json={"organ_id": 0, "duration_minutes": 5, "model": "petri"}
         )
         assert r.status_code == 409, r.text[:300]
-        if bayrak:
+        if bayrak == "1":
             assert _EYLEM_PETRI in r.json()["detail"], r.json()["detail"]
         else:
-            assert "tezgâh" in r.json()["detail"].lower()
+            assert "bu cihazda kapalı" in r.json()["detail"].lower()
         assert tahmin == [], "geçersiz karede öneri dozu hesaplandı"
     finally:
         air._ai_organ_cache.clear()

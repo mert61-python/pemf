@@ -9,7 +9,7 @@
     },
     "deney": {
       "baslik": "Fantom ve petri deneyleri",
-      "metin": "Fantomu kabine koyarsınız; kamera tümörü bulur, program bir öneri hazırlar, siz onaylayınca deney başlar. Petri plakasında kuyuları da bulur; petri deneyinin ayarlarını şimdilik elle girersiniz. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+      "metin": "Fantomu ya da petri plakasını kabine koyarsınız; kamera tümörü ya da kuyuları bulur, program bir öneri hazırlar, siz onaylayınca deney başlar. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
     },
     "hasta": {
       "baslik": "Her hayvanın kartı ve geçmişi",

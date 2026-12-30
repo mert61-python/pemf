@@ -65,6 +65,9 @@ def env(monkeypatch):
         varsayilan_hedef = 0
         patlat = None  # istisna örneği ya da None
 
+        def olcumu_unut(self):
+            return None
+
         def hedef_idleri(self):
             return frozenset({0, 1})
 

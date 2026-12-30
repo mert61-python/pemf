@@ -25,7 +25,7 @@
     "arastirmaci": {
       "baslik": "Researcher",
       "gorsel": "Research home screen: the new experiment card and recent experiments",
-      "metin": "You put the phantom in the cabin, approve the program’s suggestion and start the experiment. For now you enter the settings of a well plate experiment by hand. Kidney RNA, tomography and pathology analyses do not need the cabin."
+      "metin": "You put the phantom or the well plate in the cabin, approve the program’s suggestion and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin."
     },
     "gosterim": {
       "baslik": "Just looking",

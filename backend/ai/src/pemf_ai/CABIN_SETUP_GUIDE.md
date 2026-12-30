@@ -142,7 +142,7 @@ Kurulu makineye **yayınla** (app katmanı) gider; yayın sonrası backend yenid
 > sahada tekrar düzeltme yapacağım".** Aşağıdaki işaret kenarı (15 cm), köşe yerleşimi (11/11 cm),
 > hedef düzlemi (tabandan 5 cm) ve kamera konumu (`fixed_position_cm`) SAHADA ölçülüp
 > güncellenecektir. Yazılım tarafında yapılacak tek iş yaml'daki sayıları değiştirmektir; kod
-> değişikliği GEREKMEZ. Ölçüm bitene kadar `PEMF_ARASTIRMA_AIPRO` **0** kalır.
+> değişikliği GEREKMEZ. (Y805, 30-12-2026: petri sürüşü üründe açık — konum bu sayılardan değil, kabin kalibrasyonundan gelir.)
 
 **Sahip kararı:** fantom ve petri plakası kabinde **YATAY** duruyor, **doğrudan tabanın üzerinde**
 (0-2 cm). Kabin işareti henüz yapıştırılmadı → "düz ve kenarları kabinle paralel" hedeflenecek.
@@ -172,7 +172,7 @@ Kurulu makineye **yayınla** (app katmanı) gider; yayın sonrası backend yenid
 > yüksekliğin ışın-düzlem kesişimini hâlâ **kötü koşullandırdığını** gösteriyor: kesişim kabinin
 > ~4,5 m ötesine düşüyor. Kabin ortası (Y = 0) ve eski dikey düzlem sağlam çalışıyor.~~ (TARİHÇE — hatalı poz;
 > bkz. bölüm başındaki DÜZELTME, D1.100)
-> Bu yüzden `PEMF_ARASTIRMA_AIPRO` **0 kalıyor**. Tezgâhta iki seçenekten biri gerekiyor:
+> Bu yüzden ArUco yoluyla sürüş YOK (kalibrasyonsuz öneri verilmez). O dönemde iki seçenek vardı:
 > **(a)** hedefi kabin ortası yüksekliğine bir platforma al (fantom modelinin eğitim aralığıyla da
 > uyuşur), **(b)** kamerayı üst köşeye/tavana taşı ve `fixed_position_cm`i yeniden ölç (kedi akışı
 > yeniden doğrulanmalı).
@@ -190,8 +190,8 @@ D1.100 sonrası fiziksel pozda yatay düzlem < 5 mm çözülür.)
 `backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2/cabin_config_v2.yaml:123-124` →
 `hedef_duzlem_eksen: "Y"` + `hedef_duzlem_cm: -20.0`. Yukarıdaki tablo bu değerin kuyuyu kabinin
 ~4,45 m dışına koyduğunu gösteriyor: **fantom/petri tek-foto 3B koordinatları bu yapılandırmayla
-GÜVENİLİR DEĞİLDİR** (araştırma AI Pro sürüşü `PEMF_ARASTIRMA_AIPRO=0` ile kapalı, ama AI Hub
-tek-foto analizi kapalı DEĞİL). Kedi akışı etkilenmez: `inference_cat_organ` yaml'ında bu anahtar
+GÜVENİLİR DEĞİLDİR** (AI Pro bunları kullanmaz: konum kabin kalibrasyonundan gelir; AI Hub
+tek-foto analizi kullanır). Kedi akışı etkilenmez: `inference_cat_organ` yaml'ında bu anahtar
 YOK → kod varsayılanı `Z` / 0 cm (`backend/ai/src/pemf_ai/cv_common/cabin_config.py:117`). Eski davranışa dönmek
 için iki yaml'da eksen `"Z"` / `0.0` yapın. **Hangisinin doğru olduğu SAHİP KARARIDIR — önce o
 netleşmeli.**

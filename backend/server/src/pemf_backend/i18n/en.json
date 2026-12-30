@@ -12,6 +12,7 @@
       "denetimCalismadi": "The image type (modality) check could not be run; the analysis was NOT PERFORMED so that no misleading result is produced from an image of the wrong type. Upload the image again; if the problem persists, send the server log to technical support.",
       "denetimKisa": "The image type (modality) check could not be run; the analysis was NOT PERFORMED.",
       "gri": "grayscale medical image (CT / X-ray / ultrasound)",
+      "karanlik": "The photo is too dark — turn on the light and take it again.",
       "renkli": "color photograph",
       "uyusmuyor": "This module expects {{bekl}}; the uploaded image looks like {{tespit}}. A result produced with the wrong image would be misleading — please upload an image of the right type.",
       "yuzTermal": "This is a thermal (heat) camera image — the facial pain assessment works on color photos. Take a color photo of the cat's face straight on."
@@ -286,7 +287,7 @@
       "petriPlakaDegil": "This module expects a photo of a well plate; no well plate geometry was found in the uploaded image. Upload the phantom photo to the 'Tumor Phantom' module and the animal photo to the relevant cat module — a result produced in the wrong module is misleading.",
       "petriPlakaIzgara": "The 24-well plate grid could not be fitted. Photograph the plate from directly above, straight on and close enough to fill the frame. For single petri dishes, choose the 'Single petri dishes' mode; upload phantom or animal photos to the relevant module. For research, the check can be turned off in the 'Advanced (research) settings' section of the Well Plate module.",
       "petriPlakaIzgaraYalnizPlaka": "The 24-well plate grid could not be fitted. Photograph the plate from directly above, straight on and close enough to fill the frame. Keep the plate edges in the frame; upload phantom or animal photos to the relevant module. For research, the check can be turned off in the 'Advanced (research) settings' section of the Well Plate module.",
-      "pixelMm": "pixel_mm must be in the range 0.00001-0.01 (mm/px)",
+      "pixelMm": "The image scale cannot be used: 1 pixel must be between 0.00001 and 0.01 mm. Select the objective used for the capture again.",
       "raporOlusmadi": "The report could not be created.",
       "retikulosit": "Reticulocyte model error",
       "rnaAnaliz": "RNA analysis error",
@@ -324,6 +325,7 @@
           "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
           "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
+          "kameraKimliksiz": "The saved cabin calibration was not changed because the camera could not be identified. Select the camera again in the \"Cabin camera\" section and try again.",
           "kameraYeri": "The camera position seems to have changed — the markers are visible but do not match the saved cabin position. Put the camera back in its place and press 'Check markers'; if that does not help, use 'Calibrate'.",
           "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
           "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'.",
@@ -513,12 +515,14 @@
     "pro": {
       "hata": {
         "aktifModel": "The active model is '{{ad}}'; the target cannot be changed for '{{model}}'.",
-        "arastirmaDogrulama": "An autonomous session with '{{model}}' is awaiting bench validation: this model's 3D position measurement has not yet been compared with the cabin calibration. In this version analysis and preview are available, but the coils are not driven.",
+        "arastirmaDogrulama": "AI Pro driving with '{{model}}' is turned off on this device. You can use the analysis and the preview; start the experiment manually from the Experiment screen.",
         "baslatilmadiNeden": "AI Pro was NOT STARTED — {{sebep}}",
         "baslatmaSirasindaDurduruldu": "A stop / emergency stop arrived during startup; AI Pro was NOT STARTED.",
         "dozUretmedi": "The model produced no drivable parameter for this position (all duty = 0). Repeat the localization.",
         "frekansGecersiz": "AI Pro frequency {{frek}} Hz is not supported — choose one of: {{izinli}} Hz.",
         "guncellemeSuruyor": "An update is being applied; AI Pro cannot be started until it finishes.",
+        "hazirlikBaskaHasta": "This preview was made for another patient or sample (or with none selected). Restart the preview; the position will be measured again for the selected patient.",
+        "hazirlikBaskaProfil": "This preview was made in another profile. Restart the preview in this profile.",
         "hedefDesteklenmiyor": "Target {{oid}} is not supported for '{{model}}' (valid: {{gecerli}}).",
         "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
         "konumBayat": "The position measurement for {{ad}} is out of date (taken more than 2 minutes ago) — the proposal cannot be recalculated with it. Press «Refresh position and recalculate» in this window (the camera opens briefly and the plan is recalculated with the same dose and mode), or close the window and start the preparation again.",
@@ -539,6 +543,7 @@
         "surdurSeansYok": "There is no running AI Pro session — nothing to resume. For a new session, get a proposal and approve it."
       },
       "hazirlik": {
+        "hedefUymuyor": "The selected target ({{oid}}) is not in the '{{model}}' model; '{{hedef}}' is being searched for. To use another target, pick it from the list.",
         "kamera": "The camera could not be opened. Check its cable and that no other app is using the camera, then restart the preparation.",
         "kameraSecilmedi": "No cabin camera is selected. Choose the cabin camera in the \"Cabin camera\" section of the analysis or AI Pro screen, then try again.",
         "modelPaketi": "The '{{ad}}' model package is not installed on this device. Add the relevant model package from the setup step of the desktop PEMF app, then come back to this screen.",
@@ -560,6 +565,11 @@
         "konumOlculemedi": "The position could not be measured: the cabin marker (the square code on the back wall) is not visible in frame. Adjust the camera so that the marker and the target stay in the SAME frame.",
         "korBolge": "The camera does not see the first ~{{cm}} cm from the front profile lip — the sample may have been placed there; move it inside the rings.",
         "petriYok": "The well plate is not visible in frame — place the plate flat on the tray, bring the camera directly overhead so the plate is fully in frame, and make sure the cabin marker stays visible."
+      },
+      "kediKalibrasyon": {
+        "kameraOynamis": "The cabin camera seems to have moved. Put it back in its place; if that does not help, the person who installed the cabin should calibrate it again.",
+        "okunamadi": "The cabin calibration could not be read. The person who installed the cabin should do it again.",
+        "yapilmamis": "The cabin has not been calibrated. The person who installed it should do this."
       },
       "mesaj": {
         "hazirlikBasladi": "Preparation started",

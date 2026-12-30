@@ -303,7 +303,8 @@ def test_KRITIK_saglayici_meta_GEOMETRI_olcusunu_tasir_ve_KARE_LOKALIZE_SAYILMAZ
     monkeypatch.setattr(sag, "_pipeline_kur", lambda c: _Hat())
     lok, *_r, ozne, _d = sag.localize(np.zeros((10, 10, 3), np.uint8), 0)
     meta = sag.son_lokalizasyon_meta()
-    assert lok is False and ozne is True and meta["plaka_geometri"] == {"uzun_mm": 97.0, "kisa_mm": 60.0}
+    # 2.4.5 #14: plaka ölçüsünde olmayan nesne "plaka görünüyor" dedirtmez; nedeni yine söylenir (plakaUyumsuz)
+    assert lok is False and ozne is False and meta["plaka_geometri"] == {"uzun_mm": 97.0, "kisa_mm": 60.0}
     assert h.plaka_engel_plani(meta)["engel"] == "plakaUyumsuz"
     sonuc.error, sonuc.plate = "plate_not_found", None
     sag.localize(np.zeros((10, 10, 3), np.uint8), 0)

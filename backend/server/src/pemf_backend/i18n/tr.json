@@ -12,6 +12,7 @@
       "denetimCalismadi": "Görüntü türü (modalite) denetimi çalıştırılamadı; yanlış türde görüntüyle yanıltıcı sonuç üretmemek için analiz YAPILMADI. Görüntüyü yeniden yükleyin; sürerse sunucu günlüğünü teknik desteğe iletin.",
       "denetimKisa": "Görüntü türü (modalite) denetimi çalıştırılamadı; analiz YAPILMADI.",
       "gri": "gri tonlamalı tıbbi görüntü (CT / röntgen / ultrason)",
+      "karanlik": "Fotoğraf çok karanlık — ışığı açıp yeniden çekin.",
       "renkli": "renkli fotoğraf",
       "uyusmuyor": "Bu modül {{bekl}} bekliyor; yüklenen görüntü {{tespit}} gibi görünüyor. Yanlış görüntüyle üretilen sonuç yanıltıcı olur — lütfen doğru türde bir görüntü yükleyin.",
       "yuzTermal": "Bu bir termal (ısı) kamera görüntüsü — yüz ağrısı değerlendirmesi renkli fotoğrafla yapılır. Kedinin yüzünü karşıdan, renkli bir fotoğrafla çekin."
@@ -286,7 +287,7 @@
       "petriPlakaDegil": "Bu modül petri kuyucuğu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyucuğu geometrisi bulunamadı. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır.",
       "petriPlakaIzgara": "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Tekil petri kapları için 'Tekil petri kapları' kipini seçin; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.",
       "petriPlakaIzgaraYalnizPlaka": "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.",
-      "pixelMm": "pixel_mm 0.00001-0.01 aralığında olmalı (mm/px)",
+      "pixelMm": "Görüntü ölçeği kullanılamıyor: 1 piksel 0,00001 ile 0,01 mm arasında olmalı. Çekimde kullanılan objektifi yeniden seçin.",
       "raporOlusmadi": "Rapor oluşturulamadı.",
       "retikulosit": "Retikülosit model hatası",
       "rnaAnaliz": "RNA analiz hatası",
@@ -324,6 +325,7 @@
           "icParametreYok": "Kamera iç parametre dosyası okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "isaretAz": "Kabin işaretlerinin çoğu kapalı — halkaların ve taban klipslerinin üstündeki nesneleri kaldırıp yeniden deneyin.",
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
+          "kameraKimliksiz": "Kameranın kimliği okunamadığı için kayıtlı kabin kalibrasyonu değiştirilmedi. \"Kabin kamerası\" bölümünden kamerayı yeniden seçip yeniden deneyin.",
           "kameraYeri": "Kamera yeri değişmiş görünüyor — işaretler görünüyor ama kayıtlı kabin konumuyla uyuşmuyor. Kamerayı eski yerine oturtup 'İşaretleri denetle'ye basın; düzelmezse 'Kalibre et'.",
           "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın.",
@@ -513,12 +515,14 @@
     "pro": {
       "hata": {
         "aktifModel": "Aktif model '{{ad}}'; '{{model}}' için hedef değiştirilemez.",
-        "arastirmaDogrulama": "'{{model}}' ile otonom seans tezgâh doğrulaması bekliyor: bu modelin 3B konum ölçümü kabin kalibrasyonuyla henüz karşılaştırılmadı. Bu sürümde analiz ve önizleme yapılabilir, bobin sürülmez.",
+        "arastirmaDogrulama": "'{{model}}' ile AI Pro sürüşü bu cihazda kapalı. Analizi ve önizlemeyi kullanabilirsiniz; deneyi Deney ekranından elle başlatın.",
         "baslatilmadiNeden": "AI Pro BAŞLATILMADI — {{sebep}}",
         "baslatmaSirasindaDurduruldu": "Başlatma sırasında durdurma/acil durdurma geldi; AI Pro BAŞLATILMADI.",
         "dozUretmedi": "Model bu konum için sürülebilir bir parametre üretmedi (tüm duty=0). Lokalizasyonu tekrarlayın.",
         "frekansGecersiz": "AI Pro frekansı {{frek}} Hz desteklenmiyor — şunlardan birini seçin: {{izinli}} Hz.",
         "guncellemeSuruyor": "Güncelleme uygulanıyor; işlem bitene kadar AI Pro başlatılamaz.",
+        "hazirlikBaskaHasta": "Bu önizleme başka bir hasta ya da örnek için (veya hiçbiri seçilmeden) yapıldı. Önizlemeyi yeniden başlatın; konum seçili hasta için yeniden ölçülür.",
+        "hazirlikBaskaProfil": "Bu önizleme başka bir profilde yapıldı. Önizlemeyi bu profilde yeniden başlatın.",
         "hedefDesteklenmiyor": "Hedef {{oid}} '{{model}}' için desteklenmiyor (geçerli: {{gecerli}}).",
         "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
         "konumBayat": "{{ad}} için konum ölçümü eski (2 dakikadan önce) — öneri bu konumla yeniden hesaplanamaz. Pencerede «Konumu tazele ve yeniden hesapla»ya basın (kamera kısa süre açılır, aynı doz ve kiple yeniden hesaplanır) ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
@@ -539,6 +543,7 @@
         "surdurSeansYok": "Süren bir AI Pro seansı yok — sürdürülecek sürüş yok. Yeni seans için öneri alıp onaylayın."
       },
       "hazirlik": {
+        "hedefUymuyor": "Seçilen hedef ({{oid}}) '{{model}}' modelinde yok; '{{hedef}}' aranıyor. Başka bir hedef için listeden seçin.",
         "kamera": "Kamera açılamadı. Kablosunu ve başka bir uygulamanın kamerayı kullanmadığını kontrol edip hazırlığı yeniden başlatın.",
         "kameraSecilmedi": "Kabin kamerası seçilmedi. Analiz ya da AI Pro ekranındaki \"Kabin kamerası\" bölümünden kabin kamerasını seçip yeniden deneyin.",
         "modelPaketi": "'{{ad}}' model paketi bu cihazda kurulu değil. Masaüstü PEMF uygulamasının kurulum adımından ilgili model paketini ekleyip bu ekrana dönün.",
@@ -560,6 +565,11 @@
         "konumOlculemedi": "Konum ölçülemedi: kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef AYNI karede kalacak şekilde ayarlayın.",
         "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — örnek oraya konmuş olabilir; halkaların içine kaydırın.",
         "petriYok": "Kadrajda petri plakası görünmüyor — plakayı tepsiye düz yerleştirin, kamerayı tepeden tam kadraja alın ve kabin işaretinin görünür kaldığından emin olun."
+      },
+      "kediKalibrasyon": {
+        "kameraOynamis": "Kabin kamerası yerinden oynamış görünüyor. Kamerayı eski yerine oturtun; olmazsa kurulumu yapan kişi kalibrasyonu yenilemeli.",
+        "okunamadi": "Kabin kalibrasyonu okunamadı — kurulumu yapan kişi yeniden yapmalı.",
+        "yapilmamis": "Kabin kalibrasyonu yapılmamış — kurulumu yapan kişi yapmalı."
       },
       "mesaj": {
         "hazirlikBasladi": "Hazırlık başladı",

@@ -1182,6 +1182,11 @@ class KayitAcilamadi(RuntimeError):
     """Y65: yeni seansın tedavi kaydı (DB satırı) açılamadı — seans aktif BIRAKILMADI, bobin sürülmedi."""
 
 
+class BaslatmaBayat(RuntimeError):
+    """2.4.5: AI seansının satırı yazılırken durdurma geldi → oturuma DOKUNULMADI. `args[0]`: açılan satır (çağıran kilit dışında
+    "İptal Edildi" kapatır)."""
+
+
 def _seansi_geri_al(sebep: str, seans_kimligi=None) -> None:
     """Başlatılmış ama HİÇ SÜRÜLEMEMİŞ seansı geri al (kayıt YALAN olmasın).
 
@@ -5516,6 +5521,10 @@ def start_ai_session(
         if not cont and _ai_sid is None:
             # Yarış: anlık görüntüde AI (Auto) devamıydı, kilitte YENİ seans — satır yok → oturuma DOKUNMADAN reddet.
             raise KayitAcilamadi(kayit_acilamadi_mesaji())
+        # 2.4.5 (Durdur → hemen Başlat): satır yazılırken durdurma geldiyse bu başlatma BAYATTIR; oturum artık yeni seansın olabilir.
+        # Denetim yazımla AYNI kilitte — sonra denetlemek (`/start`) yeni seansın kaydı ezildikten sonra olurdu.
+        if surus_nesli is not None and estop_latch.baslatma_engeli(surus_nesli):
+            raise BaslatmaBayat(_ai_sid)
         # B-2.2: REBIND yerine IN-PLACE (clear+update) → dict kimliği sabit; davranış aynı.
         _active_session.clear()
         # 1-C inceleme i1-F3: kimlik BENZERSİZ olmalı (eskiden `ai_<epoch SANİYE>`: aynı saniyedeki iki AI seansı aynı

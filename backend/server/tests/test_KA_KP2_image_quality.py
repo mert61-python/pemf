@@ -174,6 +174,7 @@ def test_KRITIK_hazirlikta_kalite_kalan_kare_LOKALIZE_EDILMEZ_kapiUyari_KALITE_e
     _kamera_kur(monkeypatch, kamera)
     _sahte_zaman(monkeypatch, [])
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
+    monkeypatch.setattr(ai_pro_hedef, "duzlem_durumu", lambda: ({"kamera": {}}, None))  # kalibrasyon var (#42 değil)
     lokalize, onbellek, ara = [], [], {}
 
     def _lokalize(kare, oid):

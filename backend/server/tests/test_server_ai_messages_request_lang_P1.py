@@ -73,7 +73,7 @@ ESKI = [
     (
         "ai.pro.hata.arastirmaDogrulama",
         {"model": "Petri Kuyu"},
-        "'Petri Kuyu' ile otonom seans tezgâh doğrulaması bekliyor: bu modelin 3B konum ölçümü kabin kalibrasyonuyla henüz karşılaştırılmadı. Bu sürümde analiz ve önizleme yapılabilir, bobin sürülmez.",
+        "'Petri Kuyu' ile AI Pro sürüşü bu cihazda kapalı. Analizi ve önizlemeyi kullanabilirsiniz; deneyi Deney ekranından elle başlatın.",
     ),
     (
         "ai.pro.hata.modelTanimsiz",
@@ -207,7 +207,12 @@ ESKI = [
         "Kayıt sessiz ya da çok zayıf — ses alınamamış olabilir. Mikrofonu yaklaştırıp sessiz bir ortamda ~5 saniye tekrar kaydedin.",
     ),
     ("ai.hata.scratchYonu", {}, "scratch_yonu 'dikey' ya da 'yatay' olmalı"),
-    ("ai.hata.pixelMm", {}, "pixel_mm 0.00001-0.01 aralığında olmalı (mm/px)"),
+    # 2.4.5 #30 TR DEĞİŞTİ: alan adı (pixel_mm) yerine okunur söz + ne yapılacağı
+    (
+        "ai.hata.pixelMm",
+        {},
+        "Görüntü ölçeği kullanılamıyor: 1 piksel 0,00001 ile 0,01 mm arasında olmalı. Çekimde kullanılan objektifi yeniden seçin.",
+    ),
     # BG89 TR DEĞİŞTİ: kullanıcının ekranda bulabileceği yolu söyler
     (
         "ai.hata.scratchKurulum",
@@ -394,10 +399,13 @@ def test_ai_fail_gunluk_Turkce_yanit_istek_dilinde(dil, caplog):
 # ── 4) AI Pro: organ / model adları (veri Türkçe, gösterim istek dilinde), hazırlık hatası, bildirim ─────────────────────────────────────
 
 
-def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil):
+def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil, monkeypatch):
     from pemf_backend.ai import ai_pro_target as ai_pro_hedef
     from pemf_backend.api import ai_router
 
+    monkeypatch.setattr(
+        ai_pro_hedef, "duzlem_durumu", lambda: ({"kamera": {}}, None)
+    )  # kalibrasyon var (#42 ipucu ayrı)
     k = ai_pro_hedef.KediSaglayici()
     assert k.hedef_adi(2) == "Böbrek" and ai_router._organ_adi(0) == "Tüm Vücut"  # VERİ (`mode`): dil ne olursa Türkçe
     assert k.hedef_adi_gosterim(2) == _t("Böbrek", "Kidney", dil)

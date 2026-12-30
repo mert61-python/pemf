@@ -380,7 +380,8 @@ def test_KRITIK_FK_K1_AI_Pro_kedi_DUZLEM_ENGELINDE_lokalize_ETMEZ_ve_EYLEM_soyle
     s = aph.KediSaglayici()
     lz, *_ = s.localize(kare, 0)
     assert lz is False and s._duzlem_engeli == "kamera_oynamis"
-    assert s.ipucu(True, "Mide") == aph.kapi_metni("kamera_oynamis") and s.ipucu(True, "Mide")
+    # #42 (2.4.5): kedide kendi metni — "İşaretleri denetle" düğmesi veteriner profilinde yok
+    assert s.ipucu(True, "Mide") == aph.ceviri.t("ai.pro.kediKalibrasyon.kameraOynamis")
     assert s.ipucu(False, "Mide") == aph.ceviri.t("ai.pro.ipucu.hayvanYok")  # özne yokken eski metin
 
 
@@ -402,4 +403,6 @@ def test_KARSIT_FK_K1_AI_Pro_kalibrasyon_DOSYASI_YOKSA_ongorucu_eski_imzayla_cag
     assert lz is False and gelen["cagri"] == (True, 3) and air._kedi_organ_izi.duzlem == {}
     s = aph.KediSaglayici()
     s._duzlem_engeli = None
+    assert s.ipucu(True, "Mide") == aph.ceviri.t("ai.pro.kediKalibrasyon.yapilmamis")  # #42: asıl neden (açı değil)
+    s._isaretten_kalibre = True  # kabin işareti konumu verdi → eski ipucu
     assert s.ipucu(True, "Mide") == aph.ceviri.t("ai.pro.ipucu.hayvanGorunuyor", ad="Mide")

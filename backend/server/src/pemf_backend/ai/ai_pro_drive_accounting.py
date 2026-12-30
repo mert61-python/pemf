@@ -193,6 +193,16 @@ def durdu(db_sid, neden: str, an: float | None = None) -> None:
         k["neden"] = neden if neden in NEDENLER else NEDEN_HEDEF_KAYBI
 
 
+def nedeni_tamamla(db_sid, neden: str) -> None:
+    """A09 (2.4.5): duraklatma kuruldu ama kayıp STOP'u nedenini daha yazmadan (< 0,1 sn) operatör «Bitir» dedi → neden kapanışa yetişir.
+    Süreye dokunmaz; neden yazıldıysa EZMEZ, kapanmış / bilinmeyen satır için kayıt AÇMAZ."""
+    a = _anahtar(db_sid)
+    with _kilit:
+        k = _kayitlar.get(a)
+        if k is not None and not k["durmus"]:
+            k["durmus"], k["neden"] = True, neden
+
+
 def kapanis_duzeltmesi(db_sid, durum: str, an: float | None = None) -> dict | None:
     """Kapanışta: muhasebeyi KAPAT (kayıt silinir) ve düzeltmeyi döndür.
 

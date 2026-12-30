@@ -103,7 +103,7 @@ def o(monkeypatch, tmp_path):
     fantom = _sahte_sinif(hedef.FantomSaglayici)()
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", petri)
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", fantom)
-    monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO", raising=False)
+    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # kapalı kol (Y805: ürün varsayılanı açık)
     monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO_FANTOM", raising=False)
     ns.petri, ns.fantom = petri, fantom
     try:

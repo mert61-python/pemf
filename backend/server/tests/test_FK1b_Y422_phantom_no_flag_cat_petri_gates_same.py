@@ -69,8 +69,11 @@ def env(monkeypatch):
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))
-    for ad in BAYRAKLAR:  # ürün varsayılanı: hiçbiri tanımlı değil
+    for ad in BAYRAKLAR:
         monkeypatch.delenv(ad, raising=False)
+    monkeypatch.setenv(
+        "PEMF_ARASTIRMA_AIPRO", "0"
+    )  # petri KAPALI kol (Y805: ürün varsayılanı açık) — fantom ona bağlı olmamalı
 
     snap_cache = dict(air._ai_organ_cache)
     snap = (air._ai_hedef_modeli, air._ai_organ_id, air._ai_owner_client)
@@ -157,7 +160,7 @@ def test_KARSIT_PETRI_genel_bayraga_BAGLI_kalir(env):
     air, apis, client, taze, mp = env
     taze("petri")
     r = _oner(client, "petri")
-    assert r.status_code == 409 and "tezgâh doğrulaması bekliyor" in r.json()["detail"], r.text[:200]
+    assert r.status_code == 409 and "bu cihazda kapalı" in r.json()["detail"], r.text[:200]
     mp.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     assert _oner(client, "petri").status_code == 409, "eski fantom bayrağı petri sürüşünü açtı"
     mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")
@@ -171,7 +174,7 @@ def test_KRITIK_durum_uclari_fantomu_ACIK_bildirir_petri_bayragi_KAPALIYKEN(env)
     assert st.get("arastirmaAiProAcik") is False and st.get("arastirmaAiProFantomAcik") is True, st
     blok = client.get("/api/ai/hazirlik").json().get("arastirmaAiPro") or {}
     assert blok.get("fantomAcik") is True and "fantomBayrak" not in blok, blok
-    assert "antom" not in blok.get("neden", "") and "Petri" in blok.get("neden", ""), blok
+    assert "antom" not in blok.get("neden", "") and "bu cihazda kapalı" in blok.get("neden", ""), blok
 
 
 def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_petri_KAPALI_kedi_ACIK():
@@ -186,9 +189,8 @@ def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_petri_
     satirlar = (KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     atamalar = [s.strip() for s in satirlar if s.strip() and not s.lstrip().startswith("#")]
     assert not any(s.startswith("PEMF_ARASTIRMA_AIPRO_FANTOM=") for s in atamalar), atamalar
-    assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and not any(s.startswith("PEMF_KEDI_AIPRO_SURUS=") for s in atamalar), (
-        atamalar
-    )
+    # Y764 / Y805: kedi ve petri varsayılanı sunucuda (açık) — profil ikisine de değer yazmaz
+    assert not any(s.startswith(("PEMF_ARASTIRMA_AIPRO=", "PEMF_KEDI_AIPRO_SURUS=")) for s in atamalar), atamalar
 
 
 def _json(*parca):

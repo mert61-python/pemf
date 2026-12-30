@@ -106,8 +106,13 @@ def test_propose_desteklenmeyen_organ_422(client):
     assert r.status_code == 422
 
 
-def test_propose_lokalizasyon_YOKKEN_409_ve_ANLASILIR_mesaj(client):
+def test_propose_lokalizasyon_YOKKEN_409_ve_ANLASILIR_mesaj(client, monkeypatch):
     """Lokalizasyon olmadan öneri üretmek = uydurma parametre. Net mesajla reddedilmeli."""
+    from pemf_backend.ai import ai_pro_target
+
+    monkeypatch.setattr(
+        ai_pro_target, "duzlem_durumu", lambda: ({"kamera": {}}, None)
+    )  # kalibrasyon var (yoksa neden o: #42)
     r = client.post("/api/ai/pro/propose", json={"organ_id": 2})
     assert r.status_code == 409
     # ⚠️ JARGON DEGIL EYLEM olculur (2026-08-24): mesaj "lokalize" kelimesini iceriyor diye

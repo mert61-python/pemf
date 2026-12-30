@@ -12,7 +12,10 @@ import pytest
 
 from pemf_testkit import ka_fixture_helper as fy
 
-KARE = {"indeks": 0, "kimlik": None}
+KARE = {
+    "indeks": 0,
+    "kimlik": {"ad": "Kabin Kamerası", "vidpid": "VID_046D&PID_0825"},
+}  # 2.4.5: kimliksiz kamera otomatik yazmaz
 #: (eksen, derece) — kameranın kendi merkezi etrafında dönmesi. Bu karede sahne 12,8–20,3 px, poz farkı 5,9–9,4 mm (iki eşiğin ARASI).
 KUCUK_KAYMALAR = [((1, 0, 0), 0.7), ((0, 1, 0), 0.7), ((0, 1, 0), -0.7)]
 
