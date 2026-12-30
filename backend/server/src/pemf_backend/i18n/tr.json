@@ -928,6 +928,7 @@
       "adBirdenCokHasta": "Rapor hazırlanmadı: bu adla birden çok hasta kayıtlı, seansları birbirine karışırdı. Geçmiş ekranında yalnız istediğiniz hastanın seanslarını seçip raporu oradan alın.",
       "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
       "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
+      "csvKaydedilemedi": "Dosya Raporlar klasörüne yazılamadı. Diskte yer olduğunu denetleyip yeniden deneyin.",
       "dbHazirDegil": "Geçmiş veritabanı hazır değil",
       "diskKritik": "Disk boş alanı kritik ({{bos}} MB < {{esik}} MB) — tıbbi kayıt yazılamaz; yeni seans başlatılamaz. Disk alanı açın.",
       "diskKritikOnek": "Disk boş alanı kritik",

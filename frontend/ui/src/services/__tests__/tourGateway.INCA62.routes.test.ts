@@ -53,6 +53,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /patients/<id>/delete": "RET", "POST /patients/delete_all": "RET", "POST /patients/delete_bulk": "RET",
   "POST /history/delete": "RET", "POST /history/update_notes": "RET", // yalnız ÖRNEK kayıtta SAHTE (`tourCard.INCA57.history`)
   "POST /history/delete_bulk": "RET", "POST /history/raporlar_klasoru/ac": "RET",
+  "POST /history/csv_kaydet": "RET", // tanıtımda çağrılmaz da (`resultExport.csvIndir` tarayıcı yolunu kullanır)
   "POST <uc> @TreatmentHistoryScreen.tsx": "RET",
   "POST /history/<seansId>/sensor_konumu": "RET", "DELETE /history/<seansId>/sensor_konumu/<kayitId>": "RET", "POST /session/sensor_konumu": "RET",
   "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/delete_bulk": "RET", "POST /ai/log/review": "RET",
