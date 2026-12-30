@@ -9,8 +9,8 @@ Simülasyon sekmesinin «Seçimlerine göre alan» bölümü yedi bobinin alanı
 | `unit-fields.mjs` | dosyanın tek okuyucusu; manyetik alanı da hesaplar (`decodeUnitFields` → `header`, `matches`, `fields`, `magnitude`) |
 | `unit-fields.test.mjs` | fizik denetimi: `node --test unit-fields.test.mjs`; Python süitinden [`test_unit_fields_suite.py`](../../ui/tests/test_unit_fields_suite.py) |
 
-Kabin ve kedi, Adnan Kaya'nın [PEMF / DEMA Studio](https://github.com/cellular1973-ai/pemf-dema-studio) dosyalarındandır (MIT):
-`cabinet.json`, `cat-sphinx.json`. Dosyanın başlığı ikisinin sha256'sını taşır; biri değişirse test kırmızı olur ve dosya yeniden üretilir.
+Kabin ve kedi ölçüleri Adnan Kaya'nın [PEMF / DEMA Studio](https://github.com/cellular1973-ai/pemf-dema-studio) uygulamasındandır (MIT).
+Dosyanın başlığı iki ölçü dosyasının sha256'sını taşır; biri değişirse test kırmızı olur ve alan dosyası yeniden üretilir.
 
 ## Yöntem
 
@@ -73,9 +73,11 @@ dayanır, doğrudan bir yakınsama sınamasına değil.
   değer %1–2 içinde sabittir; en yüksek değer yerine yüzde 99'luk kullanılmalıdır.
 - Konum 1'de kuyruk ucu birinci bobinin sarımına değer (Studio'nun sahnesi, 32 hacim noktası). O birkaç santimetrede değer yaklaşıktır.
 - Kuyruğun kalçaya değmesi standart kedinin çizimindendir; gerçek kedide kuyruktaki değer kuyruğun duruşuna göre değişir.
-- Akım bilinen bir girdidir. Gerçek bobinin sarım sayısı, akımı ve konumu farklıysa alan da farklıdır; tezgâhta ölçümle karşılaştırılmadı.
-- AI Pro'nun ölçümle ayarlanmış alan tablosu aynı akımda bu hesaptan bobine göre farklıdır (AI Pro ÷ bu hesap 0,67–1,35; yön aynı).
-  Seans kararlarında AI Pro tablosu kullanılır, bu dosya kullanılmaz.
+- Buradaki alan ideal bobinindir (200 sarım, bilinen akım). Ekranda gösterilmeden önce bobin başına bir çarpanla AI Pro'nun ölçümle
+  ayarlanmış alanına getirilir (Simülasyon sekmesinin bobin eşleme tablosu, sahip kararı Y816); çarpan |B| ve |E| için aynıdır. 297 tezgâh ölçümünde ortanca
+  hata %13,9'dan %6,7'ye iner (AI Pro'nun kendisi %6,1). Birinci bobinin sargısının birkaç santimetre yakınında değer ~%20 düşük kalır:
+  ölçümler bu bobini çizimdeki yerinden ~26 mm kaymış gösterir, tek çarpan yeri düzeltmez.
+- Seans kararları AI Pro'nun kendi tablosuyla verilir, bu dosya kullanılmaz.
 
 ## Yeniden üretme
 
