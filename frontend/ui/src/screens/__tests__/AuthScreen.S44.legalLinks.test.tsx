@@ -20,9 +20,10 @@ import { AuthScreen } from "@/screens/AuthScreen";
 import { openRegister, press, T } from "./authScreenRig";
 
 const SITE = "https://pemf-vet-web.vercel.app";
+/** Sayfaların sitede olduğunu sitenin kendi testi ölçer: `frontend/web/src/__tests__/programLinks.S44.test.ts`. */
 const PAGES = ["kvkk", "kullanim-sartlari", "gizlilik"];
-const web = (file: string) => fs.readFileSync(path.resolve(__dirname, "../../../../web", file), "utf8");
-const catalog = (lang: string) => JSON.parse(web(`src/i18n/${lang}/account.json`)).kayit as Record<string, string>;
+const WEB_I18N = path.resolve(__dirname, "../../../../web/src/i18n");
+const catalog = (lang: string) => JSON.parse(fs.readFileSync(path.join(WEB_I18N, lang, "account.json"), "utf8")).kayit as Record<string, string>;
 
 afterEach(async () => {
   jest.restoreAllMocks();
@@ -43,12 +44,6 @@ it.each(["tr", "en"])("KRİTİK (%s): kayıt formu üç yasal metni sitedeki ad�
   expect(u.getByText(T("giris.yasal.once"))).toBeTruthy();
   for (const name of [names.kvkk, names.kullanimSartlari, names.gizlilik]) await press(u, name);
   expect(open.mock.calls.map(([url]) => url)).toEqual(PAGES.map((page) => `${SITE}/${page}`));
-});
-
-it("adresler sitede var: üç sayfa da sitenin yönlendirmesinde", () => {
-  const app = web("src/App.tsx") + web("src/pages/Legal.tsx") + web("src/config.ts");
-  expect(PAGES.filter((page) => !app.includes(page))).toEqual([]);
-  expect(web("index.html")).toContain(`href="${SITE}/"`);
 });
 
 it("tarayıcı açılamazsa form çökmez", async () => {
