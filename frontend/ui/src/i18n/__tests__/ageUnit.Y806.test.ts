@@ -10,7 +10,7 @@ const { form, kart } = trPatient;
 it("KRİTİK: yaş yazan her Türkçe metin «yaş» der, «yıl» demez (hasta kartı · form birimi · form uyarısı · hastalık formu)", () => {
   expect([kart.yasYil_one, kart.yasYil_other, form.yasBirimYil, trAi.hastalik.form.yil]).toEqual(["{{n}} yaş", "{{n}} yaş", "yaş", "yaş"]);
   expect(form.yasAraligi).toMatch(/en çok 50 yaş\.$/);
-  const ages = Object.entries({ ...form, ...kart }).filter(([key]) => key.startsWith("yas")).map(([, text]) => text);
+  const ages = Object.entries({ ...form, ...kart }).filter(([key]) => key.startsWith("yas")).map(([, text]) => String(text));
   expect(ages.length).toBeGreaterThanOrEqual(9);
   expect(ages.filter((text) => /yıl/i.test(text))).toEqual([]);
 });
