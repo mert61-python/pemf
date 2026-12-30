@@ -30,7 +30,7 @@ def o(monkeypatch, tmp_path):
     ns = ap.kur(monkeypatch, tmp_path)
     air = ns.air
     ns.real_loop = air._ai_hazirlik_loop
-    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda: None)
+    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda *_: None)
     for name in ("_ai_hazirlik_active", "_ai_hazirlik_thread", "_ai_hazirlik_started_at"):
         monkeypatch.setattr(air, name, getattr(air, name))
     monkeypatch.setattr(air, "_ai_hazirlik_active", False)
