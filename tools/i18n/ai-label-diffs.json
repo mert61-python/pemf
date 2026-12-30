@@ -83,10 +83,6 @@
     "arayuz": "Lokalize organ",
     "sunucu": "Konumu bulunan organ sayısı"
    },
-   "n_patients": {
-    "arayuz": "Örnek/hasta sayısı",
-    "sunucu": "Örnek sayısı"
-   },
    "n_wells": {
     "arayuz": "Kuyu sayısı",
     "sunucu": "Kuyucuk sayısı"

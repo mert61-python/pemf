@@ -127,7 +127,7 @@ const TERMAL = ["veterinarian", "ai.modul.termal.ad", "ai.fgs.analiziBaslat", "/
 
 describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", () => {
   it.each([
-    [400, "Gen sütun sayısı uyuşmuyor: beklenen 60660, gelen 12. 1. sütun hasta ID olmalı."],
+    [400, "Gen sütun sayısı uyuşmuyor: beklenen 60660, gelen 12. 1. sütun örnek adı olmalı."],
     [413, "Görüntü çok büyük (25 MB üstü). Daha küçük bir dosya seçin."],
     [415, "Bu dosya biçimi açılmıyor. JPG ya da PNG seçin."],
     [422, "Görüntü yarım kalmış ya da bozuk. Başka bir fotoğraf seçin."],
