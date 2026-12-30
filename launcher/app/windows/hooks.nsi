@@ -364,6 +364,8 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     ; "blob install_root içinde tutulur → uygulama kaldırılınca oturum da gider" güvencesi
     ; GERÇEK DEĞİLDİ: kullanıcı uygulamayı kaldırsa da jetonu diskte kalıyordu.
     Delete "$INSTDIR\auth_session.bin"
+    ; 2.4.5 #40: çevrimdışı açma kaydı (offline_account::CEVRIMDISI_HESAP_DOSYASI; şifre içermez) — kaldırmada birlikte gider.
+    Delete "$INSTDIR\auth_offline.bin"
     ; 2026-10-18: oturum tanı günlüğü (secret_store::oturum_gunlugu_path) — kaldırmada birlikte gider.
     Delete "$INSTDIR\launcher_oturum.log"
     ; 2026-10-18: "Beni hatırla" tercih işareti (secret_store::hatirla_isareti_path).

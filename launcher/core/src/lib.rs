@@ -26,6 +26,7 @@ pub mod manifest;
 mod lock_retry;
 pub mod model_list;
 pub mod net;
+pub mod offline_account;
 pub mod cache;
 pub mod overall_progress;
 pub mod share;

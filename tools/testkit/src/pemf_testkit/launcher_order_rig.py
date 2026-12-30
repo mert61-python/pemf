@@ -70,7 +70,7 @@ _ON = r"""
 const DINAMIK = new Set(["bg-pause", "bg-cancel", "onay-evet", "onay-hayir"]);
 class El {
   constructor(tag, id) { this.tagName = tag; this.id = id || ""; this.children = []; this.parent = null; this.hidden = false; this.disabled = false;
-    this.className = ""; this.style = {}; this._t = ""; this.dataset = {}; this.attrs = {}; this.onclick = null; this.innerHTML = ""; this.ariaDisabled = null; }
+    this.className = ""; this.style = {}; this._t = ""; this.dataset = {}; this.attrs = {}; this.onclick = null; this.innerHTML = ""; this.ariaDisabled = null; this.value = ""; }
   get textContent() { return this._t + this.children.map((c) => c.textContent).join(""); }
   set textContent(v) { for (const c of this.children) c.parent = null; this.children = []; this._t = String(v); }
   appendChild(c) { if (c.parent) c.remove(); c.parent = this; this.children.push(c); return c; }

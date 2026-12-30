@@ -842,6 +842,7 @@ fn main() {
             apply_self_update,
             auth_status,
             auth_login,
+            auth_offline,
             auth_logout,
             guncelleme_modu,
             dil_bilgisi,
@@ -1331,6 +1332,17 @@ async fn auth_login(
     remember: bool,
 ) -> Result<AuthStatus, GirisHatasi> {
     auth_login_ile(&app, state.inner(), install::default_install_root(&home_dir()), email, password, remember).await
+}
+
+/// «Çevrimdışı başlat» (2.4.5 #40: İNCE KABUK — gerçek kök + `AppHandle` bağı; gövde `auth_offline_ile`, K).
+#[tauri::command]
+async fn auth_offline(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    email: String,
+    password: String,
+) -> Result<AuthStatus, String> {
+    auth_offline_ile(&app, state.inner(), install::default_install_root(&home_dir()), email, password).await
 }
 
 /// Çıkış (KP-7 A2: İNCE KABUK — gerçek kök + `AppHandle` bağı; gövde `auth_logout_ile`, K).

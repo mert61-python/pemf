@@ -54,7 +54,7 @@ const MAX_SYMLINK_LEN: u64 = 4096;
 /// Listenin bir daha eskimemesi `launcher/tests/test_profile_package_root_files.py` ile sağlanır: kapı
 /// adları değil KAYNAĞI ölçer — `install_root.join("...")` ile üretilen her kök girdisi ya bu
 /// listede olmalı ya da açıkça meşru sayılmalı (tek istisna `ai_models`, profillerin hedefi).
-const PROFILE_FORBIDDEN_TOP: [&str; 22] = [
+const PROFILE_FORBIDDEN_TOP: [&str; 23] = [
     "runtime",
     // Sahneleme/geri-dönüş kardeşleri: `runtime` korunup bunların açıkta kalması korumayı
     // anlamsız kılıyordu — özellikle `runtime.old`, sağlık kapısı düştüğünde dönülecek sürüm.
@@ -89,6 +89,8 @@ const PROFILE_FORBIDDEN_TOP: [&str; 22] = [
     // hatırlamıyorsa kurulu cihaz açılamaz). Jeton ÇALINAMAZ (blob dışarı gitmez), ama bu bir
     // hizmet-engelidir; küme hooks.nsi'deki silme listesiyle EŞ tutulur.
     "auth_session.bin",
+    // 2.4.5 #40: çevrimdışı açma kaydı (`offline_account`) — profil paketi ezerse internetsiz klinikte hesap açılmaz olurdu.
+    "auth_offline.bin",
     // 2026-10-18 (auth_session.bin kaybı): oturum tanı günlüğü de kökte — profil paketi onu ezip silme nedenini GİZLEYEMEZ.
     "launcher_oturum.log",
     // 2026-10-18: "Beni hatırla" tercih işareti — profil paketi koyarsa kullanıcının seçmediği kalıcılığı kurardı.
@@ -805,6 +807,7 @@ mod tests {
             // DENETİM 2026-08-06: "Beni hatırla" oturumu da kurulum kökünde → profil paketi
             // kullanıcının kayıtlı oturumunu EZEMEZ (aksi halde sessiz "çıkış yaptırma").
             "auth_session.bin",
+            "auth_offline.bin",
             "launcher_oturum.log",
             "auth_remember.flag",
             // GI3 GB-A3: sahiplik sırrı da kökte — profil paketi onu bilinen bir değerle EZEMEZ.

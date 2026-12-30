@@ -327,10 +327,10 @@ mosquitto'yu yeniden başlatır) yardımcı süreçler kapatılır. Sebep: backe
       **Per-user; yönetici hakkı gerekmiyor.** Ağaç:
       `PEMFVetClient.exe` · `runtime\` (backend) · `ai_models\` (profil katmanı) ·
       `cache\` · `installed_packages.json` · `installed_profiles.json` · `install_id.txt` ·
-      `auth_session.bin`.
+      `auth_session.bin` · `auth_offline.bin` (2.4.5: çevrimdışı açma kaydı, şifre içermez).
       ⚠️ **Yükseltmede DOKUNULMAYACAKLAR:** `installed_packages.json` (dokunulursa paketler
       yeniden indirilir — bellek `pemf-yerel-test-kurulumu-yayinsiz`), `install_id.txt`,
-      `auth_session.bin` (oturum düşer).
+      `auth_session.bin` (oturum düşer), `auth_offline.bin` (hesap internetsiz açılmaz).
       ⚠️ **Hasta verisi burada DEĞİL:** launcher'ın backend'e verdiği kökte — `%PROGRAMDATA%\PEMF_System\PEMF_GUI` (yazılabilirse)
       ya da `%APPDATA%\PEMF_GUI` (`veri_koku.txt`, LN L7) (`patients.db`,
       `pemf_treatment_history.db`). Kaldırma tıbbi veriye dokunmaz — bu bilinçli karardır.

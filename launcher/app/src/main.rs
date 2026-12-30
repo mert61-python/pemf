@@ -11,7 +11,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 
-use pemf_launcher_core::{auth, backend, backend_watch, extract, flow, install, net, platform, secret_store, verify};
+use pemf_launcher_core::{auth, backend, backend_watch, extract, flow, install, net, offline_account, platform, secret_store, verify};
 use tauri::{Emitter, Manager};
 
 /// İndirme akış-kontrolü bayrağı (AppState.control): frontend pause/cancel komutları bunu set eder,
@@ -346,7 +346,7 @@ fn kapanis_yakma_siniri(state: &AppState, is_main: bool) -> backend::YakmaBeklem
 /// ⚠️ Yalnız BU oturumun TRACKED backend'inde çağrılır; orphan/backend.port dalında ASLA —
 /// başka sürecin portundan jeton okumak loopback-jeton-zehirlenmesi savunmasını deler.
 fn son_oturumu_yakala(port: u16, root: &std::path::Path, bellek: &Mutex<Option<auth::Session>>) {
-    match backend::devir_cek_kisa(port, backend::PULL_TEARDOWN_TIMEOUT_S) {
+    match backend::devir_cek_kisa(port, backend::PULL_TEARDOWN_TIMEOUT_S, root) {
         backend::DevirCekme::Oturum(s) => {
             let _ = secret_store::rotasyonu_isle(root, &s);
             bellek_rotasyonu_uygula(bellek, &s); // [S4] bellek de taze kalsın (yeniden devir bayat itmesin)
@@ -365,13 +365,22 @@ fn son_oturumu_yakala(port: u16, root: &std::path::Path, bellek: &Mutex<Option<a
 fn pencere_cikisini_uygula(root: &std::path::Path, bellek: &Mutex<Option<auth::Session>>) -> bool {
     secret_store::hatirla_isaretini_tamamla(root);
     let diskte = secret_store::blob_path(root).exists();
-    let bellekte = bellek.lock().unwrap().take().is_some();
-    if !diskte && !bellekte {
+    let bellekte = bellek.lock().unwrap().take();
+    if !diskte && bellekte.is_none() {
         return false;
     }
+    cevrimdisi_acmayi_kapat(root, bellekte.as_ref());
     secret_store::clear(root);
     secret_store::oturum_gunlugune_yaz(root, "pencerede cikis yapildi -> 'Beni hatirla' kaydi ve launcher oturumu temizlendi");
     true
+}
+
+/// Çıkış yapan hesap bu bilgisayarda internetsiz açılmaz (2.4.5 #40): bellekteki ve "Beni hatırla" kaydındaki hesabın çevrimdışı açma
+/// kaydı silinir. Kayıt silinmeden ÖNCE çağrılır (hesabın adı oradan okunur).
+fn cevrimdisi_acmayi_kapat(root: &std::path::Path, oturum: Option<&auth::Session>) {
+    for s in oturum.cloned().into_iter().chain(secret_store::load(root)) {
+        offline_account::sil(root, &s.email);
+    }
 }
 
 /// [S4] (saha arızası 2026-09-03, ÖLÇÜLDÜ): rotasyonla gelen oturum yalnız DİSKE yazılıyor, bellekteki
@@ -678,7 +687,7 @@ fn oturum_rotasyon_senkronu_baslat_ile(
         let mut ardisik_hata = 0u32;
         loop {
             std::thread::sleep(aralik);
-            match backend::devir_cek(port) {
+            match backend::devir_cek(port, &root) {
                 backend::DevirCekme::Oturum(s) => {
                     ardisik_hata = 0;
                     let _ = secret_store::rotasyonu_isle(&root, &s);
@@ -1215,7 +1224,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
             let bellek = state.session.clone();
             let root_c = root.clone();
             let _ = tauri::async_runtime::spawn_blocking(move || {
-                match backend::devir_cek_kisa(port, backend::PULL_TEARDOWN_TIMEOUT_S) {
+                match backend::devir_cek_kisa(port, backend::PULL_TEARDOWN_TIMEOUT_S, &root_c) {
                     backend::DevirCekme::Oturum(s) => {
                         if bellek_rotasyonu_uygula(&bellek, &s) {
                             let _ = secret_store::rotasyonu_isle(&root_c, &s);
@@ -2054,7 +2063,8 @@ enum OturumIlkDurum {
 fn oturum_ilk_durum(bellek: &Mutex<Option<auth::Session>>, root: &std::path::Path, simdi: i64) -> OturumIlkDurum {
     // 1) Bu süreçte zaten giriş yapılmışsa (bellek) — ağa hiç çıkma.
     if let Some(s) = bellek.lock().unwrap().clone() {
-        return OturumIlkDurum::Sonuc(AuthStatus::giris_yapildi(&s.email, "fresh", false));
+        // İnternetsizken yerelde açılan hesabın (#40) jetonu yoktur: "fresh" denmez. `offline` ağın durumudur, hesabın değil → false.
+        return OturumIlkDurum::Sonuc(AuthStatus::giris_yapildi(&s.email, if s.cevrimdisi_mi() { "cached" } else { "fresh" }, false));
     }
     // 2) "Beni hatırla" blob'u (işletim sistemi korumalı). Ağ YOK — yerel okuma.
     let Some(kayitli) = secret_store::load(root) else {
@@ -2092,6 +2102,7 @@ fn oturum_yenileme_sonucu(
                 secret_store::oturum_gunlugune_yaz(root, &o);
             }
             secret_store::clear(root);
+            offline_account::sil(root, &kayitli.email); // sunucu oturumu iptal etti → internetsiz de açılmasın (#40)
             AuthStatus::cikis_yapildi(false)
         }
         // ÇEVRİMDIŞI / geçici sunucu hatası → kayıtlı oturumla devam (yukarıdaki OFFLINE KARARI).
@@ -2131,8 +2142,9 @@ fn cikis_isle(
     if let Some(p) = port {
         backend_temizle(p);
     }
+    cevrimdisi_acmayi_kapat(root, oturum.as_ref());
     secret_store::clear(root);
-    if let Some(s) = oturum {
+    if let Some(s) = oturum.filter(|s| !s.cevrimdisi_mi()) {
         aga_bildir(&s.access_token);
     }
 }
@@ -2187,7 +2199,8 @@ struct GirisHatasi {
 
 /// E-posta + parola ile giriş. `remember` → oturum işletim sistemi korumalı depoya yazılır.
 ///
-/// GÜVENLİK: parola YALNIZ burada geçer; hiçbir yere yazılmaz, hata metinlerine konmaz.
+/// GÜVENLİK: parola YALNIZ burada ve `auth_offline_ile`de geçer; hiçbir yere yazılmaz, hata metinlerine konmaz. Diske yalnız geri
+/// döndürülemeyen doğrulama değeri gider (`offline_account`).
 ///
 /// KP-7 A2 (madde 2): `auth_login` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü (`kok`) ve dış bağ (`KomutOrtami`:
 /// giriş isteği, çalışan backend hedefi, oturum devri) ENJEKTE. Sıra ve hata eşlemesi AYNEN.
@@ -2199,8 +2212,14 @@ async fn auth_login_ile<O: KomutOrtami>(
     password: String,
     remember: bool,
 ) -> Result<AuthStatus, GirisHatasi> {
-    let (e, p, o) = (email.trim().to_string(), password, ortam.clone());
-    let sonuc = tauri::async_runtime::spawn_blocking(move || o.giris_yap(&e, &p)).await.map_err(|err| GirisHatasi {
+    let (e, p, o, k) = (email.trim().to_string(), password, ortam.clone(), kok.clone());
+    let sonuc = tauri::async_runtime::spawn_blocking(move || {
+        let sonuc = o.giris_yap(&e, &p);
+        cevrimdisi_kaydini_isle(&k, &e, &p, &sonuc, auth::now_unix());
+        sonuc
+    })
+    .await
+    .map_err(|err| GirisHatasi {
         kod: "gorev_coktu",
         mesaj: pemf_launcher_core::lang::t_ile("rust.hata.girisGorevCoktu", &[("err", &err.to_string())]),
     })?;
@@ -2221,6 +2240,39 @@ async fn auth_login_ile<O: KomutOrtami>(
         ortam.oturumu_devret(state, port).await;
     }
     Ok(AuthStatus::giris_yapildi(&email_out, "fresh", false))
+}
+
+/// Sunucunun giriş yanıtına göre çevrimdışı açma kaydı (2.4.5 #40): kabul etti → yazılır / yenilenir ("Beni hatırla"dan bağımsız) · bu
+/// bilgisayarda kayıtlı olan şifreyi artık REDDEDİYOR (başka yerde değişmiş) → silinir. Yazım hatası ve internet kesintisi kayda dokunmaz.
+fn cevrimdisi_kaydini_isle(root: &std::path::Path, email: &str, sifre: &str, sonuc: &Result<auth::Session, auth::AuthError>, simdi: i64) {
+    match sonuc {
+        Ok(_) => {
+            let _ = offline_account::kaydet(root, email, sifre, simdi);
+        }
+        Err(auth::AuthError::BadCredentials) if offline_account::dogrula(root, email, sifre) => offline_account::sil(root, email),
+        Err(_) => {}
+    }
+}
+
+/// «Çevrimdışı başlat» (2.4.5 #40): internet yokken e-posta + şifre bu bilgisayarda daha önce sunucuyla doğrulanan bir hesabınsa hesap
+/// yerelde açılır ve çalışan arka uca devredilir (jetonsuz; program profil ekranına geçer). Ağa çıkılmaz. Eşleşmezse durum "giriş
+/// yapılmadı" döner, hiçbir şey değişmez. Pencerede o arada yapılmış gerçek giriş varsa o oturum KORUNUR.
+async fn auth_offline_ile<O: KomutOrtami>(
+    ortam: &O,
+    state: &AppState,
+    kok: std::path::PathBuf,
+    email: String,
+    password: String,
+) -> Result<AuthStatus, String> {
+    let (r, e) = (kok.clone(), email.clone());
+    if !tauri::async_runtime::spawn_blocking(move || offline_account::dogrula(&r, &e, &password)).await.unwrap_or(false) {
+        return Ok(AuthStatus::cikis_yapildi(true));
+    }
+    let acilan = state.session.lock().unwrap().get_or_insert_with(|| auth::Session::cevrimdisi(&email)).email.clone();
+    if let Some(port) = calisan_backend_portu_ile(ortam, state, kok).await {
+        ortam.oturumu_devret(state, port).await;
+    }
+    Ok(AuthStatus::giris_yapildi(&acilan, "cached", true))
 }
 
 /// Çıkış: backend'deki devredilmiş oturumu sil + yerel kaydı sil + Supabase'e bildir.
@@ -5605,6 +5657,86 @@ Connection: close
         let _ = std::fs::remove_dir_all(&kok);
     }
 
+    fn t245_40_giris(o: &Kp6Ortam, state: &AppState, kok: &std::path::Path, sifre: &str, hatirla: bool) -> Result<AuthStatus, GirisHatasi> {
+        tauri::async_runtime::block_on(auth_login_ile(o, state, kok.to_path_buf(), "vet@klinik.tr".into(), sifre.into(), hatirla))
+    }
+
+    fn t245_40_cevrimdisi(o: &Kp6Ortam, state: &AppState, kok: &std::path::Path, email: &str, sifre: &str) -> (bool, String, &'static str, bool) {
+        kp5_b4_durum(&tauri::async_runtime::block_on(auth_offline_ile(o, state, kok.to_path_buf(), email.into(), sifre.into())).unwrap())
+    }
+
+    /// 2.4.5 #40 ÖNCE-KIRMIZI: «Beni hatırla» İŞARETSİZ giriş yapılmış hesap, başlatıcı kapanıp internetsiz yeniden açılınca e-posta + şifreyle
+    /// yerelde açılır (ağa çıkılmaz), jetonsuz oturum belleğe alınır ve çalışan arka uca devredilir. Hiç doğrulanmamış hesap ve yanlış
+    /// şifre açılmaz: bellek boş kalır, devir yapılmaz. Pencerede o arada yapılmış gerçek giriş ezilmez.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_40_cevrimdisi_baslat_DOGRULANMIS_hesabi_ACAR_digerini_ACMAZ() {
+        let kok = kp5_b4_kok("245_40_ac");
+        let yok = (false, String::new(), "none", true);
+        let (o, state) = (Kp6Ortam { hedef: Some(KP6_PORT), ..Default::default() }, AppState::default());
+        assert_eq!(t245_40_cevrimdisi(&o, &state, &kok, "vet@klinik.tr", "parola"), yok, "hiç doğrulanmamış hesap açıldı");
+        assert!(t245_40_giris(&Kp6Ortam::default(), &AppState::default(), &kok, "parola", false).is_ok());
+        assert!(secret_store::load(&kok).is_none(), "hatırla işaretsizken oturum diske yazıldı");
+        for (e, s) in [("vet@klinik.tr", "Parola"), ("baska@klinik.tr", "parola")] {
+            assert_eq!(t245_40_cevrimdisi(&o, &state, &kok, e, s), yok, "{e} yanlış bilgiyle açıldı");
+        }
+        assert!(state.session.lock().unwrap().is_none() && o.izler().is_empty(), "açılmayan hesap iz bıraktı: {:?}", o.izler());
+
+        assert_eq!(t245_40_cevrimdisi(&o, &state, &kok, " vet@klinik.tr ", "parola"), (true, "vet@klinik.tr".into(), "cached", true));
+        assert_eq!(o.izler(), vec!["hedef:izlenen=None".to_string(), format!("devret:{KP6_PORT}")], "arka uca devredilmedi ya da ağa çıkıldı");
+        assert_eq!(*o.devirde_oturum.lock().unwrap(), vec![true], "oturum belleğe yazılmadan devredildi");
+        assert!(state.session.lock().unwrap().as_ref().is_some_and(|s| s.cevrimdisi_mi() && s.email == "vet@klinik.tr"));
+        assert!(secret_store::load(&kok).is_none(), "çevrimdışı açılış 'Beni hatırla' kaydı üretti");
+        // İnternet gelince arayüz durumu yeniden sorar: hesap açık kalır, "sunucudan doğrulandı" denmez, çevrimdışı rozeti takılı kalmaz.
+        let d = tauri::async_runtime::block_on(auth_status_ile(&o, &state, kok.clone())).unwrap();
+        assert_eq!(kp5_b4_durum(&d), (true, "vet@klinik.tr".into(), "cached", false));
+
+        let (o, state) = (Kp6Ortam::default(), AppState::default());
+        *state.session.lock().unwrap() = Some(kp5_b4_oturum("pencere", 0));
+        assert!(t245_40_cevrimdisi(&o, &state, &kok, "vet@klinik.tr", "parola").0);
+        assert_eq!(state.session.lock().unwrap().as_ref().map(|s| s.refresh_token.clone()), Some("pencere".into()), "gerçek oturum ezildi");
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// 2.4.5 #40: hesabı internetsiz açma hakkı biter → başlatıcıda çıkış (jetonsuz oturumda ağa çıkılmaz) · pencerede çıkış · sunucunun
+    /// iptal ettiği oturum · sunucunun artık kabul etmediği şifre. Yazım hatası ve internet kesintisi hakkı BİTİRMEZ.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_40_cikis_iptal_ve_eskiyen_sifre_KAYDI_SILER_yazim_hatasi_SILMEZ() {
+        let kok = kp5_b4_kok("245_40_sil");
+        let acilir = || offline_account::dogrula(&kok, "vet@klinik.tr", "parola");
+        let yaz = || assert!(offline_account::kaydet(&kok, "vet@klinik.tr", "parola", 100) && acilir());
+        let o = Kp6Ortam::default();
+        let state = AppState::default();
+        yaz();
+        *state.session.lock().unwrap() = Some(auth::Session::cevrimdisi("vet@klinik.tr"));
+        tauri::async_runtime::block_on(auth_logout_ile(&o, &state, kok.clone())).unwrap();
+        assert!(!acilir(), "başlatıcıda çıkıştan sonra hesap internetsiz açılıyor");
+        assert_eq!(o.izler(), vec!["hedef:izlenen=None".to_string()], "jetonsuz oturum için ağa çıkıldı");
+        // Pencerede çıkış: hesabın adı bellekten ya da (bellek boşken) "Beni hatırla" kaydından bilinir.
+        for diskte in [false, true] {
+            yaz();
+            let bellek = Mutex::new((!diskte).then(|| kp5_b4_oturum("p", 0)));
+            assert!(!diskte || secret_store::save(&kok, &kp5_b4_oturum("p", 0)));
+            assert!(pencere_cikisini_uygula(&kok, &bellek));
+            assert!(!acilir(), "pencerede çıkıştan sonra hesap internetsiz açılıyor (diskte={diskte})");
+        }
+        yaz();
+        oturum_yenileme_sonucu(&Mutex::new(None), &kok, kp5_b4_oturum("iptal", 500), |_, _| (Err(auth::AuthError::SessionRevoked), None));
+        assert!(!acilir(), "iptal edilen oturumun hesabı internetsiz açılıyor");
+        yaz();
+        for (sifre, hata, kalir) in [
+            ("yazim-hatasi", auth::AuthError::BadCredentials, true),
+            ("parola", auth::AuthError::Offline, true),
+            ("parola", auth::AuthError::BadCredentials, false),
+        ] {
+            *o.giris.lock().unwrap() = Some(Err(hata));
+            assert!(t245_40_giris(&o, &state, &kok, sifre, true).is_err());
+            assert_eq!(acilir(), kalir, "{sifre}");
+        }
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
     /// KP-7 A2: auth komutlarının İNCE kabukları (shell.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile
     /// bağlanır; `AppHandle` bağı her yeni dış bağı TEK üretim çağrısına verir. Aranan metin shell.rs'te (bu dosyada değil — kör çapa yok).
     #[test]
@@ -5616,6 +5748,7 @@ Connection: close
                 "auth_login",
                 "auth_login_ile(&app, state.inner(), install::default_install_root(&home_dir()), email, password, remember).await",
             ),
+            ("auth_offline", "auth_offline_ile(&app, state.inner(), install::default_install_root(&home_dir()), email, password).await"),
             ("auth_logout", "auth_logout_ile(&app, state.inner(), install::default_install_root(&home_dir())).await"),
         ] {
             let i = kab.find(&format!("async fn {komut}(")).unwrap_or_else(|| panic!("{komut} kabuğu shell.rs'te yok"));

@@ -3412,12 +3412,22 @@
       // ⚠️ TIBBİ ERİŞİLEBİLİRLİK (bilinçli karar): internet YOKKEN ve kayıtlı oturum da yokken,
       // KURULU cihazın açılabilmesi gerekir — aksi halde bağlantısı kesilen bir klinikte tedavi
       // cihazı kilitlenir; bu, (A) maddesinde düzelttiğimiz açılış kilidinin kimlik katmanında
-      // geri gelmesi olurdu. Güvenlik kaybı yok: oturum DEVREDİLMEDİĞİ için uygulama kendi giriş
-      // ekranını gösterir; burada atlanan tek şey CLIENT'in kapısıdır, uygulamanınki değil.
-      // Kurulum/onarım bu yolda da KAPALI kalır (doInstall/doRepair `authed` ister).
+      // geri gelmesi olurdu. Alanlar boşken oturum DEVREDİLMEZ: uygulama kendi giriş ekranını
+      // gösterir; kurulum/onarım bu yolda KAPALI kalır (doInstall/doRepair `authed` ister).
+      // 2.4.5 #40: o giriş ekranı internet ister, yani cihaz yine kullanılamıyordu. E-posta + şifre yazılmışsa Rust bu bilgisayarda daha
+      // önce doğrulanmış hesapla eşleştirir (ağsız); eşleşirse program doğrudan açılır. Eşleşmezse şifre alanda kalır ki düzeltilebilsin.
       $("btn-offline-start").onclick = async () => {
+        if (busy || !(envCache && envCache.already_installed)) return;
         clearErr(); clearNotice();
-        if (envCache && envCache.already_installed) { renderChips(); show("s-ready"); agNotuYaz(t().offlineReady); }
+        const email = $("login-email").value.trim(), password = $("login-pass").value;
+        if (email && password) {
+          busy = true; $("btn-login").disabled = $("btn-offline-start").disabled = true;
+          const st = await invoke("auth_offline", { email, password }).catch(() => null); // yanıt yoksa cihaz kilitlenmez: hesapsız açılır
+          busy = false; $("btn-login").disabled = $("btn-offline-start").disabled = false;
+          if (st && !st.logged_in) { fail(t().offlineUnknownAccount); $("login-pass").focus({ preventScroll: true }); return; }
+          if (st) { setAuthUi(st); $("login-pass").value = ""; pwGoster(false); }
+        }
+        renderChips(); show("s-ready"); agNotuYaz(t().offlineReady);
       };
 
       // ---------- boot ----------

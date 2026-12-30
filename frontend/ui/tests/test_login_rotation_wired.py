@@ -80,15 +80,20 @@ def test_KRITIK_2_launcher_backendten_OKUR():
     s = _oku(_BACKEND)
     # 3. tur F5: okuma gövdesi timeout-parametrized fonksiyona çıkarıldı (60 sn döngüsü 5 sn, teardown son-yakalama KISA bütçe).
     # SGI KARARLARI C17 (2026-10-18): gövde `devir_cek_kisa`ya taşındı (oturum / pencere ÇIKIŞI / yok ayrımı — `DevirCekme`);
-    # `pull_desktop_session[_kisa]` artık onun ince sarmalayıcısı. Loopback doğrulaması GERÇEK okumayı yapan gövdede olmalı.
-    m = re.search(r"pub fn devir_cek_kisa\(.*?\n\}", s, re.S)
-    assert m, "launcher devir oturumunu OKUMUYOR (devir_cek_kisa yok)"
+    # 2.4.5 #40: isteği tek işlev atar (`devir_govdesi`); `devir_cek_kisa` yanıttaki silme bildirimini de uygular. Loopback doğrulaması
+    # GERÇEK okumayı yapan gövdede olmalı.
+    m = re.search(r"\nfn devir_govdesi\(.*?\n\}", s, re.S)
+    assert m, "launcher devir oturumunu OKUMUYOR (devir_govdesi yok)"
     assert "is_loopback_http_url" in m.group(0) and "ureq::get" in m.group(0), (
         "okuma loopback dogrulamasi yapmiyor — oturum yalniz 127.0.0.1'den alinmali"
     )
-    for sar in ("pub fn pull_desktop_session_kisa(", "pub fn devir_cek("):
+    for sar, ic in (
+        ("pub fn pull_desktop_session_kisa(", "devir_govdesi("),
+        ("pub fn devir_cek_kisa(", "devir_govdesi("),
+        ("pub fn devir_cek(", "devir_cek_kisa("),
+    ):
         g = re.search(re.escape(sar) + r".*?\n\}", s, re.S)
-        assert g and "devir_cek_kisa(" in g.group(0) and "ureq::" not in g.group(0), (
+        assert g and ic in g.group(0) and "ureq::" not in g.group(0), (
             f"{sar} loopback denetimli gövdeyi ATLAYIP kendi isteğini atıyor"
         )
 
@@ -97,12 +102,12 @@ def test_KRITIK_3_launcher_diske_ISLER():
     """Halka 3: okunan jeton diske islenmezse bir sonraki acilista yine bayat kopya kullanilir."""
     s = _oku(_MAIN)
     # 3. tur F4: doc-comment'ler adı metinde daha önce anıyor → çıplak ilk geçişe değil 60 sn döngüsünün GERÇEK ÇAĞRISINA pinle.
-    # SGI KARARLARI C17: döngü `backend::devir_cek(port)` çağırır (oturum → diske işle; pencere çıkışı → kaydı temizle).
+    # SGI KARARLARI C17: döngü `backend::devir_cek(port, &root)` çağırır (oturum → diske işle; pencere çıkışı → kaydı temizle).
     # KP-6 D2: döngü GÖVDESİ `oturum_rotasyon_senkronu_baslat_ile`de (kök + aralık enjekte; davranış testi main.rs
     # `KRITIK_KP6_D2_*`); `oturum_rotasyon_senkronu_baslat` shell.rs'te ince S kabuğu (gerçek kök + 60 sn).
     d = re.search(r"fn oturum_rotasyon_senkronu_baslat_ile\(.*?\n\}\n", s, re.S)
     assert d, "senkron gorevi bulunamadi"
-    i = d.group(0).find("backend::devir_cek(port)")
+    i = d.group(0).find("backend::devir_cek(port, &root)")
     assert i > 0, "senkron gorevi backend'ten OKUMUYOR (devir_cek(port) cagrisi yok)"
     assert "rotasyonu_isle" in d.group(0)[i : i + 600], "okunan oturum diske ISLENMIYOR"
     assert "oturum_rotasyon_senkronu_baslat" in s, "senkron gorevi HIC baslatilmiyor"

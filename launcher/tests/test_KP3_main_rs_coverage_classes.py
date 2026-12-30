@@ -35,7 +35,8 @@ _CI = _KOK / ".github" / "workflows" / "tests.yml"
 # KP-7 A2 (madde 2): `auth_status` / `auth_login` / `auth_logout` Tauri komut kabukları S (gövdeleri `auth_*_ile` K) → 64.
 # DK (istem 61) madde 4: +4 İNCE kabuk (depolama_ozeti / onbellegi_temizle + *_blocking; gövdeler `*_ile` K) → 68.
 # INC-C-35 (2)(3)(7): `kendiliginden_baslatilabilir` Tauri komut kabuğu (gövdesi `_ile` K) → 69.
-BEKLENEN_S = 70  # 2.4.5 #41: `arka_uc_durumu` Tauri komut kabuğu (durum çekirdekte `Bekci::durum`)
+# 2.4.5 #41: `arka_uc_durumu` Tauri komut kabuğu (durum çekirdekte `Bekci::durum`) → 70.
+BEKLENEN_S = 71  # 2.4.5 #40: `auth_offline` Tauri komut kabuğu (gövdesi `_ile` K)
 _FN = re.compile(r"^(?:pub(?:\([^)]*\))? )?(?:async )?fn (\w+)")
 
 

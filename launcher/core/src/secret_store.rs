@@ -215,7 +215,7 @@ fn utc_zaman(saniye: i64) -> String {
 const ENTROPY: &[u8] = b"PEMF-Vet-Client/auth-session/v1";
 
 #[cfg(windows)]
-fn protect(plain: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn protect(plain: &[u8]) -> Option<Vec<u8>> {
     use windows_sys::Win32::Security::Cryptography::{
         CryptProtectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
@@ -250,7 +250,7 @@ fn protect(plain: &[u8]) -> Option<Vec<u8>> {
 }
 
 #[cfg(windows)]
-fn unprotect(blob: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn unprotect(blob: &[u8]) -> Option<Vec<u8>> {
     use windows_sys::Win32::Security::Cryptography::{
         CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
@@ -288,12 +288,12 @@ fn unprotect(blob: &[u8]) -> Option<Vec<u8>> {
 /// Windows dışı: KALICI SAKLAMA YOK. Düz metin yazmak yerine hiç yazmıyoruz — oturum
 /// süreç-ömürlü kalır (bkz. modül başlığı).
 #[cfg(not(windows))]
-fn protect(_plain: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn protect(_plain: &[u8]) -> Option<Vec<u8>> {
     None
 }
 
 #[cfg(not(windows))]
-fn unprotect(_blob: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn unprotect(_blob: &[u8]) -> Option<Vec<u8>> {
     None
 }
 
