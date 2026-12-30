@@ -96,8 +96,8 @@ describe("CoilRows", () => {
 });
 
 describe("useLastRun", () => {
-  const empty: AiProRun = { target: "", confidence: null, doseMt: null, position: null, elapsedSec: null, coils: [] };
-  const full: AiProRun = { target: "Tümör 2", confidence: 0.9, doseMt: 1.2, position: { x: 1, y: 2, z: 3 }, elapsedSec: 40, coils: [{ id: 1, freq: 100, duty: 30, phase: 0 }] };
+  const empty: AiProRun = { patient: null, target: "", confidence: null, doseMt: null, position: null, elapsedSec: null, coils: [] };
+  const full: AiProRun = { patient: { name: "Pamuk", species: "cat" }, target: "Tümör 2", confidence: 0.9, doseMt: 1.2, position: { x: 1, y: 2, z: 3 }, elapsedSec: 40, coils: [{ id: 1, freq: 100, duty: 30, phase: 0 }] };
   const start = (running: boolean, now: AiProRun) => renderHook(({ r, n }: { r: boolean; n: AiProRun }) => useLastRun(r, n), { initialProps: { r: running, n: now } });
 
   it("KRİTİK: son karede boşalan alan eldeki değeri silmez; özet ancak seans bitince çıkar", () => {

@@ -63,6 +63,7 @@ import { korunanFetch } from "@/services/plainHttpGate";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
 import { sessionPersonLine } from "@/utils/reportIdentity";
+import { speciesLabel } from "@/utils/species";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
 import { ExpandableText } from "@/components/ui/ExpandableText";
 import { degerAdi } from "@/utils/aiDetail";
@@ -464,9 +465,9 @@ export function AiProPanel({
    *  Kimlik + ad AYNI kaynaktan (seçili hasta); seçili hasta yoksa ad (seans ekranının yedeği), kimlik boş. Ref:
    *  `hedefModeliRef` ile aynı gerekçe (öneri efektinin bağımlılık dizisi kaynak-regex kapısıdır). */
   const { selectedPatient: seciliHasta } = useAppNav();
-  const hastaRef = useRef({ id: "", name: "" });
+  const hastaRef = useRef<{ id: string; name: string; species?: string }>({ id: "", name: "" });
   hastaRef.current = seciliHasta?.id
-    ? { id: String(seciliHasta.id), name: seciliHasta.name || "" }
+    ? { id: String(seciliHasta.id), name: seciliHasta.name || "", species: seciliHasta.species }
     : { id: "", name: patientName || "" };
   /** Araştırma kipi: listede kedi YOK → model kartları gösterilir, kedi organ çipleri gizlenir. */
   const arastirmaKipi = !secilebilirModeller.includes("kedi");
@@ -520,7 +521,7 @@ export function AiProPanel({
   const [ayarlarAcik, setAyarlarAcik] = useState(false); // hazırlıkta "Ayarları değiştir"
   const [modelKartlariAcik, setModelKartlariAcik] = useState(false); // geniş ekranda seçili modelin düğmesine basıldı
   /** Onaylanan önerinin hedefi ve dozu: seans bitince "Son seans" panelinde yazar. */
-  const approvedRef = useRef<{ target?: string; doseMt: number | null } | null>(null);
+  const approvedRef = useRef<{ target?: string; doseMt: number | null; patient: AiProRun["patient"] } | null>(null);
   /** UX-036 (istem 136B G5b-3a): araştırmada örnek kararı akışın 1. adımında — seçici panelin içinde ya da AÇIK "Örneksiz devam et"
    *  kararı (denetim izi bilinçli karar olarak KALIR, yalnız öne alındı; karar verilmediyse Başlat'taki soru yedek olarak AYNEN). */
   const [orneksizKarar, setOrneksizKarar] = useState(false);
@@ -1231,6 +1232,7 @@ export function AiProPanel({
         approvedRef.current = {
           target: hedefGosterim || (specs?.model && specs.model !== "kedi" ? specs.target_label : ORGANS.find((o) => o.id === specs?.organ_id)?.name),
           doseMt: specs?.odak?.doz_mT ?? null,
+          patient: hastaRef.current.name ? { name: hastaRef.current.name, species: hastaRef.current.species } : null,
         };
         setRunning(true);
         setProposal(null);
@@ -1641,7 +1643,10 @@ export function AiProPanel({
   const tabloBobinleri: AiProCoil[] = running ? perCoil : [];
   const remaining = IS_WEB ? (v?.remainingSec ?? 0) : remainingSec;
   /** Biten seanstan ekranda kalan (hedef · güven · doz · konum · süre · bobinler); yeni hazırlık başlayınca ya da ayarlara dönülünce silinir. */
+  // 2.4.5 #17: seansın hastası sunucunun canlı kaydından okunur; bu ekranda seçili olan başka olabilir (seansı başka cihaz başlattıysa).
+  const livePatient = snapshot?.activeTreatment?.isActive && snapshot.patient?.name ? snapshot.patient : null;
   const { run: lastRun, clear: clearLastRun } = useLastRun(running, {
+    patient: livePatient ? { name: livePatient.name, species: livePatient.species } : approvedRef.current?.patient ?? null,
     target: approvedRef.current?.target || hedefEtiket,
     confidence: detected && !izgaraDogrulanmadi && typeof reliability === "number" ? Math.round(reliability * 100) : null,
     doseMt: approvedRef.current?.doseMt ?? null,
@@ -2405,6 +2410,12 @@ export function AiProPanel({
       testID="ai-pro-son-seans"
     >
       <List>
+        {run.patient ? (
+          <ValueRow
+            label={arastirmaKipi ? t("kontrol.baslatma.ornek") : t("kontrol.baslatma.hasta")}
+            value={[run.patient.name, speciesLabel(t, run.patient.species)].filter(Boolean).join(" · ")}
+          />
+        ) : null}
         {run.target ? <ValueRow label={t("ai.pro.sonSeans.hedef")} value={run.target} /> : null}
         {run.confidence !== null ? <ValueRow label={t("ai.pro.metrik.guven")} value={t("ai.ortak.yuzde", { deger: run.confidence })} /> : null}
         {run.doseMt !== null ? <ValueRow label={t("ai.pro.sonSeans.doz")} value={t("ai.pro.onay.odak.mT", { deger: ondalik(run.doseMt, 2) })} /> : null}
