@@ -19,6 +19,7 @@
  */
 import { apiPost, authHeaders } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
+import { countEmergencyStop } from "@/services/emergencyStopCount";
 
 interface EmergencyStopResponse {
   /**
@@ -58,6 +59,7 @@ export async function performEmergencyStop(kaynak?: "exit"): Promise<{
   kartReddetti: boolean;
   calisiyordu?: boolean | null;
 }> {
+  countEmergencyStop();
   let teyitli = false;
   let kartRed = false;
   // Aynı basış İKİ E-stop isteği gönderir (1. ve 2. adım); ikincisi bobinleri zaten durmuş görür → herhangi biri "çalışıyordu" derse o.

@@ -7,12 +7,15 @@
  *  · `touchend`de hemen çağrılmaz: düğme «Başlat»a dönerse ardından gelen `click` ona düşerdi. Çağrılan, basıldığı andaki eylemdir.
  *  · Parmak oynadıysa yeni savurmadır, durdurmaz (yapışkan düğme savuran parmağın altına sık düşer).
  *  · Eylem çağrıldıktan sonra o basışın geç gelen `click`i yutulur; yeni bir dokunuş yutmayı kaldırır, ikinci basış kaybolmaz.
+ *  · Yavaş telefonda sayfa basış sürerken kayar, `click` parmağın altına gelen öteki düğmeye düşebilir (Y793). O tıklama ACİL DURDUR'u gerçekten
+ *    gönderdiyse basış yerine ulaşmıştır, eylem ayrıca çağrılmaz; başka her durumda (daha zayıf düğme, soru, başka yer) çağrılır.
  * Telefon uygulamasında düğme kaydolur: Android'de kayan sayfadaki ilk dokunuş (C15, `coastingStopTap`) ve başka parmak ekrandayken ikinci parmak
  * (`secondFingerStop`) düğmeye varmaz, onu kaydından bulup basarlar.
  */
 import { useEffect, useRef, type RefObject } from "react";
 import { Platform, type GestureResponderEvent, type View } from "react-native";
 import { registerStopTarget } from "@/components/ui/coastingStopTap";
+import { emergencyStopsSent } from "@/services/emergencyStopCount";
 
 const STILL_PX = 10;
 const CLICK_WAIT_MS = 300;
@@ -41,6 +44,41 @@ function swallowLateClick(at: Spot): void {
   document.addEventListener("touchstart", off, true);
 }
 
+/** Parmak kalktı: bu dokunuşun `click`i beklenir, ACİL DURDUR'u göndermediyse `run` bir kez çağrılır. Yeni dokunuştan sonraki tıklama bu basışın
+ * değildir. `ended`: bekleme bitti. Dönen: vazgeç. */
+function awaitClick(at: Spot, run: () => void, ended: () => void): () => void {
+  let before: number | null = null;
+  const reached = () => before !== null && emergencyStopsSent() !== before;
+  const onClick = (e: MouseEvent) => {
+    if (!moved(at, spotOf(e))) before ??= emergencyStopsSent();
+  };
+  const unwatch = () => {
+    document.removeEventListener("click", onClick, true);
+    document.removeEventListener("touchstart", onNewTouch, true);
+  };
+  const cancel = () => {
+    clearTimeout(timer);
+    unwatch();
+    ended();
+  };
+  const onNewTouch = () => {
+    if (reached()) {
+      cancel();
+      return;
+    }
+    before = null;
+    unwatch();
+  };
+  const timer = setTimeout(() => {
+    const done = reached();
+    cancel();
+    if (!done) run();
+  }, CLICK_WAIT_MS);
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("touchstart", onNewTouch, true);
+  return cancel;
+}
+
 /** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa telefonda dönen `ref` düğmeye takılır (yayılan özelliklerin içinde). */
 export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true, own?: RefObject<View | null>) {
   const spare = useRef<View>(null);
@@ -52,7 +90,7 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
   const rescue = native && enabled;
   useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)(), presses: () => presses.current }) : undefined), [rescue, node]);
   const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
-  const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const waiting = useRef<(() => void) | undefined>(undefined);
   if (rescue) {
     const counted = (...args: A) => {
       presses.current += 1;
@@ -62,16 +100,12 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
   }
   if (native || !enabled) return { onPress };
 
-  const settle = () => {
-    clearTimeout(waiting.current);
-    waiting.current = undefined;
-  };
   const dropIfMoved = (e: GestureResponderEvent) => {
     if (finger.current && moved(finger.current.at, fingerSpot(e))) finger.current = null;
   };
   return {
     onPress: (...args: A) => {
-      settle();
+      waiting.current?.();
       return onPress(...args);
     },
     onTouchStart: (e: GestureResponderEvent) => {
@@ -85,11 +119,10 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
       finger.current = null;
       if (!f) return;
       // Bekleyen varken ikinci basış süreyi uzatmaz. Düğme ekrandan kalksa da zamanlayıcı silinmez: basış yapılmıştı.
-      waiting.current ??= setTimeout(() => {
-        waiting.current = undefined;
+      waiting.current ??= awaitClick(f.at, () => {
         swallowLateClick(f.at);
         f.stop();
-      }, CLICK_WAIT_MS);
+      }, () => { waiting.current = undefined; });
     },
     onTouchCancel: () => { finger.current = null; },
   };
