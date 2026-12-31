@@ -168,7 +168,7 @@ export const PATCHES: Patch[] = [
   },
   {
     file: "cat-scene.mjs", why: "karşılaştırmanın iki yanı adıyla yazılır",
-    find: "`${\"AB\"[i]} · ${scenarioTitle(scenario)}`", replace: "studioScene.sideTitle(i, scenarioTitle(scenario))",
+    find: "`${\"AB\"[i]} · ${scenarioTitle(scenario)}`", replace: "studioScene.sideTitle(i, scenario.placement, scenarioTitle(scenario))",
   },
   {
     file: "cat-scene.mjs", why: "karşılaştırmanın başlıkları kendi şeridinde: bobinlerin üstüne binmez",

@@ -195,3 +195,9 @@ test("farklı frekanslar faz toplamıyla değil kareler toplamıyla birleşir; a
   near(combine(fields, pair(0, 60)), combine(fields, pair(180, 60)));
   near(combine(fields, pair(180, 50)), formula.combine(fields, tuned(pair(180, 50))));
 });
+
+test("karşılaştırma başlığı kedinin yerini düğmelerdeki sözle yazar", () => {
+  const { sideTitle } = createScene();
+  assert.equal(sideTitle(0, "coils", "Konum 2 · 7 bobin, 1 A"), "A · Sakladığınız ayar\nAlt bobinlerin üstünde · 7 bobin, 1 A");
+  assert.equal(sideTitle(1, "frame", "Konum 1 · SP-FT-180 · bobinler kapalı"), "B · Şimdiki ayar\nKafes kirişlerinin üstünde · SP-FT-180 · bobinler kapalı");
+});

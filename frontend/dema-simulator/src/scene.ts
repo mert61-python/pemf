@@ -94,7 +94,11 @@ export function createScene() {
       return value;
     },
     frameSlice: createSliceFrame(),
-    sideTitle: (index: number, detail: string): string => `${index ? t('cabin.sideB') : t('cabin.sideA')}\n${detail}`,
+    /** Karşılaştırmanın bir yanı: hangi ayar, kedi nerede (düğmelerdeki sözle), kaç bobin. Hocanın başlığı yeri «Konum 1 / 2» diye yazar. */
+    sideTitle(index: number, placement: Placement, detail: string): string {
+      const place = placement === 'frame' ? t('cabin.placeFrame') : t('cabin.placeCoils');
+      return [index ? t('cabin.sideB') : t('cabin.sideA'), [place, ...detail.split(' · ').slice(1)].join(' · ')].join('\n');
+    },
     unit: (): string => (scene.quantity === 'E' ? 'mV/m' : 'mT'),
   };
   return scene;
