@@ -14,14 +14,14 @@ it("KRİTİK: baskı anında yalnız kod sayfası görünür, sonra DOM'dan sili
   const gorulen: { metin: string; stil: string }[] = [];
   window.print = jest.fn(() => {
     const kutu = document.getElementById("pemf-kurtarma-baski");
-    gorulen.push({ metin: kutu?.textContent ?? "", stil: document.querySelector("style")?.textContent ?? "" });
+    gorulen.push({ metin: kutu?.textContent ?? "", stil: document.body.querySelector("style")?.textContent ?? "" });
   });
   expect(kurtarmaKodunuYazdir("ABCDE-FGHIJ", "Kurtarma kodu", "Kasada saklayın")).toBe(true);
   expect(window.print).toHaveBeenCalledTimes(1);
   expect(gorulen[0].metin).toBe("Kurtarma koduABCDE-FGHIJKasada saklayın");
   expect(gorulen[0].stil).toContain("@media print { body > *:not(#pemf-kurtarma-baski) { display: none !important; }");
   expect(document.getElementById("pemf-kurtarma-baski")).toBeNull();
-  expect(document.querySelector("style")).toBeNull();
+  expect(document.body.querySelector("style")).toBeNull();
 });
 
 it("baskı DÜŞSE de kod DOM'da kalmaz", () => {

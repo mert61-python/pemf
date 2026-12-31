@@ -6,7 +6,6 @@
  * SHP-23 (1) (A:G8.1) — web ölçücüsü (DOM: `data-testid` / ACİL DURDUR etiketi) + klavye (Enter = sonraki, Esc = çık). ACİL DURDUR öğesi
  * hem testID'den ("acil-durdur") hem TR / EN erişilebilirlik etiketinden ("ACİL DURDUR" / "acil durdur" / "EMERGENCY STOP") tanınır.
  */
-import * as RN from "react-native";
 let mockGercek: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: mockGercek, gercekSnapshot: mockGercek, donanimBelirsiz: false }),
@@ -17,9 +16,9 @@ jest.mock("@/components/domain/LangCard", () => ({ useDilSecimi: () => ({ etkin:
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: false }) }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 
-import React from "react";
+import React, { act } from "react";
 import i18n from "i18next";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { Sahne } from "@/context/__tests__/operatorRig";
 import { OgreticiProvider, useOgretici } from "@/tutorial/TutorialContext";
 import { OGRETICI_WEB_KATMANI, TutorialLayer } from "@/tutorial/TutorialLayer";
 import { acilDurdurEtiketiMi, pencereAcikMi, webOlcucu } from "@/tutorial/gauge";
@@ -34,21 +33,21 @@ function oge(attr: Record<string, string>, rect = { left: 10, top: 20, width: 10
   return el;
 }
 
-beforeEach(() => {
-  document.body.innerHTML = "";
-  RN.Platform.OS = "web";
-});
+let s: Sahne;
+beforeEach(() => { s = new Sahne(); });
+afterEach(() => s.sok());
+const webdeki = (id: string) => document.querySelector(`[data-testid="${id}"]`)!;
 
 it("INC-A-69 (7) · TD-3: ÇİZİLEN katman açık pencerelerin üstünde sabit durur (onay penceresi açıkken de balon ve [Tanıtımdan çık] görünür)", async () => {
   defteriBosalt();
   bolumKaydet("veterinarian", "masaustu", { id: "k", baslik: () => "k", ekranlar: [], adimlar: [{ id: "k1", ekran: null, hedef: null, metin: () => "m", beklenen: "ileri" }] });
   let ac: ReturnType<typeof useOgretici> = null;
   const Yakala = () => ((ac = useOgretici()), null);
-  const u = render(<OgreticiProvider><TutorialLayer olcucu={webOlcucu}><Yakala /></TutorialLayer></OgreticiProvider>);
+  await s.ciz(<OgreticiProvider><TutorialLayer olcucu={webOlcucu}><Yakala /></TutorialLayer></OgreticiProvider>);
   await act(async () => void ac!.baslat("k"));
-  expect(RN.StyleSheet.flatten(u.getByTestId("ogretici-katmani").props.style)).toMatchObject({ position: "fixed", zIndex: OGRETICI_WEB_KATMANI });
+  expect(webdeki("ogretici-katmani").parentElement).toBe(document.body);
+  expect(getComputedStyle(webdeki("ogretici-katmani"))).toMatchObject({ position: "fixed", zIndex: String(OGRETICI_WEB_KATMANI) });
   await act(async () => ac!.cik());
-  u.unmount();
 });
 
 describe("SHP-23 (1) web ölçücüsü", () => {
@@ -162,7 +161,7 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
   const tus = (key: string) => act(async () => void window.dispatchEvent(new KeyboardEvent("keydown", { key })));
 
   it("KRİTİK (INC-A-62 (6) PLT-5): pencere açıkken Esc tanıtımı KAPATMAZ (yalnız pencereyi); pencere kapanınca kapatır", async () => {
-    render(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
+    await s.ciz(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
     await act(async () => void o!.baslat("k"));
     const p = oge({ "aria-modal": "true" });
     await tus("Escape");
@@ -173,7 +172,7 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
   });
 
   it.each(["button", "input"])("odak bir düğme / kutudayken (%s) Enter adımı atlatmaz — o öğenin kendi işidir", async (tur) => {
-    render(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
+    await s.ciz(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
     await act(async () => void o!.baslat("k"));
     const el = tur === "button" ? oge({ role: "button", tabindex: "0" }) : document.body.appendChild(document.createElement("input"));
     (el as HTMLElement).focus();
@@ -201,9 +200,9 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
     bolumKaydet("veterinarian", "masaustu", {
       id: "Y", baslik: () => "Y", ekranlar: [], adimlar: [adim("bos", {}), adim("dolu", {}), adim("yazisiz", { yaz: undefined }), adim("duz", {}), adim("yok", {}), adim("hedefsiz", { hedef: null })],
     });
-    const u = render(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
+    await s.ciz(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
     await act(async () => void o!.baslat("Y"));
-    await act(async () => void fireEvent.press(u.getByTestId("ogretici-ileri")));
+    await s.testIdTikla("ogretici-ileri");
     expect([bos.value, degisti.mock.calls.length]).toEqual(["Mia", 1]);
     for (let i = 1; i < 6; i += 1) await tus("Enter");
     expect([dolu.value, yazisiz.value, duz.textContent]).toEqual(["Karabaş", "", ""]);
@@ -212,12 +211,7 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
 
   it("Enter = sonraki (dokunuş adımında değil); Esc = tanıtımdan çık; 3 yanlıştan sonra [Benim yerime yap] öğeyi TIKLAR", async () => {
     const hedef = oge({ "data-testid": "hedef-web" });
-    const u = render(
-      <OgreticiProvider>
-        <Yakala />
-        <TutorialLayer />
-      </OgreticiProvider>,
-    );
+    await s.ciz(<OgreticiProvider><Yakala /><TutorialLayer /></OgreticiProvider>);
     await act(async () => {
       o!.baslat("k");
     });
@@ -236,10 +230,7 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
     });
     const tik = jest.fn();
     hedef.addEventListener("click", tik);
-    await act(async () => {
-      u.getByTestId("ogretici-benim-yerime").props.onClick?.();
-      (u.getByTestId("ogretici-benim-yerime").props.onPress as (() => void) | undefined)?.();
-    });
+    await s.testIdTikla("ogretici-benim-yerime");
     expect(tik).toHaveBeenCalled();
     await act(async () => {
       await new Promise((r) => setTimeout(r, 5));

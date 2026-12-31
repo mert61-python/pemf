@@ -8,9 +8,11 @@
  * DURDUR'un altındadır; hiçbir elemanı basış almaz (altındaki düğme basılır).
  * GERÇEK: ToastProvider, Modal, TopLayer.web, react-native-web stilleri. Gerçek tarayıcı ölçümü ayrıca yapılır (jsdom yerleşim yapmaz).
  */
-jest.mock("react-native", () => jest.requireActual("react-native-web"));
 // Testte react-native-web canlandırmayı anında bitiren sahtesini seçer; sönmenin yarıda kesilmesi ancak gerçeğiyle ölçülür.
-jest.mock("react-native-web/dist/cjs/vendor/react-native/Animated/AnimatedMock", () => jest.requireActual("react-native-web/dist/cjs/vendor/react-native/Animated/AnimatedImplementation"));
+jest.mock("react-native", () => {
+  const web = jest.requireActual("react-native-web");
+  return { ...web, Animated: { ...web.Animated, ...jest.requireActual("react-native-web/dist/cjs/vendor/react-native/Animated/AnimatedImplementation") } };
+});
 jest.mock("@/components/ui/TopLayer", () => jest.requireActual("@/components/ui/TopLayer.web"));
 import React, { act } from "react";
 import { Text, View } from "react-native";

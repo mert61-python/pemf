@@ -35,6 +35,7 @@ import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
+from pemf_testkit.served_bundle import acilis_parcalari, servis_edilen_parcalar
 
 _KOK = kok()
 _AUTHCTX = _KOK / "frontend" / "ui" / "src" / "context" / "AuthContext.tsx"
@@ -234,17 +235,74 @@ def test_KRITIK_duzeltme_YAYINLANAN_pakete_giriyor():
     kapatıp SAHADA açık bırakırdı — bu deponun tekrar eden hata deseni ("düzeltildi ama
     dağıtılmadı") tam olarak budur.
 
-    Bu kapı yalnız YAYIN MAKİNESİNDE anlamlıdır: taze klonda/CI'da derlenmiş paket yoktur.
+    Paket `expo export` yapılmış ağaçta ölçülür (yayın makinesi ve CI). Parçalar `index.html`'den izlenir (S245: Expo 58 ortak kodu `entry-*`ten
+    `__common-*`e taşıdı, yalnız `entry-*` okuyan kapı düştü). Olayın adı supabase kitaplığında da geçer → olay ile geri yazma AYNI modülde aranır.
+    O modül açılışta yüklenen betiklerde olmalı: kök düzen (oturum + hata ekranı) sonradan yüklenen bir parçaya düşerse parça gelmediğinde
+    hata ekranımız da gelmez (`app.json` → expo-router `asyncRoutes: false`).
     """
     dist = _KOK / "frontend" / "ui" / "dist"
-    if not dist.exists():
-        capraz.atla("frontend/ui/dist yok — yayın makinesi değil (CI/taze klon)")
-    paketler = list((dist / "_expo" / "static" / "js" / "web").glob("entry-*.js"))
-    if not paketler:
-        capraz.atla("web paketi bulunamadı (export yapılmamış)")
-    icerik = "".join(p.read_text(encoding="utf-8", errors="ignore") for p in paketler)
-    assert "TOKEN_REFRESHED" in icerik, (
+    if not (dist / "index.html").exists():
+        capraz.atla("frontend/ui/dist yok — web export yapılmamış")
+    parcalar = servis_edilen_parcalar(dist)
+    acilis = acilis_parcalari(dist)
+    assert acilis and len(parcalar) > len(acilis), "paket okunamadı — kapı BAYAT"
+    assert set(parcalar) == {f.relative_to(dist).as_posix() for f in (dist / "_expo/static/js/web").glob("*.js")}, (
+        "diskteki betikler ile sayfadan erişilenler farklı — eksik ya da başka derlemeden kalmış parça"
+    )
+    assert _geri_yazan_moduller(parcalar), (
         "SERVİS EDİLEN web paketi jeton döndürme olayını dinlemiyor — düzeltme kaynakta var ama "
         "pakette YOK; sahada 'Beni hatırla' bozulmaya devam eder (web export'u yeniden çalıştırın)"
     )
-    assert "desktop-session" in icerik, "pakette devir ucu yok — geri yazma hedefsiz kalır"
+    assert _geri_yazan_moduller({y: parcalar[y] for y in acilis}), (
+        "oturum kodu açılışta yüklenmiyor (sonradan gelen parçada)"
+    )
+    assert any("/auth/desktop-session" in m for m in parcalar.values()), (
+        "pakette devir ucu yok — geri yazma hedefsiz kalır"
+    )
+
+
+def _geri_yazan_moduller(parcalar: dict[str, str]) -> list[str]:
+    """Jeton dönme olayını dinleyip oturumu geri yazan paket modülleri (`__d(…)`)."""
+    return [
+        m
+        for metin in parcalar.values()
+        for m in metin.split("__d(")
+        if "TOKEN_REFRESHED" in m and "pushDesktopSession" in m
+    ]
+
+
+def _paket(kok: Path, parcalar: dict[str, str], acilis: list[str]) -> Path:
+    web = kok / "_expo" / "static" / "js" / "web"
+    web.mkdir(parents=True)
+    for ad, metin in parcalar.items():
+        (web / ad).write_text(metin, encoding="utf-8")
+    satir = "".join(f'<script src="/_expo/static/js/web/{a}" defer></script>' for a in acilis)
+    (kok / "index.html").write_text(f"<html><body>{satir}</body></html>", encoding="utf-8")
+    return kok
+
+
+def test_KARSIT_paket_parcalari_IZLENIR_ve_eksik_parca_DUSER(tmp_path):
+    on = "/_expo/static/js/web/"
+    d = _paket(
+        tmp_path / "a",
+        {
+            "__common-1.js": '__d(x,"TOKEN_REFRESHED",pushDesktopSession)',
+            "entry-2.js": f'p:"{on}Panel-3.js"',
+            "Panel-3.js": f'"{on}Alt-4.js"',
+            "Alt-4.js": "",
+        },
+        ["__common-1.js", "entry-2.js"],
+    )
+    assert acilis_parcalari(d) == [f"{on[1:]}__common-1.js", f"{on[1:]}entry-2.js"]
+    assert [y.rsplit("/", 1)[-1] for y in servis_edilen_parcalar(d)] == [
+        "__common-1.js",
+        "entry-2.js",
+        "Panel-3.js",
+        "Alt-4.js",
+    ]
+    assert len(_geri_yazan_moduller(servis_edilen_parcalar(d))) == 1
+    # kitaplığın kendi olayı + başka modüldeki geri yazma, dinliyor SAYILMAZ
+    assert _geri_yazan_moduller({"a": '__d(1,"TOKEN_REFRESHED")__d(2,pushDesktopSession)'}) == []
+    eksik = _paket(tmp_path / "b", {"entry-2.js": f'"{on}Panel-3.js"'}, ["entry-2.js"])
+    with pytest.raises(FileNotFoundError):
+        servis_edilen_parcalar(eksik)

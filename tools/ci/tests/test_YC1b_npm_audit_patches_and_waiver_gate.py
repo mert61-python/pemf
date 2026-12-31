@@ -244,6 +244,43 @@ def test_KRITIK_uc_kilitte_semver_ve_vite_YAMALI(kilit_yolu, aranan):
     assert semver_vite_hatalari(kilit) == []
 
 
+def dusen_gecersiz_kilmalar(gecersiz: dict) -> list[str]:
+    """S245: npm 10 kuralı ikinci okumada HAM aralıkla değil, değiştirilmiş sürümle eşler (`OverrideSet.getEdgeRule` → `edge.spec`; npm 11 düzeltti).
+    Yeni sürüm anahtarın aralığında değilse kural düşer ve eski sürüm geri gelir: `glob@^10 → 15.0.14` GitHub'da (npm 10) yamasız glob 10.5.0 kurdu."""
+    h = []
+    for anahtar, deger in gecersiz.items():
+        ad, _, aralik = anahtar.rpartition("@")
+        if not ad:
+            continue  # aralıksız anahtar her sürüme uyar
+        m = re.fullmatch(r"(\^|>=)(\d+)", aralik)
+        assert m, f"{anahtar}: bu biçim denetlenmiyor — kapıyı güncelleyin"
+        if isinstance(deger, str):
+            ana = _surum(deger)[0]
+            if ana != int(m[2]) if m[1] == "^" else ana < int(m[2]):
+                h.append(f"{anahtar} → {deger}")
+    return h
+
+
+@pytest.mark.parametrize("proje", ["ui", "web", "dema-simulator"])
+def test_KRITIK_gecersiz_kilma_npm_10da_da_TUTAR(proje):
+    paket = _oku(KOK / "frontend" / proje / "package.json")
+    assert dusen_gecersiz_kilmalar(paket.get("overrides", {})) == []
+
+
+def test_KARSIT_npm_10da_dusen_gecersiz_kilma_KIRMIZI():
+    g = {
+        "glob@^10": "15.0.14",
+        "glob@>=10": "15.0.14",
+        "cross-spawn@^7": "7.1.2",
+        "@a/b": {"c": "1.0.0"},
+        "d@^6": {"c": "1.0.0"},
+        "e@>=16": "15.0.0",
+    }
+    assert dusen_gecersiz_kilmalar(g) == ["glob@^10 → 15.0.14", "e@>=16 → 15.0.0"]
+    with pytest.raises(AssertionError, match="denetlenmiyor"):
+        dusen_gecersiz_kilmalar({"glob@10.x": "10.5.0"})
+
+
 def test_KRITIK_apps_ui_css_what_YALNIZ_react_native_svg_css_alt_yolunda_ve_ALT_YOL_ICE_AKTARILMAZ():
     kaynak = _ui_kaynaklari()
     assert sum("react-native-svg" in m for m in kaynak.values()) >= 1, "tarayıcı kör — frontend/ui kaynakları okunmadı"

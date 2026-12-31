@@ -213,8 +213,9 @@ jobs:
             frontend/web/package-lock.json
             frontend/dema-simulator/package-lock.json
 
-      # CH2 ÖNBELLEK (istem 99 c): üç node_modules ağacı — anahtar = kilit dosyalarının özeti (+ frontend/ui package.json: `npm install`)
+      # CH2 ÖNBELLEK (istem 99 c): üç node_modules ağacı — anahtar = kilit dosyalarının özeti (+ frontend/ui package.json: geçersiz kılmalar)
       # + Node ana sürümü; `restore-keys` YOK. İsabette yalnız kurulum atlanır; web dışa aktarımı ve DEMA derlemesi HER koşuda kaynaktan.
+      # `nm-v2`: kurulum KOMUTUNUN sürümü. Komut değişince artırılır, yoksa eski komutun kurduğu ağaç aynı kilitle geri gelir (S245; kapısı CH2 testi).
       - name: node_modules önbelleği (kilit özeti)
         id: nm
         if: env.CI_PARCA_BOS != '1'
@@ -224,7 +225,7 @@ jobs:
             frontend/ui/node_modules
             frontend/web/node_modules
             frontend/dema-simulator/node_modules
-          key: nm-v1-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', 'frontend/web/package-lock.json', 'frontend/dema-simulator/package-lock.json') }}
+          key: nm-v2-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', 'frontend/web/package-lock.json', 'frontend/dema-simulator/package-lock.json') }}
 
       - name: Arayüz + site bağımlılıkları ve web dışa aktarımı (TypeScript kapıları)
         if: env.CI_PARCA_BOS != '1'
@@ -234,7 +235,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$NM_ISABET" != true ]; then
-            (cd frontend/ui && npm install --legacy-peer-deps --no-audit --no-fund)
+            (cd frontend/ui && npm ci --legacy-peer-deps --no-audit --no-fund)
             (cd frontend/web && npm ci --no-audit --no-fund)
             (cd frontend/dema-simulator && npm ci --no-audit --no-fund)
           else

@@ -68,3 +68,17 @@ it("unmount'ta bekleyen debounce timer'ı iptal edilir (tetiklenmez)", () => {
   jest.advanceTimersByTime(1500);
   expect(onReconnect).not.toHaveBeenCalled();
 });
+
+it("paket açılamazsa (kurulu değil / yerel modül yok) kanca hata vermeden boş kalır", () => {
+  const onReconnect = jest.fn();
+  const open = jest.fn(() => {
+    throw new Error("NativeModule.RNCNetInfo is null");
+  });
+  jest.resetModules(); // kanca paketi her bağlanışta yeniden ister
+  jest.doMock("@react-native-community/netinfo", open);
+  renderHook(() => useNetworkReachability(onReconnect));
+  expect(open).toHaveBeenCalledTimes(1);
+  jest.advanceTimersByTime(5000);
+  expect(mockAddEventListener).not.toHaveBeenCalled();
+  expect(onReconnect).not.toHaveBeenCalled();
+});

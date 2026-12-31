@@ -93,7 +93,7 @@ it("INC-E-36 MET-2: cihaz ekranında açıklama kodu ilk bağlantıda GEREKLİ d
 
 it("KRİTİK (DA-58): cihazın KENDİ ekranında kodun karekodu çizilir ve kod değişince (telefon eşleşti — geç gelen veri) o da değişir; uzak tarayıcıda yok", async () => {
   await ekran();
-  const path = () => document.querySelector('[data-testid="eslestirme-karekodu"] rnsvgpath')?.getAttribute("d") ?? null;
+  const path = () => document.querySelector('[data-testid="eslestirme-karekodu"] path')?.getAttribute("d") ?? null;
   const modules = (code: string) => pairingQrMatrix(code)!.flat().filter(Boolean).length;
   expect(document.querySelector('[data-testid="eslestirme-karekodu"][role="img"]')?.getAttribute("aria-label")).toBe("Eşleştirme karekodu");
   const first = path();

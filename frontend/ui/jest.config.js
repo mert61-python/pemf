@@ -5,7 +5,7 @@
 const KAPSAM_TABANI = require("../../tools/ci/cov_baseline.json").paketler.istemci_jest;
 
 module.exports = {
-  preset: "./jest.preset.js", // jest-expo + jest.window.js
+  preset: "./jest.preset.js", // jest-expo + web testlerine web kurulumu
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",

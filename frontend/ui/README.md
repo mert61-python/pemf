@@ -37,7 +37,7 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 ## Komutlar (geliştirme)
 
 ```bash
-npm install                 # bağımlılıklar (myenv/embedded ile ilgisi yok — bu Node tarafı)
+npm ci --legacy-peer-deps   # bağımlılıklar, yalnız kilitten (myenv/embedded ile ilgisi yok — bu Node tarafı)
 npm run web                 # Expo web dev server (:3001)
 npm run export:web          # web bundle üret → frontend/ui/dist  (boş önbellek + postexport-web.js; çıplak `expo export` KULLANMAYIN)
 npm run android / ios       # cihaz/emülatör

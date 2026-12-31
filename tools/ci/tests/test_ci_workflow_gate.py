@@ -33,6 +33,29 @@ def _yukle(ad):
     return yaml.safe_load((W / ad).read_text(encoding="utf-8"))
 
 
+def _npm_kurulumlari(akislar: dict[str, dict]) -> list[tuple[str, str]]:
+    """İş akışlarındaki npm kurulum komutları: (dosya, komut)."""
+    return [
+        (ad, k)
+        for ad, akis in akislar.items()
+        for is_ in akis["jobs"].values()
+        for adim in is_.get("steps", [])
+        for k in re.findall(r"npm (?:ci|install|i|add)\b[^\n&|;)]*", str(adim.get("run", "")))
+    ]
+
+
+def test_KRITIK_npm_paketleri_YALNIZ_kilitten_kurulur_S245():
+    """`npm install` uyuşmazlıkta kilidi sessizce yeniden yazar: GitHub'da yeşil olan ağaç depodaki kilit değildi. `npm ci` uyuşmazlıkta DÜŞER."""
+    kurulum = _npm_kurulumlari({p.name: _yukle(p.name) for p in sorted(W.glob("*.yml"))})
+    assert {ad for ad, _ in kurulum} >= {"frontend.yml", "tests.yml", "site.yml"}, (
+        "tarayıcı kör — kurulum adımı bulunamadı"
+    )
+    assert [x for x in kurulum if not x[1].startswith("npm ci")] == []
+    assert _npm_kurulumlari({"a.yml": {"jobs": {"b": {"steps": [{"run": "(cd x && npm install --no-audit)"}]}}}}) == [
+        ("a.yml", "npm install --no-audit")
+    ]
+
+
 def test_KRITIK_security_yml_torch_CVE_GORUNURLUK_iddiasi_GERCEK_D6_56():
     """Tur 2 kolu (D67 çürütme, mutant e4): torch tekerlekleri PyPI'da YOK (`+cpu`, ek index) → pip-audit onları ATLAR; iş akışı
     yorumu torch CVE'lerinin bu adımda GÖRÜNDÜĞÜNÜ söylemez, GÖRÜNMEDİĞİNİ söyler; "bloklayıcı yapma" tarifi `|| true`'yu da anar."""
@@ -202,7 +225,7 @@ def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS
     assert not re.search(r"^opencv-python-headless==", req, re.M), "headless + ürün opencv-python birlikte cv2'yi ezer"
     for parca in (
         "actions/setup-node",
-        "cd frontend/ui && npm install",
+        "cd frontend/ui && npm ci",
         "cd frontend/web && npm ci",
         "npm run export:web",
         "test -f frontend/ui/dist/index.html",

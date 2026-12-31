@@ -186,7 +186,7 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
         (
             "node_modules önbelleği (kilit özeti)",
             "frontend/ui/node_modules\nfrontend/web/node_modules\nfrontend/dema-simulator/node_modules\n",
-            "nm-v1-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', "
+            "nm-v2-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', "
             "'frontend/web/package-lock.json', 'frontend/dema-simulator/package-lock.json') }}",
         ),
         (
@@ -200,6 +200,22 @@ def test_KRITIK_onbellek_ANAHTARI_kilit_ozeti_RESTORE_KEYS_YOK(ad, yol, anahtar)
     a = _adim(_is("backend-parca"), ad)
     assert re.fullmatch(r"actions/cache@[0-9a-f]{40}", a["uses"].split()[0]), a["uses"]
     assert a["with"] == {"path": yol, "key": anahtar}, a["with"]
+
+
+def test_KRITIK_node_modules_ANAHTARI_kurulum_komutunun_surumunu_tasir_S245():
+    """Kilit aynı kalıp kurulum komutu değişince (`npm install` → `npm ci`) eski komutun yanlış ağacı önbellekten geliyordu: 30d57995d'de kapı
+    bu yüzden yeşildi. Komutu değiştiren burayı ve `tests.yml`deki `nm-vN` sayısını BİRLİKTE yeniler."""
+    p = _is("backend-parca")
+    run = _adim(p, "Arayüz + site bağımlılıkları ve web dışa aktarımı (TypeScript kapıları)")["run"]
+    surum = _adim(p, "node_modules önbelleği (kilit özeti)")["with"]["key"].split("-${{")[0]
+    assert (surum, re.findall(r"cd (\S+) && (npm (?:ci|install|i)\b[^)]*)", run)) == (
+        "nm-v2",
+        [
+            ("frontend/ui", "npm ci --legacy-peer-deps --no-audit --no-fund"),
+            ("frontend/web", "npm ci --no-audit --no-fund"),
+            ("frontend/dema-simulator", "npm ci --no-audit --no-fund"),
+        ],
+    )
 
 
 def test_KRITIK_pyortam_ISABETINDE_kurulum_ATLANIR_IZ_ve_sqlcipher_DOGRULANIR():
@@ -230,7 +246,11 @@ def test_KRITIK_node_modules_ISABETINDE_yalniz_kurulum_atlanir_disa_aktarim_HER_
     assert a["env"] == {"NM_ISABET": "${{ steps.nm.outputs.cache-hit }}"}
     run = a["run"]
     kurulum, sonra = run.split("else", 1)
-    for k in ("npm install --legacy-peer-deps", "cd frontend/web && npm ci", "cd frontend/dema-simulator && npm ci"):
+    for k in (
+        "cd frontend/ui && npm ci --legacy-peer-deps",
+        "cd frontend/web && npm ci",
+        "cd frontend/dema-simulator && npm ci",
+    ):
         assert k in kurulum and k not in sonra, k
     for k in (
         "npm run export:web",

@@ -14,11 +14,6 @@
  *  · Telefon (native) yüzeyinde bileşen ÇİZİLMEZ.
  * SAHTE yalnız ağ sınırında (`apiClient`) + sunucu konumu (`backendPlace`) + tarayıcının dosya seçme / indirme düğümü.
  */
-jest.mock("react-native", () => {
-  const RN = jest.requireActual("react-native");
-  RN.Platform.OS = "web";
-  return RN;
-});
 const mockPost = jest.fn();
 const mockGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
@@ -31,7 +26,8 @@ let mockYerel = false;
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockYerel }));
 
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import i18n from "i18next";
 import { Platform } from "react-native";
 import { URL as NodeURL } from "url";
@@ -54,6 +50,28 @@ const OZET = (ek: Record<string, unknown> = {}) => ({
   onayGerekli: false,
   ...ek,
 });
+
+/** Gerçek web çizimi (react-dom); öğeler tarayıcının gördüğü hâliyle okunur. */
+const cizilenler = new Set<() => void>();
+function render(ilk: React.ReactElement) {
+  const kap = document.body.appendChild(document.createElement("div"));
+  const kok = createRoot(kap);
+  const rerender = (el: React.ReactElement) => act(() => kok.render(el));
+  rerender(ilk);
+  const queryByTestId = (id: string) =>
+    kap.querySelector<HTMLElement>(`[data-testid="${id}"]`) ?? document.querySelector<HTMLElement>(`[aria-modal="true"] [data-testid="${id}"]`); // pencere body düzeyinde
+  const queryByText = (metin: string) => [...kap.querySelectorAll<HTMLElement>("*")].find((e) => !e.children.length && e.textContent === metin) ?? null;
+  const olmali = (bul: (ad: string) => HTMLElement | null) => (ad: string) => {
+    const e = bul(ad);
+    if (!e) throw new Error(`"${ad}" ekranda yok: ${kap.textContent}`);
+    return e;
+  };
+  const unmount = () => { cizilenler.delete(unmount); act(() => kok.unmount()); kap.remove(); };
+  cizilenler.add(unmount);
+  return { rerender, unmount, queryByTestId, queryByText, getByTestId: olmali(queryByTestId), getByText: olmali(queryByText) };
+}
+const bas = (el: Element) => act(() => void el.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+const pasif = (el: Element) => el.getAttribute("aria-disabled") === "true";
 
 let eskiURL: unknown;
 let girdi: HTMLInputElement | null = null;
@@ -91,7 +109,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
       }
       return el;
     }) as typeof document.createElement);
-    // jsdom + expo ortamında global URL yok (KP2 SettingsScreen web testiyle aynı çözüm): düğümün URL'i + Blob URL sahtesi
+    // jsdom'da createObjectURL yok: düğümün URL'i + Blob URL sahtesi
     eskiURL = (global as unknown as { URL: unknown }).URL;
     const U = class extends NodeURL {} as unknown as { createObjectURL: unknown; revokeObjectURL: unknown };
     U.createObjectURL = jest.fn(() => "blob:kk");
@@ -99,6 +117,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     (global as unknown as { URL: unknown }).URL = U;
   });
   afterEach(() => {
+    for (const sok of [...cizilenler]) sok();
     casus.mockRestore();
     (global as unknown as { URL: unknown }).URL = eskiURL;
   });
@@ -109,20 +128,20 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
     expect(u.getByText(t("ai.kalibrasyon.paket.baslik"))).toBeTruthy();
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/paket/disa-aktar");
     expect(mockPost.mock.calls[0][1]).toEqual({ kaydet: true });
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(
       t("ai.kalibrasyon.paket.kaydedildi", { yol: "C:\\Users\\Public\\Desktop\\PEMF-kabin-kalibrasyonu-2026-11-27.zip" }),
     );
     expect(baglanti).toBeNull();
     mockPost.mockResolvedValueOnce({ status: "success" });
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
     mockPost.mockResolvedValueOnce(null);
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-mesaj")).toBeNull(); // hata metnini apiPost / onHttpError verir
   });
 
@@ -131,7 +150,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     mockPost.mockResolvedValueOnce({ status: "success", filename: "PEMF-kabin-kalibrasyonu-2026-11-27.zip", data_b64: "UEsDBA==" });
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(mockPost.mock.calls[0][1]).toEqual({});
     expect(baglanti!.download).toBe("PEMF-kabin-kalibrasyonu-2026-11-27.zip");
     expect(baglanti!.click).toHaveBeenCalledTimes(1);
@@ -142,26 +161,26 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     });
     expect(U.revokeObjectURL).toHaveBeenCalledWith("blob:kk"); // Blob URL serbest bırakılır
     jest.useRealTimers();
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(
       t("ai.kalibrasyon.paket.indirmeBasladi", { ad: "PEMF-kabin-kalibrasyonu-2026-11-27.zip" }),
     );
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", filename: "b.zip", data_b64: "!!bozuk base64!!" });
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti).toBeNull(); // çözülemeyen içerik → indirme KURULMAZ
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", data_b64: "UEsDBA==" });
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti!.download).toBe("PEMF-kabin-kalibrasyonu.zip");
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", filename: "a.zip" });
     laterPress();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti).toBeNull();
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
   });
 
   it("KRİTİK içe aktar: ÖZET → onay → /ice-aktar {onay: true}; yeni durum üst karta, yedek yolu metinde", async () => {
@@ -170,7 +189,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
       yol.endsWith("/incele") ? { status: "success", ozet: OZET() } : { status: "success", durum: { gecerli: true }, yedek: "C:\\veri\\kabin_kalibrasyonu_yedek\\20261127-010203" },
     );
     const u = render(<CabinCalibrationPack onDurum={onDurum} />);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     expect(girdi!.accept).toBe(".zip,application/zip");
     expect(girdi!.click).toHaveBeenCalledTimes(1);
     await dosyaSec([80, 75, 3, 4]);
@@ -182,26 +201,26 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     expect(u.queryByText(t("ai.kalibrasyon.paket.ozetPaket", { tarih: "27.11.2026 01:00", surum: "1.9.54" }))).not.toBeNull(); // INC-D-4
     expect(u.getByText(t("ai.kalibrasyon.paket.ozetAlan", { kimlik: "e6f0971a52f6d6a0" }))).toBeTruthy();
     expect(u.queryByText(t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: "13.11.2026 14:45" }))).not.toBeNull(); // INC-D-4
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-kabin").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-kabin").textContent).toBe(
       t("ai.kalibrasyon.paket.ozetKabin", { deger: "066DFF565251887067064422" }),
     );
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-alan_kalibrasyonu.json").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-alan_kalibrasyonu.json").textContent).toBe(
       t("ai.kalibrasyon.paket.dosyaYeni", { ad: "alan_kalibrasyonu.json", kb: "16" }),
     );
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-duzlem_kalibrasyonu.json").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-duzlem_kalibrasyonu.json").textContent).toBe(
       t("ai.kalibrasyon.paket.dosyaAyni", { ad: "duzlem_kalibrasyonu.json", kb: "6" }),
     );
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-duzlem_referans.png").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-dosya-duzlem_referans.png").textContent).toBe(
       t("ai.kalibrasyon.paket.dosyaDegisecek", { ad: "duzlem_referans.png", kb: "211" }),
     );
     expect(u.getByText(t("ai.kalibrasyon.paket.degismeyecek", { adlar: "sensor_noktalari.json" }))).toBeTruthy();
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-kimlik-uyari")).toBeNull();
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
     expect(mockPost.mock.calls[1][0]).toBe("/ai/pro/kalibrasyon/paket/ice-aktar");
     expect(mockPost.mock.calls[1][1]).toEqual({ paketB64: "UEsDBA==", onay: true, kimlikUyusmazliginiOnayla: false });
     expect(onDurum).toHaveBeenCalledWith({ gecerli: true });
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-ozet")).toBeNull();
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(
       t("ai.kalibrasyon.paket.iceAktarildi", { yedek: "C:\\veri\\kabin_kalibrasyonu_yedek\\20261127-010203" }),
     );
   });
@@ -219,20 +238,20 @@ describe("KK1 CabinCalibrationPack (web)", () => {
       yol.endsWith("/incele") ? { status: "success", ozet: OZ } : { status: "success", durum: { gecerli: true }, yedek: null },
     );
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([1, 2, 3]);
     expect(u.getByText(t("ai.kalibrasyon.paket.ozetPaket", { tarih: "—", surum: "—" }))).toBeTruthy();
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-kabin").props.children).toBe(t("ai.kalibrasyon.paket.ozetKabinYok"));
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-uyari").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-kabin").textContent).toBe(t("ai.kalibrasyon.paket.ozetKabinYok"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-uyari").textContent).toBe(
       t("ai.kalibrasyon.kimlik.farkli", { kal: "AAA", bagli: "BBB" }),
     );
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-onayla").props.accessibilityState?.disabled).toBe(true);
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    expect(pasif(u.getByTestId("kabin-kalibrasyonu-paket-onayla"))).toBe(true);
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
     expect(mockPost.mock.calls.filter((c) => c[0].endsWith("/ice-aktar"))).toHaveLength(0);
-    fireEvent(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-onay"), "valueChange", true);
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    bas(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-onay").querySelector("input")!);
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
     expect(mockPost.mock.calls[1][1]).toEqual({ paketB64: "AQID", onay: true, kimlikUyusmazliginiOnayla: true });
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.iceAktarildiYedeksiz"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.iceAktarildiYedeksiz"));
   });
 
   it("sunucu reddi EYLEM metniyle görünür; okunamayan dosya ayrı metin; vazgeç özeti kapatır; dosyasız seçim istek atmaz", async () => {
@@ -242,49 +261,49 @@ describe("KK1 CabinCalibrationPack (web)", () => {
       return null;
     });
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([9]);
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(red);
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(red);
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-ozet")).toBeNull();
     mockPost.mockImplementation(async (_y: string, _g: unknown, _f: unknown, o?: { onHttpError?: (s: number, d?: string, g?: unknown) => void }) => {
       o?.onHttpError?.(409, "Başka bir içe aktarma sürüyor", { detail: "Başka bir içe aktarma sürüyor" });
       return null;
     });
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([9]);
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe("Başka bir içe aktarma sürüyor");
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe("Başka bir içe aktarma sürüyor");
     mockPost.mockImplementation(async (_y: string, _g: unknown, _f: unknown, o?: { onHttpError?: (s: number, d?: string, g?: unknown) => void }) => {
       o?.onHttpError?.(500, undefined, null);
       return null;
     });
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([9]);
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.hata"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.hata"));
     mockPost.mockImplementation(async (_y: string, _g: unknown, _f: unknown, o?: { onHttpError?: (s: number, d?: string, g?: unknown) => void }) => {
       o?.onHttpError?.(409, undefined, { detail: { ozet: {} } });
       return null;
     });
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([9]);
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.hata"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.hata"));
     const n = mockPost.mock.calls.length;
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec("patlar");
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.okunamadi"));
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.okunamadi"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     Object.defineProperty(girdi!, "files", { value: [], configurable: true });
     await act(async () => {
       await (girdi as unknown as { onchange: () => Promise<void> }).onchange();
     });
     expect(mockPost.mock.calls.length).toBe(n);
     mockPost.mockImplementation(async (yol: string) => (yol.endsWith("/incele") ? { status: "success", ozet: OZET() } : null));
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([1]);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-paket-vazgec"));
+    bas(u.getByTestId("kabin-kalibrasyonu-paket-vazgec"));
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-ozet")).toBeNull();
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([1]);
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
     expect(u.getByTestId("kabin-kalibrasyonu-paket-ozet")).toBeTruthy(); // yanıtsız içe aktarma özeti kapatmaz
   });
 
@@ -296,7 +315,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     [{ durum: "farkli", kalibrasyon: null, bagli: null, onaylandi: true }, "ai.kalibrasyon.kimlik.onaylandi", { bagli: "—" }],
   ])("kimlik satırı %j", (k, anahtar, p) => {
     const u = render(<CabinCalibrationPack kimlik={k as KabinKimligiDurumu} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t(anahtar, p));
+    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").textContent).toBe(t(anahtar, p));
     expect(u.queryByTestId("kabin-kalibrasyonu-kimlik-onayla")).toBeNull();
   });
 
@@ -305,48 +324,50 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     const k = { durum: "farkli", kalibrasyon: "K1", bagli: "K2", onaylandi: false };
     mockPost.mockResolvedValueOnce({ status: "success", durum: { kabinKimligi: { onaylandi: true } } });
     const u = render(<CabinCalibrationPack kimlik={k} onDurum={onDurum} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "K1", bagli: "K2" }));
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
+    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").textContent).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "K1", bagli: "K2" }));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
     expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/kimlik-onayla");
     expect(mockPost.mock.calls[0][1]).toEqual({});
     expect(onDurum).toHaveBeenCalledWith({ kabinKimligi: { onaylandi: true } });
     mockPost.mockResolvedValueOnce(null);
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
     expect(onDurum).toHaveBeenCalledTimes(1);
     const k2 = render(<CabinCalibrationPack kimlik={{ ...k, kalibrasyon: null, bagli: null }} kilitli onDurum={onDurum} />);
-    expect(k2.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "—", bagli: "—" }));
-    expect(k2.getByTestId("kabin-kalibrasyonu-kimlik-onayla").props.accessibilityState?.disabled).toBe(true);
-    expect(k2.getByTestId("kabin-kalibrasyonu-ice-aktar").props.accessibilityState?.disabled).toBe(true);
-    expect(k2.getByTestId("kabin-kalibrasyonu-disa-aktar").props.accessibilityState?.disabled).toBe(false); // dışa aktarma salt-okur
+    expect(k2.getByTestId("kabin-kalibrasyonu-kimlik").textContent).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "—", bagli: "—" }));
+    expect(pasif(k2.getByTestId("kabin-kalibrasyonu-kimlik-onayla"))).toBe(true);
+    expect(pasif(k2.getByTestId("kabin-kalibrasyonu-ice-aktar"))).toBe(true);
+    expect(pasif(k2.getByTestId("kabin-kalibrasyonu-disa-aktar"))).toBe(false); // dışa aktarma salt-okur
   });
 
   it("alan kalibrasyonu satırı: var (kimlik) / yok (içe aktarma EYLEMİ) / bozuk (kod); meşgulken bekleme metni", async () => {
     const u = render(<CabinCalibrationPack alan={{ var: true, gecerli: true, kimlik: "abc" }} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toBe(t("ai.kalibrasyon.alan.var", { kimlik: "abc" }));
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.var", { kimlik: "abc" }));
     u.rerender(<CabinCalibrationPack alan={{ var: false, gecerli: false, hata: "kalibrasyonYok" }} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toBe(t("ai.kalibrasyon.alan.yok"));
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.yok"));
     expect(t("ai.kalibrasyon.alan.yok")).toContain("'İçe aktar'");
     u.rerender(<CabinCalibrationPack alan={{ var: true, gecerli: false, hata: "kalibrasyonBozuk" }} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toBe(t("ai.kalibrasyon.alan.bozuk", { kod: "kalibrasyonBozuk" }));
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.bozuk", { kod: "kalibrasyonBozuk" }));
     u.rerender(<CabinCalibrationPack alan={{ var: true, gecerli: false }} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toBe(t("ai.kalibrasyon.alan.bozuk", { kod: "—" }));
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.bozuk", { kod: "—" }));
     u.rerender(<CabinCalibrationPack alan={{ var: true, gecerli: true }} onDurum={jest.fn()} />);
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toBe(t("ai.kalibrasyon.alan.var", { kimlik: "—" }));
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.var", { kimlik: "—" }));
     let bitir: (v: unknown) => void = () => {};
     mockPost.mockImplementationOnce(() => new Promise((r) => (bitir = r)));
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar"));
-    await waitFor(() => expect(u.getByTestId("kabin-kalibrasyonu-paket-mesgul")).toBeTruthy());
+    bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar"));
+    await act(async () => {});
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesgul")).toBeTruthy();
     expect(u.getByText(t("ai.kalibrasyon.paket.hazirlaniyor"))).toBeTruthy();
     await act(async () => bitir(null));
     let bitir2: (v: unknown) => void = () => {};
     mockPost.mockImplementationOnce(() => new Promise((r) => (bitir2 = r)));
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     Object.defineProperty(girdi!, "files", {
       value: [{ name: "a.zip", arrayBuffer: async () => new Uint8Array([1]).buffer }],
       configurable: true,
     });
     const s = (girdi as unknown as { onchange: () => Promise<void> }).onchange();
-    await waitFor(() => expect(u.getByText(t("ai.kalibrasyon.paket.inceleniyor"))).toBeTruthy());
+    await act(async () => {});
+    expect(u.getByText(t("ai.kalibrasyon.paket.inceleniyor"))).toBeTruthy();
     await act(async () => {
       bitir2(null);
       await s;
@@ -358,10 +379,10 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     const OZ = OZET({ alan: { var: true }, onayGerekli: true, kimlik: { durum: "farkli", paket: null, bagli: null } });
     mockPost.mockResolvedValueOnce({ status: "success", ozet: OZ });
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([7]);
     expect(u.getByText(t("ai.kalibrasyon.paket.ozetAlan", { kimlik: "—" }))).toBeTruthy();
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-uyari").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-kimlik-uyari").textContent).toBe(
       t("ai.kalibrasyon.kimlik.farkli", { kal: "—", bagli: "—" }),
     );
   });
@@ -370,10 +391,10 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     const planli = OZET({ plan: { var: true, noktaSayisi: 7 } });
     mockPost.mockResolvedValueOnce({ status: "success", ozet: planli });
     const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([7]);
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(t("ai.kalibrasyon.paket.ozetPlan", { count: 7 }));
-    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").textContent).toBe(t("ai.kalibrasyon.paket.ozetPlan", { count: 7 }));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").textContent).toBe(
       "Sensör ölçüm planı: 7 hazır nokta (Kabin sensörü › Sensör konumu)",
     );
     await i18n.changeLanguage("en");
@@ -383,24 +404,24 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     ] as const) {
       mockPost.mockResolvedValueOnce({ status: "success", ozet: OZET({ plan: { var: true, noktaSayisi: n } }) });
       const e = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-      fireEvent.press(e.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+      bas(e.getByTestId("kabin-kalibrasyonu-ice-aktar"));
       await dosyaSec([7]);
-      expect(e.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(metin);
+      expect(e.getByTestId("kabin-kalibrasyonu-paket-plan").textContent).toBe(metin);
       e.unmount();
     }
     await i18n.changeLanguage("tr");
     mockPost.mockResolvedValueOnce({ status: "success", ozet: OZET({ plan: { var: true } }) }); // sayısız (beklenmeyen) yanıt → 0, "{{count}}" sızmaz
     const s = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-    fireEvent.press(s.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    bas(s.getByTestId("kabin-kalibrasyonu-ice-aktar"));
     await dosyaSec([7]);
-    expect(s.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(
+    expect(s.getByTestId("kabin-kalibrasyonu-paket-plan").textContent).toBe(
       "Sensör ölçüm planı: 0 hazır nokta (Kabin sensörü › Sensör konumu)",
     );
     s.unmount();
     for (const oz of [OZET({ plan: { var: false } }), OZET()]) {
       mockPost.mockResolvedValueOnce({ status: "success", ozet: oz });
       const p = render(<CabinCalibrationPack onDurum={jest.fn()} />);
-      fireEvent.press(p.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+      bas(p.getByTestId("kabin-kalibrasyonu-ice-aktar"));
       await dosyaSec([7]);
       expect(p.getByTestId("kabin-kalibrasyonu-paket-ozet")).toBeTruthy();
       expect(p.queryByTestId("kabin-kalibrasyonu-paket-plan")).toBeNull();
@@ -423,11 +444,12 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     });
     const u = render(<CabinCalibrationCard model="petri" />);
     expect(u.queryByTestId("kabin-kalibrasyonu-alan")).toBeNull(); // KA KP15: paket "Gelişmiş" katında (kapalı)
-    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
-    expect((await u.findByTestId("kabin-kalibrasyonu-alan")).props.children).toBe(t("ai.kalibrasyon.alan.yok"));
-    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "K1", bagli: "K2" }));
-    await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
-    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t("ai.kalibrasyon.kimlik.onaylandi", { bagli: "K2" }));
+    bas(u.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+    await act(async () => {});
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toBe(t("ai.kalibrasyon.alan.yok"));
+    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").textContent).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "K1", bagli: "K2" }));
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));
+    expect(u.getByTestId("kabin-kalibrasyonu-kimlik").textContent).toBe(t("ai.kalibrasyon.kimlik.onaylandi", { bagli: "K2" }));
     expect(u.queryByTestId("kabin-kalibrasyonu-kimlik-onayla")).toBeNull();
   });
 
@@ -435,7 +457,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     await i18n.changeLanguage("en");
     const u = render(<CabinCalibrationPack alan={{ var: false, gecerli: false }} onDurum={jest.fn()} />);
     expect(u.getByText("Move the calibration (to another computer)")).toBeTruthy();
-    expect(u.getByTestId("kabin-kalibrasyonu-alan").props.children).toContain("'Import'");
+    expect(u.getByTestId("kabin-kalibrasyonu-alan").textContent).toContain("'Import'");
   });
 
   it("telefon (native) yüzeyinde ÇİZİLMEZ", () => {

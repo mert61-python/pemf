@@ -64,7 +64,8 @@ jobs:
           cache-dependency-path: frontend/ui/package-lock.json
 
       - name: Install deps
-        run: npm install --legacy-peer-deps
+        # Yalnız kilitten: `npm install` uyuşmazlıkta kilidi sessizce yeniden yazar, koşan paketler depodakinden farklı olurdu (S245).
+        run: npm ci --legacy-peer-deps
 
       - name: Lint (ESLint — audit B-10.1)
         run: npm run lint

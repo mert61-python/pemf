@@ -23,6 +23,11 @@ describe("SHP-12 f — web sekme başlığı", () => {
   });
 });
 
+it("KRİTİK (S245): web'de kök düzen açılış paketinde kalır; Expo 58 varsayılanı onu sonradan yüklenen ayrı parça yapar", () => {
+  // Parça gelmezse oturum da hata ekranımız da gelmez. Gerçek çıktıyı ölçen kapı: tests/test_login_rotation_wired.py
+  expect(app.expo.plugins).toContainEqual(["expo-router", { asyncRoutes: false }]);
+});
+
 describe("UX-102 — kamera izin metni", () => {
   const eklenti = (app.expo.plugins as unknown[]).find((p) => Array.isArray(p) && p[0] === "expo-camera") as [string, { cameraPermission: string }];
   it("KRİTİK: 'QR' demez, fotoğraf + yapay zekâ ön değerlendirmesi nedenini söyler; iOS ile eklenti AYNI metin", () => {
