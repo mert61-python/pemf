@@ -1,32 +1,71 @@
-/** Hocanın betiklerinden SONRA koşar: zorunlu cümle, alan kaynağı, canlı seans, Elmer bölümü, dosya kaydetme, telefon düzeni. */
+/** Hocanın betiklerinden SONRA koşar: zorunlu cümle, sayfa düzeni, alan kaynağı, canlı seans, Elmer bölümü, dosya kaydetme, telefon düzeni. */
 import { installBack } from './back';
+import { installCabin } from './cabin';
 import { creditFooter } from './credit';
 import { build } from './dom';
 import { installDownloads, installLinks } from './downloads';
 import { installElmerPanel } from './elmer-panel';
 import { installFieldPanel } from './field-panel';
+import { installFrame, installTilt } from './frame';
+import { installHome } from './home';
 import { channel, embedded, storage } from './host';
 import { DIL, t } from './i18n';
+import { installLayout } from './layout';
 import { reversedCoils } from './live';
 import { installLivePanel } from './live-panel';
-import { installPhone, installTilt } from './phone';
+import { installMapState } from './map-state';
 import { scene } from './scene';
+import { createArrival } from './view-model';
+import { installViews } from './views';
 
-scene.onDrawn = installFieldPanel(scene);
-if (embedded) installLivePanel(scene, channel);
+const fieldPanel = installFieldPanel(scene), live = installLivePanel(scene, channel);
 scene.onFields = renderCat;
 
-document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice', textContent: t('notice') }));
+document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice' }, build('strong', { textContent: t('notice') }), ' ', build('span', { textContent: t('notice2') })));
 document.body.append(creditFooter());
 el('coil-equal').before(build('p', { id: 'coil-note', className: 'muted', textContent: t('coils.note', { coils: reversedCoils(DIL) }) }));
 el('puzzle-canvas').parentElement?.nextElementSibling?.after(build('p', { id: 'puzzle-source', className: 'muted', textContent: t('source.puzzle') }));
-
 installTilt();
+if (embedded) installElmerPanel();
+installLayout();
+
+const cabin = installCabin(scene), views = installViews(scene, live), home = installHome(views.go, embedded), arrival = createArrival();
+scene.onDrawn = () => {
+  fieldPanel();
+  cabin.drawn();
+};
+const { activateProject } = window;
+window.activateProject = (...details) => {
+  activateProject(...details);
+  cabin.opened();
+};
+views.onChange((view) => {
+  // İleti yapılan işindir; başka sayfaya taşınmaz.
+  for (const id of ['home-notice', 'cat-notice', 'cat-results-notice', 'play-notice']) el(id).textContent = '';
+  if (view !== 'live' && view !== 'cabin') return;
+  el('cabin-title').textContent = view === 'live' ? t('cabin.liveTitle') : t('cabin.title');
+  el('cabin-lead').textContent = view === 'live' ? t('cabin.liveLead') : t('cabin.lead');
+});
+installMapState();
+if (!embedded) el('live-toggle').hidden = el('nav-live').hidden = true;
+live.onToggle = views.refresh;
+live.onState = (state, coils) => {
+  home.session(state, coils);
+  document.body.dataset.session = state;
+  if (arrival.opensLive(state, views.current())) views.go('live');
+};
+for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, arrival.touched, { capture: true, once: true });
+
+if (embedded) installFrame(channel);
+const show = Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView = function scrollIntoView(this: Element, ...where) {
+  views.reveal(this);
+  show.apply(this, where);
+};
 if (embedded) {
-  installElmerPanel();
   installDownloads(channel, (text) => notice(text, true));
   installLinks(channel);
-  installBack(channel);
+  installBack(channel, views.back);
   channel.request<Record<string, unknown>>({ tur: 'pemf.studio.depo', is: 'oku' }).then((saved) => {
     if (!storage.restore(saved ?? {}).includes('pemf-recent-v2')) return;
     try {
@@ -37,4 +76,4 @@ if (embedded) {
     listRecent();
   }, () => {});
 }
-if (channel.native) installPhone(channel);
+document.documentElement.classList.add('ready');

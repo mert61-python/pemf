@@ -97,14 +97,14 @@ test("|E| yalnız alan dosyasıyla; torus seçiliyken |B|, nedeni yazılır", ()
   const picked = createScene();
   picked.wanted = "E";
   picked.shown(user, null);
-  assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["B", "mT", "|E| için yedi bobinin alan dosyası gerekir. Bu kurulumda yok."]);
+  assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["B", "mT", "Elektrik alan için yedi bobinin alan dosyası gerekir. Bu kurulumda yok."]);
   picked.setFile(pretend());
   picked.remember(surface);
   picked.remember(volume);
   picked.shown(user, null);
   assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["E", "mV/m", ""]);
   picked.shown(user, { ...user, lower: "spft" });
-  assert.deepEqual([picked.electric, picked.quantity, electricProblem(picked)], [false, "B", "Alt bobinler SP-FT-180 iken |E| gösterilemez."]);
+  assert.deepEqual([picked.electric, picked.quantity, electricProblem(picked)], [false, "B", "Alt bobinler SP-FT-180 iken elektrik alan gösterilemez."]);
   picked.shown({ ...user, placement: "frame", lower: "spft" }, null); // Konum 1'de torus yok
   assert.equal(picked.electric, true);
 });

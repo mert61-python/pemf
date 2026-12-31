@@ -2,7 +2,7 @@
  * Hocanın dosyaları (`upstream/`, değişmez) + uyarlama katmanı (`src/`) → `dist`. Her yapıda:
  *  1. kaynak dosyalar `upstream/SHA256SUMS` ile karşılaştırılır (elle değişmişse derleme durur),
  *  2. yamalar uygulanır (`patches.ts`; tutmayan yama derlemeyi durdurur),
- *  3. ekran metinleri sözlüğe bağlanır (`texts.ts`; çevirisi olmayan metin derlemeyi durdurur),
+ *  3. ekran metinleri sözlüğe bağlanır (`texts.ts`; çevirisi olmayan metin derlemeyi durdurur), renkler programınkine çevrilir (`theme.ts`),
  *  4. model verisi, resimler, lisans ve varsa yedi bobinin Elmer alan dosyası pakete konur.
  */
 import { createHash } from "node:crypto";
@@ -11,6 +11,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { applyPatches } from "./patches";
 import { scanHtml, scanScript, translateScript } from "./texts";
+import { recolour } from "./theme";
 
 export type Dictionary = { texts: Record<string, { en: string; tr?: string }>; neutral: string[] };
 type Files = Map<string, string | Buffer>;
@@ -66,13 +67,14 @@ export function assemble(root: string): Files {
     const texts = script ? scanScript(patched).map((item) => item.text) : name.endsWith(".html") ? scanHtml(patched) : [];
     missing.push(...untranslated(texts, dictionary).map((text) => `${name}: ${JSON.stringify(text)}`));
     if (name.endsWith(".html")) checkLinks(patched, json("src/links.json"));
-    files.set(name, script ? translateScript(patched, (text) => Object.hasOwn(dictionary.texts, text)) : patched);
+    files.set(name, recolour(name, script ? translateScript(patched, (text) => Object.hasOwn(dictionary.texts, text)) : patched));
   }
   if (missing.length) throw Error(`Çevirisi olmayan ${missing.length} metin (src/i18n/upstream.json → texts ya da neutral):\n  ${missing.join("\n  ")}`);
   for (const [name, source] of Object.entries(MODELS)) files.set(`data/${name}`, read(`upstream/model/${source}`));
   files.set(SPARC_IN_PACKAGE, read(`upstream/${SPARC}`));
   files.set("LICENSE", read("upstream/LICENSE"));
   files.set("app/studio.css", read("src/studio.css"));
+  for (const name of readdirSync(path.join(root, "src/fonts")).sort()) files.set(`app/fonts/${name}`, read(`src/fonts/${name}`));
   if (hasUnitFields(root)) for (const name of UNIT_FIELDS) files.set(`unit-fields/${name}`, read(`unit-fields/${name}`));
   return files;
 }

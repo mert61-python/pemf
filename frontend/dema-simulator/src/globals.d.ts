@@ -1,5 +1,6 @@
 /** Hocanın klasik betiklerinin genel adları (`tools/patches.ts` → `EXPECTED` bunların kaynakta durduğunu derlemede denetler). */
-import type { Scene } from './scene';
+import type { SceneCoil } from './live';
+import type { Scenario, Scene } from './scene';
 
 declare global {
   const __UNIT_FIELDS__: boolean;
@@ -11,14 +12,27 @@ declare global {
   function listRecent(): void;
   function validProject(data: unknown): boolean;
   function activateProject(...details: unknown[]): void;
+  function setPage(page: string): void;
+  function openResults(): void;
   let catView: string;
+  let currentPage: string;
+  let activeWorkspace: 'cat' | 'coil';
+  let projectName: string;
   let catFieldBusy: boolean;
   let recent: unknown[];
   interface Window {
     api: typeof api;
     download: typeof download;
     activateProject: typeof activateProject;
-    catScene?: { render(): void };
+    setPage: typeof setPage;
+    catScene?: {
+      render(): void;
+      look(angle: { yaw?: number; pitch?: number; zoom?: number }): void;
+      works(): boolean;
+      load(coils: SceneCoil[] | undefined, compare: Scenario | null, lower?: string): void;
+      state(): Scenario;
+      compared(): Scenario | null;
+    };
   }
   // eslint-disable-next-line no-var
   var studioScene: Scene;

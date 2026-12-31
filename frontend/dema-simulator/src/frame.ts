@@ -1,8 +1,10 @@
 /**
- * Telefon (WebView): sayfa kendi içinde kaymaz, tam boyunu bildirir ve uygulamanın sayfası kayar. Bu yüzden
+ * Uygulamanın içindeki sayfa (bilgisayarda çerçeve, telefonda WebView) kendi içinde kaymaz: tam boyunu bildirir, uygulamanın tek sayfası kayar.
+ * Bu yüzden iletişim kutusu dokunulan yerde açılır ve gösterilecek bölümü (başlık, oyun sahnesi) uygulama ekrana getirir.
+ *
+ * Yalnız telefonda ayrıca:
  *  - 3B sahnede yatay sürükleme döndürür, dikey sürükleme sayfayı kaydırır; yatay sürükleme sürerken uygulama kaydırmayı bırakır (`dokunus`),
- *  - eğim için düğmeler vardır, iletişim kutusu dokunulan yerde açılır,
- *  - gösterilecek bölümü (yazı alanı, başlık, oyun sahnesi) uygulama ekrana getirir,
+ *  - yazı alanının yerini sayfa söyler (Android; tarayıcı bunu kendisi yapar),
  *  - dosya seçicinin uzantı süzgeci genişler (Android `.nii`, `.nrrd`, `.csv` türlerini tanımaz, dosyalar seçilemez kalırdı).
  */
 import type { Channel } from './channel';
@@ -25,20 +27,21 @@ export function installTilt(): void {
   const up = button('↑', tilt('ArrowUp')), down = button('↓', tilt('ArrowDown'));
   up.setAttribute('aria-label', t('scene.tiltUp'));
   down.setAttribute('aria-label', t('scene.tiltDown'));
-  el('scene-home').before(up, down);
+  el('scene-out').after(up, down);
 }
 
-export function installPhone(channel: Channel): void {
-  document.body.classList.add('phone');
-  const android = /Android/.test(navigator.userAgent);
-  for (const input of document.querySelectorAll('input[type="file"]')) {
+export function installFrame(channel: Channel): void {
+  const phone = channel.native;
+  document.body.classList.add('framed', ...(phone ? ['phone'] : []));
+  const android = phone && /Android/.test(navigator.userAgent);
+  for (const input of phone ? document.querySelectorAll('input[type="file"]') : []) {
     if (/image\//.test(input.getAttribute('accept') ?? '')) continue;
     if (android) input.setAttribute('accept', ANY_FILE);
     else input.removeAttribute('accept');
   }
   let start: [number, number] | null = null, held = false;
   const hold = (next: boolean): void => {
-    if (held === next) return;
+    if (!phone || held === next) return;
     held = next;
     channel.send({ tur: 'pemf.studio.dokunus', tut: next });
   };

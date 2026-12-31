@@ -51,7 +51,7 @@ export function combine(fields: Float32Array[], settings: SceneCoil[]): Float64A
 /** |E|'nin tek noktadaki en büyüğü sivri girintilerde hesap ağına göre %20–50 oynar: yerine noktaların %99'unun altında kaldığı değer verilir. */
 export function statistics(values: Float64Array, regions: string[], region: string): { mean: number; max: number } {
   const all = formula.statistics(values, regions, region);
-  if (scene.quantity === 'B') return all;
+  if (scene.quantity === 'B') return scene.read(region, all);
   const sorted = values.filter((_, i) => !region || regions[i] === region).sort();
-  return { ...all, max: sorted[Math.floor(0.99 * (sorted.length - 1))] ?? 0 };
+  return scene.read(region, { ...all, max: sorted[Math.floor(0.99 * (sorted.length - 1))] ?? 0 });
 }

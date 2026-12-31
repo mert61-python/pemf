@@ -52,6 +52,18 @@ export const PATCHES: Patch[] = [
     find: `          <p class="muted web-only own-note">Bu bobinin Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır. <a href="${REPOSITORY}">Kurulum</a></p>\n`,
     replace: "",
   },
+  {
+    file: "index.html", why: "başlangıç sayfası bizimdir (`src/home.ts`): 211 KB'lık resim ilk iş inmesin (oyunda kalır)",
+    find: `      <figure class="hero-model">
+        <img src="cat-hero.webp" width="1120" height="701" alt="Ön patilerini uzatmış tekir kedi" fetchpriority="high">
+        <figcaption>Yetişkin kedi · Sfenks pozisyonu</figcaption>
+      </figure>\n`,
+    replace: "",
+  },
+  {
+    file: "index.html", why: "kafes çizgileri kedinin önünden geçer: başta kapalı, bir dokunuşla açılır",
+    find: `<input type="checkbox" id="scene-frame" checked>`, replace: `<input type="checkbox" id="scene-frame">`,
+  },
   // Bulmaca -----------------------------------------------------------------------------------------------------------------------------
   {
     file: "puzzle-play.mjs", why: "kopyalanan sonuçta github.io adresi olmaz",
@@ -143,6 +155,38 @@ export const PATCHES: Patch[] = [
     find: `      vNormal = rotation * normal; vColor = color;`,
     replace: `      float size = length(normal);\n      vNormal = rotation * (size > 0.0 ? normal / size : normal); vColor = color;`,
   },
+  {
+    file: "cat-scene.mjs", why: "sahne ekranda değilken hesaplanmaz: zayıf bilgisayarda başlangıç sayfası beklemeden açılır",
+    find: `if (catView !== "3d" || !cabinet || !catModel) return;`, replace: `if (catView !== "3d" || !cabinet || !catModel || !studioScene.visible()) return;`,
+  },
+  {
+    file: "cat-scene.mjs", why: "Yandan / Üstten / Önden düğmeleri sahneyi çevirir (`src/cabin.ts`)",
+    find: `window.catScene = { render, load,`, replace: `window.catScene = { look: view => { Object.assign(camera, HOME, view); draw(); }, works: () => Boolean(gl), render, load,`,
+  },
+  {
+    file: "cat-scene.mjs", why: "karşılaştırmanın iki yanı adıyla yazılır",
+    find: "`${\"AB\"[i]} · ${scenarioTitle(scenario)}`", replace: "studioScene.sideTitle(i, scenarioTitle(scenario))",
+  },
+  {
+    file: "cat-scene.mjs", why: "karşılaştırmanın başlıkları kendi şeridinde: bobinlerin üstüne binmez",
+    find: `    drawScene(scenes[1], 0, 0, w, h, dpr);
+    drawScene(scenes[0], width - w, height - h, w, h, dpr);`,
+    replace: `    const strip = 48;
+    drawScene(scenes[1], 0, strip, w, h - strip, dpr);
+    drawScene(scenes[0], width - w, height - h + strip, w, h - strip, dpr);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "kafes çizilmediği için kedi ve bobinler sahneyi doldurur",
+    find: `const HOME = { yaw: -0.6, pitch: 0.32, zoom: 1 };`, replace: `const HOME = { yaw: -0.6, pitch: 0.32, zoom: 1.12 };`,
+  },
+  {
+    file: "cat-scene.mjs", why: "sahnenin zemini programın zeminidir",
+    find: `gl.clearColor(17 / 255, 26 / 255, 35 / 255, 1);`, replace: `gl.clearColor(7 / 255, 26 / 255, 28 / 255, 1);`,
+  },
+  {
+    file: "voxel.js", why: "doku kesiti boş çevresiyle değil, dokunun çevresiyle çizilir: omurga siyah alanın ortasında küçücük kalıyordu",
+    find: `    slice = message;`, replace: `    slice = mode === "labels" ? studioScene.frameSlice(message, study, plane) : message;`,
+  },
   // Çalışma alanı -----------------------------------------------------------------------------------------------------------------------
   {
     file: "workspace.js", why: "hazır örneğin adı veri dosyasından gelir, sayfa dilinde yazılır",
@@ -168,10 +212,25 @@ export const EXPECTED: [file: string, text: string][] = [
   ["cat-photo.js", "let catFieldBusy = false;"],
   ["cat-photo.js", "function updateFit() {"],
   ["cat-scene.mjs", "window.catScene = { render, load, state: () => copy(live()), compared: () => pinned && copy(pinned) };"],
+  ["cat-scene.mjs", "const b = statistics(current, grid.regions, row.dataset.region);"],
+  ["workspace.js", `let currentPage = "home";`],
+  ["workspace.js", `let activeWorkspace = "cat";`],
+  ["workspace.js", "let projectName = CAT_NAME;"],
+  ["workspace.js", "function openResults() {"],
   ["cat-scene.mjs", "function scenarioFields(scenario) {"],
   ["voxel.js", `new Worker("voxel-worker.mjs", { type: "module" })`],
   ["puzzle-play.mjs", `const STORE = "pemf-puzzle-v1";`],
 ];
+
+/** Sayfalarımızın (`src/layout.ts`, `home.ts`, `cabin.ts`, `views.ts` …) kullandığı hoca öğeleri: biri yeni sürümde yoksa derleme durur. */
+export const EXPECTED_IDS = `
+  brand-home cat-caption cat-coil cat-coils cat-drive-settings cat-field-form cat-field-result cat-frequency cat-length cat-notice
+  cat-page cat-placement cat-region cat-results-go cat-results-page cat-scene cat-settings cat-title cat-view-title cat-voxel-toggle
+  cat-voxels coil-equal coil-rows home-notice home-page menu-new nav-home nav-play nav-results nav-work new-project photo-fit play-stage
+  play-start plot project-file puzzle-canvas recent-projects save-cat save-dialog scene-home scene-out scene-pin-note scene-summary
+  solve-cat-field voxel-slice
+`.trim().split(/\s+/);
+EXPECTED.push(...EXPECTED_IDS.map((id): [string, string] => ["index.html", `id="${id}"`]));
 
 export function applyPatches(file: string, source: string, patches: Patch[] = PATCHES, expected = EXPECTED): string {
   let text = source;

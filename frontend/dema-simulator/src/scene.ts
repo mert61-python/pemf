@@ -4,8 +4,10 @@
  * Hocanın sahnesi buraya `tools/patches.ts`'teki yamalardan bağlanır. |B| her zaman hocanın formülüyle, |E| dosyayla çizilir. Dosya sonradan
  * gelir: geldiğinde sahne yeniden çizilir; yoksa, bozuksa ya da noktaları tutmuyorsa |E| seçilemez.
  */
+import type { Reading, Readings } from './cabin-model';
 import { t } from './i18n';
 import { COIL_MAP, type SceneCoil } from './live';
+import { createSliceFrame } from './slice-frame';
 
 export type Quantity = 'B' | 'E';
 export type Placement = 'frame' | 'coils';
@@ -34,6 +36,10 @@ export function createScene() {
     quantity: 'B' as Quantity,
     torus: false,
     onDrawn: null as (() => void) | null,
+    /** Sahne ekranda mı (`src/views.ts`); değilse çizilmez ve hesaplanmaz. */
+    visible: (): boolean => true,
+    /** Son çizimin tablosu: ekrana yazılan değerlerin kendisi. */
+    readings: new Map() as Readings,
     onFields: null as (() => void) | null,
 
     /** Sahnenin hesapladığı nokta kümeleri; dosyanın noktalarıyla karşılaştırmak için. */
@@ -66,6 +72,7 @@ export function createScene() {
     },
     /** İlk çizimde noktalar henüz bilinmez; dosya onlara uyuyorsa sahne bir kez daha, bu kez |E| açık çizilir. */
     drawn(_list: Scenario[]): void {
+      scene.readings = new Map();
       scene.onDrawn?.();
       if (!scene.electric && !scene.torus && scene.fileFits()) queueMicrotask(() => scene.onFields?.());
     },
@@ -79,6 +86,13 @@ export function createScene() {
       if (scene.quantity !== 'E' || index < first) return text;
       return compared ? `${'AB'[index - first]} ${t('quantity.most')}` : t('quantity.most');
     },
+    /** Tablo hocanın kodunda dolar; her hücre çifti buradan geçer (önce güncel ayar, sonra saklanan). */
+    read(region: string, value: Reading): Reading {
+      scene.readings.set(region, [...(scene.readings.get(region) ?? []), value]);
+      return value;
+    },
+    frameSlice: createSliceFrame(),
+    sideTitle: (index: number, detail: string): string => `${index ? t('cabin.sideB') : t('cabin.sideA')}\n${detail}`,
     unit: (): string => (scene.quantity === 'E' ? 'mV/m' : 'mT'),
   };
   return scene;
