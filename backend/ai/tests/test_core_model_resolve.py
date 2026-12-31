@@ -90,7 +90,8 @@ def test_KRITIK_cozucu_ILK_VAR_OLAN_KOKTE_DURMAZ(vet_only_kurulum):
     """Çözücü DOSYA-başına düşmeli. Kök-başına seçime dönerse (ilk var olan kök kazanır),
     PEMF_AI_MODELS_DIR hep var olduğu için bundle'a HİÇ bakılmaz ve çekirdeğe taşıma
     hiçbir şey çözmemiş olur."""
-    # Aynı çağrıda: install kökünde OLAN bir model install'dan, OLMAYAN bundle'dan gelmeli.
+    # Aynı çağrıda: install kökünde OLAN bir model install'dan (pakette kopyası olsa da), OLMAYAN bundle'dan gelmeli.
+    _sahte_model_yaz(vet_only_kurulum["bundle"], "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx")
     vet_modeli = model_downloader.find_installed_model("ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx")
     cekirdek = model_downloader.find_installed_model(CEKIRDEK_REPO_PATHS[0])
 
