@@ -19,18 +19,18 @@ import { setWindow } from "./windowSize";
 
 const noop = () => undefined;
 it("KRİTİK (yazı büyütülmüş telefon): ad satırın bütününü alır, düğmeler altına iner; normal yazıda yan yana", async () => {
-  const basis = async (fontScale: number) => {
+  const least = async (fontScale: number) => {
     setWindow(360, 740, fontScale);
     const u = render(<PatientPage id="h1" ad="Boncuk" adTek altBaslik="Kedi" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }}
       onTumSeanslar={noop} onDuzenle={noop} onSil={noop} onClose={noop} />);
     await act(async () => undefined);
     let n = u.getByText("Boncuk").parent;
-    while (n && StyleSheet.flatten(n.props.style)?.minWidth !== 160) n = n.parent;
-    const found = StyleSheet.flatten(n!.props.style).flexBasis;
+    while (n && StyleSheet.flatten(n.props.style)?.flexBasis !== 160) n = n.parent;
+    const found = StyleSheet.flatten(n!.props.style).minWidth; // `flexBasis` telefonda 0 sayılır, sarmayı en az en sağlar
     u.unmount();
     return found;
   };
-  expect([await basis(1), await basis(2)]).toEqual([160, "100%"]);
+  expect([await least(1), await least(2)]).toEqual([160, "100%"]);
 });
 
 it("KRİTİK: adın en az genişliği var ve satır kırılabilir", async () => {

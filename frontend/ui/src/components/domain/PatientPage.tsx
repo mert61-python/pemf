@@ -251,7 +251,8 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
     identity: { flexGrow: 1, flexShrink: 1, flexBasis: 160, minWidth: 160, flexDirection: "row", alignItems: "center", gap: d.space.md }, // DA-50: uzun adda düğmeler alt satıra iner, ad sıkışmaz
-    wholeRow: { flexBasis: "100%" }, // yazı büyütülünce düğmeler alt satıra iner, ad ortadan bölünmez
+    // Yazı büyütülünce düğmeler alt satıra iner, ad ortadan bölünmez. `flexBasis` yetmez: telefon bu öğenin tabanını 0 sayar (`fillWrapRow`).
+    wholeRow: { minWidth: "100%" },
     slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, alignItems: "center", justifyContent: "center" },
     slotIcon: { width: d.control.icon + 5 },
     names: { flex: 1, minWidth: 0, gap: 2 },
