@@ -25,9 +25,9 @@ async function elmer(no: number, call: ElmerCall): Promise<string> {
   const options: ApiOpts = {
     silent: true,
     timeoutMs: TIMEOUT_MS,
-    onHttpError: (status, detail) => {
-      // Sunucunun kendi metni olmayan 404: bu uçlar o sürümde yok → sayfa Elmer düğmelerini gizler.
-      const absent = status === 404 && (!detail || detail === "Not Found");
+    onHttpError: (status, detail, _body, error) => {
+      // Uç o sürümde yok → sayfa Elmer düğmelerini gizler.
+      const absent = error.kind === "noRoute";
       refusal = studioRefusal(no, absent ? "yok" : String(status), detail && !absent ? detail : i18n.t("dema.elmerIstekBasarisiz"));
     },
   };

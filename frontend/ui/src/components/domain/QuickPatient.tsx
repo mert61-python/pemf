@@ -17,6 +17,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { useAppNav } from "@/context/AppNavContext";
+import { useLock } from "@/hooks/useLock";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
@@ -41,6 +42,7 @@ export function QuickPatient({ onKapat }: { onKapat: () => void }) {
   const s = useDesignStyles(createStyles);
   const { setSelectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   const op = useOperatorOptional();
@@ -92,7 +94,7 @@ export function QuickPatient({ onKapat }: { onKapat: () => void }) {
         </List>
       )}
       <View style={s.foot}>
-        <Button variant="link" icon={<Plus />} label={S.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} testID="kontrol-hasta-hizli-ekle" />
+        <Button variant="link" icon={<Plus />} label={S.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} locked={yazmaKilidi} testID="kontrol-hasta-hizli-ekle" />
       </View>
     </Panel>
   );

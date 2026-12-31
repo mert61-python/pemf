@@ -3,7 +3,7 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * Y108 (S-B.5 · O-B.8) — var olmayan hastanın silinmesi: sunucu 404 → arayüz "zaten silinmiş" der ve listeyi YENİLER (seans
+ * Y108 (S-B.5 · O-B.8) — var olmayan hastanın silinmesi: sunucu 404 → arayüz sunucunun cümlesini bilgi olarak yazar ve listeyi YENİLER (seans
  * kartındaki D2.43 deseni). Eskiden 404 / `{"status":"error"}` genel "Hasta silinemedi." hatasıydı — başka cihazda zaten silinmiş
  * hasta için operatör "silme çalışmıyor" sanıyordu. Gerçek hata (500) "zaten silinmiş" DENMEZ; sunucunun gerekçesi gösterilir.
  *
@@ -37,7 +37,6 @@ import { PatientScreen } from "@/screens/PatientScreen";
 import { Sahne, sahteSunucu, type Istek } from "../../context/__tests__/operatorRig";
 import { openPatientWeb } from "./patientSheetWeb";
 
-const ZATEN = "Bu hasta zaten silinmiş — liste yenilendi.";
 
 function Veteriner({ children }: { children: React.ReactNode }) {
   const { setUserMode, userMode } = useUserMode();
@@ -91,24 +90,33 @@ const listeOkumalari = () => kayit.filter((k) => k.yontem === "GET" && k.yol ===
 const tostlar = () => mockToast.mock.calls.map((c) => [String(c[0]), c[1]]);
 
 describe("Y108 — olmayan hastanın silinmesi", () => {
-  it("KRİTİK: sunucu 404 → 'zaten silinmiş' (bilgi) ve liste YENİDEN okunur", async () => {
+  it("KRİTİK: sunucu 404 → sunucunun cümlesi (bilgi) ve liste YENİDEN okunur", async () => {
     tekil = [404, { detail: "Hasta bulunamadı — zaten silinmiş olabilir; listeyi yenileyin." }];
     await kur();
     const once = listeOkumalari();
     await openPatientWeb(s, "HastaT");
     await s.tikla("HastaT kaydını sil");
     await s.bosalt(10);
-    expect(tostlar()).toContainEqual([ZATEN, "info"]);
+    expect(tostlar()).toContainEqual(["Hasta bulunamadı — zaten silinmiş olabilir; listeyi yenileyin.", "info"]);
     expect(listeOkumalari()).toBeGreaterThan(once);
   });
 
-  it("KARŞIT: sunucu 500 → 'zaten silinmiş' DENMEZ, sunucunun gerekçesi hata olarak gösterilir", async () => {
+  it("gerekçesiz hata → genel 'silinemedi' cümlesi", async () => {
+    tekil = [500, {}];
+    await kur();
+    await openPatientWeb(s, "HastaT");
+    await s.tikla("HastaT kaydını sil");
+    await s.bosalt(10);
+    expect(tostlar()).toContainEqual(["Hasta silinemedi.", "error"]);
+  });
+
+  it("KARŞIT: sunucu 500 → sunucunun gerekçesi hata olarak gösterilir", async () => {
     tekil = [500, { detail: "Hasta silinemedi — kayıt duruyor; birkaç saniye sonra yeniden deneyin." }];
     await kur();
     await openPatientWeb(s, "HastaT");
     await s.tikla("HastaT kaydını sil");
     await s.bosalt(10);
-    expect(tostlar().map(([m]) => m)).not.toContain(ZATEN);
+    expect(tostlar().some(([, tur]) => tur === "info")).toBe(false);
     expect(tostlar()).toContainEqual(["Hasta silinemedi — kayıt duruyor; birkaç saniye sonra yeniden deneyin.", "error"]);
   });
 

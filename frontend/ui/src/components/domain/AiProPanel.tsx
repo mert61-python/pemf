@@ -25,7 +25,7 @@ import { profilSozlugu } from "@/utils/profileTerms";
 import { OrnekSecici } from "@/components/domain/PatientGate";
 import { View, Text, StyleSheet, Pressable, Image, Platform, type ViewStyle } from "react-native";
 import {
-  Camera, Check, ChevronDown, ChevronRight, CirclePause, Crosshair, Focus, LoaderCircle, Lock, RotateCcw, Square, SwitchCamera, TriangleAlert,
+  Camera, Check, ChevronDown, ChevronRight, CirclePause, Crosshair, Focus, LoaderCircle, RotateCcw, Square, SwitchCamera, TriangleAlert,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
@@ -36,6 +36,7 @@ import { colors, radius } from "@/theme/tokens";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { Button } from "@/components/ui/Button";
 import { List } from "@/components/ui/ListRow";
+import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
@@ -54,6 +55,8 @@ import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
 import { isCalibrationBlock, isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
 import { isPreparationOf, ownsPreparation, preparationIdentity, type PreparationOwner, sameProfile, type StopIdentity, stopIdentityOf, withModel } from "@/components/domain/aipro/preparationIdentity";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
+import { aiProAsk } from "@/utils/lockReason";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { useHeldAfterPress } from "@/hooks/useTapGuard";
@@ -2009,6 +2012,10 @@ export function AiProPanel({
    *  kart yoklaması `fantomEksik`'i sonradan getirse de durdurulabilir). Çalışırken "Durdur" da kilitlenmez: `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür (GI3 GB-B5 · D1.82 — idempotent STOP). */
   const hazirlikCikisi = hazirlik && !running;
+  /** Y839: yalnız YENİ başlatmanın kilidi (hedef + rol). Durdur, «Hazırlığı durdur», Sürdür ve süren seansın düğmeleri buna bağlanmaz. */
+  const lockOf = useLock();
+  const accessLock = lockOf({ ...(hedefModeli ? aiProAsk(hedefModeli) : null), permission: "aipro.start" });
+  const modelLocks = Object.fromEntries(secilebilirModeller.map((m) => [m, lockOf(aiProAsk(m))]));
   const ornekSozluk = profilSozlugu({ researcher: arastirmaKipi }); // UX-036
   const baslatKapaliNedeni = arastirmaMobilKapali
     ? t("ai.pro.baslatKapali.mobil")
@@ -2108,6 +2115,7 @@ export function AiProPanel({
     kilitli: modelKilitli,
     kilitNedeni: t("ai.pro.modelKilitli"),
     kurulum,
+    locks: modelLocks,
     arastirmaAcik,
     fantomAcik,
   };
@@ -2479,6 +2487,7 @@ export function AiProPanel({
           }
           disabled={baslatKapali || isaretDenetleniyor}
           loading={busy}
+          locked={accessLock}
           onPress={start}
         />
       )}
@@ -2489,11 +2498,8 @@ export function AiProPanel({
    *  yazmak "düğme bozuk" izlenimi verirdi. */
   const startNotes = running ? null : (
     <>
-      {baslatKapali ? (
-        <View style={s.lockRow}>
-          <Lock color={colors.textSecondary} size={s.smallIcon.width} />
-          <Text style={s.lockText}>{baslatKapaliNedeni}</Text>
-        </View>
+      {baslatKapali || accessLock ? (
+        <LockReason text={accessLock?.text ?? baslatKapaliNedeni} />
       ) : null}
       {/* UX-046: kalibrasyon yoksa nedeni ÖNCEDEN söylenir (başlatma kapatılmaz — "kalibre etmeden devam" kararı UX-095 / Servis; sunucu
           kalibrasyonsuz sürmez, Y259). Hazırlıkta da aynı satır (numune ipucu yerine). */}
@@ -2696,7 +2702,7 @@ export function AiProPanel({
         }
         busy={approvalBusy}
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
-        latchReason={startLock ?? undefined}
+        latchReason={startLock ?? accessLock?.text}
         onApprove={approveAndStart}
         onReject={rejectProposal}
         onDismiss={() => {
@@ -2755,7 +2761,6 @@ const createStyles = (d: Design) =>
     note: { color: colors.textSecondary, fontSize: d.type.small },
     warnText: { color: colors.warn },
     icon: { width: d.control.icon },
-    smallIcon: { width: d.type.small + 3 },
     // `maxWidth`: uyarı kutusunda satır daralmıyordu; 320 px'te ikinci düğme alta inmek yerine ekrandan taşıyordu (GK6 YENİ-10).
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm, maxWidth: "100%" },
     statusBox: { flex: 1, minWidth: 0 },
@@ -2798,8 +2803,6 @@ const createStyles = (d: Design) =>
     progressText: { flex: 1, gap: 2 },
     again: { gap: d.space.xs, alignItems: "flex-start" },
     progressTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    lockRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
-    lockText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
     // react-native-web `position: sticky`; RN tipinde yok → tür dönüşümü
     sticky: { position: "sticky", bottom: 0, zIndex: 2, paddingBottom: d.space.sm } as unknown as ViewStyle,
     mainButton: { marginHorizontal: -d.layout.pad, paddingHorizontal: d.layout.pad, paddingTop: d.space.lg, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface },

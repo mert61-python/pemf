@@ -6,7 +6,7 @@ import { MODULE_IDS, type ModuleId } from "@/config/moduleCatalog";
 import { ModuleLocksContext, useModule, type ModuleLock } from "@/hooks/useModule";
 
 type Locks = Partial<Record<ModuleId, ModuleLock>> | null;
-const LOCK: ModuleLock = { reason: "suresi_bitti", until: "2026-10-01" };
+const LOCK: ModuleLock = { code: "module_not_licensed", reason: "expired", until: "2026-10-01" };
 
 it.each(MODULE_IDS)("sağlayıcı yokken (2.4.5) %s açık", (id) => {
   expect(renderHook(() => useModule(id)).result.current).toEqual({ open: true, lock: null });

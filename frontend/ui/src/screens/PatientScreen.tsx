@@ -51,6 +51,7 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { splitBySearch } from "@/utils/searchTier";
+import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
@@ -455,17 +456,17 @@ export function PatientScreen() {
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
     if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
-    // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
-    // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
-    const hata = { durum: 0, detay: "" };
+    // ⚠️ Y108 (S-B.5): 404 → bilgi + liste yenilenir (seans kartıyla aynı — D2.43). Sunucu «kayıt yok» ile «size ait değil»i ayırmaz, cümle
+    // onundur. Diğer hatalarda sunucunun gerekçesi (428 kimlik, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
+    const hata = { yok: false, detay: "" };
     const res = await apiPost<{ status: string }>(`/patients/${id}/delete`, {}, { status: "error" },
-      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
+      { silent: true, onHttpError: (_durum, detay, _govde, error) => { hata.yok = error.kind === "notFound"; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
       showToast(deletion.done, "success");
       dropDeleted([id]);
       loadPatients();
-    } else if (hata.durum === 404) {
-      showToast(deletion.alreadyDeleted, "info"); // Y108: sunucu 404 (başka cihazda / sekmede silinmiş) → bilgi; liste yenilenir
+    } else if (hata.yok) {
+      showToast(hata.detay, "info"); // Y108: başka cihazda / sekmede silinmiş olabilir → bilgi; liste yenilenir
       dropDeleted([id]);
       loadPatients();
     } else {
@@ -708,6 +709,8 @@ export function PatientScreen() {
 
   const secimiAc = () => { setAcikHasta(null); secim.secimModunuDegistir(); };
   const formuAc = () => setIsAdding(true);
+  const lockOf = useLock();
+  const yazmaKilidi = lockOf({ permission: "patient.write" });
   const kucuk = contentWidth < TOOLBAR_COMPACT;
   const yanTelefon = useLandscapeList();
   /** Kayıt hiç yok: araç satırında ekleme düğmesi durmaz, boş ekranın tek düğmesi odur (UX-079, s. 167). */
@@ -848,7 +851,7 @@ export function PatientScreen() {
                   eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
                   SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
               {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
-                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} />
+                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} locked={lockOf({ permission: "record.delete" })} />
               )}
             </SelectBar>
           ) : (
@@ -879,7 +882,7 @@ export function PatientScreen() {
               actions={
                 <>
                   {listeDolu ? <ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={secimiAc} disabled={isAdding} /> : null}
-                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} />}
+                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} />}
                 </>
               }
             />
@@ -906,7 +909,7 @@ export function PatientScreen() {
                 icon={<PawPrint />}
                 title={!myEmail ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor) : search ? t("hasta.liste.aramaBos") : SK.bosListe}
                 text={kayitYok && !search ? (evSahibi ? t("hasta.liste.bosIpucuSahip") : arastirmaProfili ? t("hasta.liste.bosIpucuArastirma") : t("hasta.liste.bosIpucu")) : undefined}
-                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} /> : undefined}
+                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} /> : undefined}
               />
             ) : yarilar ? (
               <View style={s.halves} testID="hasta-iki-sutun">
@@ -932,7 +935,7 @@ export function PatientScreen() {
                 block
               />
             )}
-            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} block /> : null}
+            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} locked={yazmaKilidi} block /> : null}
           </View>
           {suzulmus ? null : sayac}
           {arastirmaProfili && listeDolu ? <Notice icon={<Lightbulb />} text={t("hasta.liste.ornekIpucu")} /> : null}

@@ -114,11 +114,10 @@ def test_ortak_ilkel_tavani_MUTLAK_hesaplar():
     assert 'maxHeight: "88%"' not in src and "maxHeight: '88%'" not in src
 
 
-def test_onay_ve_yukseltme_modallari_ortak_ilkeli_kullanir():
-    """Bu iki modal S5'te ortak ilkele taşındı; geri alınırsa kapı uyarır."""
-    for bagil in ("components/domain/AiSpecApprovalModal.tsx", "components/UpgradeModal.tsx"):
-        src = (_PF / bagil).read_text(encoding="utf-8")
-        assert "ScrollableModalCard" in src, f"{bagil} ortak modal ilkelini bırakmış"
+def test_onay_modali_ortak_ilkeli_kullanir():
+    """Bu modal S5'te ortak ilkele taşındı; geri alınırsa kapı uyarır."""
+    src = (_PF / "components/domain/AiSpecApprovalModal.tsx").read_text(encoding="utf-8")
+    assert "ScrollableModalCard" in src, "AiSpecApprovalModal ortak modal ilkelini bırakmış"
 
 
 def test_KRITIK_tam_ekran_goruntuleyicide_KAPAT_SABIT():

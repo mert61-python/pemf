@@ -176,7 +176,7 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
     Kapı: backend/server/tests/test_old_client_note_registered_clinic_needs_id_Y120.py"""
     from pemf_backend.api import api_server as _api
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     db = _api._get_treatment_db()
     if db is None:
@@ -190,11 +190,8 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
             item_count=0,
             outcome="reddedildi",
         )
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(
-                ceviri.t("seans.kimlik.notKaydet") + (ceviri.t("seans.kimlik.guncelleEki") if eski_istemci else "")
-            ),
+        raise kimliksiz_ret(
+            ceviri.t("seans.kimlik.notKaydet") + (ceviri.t("seans.kimlik.guncelleEki") if eski_istemci else "")
         )
     with _api._session_lock:
         bellek = dict(_api._active_session)

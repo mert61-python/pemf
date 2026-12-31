@@ -27,7 +27,7 @@ export interface KayitliIstek {
   basliklar: Record<string, string>;
 }
 
-type Yanit = [number, unknown] | { hata: unknown } | { blob: Blob | null; basliklar?: Record<string, string> } | undefined;
+type Yanit = [number, unknown, Record<string, string>?] | { hata: unknown } | { blob: Blob | null; basliklar?: Record<string, string> } | undefined;
 type Ozel = (yol: string, govde: unknown, yontem: string) => Yanit;
 
 export const web = {
@@ -52,12 +52,12 @@ export function saatiIlerlet() {
   kayma += 1000;
 }
 
-const yanitNesnesi = (durum: number, veri: unknown) => ({
+const yanitNesnesi = (durum: number, veri: unknown, basliklar: Record<string, string> = {}) => ({
   ok: durum < 400,
   status: durum,
   json: async () => veri,
   text: async () => JSON.stringify(veri),
-  headers: { get: () => "application/json" },
+  headers: { get: (ad: string) => basliklar[ad] ?? "application/json" },
 });
 
 /** BG17: tarayıcı `<input capture>` destekliyor mu (telefon evet, bilgisayar hayır). */
@@ -132,7 +132,7 @@ export function webKur(ozel?: Ozel) {
       const dosya = o as { blob: Blob | null; basliklar?: Record<string, string> };
       return { ok: true, status: 200, blob: async () => dosya.blob, headers: { get: (ad: string) => dosya.basliklar?.[ad.toLowerCase()] ?? null } };
     }
-    if (Array.isArray(o)) return yanitNesnesi(o[0], o[1]);
+    if (Array.isArray(o)) return yanitNesnesi(o[0], o[1], o[2]);
     if (yontem === "GET" && yol.startsWith("/ai/log")) return yanitNesnesi(200, { status: "success", data: [] });
     if (yontem === "POST" && yol === "/ai/log") return yanitNesnesi(200, { status: "success", id: 1 });
     return yanitNesnesi(200, {});

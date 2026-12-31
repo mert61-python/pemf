@@ -10,6 +10,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import i18n from "i18next";
+import { Lock } from "lucide-react-native";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
 import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
@@ -30,6 +31,7 @@ describe("Kapalı düğmenin nedeni", () => {
     const u = render(<LockReason testID="why" text="Önce hasta seçin." onPress={open} />);
     fireEvent.press(screen.getByRole("button"));
     expect([open.mock.calls.length, (flat(screen.getByTestId("why").props.style).minHeight as number) >= 44]).toEqual([1, true]);
+    expect(flat(u.UNSAFE_getByType(Lock).parent!.props.style).flexShrink).toBe(0); // uzun cümlede simge ezilmez
     u.rerender(<LockReason testID="why" text="Süre tam dakika olmalı." />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("Süre tam dakika olmalı.")).toBeTruthy();

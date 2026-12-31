@@ -352,12 +352,12 @@ def _jeton_jwks_test_anahtari():
 
     eski = m._jwks_getir
     m._jwks_getir = lambda: TEST_JWKS
-    m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None)
+    m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None, ham=None)
     try:
         yield
     finally:
         m._jwks_getir = eski
-        m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None)
+        m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None, ham=None)
 
 
 @pytest.fixture(autouse=True)
@@ -444,6 +444,20 @@ def _fw_manifest_agi_kapali():
 
 
 @pytest.fixture(autouse=True)
+def _yarim_kart_engeli_sizmaz():
+    """Y843: yazımı yarıda kalan kartın bobin başlatma engeli süreç genelidir (`firmware_flash_window`); kart takılıp konuşunca kalkar, testte
+    kart yok → sonraki testin başlatmasını reddederdi."""
+    yield
+    m = sys.modules.get("pemf_backend.device.firmware_flash_window")
+    if m is not None:
+        m.yarim_isaretle(False)
+    # Testin kurduğu yarım kart nöbeti sonraki testin sahte kartına numara sormasın.
+    dur = getattr(sys.modules.get("pemf_backend.backend_service"), "_yarim_nobet_dur", None)
+    if dur is not None:
+        dur.set()
+
+
+@pytest.fixture(autouse=True)
 def _oto_firmware_kapali():
     """OF1 d · Y321 (istem 64): kurulu üründe `PEMF_FW_AUTO_UPDATE` tanımsızsa otomatik kart yazımı AÇIK (`firmware_manager.otomatik_yakma`:
     donmuş EXE + launcher çocuğu). Süit kaynaktan koşar (Y2: 0) — ama kurulu ürün işaretini (`sys.frozen`, `PEMF_LAUNCHER_VERSION`)
@@ -497,6 +511,9 @@ def _kosu_kaydi_sizmaz():
     crt = sys.modules.get("pemf_backend.session.coil_run_tracker")
     if crt is None:
         return
+    kayit = sys.modules.get("pemf_backend.session.coil_record")
+    if kayit is not None:
+        kayit.reset()
     with crt._active_coil_runs_lock:
         crt._active_coil_runs.clear()
         crt._active_coil_runs.update(once[0])

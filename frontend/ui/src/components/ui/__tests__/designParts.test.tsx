@@ -23,6 +23,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { columnRule } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { setWindow } from "../../domain/__tests__/windowSize";
 
 const desktop = { width: 1707, height: 960, shellKind: "sidebar" as const, contentWidth: 1427 };
 beforeEach(() => { mockWindow.now = desktop; });
@@ -199,6 +200,16 @@ describe("Liste satırı", () => {
     expect([still.flexBasis, still.flexGrow, still.flexShrink]).toEqual([width().flexBasis, width().flexGrow, width().flexShrink]);
     u.rerender(<ListRow title="Uzun ad" testID="row" />);
     expect(width()).not.toEqual(still);
+  });
+  it("KRİTİK (yazı büyütülmüş telefon): tarih ya da rozet adın altına iner, ada bir harflik yer kalmaz; normal yazıda ve yalnız adda yan yana", () => {
+    const drops = (fontScale: number, meta?: React.ReactNode) => {
+      setWindow(360, 740, fontScale);
+      const u = render(<ListRow title="Duman" subtitle="Manuel · 20 dk" meta={meta} testID="row" />);
+      const wraps = screen.getByTestId("row").findAll((n: { type: unknown; props: { style?: unknown } }) => n.type === "View" && flat(n.props.style).flexWrap === "wrap").length > 0;
+      u.unmount();
+      return wraps;
+    };
+    expect([drops(1, <Text>31.12.2026 · 16:40</Text>), drops(2, <Text>31.12.2026 · 16:40</Text>), drops(2)]).toEqual([false, true, false]);
   });
   it("liste satırların ARASINA çizgi koyar (boş çocuk çizgi üretmez); gün başlığı başlıktır", () => {
     render(<List><ListGroupHeader title="Bugün" />{null}<ListRow title="a" /><ListRow title="b" /></List>);

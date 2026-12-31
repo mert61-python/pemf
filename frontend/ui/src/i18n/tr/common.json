@@ -24,6 +24,8 @@
     "silmeHatasi": "Sunucuda kayıt silinirken bir hata oluştu.",
     "sunucuHatasi": "Sunucu Hatası",
     "sunucuIletisim": "Sunucu ile iletişimde bir sorun oluştu.",
+    "ucYok": "Cihazdaki sürüm bu işlemi tanımıyor. Bilgisayardaki uygulamayı güncelleyip yeniden deneyin.",
+    "yapilamadi": "İşlem yapılamadı",
     "yenidenDene": "Yeniden dene",
     "zamanAsimiBaslik": "İşlem zaman aşımına uğradı",
     "zamanAsimiGovde": "Sunucu zamanında yanıt vermedi. Tekrar deneyin — ilk analiz model yüklemesi nedeniyle uzun sürebilir."

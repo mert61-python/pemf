@@ -125,7 +125,6 @@ def test_wound_analysis_writes_its_temporary_image_off_the_loop_thread(monkeypat
             pixel_mm=0.0016,
             explain=False,
             xai_method="hirescam",
-            _res=None,
         )
     )
     assert r == {"status": "success", "ok": 1} and seen["write"] != loop, (r, seen, loop)

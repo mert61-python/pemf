@@ -45,11 +45,7 @@ def gomulu(onbellek, monkeypatch):
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(air, "_get_or_load_model", lambda ad, y: onbellek[ad])
-    api.app.dependency_overrides[air.require_research] = lambda: None
-    try:
-        yield TestClient(api.app)
-    finally:
-        api.app.dependency_overrides.pop(air.require_research, None)
+    yield TestClient(api.app)
 
 
 @pytest.fixture()

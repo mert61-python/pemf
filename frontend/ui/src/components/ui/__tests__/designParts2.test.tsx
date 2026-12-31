@@ -51,7 +51,7 @@ describe("Giriş kutusu", () => {
     expect([screen.getByText("Dakika olarak").props.children, input().props.accessibilityHint]).toEqual(["Dakika olarak", "Dakika olarak"]);
     expect([box().borderColor, "aria-invalid" in input().props]).toEqual([colors.controlLine, false]);
     u.rerender(<TextField testID="f" label="Süre" hint="Dakika olarak" error="Süre en az 1 dakika olmalı." />);
-    expect(within(screen.getByRole("alert")).getByText("Süre en az 1 dakika olmalı.")).toBeTruthy();
+    expect(flat(within(screen.getByRole("alert")).getByText("Süre en az 1 dakika olmalı.").props.style).flex).toBe(1); // uzun hatada simge ezilmez
     expect(screen.queryByText("Dakika olarak")).toBeNull();
     expect([box().borderColor, input().props["aria-invalid"], input().props.accessibilityHint]).toEqual([colors.dangerLine, true, "Süre en az 1 dakika olmalı."]);
   });

@@ -175,8 +175,7 @@
     "yuklenemedi": "Geçmiş yüklenemedi. Bağlantıyı kontrol edin.",
     "yuklenenOnayCsv": "Filtre aktif olduğu için dışa aktarım YALNIZ yüklenmiş {{adet}} kaydı içerecek; listede daha fazlası var.\n\nTümü için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
     "yuklenenOnayRapor": "Şu ana kadar {{yuklenen}} seans yüklendi ve daha fazlası var. Rapor YALNIZ yüklenmiş {{liste}} kaydı içerecek.\n\nTümünü almak için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
-    "yuklenenleriAktar": "Yüklenenleri aktar",
-    "zatenSilinmis": "Bu seans zaten silinmiş — liste yenilendi."
+    "yuklenenleriAktar": "Yüklenenleri aktar"
   },
   "indir": {
     "ac": "Aç",

@@ -1,6 +1,7 @@
 /**
  * SİTE KATALOG KAYNAKLARI — `src/i18n/{tr,en}/<ad-alanı>.json` (arayüzle AYNI düzen ve kural; bkz. `frontend/ui/src/i18n/resources.ts`).
  * Yeni ad alanı: `tools/i18n/catalog.py adalani-ekle site <ad>` (iki dilin dosyasını açar, bu dosyayı günceller).
+ * Buradaki her yazı ana dosyayla herkese iner; yalnız yönetim sayfasınınkiler ayrıdır (`adminResources.ts`).
  */
 import trOrtak from './tr/common.json'
 import enOrtak from './en/common.json'

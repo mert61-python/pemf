@@ -17,7 +17,7 @@ jest.mock("@/services/apiClient", () => ({
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { FlaskConical, Grid3x3 } from "lucide-react-native";
 import i18n from "i18next";
 import { PatientGate } from "../PatientGate";
@@ -25,6 +25,7 @@ import { PatientPickerOutlet } from "../PatientPickerOutlet";
 
 const WIDE = { width: 1280, height: 800, scale: 1, fontScale: 1 };
 const PHONE = { width: 390, height: 844, scale: 1, fontScale: 1 };
+const LARGE_TEXT = { ...PHONE, width: 360, fontScale: 2 };
 const windowSize = (size: typeof WIDE) =>
   jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue(size);
 const HINT = () => i18n.t("hasta.sozluk.klinik.uyari");
@@ -71,6 +72,19 @@ describe("hasta seçilmemişken", () => {
     expect(u.queryByTestId("kapi-ekle")).not.toBeNull();
   });
 
+  it("KRİTİK (yazı büyütülmüş telefon): 'seçin' ve 'Ekle' alt alta durur, birbirinin üstüne binmez; normal yazıda yan yana", () => {
+    const direction = (size: typeof WIDE) => {
+      windowSize(size);
+      const u = render(<PatientGate><Text>İÇERİK</Text></PatientGate>);
+      let row = u.getByTestId("kapi-ekle").parent;
+      while (row && StyleSheet.flatten(row.props.style)?.width !== "100%") row = row.parent;
+      const found = [StyleSheet.flatten(row!.props.style).flexDirection, StyleSheet.flatten(u.getByRole("button", { name: "Hasta seçin" }).props.style).flex];
+      u.unmount();
+      return found;
+    };
+    expect([direction(PHONE), direction(LARGE_TEXT)]).toEqual([["row", 1], ["column", undefined]]);
+  });
+
   it("KRİTİK: liste ACİL DURDUR'un altında açılır; seans sürerken kapıyla birlikte içeriğin altında", async () => {
     windowSize(WIDE);
     const u = render(<Screen />);
@@ -107,6 +121,14 @@ describe("hasta seçiliyken", () => {
     const phone = render(<Screen />);
     expect(phone.queryByText("Boncuk · Kedi")).not.toBeNull();
     expect(phone.queryByTestId("hasta-seridi-sahip")).not.toBeNull();
+  });
+
+  it("KRİTİK (yazı büyütülmüş telefon): sahip adın altına iner, ad ortadan bölünmez", () => {
+    mockNav.selectedPatient = BONCUK;
+    windowSize(LARGE_TEXT);
+    const u = render(<Screen />);
+    expect(u.getByRole("button", { name: /Değiştir/ })).toHaveTextContent("Boncuk · Kedi Sahip: Örnek Sahip");
+    expect(StyleSheet.flatten(u.getByTestId("hasta-seridi-sahip").props.style).maxWidth).toBeUndefined();
   });
 
   it("yalnız adı bilinen hastada ayraç yazılmaz; satır listeyi ACİL DURDUR'un altında açar ve kapatır", async () => {

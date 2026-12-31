@@ -122,6 +122,10 @@ def test_KRITIK_kimlik_DB_okunamazken_428_ve_503_ARIZA_ve_CAREYI_soyler(o, monke
         assert _ariza_iletisi_mi(_detay(r)), (
             f"{ad} iletisi arızayı/çareyi söylemiyor ya da 'Hekim seçin' diyor: {_detay(r)!r}"
         )
+        assert r.headers.get("X-PEMF-Neden") == "identity_db", f"{ad}: arayüz arızayı cümleden tanımak zorunda"
+    # arıza yokken aynı ret «hekim seçin»dir ve bu kodu TAŞIMAZ
+    r = o.lan.post("/api/ai/log/review", json={"analysis_id": aid, "status": "approved", "reviewed_by": AYSE})
+    assert r.status_code == 428 and not _ariza_iletisi_mi(_detay(r)) and "X-PEMF-Neden" not in r.headers
 
 
 @pytest.mark.parametrize("kip", ARIZA_KIPLERI)

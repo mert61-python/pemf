@@ -52,15 +52,27 @@ const STATE_TEXT: Record<Exclude<LiveState, 'running'>, () => string> = {
   stopped: () => t('live.stopped'),
 };
 
-export function liveText(state: LiveState, coils: LiveCoil[]): string {
-  if (state !== 'running') return STATE_TEXT[state]();
+export const liveText = (state: LiveState): string => (state === 'running' ? t('live.running') : STATE_TEXT[state]());
+
+/** Tablonun altındaki açıklama: akımlar nereden geliyor, frekanslar ayrıysa alanlar nasıl birleşiyor. */
+export function liveNote(state: LiveState, coils: LiveCoil[]): string {
+  if (state !== 'running') return '';
   const source = currentSource(coils);
-  const lines = [t('live.running'), source === 'measured' ? t('live.measured') : source === 'mixed' ? t('live.mixed') : t('live.calculated')];
+  const lines = [source === 'measured' ? t('live.measured') : source === 'mixed' ? t('live.mixed') : t('live.calculated')];
   if (frequencyCount(coils) > 1) lines.push(t('live.frequencies'));
   return lines.join(' ');
 }
 
-export function installLivePanel(scene: Scene, channel: Channel): void {
+/** Uygulamanın canlı seans görünümü; açılıp kapanınca ve her durum okumasında dinleyicilere haber verir. */
+export type LivePanel = {
+  readonly open: boolean;
+  enter(): void;
+  leave(): void;
+  onToggle: () => void;
+  onState: (state: LiveState, coils: LiveCoil[]) => void;
+};
+
+export function installLivePanel(scene: Scene, channel: Channel): LivePanel {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat(DIL, { style: 'percent', maximumFractionDigits: 1 });
   const feed = new LiveFeed();
@@ -73,14 +85,16 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
   const rows = build('tbody');
   const head = build('tr', {}, ...[t('live.coil'), t('live.frequency'), t('live.duty'), t('live.phase'), t('live.current')].map((textContent) => build('th', { scope: 'col', textContent })));
   const table = build('table', { className: 'scene-summary live-table' }, build('thead', {}, head), rows);
-  const panel = build('section', { id: 'live-panel', hidden: true }, text, table, build('p', { className: 'muted', textContent: t('live.placement') }));
+  const note = build('p', { className: 'muted', id: 'live-note' });
+  const panel = build('section', { id: 'live-panel', hidden: true }, text, table, note);
   panel.setAttribute('aria-label', t('live.title'));
   el('scene-summary').before(panel);
   (el('cat-view-title').parentElement as HTMLElement).append(toggle);
 
   function fill(state: LiveState, coils: LiveCoil[]): void {
-    const line = liveText(state, coils);
+    const line = liveText(state);
     if (text.textContent !== line) text.textContent = line;
+    note.textContent = liveNote(state, coils);
     panel.dataset.state = state;
     document.body.classList.toggle('live-unknown', !fieldKnown(state));
     const names = [...el('coil-rows').querySelectorAll('[data-name]')].map((name) => name.textContent?.split(' · ')[1] ?? '');
@@ -95,8 +109,9 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
   }
 
   function update(): void {
-    if (!saved) return;
     const now = Date.now(), { state, coils } = feed.read(now);
+    panelState.onState(state, coils);
+    if (!saved) return;
     if (shouldRedraw(shown, coils, now - drawnAt)) {
       shown = coils;
       drawnAt = now;
@@ -107,6 +122,7 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
   }
 
   function enter(): void {
+    if (saved) return;
     saved = { placement: el('cat-placement').value, region: el('cat-region').value, view: catView };
     catView = '3d';
     shown = null;
@@ -133,7 +149,10 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
     panel.hidden = !saved;
     toggle.textContent = saved ? t('live.close') : t('live.open');
     toggle.setAttribute('aria-pressed', String(saved !== null));
+    panelState.onToggle();
   }
+
+  const panelState: LivePanel = { get open() { return saved !== null; }, enter, leave, onToggle: () => {}, onState: () => {} };
 
   const { activateProject } = window;
   window.activateProject = (...details) => {
@@ -147,4 +166,5 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
   });
   channel.on('pemf.ikiz.sensor', (message) => feed.onSensor(message, Date.now()));
   setInterval(update, TICK_MS);
+  return panelState;
 }

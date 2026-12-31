@@ -6,7 +6,7 @@ etkilenmez.
 
 ÖLÇÜLEN (`dde4aa10`): Y104 sahipsiz kaydın TEKİL silinmesine her yerden izin veriyordu; Y92 başkasının kaydını cihazın kendi ekranından
 da 403 ile reddediyordu (kliniğin tamamını silmek dışında başkasının tek kaydını silmenin hiçbir yolu yoktu).
-KURAL: cihaz dışı + (yabancı ya da sahipsiz kayıt) → 403, HİÇBİR kayıt silinmez (atomik), ileti eylem söyler (TR + EN) · cihaz ekranı +
+KURAL: cihaz dışı + (yabancı ya da sahipsiz kayıt) → 404 (2.4.5: 403 değil), HİÇBİR kayıt silinmez (atomik), ileti eylem söyler (TR + EN) · cihaz ekranı +
 kimlikli hekim → tümü · kimliksiz 428 (her yerde) · Kural 2 (operatörsüz klinik) AYNEN.
 GERÇEK: uçlar (TestClient — yerel / LAN / tünel), `operator_tokens`, `auth_db`, hasta + tedavi DB'leri (geçici), denetim izi.
 """
@@ -44,25 +44,25 @@ def _eylem(r):
 
 @TURLER
 @CIHAZ_DISI
-def test_KRITIK_Y349_cihaz_DISINDAN_sahipsiz_kaydin_TEKIL_silinmesi_403(o, monkeypatch, t, yer):
+def test_KRITIK_Y349_cihaz_DISINDAN_sahipsiz_kaydin_TEKIL_silinmesi_404(o, monkeypatch, t, yer):
     j = _kimlik(o, monkeypatch, yer)
     k1, k2 = t.tohum(o, "")[0], t.tohum(o, ORTAK)[0]
     for r in t.tekiller(o, getattr(o, yer), k1, k2, _b(j[AYSE], yer)):
-        assert r.status_code == 403, (t.ad, yer, r.status_code, r.text[:160])
+        assert r.status_code == 404, (t.ad, yer, r.status_code, r.text[:160])
         _eylem(r)
     assert t.var_olan(o, [k1, k2]) == 2
 
 
 @TURLER
 @CIHAZ_DISI
-def test_KRITIK_Y349_cihaz_DISINDAN_baskasinin_kaydi_ve_TOPLU_karisik_secim_403_atomik(o, monkeypatch, t, yer):
+def test_KRITIK_Y349_cihaz_DISINDAN_baskasinin_kaydi_ve_TOPLU_karisik_secim_404_atomik(o, monkeypatch, t, yer):
     j = _kimlik(o, monkeypatch, yer)
     mehmet, kendi, tek_sahipsiz = t.tohum(o, MEHMET), t.tohum(o, AYSE), t.tohum(o, "")
     r = t.toplu(o, getattr(o, yer), kendi + mehmet, _b(j[AYSE], yer))
-    assert r.status_code == 403 and t.var_olan(o, kendi + mehmet) == 2, r.text[:200]
+    assert r.status_code == 404 and t.var_olan(o, kendi + mehmet) == 2, r.text[:200]
     _eylem(r)
     r = t.toplu(o, getattr(o, yer), tek_sahipsiz, _b(j[AYSE], yer))  # tek kayıtlık seçim de (tekil kural)
-    assert r.status_code == 403 and t.var_olan(o, tek_sahipsiz) == 1, r.text[:200]
+    assert r.status_code == 404 and t.var_olan(o, tek_sahipsiz) == 1, r.text[:200]
 
 
 @TURLER
@@ -110,7 +110,7 @@ def test_KRITIK_Y349_ileti_INGILIZCE_eylem_soyler(o):
     k = _Hasta.tohum(o, MEHMET)
     r = _Hasta.toplu(o, o.lan, k, {**_b(j[AYSE]), "X-PEMF-Dil": "en"})
     d = r.json()["detail"]
-    assert r.status_code == 403 and "only delete your own" in d and "device's own screen" in d, d
+    assert r.status_code == 404 and "only delete your own" in d and "device's own screen" in d, d
 
 
 def test_KARSIT_Y349_ACIL_DURDUR_ve_STOP_kimlik_kapisindan_GECMEZ(o):

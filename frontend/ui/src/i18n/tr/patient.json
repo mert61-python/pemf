@@ -249,8 +249,7 @@
     "silindiSayi_other": "{{count}} örnek silindi.",
     "silinemedi": "Örnek silinemedi.",
     "topluGovde_one": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "topluGovde_other": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "zatenSilinmis": "Bu örnek zaten silinmiş — liste yenilendi."
+    "topluGovde_other": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}"
   },
   "silSahip": {
     "baslik": "Hayvanı Sil",
@@ -262,11 +261,7 @@
     "silindiSayi_other": "{{count}} hayvan silindi.",
     "silinemedi": "Hayvan silinemedi.",
     "topluGovde_one": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "topluGovde_other": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "zatenSilinmis": "Bu hayvan zaten silinmiş — liste yenilendi."
-  },
-  "silme": {
-    "zatenSilinmis": "Bu hasta zaten silinmiş — liste yenilendi."
+    "topluGovde_other": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}"
   },
   "sozluk": {
     "arastirma": {

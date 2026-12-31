@@ -61,7 +61,7 @@ type Ekran = ReturnType<typeof render>;
 // Ürünün `Button`'ı 400 ms içindeki ikinci basışı yutar (Date.now) → her basıştan önce saat ileri alınır (gerçek bekleme yok).
 let kayma = 0;
 const gercekSimdi = Date.now.bind(Date);
-let yanitlar: Record<string, { veri: unknown; durum?: number }> = {};
+let yanitlar: Record<string, { veri: unknown; durum?: number; basliklar?: Record<string, string> }> = {};
 
 beforeEach(async () => {
   mockMode = "pet_owner"; mockHastaNo += 1; mockTost.mockClear(); yanitlar = {};
@@ -71,7 +71,7 @@ beforeEach(async () => {
   global.fetch = jest.fn(async (url: unknown) => {
     const y = yanitlar[Object.keys(yanitlar).find((k) => String(url).endsWith(k)) ?? ""] ?? { veri: { status: "success", data: [] } };
     const durum = y.durum ?? 200;
-    return { ok: durum < 400, status: durum, json: async () => y.veri, text: async () => "", headers: { get: () => "application/json" } };
+    return { ok: durum < 400, status: durum, json: async () => y.veri, text: async () => "", headers: { get: (ad: string) => y.basliklar?.[ad] ?? "application/json" } };
   }) as unknown as typeof fetch;
   await act(async () => { await i18n.changeLanguage("tr"); });
 });
@@ -86,8 +86,8 @@ async function bas(u: Ekran, metin: string) {
   await bosalt();
 }
 async function ekran() { const u = render(<AiHubScreen />); await bosalt(); return u; }
-async function fotograf(veri: unknown, durum = 200) {
-  yanitlar["/ai/vision/landmark"] = { veri, durum };
+async function fotograf(veri: unknown, durum = 200, basliklar?: Record<string, string>) {
+  yanitlar["/ai/vision/landmark"] = { veri, durum, basliklar };
   const u = await ekran();
   fireEvent.press(u.getByTestId("pet-galeri"));
   await bosalt();
@@ -124,11 +124,15 @@ describe("BG41 — görüntü reddi", () => {
   const ret = (dil: string) => sunucuMetni(dil, "ai.alan.uyusmuyor").replace("{{bekl}}", sunucuMetni(dil, "ai.alan.renkli")).replace("{{tespit}}", sunucuMetni(dil, "ai.alan.gri"));
   it.each(["tr", "en"])("KRİTİK (%s): SUNUCUNUN gerçek tür reddi ev sahibine 'renkli fotoğraf seçin' olur; ileti yalnız kutuda ve okunur", async (dil) => {
     await act(async () => { await i18n.changeLanguage(dil); });
-    const u = await fotograf({ detail: ret(dil) }, 422);
+    const u = await fotograf({ detail: ret(dil) }, 422, { "X-PEMF-Neden": "goruntu_turu" });
     const kutu = u.getByTestId("analiz-hata-kutusu");
     expect(within(kutu).getByText(T("ai.hayvanSahibi.renkliFotograf")).props.accessibilityRole).toBe("alert");
     expect(u.queryByText(/CT|röntgen|X-ray/)).toBeNull();
     expect(mockTost).not.toHaveBeenCalled();
+  });
+  it("KARŞIT: aynı metin başka kodla gelirse (karanlık fotoğraf) tür reddi sanılmaz: karar koda göredir", async () => {
+    const u = await fotograf({ detail: ret("tr") }, 422, { "X-PEMF-Neden": "goruntu_karanlik" });
+    expect(u.queryByText(T("ai.hayvanSahibi.renkliFotograf"))).toBeNull();
   });
   it("KARŞIT: başka ret AYNEN (termal görüntü, yüz yok); metin olmayan ayrıntı genel iletiye düşer", async () => {
     const termal = sunucuMetni("tr", "ai.alan.yuzTermal");

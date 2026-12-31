@@ -105,16 +105,21 @@ Program, telefon ve site aynı iki işlevi çağırır; işlevler canlıda yokke
 | `../../../../../infra/supabase/account_delete.sql` | `account_delete_info()` (salt okur: engel + kalan jeton) ve `delete_my_account()` (çağıranın hesabını tek işlemde siler; son 5 dakikada şifreyle giriş ister, süren abonelikte reddeder); `account_deletions` = yalnız hesap numarası + tarih, 3 yıl. ⚠️ Hesaba bağlı YENİ tablo `auth.users`a `on delete cascade` ile bağlanmalı (kapı `backend/server/tests/test_account_delete_sql.py`), yoksa hesap silme düşer | Hesap silme düğmesi çalışacaksa |
 | `../../../../../infra/supabase/account_delete_revert.sql` | Geri alma: işlevleri kaldırır; silme kaydı tablosu kalır | Yalnız geri dönüş gerekirse |
 
-### Modül hakları (2.4.5 · Y821–Y823)
+### Erişim hakları (2.4.5 · Y821, Y822, Y839)
 
-Hangi modülün kimde açık olduğu: modülü klinik alır, biz kliniğe açarız, program yalnız sonucu okur. Kilit **kapalı** doğar
-(`module_lock_settings.lock_on = false` → herkeste her şey açık) ve program bugün bu işlevi hiç çağırmaz. Rol adları ve rol → modül
-dağılımı yalnız satır verisidir. Ön koşul yok. Canlıya sahiple uygulanır (Y172).
+Kliniğin aldığı modüller ve analizler, kimin hangi rolle çalıştığı, rolün izinleri. Modülü klinik alır, biz açarız (`admin_*`, sitedeki
+`/admin` sayfası ya da SQL Editor'den `panel_*`); klinik yöneticisi çalışanlarına dağıtır (`team_*`); program yalnız sonucu okur
+(`my_access()`). Kişinin gördüğü = kliniğin aldığı ∩ kişiye verilen. Kilit **kapalı** doğar (`module_lock_settings.lock_on = false` → herkeste
+her şey açık). Rol adları ve izinleri yalnız satır verisidir. Ön koşul yok. Canlıya sahiple uygulanır (Y172), sıra aşağıdaki gibidir.
+
+⚠️ Boş listenin anlamı: kişinin modül / analiz listesinde ve kliniğin analiz listesinde `null` = sınır yok, `{}` = **hiçbiri**; kliniğin
+modülünde ise **satır yoksa alınmamıştır**. Sütun açıklamalarında da yazar.
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|
-| `../../../../../infra/supabase/module_rights.sql` | Modül / rol / klinik / üyelik tabloları, tek karar işlevi `_member_modules`, programın okuduğu `my_module_rights()` (çağıranın kendi hakkı) ve SQL Editor'den çalışan `panel_clinic_create` · `panel_module_open` · `panel_module_close` · `panel_rights` | Modül kilidi açılacaksa |
-| `../../../../../infra/supabase/module_rights_revert.sql` | Geri alma: işlevleri kaldırır; tablolar ve veri kalır | Yalnız geri dönüş gerekirse |
+| `../../../../../infra/supabase/module_rights.sql` | On üç tablo · tek karar yeri `_member_access` (modül, analiz) ve `_may` (izin) · programın okuduğu `my_access()` · `team_*` («Ekibim»), `my_invites` / `invite_answer` (çağrı: 14 gün, klinikte en çok 50 bekleyen; çağıranı kliniği artık yönetemeyen ya da çağrılanı hesabını silen çağrı silinir), `admin_*` (yalnız `platform_admins`) · SQL Editor için `panel_clinic_create`, `panel_module_open`, `panel_module_close`, `panel_rights`, `panel_platform_admin`, `panel_lock`. Her değişiklik ve her ret `module_grant_log`'a yazılır (yalnız eklenir; ad ve e-posta yazılmaz; bir kişinin bir saatte 200'den sonraki retleri yazılmaz) | Modül kilidi açılacaksa |
+| `../../../../../infra/supabase/module_rights_existing_users.sql` | BİR KEZ, satıştan önce: bugünkü her hesaba bir kişilik klinik kurar ve bütün modülleri süresiz açar; kilidi açmaz. Önce platform yöneticisi eklenmiş olmalı | Kilit açılmadan önce (`panel_lock(true)` bunsuz durur) |
+| `../../../../../infra/supabase/module_rights_revert.sql` | Geri alma: işlevleri ve tetikleri (`auth.users`'taki dahil) kaldırır; tablolar ve veri kalır | Yalnız geri dönüş gerekirse |
 
 ## Şifreleme modeli (iki katman)
 1. **Tüm-DB SQLCipher** — `PEMF_ENCRYPT_AT_REST=1` ile; anahtar `<veri kökü>\pemf_secrets.json` → `auto.sqlcipher_key` (DPAPI `CRYPTPROTECT_LOCAL_MACHINE` — bu makineye bağlı; `sqlcipher_util.get_sqlcipher_key` → `security/secrets_manager`). Yedekler aynı anahtarla şifrelidir (A-13); makine dışında açmak için kurtarma kodu + `kurtarma-zarfi.enc` gerekir (`maintenance/backup_recovery.py`, [RUNBOOK](../../../../../docs/RUNBOOK.md) "Kurtarma kodu").

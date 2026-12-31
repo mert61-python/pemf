@@ -153,7 +153,7 @@
    "kritik": false,
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
-   "metin": 111,
+   "metin": 100,
    "dosyaSayisi": 89
   },
   {
@@ -172,7 +172,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 174
+   "dosyaSayisi": 183
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -280,7 +280,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 22
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -325,7 +325,7 @@
    "aciklama": "bildirim / WS / STM / firmware / mandal iletileri (KRİTİK)",
    "durum": "tamam",
    "metin": 198,
-   "dosyaSayisi": 26
+   "dosyaSayisi": 27
   },
   {
    "ad": "sunucu-10g-veritabani",
@@ -388,7 +388,7 @@
    "aciklama": "site üst menü / alt bilgi / ana sayfa / özellikler / destek / hata sayfaları",
    "durum": "tamam",
    "metin": 109,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 33
   },
   {
    "ad": "site-12b-indirme-hesap",
@@ -415,7 +415,7 @@
    "aciklama": "fiyatlar, ödeme, site işlevleri (api — makine-okur kod → istemcide çeviri)",
    "durum": "tamam",
    "metin": 158,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 19
   },
   {
    "ad": "site-12e-yasal",
@@ -433,7 +433,7 @@
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
    "metin": 10,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 33
   }
  ],
  "dosyalar": {
@@ -465,17 +465,6 @@
    "sira": 1,
    "durum": "tamam",
    "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/components/UpgradeModal.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 11,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -967,6 +956,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/ModuleRequired.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/context/AudienceContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1376,6 +1376,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/context/AccessContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
   },
   "frontend/ui/src/i18n/flag.ts": {
    "yuzey": "arayuz",
@@ -3200,6 +3211,13 @@
      "turler": [
       "jsx-metin"
      ]
+    },
+    {
+     "metin": "Bu hasta zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -4419,6 +4437,39 @@
    "birlesikIstisna": [],
    "not": "WS1'de katalogla doğdu (sabit metin yok)"
   },
+  "frontend/web/src/lib/adminApi.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/lib/adminText.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/lib/loadAdmin.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/web/src/lib/pageHtml.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
@@ -5290,6 +5341,34 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "— araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": " — araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "Araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Eklenti",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -5334,13 +5413,6 @@
       "ai.scratch.karsilastirmaSatiri"
      ],
      "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Eklenti",
-     "sonra": [
-      "ai.hub.eklenti"
-     ],
-     "gerekce": "UX-049 (istem 136B G5-AI): belirsiz 'Eklenti' rozeti '🔒 Kilitli' oldu (kurulu değil / kilitli olduğunu söyler) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
      "once": "Ateş (semptom)",
@@ -7551,6 +7623,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/MyModulesPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/aipro/TargetPicker.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
@@ -7958,6 +8041,28 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/dayMath.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/utils/lockReason.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/PositionSlices.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
@@ -8240,6 +8345,13 @@
      "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "Bu seans zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
      ]
     }
    ],
@@ -9251,6 +9363,39 @@
    "birlesikIstisna": [],
    "not": "2.4.5 #4 — metin yok"
   },
+  "frontend/ui/src/hooks/useLargeText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/hooks/useOpenRoute.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/hooks/useLock.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/hooks/useForegroundReconnect.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9351,17 +9496,6 @@
    "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
   },
   "frontend/ui/src/hooks/useKeyboard.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/hooks/useModuleLockEnforced.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -10225,6 +10359,47 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/services/apiErrors.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Not Found",
+     "gerekce": "web çerçevesinin kendi 404 sözü (protokol sabiti): kullanıcıya gösterilmez, yalnız «bu uç yok» ayrımı için karşılaştırılır",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/services/clinicTeam.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/services/accessInfo.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
+  },
   "frontend/ui/src/types/domain.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -10906,10 +11081,88 @@
      "turler": [
       "sozluk?"
      ]
+    },
+    {
+     "metin": "Araştırma modelleri doğrulanmış abonelik gerektirir (kimlik doğrulama gerekli).",
+     "gerekce": "TR DEĞİŞTİ — Y839: Araştırma eklentisi kapısı kalktı, erişimi tek yer söylüyor (security/module_gate.py, modulKilidi.*)"
+    },
+    {
+     "metin": "Araştırma modelleri Araştırma eklentisi gerektirir.",
+     "gerekce": "TR DEĞİŞTİ — Y839: Araştırma eklentisi kapısı kalktı, erişimi tek yer söylüyor (security/module_gate.py, modulKilidi.*)"
     }
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "backend/server/src/pemf_backend/api/access_router.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "private, no-cache",
+     "gerekce": "HTTP başlığı — metin değil",
+     "turler": [
+      "sozluk?"
+     ]
+    },
+    {
+     "metin": "Authorization",
+     "gerekce": "HTTP başlığı — metin değil",
+     "turler": [
+      "sozluk?"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "backend/server/src/pemf_backend/security/access_catalog.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "backend/server/src/pemf_backend/security/access_store.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "mühür yok",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "başka kaydın dosyası",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "beklenmeyen yanıt",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "backend/server/src/pemf_backend/security/module_gate.py": {
    "yuzey": "sunucu",
@@ -10918,7 +11171,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "erişim kapısı: module={{module}} part={{part}} permission={{permission}}",
+     "gerekce": "yanlış adla kurulan kapı: açılışta geliştiriciye",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y823): yeni dosya, metinler katalogda"
   },
@@ -11060,6 +11321,14 @@
    "metin": 201,
    "kritik": true,
    "muaf": [
+    {
+     "metin": "Manuel",
+     "gerekce": "tedavi kipinin veritabanı değeri (VERİ); ekran ve rapor onu `seans.mod.manuel` ile kendi dilinde yazar",
+     "turler": [
+      "dizgi",
+      "sozluk?"
+     ]
+    },
     {
      "metin": "seans kapandı",
      "gerekce": "CSV bitiş satırına yazılan sebep — dosya içeriği (VERİ), çevrilmez",
@@ -11287,6 +11556,13 @@
     },
     {
      "metin": "olculen alan tazelik denetimi hatasi",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "coil record watchdog error",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"
@@ -12579,11 +12855,15 @@
      ]
     },
     {
-     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık)",
      "gerekce": "tanılama çıktısı (destek alanı `model_yok` ayrıntısı) — kod + ayrıntı, kullanıcı iletisi değil",
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "gerekce": "TR DEĞİŞTİ — 2.4.5: herkese açık uçta bilgisayardaki tam klasör yolu yazılmıyor; eski metin yalnız TR tabanında durur"
     },
     {
      "metin": "Fantom/petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6).",
@@ -12676,6 +12956,13 @@
    "metin": 83,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "'{{patient_name}}' adlı hasta için seans bulunamadı",
+     "gerekce": "günlük iletisi (`NoSessions`); kullanıcı metni `gecmis.hata.hastaSeansiYok`",
+     "turler": [
+      "cagri"
+     ]
+    },
     {
      "metin": "ReportLab kütüphanesi gerekli. 'pip install reportlab' komutunu çalıştırın.",
      "gerekce": "geliştirici hata iletisi (kurulum bağımlılığı; ImportError) — operatör arayüzüne ulaşmaz",
@@ -12992,6 +13279,20 @@
      "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek + mandal EYLEM metni donmuş); gösterim katalogdan istek dilinde üretilir (eşlik testi)",
      "turler": [
       "sabit"
+     ]
+    },
+    {
+     "metin": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır.",
+     "gerekce": "katalog okunamazsa yedek; metin `firmware.yarimEngeli` ile TR + EN (Y843)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "cihaz meşgul",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "donus"
      ]
     }
    ],
@@ -13775,6 +14076,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "backend/server/src/pemf_backend/session/coil_record.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10f-bildirim-ws",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "backend/server/src/pemf_backend/session/coil_run_tracker.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10f-bildirim-ws",
@@ -14173,6 +14485,69 @@
      "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
      "turler": [
       "sozluk?"
+     ]
+    },
+    {
+     "metin": "AI Pro hazırlığı sürüyor",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "program boşta",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "{{deger1}}: yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "bu takışta denendi — sonraki takışta bakılır",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "yazma yarıda kesildi; önceki yazılım geri yazıldı",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "sozluk"
+     ]
+    },
+    {
+     "metin": "yazma penceresi içinde geri dönüş",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "kartın ST-Link'i seçilemedi (kablo / sürücü / birden çok kart)",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "ayrıntı kayıtta yok",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "bu karta {{sayi}} kez yazılamadı, bir daha denenmez: {{neden}}",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
      ]
     }
    ],
@@ -14907,6 +15282,20 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "yedek: yarım kalan yazmadan önceki kullanılıyor ({{yedek}})",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "KARTA DOKUNULMADI: {{engel}}",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -15000,6 +15389,13 @@
     {
      "metin": "uyumsuz ({{gerekce}}) ama ne ileri ne geri uyumlu bir sürüm var — elle müdahale gerekir",
      "gerekce": "firmware sürüm uyumu kararı (servis çıktısı: günlük + destek) — geliştirici / destek içindir",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "{{gerekce}}; önerilen firmware {{onerilen}}",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
      "turler": [
       "cagri"
      ]
@@ -16795,6 +17191,13 @@
     {
      "metin": "ertelenen denetim yeniden ({{neden}})",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir (operatöre gitmez)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "yarım kalan kart yeniden konuştu",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
      "turler": [
       "cagri"
      ]
@@ -21188,6 +21591,105 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/web/src/components/admin/AccessList.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/ClinicsTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/LogTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/ModulesTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/PartsTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/RolesTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/UsersTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/shared.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/usePanel.ts": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/web/src/i18n/flag.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
@@ -21226,6 +21728,17 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
+  "frontend/web/src/i18n/adminResources.ts": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "muaf",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
+  },
   "frontend/web/src/i18n/resources.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
@@ -21238,6 +21751,17 @@
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
   "frontend/web/src/main.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/pages/Admin.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -22959,7 +23483,40 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/body-grid.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/bridge.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/cabin-model.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/cabin.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23073,6 +23630,36 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/frame.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "textarea, input:is([type=\"text\"], [type=\"number\"], [type=\"search\"], :not([type]))",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/home.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/host.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23106,6 +23693,17 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
+  "frontend/dema-simulator/src/layout.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/live-panel.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23126,6 +23724,17 @@
    "not": ""
   },
   "frontend/dema-simulator/src/live.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/map-state.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23163,25 +23772,6 @@
    "metin": 0,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/dema-simulator/src/phone.ts": {
-   "yuzey": "dema",
-   "grup": "dema-13",
-   "sira": 13,
-   "durum": "tamam",
-   "metin": 1,
-   "kritik": false,
-   "muaf": [
-    {
-     "metin": "textarea, input:is([type=\"text\"], [type=\"number\"], [type=\"search\"], :not([type]))",
-     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
-     "turler": [
-      "cagri"
-     ]
-    }
-   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -23243,7 +23833,18 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/dema-simulator/src/unit-fields.ts": {
+  "frontend/dema-simulator/src/slice-frame.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields-worker.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23259,6 +23860,50 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/view-model.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/views.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/warm-up.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -24049,6 +24694,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ai/AnalysisLock.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/utils/painWording.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
@@ -24169,6 +24825,72 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y832 öğretici hedefi — ad kritikMetin'den, sabit metin yok"
+  },
+  "frontend/ui/src/components/domain/team/ClinicInvites.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/GrantChoice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/InviteForm.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/MemberEditor.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/MyTeamPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/RoleChips.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   }
  }
 }

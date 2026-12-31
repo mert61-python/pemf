@@ -4,8 +4,8 @@
  */
 import type { Channel } from './channel';
 
-export function installBack(channel: Channel): void {
-  const home = el('home-page'), voxels = el('cat-voxels'), dialog = el<HTMLDialogElement>('save-dialog');
+export function installBack(channel: Channel, goBack: () => void): void {
+  const home = el('home-page'), dialog = el<HTMLDialogElement>('save-dialog');
   let told = false;
   const tell = (): void => {
     const inner = home.hidden || dialog.open;
@@ -16,7 +16,6 @@ export function installBack(channel: Channel): void {
   changes.observe(dialog, { attributeFilter: ['open'] });
   channel.on('pemf.studio.geri', () => {
     if (dialog.open) dialog.close();
-    else if (!voxels.hidden && !el('cat-page').hidden) el('cat-voxel-toggle').click();
-    else el('nav-home').click();
+    else goBack();
   });
 }

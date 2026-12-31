@@ -583,7 +583,7 @@ def kimlik_db_okunamiyor_metni(dil: str | None = None) -> str:
     return ceviri.t("kimlik.dbOkunamiyor", dil=dil)
 
 
-# Bu istekte (bağlam) kimlik DB'si okunabildi mi — kimlik kararları yazar, `kimliksiz_detayi` okur (ikinci bir okuma yapılmaz:
+# Bu istekte (bağlam) kimlik DB'si okunabildi mi — kimlik kararları yazar, `kimliksiz_ret` okur (ikinci bir okuma yapılmaz:
 # kilitte her okuma döngüyü ~0,8 sn tutar, B2B2-1). İstek görevleri bağlamı kopyalar → istekler arası SIZMAZ.
 _KIMLIK_DB_ARIZASI: contextvars.ContextVar = contextvars.ContextVar("kimlik_db_arizasi", default=None)
 
@@ -636,6 +636,18 @@ def kimliksiz_detayi(varsayilan: str) -> str:
     """Kimliksiz istek reddinin (428) iletisi: kimlik DB'si okunamıyorsa ARIZA + ÇARE (Y113), değilse `varsayilan`
     ("Hekim seçin — …")."""
     return kimlik_db_okunamiyor_metni() if kimlik_db_okunamiyor() else varsayilan
+
+
+#: Arızanın makine kodu (`X-PEMF-Neden`). Cümle değişmez: sahadaki eski telefon uygulaması arızayı metnin başından tanır.
+KIMLIK_DB_BASLIGI = {"X-PEMF-Neden": "identity_db"}
+
+
+def kimliksiz_ret(varsayilan: str):
+    """Kimliksiz isteğin 428 reddi (`raise kimliksiz_ret(…)`); kimlik DB'si okunamadıysa arızanın kodunu da taşır."""
+    from fastapi import HTTPException
+
+    baslik = KIMLIK_DB_BASLIGI if kimlik_db_okunamiyor() else None
+    return HTTPException(status_code=428, detail=kimliksiz_detayi(varsayilan), headers=baslik)
 
 
 def _kayitli_operator_mu(email: str) -> bool:

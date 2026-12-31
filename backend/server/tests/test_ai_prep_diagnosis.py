@@ -73,20 +73,13 @@ def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, cap
 
     monkeypatch.setattr(ipd, "scratch_analiz", _patla)
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    # araştırma kapısı: uç `require_research` bağımlılığı taşıyor — testte serbest bırak
-    import pemf_backend.api.api_server as apis
-
-    apis.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        with caplog.at_level(logging.ERROR, logger="ai_router"):
-            r = client.post(
-                "/api/ai/vision/scratch",
-                # TD11: 1×1 PNG mikroskopi kapısında 422 alır — kurulum eksiği yoluna gerçek scratch kesiti ulaşır.
-                files={"file": ("x.png", _KESIT.read_bytes(), "image/png")},
-                data={"scratch_yonu": "dikey", "pixel_mm": "0.0016"},
-            )
-    finally:
-        apis.app.dependency_overrides.pop(air.require_research, None)
+    with caplog.at_level(logging.ERROR, logger="ai_router"):
+        r = client.post(
+            "/api/ai/vision/scratch",
+            # TD11: 1×1 PNG mikroskopi kapısında 422 alır — kurulum eksiği yoluna gerçek scratch kesiti ulaşır.
+            files={"file": ("x.png", _KESIT.read_bytes(), "image/png")},
+            data={"scratch_yonu": "dikey", "pixel_mm": "0.0016"},
+        )
 
     assert r.status_code == 503
     # Kullanıcıya giden metin sade kalır, teknik ayrıntı sızdırmaz (BG89: ne yapılacağını söyler)
@@ -175,6 +168,17 @@ def test_KARSIT_KANIT_hazirlik_ucu_yol_SIZDIRMAZ(client):
     """auth-muaf uç: mutlak yol / sürücü harfi / kullanıcı adı DÖNMEMELİ."""
     g = client.get("/api/ai/hazirlik").text
     assert "C:\\" not in g and "/Users/" not in g and "AppData" not in g
+
+
+def test_damaged_model_is_reported_without_its_folder(client, monkeypatch):
+    """Doğrulanamayan model dosyasının tam yolu (kullanıcı adı dahil) bu herkese açık uçtan sızıyordu (2.4.5)."""
+    from pemf_backend.ai import model_downloader
+
+    monkeypatch.setattr(model_downloader, "_model_integrity_ok", lambda path, name: False)
+    monkeypatch.setattr(model_downloader, "yan_dosya_coz", lambda side, name: __file__)
+    answer = client.get("/api/ai/hazirlik").text
+    assert "bütünlük sağlaması başarısız" in answer
+    assert "test_ai_prep_diagnosis" not in answer and ":\\" not in answer
 
 
 # ── 4) spec: paket METADATA'sı (ölçülen kök neden) ───────────────────────────

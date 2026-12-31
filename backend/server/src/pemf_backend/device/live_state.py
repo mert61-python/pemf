@@ -27,6 +27,7 @@ from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import HARDWARE_VERSION, get_app_version
 from pemf_backend.device import estop_latch
 from pemf_backend.device.current_sensing import akim_olcumu_acik
+from pemf_backend.security import module_gate
 
 _APP_VERSION = get_app_version()
 
@@ -970,6 +971,8 @@ def _build_ws_snapshot() -> dict:
             # Y230 (BE 3 · yalnız-ek): ESP alt sistemi açık mı — arayüzün ESP / MQTT yüzeylerini çizmesinin TEK kaynağı (alanı göndermeyen
             # eski backend → gizli; ESP bugün sahada kapalı).
             "espEtkin": esp_etkin(),
+            # Y839 (yalnız-ek): erişim kilidi "off" | "log" | "on" — arayüz `/api/access/me`yi yalnız "on" iken ister (alan yoksa "off").
+            "moduleLock": module_gate.lock_state(),
         }
 
 
@@ -994,8 +997,27 @@ def stm_uyum_yaz(veri: dict) -> dict:
 #: OF1 e(i): arayüzün bant çizdiği kart güncelleme kodları (makine-okur; metin arayüz kataloğunda — sunucu metnine göre dallanılmaz).
 KART_GUNCELLEME_KODLARI = ("FW-YAKICI", "FW-STLINK")
 #: Y809 (2.4.5): kart denetiminin son hâli ve operatörün yapacağı iş (makine-okur; anlamları `update/firmware_manager.KD_*` / `EY_*`).
-KART_DURUMLARI = ("uyumlu", "guncellenecek", "internet_bekleniyor", "guncelleniyor", "basarisiz")
-KART_EYLEMLERI = ("yok", "internet", "seansi_bitir", "kilidi_ac", "yakici", "stlink", "yeniden_baslat", "destek")
+#: Y843: `eski_surumle` = önerilen yazılım tutmadı, kart eski yazılımıyla çalışıyor · `yarim_kaldi` = yazım kesildi, kart konuşmuyor.
+KART_DURUMLARI = (
+    "uyumlu",
+    "guncellenecek",
+    "internet_bekleniyor",
+    "guncelleniyor",
+    "basarisiz",
+    "eski_surumle",
+    "yarim_kaldi",
+)
+KART_EYLEMLERI = (
+    "yok",
+    "internet",
+    "seansi_bitir",
+    "kilidi_ac",
+    "yakici",
+    "stlink",
+    "yeniden_baslat",
+    "destek",
+    "kabloyu_tak",
+)
 
 
 def kart_guncelleme_yaz(veri: dict) -> dict:

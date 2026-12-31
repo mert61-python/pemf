@@ -175,8 +175,7 @@
     "yuklenemedi": "History could not be loaded. Check the connection.",
     "yuklenenOnayCsv": "Because a filter is active, the export will include ONLY the {{adet}} loaded records; there are more in the list.\n\nTo get all of them, first complete the list with \"Load More\".",
     "yuklenenOnayRapor": "So far {{yuklenen}} sessions have been loaded and there are more. The report will include ONLY the {{liste}} loaded records.\n\nTo get everything, first complete the list with \"Load More\".",
-    "yuklenenleriAktar": "Export loaded records",
-    "zatenSilinmis": "This session has already been deleted — the list was refreshed."
+    "yuklenenleriAktar": "Export loaded records"
   },
   "indir": {
     "ac": "Open",

@@ -21,9 +21,12 @@ export type PageMeta = {
   ogLocaleDiger: string
   adres: string
   alternatifler: DilBaglantisi[]
+  /** Bilinmeyen yol: barındırıcı 200 döndürdüğü için arama motoruna «dizine alma» denir. */
+  noindex: boolean
 }
 
-/** Uygulamanın bilinen (yasal belge dışı) yolları — `App.tsx` rotalarıyla aynı küme (kapı: pageMeta.test.ts). */
+/** Uygulamanın bilinen (yasal belge dışı) yolları — `App.tsx` rotalarıyla aynı küme (kapı: pageMeta.test.ts). `/admin` bilerek YOK:
+ *  başlığı ve dizin kuralı bilinmeyen yolunkidir. */
 export const BILINEN_YOLLAR = [
   '/',
   '/features',
@@ -144,6 +147,7 @@ export function sayfaMetasiHesapla(
           { hreflang: 'x-default', href: dilAdresi(y) },
         ]
       : [],
+    noindex: !bilinen,
   }
 }
 
@@ -182,6 +186,8 @@ export function metaUygula(belge: MetaBelgesi, m: PageMeta): void {
   etiket(belge, 'meta', ['name', 'twitter:title'], ['content', m.baslik])
   etiket(belge, 'meta', ['name', 'twitter:description'], ['content', m.ogAciklama])
   etiket(belge, 'link', ['rel', 'canonical'], ['href', m.adres])
+  if (m.noindex) etiket(belge, 'meta', ['name', 'robots'], ['content', 'noindex'])
+  else belge.head.querySelector('meta[name="robots"]')?.remove()
   const eski = belge.head.querySelectorAll('link[rel="alternate"][hreflang]')
   for (let i = eski.length - 1; i >= 0; i--) eski[i].remove()
   for (const a of m.alternatifler) {

@@ -1,4 +1,24 @@
 {
+  "lock": {
+    "clinicInactive": "Your clinic account is closed. Talk to your clinic administrator.",
+    "expired": "{{ad}}: the usage period has ended. Talk to your clinic administrator to extend it.",
+    "expiredAdmin": "{{ad}}: the usage period has ended. Write to our support team to extend it.",
+    "expiredOn": "{{ad}}: the usage period ended on {{tarih}}. Talk to your clinic administrator to extend it.",
+    "expiredOnAdmin": "{{ad}}: the usage period ended on {{tarih}}. Write to our support team to extend it.",
+    "label": "Locked",
+    "named": "{{ad}}, locked",
+    "noClinic": "Your account does not belong to a clinic. Ask your clinic administrator to invite you to the team.",
+    "notGiven": "Your clinic has {{ad}}, but it is not open for you. Ask your clinic administrator to open it.",
+    "notInClinic": "Your clinic does not have {{ad}}. Talk to your clinic administrator.",
+    "notInClinicAdmin": "Your clinic does not have {{ad}}. Write to our support team to have it added.",
+    "personal": "This action has been turned off for your account specifically. Talk to your clinic administrator.",
+    "readOnly": "Read only: your past results are open, new analyses are closed.",
+    "role": "Your role in the clinic does not cover this action. If you need it, ask your clinic administrator to change your role.",
+    "roleList": "Your role in the clinic does not cover this action. It is open to these roles: {{roller}}.",
+    "signIn": "You need to sign in for this. Press Sign Out in Settings, then sign in again.",
+    "thisPart": "this section",
+    "unknown": "Your access could not be read. Connect to the internet and try again."
+  },
   "name": {
     "aiProCat": "AI Pro (cat)",
     "assessment": "Preliminary assessment",
@@ -8,5 +28,15 @@
     "session": "Session management",
     "simulation": "Simulation",
     "wound": "Wound closure analysis"
+  },
+  "part": {
+    "aiProPetri": "AI Pro (well plate)",
+    "aiProPhantom": "AI Pro (phantom)"
+  },
+  "role": {
+    "clinicAdmin": "Clinic administrator",
+    "researcher": "Researcher",
+    "technician": "Technician",
+    "veterinarian": "Veterinarian"
   }
 }

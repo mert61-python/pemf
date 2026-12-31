@@ -73,7 +73,7 @@ it("KRİTİK: getUser ağ hatasını DÖNDÜRÜNCE (AuthRetryableFetchError, fı
     sb.auth.getUser.mockResolvedValue({ data: { user: null }, error: new AuthRetryableFetchError("Failed to fetch", 0) })
   );
   expect(u.getByTestId("tier").props.children).toBe("pro_plus");
-  expect(basliklar).not.toHaveBeenCalledWith("baslangic", expect.anything());
+  expect(basliklar).not.toHaveBeenCalledWith("baslangic");
 });
 
 it("KRİTİK: abonelik sorgusu ağda düşerse (postgrest status 0) ücretli tier KORUNUR", async () => {

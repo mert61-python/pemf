@@ -66,6 +66,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /ai/pro/approve": "RET", "POST /ai/pro/calibrate": "RET", "POST /ai/pro/hazirlik/baslat": "RET", "POST /ai/pro/kalibrasyon/isaret": "RET",
   "POST /ai/pro/kalibrasyon/kare": "RET", "POST /ai/pro/organ": "RET", "POST /ai/pro/propose": "RET", "POST /ai/pro/reject": "RET", "POST /ai/pro/start": "RET",
   "POST /ai/pro/surdur": "RET",
+  "POST /access/refresh": "RET", // tanıtımda çağrılmaz da: örnek veride her şey açıktır (`AccessContext`)
   "POST /ikiz/kamera/baslat": "RET", "POST /moduller/<encodeURIComponent(kimlik)>/sec": "RET", "POST /moduller/baslat": "RET",
   "POST /moduller/gorunurluk": "RET", "POST /moduller/uygula": "RET",
   "POST /data/export": "RET", "POST /data/import": "RET", "POST /notifications/clear": "RET", "POST /settings/": "RET", "POST /settings/retention": "RET",
@@ -194,7 +195,7 @@ describe("ret, çağıranın istediği biçimde söylenir", () => {
     const hata = jest.fn();
     await apiPost("/hardware/selftest", {}, null, { gerekceyiCagiranGosterir: true, onHttpError: hata });
     expect(mockTost).not.toHaveBeenCalled();
-    expect(hata).toHaveBeenCalledWith(409, "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.");
+    expect(hata).toHaveBeenCalledWith(409, "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.", undefined, expect.objectContaining({ kind: "other", status: 409 }));
   });
 
 });
@@ -221,7 +222,7 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
     const hata = jest.fn();
     expect(await apiPost(yol, govde, null, { silent: true, durdurma: true, onHttpError: hata })).toBeNull();
     expect(giden()).toEqual([yol]);
-    expect(hata).toHaveBeenCalledWith(409, "kart yanıt vermiyor", expect.anything());
+    expect(hata).toHaveBeenCalledWith(409, "kart yanıt vermiyor", expect.anything(), expect.objectContaining({ kind: "other" }));
   });
 
   it.each(DURDURMALAR.filter(([y]) => !y.startsWith("/ai/")))(

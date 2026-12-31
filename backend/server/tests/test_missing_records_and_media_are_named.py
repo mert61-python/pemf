@@ -23,7 +23,7 @@ NO_SOUND = {"tr": "Ses kaydı gelmedi", "en": "sound did not arrive"}
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from pemf_backend.api import ai_router, api_server
+    from pemf_backend.api import api_server
     from pemf_backend.api.history_router import get_db
     from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
@@ -31,13 +31,11 @@ def o(tmp_path, monkeypatch):
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: db)
     overrides = api_server.app.dependency_overrides
     overrides[get_db] = lambda: db
-    overrides[ai_router.require_research] = lambda: None
     client = TestClient(api_server.app, client=("127.0.0.1", 50998), raise_server_exceptions=False)
     try:
         yield type("O", (), {"db": db, "c": client})
     finally:
         overrides.pop(get_db, None)
-        overrides.pop(ai_router.require_research, None)
         db.close_connections()
 
 

@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """
-Abonelik tier-enforcement (A1) — real-time↔kuyruk + Araştırma-eklenti kapıları.
+Abonelik katmanı (A1) — AI analiz sırası (`ai_queue_gate`). Modül kilidi burada DEĞİL: `security/module_gate.py` (Y839).
 
 ⚠️ AI uçları sahibin kararıyla auth-MUAF (bkz. auth-exemptions). Bu modül enforcement'ı
 FLAG-GATED + FAIL-OPEN yapar: `PEMF_TIER_ENFORCED` KAPALIYKEN her şey no-op (mevcut davranış
@@ -11,7 +11,7 @@ TIER KAYNAĞI (öncelik sırası):
      `subscriptions` (apikey=anon + Bearer=kullanıcı JWT). Supabase JWT'yi DOĞRULAR ve RLS yalnız
      kullanıcının satırını döndürür → tier SPOOF EDİLEMEZ. Sonuç kısa süre cache'lenir.
   2) FALLBACK (dev / enforce-off / token-yok / Supabase-config-yok / altyapı-hatası):
-     `X-PEMF-Tier` / `X-PEMF-Addons` başlıkları. ⚠️ SPOOF-edilebilir — yalnız doğrulama mümkün
+     `X-PEMF-Tier` başlığı. ⚠️ SPOOF-edilebilir — yalnız doğrulama mümkün
      olmadığında + fail-open için. Device auth `X-API-Key` kullandığından `Authorization` serbesttir.
 
 TIBBİ-CİHAZ GÜVENLİĞİ: entitlement bir COMPUTE-ÖNCELİĞİ (kuyruk) + ticari kapıdır, GÜVENLİK/
@@ -31,12 +31,9 @@ import re
 import threading
 import time
 from dataclasses import dataclass
-from dataclasses import replace as _replace
 from datetime import datetime, timezone
 
-from fastapi import HTTPException, Request
-
-from pemf_backend.common import translate as ceviri
+from fastapi import Request
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +93,7 @@ _SUPABASE_TIMEOUT: float = max(1.0, _sayi("PEMF_ENTITLEMENT_TIMEOUT", 4.0, float
 # Kuyruk YALNIZ ağır tek-seferlik ANALİZ uçları içindir (FGS/hastalık/böbrek/histopat/petri…).
 _QUEUE_BYPASS_FRAGMENTS = ("/ai/pro/", "/ai/ai_pro/", "/landmark")
 
-# Aktif sayılmayan abonelik durumları → hak "baslangic"e düşer (eklenti de düşer) — ANCAK ödenmiş dönem sürüyorsa
+# Aktif sayılmayan abonelik durumları → hak "baslangic"e düşer — ANCAK ödenmiş dönem sürüyorsa
 # (`current_period_end` gelecekte) hak dönem sonuna dek KORUNUR (TA T1 · Y292-1; bkz. `_donem_suruyor`).
 _INACTIVE_STATUS = {
     "canceled",
@@ -116,18 +113,10 @@ _cache_lock = threading.Lock()
 @dataclass(frozen=True)
 class Entitlement:
     tier: str = DEFAULT_TIER
-    addons: tuple[str, ...] = ()
-    # False → token vardı ama Supabase DOĞRULANAMADI (ağ/5xx). require_research bunu bloklamaz
-    # (fail-open — ödeyen araştırmacı Supabase kesintisinde 402 yememeli — bulgu #2).
-    verified: bool = True
 
     @property
     def realtime(self) -> bool:
         return self.tier in REALTIME_TIERS
-
-    @property
-    def research(self) -> bool:
-        return "research" in self.addons
 
 
 def _donem_suruyor(ham: object, simdi: datetime | None = None) -> bool:
@@ -166,9 +155,7 @@ def _headers_entitlement(request: Request) -> Entitlement:
         tier = (request.headers.get("x-pemf-tier") or "").strip().lower() or DEFAULT_TIER
         if tier not in VALID_TIERS:
             tier = DEFAULT_TIER
-        raw = (request.headers.get("x-pemf-addons") or "").strip().lower()
-        addons = tuple(a for a in raw.replace(" ", "").split(",") if a)
-        return Entitlement(tier=tier, addons=addons)
+        return Entitlement(tier=tier)
     except Exception:  # noqa: BLE001 — fail-open
         return Entitlement()
 
@@ -214,7 +201,7 @@ def _supabase_entitlement(token: str) -> "Entitlement | None":
             return None  # 5xx vb. altyapı hatası → fallback + fail-open
         rows = r.json() if r.content else []
         if not isinstance(rows, list) or not rows:
-            return Entitlement(tier="baslangic")  # abonelik YOK = en düşük tier (kuyruk, eklenti-yok)
+            return Entitlement(tier="baslangic")  # abonelik YOK = en düşük tier (kuyruk)
         row = rows[0] or {}
         status = str(row.get("status") or "").strip().lower()
         # TA T1 (Y292-1): iptal / past_due satırında ödenmiş dönem sürüyorsa erişim KORUNUR; dönem bitti / NULL → kesilir.
@@ -222,15 +209,7 @@ def _supabase_entitlement(token: str) -> "Entitlement | None":
         tier = str(row.get("tier") or "baslangic").strip().lower()
         if tier not in VALID_TIERS or inactive:
             tier = "baslangic"
-        av = row.get("addons") or []
-        if isinstance(av, str):
-            av = [a for a in av.replace(" ", "").split(",") if a]
-        addons: tuple[str, ...] = (
-            ()
-            if inactive
-            else tuple(str(a).strip().lower() for a in (av if isinstance(av, (list, tuple)) else []) if a)
-        )
-        return Entitlement(tier=tier, addons=addons)
+        return Entitlement(tier=tier)
     except Exception:  # noqa: BLE001 — her hata → fallback + fail-open
         logger.debug("Supabase entitlement lookup başarısız (fail-open)", exc_info=True)
         return None
@@ -240,8 +219,7 @@ def resolve_entitlement(request: Request) -> Entitlement:
     """İstekten entitlement çöz. Öncelik: Supabase-DOĞRULAMALI (Bearer→RLS lookup, cache'li,
     spoof-proof). Yoksa/hata → X-PEMF-* başlık fallback (dev/enforce-off; fail-open).
 
-    Aynı istekte iki kapı (require_research + ai_queue_gate) çağırdığından sonuç request.state'e
-    memolanır → tek Supabase lookup (bulgu #3).
+    Sonuç request.state'e memolanır → istek başına tek Supabase lookup (bulgu #3).
 
     ⚠️ BLOKLAYAN ağ çağrısı içerebilir → SENKRON çağır (FastAPI sync-dependency'yi threadpool'a
     atar) VEYA async bağlamdan `await asyncio.to_thread(resolve_entitlement, request)` ile çağır.
@@ -272,47 +250,13 @@ def _resolve_uncached(request: Request) -> Entitlement:
                     _entitlement_cache.clear()  # basit sınır (JWT'ler ~saatlik döner, sızma yok)
                 _entitlement_cache[token] = (now + _CACHE_TTL, ent)
             return ent
-        # token VARDI ama Supabase doğrulayamadı (ağ/5xx) → fail-open ama DOĞRULANMAMIŞ işaretle
-        # (require_research bloklamaz — bulgu #2). Kısa neg-cache → çift-lookup önler (bulgu #3).
-        unverified = _replace(_headers_entitlement(request), verified=False)
+        # token VARDI ama Supabase doğrulayamadı (ağ/5xx) → fail-open; kısa neg-cache → çift-lookup önler (bulgu #3).
+        unverified = _headers_entitlement(request)
         with _cache_lock:
             _entitlement_cache[token] = (now + min(5.0, _CACHE_TTL), unverified)
         return unverified
     # Token yok → başlık fallback (dev/enforce-off; başlıklar bilerek "verified" sayılır)
     return _headers_entitlement(request)
-
-
-def require_research(request: Request) -> None:
-    """Araştırma modeli uçları için dependency. Enforce kapalıysa no-op; açıkken eklenti yoksa 402.
-
-    SYNC dependency → FastAPI bunu threadpool'a atar; içindeki bloklayan Supabase çağrısı event
-    loop'u BLOKLAMAZ (async değil kasıtlı)."""
-    if not TIER_ENFORCED:
-        return
-    # Audit P3: enforcement AÇIKKEN Bearer token YOKSA header-fallback'e (X-PEMF-Addons:research) GÜVENME
-    # → fail-CLOSED (kesin 402). Token VARSA + Supabase-down → aşağıdaki fail-open korunur (ödeyen
-    # araştırmacı kesintide 402 yemesin, bulgu #2).
-    if not _bearer_token(request):
-        raise HTTPException(
-            status_code=402,
-            detail={
-                "error": "research_required",
-                "message": ceviri.t("abonelik.mesaj.dogrulanmisGerekir"),
-            },
-        )
-    ent = resolve_entitlement(request)
-    # DOĞRULANAMADIYSA (token vardı, Supabase ulaşılamadı) BLOKLAMA — fail-open (bulgu #2):
-    # ödeyen bir araştırmacı Supabase kesintisinde 402 yememeli.
-    if not ent.verified:
-        return
-    if not ent.research:
-        raise HTTPException(
-            status_code=402,
-            detail={
-                "error": "research_required",
-                "message": ceviri.t("abonelik.mesaj.eklentiGerekir"),
-            },
-        )
 
 
 # ── Kuyruk (compute-önceliği): Pro+ real-time bypass; diğerleri paylaşımlı semafor ─────────────

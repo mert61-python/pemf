@@ -6,9 +6,8 @@
  * görünür ve modül açılabilir; yeniden dokununca kart (ve açık gövdesi) gizlenir. Araştırma profilinde gelişmiş modül yok → düğme yok.
  */
 let mockMode: "veterinarian" | "researcher" = "veterinarian";
-let mockResearch = true;
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async (yol: string) => (yol === "/system/info" ? { moduleLockEnforced: true } : null)), // DS-11: kilidi uygulayan sunucu
+  apiGet: jest.fn(async () => null),
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -24,7 +23,7 @@ jest.mock("@/context/UserModeContext", () => ({
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
-jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
+jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ realtime: false }) }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
 }));
@@ -56,7 +55,6 @@ const acikMi = (d: any): boolean => d.props.accessibilityState?.expanded === tru
 
 afterEach(async () => {
   mockMode = "veterinarian";
-  mockResearch = true;
   await act(async () => { await i18n.changeLanguage("tr"); });
 });
 
@@ -110,16 +108,6 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
     const u = render(<AiHubScreen />);
     expect(u.queryByTestId(GELISMIS)).toBeNull();
     expect(u.getAllByLabelText("Fantom Tümör").length).toBeGreaterThan(0);
-  });
-
-  it("modül kartı ayrı işleve taşındı: eklenti kapısı rozeti AYNEN (etiket + dokununca plan penceresi)", async () => {
-    mockMode = "researcher";
-    mockResearch = false;
-    const u = render(<AiHubScreen />);
-    expect(await u.findByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
-    expect(u.queryByText(/^Kanser-araştırma modelleri/)).toBeNull(); // plan penceresi (UX-049 açıklaması da "eklentisiyle açılır" der)
-    fireEvent.press(u.getAllByLabelText("Araştırma eklentisi gerekli")[0]);
-    expect(u.getByText(/^Kanser-araştırma modelleri/)).toBeTruthy();
   });
 
   it("İngilizce: 'Advanced' + açıklama", async () => {

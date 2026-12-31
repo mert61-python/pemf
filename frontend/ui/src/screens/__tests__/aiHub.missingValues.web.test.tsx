@@ -44,7 +44,6 @@ jest.mock("@/components/domain/RunCondition", () => {
   const gercek = jest.requireActual("@/components/domain/RunCondition");
   return { ...gercek, kabinKamerasiKullanilir: () => mockKareHatasi !== null, kabinKaresiAl: async () => { throw mockKareHatasi; } };
 });
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),

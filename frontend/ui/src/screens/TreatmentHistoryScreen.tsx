@@ -6,7 +6,6 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
-import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { SessionHistoryRow } from "@/components/domain/SessionHistoryRow";
@@ -61,9 +60,6 @@ import { tarihMetni } from "@/utils/dateFormat";
 
 // Durum etiketi / tarih / süre `utils/sessionRow`dedir (tek kaynak); eski içe aktaranlar için buradan yeniden dışa verilir.
 export { seansSureMetni, seansTarihi, statusEtiketi };
-
-/** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
-export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
 
 /** SHP-10 (Y550): GÜNE GÖRE GRUPLU LİSTE — grup başlığı yalnız gün ("21.12.2026"), satırda yalnız saat ("23:08"). Çözülemeyen tarihin
  *  ham değeri kendi grubunda (uydurulmaz), saati boş. Gruplar listenin sırasını korur (sunucu yeniden eskiye verir). */
@@ -467,20 +463,20 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     const kayit = [nameText(t, session.patient_name) || SK.sahipsizKayit, sahipYazisi(t, session.patient_owner, userMode), seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
     const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu", { kayit }), t("ortak.sil"), { tehlikeli: true });
     if (!ok) return;
-    // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi artık 404 (eskiden 'success'). "Zaten silinmiş" bir HATA değildir —
-    // başka bir cihaz/hekim az önce silmiş olabilir: söylenir ve liste yenilenir. Diğer hatalarda sunucunun gerekçesi.
-    const hata = { durum: 0, detay: "" };
+    // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi 404'tür (eskiden 'success') ve bir HATA değildir — başka bir cihaz/hekim az önce silmiş
+    // olabilir: sunucunun cümlesi söylenir («kayıt yok» ile «size ait değil»i ayırmaz) ve liste yenilenir. Diğer hatalarda sunucunun gerekçesi.
+    const hata = { yok: false, detay: "" };
     const res = await apiPost<{ status: string }>(
       "/history/delete",
       { session_id: session.id },
       { status: "error" },
-      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } },
+      { silent: true, onHttpError: (_durum, detay, _govde, error) => { hata.yok = error.kind === "notFound"; hata.detay = detay || ""; } },
     );
     if (res.status === "success") {
       showToast(t("seans.gecmis.seansSilindi"), "success");
       fetchHistory();
-    } else if (hata.durum === 404) {
-      showToast(zatenSilinmisSeans(), "info");
+    } else if (hata.yok) {
+      showToast(hata.detay, "info");
       fetchHistory();
     } else {
       showToast(hata.detay || t("seans.gecmis.silmeBasarisiz"), "error");

@@ -232,6 +232,10 @@ GOLDEN_ROUTES = {
     ("/api/seans-sablonlari/{kimlik}", "DELETE"),
     ("/api/seans-sablonlari/{kimlik}/yukle", "POST"),
     # 2026-12-30: 2.4.5 #E1 (Y812) kedi kesiti hesabı + Elmer paketinin indirilmesi / kaldırılması:
+    # Y839 (2.4.5): kişinin hakkı; kilit kapalıyken boş yanıt.
+    ("/api/access/me", "GET"),
+    ("/api/access/refresh", "POST"),
+    ("/api/access/file", "POST"),
     ("/api/simulation/cat-runs", "POST"),
     ("/api/simulation/cat-runs/{run_id}", "GET"),
     ("/api/simulation/cat-runs/{run_id}", "DELETE"),
@@ -344,4 +348,5 @@ def test_route_contract_unchanged():
     # → 163 (+2 BG79: session/interrupted GET + /{session_id}/seen POST), 2026-12-28 (2.4.4 d24/sunucu)
     # → 171 (+8 simülasyon hesabı: simulation/cat-runs POST, /{run_id} GET+DELETE, /result GET · simulation/elmer GET+DELETE, /download POST+DELETE), 2026-12-30 (2.4.5 #E1 · Y812)
     # → 172 (+1 #25 sonuç tablosu: history/csv_kaydet POST), 2026-12-30 (2.4.5 C şeridi)
-    assert len(current) == len(beklenen) == 172 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 175 (+3 erişim: access/me GET · access/refresh, access/file POST), 2026-12-31 (2.4.5 · Y839)
+    assert len(current) == len(beklenen) == 175 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

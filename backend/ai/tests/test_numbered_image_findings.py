@@ -65,7 +65,6 @@ def clients():
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(air, "ai_service_enabled", lambda: False)
-        mp.setitem(api_server.app.dependency_overrides, air.require_research, lambda: None)
         mp.setattr(svc.predictors, "MODELS_DIR", str(find_installed_model(SEGMENTATION_MODEL)).split("ai_hub")[0])
         mp.setattr(svc.predictors, "_cache", {})
         yield {

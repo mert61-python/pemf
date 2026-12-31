@@ -1,4 +1,24 @@
 {
+  "lock": {
+    "clinicInactive": "Klinik hesabınız kapalı. Klinik yöneticinizle görüşün.",
+    "expired": "{{ad}}: kullanım süresi bitti. Uzatılması için klinik yöneticinizle görüşün.",
+    "expiredAdmin": "{{ad}}: kullanım süresi bitti. Uzatılması için destek ekibimize yazın.",
+    "expiredOn": "{{ad}}: kullanım süresi {{tarih}} günü bitti. Uzatılması için klinik yöneticinizle görüşün.",
+    "expiredOnAdmin": "{{ad}}: kullanım süresi {{tarih}} günü bitti. Uzatılması için destek ekibimize yazın.",
+    "label": "Kilitli",
+    "named": "{{ad}}, kilitli",
+    "noClinic": "Hesabınız bir kliniğe bağlı değil. Klinik yöneticinizden sizi ekibine çağırmasını isteyin.",
+    "notGiven": "{{ad}} kliniğinizde var, size açılmamış. Klinik yöneticinizden açmasını isteyin.",
+    "notInClinic": "{{ad}} kliniğinizde yok. Klinik yöneticinizle görüşün.",
+    "notInClinicAdmin": "{{ad}} kliniğinizde yok. Eklenmesi için destek ekibimize yazın.",
+    "personal": "Bu işlem hesabınızda size özel olarak kapatılmış. Klinik yöneticinizle görüşün.",
+    "readOnly": "Salt okunur: eski sonuçlarınız açık, yeni analiz kapalı.",
+    "role": "Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden rolünüzü değiştirmesini isteyin.",
+    "roleList": "Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: {{roller}}.",
+    "signIn": "Bu işlem için giriş yapmanız gerekiyor. Ayarlar’daki Çıkış Yap’a basıp yeniden giriş yapın.",
+    "thisPart": "Bu bölüm",
+    "unknown": "Kullanım hakkınız okunamadı. İnternete bağlanıp yeniden deneyin."
+  },
   "name": {
     "aiProCat": "AI Pro (kedi)",
     "assessment": "Ön değerlendirme",
@@ -8,5 +28,15 @@
     "session": "Seans yönetimi",
     "simulation": "Simülasyon",
     "wound": "Yara kapanma analizi"
+  },
+  "part": {
+    "aiProPetri": "AI Pro (petri)",
+    "aiProPhantom": "AI Pro (fantom)"
+  },
+  "role": {
+    "clinicAdmin": "Klinik yöneticisi",
+    "researcher": "Araştırmacı",
+    "technician": "Teknisyen",
+    "veterinarian": "Veteriner"
   }
 }

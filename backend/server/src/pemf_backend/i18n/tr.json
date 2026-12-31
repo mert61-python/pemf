@@ -1,10 +1,4 @@
 {
-  "abonelik": {
-    "mesaj": {
-      "dogrulanmisGerekir": "Araştırma modelleri doğrulanmış abonelik gerektirir (kimlik doğrulama gerekli).",
-      "eklentiGerekir": "Araştırma modelleri Araştırma eklentisi gerektirir."
-    }
-  },
   "ai": {
     "alan": {
       "ayrac": " veya ",
@@ -769,6 +763,7 @@
     "beklenmedikCalisiyordu": "⚠️ Bobin {{coil}} beklenmedik şekilde çalışıyordu — güvenlik durdurması gönderildi",
     "bobinAlarm": "🚨 Bobin {{coil}} ALARM ({{atype}}) — seans güvenlik için durduruldu",
     "bobinBaglandi": "✅ Bobin {{coil}} bağlandı",
+    "bobinKaydaYazilamadi": "Bobin {{coil}} çalışıyor ama bu sürüş Geçmiş'e yazılamadı. Süresini ve değerlerini not edin.",
     "bobinKesildi": "⚠️ Bobin {{coil}} bağlantısı kesildi",
     "dutyReddi": {
       "eylem": "Duty'yi %{{tavan}} veya altına indirip yeniden başlatın{{secenek}}.",
@@ -880,7 +875,8 @@
     "komutRed": "Cihaz kartı komutları reddediyor — kartın yazılımı bu uygulama sürümüyle uyumsuz; bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",
     "operatorKimlik": "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).",
     "operatorPaket": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",
-    "yakmaEngeli": "STM32 firmware'i YAZILIYOR (donanım güncellemesi) — bitene kadar bobin başlatılamaz; ACİL DURDUR çalışır."
+    "yakmaEngeli": "STM32 firmware'i YAZILIYOR (donanım güncellemesi) — bitene kadar bobin başlatılamaz; ACİL DURDUR çalışır.",
+    "yarimEngeli": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır."
   },
   "gecmis": {
     "adSilindi": "Ad silindi",
@@ -1104,7 +1100,13 @@
     }
   },
   "modulKilidi": {
+    "dosyaKabulEdilmedi": "Bu dosya kabul edilmedi. Dosyayı size gönderildiği hâliyle yeniden seçin; sürerse bilgisayar kodunuzla ({{kod}}) destek ekibine yazın.",
+    "girisGerekli": "Bu işlem için giriş yapmanız gerekiyor. Hesabınızla giriş yapıp yeniden deneyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "izinYok": "Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden izin isteyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "klinikKapali": "Kliniğinizin hesabı kapalı olduğu için yeni iş başlatılamadı. Klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "okunamadi": "Modül bilgisi okunamadığı için bu işlem başlatılamadı. İnternete bağlanıp yeniden deneyin; sürerse destek ekibine yazın. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "parcaKlinikteYok": "Bu analiz kliniğinizde açık değil. Yeni analiz için klinik yöneticinizle görüşün. Eski analizlerinizi görmeye devam edebilirsiniz.",
+    "parcaSizeVerilmedi": "Bu analiz kliniğinizde var ama size açılmamış. Yeni analiz için klinik yöneticinizden açmasını isteyin. Eski analizlerinizi görmeye devam edebilirsiniz.",
     "satinAlinmadi": "Bu modül kliniğinizde açık değil. Kullanmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "sizeVerilmedi": "Bu modül kliniğinizde var ama size açılmamış. Klinik yöneticinizden açmasını isteyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "suresiBitti": "Bu modülün süresi bitti. Uzatmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez."
@@ -1375,7 +1377,8 @@
   "silme": {
     "kimliksiz": "Hekim seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
     "yabanci_one": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
-    "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
+    "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
+    "yokYaDaSizinDegil": "Kayıt bulunamadı ya da size ait değil (zaten silinmiş olabilir; listeyi yenileyin). Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz; başka hekimin kaydını ve sahipsiz kaydı cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
   },
   "simulasyon": {
     "neden": {

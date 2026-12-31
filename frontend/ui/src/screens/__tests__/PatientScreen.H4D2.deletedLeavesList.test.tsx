@@ -27,6 +27,7 @@ import i18n from "i18next";
 
 import { AppNavProvider } from "@/context/AppNavContext";
 import { PatientScreen } from "@/screens/PatientScreen";
+import { refuse } from "@/services/__tests__/httpRefusal";
 import { profilSozlugu } from "@/utils/profileTerms";
 import { ciftTikPayi, HASTA } from "./patientScreenRig";
 
@@ -47,8 +48,8 @@ type Screen = Awaited<ReturnType<typeof open>>;
 const press = (el: Parameters<typeof fireEvent.press>[0]) => act(async () => { fireEvent.press(el); });
 const row = (u: Screen, key: string) => u.queryByTestId(`hasta-kart-${key}`);
 const page = (u: Screen) => u.queryByTestId("hasta-sayfasi-sil");
-const fails = (code: number) => async (_p: string, _b: unknown, fallback: unknown, o: { onHttpError: (c: number, m: string) => void }) => {
-  o.onHttpError(code, "");
+const fails = (code: number) => async (_p: string, _b: unknown, fallback: unknown, o: Parameters<typeof refuse>[0]) => {
+  refuse(o, code, "Hasta bulunamadı.");
   return fallback;
 };
 

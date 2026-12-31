@@ -239,7 +239,9 @@ def test_YAPISAL_router_kayipsiz_png_ve_503():
     i = src.index('"/api/ai/vision/scratch"')
     govde = src[i : i + 4200]
     assert 'suffix=".png"' in govde, "gömülü yol ölçüm görüntüsünü JPEG'e yazıyor"
-    assert "status_code=503" in govde and "require_research" in govde
+    assert "status_code=503" in govde and src[i:].startswith(
+        '"/api/ai/vision/scratch", dependencies=[_analysis("cell_scratch")]'
+    )
     assert '"pixel_mm": str(pixel_mm)' in govde, "delegate pixel_mm STRING değil"
 
 

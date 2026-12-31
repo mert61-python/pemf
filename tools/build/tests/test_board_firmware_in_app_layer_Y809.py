@@ -2,8 +2,8 @@
 """Y809 (2.4.5) — kart yazılımı uyum kuralı ve önerilen imaj PAKETE girer: internetsiz klinikte de kart denetlenir ve güncellenir.
 
 SÖZLEŞME:
-  * `assets/release/firmware-images/` klasöründe YALNIZ `firmware_uyum.json`'un önerdiği ikili durur; adı adresin son parçası, özeti ve boyu
-    kuraldakiyle aynıdır, açılış satırı kuraldaki sürümü söyler (kural başka ikiliye geçerse dosya AYNI commit'te değişir).
+  * `assets/release/firmware-images/` klasöründe YALNIZ `firmware_uyum.json`'un önerdiği ikili ile geri dönüş ikilisi (`previousStable`, Y843)
+    durur; adları adresin son parçası, özet ve boyları kuraldakiyle aynıdır, açılış satırı kuraldaki sürümü söyler (kural başka ikiliye geçerse dosya AYNI commit'te değişir).
   * İkisi `_internal/board_firmware` altına gömülür ve APP katmanındadır (DEPS'te kalsaydı her kural değişikliği ~1,4 GB indirtirdi).
     Ürünün okuduğu yer ile derlemenin yazdığı yer AYNI tablodandır.
   * Lisans listesi imaja derlenen üçüncü taraf kodu üreteçle bayt bayt aynı taşır.
@@ -32,14 +32,17 @@ def _yukle(ad: str, yol: str):
 
 
 def test_KRITIK_Y809_paketteki_imaj_KURALIN_onerdigi_ikilidir():
-    girdi = json.loads((YAYIN / "firmware_uyum.json").read_text(encoding="utf-8"))["firmware"]["stm32"]
+    kural = json.loads((YAYIN / "firmware_uyum.json").read_text(encoding="utf-8"))
+    yeni, geri = kural["firmware"]["stm32"], kural["firmware"]["stm32"]["previousStable"]
+    assert (kural["onerilen"], geri["version"]) == (yeni["version"], "2.6")
     dosyalar = sorted(p.name for p in (YAYIN / "firmware-images").iterdir())
-    assert dosyalar == [girdi["url"].rsplit("/", 1)[-1]], (
+    assert dosyalar == sorted(g["url"].rsplit("/", 1)[-1] for g in (yeni, geri)), (
         f"kuralın önermediği dosya pakete giriyor / imaj yok: {dosyalar}"
     )
-    imaj = (YAYIN / "firmware-images" / dosyalar[0]).read_bytes()
-    assert hashlib.sha256(imaj).hexdigest() == girdi["sha256"].lower() and len(imaj) == girdi["size"]
-    assert f"DDS v{girdi['version']} ".encode("ascii") in imaj, "imajın açılış satırı kuraldaki sürümü söylemiyor"
+    for girdi in (yeni, geri):
+        imaj = (YAYIN / "firmware-images" / girdi["url"].rsplit("/", 1)[-1]).read_bytes()
+        assert hashlib.sha256(imaj).hexdigest() == girdi["sha256"].lower() and len(imaj) == girdi["size"]
+        assert f"DDS v{girdi['version']} ".encode("ascii") in imaj, "imajın açılış satırı kuraldaki sürümü söylemiyor"
 
 
 def test_KRITIK_Y809_urunun_KENDI_okuyucusu_kaynaktaki_kurali_ve_imaji_BULUR(monkeypatch):
@@ -48,11 +51,13 @@ def test_KRITIK_Y809_urunun_KENDI_okuyucusu_kaynaktaki_kurali_ve_imaji_BULUR(mon
     monkeypatch.delenv(fm.PAKET_ANAHTARI, raising=False)
     kural = fm.paket_kurali()
     assert kural == json.loads((YAYIN / "firmware_uyum.json").read_text(encoding="utf-8"))
-    kopya = fm._paketten_al(kural["firmware"]["stm32"]["sha256"])
-    try:
-        assert kopya is not None and kopya.stat().st_size == kural["firmware"]["stm32"]["size"]
-    finally:
-        fm._gecici_sil(kopya)
+    yeni = kural["firmware"]["stm32"]
+    for girdi in (yeni, yeni["previousStable"]):
+        kopya = fm._paketten_al(girdi["sha256"])
+        try:
+            assert kopya is not None and kopya.stat().st_size == girdi["size"], girdi["version"]
+        finally:
+            fm._gecici_sil(kopya)
 
 
 def test_KRITIK_Y809_kural_ve_imaj_APP_KATMANINDA_ve_spec_IKISINI_de_gomer():

@@ -279,11 +279,7 @@ def uc(monkeypatch):
     monkeypatch.setattr(ipd, "scratch_analiz", _sahte)
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
-    api_server.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        yield TestClient(api_server.app, client=("127.0.0.1", 51234)), cagri, air
-    finally:
-        api_server.app.dependency_overrides.pop(air.require_research, None)
+    yield TestClient(api_server.app, client=("127.0.0.1", 51234)), cagri, air
 
 
 def _gonder(client, veri: bytes, ad: str = "k.png", basliklar: dict | None = None):

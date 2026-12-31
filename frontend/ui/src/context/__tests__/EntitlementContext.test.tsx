@@ -64,7 +64,7 @@ beforeEach(() => {
 it("abonelik satırı okunur ve tier uygulanır", async () => {
   const { getByTestId } = setup();
   await waitFor(() => expect(getByTestId("tier").props.children).toBe("pro_plus"));
-  expect(mockHeaders).toHaveBeenCalledWith("pro_plus", ["research"]);
+  expect(mockHeaders).toHaveBeenCalledWith("pro_plus");
 });
 
 it("KRİTİK #98: Supabase ERİŞİLEMEZSE ücretli tier SIFIRLANMAZ (internetsiz klinik)", async () => {
@@ -104,7 +104,7 @@ it("KRİTİK #47: ÇIKIŞ sonrası çözülen bayat refresh önceki kullanıcın
   });
 
   expect(getByTestId("tier").props.children).toBe("baslangic");        // hak geri gelmedi
-  expect(mockHeaders).not.toHaveBeenCalledWith("pro_plus", expect.anything()); // header sızmadı
+  expect(mockHeaders).not.toHaveBeenCalledWith("pro_plus"); // header sızmadı
 });
 
 function DogrulamaProbe() {

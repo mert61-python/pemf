@@ -24,7 +24,7 @@ src/
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), pageHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors
+├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), pageHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors, accountSecurity (şifre, hesap silme), adminApi + adminText (yönetim çağrıları ve yazıları)
 ├── assets/fonts/         → yazı tipi alt kümeleri (WOFF2) + Roboto lisansı — siteden sunulur, dış istek yok
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo
@@ -37,7 +37,8 @@ src/
 │   ├── AppScreenshots.tsx → telefon çerçeveli uygulama ekran görüntüsü galerisi
 │   ├── ErrorBoundary.tsx → hata sınırı
 │   ├── LauncherMock.tsx → başlatıcı önizlemesi (saf CSS)
-│   └── PackageBuilder.tsx → profil seçim + boyut/ücret tahmini
+│   ├── PackageBuilder.tsx → profil seçim + boyut/ücret tahmini
+│   └── admin/           → yönetim sayfasının bölümleri (`usePanel.ts`: okuma, değişiklik gönderme, ileti)
 └── pages/
     ├── Home.tsx         → kabin çizimi + kabini olan / olmayan + seans ekranı + kurulum adımları + "kurmadan önce bilin"
     ├── Features.tsx     → özellik özeti + program ekranları + telefon galerisi + başlatıcı önizlemesi
@@ -46,12 +47,29 @@ src/
     ├── Pay.tsx        → iyzico ödeme/abonelik akışı (/odeme)
     ├── Legal.tsx        → yasal belge sayfaları (LEGAL_DOCS'tan üretilir)
     ├── ResetPassword.tsx → şifre sıfırlama (/sifre-sifirla)
+    ├── Account.tsx      → «Hesabım» (/hesap)
+    ├── Admin.tsx        → yönetim sayfası (/admin; aşağıdaki «Yönetim sayfası»)
     ├── Support.tsx      → SSS (üç küme: `FAQ_KUMELERI`) + iletişim
     └── NotFound.tsx     → 404
 api/                     → Vercel serverless (iyzico abonelik + jeton): checkout · callback · webhook · cancel · tokens (+ _lib/iyzico·util, _types)
 public/                  → favicon, share.jpg (paylaşım görseli), app-screens/{tr,en} (program görüntüleri), screenshots/ (telefon galerisi)
 vercel.json              → SPA rewrite + güvenlik başlıkları (CSP/HSTS) + asset cache
 ```
+
+## Yönetim sayfası (`/admin`, 2.4.5)
+
+Klinikleri, modülleri, analizleri, kişileri ve rolleri yönetir; son değişiklikleri gösterir. Veri tabanı tarafı `infra/supabase/module_rights.sql`
+(kurallar: `backend/server/src/pemf_backend/database/README.md` «Erişim hakları»).
+
+- **Yalnız sistem yöneticisi görür.** Öteki herkes, girişsiz kişi ve SQL canlıya alınmadan önce herkes olağan «Sayfa bulunamadı»yı görür. Adres menüde ve
+  `sitemap.xml`'de yoktur, `BILINEN_YOLLAR`'a eklenmez: başlığı ve `noindex` etiketi bilinmeyen adresinkiyle aynıdır. Asıl denetim sunucudadır: her çağrıda yetkiye yeniden bakar.
+- Sayfanın kodu ve yazıları ayrı dosyadır, siteyi gezen indirmez (ölçen: `src/__tests__/admin-not-in-main-file.test.ts`). Bu yüzden `admin.*` anahtarını kullanan
+  modül `i18n`'i `src/i18n/adminResources.ts`'ten alır. Adresin kendisi (`/admin`) ana dosyada okunabilir; gizli sayılmaz.
+- İlk yönetici SQL Editor'den eklenir: `select panel_platform_admin('<e-posta>');`
+- Ekranda yalnız sunucudan okunan değer durur; değişiklikten sonra yeniden okunur ve sonuç sunucunun yanıtından yazılır. Yeni düğme `panel.run(...)` ile çağırır.
+- Birden çok kişiyi etkileyen değişiklik (kliniği ya da modülü kapatma, kişiyi çıkarma, rolün izni) önce sorar: `ConfirmButton` / `ConfirmBox`.
+- Analiz ve modül listesinde `null` = tamamı (sonradan eklenenler de), `[]` = hiçbiri. İkisi ayrı düğmedir.
+- SQL'e yeni bir işlev, ret kodu ya da kayıt işlemi eklenirse sayfada karşılığı istenir (`frontend/web/tests/test_admin_page_sql_contract.py`).
 
 ## İçeriği düzenleme
 

@@ -5,7 +5,7 @@ import { studio } from "./tools/studio-plugin";
 const root = import.meta.dirname;
 
 /** Hocanın sayfasının yanına konan betikler: `app/<ad>.js` adları `index.html` yamasında ve içe aktarma yamalarında geçer. */
-const entries = ["bridge", "panels", "field-source", "worker-prelude"];
+const entries = ["bridge", "panels", "field-source", "worker-prelude", "unit-fields-worker"];
 
 export default defineConfig({
   base: "./",

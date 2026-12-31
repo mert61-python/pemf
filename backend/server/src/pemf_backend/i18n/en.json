@@ -1,10 +1,4 @@
 {
-  "abonelik": {
-    "mesaj": {
-      "dogrulanmisGerekir": "Research models require a verified subscription (authentication required).",
-      "eklentiGerekir": "Research models require the Research add-on."
-    }
-  },
   "ai": {
     "alan": {
       "ayrac": " or ",
@@ -769,6 +763,7 @@
     "beklenmedikCalisiyordu": "⚠️ Coil {{coil}} was running unexpectedly — a safety stop was sent",
     "bobinAlarm": "🚨 Coil {{coil}} ALARM ({{atype}}) — the session was stopped for safety",
     "bobinBaglandi": "✅ Coil {{coil}} connected",
+    "bobinKaydaYazilamadi": "Coil {{coil}} is running, but this run could not be saved to the history. Write down its duration and settings.",
     "bobinKesildi": "⚠️ Coil {{coil}} disconnected",
     "dutyReddi": {
       "eylem": "Lower the duty to {{tavan}}% or below and start again{{secenek}}.",
@@ -880,7 +875,8 @@
     "komutRed": "The device board is rejecting commands — the board's firmware is incompatible with this app version; the coils will not run. Call technical support (code: FW-PAKET).",
     "operatorKimlik": "The device board could not be verified. Press the BLACK reset button on the board once (not the blue one).",
     "operatorPaket": "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).",
-    "yakmaEngeli": "The STM32 firmware is being WRITTEN (hardware update) — coils cannot be started until it finishes; EMERGENCY STOP works."
+    "yakmaEngeli": "The STM32 firmware is being WRITTEN (hardware update) — coils cannot be started until it finishes; EMERGENCY STOP works.",
+    "yarimEngeli": "The board firmware update was interrupted; coils cannot be started until it is completed. Unplug the board's USB cable and plug it back in. EMERGENCY STOP works."
   },
   "gecmis": {
     "adSilindi": "Name removed",
@@ -1104,7 +1100,13 @@
     }
   },
   "modulKilidi": {
+    "dosyaKabulEdilmedi": "This file was not accepted. Select the file again exactly as it was sent to you; if it continues, write to support with your computer code ({{kod}}).",
+    "girisGerekli": "You need to sign in to do this. Sign in with your account and try again. Your running session, EMERGENCY STOP and past records are not affected.",
+    "izinYok": "Your role at the clinic does not cover this action. If you need it, ask your clinic administrator for permission. Your running session, EMERGENCY STOP and past records are not affected.",
+    "klinikKapali": "New work could not be started because your clinic's account is closed. Talk to your clinic administrator. Your running session, EMERGENCY STOP and past records are not affected.",
     "okunamadi": "This could not be started because the module information could not be read. Connect to the internet and try again; if it continues, write to support. Your running session, EMERGENCY STOP and past records are not affected.",
+    "parcaKlinikteYok": "This analysis is not active at your clinic. Talk to your clinic administrator to run new ones. You can still see your past analyses.",
+    "parcaSizeVerilmedi": "Your clinic has this analysis, but it has not been opened for you. Ask your clinic administrator to open it. You can still see your past analyses.",
     "satinAlinmadi": "This module is not active at your clinic. Talk to your clinic administrator to use it. Your running session, EMERGENCY STOP and past records are not affected.",
     "sizeVerilmedi": "Your clinic has this module, but it has not been opened for you. Ask your clinic administrator to open it. Your running session, EMERGENCY STOP and past records are not affected.",
     "suresiBitti": "The period for this module has ended. Talk to your clinic administrator to extend it. Your running session, EMERGENCY STOP and past records are not affected."
@@ -1375,7 +1377,8 @@
   "silme": {
     "kimliksiz": "Select a veterinarian — to delete, first choose which veterinarian you are from the top bar.",
     "yabanci_one": "From outside the device you can only delete your own records — {{count}} record in the selection belongs to another veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
-    "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted."
+    "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted.",
+    "yokYaDaSizinDegil": "Record not found or not yours (it may already have been deleted; refresh the list). From outside the device you can only delete your own records; delete another veterinarian's record or an unowned one from the device's own screen. Nothing was deleted."
   },
   "simulasyon": {
     "neden": {

@@ -25,6 +25,7 @@ from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.current_sensing import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
+from pemf_backend.security.module_gate import access_required
 from pemf_backend.session import coil_settings as bobin_ayarlari
 from pemf_backend.session import history_search
 from pemf_backend.session.session_status import (
@@ -50,6 +51,7 @@ def _sure_hucresi(seans: dict):
 
 
 router = APIRouter(prefix="/api/history", tags=["history"])
+_DELETE_GATE = Depends(access_required(permission="record.delete"))  # Y839
 logger = logging.getLogger("HistoryRouter")
 
 
@@ -358,13 +360,10 @@ def export_csv(
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
     # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_no_id_list_needs_id_in_registered_clinic_OA37.py
     if not session_ids.strip() and request is not None:
-        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
         if kayitli_operator_var() and not cozumlenmis_operator(request):
-            raise HTTPException(
-                status_code=428,
-                detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.disaAktar")),
-            )
+            raise kimliksiz_ret(ceviri.t("gecmis.kimlik.disaAktar"))
     try:
         # DENETIM P3: session_ids SQL'e HIC girmiyordu → birkac seans istense bile 10.000 satir
         # 11 LEFT JOIN ile belleğe cekilip Python'da filtreleniyordu. Filtre artik SQL'de.
@@ -570,14 +569,14 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     Kapı: backend/server/tests/test_session_delete_trail_404_D243.py.
     """
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.delete_auth import sahiplik_kapisi
+    from pemf_backend.security.delete_auth import sahiplik_kapisi, yok_hatasi
 
     scope = f"id={session_id}"
     sahipler = db.seans_sahipleri([session_id])
-    sahiplik_kapisi(request, sahipler, olay="history.delete", scope=scope)
+    sahiplik_kapisi(request, sahipler, olay="history.delete", scope=scope, tek=True)
     if not sahipler:
         _iz.kimlikli_yaz(request, "history.delete", scope=scope, item_count=0, outcome="bulunamadi")
-        raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
+        raise yok_hatasi(request, "gecmis.hata.seansYok")
     _suren_seans_reddi(request, [session_id], "history.delete", scope)
     # ⚠️ D2.17 (B-3.27): "bu hastanın acil durdurma kaydını ve dozunu kim sildi" — bağlı kayıtların SAYILARI silmeden
     # ÖNCE alınır ve ize girer (içerik değil). Özet okunamazsa silme KISITLANMAZ; iz bunu söyler.
@@ -596,7 +595,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     return {"status": "success"}
 
 
-@router.post("/delete")
+@router.post("/delete", dependencies=[_DELETE_GATE])
 def delete_session_compat(request: Request, payload: HistoryDeletePayload, db=Depends(get_db)):
     """Backward-compatible delete route used by the current Expo app."""
     return _tekil_seans_sil(request, db, payload.session_id)
@@ -607,7 +606,7 @@ class HistoryNotesPayload(BaseModel):
     notes: str = ""
 
 
-@router.post("/delete_bulk")
+@router.post("/delete_bulk", dependencies=[_DELETE_GATE])
 def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db=Depends(get_db)):
     """SEÇİLİ seansları TEK İŞLEMDE siler (atomik).
 
@@ -673,19 +672,19 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
     # Kapı: backend/server/tests/test_session_note_needs_id_Y107.py
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):  # beyan YOK → yalnız jeton
         _iz.kimlikli_yaz(request, "history.notes", scope=f"id={payload.session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.notDuzenle")),
-        )
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.notDuzenle"))
     try:
-        db.update_session_notes(payload.session_id, payload.notes)
+        yazildi = db.update_session_notes(payload.session_id, payload.notes)
     except Exception as e:
         logger.error(f"Error updating notes for session {payload.session_id}: {e}")
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+    if not yazildi:  # olmayan seansa «kaydedildi» denmez
+        _iz.kimlikli_yaz(request, "history.notes", scope=f"id={payload.session_id}", item_count=0, outcome="bulunamadi")
+        raise HTTPException(status_code=404, detail=ceviri.t("seans.hata.kayitYok"))
     # ⚠️ D2.43 (B-2.10): tıbbi kaydın değişmesi izlenir — kim, hangi seans. İÇERİK YAZILMAZ: not METNİ ize girmez
     # (denetim izi verinin ikinci kopyası olamaz), yalnız notun var olup olmadığı.
     _iz.kimlikli_yaz(
@@ -712,11 +711,11 @@ def _epoch_to_hms(epoch):
 def _sensor_konumu_kimlik(request: Request, session_id: int):
     """Y107 deseni: kayıtlı operatörlü klinikte seans kaydını değiştiren uç KİMLİK ister (kimliksiz → 428, iz `reddedildi`)."""
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):
         _iz.kimlikli_yaz(request, "history.sensorKonumu", scope=f"id={session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(status_code=428, detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.sensorKonumu")))
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.sensorKonumu"))
 
 
 def _sensor_konumu_girdi(db, session_id: int, govde: SensorKonumuGovde):
@@ -1130,7 +1129,7 @@ def get_session_detail(session_id: RowId, db=Depends(get_db)):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
-@router.delete("/{session_id}")
+@router.delete("/{session_id}", dependencies=[_DELETE_GATE])
 def delete_session(session_id: int, request: Request, db=Depends(get_db)):
     """Seans sil"""
     return _tekil_seans_sil(request, db, session_id)

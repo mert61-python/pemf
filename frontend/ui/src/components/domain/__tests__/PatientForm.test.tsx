@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** Hasta / örnek formunun görünüşü (tasarım s. 16, 17, 82, 119): çipler, "Diğer" kutusu, hatanın yeri, isteğe bağlı alanlar. */
 import React, { useRef, useState } from "react";
-import { TextInput } from "react-native";
+import { StyleSheet, TextInput } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
@@ -94,6 +94,7 @@ it("KRİTİK: hata kendi alanının altında yazar; çip alanında uyarı olarak
   expect(u.getByLabelText("Ad").props.accessibilityHint).toBe("Adını yazın.");
   const alert = u.getAllByRole("alert").find((n) => within(n).queryByText("Türü seçin."));
   expect(alert).toBeDefined();
+  expect(StyleSheet.flatten(u.getByText("Türü seçin.").props.style).flex).toBe(1); // uzun hatada simge ezilmez
   fireEvent.press(u.getByTestId("hasta-tur-diger"));
   expect(u.getAllByText("Türü seçin.")).toHaveLength(1);
   expect(u.getByPlaceholderText("tür yazın").props.accessibilityHint).toBe("Türü seçin.");
@@ -127,4 +128,18 @@ it("Kaydet / İptal / X; klavyede son kutu kaydeder; kaydedilirken Kaydet kapal�
   const v = render(<Form saving />);
   fireEvent.press(v.getByText("Kaydet"));
   expect(onSubmit).toHaveBeenCalledTimes(2);
+});
+
+it("klavyenin «ileri» tuşu: sonraki kutu çizili değilse (hazır seçenekli alan) ne kaydeder ne hata verir; çiziliyse oraya geçer", () => {
+  const u = render(<Form />);
+  const input = (label: string) => u.UNSAFE_getAllByType(TextInput).find((n: { props: { accessibilityLabel?: string } }) => n.props.accessibilityLabel === label)!;
+  const { focus } = input("Yaş").instance as { focus: jest.Mock };
+  focus.mockClear();
+  fireEvent(input("Yaş"), "submitEditing");
+  expect(focus).toHaveBeenCalledTimes(1);
+  u.unmount();
+  const only = render(<PatientForm title="Yeni" fields={[FIELDS[0], FIELDS[1]]} values={EMPTY} errors={{}} onChange={jest.fn()} ageUnit="yil" onAgeUnit={jest.fn()}
+    otherOpen={null} onOther={jest.fn()} inputs={{ current: {} }} saving={false} submitLabel="Kaydet" onSubmit={onSubmit} onCancel={onCancel} />);
+  fireEvent(only.getByPlaceholderText("örn. Mia"), "submitEditing");
+  expect(onSubmit).not.toHaveBeenCalled();
 });

@@ -320,6 +320,8 @@
     "fazDerece": "Phase (°)",
     "frekansHz": "Frequency (Hz)",
     "guncelleEtiketi": "Update coil parameters",
+    "kayitsizHasta": "No patient selected, so this run is not saved.",
+    "kayitsizOrnek": "No sample selected, so this run is not saved.",
     "komutGonderilemedi": "Command could not be sent",
     "komutOnaylanamadi": "Command not confirmed — the coil may not have started; try again.",
     "ozet": "{{hz}} Hz · {{dk}} min",

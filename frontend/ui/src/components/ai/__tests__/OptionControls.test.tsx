@@ -36,6 +36,11 @@ it("seçileni işaretler ve basılanı bildirir; adı görünen etiketinden geli
   expect(screen.queryAllByText("Yara yönü")).toHaveLength(0);
 });
 
+it("KRİTİK: uzun seçenek şeridin dışına taşmaz, kendi içinde ikinci satıra iner (İngilizce, yazı büyütülmüş telefon)", () => {
+  render(<Segmented items={items} value="dikey" onChange={change} />);
+  expect(flat(screen.getByTestId("dikey").props.style).maxWidth).toBe("100%");
+});
+
 it("kapalı şerit basılmaz ve kapalı olduğunu söyler", () => {
   render(<Segmented items={items} value="dikey" onChange={change} disabled />);
   fireEvent.press(screen.getByText("Yatay"));

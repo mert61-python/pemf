@@ -89,7 +89,6 @@ def analyze(monkeypatch):
     payload = base64.b64encode(image.read_bytes()).decode()
     monkeypatch.setattr(ai_router, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(ai_router, "_scratch_kullanildi", lambda: None)
-    api_server.app.dependency_overrides[ai_router.require_research] = lambda: None
 
     def run(mask, direction, lang="tr"):
         monkeypatch.setattr(m, "_PREDICTOR_CACHE", {"cpn": _Predictor(mask)})
@@ -102,7 +101,6 @@ def analyze(monkeypatch):
         return r.json()
 
     yield run
-    api_server.app.dependency_overrides.pop(ai_router.require_research, None)
 
 
 def test_the_result_says_the_direction_looks_wrong(analyze):

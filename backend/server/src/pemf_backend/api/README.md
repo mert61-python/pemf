@@ -32,6 +32,7 @@ Sensör telemetri: MQTT (_on_mqtt_message_api) → live_state → tampon → tre
 ### REST router'ları
 | Dosya | Görev |
 |---|---|
+| `access_router.py` | Erişim hakkı (`/api/access/…`): `me` (kişinin hakkı ve kilitleri), `refresh` (veri tabanından yeniden oku), `file` (hiç internete çıkmayan bilgisayar için imzalı dosya; yalnız o bilgisayardan). Kilit kapalıyken üçü de boş döner |
 | `patient_router.py` | Hasta CRUD (`/api/…`) — listele/ekle/sil/hepsini-sil. Hasta-auth kapısı (`_enforce_patient_auth`) yalnız `PEMF_REQUIRE_PATIENT_AUTH=1` iken operatör jetonu ister — VARSAYILAN KAPALI; klinik ağındaki istemciden yine eşleştirme anahtarı istenir (LE1, `auth.lan_istegi_mi`). İstisna: hepsini-sil YALNIZ cihazın kendisinden (loopback; token da yetmez — A-03, `auth.cihazin_kendisinden_mi`) |
 | `session_router.py` | Aktif seans — mevcut seansı al, seans notu kaydet |
 | `history_router.py` | Tedavi geçmişi (`/api/history`) — seans liste/detay, sil, not, coil-run CSV export, PDF rapor |
@@ -48,7 +49,7 @@ Sensör telemetri: MQTT (_on_mqtt_message_api) → live_state → tampon → tre
 - `api_server._session_duration_watchdog` — süre dolunca **donanım-STOP** (firmware keep-alive tek başına durdurmaz).
 - ESP telemetri watchdog + `emergency_stop` → tüm transport'lara STOP.
 - `ai_approval.py` + `ai_router` **kare sahipliği** — otonom AI tedavisi hekim onayı olmadan başlamaz; başka bir istemci sahibin AI-Pro karesini ezip organ/parametre değiştiremez.
-- `entitlement.py` ve `token.py` **fail-open / ticari kapı**, güvenlik-limitlerinden **bağımsız** (bilinçli) — süren seansı / acil-durdurmayı / kontrolü ASLA kapılamaz.
+- `module_gate.py`, `entitlement.py` ve `token.py` **ticari kapı**, güvenlik-limitlerinden **bağımsız** (bilinçli) — süren seansı / acil-durdurmayı / kontrolü ASLA kapılamaz.
 
 ---
 İlgili: [proje geneli](../../../../../README.md) · [mimari](../../../../../docs/ARCHITECTURE.md) · [controllers/](../device/README.md) · [database/](../database/README.md)

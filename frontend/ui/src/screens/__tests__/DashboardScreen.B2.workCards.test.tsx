@@ -56,6 +56,7 @@ import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
 import { markScreenChange, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { pinDay } from "./pinnedDay";
 
 const mockGet = apiGet as jest.Mock;
 const bobinler = (calisan: number) =>
@@ -85,6 +86,7 @@ const ANALIZLER = [{ id: 3, module_label: "Petri", patient_name: "Petri 24-1", c
 /** Yol → yanıt; `ertele` verilirse o yol elle çözülene dek bekler (geç gelen veri). */
 let yanitlar: Record<string, unknown>;
 const bekleyen: Record<string, (v: unknown) => void> = {};
+pinDay(new Date(2026, 11, 28, 9));
 const yolAnahtari = (p: string) => p.split("?")[0];
 let ertele: Set<string>;
 
@@ -277,6 +279,22 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
     expect(satir(u, "ana-son-analiz-1")).toEqual(["Fantom", "örnek seçilmedi", "—"]);
     fireEvent.press(u.getByTestId("ana-son-analizler-tumu"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
+  });
+
+  it("KRİTİK (yıl dönünce): aynı kayıt bu yıl yılsız, ertesi yıl yılıyla yazar; geçen Aralık'ın kaydı bu yılınki sanılmaz", async () => {
+    const dates = async () => {
+      const u = await ciz();
+      const found = ["ana-son-deney-0", "ana-son-analiz-0"].map((id) => satir(u, id)[2]);
+      u.unmount();
+      return found;
+    };
+    const today = new Date();
+    try {
+      jest.setSystemTime(new Date(2026, 11, 31, 23, 50));
+      expect(await dates()).toEqual(["21.12 · 23:19", "21.12 · 23:22"]);
+      jest.setSystemTime(new Date(2027, 0, 1, 0, 10));
+      expect(await dates()).toEqual(["21.12.2026 · 23:19", "21.12.2026 · 23:22"]);
+    } finally { jest.setSystemTime(today); }
   });
 
   it("okunamadı: deney + analiz listesi uyarı verir (karşılama DEĞİL)", async () => {

@@ -31,6 +31,7 @@ import i18n from "i18next";
 
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { PatientScreen } from "@/screens/PatientScreen";
+import { refuse } from "@/services/__tests__/httpRefusal";
 import { HASTA } from "./patientScreenRig";
 
 const T = (k: string) => i18n.t(k as never) as unknown as string;
@@ -83,8 +84,8 @@ describe("INC-D-65 — silinen hayvan seçili kalmaz", () => {
   it("KRİTİK 'zaten silinmiş' (404): seçim yine düşer; gerçek hata (500) ve reddedilen onay seçime DOKUNMAZ", async () => {
     const u = await ekran();
     await sec("boncuk", "Boncuk");
-    const hatayla = (durum: number) => mockApiPost.mockImplementationOnce(async (_y: string, _g: unknown, yedek: unknown, s: { onHttpError: (d: number, m: string) => void }) => {
-      s.onHttpError(durum, "");
+    const hatayla = (durum: number) => mockApiPost.mockImplementationOnce(async (_y: string, _g: unknown, yedek: unknown, s: Parameters<typeof refuse>[0]) => {
+      refuse(s, durum, "Hasta bulunamadı.");
       return yedek;
     });
     hatayla(500);

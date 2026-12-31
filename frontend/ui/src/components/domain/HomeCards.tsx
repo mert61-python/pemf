@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import { apiGet } from "@/services/apiClient";
 import { engelMetni } from "@/tutorial/blockText";
 import { useOgretici } from "@/tutorial/TutorialContext";
@@ -127,13 +128,14 @@ export function SonHastalarKarti({
 }) {
   const { t } = useTranslation();
   const d = useDesign();
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   if (durum.tur === "yukleniyor") return null;
   return (
     <Panel
       title={t("ana.sonHastalar.baslik")}
       action={<AllLink testID="ana-son-hastalar-tumu" onPress={onTumu} />}
       flush
-      footer={<Button variant="secondary" icon={<Plus />} label={t("ana.sonHastalar.ekle")} accessibilityLabel={t("ana.sonHastalar.ekle")} onPress={onEkle} testID="ana-hasta-ekle" />}
+      footer={<Button variant="secondary" icon={<Plus />} label={t("ana.sonHastalar.ekle")} accessibilityLabel={t("ana.sonHastalar.ekle")} onPress={onEkle} locked={yazmaKilidi} testID="ana-hasta-ekle" />}
       testID="ana-son-hastalar"
     >
       {durum.tur === "okunamadi" ? (
@@ -313,6 +315,7 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
     ? [t("ana.karsilama.adim1Arastirma"), t("ana.karsilama.adim2Arastirma"), t("ana.karsilama.adim3Arastirma")]
     : [t("ana.karsilama.adim1"), t("ana.karsilama.adim2"), t("ana.karsilama.adim3")];
   const ekle = arastirma ? t("ana.karsilama.ekleArastirma") : t("ana.karsilama.ekle");
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   const ekranaGit = arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat");
   return (
     <Panel
@@ -336,7 +339,7 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
                 <Text style={s.stepNumber}>{i + 1}</Text>
               </View>
             }
-            trailing={i === 0 ? <Button variant="secondary" icon={<Plus />} label={ekle} accessibilityLabel={ekle} onPress={onEkle} testID="ana-karsilama-ekle" /> : undefined}
+            trailing={i === 0 ? <Button variant="secondary" icon={<Plus />} label={ekle} accessibilityLabel={ekle} onPress={onEkle} locked={yazmaKilidi} testID="ana-karsilama-ekle" /> : undefined}
           />
         ))}
       </List>
