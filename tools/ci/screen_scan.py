@@ -133,13 +133,27 @@ OLC = r"""(() => {
       o.kesik.push(ad(e) + ' (' + e.clientHeight + '/' + e.scrollHeight + ')');
     yazi.push({e, r});
   }
+  // 2.4.5 #Z10: örtülü ama ulaşılan yazı bulgu DEĞİL — (a) kendi kayan kabının dışında kırpık; (b) opak kutunun altında ve ya kutu açılan bir
+  // pencerede (kapanınca çıkar) ya da yazı kaydırılınca kutunun üstüne çıkıyor. Kaydırınca da çıkamayan, saydam zeminle karışan yazı bulgudur.
+  const kayan = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p);
+      if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 2) return p; } return null; };
+  const opak = (u, al, k) => { let kutu = null; for (let p = u; p && !p.contains(al); p = p.parentElement) { const s = getComputedStyle(p), r = p.getBoundingClientRect();
+      if (+s.opacity < 1) return null; const m = /rgba?\(([^)]+)\)/.exec(s.backgroundColor || '');
+      if (!kutu && m && +(m[1].split(',')[3] ?? 1) > 0.95 && r.left <= k.sol + 1 && r.top <= k.ust + 1 && r.right >= k.sag - 1 && r.bottom >= k.alt - 1) kutu = r; } return kutu; };
+  const gizli = (u, al, k) => { const c = kayan(al.e), kap = c && !c.contains(u.e) ? c : null, kr = kap && kap.getBoundingClientRect();
+    if (kap && (k.ust >= kr.bottom - 1 || k.alt <= kr.top + 1)) return true;
+    const kutu = opak(u.e, al.e, k); if (!kutu) return false;
+    const pencere = u.e.closest('[aria-modal="true"]'); if (pencere && !pencere.contains(al.e)) return true;
+    return !!kap && kutu.top - kr.top >= al.r.height && kap.scrollHeight - kap.clientHeight - kap.scrollTop >= al.r.bottom - kutu.top; };
   for (let i = 0; i < yazi.length; i++) for (let j = i + 1; j < yazi.length; j++) { const a = yazi[i], b = yazi[j];
     if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
     const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
     if (x > 3 && y > 4 && x * y > 0.15 * Math.min(a.r.width * a.r.height, b.r.width * b.r.height)) {
       const oa = document.elementFromPoint(Math.max(a.r.left, b.r.left) + x / 2, Math.max(a.r.top, b.r.top) + y / 2);
-      const gorunur = oa && (a.e.contains(oa) || b.e.contains(oa) || oa.contains(a.e) || oa.contains(b.e));
-      if (gorunur) o.binen.push(ad(a.e) + ' ⨯ ' + ad(b.e)); } }
+      if (!oa) continue; const ustte = (e) => e.contains(oa) || oa.contains(e), au = ustte(a.e), bu = ustte(b.e); if (!au && !bu) continue;
+      const k = {sol: Math.max(a.r.left, b.r.left), ust: Math.max(a.r.top, b.r.top), sag: Math.min(a.r.right, b.r.right), alt: Math.min(a.r.bottom, b.r.bottom)};
+      if (au !== bu && gizli(au ? a : b, au ? b : a, k)) continue;
+      o.binen.push(ad(a.e) + ' ⨯ ' + ad(b.e)); } }
   if (Math.min(W, H) < 800) for (const e of document.querySelectorAll('[role=button],[role=tab],button,a[href]')) { if (!gor(e)) continue;
     const r = e.getBoundingClientRect(); if (r.height < 39 || r.width < 32) o.kucuk.push(ad(e) + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
   return o; })()"""

@@ -180,6 +180,72 @@ describe("INC-A-4 · OLC — kesik ölçütü dikey kırpılmayı (line-clamp) d
   });
 });
 
+// 2.4.5 #Z10: opak alt menünün / çubuğun / açılan pencerenin ARKASINDA kalan yazı görünmez; taban bunlarla (hasta adı, tarih) doluyordu.
+describe("Z10 · OLC — üst üste binen yazı: görünmeyen ve ulaşılabilen yazı bulgu değil, karışan ya da çıkamayan yazı bulgu", () => {
+  const OPAK = '{"backgroundColor":"rgb(13, 36, 38)"}';
+  type Secenek = { zemin?: string; kap?: string; tepe?: string; cubukUst?: number; pencere?: boolean; dis?: string };
+  /** 360 × 800 telefon: kayan kap (0–`kapAlt`), içinde 740–760'ta "Karabaş"; üstünde `cubukUst`ten başlayan çubukta "Ana Ekran". */
+  const binen = ({ zemin = OPAK, kap = "360,360,1200,800", tepe = "cubuk-yazi", cubukUst = 730, pencere = false, dis = "0,0,360,800" }: Secenek = {}) => {
+    document.body.innerHTML = `
+      <div id="kap" data-stil='{"overflowY":"auto"}' data-olcu="${kap}" data-kutu="${dis}"><div id="icerik"><span id="yazi" data-kutu="10,740,100,20">Karabaş</span></div></div>
+      <div id="dis"${pencere ? ' aria-modal="true"' : ""}><div id="cubuk" data-stil='${zemin}' data-kutu="0,${cubukUst},360,${800 - cubukUst}"><span id="cubuk-yazi" data-kutu="20,742,80,16">Ana Ekran</span></div></div>`;
+    document.elementFromPoint = () => document.getElementById(tepe);
+    const sonuc = kos<{ binen: string[] }>("OLC")?.binen;
+    document.elementFromPoint = () => null;
+    return sonuc;
+  };
+  const BULGU = ["Karabaş ⨯ Ana Ekran"];
+
+  it("opak alt menünün arkasındaki yazı kaydırınca çıkıyor → bulgu değil (menünün yazısı da zemini de en üstte olabilir)", () => {
+    expect(binen()).toEqual([]);
+    expect(binen({ tepe: "cubuk" })).toEqual([]);
+    expect(binen({ zemin: '{"backgroundColor":"rgba(13, 36, 38, 1)"}' })).toEqual([]);
+    expect(binen({ kap: "360,360,830,800" })).toEqual([]); // tam 30 px kayar: yazının altı menünün üstüne gelir
+  });
+
+  it("KRİTİK: kaydırma payı yetmiyorsa ya da kap kaymıyorsa yazı hiç okunamaz → BULGU", () => {
+    expect(binen({ kap: "360,360,829,800" })).toEqual(BULGU);
+    expect(binen({ kap: "360,360,800,800" })).toEqual(BULGU);
+    // Örten kutu kabın neredeyse tamamını kaplıyor: üstünde yazının 20 px'lik satırına yer yoksa kaydırmak yetmez.
+    expect(binen({ cubukUst: 19, kap: "360,360,3000,800" })).toEqual(BULGU);
+    expect(binen({ cubukUst: 20, kap: "360,360,3000,800" })).toEqual([]);
+  });
+
+  it("KRİTİK: zemin saydam / yarı saydam ya da kutu yazıyı tam örtmüyorsa iki yazı karışır → BULGU", () => {
+    expect(binen({ zemin: "{}" })).toEqual(BULGU);
+    expect(binen({ zemin: '{"backgroundColor":"rgba(0, 0, 0, 0.6)"}' })).toEqual(BULGU);
+    expect(binen({ zemin: '{"backgroundColor":"rgb(13, 36, 38)","opacity":"0.5"}' })).toEqual(BULGU);
+    expect(binen({ cubukUst: 750 })).toEqual(BULGU);
+    expect(binen({ tepe: "icerik", zemin: "{}" })).toEqual(BULGU);
+  });
+
+  it("açılan pencerenin opak kartı arkasını örter → bulgu değil; saydam kart → BULGU", () => {
+    expect(binen({ pencere: true, kap: "360,360,800,800" })).toEqual([]);
+    expect(binen({ pencere: true, kap: "360,360,800,800", zemin: "{}" })).toEqual(BULGU);
+  });
+
+  it("kendi kabının görünen alanı dışında kırpılan yazı çizilmez → bulgu değil; kabın içindeyse BULGU", () => {
+    expect(binen({ zemin: "{}", dis: "0,0,360,741" })).toEqual([]);
+    expect(binen({ zemin: "{}", dis: "0,760,360,40" })).toEqual([]);
+    expect(binen({ zemin: "{}", dis: "0,0,360,760" })).toEqual(BULGU);
+  });
+
+  it("aynı kabın içindeki iki yazı, ortak zeminde ve hiçbiri en üstte değilken ölçü aynen", () => {
+    document.body.innerHTML = `<div id="kap" data-stil='{"overflowY":"auto"}' data-olcu="360,360,1200,800" data-kutu="0,0,360,800">
+      <span id="a" data-kutu="10,740,100,20">Bir</span><span id="b" data-kutu="20,742,80,16" data-stil='${OPAK}'>İki</span></div><div id="perde"></div>`;
+    for (const [tepe, beklenen] of [["b", ["Bir ⨯ İki"]], ["kap", ["Bir ⨯ İki"]], ["perde", []]] as const) {
+      document.elementFromPoint = () => document.getElementById(tepe);
+      expect(kos<{ binen: string[] }>("OLC")?.binen).toEqual(beklenen);
+    }
+    // Hangisinin üstte olduğu anlaşılmıyorsa (nokta ikisini de saran öğede) örtülü sayılmaz.
+    document.body.innerHTML = `<div data-stil='${OPAK}' data-kutu="0,730,360,70"><span data-kutu="20,742,80,16">Üç</span></div>
+      <div data-stil='{"overflowY":"auto"}' data-olcu="360,360,3000,800" data-kutu="0,0,360,800"><span data-kutu="10,740,100,20">Dört</span></div>`;
+    document.elementFromPoint = () => document.body;
+    expect(kos<{ binen: string[] }>("OLC")?.binen).toEqual(["Üç ⨯ Dört"]);
+    document.elementFromPoint = () => null;
+  });
+});
+
 describe("Y578 · HEKIM — geniş ekranda hekim / e-posta çipi BAŞLIKTA mı (1 dokunuş)", () => {
   const sayfa = (cip: string) => `<div data-testid="kabuk-baslik" data-kutu="0,0,1024,64">${cip}</div>
     <div data-testid="profil-menu-kart" data-kutu="600,60,300,200"><div data-testid="operator-cipi" data-kutu="700,80,200,40">x@y.com</div></div>`;
