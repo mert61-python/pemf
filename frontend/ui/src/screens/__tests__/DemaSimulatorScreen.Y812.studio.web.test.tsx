@@ -104,6 +104,7 @@ it("KRİTİK: sayfa kamera, arşiv, hedef ya da konum istese de yalnız bobin du
 });
 
 it("seçili hasta kedi değilse 'standart kedi modeli' yazar; kedi ya da seçimsizken yazmaz", async () => {
+  mockLive.snapshot = { stm: "online", coils: [], activeTreatment: { isActive: false } };
   const note = (species?: string) => {
     mockNav.selectedPatient = species === undefined ? null : { species };
     const u = render(<DemaSimulatorScreen />, f.renderOptions);
@@ -113,4 +114,23 @@ it("seçili hasta kedi değilse 'standart kedi modeli' yazar; kedi ya da seçims
   };
   expect([note("Köpek"), note("Tavşan"), note("Kedi"), note("cat"), note(""), note()]).toEqual([true, true, false, false, false, false]);
   expect(T("dema.standartKedi")).toMatch(/standart kedi modeli/);
+});
+
+it("KRİTİK 2.4.5 #6: seans sürerken satır seansın hastasına bakar, ekranda seçili olana değil; tür sonradan gelince ve seans bitince yeniden hesaplanır", () => {
+  const NOTES = ["dema.standartKedi", "dema.standartKediSeans"];
+  mockNav.selectedPatient = { name: "Karabaş", species: "Köpek" };
+  mockLive.snapshot = { stm: "online", coils: [] };
+  const u = render(<DemaSimulatorScreen />, f.renderOptions);
+  const step = (activeTreatment: object, patient?: object) => {
+    mockLive.snapshot = { stm: "online", coils: [], activeTreatment, patient };
+    u.rerender(<DemaSimulatorScreen />);
+    return NOTES.filter((key) => u.queryByText(T(key)) !== null);
+  };
+  expect(u.queryByText(T(NOTES[0]))).toBeTruthy();
+  expect(step({ isActive: true, hastaAdi: "Pamuk" }, { name: "Pamuk", species: "Kedi" })).toEqual([]);
+  mockNav.selectedPatient = { name: "Pamuk", species: "Kedi" };
+  expect(step({ isActive: true, hastaAdi: "Karabaş" }, { name: "Pamuk", species: "Kedi" })).toEqual([]); // hasta özeti daha gelmedi: tür bilinmiyor
+  expect(step({ isActive: true, hastaAdi: "Karabaş" }, { name: "Karabaş", species: "Köpek" })).toEqual([NOTES[1]]);
+  expect(step({ isActive: false }, { name: "Karabaş", species: "Köpek" })).toEqual([]);
+  u.unmount();
 });

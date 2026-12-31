@@ -23,8 +23,9 @@ export type DeviceStatus = { cihazBagli: boolean; acilDurdur: boolean; durdurmaT
 export type DeviceCurrent = { bobin: number; tepeA: number | null; doygun: boolean | null };
 /** `swing` (A): en dik eğimi bu bobininkiyle aynı olan sinüsün genliği, |E| için; yoksa akım zaten sinüstür. */
 export type SceneCoil = { on: boolean; current: number; phase: number; frequency?: number; swing?: number };
-/** `phase` hesabın açısı (darbenin temel bileşeni), `phaseSetting` kullanıcının Kontrol'de gördüğü faz ayarı. */
-export type LiveCoil = SceneCoil & { device: number; frequency: number; duty: number; phaseSetting: number; measured: boolean };
+/** `phase` hesabın açısı (darbenin temel bileşeni), `phaseSetting` kullanıcının Kontrol'de gördüğü faz ayarı. `running`: cihaz bobini çalışıyor
+ *  bildirdi; doluluğu 0 gelen (kart %1'in altını 0 yazar) çalışan bobin alan üretmez (`on` yanlış) ama «kapalı» değildir. */
+export type LiveCoil = SceneCoil & { device: number; running: boolean; frequency: number; duty: number; phaseSetting: number; measured: boolean };
 export type LiveState = 'waiting' | 'stale' | 'offline' | 'stopping' | 'unconfirmed' | 'estop' | 'stopped' | 'running';
 /** Bobinlerin ne yaptığı biliniyor mu. Bilinmiyorsa ekran ne alan ne de «kapalı» yazar. */
 export const fieldKnown = (state: LiveState): boolean => state === 'running' || state === 'estop' || state === 'stopped';
@@ -95,7 +96,7 @@ export function liveCoils(status: DeviceStatus | null, currents: DeviceCurrent[]
   for (const { device, studio, flip } of COIL_MAP) {
     const item = state === 'running' ? status?.bobinler.find((coil) => coil.bobin === device) : undefined;
     const duty = (item?.dutyYuzde ?? 0) / 100, frequency = item?.frekansHz ?? 0;
-    const on = item?.aktif === true && duty > 0 && frequency > 0;
+    const running = item?.aktif === true, on = running && duty > 0 && frequency > 0;
     const reading = currents.find((entry) => entry.bobin === device);
     const measured = on && reading !== undefined && reading.tepeA !== null && reading.doygun !== true;
     // Sürüş kipi bilinmiyorsa bobin 6–7 donanımda tek yönlü, ötekiler çift yönlüdür.
@@ -105,7 +106,7 @@ export function liveCoils(status: DeviceStatus | null, currents: DeviceCurrent[]
     const swing = on ? ((current / peak) * slope) / (2 * Math.PI * frequency) : 0;
     const phaseSetting = item?.fazDerece ?? 0;
     const phase = on ? wrap(-phaseSetting - 180 * duty + (flip ? 180 : 0)) : 0;
-    coils[studio - 1] = { device, on, current, swing, phase, frequency, duty, phaseSetting, measured };
+    coils[studio - 1] = { device, running, on, current, swing, phase, frequency, duty, phaseSetting, measured };
   }
   return coils;
 }

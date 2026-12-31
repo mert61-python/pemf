@@ -25,6 +25,7 @@
   },
   "olcuSiniri": "Ölçüleri denetleyin: uzunluk 150–600 mm, yükseklik 60–300 mm, genişlik 50–300 mm.",
   "standartKedi": "Simülasyon standart kedi modeli üzerinde çalışır. Seçili hastanın türünü ve ölçüsünü göstermez.",
+  "standartKediSeans": "Simülasyon standart kedi modeli üzerinde çalışır. Seanstaki hastanın türünü ve ölçüsünü göstermez.",
   "yenidenYukleEtiketi": "Simülatörü yeniden yükle",
   "yenile": "Yenile",
   "yuklenemedi": "Simülasyon açılamadı. Bilgisayarda PEMF Vet açıkken yenileyin.",

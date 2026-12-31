@@ -25,6 +25,7 @@
   },
   "olcuSiniri": "Check the measurements: length 150–600 mm, height 60–300 mm, width 50–300 mm.",
   "standartKedi": "The simulation runs on a standard cat model. It does not show the selected patient’s species or size.",
+  "standartKediSeans": "The simulation runs on a standard cat model. It does not show the species or size of the patient in the session.",
   "yenidenYukleEtiketi": "Reload the simulator",
   "yenile": "Refresh",
   "yuklenemedi": "The simulation could not be opened. Refresh while PEMF Vet is open on the computer.",
