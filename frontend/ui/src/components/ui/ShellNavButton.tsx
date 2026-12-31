@@ -5,6 +5,7 @@
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -38,13 +39,15 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
   const web = place === "bottom" && Platform.OS === "web";
   const rigid = web && oneWord;
   const Chevron = expanded ? ChevronDown : ChevronRight;
+  // Savrulan sayfada tarayıcı ilk dokunuşu «kaymayı durdur» sayar, alt menü açılmazdı (40 denemede 20) → durdurma düğmelerinin basış yolu.
+  const press = useStopPress(onPress, web);
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={expanded === undefined ? { selected: active } : { selected: active, expanded }}
       aria-current={active ? "page" : undefined}
-      onPress={onPress}
+      {...press}
       testID={testID}
       style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, web && fit?.whole && s.whole, rigid && s.rigid], nested && side && s.nested, active && s.active]}
     >

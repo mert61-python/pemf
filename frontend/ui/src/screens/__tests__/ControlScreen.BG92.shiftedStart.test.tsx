@@ -71,8 +71,10 @@ const starts = () => mockStart.mock.calls.length;
 /** Karta giden tekil komutlar: `[bobin, başlat mı]`. */
 const coilCalls = () => mockPost.mock.calls.filter((c) => /^\/coil\/\d+\/control$/.test(c[0])).map((c) => [Number(c[0].split("/")[2]), c[1].start]);
 
+/** Her test kendi dakikasında: öncekinin ilerletilmiş saatiyle damgalanan kapanış bu testin sekmesini bekletmesin. */
+let clock = Date.now();
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: (clock += 600_000) });
   mockSnap = snap();
   mockPost.mockReset();
   mockPost.mockResolvedValue({ status: "success" });
@@ -129,9 +131,9 @@ it("KRİTİK: sekme değişince (kayıtlı ayar «Yükle» de Manuel'e geçirir)
   const u = await manual();
   await openList(u);
   await press(rows(u)[0]);
-  await press(u.getByTestId("kontrol-sekme-automatic"));
   await pass();
-  await press(u.getByTestId("kontrol-sekme-manual"));
+  await press(u.getByTestId("kontrol-sekme-automatic"));
+  await press(u.getByTestId("kontrol-sekme-manual")); // sekmeden sekmeye geçiş beklemez
   await secondPressIsHeld(u);
 });
 
@@ -211,6 +213,19 @@ it("KRİTİK: hızlı listeden seçime çift basış bobini sessizce seçimden �
   await press(coil());
   await startBulk(u);
   expect(mockStart.mock.calls.map((c) => (c[0] as { coilIds: number[] }).coilIds)).toEqual([[1, 2, 4, 5, 6, 7]]);
+});
+
+it("KRİTİK: hasta seçimine çift basışın ikincisi alttaki sekmeyi açmaz (yatay telefonda «AI Pro» açılıyordu); yarım saniye sonra açar", async () => {
+  const u = await manual();
+  const chosen = () => (u.getByTestId("kontrol-sekme-manual").props.accessibilityState as { selected?: boolean }).selected;
+  await openList(u);
+  await press(rows(u)[0]);
+  await pass(120);
+  await press(u.getByTestId("kontrol-sekme-aipro"));
+  expect(chosen()).toBe(true);
+  await pass();
+  await press(u.getByTestId("kontrol-sekme-aipro"));
+  expect(chosen()).toBe(false);
 });
 
 it("ekran yeni açıldıysa ikinci basış tedavi hedefini değiştirmez", async () => {

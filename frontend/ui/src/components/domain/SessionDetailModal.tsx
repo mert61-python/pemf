@@ -29,6 +29,7 @@ import { colors } from "@/theme/tokens";
 import { baslatmaTuruOku } from "@/types/domain";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/coilSettingSpan";
 import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { personTerm } from "@/utils/patientScope";
 import { nameText, noteText } from "@/utils/removedValue";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/sessionValueTag";
 import { kisaSeansSaniyesi } from "@/utils/sessionTime";
@@ -253,7 +254,7 @@ function Summary({ session, name, subject, wide }: { session: SessionInfo | null
   // KT1b (Y402): seans hangi Başlat'la başladı; eski / Otomatik / AI Pro kaydında yazılmaz.
   const started = turu === null ? "" : turu === "toplu" ? t("seans.detay.baslatmaToplu") : t("seans.detay.baslatmaBobin");
   const target: Field = [t("ai.pro.adim.hedef"), hedefEtiketi(t, session.target_condition || "") || NONE];
-  const operator: Field = [t("seans.detay.operator"), nameText(t, session.operator_name) || NONE];
+  const operator: Field = [personTerm().title, nameText(t, session.operator_name) || NONE];
   const status: Field = [t("seans.detay.durum"), statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)];
   // KA KP13: AI Pro seansının sürüş amacı · KT1b: bobin başına ayar aralıkları (PDF ile aynı kaynak); yoksa alan yok.
   const purpose: Field = [t("seans.detay.surusAmaci"), surusAmaciEtiketi(t, session.odak_amac)];

@@ -226,11 +226,13 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
   // Kapı: screens/__tests__/Y469-ControlScreen-patient-pick-coil-settings.test.tsx.
-export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false }: {
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false, pickerElsewhere = false }: {
   children: ReactNode;
   soft?: boolean;
   /** Açık liste satırın altında değil, içerikteki `PatientPickerOutlet`te çizilir (Seans: ACİL DURDUR'un altı, tasarım s. 21). */
   pickerInContent?: boolean;
+  /** Seçim listesi sayfada zaten açık (Yapay zekâ: modüle basılınca): kapı ikincisini açmaz, düğmesini de çizmez. */
+  pickerElsewhere?: boolean;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
   /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
@@ -281,7 +283,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const [acik, setAcik] = useState(false);
   useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
-  const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
+  useEffect(() => { if (pickerElsewhere) setAcik(false); }, [pickerElsewhere]);
+  const secici = acik && !pickerElsewhere ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
   const cardTaps = useTapGuard();
@@ -324,7 +327,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
               )}
             </View>
           </View>
-          {acik ? null : (
+          {acik || pickerElsewhere ? null : (
             // Telefonda asıl düğme önde ve geniş, "Ekle" kısa (tasarım s. 153); bilgisayarda asıl düğme en sağda (s. 167).
             <View style={[s.actions, d.phone && !kisa && s.actionsPhone]}>
               {kisa || d.phone ? null : ekle}

@@ -52,7 +52,6 @@
     "maksC": "Maks. °C",
     "maksSicaklik": "maks. {{deger}} °C",
     "mod": "Mod",
-    "operator": "Operatör",
     "ortC": "Ort. °C",
     "ortSicaklik": "ort. sıcaklık",
     "saat": "Saat",
@@ -76,7 +75,7 @@
     "kart_reddetti": "kart reddetti",
     "kart_zaman_asimi": "kart güvenlik zaman aşımı",
     "olcum_yavas": "konum ölçümü çok uzun sürdü",
-    "operator_acil": "operatör",
+    "operator_acil": "kullanıcı",
     "plaka_dogrulanamadi": "plaka doğrulanamadı",
     "plaka_kaydi": "plaka kaydı",
     "uyku": "bilgisayar uykuya geçti / yanıt vermedi"
@@ -200,7 +199,7 @@
     "suruyor": "Bu dosya hâlâ iniyor. Bitince ya da olmazsa burada yazacak."
   },
   "kapanisNedeni": {
-    "operator": "operatör durdurdu"
+    "operator": "kullanıcı durdurdu"
   },
   "kart": {
     "aktifSeans": "AKTİF SEANS",

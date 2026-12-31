@@ -41,7 +41,7 @@ describe("geniş pencere", () => {
     const u = await open(WIDE_DETAIL_MIN);
     expect(u.getByRole("header", { name: "Seans Detayı — Karabaş" })).toBeTruthy();
     expect(u.getAllByTestId(/^seans-ozet-(tarih|deger)$/).map((n) => texts(within(n)).join(" = "))).toEqual([
-      "Tarih = 24.12.2026", "Saat = 10:00 – 10:30", "Süre = 30 dk", "Mod = Manuel", "Hedef = —", "Operatör = Deniz Örnek", "Durum = Tamamlandı", "Başlatma = Toplu Başlat",
+      "Tarih = 24.12.2026", "Saat = 10:00 – 10:30", "Süre = 30 dk", "Mod = Manuel", "Hedef = —", "Hekim = Deniz Örnek", "Durum = Tamamlandı", "Başlatma = Toplu Başlat",
     ]);
     const start = new Date(EPOCH * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     expect(texts(within(u.getByTestId("seans-bobin-satiri-1")))).toEqual(["Bobin 1", start, "30 dk 0 sn", "7,8 Hz", "%25", "—", "—", "33,6", "34,1"]);
@@ -83,7 +83,7 @@ describe("telefon ve büyük yazı", () => {
   it("KRİTİK (telefon): özet satırlarda, bobin başına ad · ayar · sıcaklık; saat, süre ve en yüksek altta; düğmeler dipte", async () => {
     const u = await open(360, details(), { onPdf: jest.fn() });
     expect(u.getAllByTestId(/^seans-ozet-(tarih|deger)$/).map((n) => texts(within(n)).join(" "))).toEqual([
-      "Hasta Karabaş", "Tarih 24.12.2026 · 10:00 – 10:30", "Süre 30 dk", "Mod · Başlatma Manuel · Toplu Başlat", "Operatör Deniz Örnek", "Durum Tamamlandı", "Notlar Sol arka bacak.",
+      "Hasta Karabaş", "Tarih 24.12.2026 · 10:00 – 10:30", "Süre 30 dk", "Mod · Başlatma Manuel · Toplu Başlat", "Hekim Deniz Örnek", "Durum Tamamlandı", "Notlar Sol arka bacak.",
     ]);
     const start = new Date(EPOCH * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     expect(texts(within(u.getByTestId("seans-bobin-satiri-1")))).toEqual(["Bobin 1", "7,8 Hz", "·", "%25", "33,6 °C", start, "·", "30 dk 0 sn", "·", "maks. 34,1 °C"]);

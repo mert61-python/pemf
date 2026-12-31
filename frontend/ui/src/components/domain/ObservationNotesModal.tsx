@@ -22,24 +22,8 @@ import { apiPost, platformAlert } from "@/services/apiClient";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { kimlikDbArizaMi, personTerm } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
+import { NOTE_SEPARATOR, REACTIONS, reactionLabel } from "@/utils/sessionReaction";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
-
-const REACTIONS = ["Sakinleşti", "Hareket etti", "Uyudu", "Endişeli", "Tepki yok", "Rahatsızlık"];
-
-/** Tepki çipinin GÖRÜNEN adı. ⚠️ `REACTIONS` değeri (TR) gözlem notuna YAZILIR (veri) → DEĞİŞMEZ; yalnız gösterim çevrilir. */
-const tepkiEtiketi = (t: TFunction, r: string): string => {
-  switch (r) {
-    case "Sakinleşti": return t("hasta.gozlem.tepki.sakinlesti");
-    case "Hareket etti": return t("hasta.gozlem.tepki.hareketEtti");
-    case "Uyudu": return t("hasta.gozlem.tepki.uyudu");
-    case "Endişeli": return t("hasta.gozlem.tepki.endiseli");
-    case "Tepki yok": return t("hasta.gozlem.tepki.tepkiYok");
-    case "Rahatsızlık": return t("hasta.gozlem.tepki.rahatsizlik");
-    /* istanbul ignore next -- ULASILAMAZ: yalnız sabit REACTIONS listesiyle çağrılır, her değer bir case ile karşılanır */
-    default: return r;
-  }
-};
 
 export interface ObsSession {
   patientName?: string;
@@ -128,7 +112,7 @@ export function ObservationNotesModal({
     const pressedAt = Date.now();
     setSaving(true);
     const reactionText = Array.from(selected).join(", ");
-    const full = [reactionText, notes.trim()].filter(Boolean).join(" — ");
+    const full = [reactionText, notes.trim()].filter(Boolean).join(NOTE_SEPARATOR);
     // DÜŞÜK fix: apiPost throw ETMEZ (null döner). Eskiden yanıt yutuluyordu → kaydetme başarısız olsa da
     // modal kapanıp gözlem-notu SESSİZCE kayboluyordu. Yanıtı doğrula; başarısızsa modalı AÇIK tut + uyar.
     // ⚠️ SUNUCUNUN GEREKÇESİ YAKALANIR (saha 2026-09-11: "bazen notu kaydedemiyorum").
@@ -210,7 +194,7 @@ export function ObservationNotesModal({
       {numune ? null : (
         <Section title={t("hasta.gozlem.hastaTepkisi")}>
           <ChipRow>
-            {REACTIONS.map((r) => <Chip key={r} label={tepkiEtiketi(t, r)} active={selected.has(r)} onPress={() => toggle(r)} />)}
+            {REACTIONS.map((r) => <Chip key={r} label={reactionLabel(t, r)} active={selected.has(r)} onPress={() => toggle(r)} />)}
           </ChipRow>
         </Section>
       )}

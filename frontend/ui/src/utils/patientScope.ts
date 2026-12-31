@@ -41,11 +41,11 @@ export function canChooseScope(
 }
 
 /** Kayıtların kimin adına yazıldığını anlatan söz: klinikte hekim, araştırmada araştırmacı, evde kişi (2.4.5 #47; "operatör" denmez). */
-export const personTerm = (): { one: string; select: string } => {
+export const personTerm = (): { title: string; one: string; select: string } => {
   const profile = activeProfile();
-  if (profile === "researcher") return { one: i18n.t("hesap.terim.arastirmaci.tekil"), select: i18n.t("hesap.terim.arastirmaci.secin") };
-  if (profile === "pet_owner") return { one: i18n.t("hesap.terim.kisi.tekil"), select: i18n.t("hesap.terim.kisi.secin") };
-  return { one: i18n.t("hesap.terim.hekim.tekil"), select: i18n.t("hesap.terim.hekim.secin") };
+  if (profile === "researcher") return { title: i18n.t("hesap.terim.arastirmaci.baslik"), one: i18n.t("hesap.terim.arastirmaci.tekil"), select: i18n.t("hesap.terim.arastirmaci.secin") };
+  if (profile === "pet_owner") return { title: i18n.t("hesap.terim.kisi.baslik"), one: i18n.t("hesap.terim.kisi.tekil"), select: i18n.t("hesap.terim.kisi.secin") };
+  return { title: i18n.t("hesap.terim.hekim.baslik"), one: i18n.t("hesap.terim.hekim.tekil"), select: i18n.t("hesap.terim.hekim.secin") };
 };
 
 /**

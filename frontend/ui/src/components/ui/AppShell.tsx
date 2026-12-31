@@ -18,7 +18,7 @@ import { isPhoneLayout } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { ShellLayoutProvider } from "@/context/ShellLayoutContext";
 import { Button } from "@/components/ui/Button";
-import { DeviceDot, DeviceStatus, deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
+import { DeviceDot, DeviceStatus, deviceStateText, pressReconnect, useDeviceState } from "@/components/ui/DeviceStatus";
 import { IconButton } from "@/components/ui/IconButton";
 import { MenuDivider, MenuItem, MenuPopup } from "@/components/ui/MenuPopup";
 import { setShellStopSpace, useTopWindow } from "@/components/ui/openWindows";
@@ -603,7 +603,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             />
           ) : null}
           {phone && cihazSurer ? (
-            <MenuItem label={deviceStateText(t, deviceState)} icon={Unplug} accessibilityLabel={t("kabuk.baglanti.yenile")} onPress={reconnect}
+            <MenuItem label={deviceStateText(t, deviceState)} icon={Unplug} accessibilityLabel={t("kabuk.baglanti.yenile")} onPress={() => pressReconnect(t, reconnect)}
               trailing={<DeviceDot state={deviceState} />} testID="profil-menu-baglanti" />
           ) : null}
           {/* SHP-13 a: başlıkta çizilmeyen hekim çipi (telefonda tek kullanıcılı kurulum) burada — hekim penceresi / operatör kaydı yolu kaybolmaz. */}

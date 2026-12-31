@@ -23,7 +23,7 @@ import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { ageLabel, ageYears } from "@/utils/ageRecord";
 import { decimalText } from "@/utils/driveInputs";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
-import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
+import { dropHeldForm, holdFormOnLeave, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 import type { Patient, RouteKey } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
@@ -159,11 +159,16 @@ export function PatientScreen() {
   const lockDraft = useRef<PatientFormDraft | null>(null);
   const returnTo = useRef<{ key: object; route: RouteKey } | null>(null);
   const listTaps = useTapGuard();
+  const account = useRef(session?.email);
+  account.current = session?.email;
   useEffect(() => {
     const route = yeniKayitDonusu?.();
     if (route) returnTo.current = { key: formKey.current, route };
     yeniKayitIste?.(false);
-    return () => { formKey.current = {}; };
+    return () => {
+      holdFormOnLeave(account.current); // YE-1: açık form okuyucusu bu etkiden SONRA kayıtlıdır, sökülürken hâlâ yerindedir
+      formKey.current = {};
+    };
     // Yalnız açılışta: istek tek kullanımlık.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -263,14 +268,19 @@ export function PatientScreen() {
     setIsAdding(true);
   };
   // BG81: oturum istem dışı biterse o ANKİ form okunur (tanıtımın örnek formu değil).
-  useEffect(() => registerOpenForm(() => {
-    const draft = tanitimDeposu.durum().acik ? null : openForm() ?? lockDraft.current;
-    return draft && { profile: userMode, draft };
-  }));
+  useEffect(() => {
+    const drawn = formKey.current;
+    return registerOpenForm(() => {
+      // Kaydedilip kapanan form, ekran yeniden çizilmeden sökülürse açık sayılmaz.
+      const draft = tanitimDeposu.durum().acik ? null : (formKey.current === drawn ? openForm() : null) ?? lockDraft.current;
+      return draft && { profile: userMode, draft };
+    });
+  });
   useEffect(() => {
     // Oturum bitince yarım kalan form: yazanın kimliği gelince açılır (operatörlü cihazda PIN'den sonra; aşağıdaki kimlik etkisi).
     const back = takeHeldForm(session?.email, userMode);
-    if (back?.identity === myEmail) openDraft(back);
+    // «Yeni kayıt» istenerek gelindiyse yarım DÜZENLEME öne geçmez, sırasını bekler.
+    if (back?.identity === myEmail && !(isAdding && back.editingId)) openDraft(back);
     else lockDraft.current = back;
     // Yalnız açılışta: tutulan form bir kez verilir.
     // eslint-disable-next-line react-hooks/exhaustive-deps

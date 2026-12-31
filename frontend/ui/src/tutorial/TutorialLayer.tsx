@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/Button";
 import { GES_WEB_KATMAN } from "@/components/ui/GlobalEmergencyStop";
 import { TopLayer } from "@/components/ui/TopLayer";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { closeAfterTapGuard, useMarkOnClose, useTapGuard } from "@/hooks/useTapGuard";
 import type { Dil } from "@/i18n/lang";
 import { type Design, LARGE_SCALE } from "@/theme/design";
 import { colors, elevation, radius } from "@/theme/tokens";
@@ -106,6 +107,11 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = 
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const tanitim = useTanitimDurumu();
+  const { held, hold } = useTapGuard();
+  const cancelClose = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelClose.current?.(), []);
+  /** Turu bitiren basış: balon kısa süre yerinde kalır, çift basışın ikincisi altındaki sayfaya düşmez. */
+  const closeWith = (close: () => void) => { hold(); cancelClose.current = closeAfterTapGuard(Date.now(), close); };
   if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} bekle={o.formSoruluyor} />;
   const adim = o.adim;
   if (!adim) return null;
@@ -121,8 +127,9 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = 
     o.hedefDokundu(adim.hedef);
   };
   const ileriGoster = !dokunus || ileriAcik || zatenTamam;
+  const last = o.durum.adim >= toplam - 1;
   return (
-    <View style={[s.card, tekSatir && s.cardStrip]} testID="ogretici-balon" accessibilityLiveRegion="polite">
+    <View style={[s.card, tekSatir && s.cardStrip, held && s.closing]} pointerEvents={held ? "box-only" : "auto"} testID="ogretici-balon" accessibilityLiveRegion="polite">
       {tekSatir ? null : <Text style={s.quiet}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>}
       <Text style={[s.message, tekSatir && s.messageStrip]} testID="ogretici-balon-metni">{adim.metin()}</Text>
       {hint ? <Text style={s.quiet} testID="ogretici-hedef-adi">{t("ogretici.hedefAdi", { ad: hint })}</Text> : null}
@@ -133,14 +140,14 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = 
         <Text style={s.warning} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
       ) : null}
       <View style={s.actions}>
-        <Button variant="ghost" size="lg" label={t("ogretici.atla")} onPress={o.atla} testID="ogretici-atla" />
+        <Button variant="ghost" size="lg" label={t("ogretici.atla")} onPress={() => closeWith(o.atla)} testID="ogretici-atla" />
         <View style={s.actionsEnd}>
           {o.durum.adim > 0 ? (
             <Button variant="secondary" size="lg" icon={<ChevronLeft />} label={t("ortak.geri")} onPress={o.geri} testID="ogretici-geri" />
           ) : null}
           {ileriGoster ? (
-            <Button size="lg" onPress={gec} testID="ogretici-ileri"
-              label={o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")} />
+            <Button size="lg" onPress={() => (last ? closeWith(gec) : gec())} testID="ogretici-ileri"
+              label={last ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")} />
           ) : o.durum.yanlis >= BENIM_YERIME_ESIGI ? (
             <Button size="lg" label={t("ogretici.benimYerimeYap")} testID="ogretici-benim-yerime"
               onPress={() => {
@@ -334,6 +341,7 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
   useEffect(() => (saglayici ? tanitimDeposu.seridiBagla() : undefined), [saglayici]);
   useAdimOlaylari(o, olcucu, acik);
 
+  useMarkOnClose(acik); // tur kapandı: altındaki ekranın Başlat'ı çift basışın ikincisini almaz
   const kapanis = !acik ? o?.kapanis ?? null : null;
   const balonAkista = acik && !olcucu.olcer;
   const native = useNativeTarget(o?.adim ?? null, balonAkista); // DA-41
@@ -399,6 +407,7 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
 const createStyles = (d: Design) =>
   StyleSheet.create({
     fill: { flex: 1 },
+    closing: { opacity: 0.6 },
     blocker: { position: "absolute" },
     dimmed: { backgroundColor: colors.scrim },
     ring: { position: "absolute", borderWidth: 3, borderColor: colors.accent, borderRadius: radius.control + RING_OUTSET },

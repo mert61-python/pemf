@@ -161,3 +161,15 @@ it("telefonda bobinler 'Bağlı bobin 7 / 7' satırına basınca açılır; list
   expect(satir().props.accessibilityRole).toBeUndefined();
   expect(satir().props.accessibilityLabel).toBe("Bağlı bobin: 0 / 7");
 });
+
+it("süren seans toplamın yanında ayrı yazar ve tamamlanma oranını düşürmez; seans yokken yazmaz", async () => {
+  mockApiGet.mockImplementation(async (path: string) => (path === "/kpi/summary" ? { ...OZET(5), completedSessions: 3, stoppedSessions: 1 } : null));
+  const u = render(<KpiDashboardScreen />);
+  await bekle();
+  expect(u.getByLabelText("Toplam seans: 5 (1 sürüyor)")).toBeTruthy();
+  expect(u.getByLabelText("Tamamlanma: %75")).toBeTruthy();
+  mockApiGet.mockImplementation(async (path: string) => (path === "/kpi/summary" ? { ...OZET(1), completedSessions: 0 } : null));
+  const first = render(<KpiDashboardScreen />);
+  await bekle();
+  expect(first.getByLabelText("Tamamlanma: —")).toBeTruthy(); // biten seans yokken oran uydurulmaz
+});

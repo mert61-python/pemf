@@ -15,11 +15,13 @@ jest.mock("@/hooks/useResponsive", () => ({
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 30, bottom: 0, left: 0, right: 0 }) }));
 
 import React, { useRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
 import { STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
+import { platformConfirm } from "@/services/apiClient";
 
 type Measure = (x: number, y: number, w: number, h: number) => void;
 let show: ReturnType<typeof useToast>["showToast"];
@@ -33,6 +35,7 @@ function Stop() {
 const WINDOW = 844;
 const HEIGHT = 60;
 const stop = { top: 0, height: 62 };
+const row = { top: 0, height: 48 };
 let u: ReturnType<typeof render>;
 let message = "";
 const box = () => {
@@ -49,10 +52,13 @@ beforeEach(() => {
   pending.length = 0;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   jest.spyOn((View as any).prototype, "measureInWindow").mockImplementation(function (this: any, cb: unknown) {
-    const answer = () => (this.props?.testID === "durdur" ? (cb as Measure)(16, stop.top, 352, stop.height) : (cb as Measure)(0, WINDOW - bottom() - HEIGHT, 390, HEIGHT));
+    const answers = StyleSheet.flatten(this.props?.style)?.justifyContent === "flex-end"; // sorunun düğme satırı
+    const answer = () => (this.props?.testID === "durdur" ? (cb as Measure)(16, stop.top, 352, stop.height)
+      : answers ? (cb as Measure)(20, row.top, 350, row.height) : (cb as Measure)(0, WINDOW - bottom() - HEIGHT, 390, HEIGHT));
     if (late) pending.push(answer); else answer();
   });
-  u = render(<ToastProvider><Reader /><Stop /></ToastProvider>);
+  row.top = 0;
+  u = render(<ToastProvider><ApprovalDialogProvider><Reader /><Stop /></ApprovalDialogProvider></ToastProvider>);
 });
 afterEach(() => jest.restoreAllMocks());
 const open = async (text: string) => { message = text; await act(async () => void show(text)); };
@@ -90,4 +96,20 @@ it("bilgisayarda ileti üst çubuktadır, ölçülmez", async () => {
   await open("Kaydedildi");
   expect(bottom()).toBeUndefined();
   expect(measured).not.toHaveBeenCalled();
+});
+
+it("KRİTİK: çok kısa pencerede ileti silme sorusunun düğmelerini örtmez; soru ileti dururken açılsa da; soru kapanınca ileti yerine döner", async () => {
+  jest.replaceProperty(Platform, "OS", "android"); // iPhone'da soru sistemin kendi penceresidir
+  await open("Tüm bobinler durduruldu");
+  const usual = bottom();
+  row.top = WINDOW - usual - HEIGHT;
+  let answer: Promise<boolean> | undefined;
+  await act(async () => { answer = platformConfirm("Hastayı sil", "Pamuk silinsin mi?", undefined, { tehlikeli: true }); });
+  expect(WINDOW - bottom()).toBe(row.top - STOP_BAR_GAP);
+  await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); // soru ilk 0,4 sn basış almaz
+  await act(async () => { fireEvent.press(u.getByTestId("onay-penceresi-vazgec")); });
+  await expect(answer).resolves.toBe(false);
+  await act(async () => { await new Promise((r) => setTimeout(r, 550)); });
+  await open("Kaydedildi");
+  expect(bottom()).toBe(usual);
 });

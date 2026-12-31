@@ -18,6 +18,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import type { ConnectionState } from "@/types/domain";
 import { espEtkinMi } from "@/services/coilVisibility";
+import { emitToast } from "@/services/toastBridge";
 import { useTranslation } from "react-i18next";
 
 interface GatewayInfo {
@@ -72,7 +73,10 @@ export function GatewayStatusPanel() {
       setGwInfo(data);
       setGwAlindi(true);
     }
+    return data !== null;
   }, []);
+  /** Düğmeye basıldı: değerler aynı kalsa da sonuç söylenir (YE-6). */
+  const pressRefresh = async () => (await refresh() ? emitToast(t("ortak.guncellendi"), "success") : emitToast(t("ortak.guncellenemedi"), "error"));
 
   useEffect(() => {
     refresh();
@@ -98,7 +102,7 @@ export function GatewayStatusPanel() {
     <Panel
       title={t("ayarlar.sistemDurumu.baslik")}
       action={
-        <IconButton label={t("ayarlar.sistemDurumu.yenileEtiketi")} onPress={refresh}>
+        <IconButton label={t("ayarlar.sistemDurumu.yenileEtiketi")} onPress={() => void pressRefresh()}>
           <RefreshCw color={colors.textSecondary} size={d.control.icon} />
         </IconButton>
       }

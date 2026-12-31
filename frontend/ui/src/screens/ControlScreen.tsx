@@ -15,7 +15,7 @@ import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
 import { COMPACT_CONTENT } from "@/theme/layout";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { markScreenChange, screenJustChanged, useTapGuard } from "@/hooks/useTapGuard";
+import { markScreenChange, screenJustChanged, useTapGuard, windowJustClosed } from "@/hooks/useTapGuard";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CloseButton } from "@/components/ui/CloseButton";
@@ -80,7 +80,6 @@ import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
-import { cihazYok } from "@/utils/homeView";
 import { useHeldSpace } from "@/hooks/useHeldSpace";
 import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cabinContent } from "@/utils/cabinContent";
@@ -90,7 +89,7 @@ import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@
 import { estopTeyitsizMi, useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { seansSureMetni } from "@/utils/sessionRow";
-import { latchNotice, startLockReason } from "@/services/latchNotice";
+import { boardMissingReason, latchNotice, startLockReason } from "@/services/latchNotice";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 // TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
@@ -205,6 +204,8 @@ export function ControlScreen() {
     setActiveTab(sekme);
     kontrolHafizasinaYaz(kontrolHafizasi, "sekme", sekme);
   }, [kontrolHafizasi]);
+  /** Hasta listesinden seçime çift basışın ikincisi, liste kapanınca sekmeye düşer: işlenmez. */
+  const pressTab = (tab: TabKey) => { if (!windowJustClosed()) sekmeSec(tab); };
   // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
   const [hastaIstendi, setHastaIstendi] = useState(false);
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
@@ -1112,7 +1113,8 @@ export function ControlScreen() {
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
 
   // 2.4.5 #9: cihaz kilitliyken sunucu her başlatmayı reddeder → Başlat'lar kapalı, nedeni üstlerinde (karar her çizimde canlı durumdan).
-  const baslatKapali = baglantiYok || mandalAktif;
+  const kartYok = boardMissingReason(snapshot, { wsConnected: !baglantiYok, haveRealData });
+  const baslatKapali = baglantiYok || mandalAktif || kartYok !== null;
   const kilitMetni = startLockReason(snapshot.estopMandali);
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
@@ -1120,8 +1122,8 @@ export function ControlScreen() {
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
   ) : kilitMetni ? (
     <LockReason text={kilitMetni} testID="kontrol-once-kilit" />
-  ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
-    <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
+  ) : kartYok ? (
+    <LockReason text={kartYok} testID="kontrol-cihaz-yok" />
   ) : null;
   /** Kapalı "Otomatik Seansı Başlat"ın nedeni hemen üstünde (DA-07 · tasarım s. 20): bağlantı → hasta → hedef / boş alan. */
   const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (
@@ -1571,7 +1573,7 @@ export function ControlScreen() {
         columnsWhenLow
         testID="kontrol-sutunlar"
         head={etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
-          <Tabs value={activeTab} onChange={sekmeSec} testID="kontrol-sekmeler" items={[
+          <Tabs value={activeTab} onChange={pressTab} testID="kontrol-sekmeler" items={[
             // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
             { key: "automatic", label: t("kontrol.sekme.hazirAyar"), shortLabel: t("kontrol.sekme.hazirAyarKisa"), icon: <BookOpen />, testID: "kontrol-sekme-automatic" },
             { key: "manual", label: t("kontrol.sekme.manuel"), icon: <SlidersHorizontal />, testID: "kontrol-sekme-manual" },

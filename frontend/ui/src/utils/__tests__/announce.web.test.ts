@@ -5,7 +5,7 @@
 /** GK6 YENİ-9: react-native-web'in duyuru işlevi boştur → tarayıcıda gizli canlı bölgeye yazılır. */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 
-import { ANNOUNCE_DELAY_MS, announce } from "@/utils/announce";
+import { ANNOUNCE_DELAY_MS, ANNOUNCE_KEEP_MS, announce } from "@/utils/announce";
 
 const regions = () => [...document.querySelectorAll<HTMLElement>('[role="status"]')];
 beforeEach(() => { jest.useFakeTimers(); document.body.innerHTML = ""; });
@@ -26,6 +26,16 @@ it("aynı metin ikinci kez de söylenir (bölge boşalıp yeniden dolar); bölge
   expect(regions().map((r) => r.textContent)).toEqual([""]);
   jest.advanceTimersByTime(ANNOUNCE_DELAY_MS);
   expect(regions().map((r) => r.textContent)).toEqual(["Seans başladı"]);
+});
+
+it("KRİTİK: söylenen metin sayfada kalmaz (önceki hastanın adı okuyucuya yeniden okunmasın); yeni duyuru eskisinin süresiyle silinmez", () => {
+  announce("Pamuk için seans başladı");
+  jest.advanceTimersByTime(ANNOUNCE_KEEP_MS);
+  announce("Boncuk için seans başladı");
+  jest.advanceTimersByTime(ANNOUNCE_DELAY_MS + ANNOUNCE_KEEP_MS - 1);
+  expect(regions()[0].textContent).toBe("Boncuk için seans başladı");
+  jest.advanceTimersByTime(1);
+  expect(regions()[0].textContent).toBe("");
 });
 
 it("art arda iki duyuruda son metin kalır", () => {

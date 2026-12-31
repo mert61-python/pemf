@@ -19,9 +19,13 @@ let changedAt = -Infinity;
 export const markScreenChange = (): void => { changedAt = Date.now(); };
 /** İçerik az önce mi değişti — çift basışın ikincisi, yerine gelen düğmeye gidebilir. */
 export const screenJustChanged = (): boolean => withinTapGuard(changedAt);
+let closedAt = -Infinity;
+const markClosed = (): void => { markScreenChange(); closedAt = Date.now(); };
+/** Bir pencere ya da açılır liste az önce mi kapandı: ekranın öteki değişmelerini (sekme, bobin kartı) saymaz. */
+export const windowJustClosed = (): boolean => withinTapGuard(closedAt);
 /** Pencere ya da açılır liste kapanınca (sökülünce de) altındaki ekran parmağın altına gelir. */
 export function useMarkOnClose(open: boolean): void {
-  useLayoutEffect(() => (open ? markScreenChange : undefined), [open]);
+  useLayoutEffect(() => (open ? markClosed : undefined), [open]);
 }
 
 /** `pressedAt` (`Date.now()`) anındaki basıştan `TAP_GUARD_MS` geçince kapatır; süre dolduysa hemen (sunucu yanıtı zaten o kadar sürdü).

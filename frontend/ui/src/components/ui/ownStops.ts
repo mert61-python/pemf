@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Ekranların kendi durdurma düğmeleri (`KendiDurdurmaIsareti hedef`) — kısa ileti (`ToastProvider`) onları örtmemek için yerlerini buradan ölçer
- * (2.4.5 #3). Yalnız ileti yer değiştirir; düğmelerin yeri, görünürlüğü ve basılabilirliği buna bağlı değildir.
+ * Ekranların kendi durdurma düğmeleri (`KendiDurdurmaIsareti hedef`) ve açık sorunun yanıt düğmeleri (`ApprovalDialogProvider`) — kısa ileti
+ * (`ToastProvider`) onları örtmemek için yerlerini buradan ölçer (2.4.5 #3). Yalnız ileti yer değiştirir; düğmelerin yeri, görünürlüğü ve
+ * basılabilirliği buna bağlı değildir.
  */
 import type { Olculebilir } from "@/utils/visibleArea";
 

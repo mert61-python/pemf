@@ -21,6 +21,12 @@
     "kabinAciliyor": "Kabin kamerası açılıyor…",
     "kabinOnizleme": "Kabin kamerası canlı görüntüsü",
     "kabinRozet": "KABİN KAMERASI · CANLI",
+    "kameraAcilamadi": {
+      "izin": "Kamera izni kapalı. Windows Ayarları › Gizlilik ve güvenlik › Kamera'dan masaüstü uygulamalarına izin verin, sonra Tekrar Dene'ye basın.",
+      "mesgul": "Kamerayı başka bir program kullanıyor olabilir. O programı kapatın, sonra Tekrar Dene'ye basın.",
+      "telefon": "Kamera açılamadı. Kamerayı kullanan başka uygulamayı kapatın, sonra Tekrar Dene'ye basın.",
+      "yok": "Kamera bulunamadı. Kameranın takılı olduğunu kontrol edin, sonra Tekrar Dene'ye basın."
+    },
     "kameraAktif": "KAMERA AKTİF",
     "kamerayiCevir": "Kamerayı çevir",
     "kayitNotu": "Canlı görüntü ve sonuçları kaydedilmez. Kaydetmek için bir fotoğrafı değerlendirin.",
@@ -1520,7 +1526,7 @@
         "yavas": "konum ölçümü bu bilgisayarda çok uzun sürdü"
       },
       "surdur": "Sürdür",
-      "surdurEtiket": "Sürüşü sürdür (operatör onayı)"
+      "surdurEtiket": "Sürüşü sürdür (onayınızla)"
     },
     "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     "konumlandiYuzdesiz": "{{ad}} konumlandı · öneri hesaplanıyor…",

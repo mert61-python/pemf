@@ -241,3 +241,35 @@ it("kayıtlı oturum açılışta reddedilirse de neden yazar; ileti iki dilde",
   await act(async () => { await mockSignOut(); });
   expect(u.getByTestId(NEDEN)).toBeTruthy();
 });
+
+describe("YE-1: menüden başka bölüme geçince", () => {
+  const go = (route: string) => act(async () => { mockGit(route); });
+
+  it("KRİTİK SIRA: yarım form dönünce olduğu gibi açılır, bir kez; kaydedilince ya da boşsa geri gelmez", async () => {
+    const u = await kur();
+    await yarimForm(u);
+    await go("dashboard");
+    expect(kutu(u)).toBeUndefined();
+    await go("patients");
+    expect(form(u)).toEqual(["Mia", "Ayşe"]);
+    await kaydet(u);
+    expect(mockPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ id: "h1", owner: "Ayşe" }), expect.anything(), expect.anything());
+    await go("dashboard");
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+    await act(async () => void fireEvent.press(u.getByText("Yeni Hasta Kayıt"))); // açıldı, hiçbir şey yazılmadı
+    expect(kutu(u)).toBe("");
+    await go("dashboard");
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
+
+  it("KRİTİK: form ekrandayken bilerek çıkılırsa saklanmaz; aynı hesap yeniden girince boş", async () => {
+    const u = await kur();
+    await yarimForm(u);
+    await act(async () => { await mockCikis(); });
+    await gir(u);
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
+});

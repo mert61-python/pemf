@@ -256,7 +256,7 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.getByTestId("kontrol-cihaz-yok")).toBeTruthy();
   });
 
-  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, takılınca kalkar; düğmenin kilidi değişmez", async (sekme) => {
+  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, düğme sönüktür (YE-3: basınca «Hasta seçilmedi» deyip asıl engeli gizliyordu); takılınca ikisi de kalkar", async (sekme) => {
     mockMemory.current = { sekme };
     mockHasta = { id: "h9", name: "Tarçın" };
     const u = await open();
@@ -267,10 +267,11 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     mockSnap.stm = "warning";
     u.rerender(<ControlScreen />);
     expect(u.getByTestId("kontrol-cihaz-yok")).toHaveTextContent("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
-    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(true);
     mockSnap.stm = "online";
     u.rerender(<ControlScreen />);
     expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
   });
 
   it("KARŞIT: Manuel'de Başlat açık kalır; hasta yokken basınca uyarı ve hızlı seçim (UX-031 AYNEN)", async () => {
