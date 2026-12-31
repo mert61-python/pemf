@@ -19,3 +19,13 @@ it("KRİTİK: ✕'te ölçülen yer tutulur; `release` olan ilk çizimde bile yo
   h.rerender({ release: false });
   expect(h.result.current.space).toBeNull();
 });
+
+it("kapatılan satırın yerine gelen yeni satır kendiliğinden giderse eski boşluk geri gelmez", () => {
+  const h = renderHook(() => useHeldSpace(false));
+  const olc = (height: number) => h.result.current.measure({ nativeEvent: { layout: { x: 0, y: 0, width: 300, height } } } as never);
+  act(() => olc(64));
+  act(() => h.result.current.hold());
+  expect(h.result.current.space).not.toBeNull();
+  act(() => olc(40)); // yeni satır çizildi; ✕'e basılmadan gider
+  expect(h.result.current.space).toBeNull();
+});
