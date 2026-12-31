@@ -610,6 +610,19 @@ def _canli_tedavi_durumu_sizmaz():
 
 
 @pytest.fixture(autouse=True)
+def _sensor_birikimi_sizmaz():
+    """Seansın yazılmayı bekleyen sensör satırları ve dakika birikimi (`_sensor_sample_buffer`, `_minute_acc`) modül-geneldir: bırakan testten
+    sonra kapanan ilk seansa bir satır fazla yazılıyordu (karışık sıra buldu). Kapı: test_CT3b_ai_pro_drive_accounting_no_test_leak.py"""
+    yield
+    api = sys.modules.get("pemf_backend.api.api_server")
+    if api is not None:
+        with api._sensor_sample_buffer_lock:
+            api._sensor_sample_buffer.clear()
+        with api._minute_acc_lock:
+            api._minute_acc.clear()
+
+
+@pytest.fixture(autouse=True)
 def _ai_pro_surus_muhasebesi_sizmaz():
     """CT3 (istem 66, ilk GitHub koşusu @ 6d1ebb75): YS2 a'nın AI Pro sürüş muhasebesi (`pemf_backend.ai.ai_pro_drive_accounting.
     _kayitlar`, anahtar = `db_session_id`) modül-geneldir. AI Pro döngüsünü (`basla`) koşturup seansı tek kapanış yolundan

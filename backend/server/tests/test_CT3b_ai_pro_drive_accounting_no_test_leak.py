@@ -70,3 +70,16 @@ def test_2_next_test_gets_a_fresh_provider():
 
     saglayici = ai_pro_target.saglayici_al("fantom")
     assert saglayici._kimlikler == [] and "yukle" not in vars(saglayici)
+
+
+def test_1_sensor_rows_of_an_open_session_are_left_behind():
+    from pemf_backend.api import api_server as api
+
+    api._sensor_sample_buffer.append({"coil_id": "1"})
+    api._minute_acc[1] = {"n": 5, "t_sum": 150.0, "t_n": 5}
+
+
+def test_2_next_test_starts_without_sensor_rows():
+    from pemf_backend.api import api_server as api
+
+    assert (api._sensor_sample_buffer, api._minute_acc) == ([], {})

@@ -48,7 +48,7 @@ def test_gun_sabit_yazilmis():
 def test_gece_yarisi():
     once = date.today(); time.sleep(0.6); assert date.today() == once
 def test_yerel_saat():
-    assert datetime.fromtimestamp(0).hour == {datetime.fromtimestamp(0).hour}
+    assert datetime.fromtimestamp(0).hour == 0
 def test_sira_1(): GORULEN.append(1)
 def test_sira_2(): assert GORULEN == [1]
 """
@@ -65,7 +65,8 @@ class _Test:
 
 
 def _ortam(**kosul: str) -> dict:
-    return {**{k: v for k, v in os.environ.items() if k not in _KOSUL_ADLARI}, **kosul}
+    """Dış koşunun koşulu iç koşuya geçmez; saat dilimi verilmediyse UTC."""
+    return {**{k: v for k, v in os.environ.items() if k not in _KOSUL_ADLARI}, "TZ": "UTC0", **kosul}
 
 
 def _kos(tmp_path, **kosul: str) -> tuple[set[str], str]:
@@ -96,13 +97,14 @@ def test_KRITIK_kosulsuz_kosuda_orneklerin_hepsi_yesil(tmp_path):
     "kosul,beklenen",
     [
         ({"TESTKIT_CLOCK": "+800d"}, {"test_gun_sabit_yazilmis"}),
-        ({"TESTKIT_CLOCK": f"{date.today().isoformat()}T23:59:59.7@test"}, {"test_gece_yarisi"}),
+        ({"TESTKIT_CLOCK": "BUGÜNT23:59:59.7@test"}, {"test_gece_yarisi"}),
         ({"TZ": "KIR-14"}, {"test_yerel_saat"}),
         ({"TESTKIT_SEED": "2"}, {"test_sira_2"}),
     ],
     ids=["gun", "gece-yarisi", "saat-dilimi", "sira"],
 )
 def test_KRITIK_her_kosul_kendi_bozuk_ornegini_kirmizi_yapar(tmp_path, kosul, beklenen):
+    kosul = {ad: deger.replace("BUGÜN", date.today().isoformat()) for ad, deger in kosul.items()}
     dusen, cikti = _kos(tmp_path, **kosul)
     assert dusen == beklenen, cikti
     if set(kosul) != {"TZ"}:
