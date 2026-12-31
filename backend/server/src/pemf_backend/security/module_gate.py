@@ -218,8 +218,7 @@ def check(request: Request, ai_pro_model: str | None = None) -> None:
         logger.error("Erişim kapısı bu uca takılmamış, istek AÇIK bırakıldı: %s", request and request.url.path)
         return
     module, part = ai_pro_target(ai_pro_model) if gate.module == AI_PRO else (gate.module, gate.part)
-    if gate.module != AI_PRO or module is not None:
-        _apply(request, module, part, gate.permission)
+    _apply(request, module, part, gate.permission)
 
 
 async def check_async(request: Request) -> None:

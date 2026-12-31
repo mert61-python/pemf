@@ -6813,7 +6813,8 @@ def _model_hazir_mi(rel_yol: str | None) -> tuple[str, str]:
         # 4B-3.6: `yan_dosya_coz` modül-yanı dosyayı bütünlük sağlamasız döndürür (kökten gelen `find_installed_model`'de
         # süzülür) → kesik modül-yanı ONNX "ok" görünüp çıkarımda (modül-yanı ÖNCE) düşüyordu. Seçilen dosya aynı süzgeçten geçer.
         if not _model_integrity_ok(_P(yol), rel_yol):  # D3.48: beklenen özet (yan dosya / takipli manifest) dahil
-            return "model_yok", f"{rel_yol} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {yol}"
+            # Uç kimlik istemez: tam yol (kullanıcı klasörü) yanıta girmez, günlükte durur (`_model_integrity_ok`).
+            return "model_yok", f"{rel_yol} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık)"
         return "ok", ""
     except Exception as e:
         return "model_yok", _kok_neden_zinciri(e)

@@ -12567,11 +12567,15 @@
      ]
     },
     {
-     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık)",
      "gerekce": "tanılama çıktısı (destek alanı `model_yok` ayrıntısı) — kod + ayrıntı, kullanıcı iletisi değil",
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "gerekce": "TR DEĞİŞTİ — 2.4.5: herkese açık uçta bilgisayardaki tam klasör yolu yazılmıyor; eski metin yalnız TR tabanında durur"
     },
     {
      "metin": "Fantom/petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6).",
@@ -12664,6 +12668,13 @@
    "metin": 83,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "'{{patient_name}}' adlı hasta için seans bulunamadı",
+     "gerekce": "günlük iletisi (`NoSessions`); kullanıcı metni `gecmis.hata.hastaSeansiYok`",
+     "turler": [
+      "cagri"
+     ]
+    },
     {
      "metin": "ReportLab kütüphanesi gerekli. 'pip install reportlab' komutunu çalıştırın.",
      "gerekce": "geliştirici hata iletisi (kurulum bağımlılığı; ImportError) — operatör arayüzüne ulaşmaz",

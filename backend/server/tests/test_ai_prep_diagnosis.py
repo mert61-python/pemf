@@ -170,6 +170,17 @@ def test_KARSIT_KANIT_hazirlik_ucu_yol_SIZDIRMAZ(client):
     assert "C:\\" not in g and "/Users/" not in g and "AppData" not in g
 
 
+def test_damaged_model_is_reported_without_its_folder(client, monkeypatch):
+    """Doğrulanamayan model dosyasının tam yolu (kullanıcı adı dahil) bu herkese açık uçtan sızıyordu (2.4.5)."""
+    from pemf_backend.ai import model_downloader
+
+    monkeypatch.setattr(model_downloader, "_model_integrity_ok", lambda path, name: False)
+    monkeypatch.setattr(model_downloader, "yan_dosya_coz", lambda side, name: __file__)
+    answer = client.get("/api/ai/hazirlik").text
+    assert "bütünlük sağlaması başarısız" in answer
+    assert "test_ai_prep_diagnosis" not in answer and ":\\" not in answer
+
+
 # ── 4) spec: paket METADATA'sı (ölçülen kök neden) ───────────────────────────
 def test_KRITIK_spec_paket_METADATASINI_topluyor():
     """ÖLÇÜLEN KÖK NEDEN (2026-08-27): frozen EXE'de scratch modülü

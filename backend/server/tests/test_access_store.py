@@ -331,6 +331,9 @@ def test_half_written_file_falls_back_to_its_copy(world):
         whole = broken.read_bytes()
         broken.write_bytes(whole[: len(whole) // 2])
         assert _wound(world) == "clinic_not_licensed"
+        world.restart()
+        broken.unlink()  # hiç yazılmamış / silinmiş kopya
+        assert _wound(world) == "clinic_not_licensed"
         broken.write_bytes(whole)
 
 

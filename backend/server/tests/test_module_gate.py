@@ -159,6 +159,13 @@ def test_person_without_a_clinic_has_no_role_to_ask():
     assert _answer(owner, **_WOUND) == (402, "module_not_licensed", "clinic_not_licensed")
 
 
+def test_only_a_clinic_that_is_said_to_be_closed_is_closed():
+    """Yanıtta `active` yoksa klinik kapalı sayılmaz (yanlış kilitlemek yanlış açmaktan kötü)."""
+    who = person()
+    clinic = {"id": "c-1", "name": "Mavi Klinik"}
+    assert _answer(replace(who, access={**who.access, "clinic": clinic}), **_WOUND) is None
+
+
 def test_general_switch_in_the_database_opens_everything_for_everyone():
     assert _answer(replace(person({"yara": "none"}, permissions=(), clinic=False), lock_off=True), **_WOUND) is None
     assert _answer(replace(NOBODY, lock_off=True), permission="record.delete") is None

@@ -60,5 +60,6 @@ AI_PRO_TARGETS = {
 
 
 def ai_pro_target(model: str | None) -> tuple[str | None, str | None]:
-    """Hedef modelinin (modül, parça) ikilisi. Tanınmayan ad → (None, None): kapı karışmaz, ucun kendi denetimi 422 döner."""
+    """Hedef modelinin (modül, parça) ikilisi. Tanınmayan ad → (None, None); uç onu kapıdan önce 422 ile
+    geri çevirir."""
     return AI_PRO_TARGETS.get((model or "kedi").strip().lower(), (None, None))
