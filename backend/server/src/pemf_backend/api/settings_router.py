@@ -19,7 +19,7 @@ _settings_file = _app_data_dir / "system_settings.json"
 _settings_lock = threading.Lock()  # Audit P3: eş-zamanlı POST'lar system_settings.json'u bozmasın
 
 from pemf_backend.common.production_config_manager import get_production_config, kayit_reddi_mi
-from pemf_backend.common.temp_files import new_temp_file
+from pemf_backend.common.temp_files import new_temp_file, replace_when_free
 
 # NOT: E-posta (Gmail/SMTP) rapor gönderimi KALDIRILDI — raporlar artık mobil "Paylaş"
 # butonuyla (expo-sharing) paylaşılıyor. Bu router yalnız klinik adı / BLE MAC / MQTT ayarını tutar.
@@ -112,7 +112,7 @@ def save_settings(data: dict):
         try:
             with os.fdopen(_fd, "w", encoding="utf-8") as f:
                 json.dump(save_data, f, ensure_ascii=False, indent=2)
-            os.replace(_tmp, _settings_file)
+            replace_when_free(_tmp, _settings_file)
         except Exception:
             try:
                 os.unlink(_tmp)

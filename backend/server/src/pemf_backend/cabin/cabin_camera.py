@@ -39,7 +39,7 @@ import threading
 import time
 from pathlib import Path
 
-from pemf_backend.common.temp_files import new_temp_file
+from pemf_backend.common.temp_files import new_temp_file, replace_when_free
 
 KAMERA_DOSYASI = "kabin_kamerasi.json"
 ORTAM_DEGISKENI = "PEMF_KABIN_KAMERASI"
@@ -144,7 +144,7 @@ def kamera_sec(indeks) -> dict:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump({"indeks": i, **({"kimlik": kimlik} if kimlik else {})}, f, ensure_ascii=False)
-        os.replace(gecici, kok / KAMERA_DOSYASI)
+        replace_when_free(gecici, kok / KAMERA_DOSYASI)
     except Exception:
         try:
             os.unlink(gecici)

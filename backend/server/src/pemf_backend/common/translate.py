@@ -33,7 +33,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from pemf_backend.common.temp_files import new_temp_file
+from pemf_backend.common.temp_files import new_temp_file, replace_when_free
 
 DILLER = ("tr", "en")
 YEDEK_DIL = "tr"
@@ -150,7 +150,7 @@ def cihaz_dili_yaz(dil: str) -> str:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump({"dil": d}, f)
-        os.replace(gecici, kok / CIHAZ_DILI_DOSYASI)
+        replace_when_free(gecici, kok / CIHAZ_DILI_DOSYASI)
     except Exception:
         try:
             os.unlink(gecici)
