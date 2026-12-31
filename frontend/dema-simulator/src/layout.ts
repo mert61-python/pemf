@@ -78,5 +78,7 @@ export function installLayout(): void {
   const bar = find('.topbar'), files = find('.file-anchor');
   bar.append(files, el('project-file'));
   find('.top-actions:has(#solver)').hidden = true;
-  el('studio-credit').prepend(el('brand-home'));
+  const brand = el('brand-home');
+  brand.setAttribute('aria-label', `${t('credit')} · ${t('nav.back')}`);
+  el('studio-credit').prepend(brand);
 }
