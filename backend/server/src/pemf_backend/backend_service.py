@@ -969,6 +969,8 @@ DONANIM_BOSTA_S = 60.0
 #: Y843: yazımı yarıda kesilen (konuşmayan) kartın yoklama aralığı ve yazıldıktan sonra yeniden bağlanması için en az beklenecek süre (sn).
 DONANIM_YARIM_YOKLAMA_S = 3.0
 DONANIM_ONARIM_BEKLEME_S = 30.0
+#: Y843: yeni takılan kart bu kadar (sn) susmadan yarım sayılıp yazılmaz — sağlam kart açılıp el sıkışana dek de sessizdir.
+DONANIM_SESSIZLIK_S = 12.0
 
 
 def _internet_var() -> bool:
@@ -1066,6 +1068,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
     def _baglandi(_olay) -> None:
         with kilit:
             hal["baglanti"] += 1
+        fm.kart_takildi()
         _karar("STM el sıkışması (hardware.stm.connected)")
 
     def _koptu(_olay) -> None:
@@ -1077,6 +1080,9 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
         """Y843: yazımı yarıda kesilen kart konuşmaz → bağlantı olayı gelmez. Kaydı duruyorsa ve kart bağlı değilse aralıkla onarılır."""
         while True:
             time.sleep(DONANIM_YARIM_YOKLAMA_S)
+            if fm.yarim_kart_konustu(getattr(core, "stm_banner_isareti", lambda: 0)()):
+                _karar("yarım kalan kart yeniden konuştu")
+                continue
             if getattr(core, "stm_is_connected", False) or not fm.yarim_kart_var():
                 continue
             with karar_kilidi:
@@ -1136,7 +1142,7 @@ def _yarim_karti_onar_safe(core, logger: logging.Logger) -> None:
         return None
 
     try:
-        if fm.yarim_karti_onar(BannerKaynagi(isaret=core.stm_banner_isareti, bekle=_bekle)):
+        if fm.yarim_karti_onar(BannerKaynagi(isaret=core.stm_banner_isareti, bekle=_bekle), DONANIM_SESSIZLIK_S):
             logger.info("Donanım güncellemesi: yazımı yarıda kesilen kart onarıldı")
     except Exception:  # noqa: BLE001 — bir sonraki yoklamada yeniden denenir
         logger.warning("Donanım güncellemesi: yazımı yarıda kesilen kart onarılamadı", exc_info=True)

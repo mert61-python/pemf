@@ -12894,6 +12894,20 @@
      "turler": [
       "sabit"
      ]
+    },
+    {
+     "metin": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır.",
+     "gerekce": "katalog okunamazsa yedek; metin `firmware.yarimEngeli` ile TR + EN (Y843)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "cihaz meşgul",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "donus"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -14878,6 +14892,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "KARTA DOKUNULMADI: {{engel}}",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -16773,6 +16794,13 @@
     {
      "metin": "ertelenen denetim yeniden ({{neden}})",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir (operatöre gitmez)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "yarım kalan kart yeniden konuştu",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
      "turler": [
       "cagri"
      ]

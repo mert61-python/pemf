@@ -421,6 +421,10 @@ def test_KRITIK_Y843_yarim_kart_KILITLIYKEN_yazilmaz_ekran_kilidi_soyler(y):
     assert y.fm.yarim_karti_onar(y.kaynak) is False and y.kart.yazilan == [] and len(y.soru) == soru
     assert y.ekran() == _ekran("guncellenecek", "kilidi_ac", kart="", hedef=YENI)
     y.cihaz.kilit["kapali"] = False
+    with y.mp.context() as m:  # yarıda kalan başlatma denemesi canlı durumda birkaç saniye «sürülüyor» görünür
+        m.setattr(y.um, "_has_active_treatment", lambda: True)
+        assert y.fm.yarim_karti_onar(y.kaynak) is False and y.kart.yazilan == []
+        assert y.ekran()["durum"] == "yarim_kaldi", "konuşmayan karta «seans bitince yapılır» yazıldı"
     assert y.fm.yarim_karti_onar(y.kaynak) is True
 
 
@@ -582,8 +586,8 @@ def test_KRITIK_Y843_konusmayan_yarim_kart_NOBETI(tetik, monkeypatch):  # noqa: 
     monkeypatch.setattr(tetik.fm, "yarim_kart_var", lambda: var[0])
     tetik.core.stm_banner_isareti = lambda: 0
 
-    def _onar(_kaynak):
-        onarim.append(1)
+    def _onar(_kaynak, sessizlik_s):
+        onarim.append(sessizlik_s)
         if len(onarim) == 1:
             raise RuntimeError("sahte")
         var[0] = len(onarim) < 3
@@ -600,7 +604,7 @@ def test_KRITIK_Y843_konusmayan_yarim_kart_NOBETI(tetik, monkeypatch):  # noqa: 
     tetik.core.stm_is_connected = False
     assert _bekle(lambda: len(onarim) == 3), "nöbet hatadan sonra durdu ya da onarımı denemedi"
     time.sleep(0.05)
-    assert len(onarim) == 3, "onarılan kart yeniden yazıldı"
+    assert onarim == [tetik.bs.DONANIM_SESSIZLIK_S] * 3, "onarılan kart yeniden yazıldı ya da el sıkışma beklenmedi"
     var[0] = False
 
 
@@ -657,6 +661,337 @@ def test_KRITIK_Y843_onarilan_kartin_kaniti_acilis_satiri_ya_da_KIMLIK_yaniti(
         stm_bu_baglanti_kimligi=lambda: (None, SimpleNamespace(ham=kimlik) if kimlik else None),
     )
     gorulen = []
-    monkeypatch.setattr(fm, "yarim_karti_onar", lambda k: gorulen.append(k.bekle(k.isaret(), 0.0)) or True)
+    monkeypatch.setattr(fm, "yarim_karti_onar", lambda k, _s: gorulen.append(k.bekle(k.isaret(), 0.0)) or True)
     bs._yarim_karti_onar_safe(core, logging.getLogger("y843"))
     assert gorulen == [beklenen]
+
+
+def _baska_kartin_yarim_kaydi(y, ayrik: bool) -> None:
+    ad = f"yarim_yakma_{BASKA_SN}.json" if ayrik else "yarim_yakma.json"
+    y.kok.mkdir(parents=True, exist_ok=True)
+    kayit = {"kart": BASKA_SN, "hedef": YENI, "sha256": "ab" * 32, "yedek": str(y.kok / "yok.bin"), "sayi": 1}
+    (y.kok / ad).write_text(json.dumps(kayit), encoding="utf-8")
+
+
+@pytest.mark.parametrize("ayrik", [False, True], ids=["ana_kayit", "kenara_alinmis"])
+@pytest.mark.parametrize("engel", ["seans", "bobin"])
+def test_KRITIK_Y843_BASKA_kartin_yarim_kaydi_suren_isin_kartina_numara_SORDURMAZ(y, engel, ayrik):
+    """Bozulan kart değiştirildi, kaydı duruyor; internet seansın ortasında gelince denetim yeniden koşar."""
+    _baska_kartin_yarim_kaydi(y, ayrik)
+    _mesgul_et(y, engel)
+    y.denetle(surum=YENI)
+    assert y.soru == [], f"{engel} sürerken kartın numarası {len(y.soru)} kez soruldu (soru kartı yeniden başlatır)"
+    assert y.fm.bekleme_nedeni() == y.fm.BK_BOSTA and y.ekran() == _ekran("uyumlu", kart=YENI, hedef="")
+    y.cihaz.mp.setitem(y.cihaz.api._active_session, "is_active", False)
+    y.cihaz.mp.setattr(y.cihaz.api.state, "hardware", None)
+    y.denetle(surum=YENI)
+    assert len(y.soru) == 1 and y.fm.bekleme_nedeni() == y.fm.BK_AG_KURALI, (
+        "iş bitince denetim numarayı sorup kapanmadı"
+    )
+    y.denetle(surum=YENI)
+    assert len(y.soru) == 1, "aynı takışta her denetim kartı yeniden başlatıyor"
+    y.fm.kart_takildi()
+    y.denetle(surum=YENI)
+    assert len(y.soru) == 2, "yeniden bağlanan kart (başkası olabilir) öncekinin numarasıyla tanındı"
+
+
+def test_KRITIK_KF1_ZORUNLU_yolda_da_kilitliyken_numara_SORULMAZ_geri_alma_istenmez(y):
+    """Aynı imaj BAŞKA kartta denenmiş; uyumsuz kart takılı ve kilit kapalı: «bu kartta denendi» sayılıp istemci geri aldırılmaz."""
+    y.kok.mkdir(parents=True, exist_ok=True)
+    kayit = {"sha256": SHA, "kart": BASKA_SN, "hedef": YENI}
+    (y.kok / "son_yakma.json").write_text(json.dumps({**kayit, "denemeler": [kayit]}), encoding="utf-8")
+    y.cihaz.kilit["kapali"] = True
+    d = y.denetle(surum="2.3")
+    assert y.soru == [] and y.kart.yazilan == [] and d["istemciGeriAlinmali"] is False, d
+    assert (
+        y.ekran() == _ekran("guncellenecek", "kilidi_ac", kart="2.3", hedef=YENI) and y.fm.bekleme_nedeni() == "mesgul"
+    )
+    y.cihaz.kilit["kapali"] = False
+    assert y.denetle(surum="2.3")["uygulandi"] is True
+
+
+def test_KRITIK_KF1_ZORUNLU_yolda_imaj_inerken_kapanan_kilit_numara_SORDURMAZ(y):
+    from pemf_backend.common import path_utils  # noqa: F401 — geçici dizin gerçek
+
+    gercek, yol = y.fm._ikili_al, []
+    y.mp.setattr(y.fm, "_ikili_al", lambda g: (yol.append(gercek(g)), y.cihaz.kilit.update(kapali=True), yol[0])[-1])
+    y.denetle(surum="2.3")
+    assert y.soru == [] and y.kart.yazilan == [] and not yol[0][0].exists(), "numara soruldu ya da geçici imaj kaldı"
+    assert y.ekran() == _ekran("guncellenecek", "kilidi_ac", kart="2.3", hedef=YENI)
+
+
+def _komutlar(y):
+    """Karta giden bütün komutlar: numara sorma, okuma, yazma, geri okuma, yeniden başlatma."""
+    d = y.kok.parent
+    ikili = d / "kf1.bin"
+    ikili.write_bytes(b"KF1" * 100)
+    cli = y.sy.programmer_cli()
+    return {
+        "numara": lambda: y.sy.stlink_sec(cli)[0] is not None,
+        "oku": lambda: y.sy.yedek_al(cli, d / "kf1-yedek.bin", 64)[0],
+        "yaz": lambda: y.sy.yak(cli, ikili)[0],
+        "geri_oku": lambda: y.sy.geri_oku(cli, ikili, d / "kf1-geri.bin")[0],
+        "baslat": lambda: y.sy.baslat(cli)[0],
+    }
+
+
+@pytest.mark.parametrize("engel", ["seans", "bobin", "kilit"])
+@pytest.mark.parametrize("komut", ["numara", "oku", "yaz", "geri_oku", "baslat"])
+def test_KRITIK_KF1_cihaz_mesgulken_karta_HICBIR_komut_gitmez_ortak_kapi(y, engel, komut):
+    """Kapı komutu ÇALIŞTIRAN yerdedir: hangi işlev, hangi denetimi unutarak çağırırsa çağırsın."""
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    gorulen, acilan = [], []
+    y.sorun.append(lambda adim, a: gorulen.append((adim, pencere.acik_mi())))
+    gercek_ac = pencere.ac
+    y.mp.setattr(pencere, "ac", lambda: acilan.append(1) or gercek_ac())
+    _mesgul_et(y, engel)
+    _komutlar(y)[komut]()
+    assert gorulen == [], f"{engel} sürerken karta komut gitti: {gorulen}"
+    assert acilan == [], "süren seans sırasında yakma penceresi açıldı"
+
+
+@pytest.mark.parametrize("komut", ["numara", "oku", "yaz", "geri_oku", "baslat"])
+def test_KRITIK_KF1_komut_surerken_pencere_ACIK_bitince_kapali(y, komut):
+    """Soru ile komut arasında seans başlayamaz: komut sürerken başlatma reddedilir."""
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    gorulen = []
+    y.sorun.append(lambda adim, a: gorulen.append(pencere.acik_mi()))
+    _komutlar(y)[komut]()
+    assert gorulen == [True] and pencere.acik_mi() is False
+
+
+def test_KRITIK_KF1_baslamis_yazma_KILITLE_yarim_birakilmaz_sonraki_pencere_yeniden_sorar(y):
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    k = _komutlar(y)
+    with pencere.ac():
+        assert k["oku"]() is True
+        y.cihaz.kilit["kapali"] = True  # yazma sürerken basılan ACİL DURDUR
+        assert k["yaz"]() is True and k["baslat"]() is True, "başlamış yazma yarıda kaldı"
+    n = len(y.kart.yazilan)
+    with pencere.ac():
+        assert k["yaz"]() is False, "önceki pencerenin izni kilitliyken sürüyor"
+    assert len(y.kart.yazilan) == n and pencere.acik_mi() is False
+
+
+def test_KRITIK_KF1_kapi_soruyla_komut_ARASINDA_baslayan_seansi_gorur(y):
+    """Pencere açılmadan sorulan ilk yanıt eskiyebilir: pencere açılınca bir kez daha sorulur."""
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    yanit = iter([(True, ""), (False, "seans başladı")])
+    y.mp.setattr(pencere, "_on_kontrol", lambda: next(yanit))
+    with pytest.raises(y.fm.KartMesgul, match="seans başladı"):
+        y.fm._kart_kimligi()
+    assert y.soru == [] and pencere.acik_mi() is False
+
+
+def test_KF1_ayri_surecteki_servis_araci_kendi_on_kontroluyle_kosar(y):
+    """`tools/dev/stm_flash_cli.py` sunucunun durumunu HTTP ile sorar; kapı bağlanmamışsa komut engellenmez."""
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    y.mp.setattr(pencere, "_on_kontrol", None)
+    _mesgul_et(y, "seans")
+    assert _komutlar(y)["numara"]() is True
+
+
+# ══ bağımsız inceleme (31-12): iki kart, sağır kart, bekleyen onarım ══════════════════════════════════════════════════════════
+
+
+def _a_yarim(y, *, ayrik=False, **ek) -> Path:
+    """Sökülmüş A kartının (BASKA_SN) yarım kaydı."""
+    y.kok.mkdir(parents=True, exist_ok=True)
+    yol = y.kok / (f"yarim_yakma_{BASKA_SN}.json" if ayrik else "yarim_yakma.json")
+    kayit = {"kart": BASKA_SN, "hedef": YENI, "sha256": SHA, "yedek": str(y.kok / "a.bin"), "sayi": 1, **ek}
+    yol.write_text(json.dumps(kayit), encoding="utf-8")
+    return yol
+
+
+def test_KRITIK_INC2_B_kartinda_YAZMADAN_duran_deneme_A_kartinin_yarim_kaydini_SILMEZ(y):
+    kayit = _a_yarim(y)
+    y.sorun.append(lambda adim, a: (1, "sahte: okunamadı") if adim == "oku" else None)
+    assert f"[{y.sy.YEDEK_ALINAMADI}]" in y.denetle()["onerilen"]["neden"]
+    assert kayit.exists(), "A bir daha kendiliğinden onarılamaz"
+
+
+def test_KRITIK_INC3_numara_OKUNAMAZSA_baska_kartin_kaydi_TAMAMLANMIS_sayilmaz(y):
+    kayit = _a_yarim(y)
+    y.mp.setattr(y.sy, "stlink_sec", lambda *_a: (None, "sahte: iki ST-Link"))
+    d = y.denetle(YENI)
+    assert kayit.exists() and d["yarimYakma"] is None and y.ekran()["durum"] == "uyumlu", d
+
+
+@pytest.mark.parametrize("yol", ["tutmayan_yazma", "yarida_kalan", "yazmadan_duran"])
+def test_KRITIK_INC4_onerilen_deneme_ZORUNLU_yazmayi_kapatmaz(y, yol):
+    """2.7 önerilirken tutmadı; sonraki kural onu zorunlu kıldı: kart bir kez daha yazılır, istemci geri aldırılmaz."""
+    if yol == "tutmayan_yazma":
+        y.sorun.append(_yazma_hatasi)
+        y.denetle()
+    elif yol == "yazmadan_duran":
+        y.sorun.append(lambda adim, a: (1, "sahte: okunamadı") if adim == "oku" else None)
+        y.denetle()
+    else:
+        _yarida_kes(y)
+        y.sorun.clear()
+        (y.dizin / "firmware-images" / "kart.bin").rename(y.dizin / "sakla")
+        assert y.fm.yarim_karti_onar(y.kaynak) is True and y.eski_kartta()
+        (y.dizin / "sakla").rename(y.dizin / "firmware-images" / "kart.bin")
+    y.sorun.clear()
+    zorunlu = [{**KURAL[0], "firmwareMin": YENI}]
+    y.paketle(surum=YENI, onerilen=YENI, revizyon=3, uyumluluk=zorunlu)
+    d = y.denetle()
+    assert d["uygulandi"] is True and d["istemciGeriAlinmali"] is False, d
+
+
+def _sagir_kart(y) -> None:
+    """USB takılı kaldı ama hem yazma hem geri dönüş düştü (ör. antivirüs yazma aracını sildi): kart yarım, COM kapısı açık."""
+
+    def _s(adim, a):
+        if adim == "yaz":
+            y.kart.flash[:64] = b"\xff" * 64
+            return 1, "sahte: araç kayboldu"
+        return None
+
+    y.sorun.append(_s)
+    y.denetle()
+    assert y.ekran() == _ekran("yarim_kaldi", "kabloyu_tak", kart="", hedef=YENI)
+
+
+def _bobin_baslar(y) -> tuple[bool, str]:
+    from pemf_backend.device.hardware_controller import HardwareController
+
+    hc = HardwareController.__new__(HardwareController)
+    hc.logger = logging.getLogger("y843")
+    hc.core = SimpleNamespace(stm_uyumlu=True)
+    y.mp.setattr(y.ls, "stm_surus_hazir", lambda: True)
+    y.mp.setattr(y.ls, "stm_komutlari_reddediyor", lambda: False)
+    engel = hc._stm_baslatma_engeli()
+    return not engel, engel
+
+
+def test_KRITIK_INC5_takiliyken_yarim_kalan_SAGIR_kartta_bobin_baslatilmaz_konusunca_acilir(y):
+    assert _bobin_baslar(y)[0] is True
+    _sagir_kart(y)
+    acik, metin = _bobin_baslar(y)
+    assert acik is False and "yarım kaldı" in metin and "ACİL DURDUR çalışır" in metin, metin
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    assert "EMERGENCY STOP works" in pencere.baslatma_engeli("en")
+    y.mp.setattr(pencere.ceviri, "t", lambda *a, **k: 1 / 0)
+    assert pencere.baslatma_engeli() == pencere.YARIM_ENGELI
+    assert y.fm.yarim_kart_konustu(0) is False, "eski açılış satırı kanıt sayıldı"
+    assert y.fm.yarim_kart_konustu(1) is True and pencere.baslatma_engeli() == ""
+    assert y.fm.yarim_kart_konustu(2) is False
+
+
+@pytest.mark.parametrize("nasil", ["baglandi", "onarildi", "onarim_tutmadi"])
+def test_KRITIK_INC5_engel_yeniden_BAGLANINCA_ya_da_onarilinca_kalkar_tutmazsa_KALIR(y, nasil):
+    _sagir_kart(y)
+    if nasil == "baglandi":
+        y.fm.kart_takildi()
+    elif nasil == "onarildi":
+        y.sorun.clear()
+        assert y.fm.yarim_karti_onar(y.kaynak) is True
+    else:
+        assert y.fm.yarim_karti_onar(y.kaynak) is False
+    assert _bobin_baslar(y)[0] is (nasil != "onarim_tutmadi")
+
+
+def test_KRITIK_INC5_nobet_takiliyken_konusan_kartin_denetimini_yeniden_kosar(tetik, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("PEMF_FW_AUTO_UPDATE", "1")
+    monkeypatch.setattr(tetik.bs, "DONANIM_YARIM_YOKLAMA_S", 0.01)
+    sayac = [5]
+    tetik.core.stm_banner_isareti = lambda: sayac[0]
+    monkeypatch.setattr(tetik.fm, "_yarim_takili", {"isaret": 5})
+    tetik.kur()
+    time.sleep(0.05)
+    assert tetik.karar == [], "konuşmayan kart için denetim koştu"
+    sayac[0] = 6
+    assert _bekle(lambda: len(tetik.karar) == 1), "kart konuştu, denetim koşmadı"
+    time.sleep(0.05)
+    assert len(tetik.karar) == 1
+
+
+def test_KRITIK_INC6_calisan_B_kartinda_A_kartinin_yarim_yazisi_CIKMAZ(y):
+    _a_yarim(y, ayrik=True)
+    y.sorun.append(_yazma_hatasi)
+    y.denetle()
+    assert y.eski_kartta() and y.ekran() == _ekran("eski_surumle", "yok", kart=ESKI, hedef=YENI), y.ekran()
+    y.fm.kart_ayrildi()
+    assert y.ekran()["durum"] is None, "çalışan kart çıkarılınca başka kartın «yarım kaldı» yazısı çıktı"
+    y.sorun[:] = [lambda adim, a: (1, "sahte: yok")]
+    assert y.fm.yarim_karti_onar(y.kaynak) is False and y.ekran()["durum"] is None
+
+
+def test_KRITIK_INC6_kenardaki_kaydin_onarimi_tutmazsa_DESTEK_yazar(y):
+    _a_yarim(y)
+    (y.kok / f"yarim_yakma_{TEK_SN}.json").write_text(
+        json.dumps({"kart": TEK_SN, "hedef": YENI, "sha256": SHA, "yedek": str(y.kok / "yok.bin"), "sayi": 2}), "utf-8"
+    )
+    assert y.fm.yarim_karti_onar(y.kaynak) is False
+    assert y.ekran() == _ekran("basarisiz", "destek", kart="", hedef=YENI)
+
+
+def test_KRITIK_INC7_kilit_acilinca_ekran_KABLOYU_soyler(y):
+    _yarida_kes(y)
+    y.cihaz.kilit["kapali"] = True
+    y.fm.yarim_karti_onar(y.kaynak)
+    assert y.ekran()["eylem"] == "kilidi_ac"
+    y.cihaz.kilit["kapali"] = False
+    y.fm.yarim_karti_onar(y.kaynak)  # ST-Link hâlâ yok
+    assert y.ekran() == _ekran("yarim_kaldi", "kabloyu_tak", kart="", hedef=YENI)
+
+
+def test_KRITIK_INC8_yarim_kartin_yedegi_BUDANMAZ(y):
+    y.kok.mkdir(parents=True, exist_ok=True)
+    adlar = [f"pemf_yedek_20260101_00000{i}.bin" for i in range(9)]
+    for ad in adlar:
+        (y.kok / ad).write_bytes(b"x")
+    _a_yarim(y, yedek=str(y.kok / adlar[1]))
+    _a_yarim(y, ayrik=True, yedek=str(y.kok / adlar[2]))
+    y.fm._yedekleri_buda(y.kok, 3)
+    assert sorted(p.name for p in y.kok.glob("pemf_yedek_*.bin")) == [*adlar[:3], *adlar[-3:]]
+
+
+def test_KRITIK_INC8_yedegi_OLMAYAN_yarim_kart_dongude_denenmez_kablo_cikinca_bir_kez_daha(y):
+    kayit = _yarida_kes(y)
+    Path(kayit["yedek"]).unlink()
+    y.sorun[:] = [_yazma_hatasi]
+    assert y.fm.yarim_karti_onar(y.kaynak) is False
+    n = len(y.soru)
+    assert y.fm.yarim_karti_onar(y.kaynak) is False and len(y.soru) == n + 1
+    assert y.ekran() == _ekran("basarisiz", "destek", kart="", hedef=YENI)
+    y.sorun[:] = [lambda adim, a: (1, "sahte: ST-Link yok")]  # kablo çıktı
+    y.fm.yarim_karti_onar(y.kaynak)
+    assert y.ekran()["durum"] == "yarim_kaldi" and y.fm._surec_kurtarmalari == set()
+
+
+def test_KRITIK_INC9_yeni_takilan_SESSIZ_kart_hemen_yazilmaz_el_sikismasi_bozulmaz(y):
+    """Kablo doğrularken çekildi: yazma aslında bitti. Takılan sağlam kart açılana dek sessizdir."""
+    _yarida_kes(y)
+    y.sorun.clear()
+    n = len(y.soru)
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.3) is False and y.kart.yazilan == [] and len(y.soru) == n + 1
+    assert y.ekran() == _ekran("guncellenecek", "yok", kart="", hedef=YENI)
+    for _ in range(3):
+        assert y.fm.yarim_karti_onar(y.kaynak, 0.3) is False
+    assert len(y.soru) == n + 1, "beklerken her yoklama kartı yeniden başlatıyor"
+    y.fm.kart_takildi()  # kart konuştu
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.3) is False and y.kart.yazilan == [], (
+        "önceki takışın bekleme süresi kullanıldı"
+    )
+    time.sleep(0.35)
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.3) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI)
+
+
+def test_KRITIK_INC9_baska_sessiz_kart_her_yoklamada_yeniden_BASLATILMAZ(y):
+    _yarida_kes(y)
+    y.sorun.clear()
+    _sn(y, BASKA_SN)
+    sorulan = []
+    gercek = y.sy.stlink_sec
+    y.mp.setattr(y.sy, "stlink_sec", lambda *a: sorulan.append(1) or gercek(*a))
+    for _ in range(4):
+        assert y.fm.yarim_karti_onar(y.kaynak, 5.0) is False
+    assert sorulan == [1] and y.kart.yazilan == []

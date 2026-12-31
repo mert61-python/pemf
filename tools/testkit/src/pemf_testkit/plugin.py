@@ -444,6 +444,16 @@ def _fw_manifest_agi_kapali():
 
 
 @pytest.fixture(autouse=True)
+def _yarim_kart_engeli_sizmaz():
+    """Y843: yazımı yarıda kalan kartın bobin başlatma engeli süreç genelidir (`firmware_flash_window`); kart takılıp konuşunca kalkar, testte
+    kart yok → sonraki testin başlatmasını reddederdi."""
+    yield
+    m = sys.modules.get("pemf_backend.device.firmware_flash_window")
+    if m is not None:
+        m.yarim_isaretle(False)
+
+
+@pytest.fixture(autouse=True)
 def _oto_firmware_kapali():
     """OF1 d · Y321 (istem 64): kurulu üründe `PEMF_FW_AUTO_UPDATE` tanımsızsa otomatik kart yazımı AÇIK (`firmware_manager.otomatik_yakma`:
     donmuş EXE + launcher çocuğu). Süit kaynaktan koşar (Y2: 0) — ama kurulu ürün işaretini (`sys.frozen`, `PEMF_LAUNCHER_VERSION`)

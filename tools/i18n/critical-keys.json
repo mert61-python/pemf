@@ -3308,6 +3308,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "firmware.yarimEngeli",
+   "tur": "firmware",
+   "kaynak": "backend/server/src/pemf_backend/device/firmware_flash_window.py",
+   "aciklama": "kart yazılımı yarım kaldı: bobin başlatılamaz, ACİL DURDUR çalışır (Y843)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "firmware.operatorPaket",
    "tur": "firmware",
    "kaynak": "backend/server/src/pemf_backend/device/stm32_id.py",
