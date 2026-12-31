@@ -6676,7 +6676,7 @@ def _session_duration_watchdog():
         try:
             _bobin_kayitlarini_denetle()
         except Exception:
-            _dongu_hatasini_bildir("bobin kaydi denetimi hata")
+            _dongu_hatasini_bildir("coil record watchdog error")
         try:
             with _session_lock:
                 sess = dict(_active_session)

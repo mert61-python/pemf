@@ -325,7 +325,7 @@
    "aciklama": "bildirim / WS / STM / firmware / mandal iletileri (KRİTİK)",
    "durum": "tamam",
    "metin": 198,
-   "dosyaSayisi": 26
+   "dosyaSayisi": 27
   },
   {
    "ad": "sunucu-10g-veritabani",
@@ -11213,6 +11213,14 @@
    "kritik": true,
    "muaf": [
     {
+     "metin": "Manuel",
+     "gerekce": "tedavi kipinin veritabanı değeri (VERİ); ekran ve rapor onu `seans.mod.manuel` ile kendi dilinde yazar",
+     "turler": [
+      "dizgi",
+      "sozluk?"
+     ]
+    },
+    {
      "metin": "seans kapandı",
      "gerekce": "CSV bitiş satırına yazılan sebep — dosya içeriği (VERİ), çevrilmez",
      "turler": [
@@ -13934,6 +13942,17 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/session/coil_record.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10f-bildirim-ws",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },

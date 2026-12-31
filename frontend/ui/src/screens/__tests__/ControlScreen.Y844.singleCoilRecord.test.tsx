@@ -10,10 +10,11 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true) }));
 jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(async () => null) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const mockSuren = new Set<number>();
+let mockCanliHasta: { name: string } | null;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
     snapshot: {
-      gateway: "devre_disi", mqtt: "devre_disi", stm: "online", patient: null,
+      gateway: "devre_disi", mqtt: "devre_disi", stm: "online", patient: mockCanliHasta,
       activeTreatment: { isActive: false, mode: "Sistem Hazır", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 },
       notifications: [], system: {}, sessions: [],
       coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({
@@ -52,7 +53,7 @@ const HASTASIZ = "Hasta seçilmedi, bu sürüş kayda yazılmaz.";
 let govdeler: Record<string, unknown>[];
 let sonuc: unknown;
 beforeEach(() => {
-  mockKip = "veterinarian"; mockHasta = { id: "p1", name: "Boncuk" }; mockSuren.clear(); govdeler = []; sonuc = { status: "success" };
+  mockKip = "veterinarian"; mockHasta = { id: "p1", name: "Boncuk" }; mockSuren.clear(); mockCanliHasta = null; govdeler = []; sonuc = { status: "success" };
   jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   (global as { fetch: unknown }).fetch = jest.fn(async (url: string, init?: RequestInit) => {
     const yol = String(url).replace("http://127.0.0.1:8000/api", "");
@@ -102,6 +103,14 @@ it("KRİTİK: hasta yokken bobin yine çalışır; kart kayda yazılmadığını
   await surer(u, true);
   expect(yazi(u)).toBe(HASTASIZ);
   await surer(u, false);
+  expect(yazi(u)).toBeNull();
+});
+
+it("kaydı seçili olmayan, yalnız adı bilinen hasta adıyla gider", async () => {
+  mockHasta = null; mockCanliHasta = { name: "Pamuk" };
+  const u = await ekran();
+  await bas(u, "Bobini başlat");
+  expect(govdeler[0]).toMatchObject({ start: true, patient_id: "", patient_name: "Pamuk" });
   expect(yazi(u)).toBeNull();
 });
 
