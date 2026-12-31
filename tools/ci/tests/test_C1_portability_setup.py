@@ -248,6 +248,41 @@ def test_setup_does_not_try_a_hook_that_was_not_installed(tmp_path):
     assert (durum, ayrinti) == ("KIRMIZI", "install çıkış 5") and not [k for k in komutlar if " run " in k]
 
 
+def _cargo_step(tmp_path, existing=None, times=1):
+    """setup.ps1'in GERÇEK CargoKur'u geçici kökte `times` kez; → (her koşunun durumu, cargo ayarının son hâli)."""
+    paket, kok = tmp_path / "paket", tmp_path / "kok"
+    (paket / "cargo-vendor" / "crate").mkdir(parents=True)
+    (paket / "cargo-vendor.toml").write_text('[source.vendored]\ndirectory = "{VENDOR}"\n', encoding="utf-8")
+    ayar = kok / ".cargo" / "config.toml"
+    ayar.parent.mkdir(parents=True)
+    if existing is not None:
+        ayar.write_text(existing, encoding="utf-8")
+    betik = tmp_path / "cargo.ps1"
+    betik.write_text(
+        "$ErrorActionPreference='Stop'; Set-StrictMode -Version 2; [Console]::OutputEncoding=[Text.Encoding]::UTF8\n"
+        f"$a=[Management.Automation.Language.Parser]::ParseFile('{KOK / 'tools/dev/setup.ps1'}',[ref]$null,[ref]$null)\n"
+        "foreach($f in $a.FindAll({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst]},$false)){. ([scriptblock]::Create($f.Extent.Text))}\n"
+        f"$Kok='{kok}'; $Cevrimdisi=$true; $Sonuc=New-Object System.Collections.ArrayList\n"
+        f"1..{times} | ForEach-Object {{ CargoKur '{paket}' }}; $Sonuc | ForEach-Object {{ 'SATIR|' + $_.Durum }}\n",
+        encoding="utf-8-sig",
+    )
+    r = _ps(betik)
+    durumlar = [s.split("|")[1] for s in r.stdout.splitlines() if s.startswith("SATIR|")]
+    assert len(durumlar) == times, r.stdout + r.stderr
+    return durumlar, ayar.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("existing", [None, "# kur.ps1 (C1) — eski ad\n"], ids=["clean", "written-by-old-name"])
+def test_CRITICAL_offline_setup_can_run_twice(tmp_path, existing):
+    """Betik kendi yazdığı cargo ayarını tanır (adı `kur.ps1` iken yazılmışsa da): ikinci çevrimdışı kurulum kırmızı vermez."""
+    durumlar, ayar = _cargo_step(tmp_path, existing, times=2)
+    assert durumlar == ["TAMAM", "TAMAM"] and "setup.ps1 (C1)" in ayar and "/kok/.cargo-vendor" in ayar
+
+
+def test_setup_does_not_overwrite_a_foreign_cargo_config(tmp_path):
+    assert _cargo_step(tmp_path, "[build]\njobs = 2\n") == (["KIRMIZI"], "[build]\njobs = 2\n")
+
+
 def test_bootstrap_python_yoksa_EYLEM_ve_cikis_1():
     s = (KOK / "tools" / "dev" / "bootstrap.ps1").read_bytes()[3:].decode("utf-8")
     assert "$script:PythonEksik = $true" in s and s.rstrip().endswith("if ($script:PythonEksik) { exit 1 }")

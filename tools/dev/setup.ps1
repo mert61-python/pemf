@@ -294,7 +294,7 @@ function CargoKur([string]$PaketDizini) {
     $v = Join-Path $PaketDizini 'cargo-vendor'
     if (-not (Test-Path $v)) { Satir 'cargo vendor' 'KIRMIZI' 'pakette cargo-vendor\ yok'; return }
     $cfg = Join-Path $Kok '.cargo\config.toml'
-    if ((Test-Path $cfg) -and -not ((Get-Content $cfg -Raw) -match 'kur\.ps1 \(C1\)')) {
+    if ((Test-Path $cfg) -and -not ((Get-Content $cfg -Raw) -match '(?:setup|kur)\.ps1 \(C1\)')) {
         Satir 'cargo vendor' 'KIRMIZI' "$cfg zaten var (setup.ps1'in değil) — üstüne yazılmadı. EYLEM: içeriği birleştirin"
         return
     }
