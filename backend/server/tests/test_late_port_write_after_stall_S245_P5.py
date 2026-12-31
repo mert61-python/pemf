@@ -29,6 +29,7 @@ def _yazimda_dondur(hc, d, sn):
     n0 = len(d.yazilan)
     hc._tick()
     assert d.kapida.wait(DUZENEK_SN), "aparat: paket yazıma girmedi"
+    hc._tick()  # uyanışta kuyrukta bekleyen ikinci (artık bayat) paket
     time.sleep(sn)
     d.kapi.set()
     assert _bekle(lambda: len(d.yazilan) > n0, DUZENEK_SN), "aparat: asılı yazım bitmedi"
@@ -58,7 +59,7 @@ def test_P5_kesinti_olayi_TEK_ve_surusun_bittigi_an_kartin_kestigi_an(tmp_path):
     with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
         yayinlanan = _olay_sayaci(core)
         _surulen_bobin(hc, d)
-        surus = core._canlilik_bekcisi._son_yazim
+        surus, sira0 = core._canlilik_bekcisi._son_yazim, core._hw_son_kuyruk_sira
         _yazimda_dondur(hc, d, 1.7)
         assert _bekle(lambda: len(_wd(yayinlanan)) == 1, 2.0), "geç yazımda kesinti olayı yayınlanmadı"
         # Kartın kendi satırı sonra gelir.
@@ -66,6 +67,9 @@ def test_P5_kesinti_olayi_TEK_ve_surusun_bittigi_an_kartin_kestigi_an(tmp_path):
         olay = _wd(yayinlanan)
         assert len(olay) == 1, "aynı kesinti İKİNCİ kez bildirildi"
         assert olay[0]["bosluk_ms"] >= 1500
+        assert core._canlilik_bekcisi.kesik_sira == sira0 + 2, (
+            "donmadan önce kuyruğa girmiş paketler kesiğin dışında kaldı"
+        )
         assert olay[0]["surus_bitti_mono"] == pytest.approx(surus + 1.5, abs=0.05), "kayıt kartın sürdüğü ana dek değil"
 
 
