@@ -138,6 +138,11 @@ export const PATCHES: Patch[] = [
     file: "cat-scene.mjs", why: "bobin satırları cihazın numara sırasındadır",
     find: `querySelectorAll("[data-name]").forEach((name, k) => {`, replace: `querySelectorAll("[data-name]").forEach((name, i) => {\n    const k = studioScene.coilOrder[i];`,
   },
+  {
+    file: "cat-scene.mjs", why: "telefonda `mediump` 16 bittir: üçgen alanı kadar uzun dikme (4291) taşar, kedi bembeyaz çizilir",
+    find: `      vNormal = rotation * normal; vColor = color;`,
+    replace: `      float size = length(normal);\n      vNormal = rotation * (size > 0.0 ? normal / size : normal); vColor = color;`,
+  },
   // Çalışma alanı -----------------------------------------------------------------------------------------------------------------------
   {
     file: "workspace.js", why: "hazır örneğin adı veri dosyasından gelir, sayfa dilinde yazılır",

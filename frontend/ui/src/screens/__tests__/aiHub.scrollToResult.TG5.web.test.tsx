@@ -10,6 +10,7 @@ const mockKaydir = jest.fn();
 jest.mock("@/context/ScrollToContext", () => {
   const { useEffect, useRef } = require("react");
   return {
+    PAGE_START: "sayfa başı",
     useScrollTo: () => mockKaydir,
     useBringIntoView: (yanit: object | null) => {
       const kutu = useRef(null);
@@ -96,6 +97,11 @@ const hedefKutusu = (cagri: number) => {
   expect(kutu.firstElementChild).toBe(isaret);
   return kutu;
 };
+/** Modül açılınca sayfa başa gelir (2.4.5, `aiHub.S245.moduleOpensAtTop`); burada ondan SONRAKİ kaymalar sayılır. */
+async function termaliAc() {
+  await etiketeBas(s, T("ai.modul.termal.ad"));
+  expect(mockKaydir.mock.calls.pop()).toEqual(["sayfa başı"]);
+}
 async function fotografSec() {
   web.dosyaSiradaki = new File(["KARE"], "secilen.jpg", { type: "image/jpeg" });
   await metneBas(s, T("ai.ortak.dosyaSec"));
@@ -105,7 +111,7 @@ async function fotografSec() {
 it("KRİTİK: termal sonucu gelince sayfa sonuç kutusunun başına BİR KEZ kayar; aynı sonuç yeniden çizilince oynamaz, yeni sonuçta yine kayar", async () => {
   ozel = (y) => (y === "/ai/vision/thermal" ? [200, { status: "success", prediction: { label: "Healthy", confidence: 0.9 } }] : undefined);
   await ekraniCiz(s);
-  await etiketeBas(s, T("ai.modul.termal.ad"));
+  await termaliAc();
   await fotografSec();
   expect(mockKaydir).not.toHaveBeenCalled(); // fotoğraf seçmek kaydırmaz
   await metneBas(s, T("ai.fgs.analiziBaslat"));
@@ -121,9 +127,26 @@ it("KRİTİK: termal sonucu gelince sayfa sonuç kutusunun başına BİR KEZ kay
   await s.sok();
   s = new Sahne();
   await ekraniCiz(s);
-  if (!document.body.textContent?.includes(T("ai.termal.anormallikYokMetin"))) await etiketeBas(s, T("ai.modul.termal.ad"));
+  if (!document.body.textContent?.includes(T("ai.termal.anormallikYokMetin"))) await termaliAc();
   expect(document.body.textContent).toContain(T("ai.termal.anormallikYokMetin"));
   expect(mockKaydir).toHaveBeenCalledTimes(2);
+});
+
+it("KRİTİK: sonuç, kullanıcı modül listesindeyken gelirse modül açılınca son kayma sayfanın başına değil sonucadır (2.4.5)", async () => {
+  let bitir: (yanit: unknown) => void = () => {};
+  ozel = (y) => (y === "/ai/vision/thermal" ? [200, new Promise((coz) => { bitir = coz; })] : undefined);
+  await ekraniCiz(s);
+  await termaliAc();
+  await fotografSec();
+  await metneBas(s, T("ai.fgs.analiziBaslat"));
+  await s.testIdTikla("modul-geri");
+  bitir({ status: "success", prediction: { label: "Healthy", confidence: 0.9 } });
+  await s.bosalt(8);
+  mockKaydir.mockClear();
+  await etiketeBas(s, T("ai.modul.termal.ad"));
+  expect(mockKaydir.mock.calls[0]).toEqual(["sayfa başı"]);
+  expect(mockKaydir).toHaveBeenCalledTimes(2);
+  expect(hedefKutusu(1).textContent).toContain(T("ai.termal.anormallikYokMetin"));
 });
 
 it("KRİTİK: hayvan sahibinin yüz fotoğrafında da sonuç kartına kayar", async () => {
@@ -141,7 +164,7 @@ it("KRİTİK: hayvan sahibinin yüz fotoğrafında da sonuç kartına kayar", as
 it("hata gelince sayfa sonuca gitmez; yalnız görünmüyorsa hata kutusuna gider", async () => {
   ozel = (y) => (y === "/ai/vision/thermal" ? [503, { detail: "Yapay zekâ kurulu değil." }] : undefined);
   await ekraniCiz(s);
-  await etiketeBas(s, T("ai.modul.termal.ad"));
+  await termaliAc();
   await fotografSec();
   await metneBas(s, T("ai.fgs.analiziBaslat"));
   await s.bosalt(6);

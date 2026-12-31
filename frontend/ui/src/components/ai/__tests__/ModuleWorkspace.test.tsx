@@ -98,9 +98,15 @@ describe("boş alan", () => {
     expect(flat(stage().props.style).minHeight).toBe(450);
     expect(order()).toEqual(["Fotoğraf seçilmedi", "Bir dosya seçin."]);
   });
-  it("telefonda daha alçaktır: düğmeler ekranda kalsın", () => {
+  it("KRİTİK: telefonda yazısı kadardır, ekranın yarısını tutmaz: altındaki kamera düğmeleri kaydırmadan görünür (2.4.5)", () => {
     mockWindow.now = phone;
     render(<EmptyStage testID="bos" icon={ImageIcon} title="Fotoğraf seçilmedi" hint="Bir dosya seçin." />);
+    const { minHeight, height, flexGrow, aspectRatio } = flat(stage().props.style);
+    expect([minHeight, height, flexGrow, aspectRatio]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+  it("telefonda düğmeleri içinde olan alan (Kedim) yüksekliğini korur: büyük düğme ekranın ortasında", () => {
+    mockWindow.now = phone;
+    render(<EmptyStage testID="bos" icon={ImageIcon} hint="Seçince değerlendirme başlar."><Text>Kamerayı aç</Text></EmptyStage>);
     expect(flat(stage().props.style).minHeight).toBe(360);
   });
   it.each([["geniş ekranda yan yana", desktop, "row"], ["telefonda alt alta", phone, "column"]])("başlıksız: düğmeler (%s) ipucundan önce", (_ad, size, direction) => {

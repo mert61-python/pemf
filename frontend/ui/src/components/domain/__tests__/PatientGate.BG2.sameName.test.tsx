@@ -19,7 +19,8 @@ jest.mock("@/services/apiClient", () => ({
 
 import React from "react";
 import { Text } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
+import { Check } from "lucide-react-native";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { QuickPatient } from "@/components/domain/QuickPatient";
 import { PatientGate } from "@/components/domain/PatientGate";
@@ -46,6 +47,18 @@ it("KRİTİK: seçicide iki Zeytin sahibiyle ayrılır; seçilen doğru kayıtt�
   await act(async () => void fireEvent.press(u.getByLabelText(/Zeytin.*, Sahip: Murat Kaya$/)));
   expect(nav.selectedPatient).toMatchObject({ id: "z2", name: "Zeytin", owner: "Murat Kaya" });
   expect(u.getByTestId("hasta-seridi-sahip").props.children).toBe("Sahip: Murat Kaya");
+});
+
+it("KRİTİK: «Değiştir» listesinde seçili hastanın satırı onay simgesi ve seçili durumu taşır; aynı adlı öteki hasta taşımaz (2.4.5)", async () => {
+  const u = await kur(<PatientGate><Text>MODUL</Text></PatientGate>);
+  await act(async () => void fireEvent.press(u.getByLabelText("Hasta seçin")));
+  await act(async () => {});
+  const rows = () => u.getAllByLabelText(/^Seç: /).map((x) => [x.props.accessibilityLabel, x.props.accessibilityState?.selected, within(x).UNSAFE_queryAllByType(Check).length]);
+  expect(rows().map(([, ...mark]) => mark)).toEqual([[false, 0], [false, 0], [false, 0]]); // seçim yokken işaret de yok
+  await act(async () => void fireEvent.press(u.getByLabelText(/Zeytin.*, Sahip: Murat Kaya$/)));
+  await act(async () => void fireEvent.press(u.getByLabelText(/Değiştir/)));
+  await act(async () => {});
+  expect(rows()).toEqual([["Seç: Zeytin, Sahip: Murat Kaya", true, 1], ["Seç: Zeytin, Sahip: Ayşe Deneme", false, 0], ["Seç: Boncuk", false, 0]]);
 });
 
 it("hızlı seçimde de (Başlat'ın üstü) sahibi yazar; yaş ve kilo seçime taşınır", async () => {

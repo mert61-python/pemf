@@ -17,7 +17,7 @@
  */
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ChevronDown, ChevronUp, PawPrint, Plus, RefreshCw, Search } from "lucide-react-native";
+import { Check, ChevronDown, ChevronUp, PawPrint, Plus, RefreshCw, Search } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
@@ -163,8 +163,10 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const row = (h: Hasta) => {
     const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
     const tur = [speciesLabel(t, h.species), (h.breed ?? "").trim()].filter(Boolean).join(" · ");
+    const selected = h.id === selectedPatient?.id; // aynı adlı iki hastada da hangisi seçili: kimlikten
     return (
       <Pressable style={s.row} onPress={() => sec(h)} accessibilityRole="button"
+        accessibilityState={{ selected }} aria-current={selected ? "true" : undefined}
         accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
         {tintIcon(isResearcher ? <SampleIcon hint={h.species} /> : <SpeciesIcon species={h.species} />, colors.textSecondary, d.control.icon)}
         <View style={s.rowText}>
@@ -172,6 +174,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
           {tur ? <Text style={s.quiet}>{tur}</Text> : null}
         </View>
         {sahip ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
+        {selected ? <Check color={colors.accent} size={d.control.icon} /> : null}
       </Pressable>
     );
   };

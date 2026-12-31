@@ -53,7 +53,7 @@ import { Image } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
-import { ScrollToProvider } from "@/context/ScrollToContext";
+import { PAGE_START, ScrollToProvider } from "@/context/ScrollToContext";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
@@ -62,6 +62,11 @@ const KARANLIK = "Fotoğraf çok karanlık — ışığı açıp yeniden çekin.
 const mockKaydir = jest.fn();
 const ciz = () => render(<ScrollToProvider value={mockKaydir}><AiHubScreen /></ScrollToProvider>);
 type U = ReturnType<typeof ciz>;
+/** Modülü açar. Açılınca sayfa bir kez başa gelir (`aiHub.S245.moduleOpensAtTop`); testler ondan SONRAKİ kaymaları sayar. */
+const openModule = (u: U, key: string) => {
+  fireEvent.press(u.getAllByLabelText(T(key))[0]);
+  expect(mockKaydir.mock.calls.splice(0)).toEqual([[PAGE_START]]);
+};
 const kutu = (u: U) => u.queryByTestId("analiz-hata-kutusu");
 const yanit = (durum: number, govde: object) => (global.fetch as jest.Mock).mockResolvedValueOnce({
   ok: durum === 200, status: durum, headers: { get: (ad: string) => (ad === "X-PEMF-Neden" && durum === 422 ? "goruntu_karanlik" : null) }, json: async () => govde });
@@ -88,7 +93,7 @@ describe("#20 karanlık fotoğraf: tek ve doğru ileti", () => {
     mockMode = kip;
     yanit(422, { detail: KARANLIK });
     const u = ciz();
-    fireEvent.press(u.getAllByLabelText(T(modul))[0]);
+    openModule(u, modul);
     await bas(u, "Galeriden Seç");
     await bas(u, "Değerlendir");
     await waitFor(() => expect(kutu(u)).not.toBeNull());
@@ -116,7 +121,7 @@ describe("#20 karanlık fotoğraf: tek ve doğru ileti", () => {
     yanit(422, { detail: KARANLIK });
     yanit(422, { detail: KARANLIK });
     const u = ciz();
-    fireEvent.press(u.getAllByLabelText(T("ai.modul.termal.ad"))[0]);
+    openModule(u, "ai.modul.termal.ad");
     await bas(u, "Galeriden Seç");
     await bas(u, "Değerlendir");
     await waitFor(() => expect(kutu(u)).not.toBeNull());
@@ -148,8 +153,7 @@ describe("#4 izin kutusu görünen yerde açılır", () => {
   it("KRİTİK: ret gelince sayfa izin kutusuna kayar; kutu açıkken yeniden basınca YİNE kayar", async () => {
     mockIzin.mockResolvedValue({ granted: false });
     const u = ciz();
-    fireEvent.press(u.getAllByLabelText(T("ai.modul.kediSesi.ad"))[0]);
-    expect(mockKaydir).not.toHaveBeenCalled(); // modül açılınca sayfa oynamaz
+    openModule(u, "ai.modul.kediSesi.ad");
     await act(async () => { fireEvent.press(u.getByText(T("ai.ses.kaydet"))); });
     await waitFor(() => expect(u.queryByTestId("izin-kutusu")).not.toBeNull());
     expect(mockKaydir).toHaveBeenCalledTimes(1);
