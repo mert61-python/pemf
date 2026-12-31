@@ -274,6 +274,8 @@ describe("operatör jetonu", () => {
   it("başarısız PIN jeton KURMAZ", async () => {
     kur();
     await waitFor(() => expect(sonBaglam).not.toBeNull());
+    expect(mockSetToken.mock.calls).toEqual([[null]]); // açılışta önceki hekimin jetonu düşer (2.4.5); ölçülen PIN denemesinin kendisi
+    mockSetToken.mockClear();
     mockPost.mockImplementation(async (_y, _g, varsayilan, opt) => {
       (opt as { onHttpError?: (s: number) => void })?.onHttpError?.(401);
       return varsayilan;
