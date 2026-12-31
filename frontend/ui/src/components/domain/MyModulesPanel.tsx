@@ -4,7 +4,7 @@
  * yapılacağı yazar; cümle kilitli düğmelerdekiyle aynı işlevden gelir (`lockText`). Yalnız sunucuda kilit açıkken vardır.
  */
 import { useEffect } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, useWindowDimensions } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, RefreshCw } from "lucide-react-native";
@@ -82,6 +82,7 @@ function Holder({ view }: { view: AccessInfo }) {
 
 function ModuleRows({ view }: { view: AccessInfo }) {
   const { t } = useTranslation();
+  const large = useWindowDimensions().fontScale > 1.3; // büyük yazıda rozet alt satıra iner, yoksa modülün adı ortadan bölünür
   const common = commonReason(t, view);
   const lines = (id: (typeof MODULE_IDS)[number]): { open: boolean; text?: string } => {
     const lock = lockReason({ module: id }, view);
@@ -103,7 +104,7 @@ function ModuleRows({ view }: { view: AccessInfo }) {
           const { open, text } = lines(id);
           return (
             <ListRow
-              key={id} title={moduleName(t, id)} subtitle={text} locked={!open} testID={`modul-${id}`}
+              key={id} title={moduleName(t, id)} subtitle={text} locked={!open} longTitle={large} testID={`modul-${id}`}
               meta={<Badge tone={open ? "good" : "neutral"} icon={open ? <CircleCheck /> : undefined} label={open ? t("ayarlar.deger.acik") : t("ayarlar.deger.kapali")} />}
             />
           );

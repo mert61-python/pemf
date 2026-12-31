@@ -209,7 +209,7 @@ const createStyles = (d: Design) =>
     optional: { color: colors.textTertiary, fontWeight: "400" },
     errorRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm - 2 },
     errorIcon: { width: d.type.small + 3 },
-    error: { flexShrink: 1, color: colors.dangerText, fontSize: d.type.small },
+    error: { flex: 1, color: colors.dangerText, fontSize: d.type.small },
     // Birim seçimi kutunun hizasında durur: etiketin boyu kadar aşağıdan başlar.
     age: { flexDirection: "row", alignItems: "flex-start", gap: d.space.sm },
     ageBox: { flex: 1, minWidth: 0 },

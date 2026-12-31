@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** Hasta / örnek formunun görünüşü (tasarım s. 16, 17, 82, 119): çipler, "Diğer" kutusu, hatanın yeri, isteğe bağlı alanlar. */
 import React, { useRef, useState } from "react";
-import { TextInput } from "react-native";
+import { StyleSheet, TextInput } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
@@ -94,6 +94,7 @@ it("KRİTİK: hata kendi alanının altında yazar; çip alanında uyarı olarak
   expect(u.getByLabelText("Ad").props.accessibilityHint).toBe("Adını yazın.");
   const alert = u.getAllByRole("alert").find((n) => within(n).queryByText("Türü seçin."));
   expect(alert).toBeDefined();
+  expect(StyleSheet.flatten(u.getByText("Türü seçin.").props.style).flex).toBe(1); // uzun hatada simge ezilmez
   fireEvent.press(u.getByTestId("hasta-tur-diger"));
   expect(u.getAllByText("Türü seçin.")).toHaveLength(1);
   expect(u.getByPlaceholderText("tür yazın").props.accessibilityHint).toBe("Türü seçin.");
