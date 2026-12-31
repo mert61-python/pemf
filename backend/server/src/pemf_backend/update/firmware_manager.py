@@ -96,13 +96,14 @@ KD_UYUMLU, KD_GUNCELLENECEK, KD_INTERNET, KD_GUNCELLENIYOR, KD_BASARISIZ = (
     "basarisiz",
 )
 #: `eylem`: operatörün yapacağı iş. İzin listesi `live_state.KART_EYLEMLERI`.
-EY_YOK, EY_INTERNET, EY_SEANS, EY_KILIT, EY_YAKICI, EY_STLINK, EY_DESTEK = (
+EY_YOK, EY_INTERNET, EY_SEANS, EY_KILIT, EY_YAKICI, EY_STLINK, EY_YENIDEN, EY_DESTEK = (
     "yok",
     "internet",
     "seansi_bitir",
     "kilidi_ac",
     "yakici",
     "stlink",
+    "yeniden_baslat",
     "destek",
 )
 #: `bekleme_nedeni()`: ertelenen denetim neyi bekliyor (`backend_service._donanim_guncellemesi_kur` yeniden dener).
@@ -154,7 +155,8 @@ def yetim_yakiciyi_karsila():
 
     Pencere açıkken her şey bu sunucunun kendi yakmasındaki gibidir: bobin / seans / AI Pro başlamaz, başlatıcı kapanışta bekler, ekran
     «güncelleniyor, kabloyu çıkarmayın» der. ACİL DURDUR kapılanmaz (port açık kalır, STOP kartın hattına yazılır).
-    Yakıcı ÖLDÜRÜLMEZ (kart yarım kalır); `YETIM_SINIR_S`yi aşarsa ekran destek ister, beklemeye devam edilir."""
+    Yakıcı ÖLDÜRÜLMEZ (kart yarım kalır); `YETIM_SINIR_S`yi aşarsa ekran bilgisayarı yeniden başlatmayı ister (#Z4: kilidi yalnız o ya da
+    yakıcının bitmesi açar; yarım yazma sonraki açılışta onarılır), beklemeye devam edilir."""
     from pemf_backend.device import firmware_flash_window as pencere
     from pemf_backend.update import stm_flash as sy
 
@@ -177,7 +179,7 @@ def yetim_yakiciyi_karsila():
                 if not asildi and time.monotonic() - baslangic >= YETIM_SINIR_S:
                     asildi = True
                     logger.error("yakıcı %.0f sn'dir bitmedi (asılı): %s — öldürülmüyor", YETIM_SINIR_S, yakici)
-                    _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK)
+                    _kart_durumu_yaz(KD_BASARISIZ, EY_YENIDEN)
                 time.sleep(YETIM_YOKLAMA_S)
         logger.info("önceki sunucudan kalan yakıcı bitti — kart denetimi sürüyor")
 

@@ -12,6 +12,8 @@
 //! Süre sınırı YOK (Y57: internetsiz klinik kilitlenmez). Windows dışında kasa olmadığı için hiç yazılmaz.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs::File;
+use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -148,6 +150,48 @@ pub fn bildirimi_uygula(install_root: &Path, email: &str, an: i64) {
     }
 }
 
+/// İşaretin okunan içeriği + dosyanın BAŞKASINA KAPALI tutamacı (#Z4): elde tutulurken sunucu üstüne yazamaz (kısa bekleyip yeniden dener,
+/// `auth_router._sil_isareti_birak`) → okunmamış bildirim silinmez. Kapalı açılamıyorsa (salt okunur) yalnız içerik; işaret yoksa `None`.
+fn isareti_ac(isaret: &Path) -> Option<(BTreeMap<String, i64>, Option<File>)> {
+    let mut o = File::options();
+    o.read(true).write(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Foundation::{GENERIC_READ, GENERIC_WRITE};
+        o.access_mode(GENERIC_READ | GENERIC_WRITE | windows_sys::Win32::Storage::FileSystem::DELETE).share_mode(0);
+    }
+    let mut ham = Vec::new();
+    for _ in 0..10 {
+        match o.open(isaret) {
+            Ok(mut f) => {
+                f.read_to_end(&mut ham).ok()?;
+                return Some((serde_json::from_slice(&ham).unwrap_or_default(), Some(f)));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+            Err(_) => std::thread::sleep(std::time::Duration::from_millis(20)), // sunucu o anda yazıyor olabilir
+        }
+    }
+    std::fs::read(isaret).ok().map(|b| (serde_json::from_slice(&b).unwrap_or_default(), None))
+}
+
+/// İşareti tutamacından siler: araya giren yazım silinemez.
+#[cfg(windows)]
+fn isareti_sil(_isaret: &Path, f: File) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{FileDispositionInfo, SetFileInformationByHandle, FILE_DISPOSITION_INFO};
+    let bilgi = FILE_DISPOSITION_INFO { DeleteFile: 1 };
+    // SAFETY: tutamaç yaşayan `f`nin; gösterici ve boyut aynı yerel yapının.
+    unsafe {
+        SetFileInformationByHandle(f.as_raw_handle(), FileDispositionInfo, std::ptr::from_ref(&bilgi).cast(), size_of_val(&bilgi) as u32);
+    }
+}
+
+#[cfg(not(windows))]
+fn isareti_sil(isaret: &Path, _f: File) {
+    let _ = std::fs::remove_file(isaret);
+}
+
 /// Sunucunun diske bıraktığı silme işaretini uygula, sonra kaldır; kalan geçerli kayıtları döner. Hem 60 sn'lik oturum döngüsünde hem
 /// yerelde açmadan ÖNCE koşar: bildirimden hemen sonra sunucu da bilgisayar da kapansa eski şifre açmaz. Kayıt diskten silinemezse
 /// işaret kalır (sonraki okumada yeniden denenir), hesap yine açılmaz. Çıkış da yazılıysa işareti yalnız `cikisi_uygula` harcar.
@@ -155,12 +199,13 @@ pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
     let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
     let mut v = oku(install_root);
     let isaret = install_root.join(SILME_ISARETI_DOSYASI);
-    let Ok(ham) = std::fs::read(&isaret) else { return v };
-    let anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
+    let Some((anlar, dosya)) = isareti_ac(&isaret) else { return v };
     let once = v.len();
     v.retain(|k| !anlar.get(&ozet_adi(&k.email)).is_some_and(|an| k.eski_mi(*an)));
     if !anlar.contains_key(CIKIS) && (v.len() == once || yaz(install_root, &v)) {
-        let _ = std::fs::remove_file(&isaret);
+        if let Some(f) = dosya {
+            isareti_sil(&isaret, f);
+        }
     }
     v
 }
@@ -168,10 +213,14 @@ pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
 /// Pencerede çıkış diskteki işarette yazılıysa onu işaretten düşürür, SONRA `kapat`ı çağırır. Çıkış yazılı değilse, işaret yoksa ya da
 /// okunamıyorsa hiçbir şey yapılmaz: çökme ve bozuk dosya oturumu düşürmez. Düşürülemeyen işaret de uygulanmaz (her okumada yeni girişi silerdi).
 pub fn cikisi_uygula(install_root: &Path, kapat: impl FnOnce()) {
-    let isaret = install_root.join(SILME_ISARETI_DOSYASI);
-    let Ok(ham) = std::fs::read(&isaret) else { return };
-    let mut anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
-    if anlar.remove(CIKIS).is_some() && std::fs::write(&isaret, serde_json::json!(anlar).to_string()).is_ok() {
+    let dustu = {
+        let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
+        let Some((mut anlar, Some(mut f))) = isareti_ac(&install_root.join(SILME_ISARETI_DOSYASI)) else { return };
+        let cikis = anlar.remove(CIKIS).is_some();
+        let yeni = serde_json::json!(anlar).to_string();
+        cikis && f.rewind().is_ok() && f.write_all(yeni.as_bytes()).is_ok() && f.set_len(yeni.len() as u64).is_ok()
+    };
+    if dustu {
         kapat();
         isaretleri_uygula(install_root);
     }
@@ -408,6 +457,53 @@ mod tests {
         assert!(!dogrula(r, "vet@klinik.com", "Eski-1") && isaret.exists());
         std::fs::remove_dir_all(&engel).unwrap();
         assert!(!dogrula(r, "vet@klinik.com", "Eski-1") && !isaret.exists() && oku(r).len() == 1);
+        // Salt okunur işaret silinemez ama UYGULANIR (#Z4).
+        kaydet(r, "vet@klinik.com", "Eski-1", 100);
+        std::fs::write(&isaret, format!("{{\"{VET}\":100}}")).unwrap();
+        let mut izin = std::fs::metadata(&isaret).unwrap().permissions();
+        izin.set_readonly(true);
+        std::fs::set_permissions(&isaret, izin.clone()).unwrap();
+        assert!(!dogrula(r, "vet@klinik.com", "Eski-1"), "salt okunur işaret yok sayıldı");
+        #[allow(clippy::permissions_set_readonly_false)]
+        izin.set_readonly(false);
+        let _ = std::fs::set_permissions(&isaret, izin);
+    }
+
+    /// 2.4.5 #Z4 ÖNCE-KIRMIZI (147O'nun şüphesi): başlatıcı işareti okuyup silerken sunucu ikinci bir bildirim yazarsa o bildirim de
+    /// siliniyordu → şifresi değişen hesabın eski şifresi internetsiz açmayı sürdürüyordu. Yazan taraf sunucudaki `_sil_isareti_birak`ın eşi.
+    #[test]
+    fn KRITIK_245_Z4_okunurken_yazilan_IKINCI_isaret_KAYBOLMAZ() {
+        const HESAP: usize = 200;
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path().to_path_buf();
+        let v: Vec<Kayit> = (0..HESAP).map(|i| Kayit { email: format!("v{i}@k.tr"), tuz: [0; 16], ozet: [0; 32], tur: 1, an: 100 }).collect();
+        assert!(yaz(&r, &v));
+        let yazan = std::thread::spawn({
+            let isaret = r.join(SILME_ISARETI_DOSYASI);
+            move || {
+                for i in 0..HESAP {
+                    let ekle = || -> std::io::Result<()> {
+                        let mut anlar: BTreeMap<String, i64> = match std::fs::read(&isaret) {
+                            Ok(b) => serde_json::from_slice(&b).unwrap_or_default(),
+                            Err(e) if e.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+                            Err(e) => return Err(e),
+                        };
+                        anlar.insert(ozet_adi(&format!("v{i}@k.tr")), 100);
+                        let gecici = isaret.with_extension("json.tmp");
+                        std::fs::write(&gecici, serde_json::json!(anlar).to_string())?;
+                        std::fs::rename(&gecici, &isaret)
+                    };
+                    assert!((0..400).any(|_| ekle().is_ok() || { std::thread::sleep(std::time::Duration::from_millis(5)); false }), "{i}. bildirim hiç yazılamadı");
+                }
+            }
+        });
+        while !yazan.is_finished() {
+            isaretleri_uygula(&r);
+        }
+        yazan.join().unwrap();
+        let kalan: Vec<String> = isaretleri_uygula(&r).into_iter().map(|k| k.email).collect();
+        assert!(kalan.is_empty(), "bildirimi kaybolan hesap: {kalan:?}");
+        assert!(!r.join(SILME_ISARETI_DOSYASI).exists());
     }
 
     #[test]

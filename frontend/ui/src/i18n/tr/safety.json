@@ -73,6 +73,7 @@
       "internet": "Bilgisayarı internete bağlayın.",
       "kilidiAc": "Önce ACİL DURDUR kilidini açın.",
       "seansiBitir": "Seans bitince kendiliğinden yapılır.",
+      "yenidenBaslat": "Bilgisayar yeniden başlatılana dek seans başlatılamaz; sorun sürerse teknik desteği arayın.",
       "yok": "Kendiliğinden yapılır, bir şey yapmanız gerekmez."
     },
     "k1Yedek": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",

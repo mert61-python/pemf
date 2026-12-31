@@ -45,7 +45,8 @@
 
 - Kart internet yokken de ve program açıkken takıldığında da denetlenir; yazılımı eskiyse program kendi içindeki dosyayla günceller. Seans sürerken, bobin çalışırken ya da ACİL DURDUR
   kilitliyken karta yazılmaz.
-- Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz.
+- Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz. Yazma 10 dakikada bitmezse
+  ekran bilgisayarın yeniden başlatılmasını ister.
 - Sanal kartla denendi, gerçek kartta henüz denenmedi.
 
 **Seans ve durdurma**
