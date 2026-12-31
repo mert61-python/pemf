@@ -81,6 +81,10 @@ function tekerlekSenaryosu(aktif: Set<(e: unknown) => void>, secenekler: unknown
   act(() => { tekerlek()({ deltaY: -120, preventDefault: engel }); });
   expect(genislik(api)).toBeGreaterThan(taban);
   expect(engel).toHaveBeenCalledTimes(1);
+  const half = genislik(api); // tekerlek iki basamağın arasında bırakır
+  fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
+  expect(genislik(api)).toBeGreaterThan(half);
+  fireEvent.press(api.getByTestId("gorsel-sahne-uzaklastir"));
   for (let i = 0; i < 6; i++) act(() => { tekerlek()({ deltaY: 120, preventDefault: engel }); });
   expect(genislik(api)).toBe(taban);
   expect(aktif.size).toBe(1);
@@ -121,6 +125,20 @@ it("tam ekran alanı bir pikselden az oynayınca görsel yeniden ölçülmez; ya
   expect(genislik(api)).toBe(once);
   olcum(600, 100);
   expect(genislik(api)).toBeLessThan(once);
+});
+
+it("en küçükte «−», en büyükte «+» sönüktür; arada ikisi de çalışır", () => {
+  const api = render(<ImageStage sayfalar={YEDI} tavanY={400} />);
+  olc(api);
+  tamEkranAc(api);
+  const off = () => ["uzaklastir", "yakinlastir"].map((id) => api.getByTestId(`gorsel-sahne-${id}`).props.accessibilityState.disabled === true);
+  const seen = [off()];
+  for (let i = 0; i < 6 && !off()[1]; i++) {
+    fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
+    seen.push(off());
+  }
+  expect([seen[0], seen.at(-1)]).toEqual([[true, false], [false, true]]);
+  expect(seen.slice(1, -1).every(([minus, plus]) => !minus && !plus)).toBe(true);
 });
 
 it("uzaklaştır bir basamak iner; Android geri tuşu tam ekranı kapatır, sayfa korunur", () => {
