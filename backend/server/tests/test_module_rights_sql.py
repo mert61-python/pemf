@@ -68,6 +68,32 @@ def _violations(sql: str) -> list[str]:
         out.append("kayıt değiştirilebilir")
     if not 0 < fn["_enter"].find("for no key update") < fn["_enter"].find("public._may("):
         out.append("yetki kilitten önce okunuyor")
+    # Çağrının ömrü (İNC DB-1 … DB-3, DB-6). `is not null` yazılmazsa yöneticisiz klinikte bizim çağrımız da gider: null not in (boş) = doğru.
+    lost = r"invited_by is not null and \w\.invited_by not in \(select public\._clinic_managers\("
+    if not re.search(lost, fn["_drop_lost_invites"]) or not re.search(lost, fn["invite_answer"]):
+        out.append("çıkarılan yöneticinin çağrısı yaşıyor")
+    if "case when p_as = 'team' then auth.uid() end" not in fn["_team_invite"]:
+        out.append("çağıran yazılmıyor")
+    if re.search(r"invited_by uuid [^,]*references", sql):
+        out.append("çağıran hesaba bağlı: hesap silinince çağrı bizim sayılır")
+    member_end = "after delete or update of role, clinic_id on public.clinic_members for each row execute function public._member_changed()"
+    if member_end not in sql or any(
+        "_drop_lost_invites(" not in fn[f] for f in ("admin_set_user_permission", "admin_set_role_permission")
+    ):
+        out.append("yöneticiliğin bittiği bir yol çağrıyı silmiyor")
+    if "create or replace trigger account_deleted_invites after delete on auth.users" not in sql:
+        out.append("silinen hesabın e-postası çağrıda kalıyor")
+    if (
+        any("public._drop_expired_invites()" not in fn[f] for f in ("_team_get", "_team_invite"))
+        or "interval '30 days'" in sql
+    ):
+        out.append("süresi geçen çağrı saklanıyor")
+    if not re.search(r"i\.expires_at > now\(\)\) >= 50 then 'too_many_invites'", fn["_team_invite"]):
+        out.append("çağrı sayısı sınırsız")
+    if any(
+        "'exceptions', public._member_exceptions(m.user_id)" not in fn[f] for f in ("_team_remove", "invite_answer")
+    ):
+        out.append("silinen kişiye özel izin kayda geçmiyor")
     return out
 
 
@@ -113,6 +139,28 @@ def test_rules():
         ),
         ("before update or delete or truncate", "before update", "kayıt değiştirilebilir"),
         ("perform 1 from public.clinics c where c.id = o_clinic for no key update;", "", "kilitten önce"),
+        ("x.invited_by is not null and x.invited_by", "x.invited_by", "çıkarılan yöneticinin"),
+        ("v.invited_by is not null and v.invited_by", "v.invited_by", "çıkarılan yöneticinin"),
+        ("case when p_as = 'team' then auth.uid() end", "null", "çağıran yazılmıyor"),
+        ("invited_by uuid,", "invited_by uuid references auth.users (id) on delete set null,", "hesaba bağlı"),
+        ("after delete or update of role, clinic_id", "after delete", "bir yol"),
+        (
+            "perform public._drop_lost_invites(g.o_clinic); return public._done('user_permission'",
+            "return public._done('user_permission'",
+            "bir yol",
+        ),
+        (
+            "create or replace trigger account_deleted_invites after delete on auth.users",
+            "create or replace trigger account_deleted_invites after delete on auth.sessions",
+            "e-postası",
+        ),
+        ("x.expires_at <= now() for update", "x.expires_at < now() - interval '30 days' for update", "saklanıyor"),
+        (">= 50 then 'too_many_invites'", ">= 50 and false then 'too_many_invites'", "sınırsız"),
+        (
+            "'parts', m.parts, 'exceptions', public._member_exceptions(m.user_id)) into v_old",
+            "'parts', m.parts) into v_old",
+            "kayda geçmiyor",
+        ),
     ],
 )
 def test_meter_sees_each_broken_rule(old, new, expected):
@@ -158,7 +206,13 @@ def test_revert_drops_every_function_and_trigger_and_keeps_the_tables():
     sql, revert = _read(_SQL), _read(_REVERT)
     assert set(_functions(sql)) == set(re.findall(r"drop function if exists public\.(\w+)\(", revert)) != set()
     assert set(re.findall(r"create trigger (\w+)", sql)) == set(re.findall(r"drop trigger if exists (\w+)", revert))
-    assert not re.search(r"drop table|delete from|truncate|drop schema|cascade", revert)
+    # auth.users'ın sahibi biz değiliz: `drop trigger` reddedilirdi, tetik işleviyle birlikte (cascade) kalkar.
+    assert (
+        re.findall(r"create or replace trigger \w+ after delete on (\S+)", sql) == ["auth.users"]
+        and "on auth." not in revert
+    )
+    assert re.findall(r"[^;]*cascade[^;]*", revert) == [" drop function if exists public._account_deleted() cascade"]
+    assert not re.search(r"drop table|delete from|truncate|drop schema", revert)
 
 
 def test_existing_users_script_runs_once_and_never_turns_the_lock_on():
