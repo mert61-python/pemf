@@ -87,13 +87,14 @@ export interface EmptyStageProps {
   testID?: string;
 }
 
-/** Görüntü seçilmeden önceki yer: ne eksik, ne yapılacak. Yüksekliği gelecek görüntününkiyle aynı mertebededir → sonuç gelince ekran zıplamaz. */
+/** Görüntü seçilmeden önceki yer: ne eksik, ne yapılacak. Yüksekliği gelecek görüntününkiyle aynı mertebededir → sonuç gelince ekran zıplamaz.
+ *  Telefonda düğmeler alanın ALTINDAYSA boyu yazısı kadardır: görüntü boyundayken kamera ve galeri düğmeleri ekranın dışında kalıyordu (2.4.5). */
 export function EmptyStage({ icon: Icon, title, hint, children, testID }: EmptyStageProps) {
   const s = useDesignStyles(createStyles);
   const { phone, type } = useDesign();
   const height = Math.round(useGaleriYuksekligi() * (phone ? 0.72 : 0.9));
   return (
-    <View style={[s.empty, { minHeight: height }]} testID={testID}>
+    <View style={[s.empty, phone && !children ? null : { minHeight: height }]} testID={testID}>
       <Icon color={colors.textTertiary} size={type.figure} strokeWidth={1.75} />
       {title ? (
         <View style={s.emptyText}>
