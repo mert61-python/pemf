@@ -144,10 +144,11 @@ export function DemaSimulatorScreen() {
   // önce yerleşsin diye çizimden sonra istenir; klavye açılınca alan daraldığı için bir kez daha bakılır.
   const [part, setPart] = useState<PagePart | null>(null);
   const keyboardOpen = useKeyboard().acik;
-  const showPart = useRef(() => {});
-  showPart.current = () => {
+  const show = () => {
     if (part) scrollTo({ measureInWindow: (cb) => frameRef.current?.measureInWindow((x, y, w) => cb(x, y + part.top, w, part.height)) }, { ifHidden: true });
   };
+  const showPart = useRef(show);
+  showPart.current = show;
   useEffect(() => showPart.current(), [part]);
   useEffect(() => { if (keyboardOpen) showPart.current(); }, [keyboardOpen]);
   const [innerPage, setInnerPage] = useState<string | null>(null); // sayfası Studio'nun ana sayfasında olmayan çerçeve
