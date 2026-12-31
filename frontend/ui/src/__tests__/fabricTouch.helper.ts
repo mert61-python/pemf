@@ -2,9 +2,10 @@
 /**
  * Birden çok parmakla dokunma ölçümü. GERÇEK: React Native'in telefondaki çizicisi (Fabric), kendi basış kodu ve ürünün dinleyicileri; dokunuşlar
  * çizicinin olay kapısından, sistemin gönderdiği biçimde verilir. SAHTE: yerleşim (testID → yer) ve noktadaki öğeyi bulan yerel işlev.
- * Android bütün parmakların olayını İLK parmağın öğesine yollar (`JSTouchDispatcher`), iPhone her parmağınkini kendi öğesine.
+ * Android bütün parmakların olayını İLK parmağın öğesine yollar (`JSTouchDispatcher`), iPhone her parmağınkini kendi öğesine. Android'de etkinlik öteki
+ * parmakları ayrıca söyler (`MainActivity.dispatchTouchEvent` → `otherFinger`); iki haber ayrı yoldan gelir, sıraları kesin değildir (`activityFirst`).
  */
-import type { ComponentType, ReactElement } from "react";
+import type { ComponentType, ReactElement, ReactNode } from "react";
 
 type Rect = [number, number, number, number];
 jest.mock("../../node_modules/react-native/src/private/webapis/dom/nodes/specs/NativeDOM", () => ({
@@ -57,49 +58,72 @@ export const fabric = {
 };
 
 /** `layout`: testID → [sol, üst, en, boy], üstte olan sonda. Ayar, React Native yüklenmeden önce verilir (telefonda sırayı `metro.config.js` kurar). */
-export async function draw(os: "android" | "ios", layout: Record<string, Rect>, screen: (rn: RN, h: typeof import("react").createElement) => ReactElement) {
+export async function draw(os: "android" | "ios", layout: Record<string, Rect>, screen: (rn: RN, h: typeof import("react").createElement) => ReactElement, activityFirst = true) {
   jest.resetModules();
   (globalThis as { nativeFabricUIManager?: object }).nativeFabricUIManager = fabric;
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
   rects = layout;
   handles = {};
   require("@/touchDispatch");
-  const { createElement } = require("react") as typeof import("react");
+  const { createElement, useEffect } = require("react") as typeof import("react");
   const rn = require("react-native") as RN;
   rn.Platform.OS = os;
   const Fabric = jest.requireActual("react-native/Libraries/Renderer/implementations/ReactFabric-dev") as { render: (e: unknown, root: number, cb: null, concurrent: boolean) => void };
   const App = screen(rn, createElement);
-  const render = async (e: ReactElement) => {
-    Fabric.render(e, 11, null, true);
-    await new Promise((r) => setTimeout(r, 30));
+  /** Etkisi içindekilerden SONRA koşar: o an düğmeler kaydolmuştur (süreye bağlı bekleme yüklü makinede yetmiyordu). */
+  const Drawn = ({ done, children }: { done: () => void; children?: ReactNode }) => {
+    useEffect(done);
+    return children;
   };
+  const render = (e: ReactElement) => new Promise<void>((done) => Fabric.render(createElement(Drawn, { done }, e), 11, null, true));
   await render(App);
   let now = 1000;
   let first = "";
+  let gesture = 0;
+  let scrolling = false;
   const down: (Finger & { own: string })[] = [];
   const centre = (id: string): [number, number] => [rects[id][0] + rects[id][2] / 2, rects[id][1] + rects[id][3] / 2];
-  const send = (type: string, f: Finger & { own: string }) =>
-    dispatch(handles[os === "android" ? first : f.own], type, { ...f, touches: [...down], changedTouches: [f], targetTouches: [] });
+  const send = (type: string, f: Finger & { own: string }, isDown: boolean) => {
+    const tell = () => {
+      if (os === "android" && (!isDown || down.length > 1)) rn.DeviceEventEmitter.emit("otherFinger", { gesture, id: f.identifier, x: f.pageX, y: f.pageY, down: isDown });
+    };
+    if (activityFirst) tell();
+    if (os === "ios" || !scrolling) dispatch(handles[os === "android" ? first : f.own], type, { ...f, touches: [...down], changedTouches: [f], targetTouches: [] });
+    if (!activityFirst) tell();
+  };
+  /** Android bütün parmakları birden iptal eder; iPhone tek parmağı da edebilir (`id`). */
+  const cancel = (id?: number) => {
+    const gone = id === undefined ? [...down] : down.filter((x) => x.identifier === id);
+    const touches = down.filter((x) => !gone.includes(x));
+    dispatch(handles[os === "android" ? first : gone[0].own], "topTouchCancel", { ...gone[0], touches, changedTouches: gone, targetTouches: [] });
+    return gone;
+  };
   return {
     render,
     /** `at`: basılan yer; `own`: iPhone'da parmağın öğesi (örtü ya da pencere altındaki yere basılıyorsa farklıdır). */
     press: (id: number, at: string, own = at) => {
       const [pageX, pageY] = centre(at);
       const f = { identifier: id, target: 100 + id, pageX, pageY, timestamp: (now += 200), own };
-      if (down.length === 0) first = own;
+      if (down.length === 0) {
+        first = own;
+        gesture = now;
+        scrolling = false;
+      }
       down.push(f);
-      send("topTouchStart", f);
+      send("topTouchStart", f, true);
     },
     /** `at`: parmak başka yerde kalkıyorsa orası. */
     lift: (id: number, at?: string) => {
       const [f] = down.splice(down.findIndex((x) => x.identifier === id), 1);
       const [pageX, pageY] = at ? centre(at) : [f.pageX, f.pageY];
-      send("topTouchEnd", { ...f, pageX, pageY, timestamp: (now += 80) });
+      send("topTouchEnd", { ...f, pageX, pageY, timestamp: (now += 80) }, false);
     },
-    /** Android bütün parmakları birden iptal eder; iPhone tek parmağı da edebilir (`id`). */
-    cancel: (id?: number) => {
-      const gone = id === undefined ? down.splice(0) : down.splice(down.findIndex((x) => x.identifier === id), 1);
-      dispatch(handles[os === "android" ? first : gone[0].own], "topTouchCancel", { ...gone[0], touches: [...down], changedTouches: gone, targetTouches: [] });
+    /** Sistem hareketi elinden aldı (bildirim perdesi, avuç). */
+    cancel: (id?: number) => cancel(id).forEach((f) => void down.splice(down.indexOf(f), 1)),
+    /** Parmaklar basılıyken sayfa kaymaya başladı: Android'de React Native hepsini iptal eder, hareket bitene dek hiçbir parmağı bildirmez. */
+    scroll: () => {
+      if (os === "android") cancel();
+      scrolling = true;
     },
     /** Hareketin bitişi hiç bildirilmedi. */
     lose: () => void down.splice(0),
