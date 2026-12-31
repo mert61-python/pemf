@@ -432,8 +432,8 @@
    "kritik": false,
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
-   "metin": 9,
-   "dosyaSayisi": 21
+   "metin": 10,
+   "dosyaSayisi": 22
   }
  ],
  "dosyalar": {
@@ -22849,6 +22849,17 @@
    ],
    "not": ""
   },
+  "frontend/dema-simulator/src/back.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/bridge.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23061,9 +23072,17 @@
    "grup": "dema-13",
    "sira": 13,
    "durum": "tamam",
-   "metin": 0,
+   "metin": 1,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "textarea, input:is([type=\"text\"], [type=\"number\"], [type=\"search\"], :not([type]))",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
