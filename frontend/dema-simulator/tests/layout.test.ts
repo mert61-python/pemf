@@ -1,5 +1,6 @@
 /** Sayfaların düzeni, pakete giren `index.html` üzerinde: hiçbir iş kaybolmaz, her sayfada tek iş görünür, düğmeler hocanın sahnesine basar. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import { installCabin } from "../src/cabin";
 import { build, button } from "../src/dom";
@@ -300,4 +301,11 @@ test("süren seans düğmesi: kaç bobin çalışıyor; durma doğrulanmadıysa 
   assert.deepEqual([line(), el("job-live").dataset.state], ["2 bobin çalışıyor. Alanın kedinin neresine düştüğünü görün.", "running"]);
   assert.match(sessionLine("stopped", []), /^Şu an çalışan bobin yok/);
   for (const state of ["waiting", "stale", "offline", "stopping", "unconfirmed"] as const) assert.doesNotMatch(sessionLine(state, []), /çalışan bobin yok|kapalı/, state);
+});
+
+test("KRİTİK: bobinlerin ne yaptığı bilinmiyorken sahne, tablo, sonuç cümlesi ve renk ölçeği görünmez", () => {
+  const rule = /\.live-unknown :is\((.+)\), [^{]*\{ display: none; \}/.exec(readFileSync("src/studio.css", "utf8"));
+  const hidden = rule![1].split(", ");
+  for (const id of ["cat-scene", "scene-labels", "scene-summary", "cabin-answer", "scene-max"]) assert.ok(hidden.some((selector) => el(id).closest(selector)), id);
+  assert.ok(!hidden.some((selector) => el("live-status").closest(selector)), "durum cümlesi görünür kalır");
 });
