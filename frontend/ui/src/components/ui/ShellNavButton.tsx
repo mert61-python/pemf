@@ -9,6 +9,9 @@ import type { LockedItem } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
+/** Menünün yeri sabittir: telefonun yazısı 2 katına çıkınca «Seans» bile sığmıyordu. Adın tamamını ekran okuyucu söyler. */
+const NARROW_MAX_ZOOM = 1.3;
+
 export interface ShellNavButtonProps {
   /** Ekran okuyucuya giden TAM ad. */
   label: string;
@@ -27,9 +30,6 @@ export interface ShellNavButtonProps {
   /** SHP-13 KAPI: kalıcı gezinme kimliği (`menu-<rota>`) — ekran taraması ve öğretici menü ADINA bağlanmaz. */
   testID: string;
 }
-
-/** Menünün yeri sabittir: telefonun yazısı 2 katına çıkınca «Seans» bile sığmıyordu. Adın tamamını ekran okuyucu söyler. */
-const NARROW_MAX_ZOOM = 1.3;
 
 export function ShellNavButton({ label, text = label, icon, active, place, expanded, nested, locked, onPress, testID }: ShellNavButtonProps) {
   const s = useDesignStyles(createStyles);
