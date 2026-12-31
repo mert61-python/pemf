@@ -6,6 +6,7 @@ declare module '*/coil-field.mjs' {
   type Coil = { on: boolean; current: number; phase: number };
   type Points = number[][];
   type Grid = { points: Points; regions: string[] };
+  export const REGIONS: string[];
   export function bodyGrid(model: unknown, step?: number): Grid;
   export function cabinetToCat(placement: string, point: number[]): number[];
   export function combine(fields: Float32Array[], coils: Coil[]): Float64Array;

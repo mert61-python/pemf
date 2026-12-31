@@ -1,6 +1,6 @@
 /** Derleme kapısı: hocanın dosyaları değişmemiş, yamalar tutuyor, her ekran metni sözlükte, ürüne girmeyecek bağlantı kalmamış. */
 import assert from "node:assert/strict";
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -8,7 +8,7 @@ import en from "../src/i18n/en.json";
 import tr from "../src/i18n/tr.json";
 import dictionary from "../src/i18n/upstream.json";
 import links from "../src/links.json";
-import { applyPatches, EXPECTED, PATCHES } from "../tools/patches";
+import { applyPatches, EXPECTED, EXPECTED_IDS, PATCHES } from "../tools/patches";
 import { assemble, checkLinks, checkSums, untranslated } from "../tools/studio-plugin";
 import { scanHtml, scanScript, translateScript } from "../tools/texts";
 
@@ -61,6 +61,14 @@ test("hocanın sırasındaki bobin numarası hiçbir ekrana yazılmaz, cihazın 
 
 test("her yama ve beklenen satır var olan bir dosyaya aittir", () => {
   for (const file of [...PATCHES.map((patch) => patch.file), ...EXPECTED.map(([file]) => file)]) assert.ok(files.has(file), file);
+});
+
+test("sayfalarımızın kullandığı her öğe ya hocanın sayfasında beklenir ya da bizim kodumuzda kurulur", () => {
+  const code = readdirSync("src").filter((name) => name.endsWith(".ts")).map((name) => readFileSync(`src/${name}`, "utf8")).join("\n");
+  const used = [...new Set([...code.matchAll(/\bel(?:<[^>]+>)?\('([\w-]+)'\)/g)].map(([, id]) => id))], ours = (id: string) => new RegExp(`\\bid(?:: | = )'${id}'|(?:tab|fold)\\('${id}'`).test(code);
+  assert.deepEqual(used.filter((id) => !EXPECTED_IDS.includes(id) && !ours(id)), []);
+  assert.deepEqual(EXPECTED_IDS.filter((id) => !code.includes(`'${id}'`)), [], "artık kullanılmayan beklenti");
+  assert.throws(() => applyPatches("index.html", "", []), /beklediği satır yok: index\.html — id="/);
 });
 
 test("çevirisi olmayan metin bulunur: betikte, şablonda, sayfada ve özniteliklerde", () => {

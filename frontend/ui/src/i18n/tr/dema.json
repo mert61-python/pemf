@@ -16,9 +16,9 @@
   "ikizYukleniyor": "Dijital ikiz yükleniyor…",
   "ilkAcilis": "İlk açılış birkaç saniye sürebilir",
   "ogretici": {
-    "ayar": "Bobinleri, frekansı ve yerleşimi bu sayfada değiştirip karşılaştırın. Cihaza komut gitmez.",
+    "ayar": "\"Kabinde dene\" sayfasında bobinleri açıp kapatın, kedinin yerini değiştirin; ne değiştiği yazar. Cihaza komut gitmez.",
     "baslik": "Simülasyon: bobinlerin alanı 3B sahnede",
-    "canli": "Bobinler çalışırken \"Canlı seans\" düğmesi sahneye cihazın o anki bobin ayarlarını getirir.",
+    "canli": "Bobinler çalışırken bu sayfa \"Canlı seans\" görünümüyle açılır: hangi bobin çalışıyor, alan kedinin neresine düşüyor.",
     "deger": "Bu değerler hesaplanır, cihaz ölçümü değildir. Seans ayarı önermez.",
     "sahne": "Yedi bobinin oluşturduğu alan standart kedi modeli üzerinde çizilir. Sahneyi yana sürükleyerek döndürün.",
     "yer": "\"{{ad}}\" sayfası \"{{dugme}}\" menüsündedir. Devam edince açılır."

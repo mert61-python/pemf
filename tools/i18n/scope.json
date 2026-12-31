@@ -433,7 +433,7 @@
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
    "metin": 10,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 33
   }
  ],
  "dosyalar": {
@@ -23391,7 +23391,40 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/body-grid.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/bridge.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/cabin-model.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/cabin.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23505,6 +23538,36 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/frame.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "textarea, input:is([type=\"text\"], [type=\"number\"], [type=\"search\"], :not([type]))",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/home.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/host.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23538,6 +23601,17 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
+  "frontend/dema-simulator/src/layout.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/live-panel.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23558,6 +23632,17 @@
    "not": ""
   },
   "frontend/dema-simulator/src/live.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/map-state.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23595,25 +23680,6 @@
    "metin": 0,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/dema-simulator/src/phone.ts": {
-   "yuzey": "dema",
-   "grup": "dema-13",
-   "sira": 13,
-   "durum": "tamam",
-   "metin": 1,
-   "kritik": false,
-   "muaf": [
-    {
-     "metin": "textarea, input:is([type=\"text\"], [type=\"number\"], [type=\"search\"], :not([type]))",
-     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
-     "turler": [
-      "cagri"
-     ]
-    }
-   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -23675,7 +23741,18 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/dema-simulator/src/unit-fields.ts": {
+  "frontend/dema-simulator/src/slice-frame.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields-worker.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -23691,6 +23768,50 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/view-model.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/views.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/warm-up.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
