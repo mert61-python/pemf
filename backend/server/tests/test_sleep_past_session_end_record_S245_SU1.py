@@ -484,8 +484,8 @@ def test_KRITIK_V4_kesinti_yalniz_STOPtan_SONRA_okunur(duzen, yol):
     assert okumalar and min(okumalar) >= 1, "kesinti STOP'tan önce okundu"
 
 
-@pytest.mark.parametrize("yol", [y for y in KAPANIS_YOLLARI if y != "ai_devralma"])
-def test_KARSIT_V4_kart_durdurmadan_SONRA_keserse_kesinti_SAYILMAZ(duzen, monkeypatch, yol):
+@pytest.mark.parametrize("yol, bobin", [(y, 1) for y in KAPANIS_YOLLARI if y != "ai_devralma"] + [("acil_durdur", 2)])
+def test_KARSIT_V4_kart_durdurmadan_SONRA_keserse_kesinti_SAYILMAZ(duzen, monkeypatch, yol, bobin):
     """STOP yazılamadı ve kapanış uzadı: kart, durdurma isteğinden sonra ama kayıt kapanmadan önce kendisi kesti → olağan durdurma."""
     d, kesti, kosu_bitisleri = duzen, [], []
 
@@ -502,7 +502,7 @@ def test_KARSIT_V4_kart_durdurmadan_SONRA_keserse_kesinti_SAYILMAZ(duzen, monkey
     monkeypatch.setattr(
         d.api, "_finish_coil_run", lambda c, **k: (kosu_bitisleri.append(k.get("bitis_mono")), gercek(c, **k))[1]
     )
-    satir, _sure, _kosu = _yoldan_kapat(d, yol, [(True, 0.4)])
+    satir, _sure, _kosu = _yoldan_kapat(d, yol, [(True, 0.4)], bobin=bobin)  # 2 = seans dışında çalıştırılan bobin
     assert kesti and set(kosu_bitisleri) <= {None}, "bobin koşusu durdurmadan sonraki kesmeye bağlandı"
     assert (satir["session_status"], satir["durdurma_nedeni"]) == KAPANIS_YOLLARI[yol][2]
     if yol == "sure_bekcisi_olaysiz":
