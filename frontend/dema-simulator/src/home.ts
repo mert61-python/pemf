@@ -1,4 +1,4 @@
-/** Başlangıç sayfası: sekmenin ne yaptığı, en sık üç iş, kayıtlı çalışmalar, hazır örnekler. */
+/** Başlangıç sayfası: sekmenin ne yaptığı, en sık dört iş, kayıtlı çalışmalar, hazır örnekler. */
 import { build } from './dom';
 import { t } from './i18n';
 import type { LiveCoil, LiveState } from './live';
@@ -33,11 +33,14 @@ export function installHome(go: (view: View) => void, live: boolean): { session(
     el('home-notice'),
     build('div', { className: 'page-head' }, build('div', {}, build('h1', { textContent: t('home.title') }), build('p', { className: 'lead', textContent: t('home.lead') }))),
     build('div', { className: 'jobs' }, ...(live ? [session] : []),
-      job('job-try', t('home.try'), t('home.tryText'), () => go('cabin')), job('job-compare', t('home.compare'), t('home.compareText'), example('vet-placements'))),
+      job('job-try', t('home.try'), t('home.tryText'), () => go('cabin')), job('job-measure', t('nav.measure'), t('home.measureText'), () => go('measure')),
+      job('job-compare', t('home.compare'), t('home.compareText'), example('vet-placements'))),
     recent, examples,
     build('section', { className: 'panel home-panel' }, build('h2', { textContent: t('home.other') }), build('div', { className: 'jobs small' },
-      job('job-measure', t('nav.measure'), t('home.measureText'), () => go('measure')), job('job-slices', t('nav.slices'), t('home.slicesText'), () => go('slices')),
-      job('job-play', el('nav-play').textContent ?? '', t('home.playText'), () => go('play')))),
+      job('job-slices', t('nav.slices'), t('home.slicesText'), () => go('slices')),
+      job('job-play', el('nav-play').textContent ?? '', t('home.playText'), () => go('play'))),
+      // Araştırma içindir: hekimin işi değildir, kapalı durur.
+      build('details', { id: 'home-advanced', className: 'fold' }, build('summary', { textContent: t('home.advanced') }), job('job-single', t('single.title'), t('home.singleText'), () => go('single')))),
     fresh);
   // «Yeni çalışma» menüsü hocanın kodunda ad kutusuna odaklanır: kapalı bölümdeyse önce açılır.
   el('menu-new').addEventListener('click', () => { fresh.open = true; }, true);

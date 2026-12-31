@@ -1,9 +1,11 @@
 /** Hocanın betiklerinden SONRA koşar: zorunlu cümle, sayfa düzeni, alan kaynağı, canlı seans, Elmer bölümü, dosya kaydetme, telefon düzeni. */
 import { installBack } from './back';
 import { installCabin } from './cabin';
+import { installCatPanel } from './cat-panel';
 import { creditFooter } from './credit';
 import { build } from './dom';
 import { installDownloads, installLinks } from './downloads';
+import { askElmer } from './elmer';
 import { installElmerPanel } from './elmer-panel';
 import { installFieldPanel } from './field-panel';
 import { installFrame, installTilt } from './frame';
@@ -14,13 +16,17 @@ import { installLayout } from './layout';
 import { reversedCoils } from './live';
 import { installLivePanel } from './live-panel';
 import { installMapState } from './map-state';
+import type { Measures } from './own-cat';
+import { createOwnFields } from './own-fields';
 import { scene } from './scene';
-import { loadUnitFields } from './unit-fields';
+import { loadUnitFields, openOwnFields } from './unit-fields';
 import { createArrival } from './view-model';
 import { installViews } from './views';
 import { warmUp } from './warm-up';
 
-const fieldPanel = installFieldPanel(scene), live = installLivePanel(scene, channel);
+scene.canSolve = embedded;
+const own = createOwnFields(scene, (request) => askElmer(channel, request), (alan) => openOwnFields(scene, alan), () => fieldPanel());
+const fieldPanel = installFieldPanel(scene, own), live = installLivePanel(scene, channel);
 scene.onFields = renderCat;
 
 document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice' }, build('strong', { textContent: t('notice') }), ' ', build('span', { textContent: t('notice2') })));
@@ -31,22 +37,34 @@ installTilt();
 if (embedded) installElmerPanel();
 installLayout();
 
-const cabin = installCabin(scene), views = installViews(scene, live), home = installHome(views.go, embedded), arrival = createArrival();
+const cats = installCatPanel(scene), cabin = installCabin(scene, cats), views = installViews(scene, live), home = installHome(views.go, embedded), arrival = createArrival();
 scene.onDrawn = () => {
+  own.drawn();
   fieldPanel();
+  cats.drawn();
   cabin.drawn();
+  title();
 };
 const { activateProject } = window;
 window.activateProject = (...details) => {
+  // Eski kayıtta kedi yoktur: standart kedi.
+  scene.cat = (details[0] as { cat?: Measures }).cat;
   activateProject(...details);
+  cats.sync();
   cabin.opened();
 };
+/** Kabin sayfasının başlığı: aynı sahne üç adla açılır. Canlıda hangi kediye bakıldığı başlıkta da yazar. */
+function title(): void {
+  const view = views.current();
+  if (view !== 'live' && view !== 'cabin' && view !== 'measure') return;
+  el('cabin-title').textContent = view === 'live' ? t('cabin.liveTitle') : view === 'measure' ? t('nav.measure') : t('cabin.title');
+  el('cabin-lead').textContent = view === 'live' ? (scene.cat ? t('cabin.liveLeadOwn') : t('cabin.liveLead')) : view === 'measure' ? t('cabin.measureLead') : t('cabin.lead');
+}
 views.onChange((view) => {
   // İleti yapılan işindir; başka sayfaya taşınmaz.
   for (const id of ['home-notice', 'cat-notice', 'cat-results-notice', 'play-notice', 'notice']) el(id).textContent = '';
-  if (view !== 'live' && view !== 'cabin') return;
-  el('cabin-title').textContent = view === 'live' ? t('cabin.liveTitle') : t('cabin.title');
-  el('cabin-lead').textContent = view === 'live' ? t('cabin.liveLead') : t('cabin.lead');
+  if (view === 'measure') cats.open();
+  title();
 });
 installMapState();
 if (!embedded) el('live-toggle').hidden = el('nav-live').hidden = true;

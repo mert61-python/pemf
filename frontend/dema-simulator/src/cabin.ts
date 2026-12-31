@@ -2,7 +2,8 @@
  * «Kabinde dene»: sahnenin altındaki bobin düğmeleri, bakış ve yatış yeri düğmeleri, sonucu anlatan cümle, geri alma. Ayarın sahibi hocanın
  * sahnesidir: düğmeler onun kutularına basar, değerler onun çiziminden okunur.
  */
-import { answerText, beforeText, createHistory, refusedText, shares, type Snapshot } from './cabin-model';
+import { answerText, beforeText, createHistory, type Readings, refusedText, shares, type Snapshot } from './cabin-model';
+import type { CatPanel } from './cat-panel';
 import { build, button } from './dom';
 import { DIL, t } from './i18n';
 import type { Scene } from './scene';
@@ -14,7 +15,7 @@ const VIEWS = [
 
 const SAVED_MS = 3000;
 
-export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
+export function installCabin(scene: Scene, cats: CatPanel): { drawn(): void; opened(): void } {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 3 }), history = createHistory();
   /** Tablodaki yazımın aynısı: cümledeki sayı tablodakiyle harfi harfine aynıdır. */
   const exact = new Intl.NumberFormat(DIL, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -85,8 +86,10 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
   const apply = ({ scenario, compare, region }: Snapshot): void => {
     placement.value = scenario.placement;
     el('cat-region').value = region;
+    scene.cat = scenario.cat;
     window.catScene!.load(scenario.coils, compare, scenario.lower);
     renderCat();
+    cats.sync();
   };
   const undo = button(t('cabin.undo'), () => {
     const last = history.undo();
@@ -114,7 +117,9 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
   /** Çizim bitti: cümle, düğmeler ve tablo çubukları ekrandaki tabloyla aynı değerlerden yazılır. */
   function settle(): void {
     const live = scene.live !== null, state = window.catScene!.state(), compare = window.catScene!.compared();
-    const now = scene.readings.get('')?.[0].mean ?? null, focused = document.activeElement;
+    // Alanı gösterilemeyen kedide (aralık dışı, sığmıyor) hiçbir sayı söylenmez.
+    const readings: Readings = scene.blocked ? new Map() : scene.readings;
+    const now = readings.get('')?.[0].mean ?? null, focused = document.activeElement;
     if (!live) {
       const typing = focused instanceof HTMLInputElement && focused.type === 'number' ? focused : null;
       const step = history.commit({ scenario: state, compare, region: el('cat-region').value }, typing), setting = JSON.stringify(state);
@@ -137,17 +142,17 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
       chip.setAttribute('aria-label', on ? t('cabin.coilOn', { name }) : t('cabin.coilOff', { name }));
     });
     const names = Object.fromEntries([...el<HTMLSelectElement>('cat-region').options].map((option) => [option.value, option.text]));
-    const answer = answerText(scene.readings, names, scene.unit(), exact, scene.quantity === 'E' ? t('cabin.highestE') : t('cabin.highest'));
+    const answer = answerText(readings, names, scene.unit(), exact, scene.quantity === 'E' ? t('cabin.highestE') : t('cabin.highest'));
     // Kedinin yerini cihaz bilmez: canlıda sonuç, seçili yere bağlı olarak söylenir.
     if (live) say('cabin-answer', now ? `${placement.value === 'frame' ? t('cabin.ifFrame') : t('cabin.ifCoils')} ${answer}` : '');
     // İlk hesap bitene dek de satırın yeri doludur: düğmeler basılırken yerinden oynamaz.
-    else say('cabin-answer', answer || t('cabin.wait'));
-    const changed = live ? '' : beforeText(before, scene.readings, scene.unit(), exact);
-    say('cabin-before', changed || (live || compare ? '' : t('cabin.hint')));
+    else say('cabin-answer', answer || (scene.blocked ? '' : t('cabin.wait')));
+    const changed = live ? '' : beforeText(before, readings, scene.unit(), exact);
+    say('cabin-before', changed || (live || compare || scene.blocked ? '' : t('cabin.hint')));
     box('cabin-before').classList.toggle('changed', changed !== '');
     say('place-label', compare && !live ? t('cabin.placeB') : t('cabin.place'));
     say('cabin-unit', scene.quantity === 'E' ? t('cabin.unitE') : t('cabin.unitB'));
-    const share = shares(scene.readings);
+    const share = readings.size ? shares(readings) : new Map<string, number>();
     for (const row of box('region-rows').querySelectorAll('tr')) row.style.setProperty('--share', `${Math.round(100 * (share.get(row.dataset.region ?? '') ?? 0))}%`);
   }
   let asked = false;

@@ -29,8 +29,10 @@
     "lead": "Switch coils on and off and move the cat. The colour shows where the field is strong.",
     "less": "{{percent}}% lower",
     "liveLead": "These are not your patient’s values: the device’s current coil settings on a standard cat model (about 4 kg). The EMERGENCY STOP button works here too.",
+    "liveLeadOwn": "These values were not measured in your patient: the device’s current coil settings on a cat model shaped to the measurements you entered. The EMERGENCY STOP button works here too.",
     "liveTitle": "Live session",
     "meaning": "A higher value does not mean a better one.",
+    "measureLead": "Enter your cat’s length and weight: see the field of all seven coils on a cat of that size.",
     "more": "{{percent}}% higher",
     "open": "Open work:",
     "place": "Where does the cat lie?",
@@ -55,6 +57,40 @@
     "unitE": "mV/m (millivolts per metre) is the unit of the electric field that a changing magnetic field creates in tissue.",
     "views": "View",
     "wait": "Calculating the colours…"
+  },
+  "cat": {
+    "estimated": "{{value}} estimated",
+    "height": "Back, lying",
+    "how": "How to measure",
+    "howText": "Measure while the cat lies on its belly with its front paws forward. Shoulder–rump: straight from the point of the shoulder to the end of the rump, without head or tail. Back, lying: from the surface it lies on to the highest point of the back. Enter what you know; anything left blank is estimated from the rest. Chest girth is not needed: once length and weight are known it does not change the result.",
+    "length": "Shoulder–rump",
+    "model": "A model shaped to your measurements: it does not separate organs or bone, and nothing was measured in your patient.",
+    "movedBack": "Moved {{cm}} cm back so that it does not touch the cage.",
+    "movedForward": "Moved {{cm}} cm forward so that it does not touch a coil.",
+    "noRoomCoils": "A cat of this size does not fit on the lower coils:",
+    "noRoomFrame": "A cat of this size does not fit on the cage beams:",
+    "notText": "The head and legs scale with length, the trunk with weight and back height. A kitten’s relatively large head, short-legged breeds, pregnancy or a missing limb are not represented.",
+    "own": "My cat’s size",
+    "rangeHeight": "At this length and weight, back height must be between {{low}} and {{high}} cm. Measure again or leave it blank.",
+    "rangeLength": "Shoulder–rump length must be between {{low}} and {{high}} cm. The field was verified only in this range and is not shown outside it.",
+    "rangeTogether": "These measurements do not fit together. Measure again, or leave the one you are not sure of blank.",
+    "rangeWeight": "At this length, weight must be between {{low}} and {{high}} kg. The field was verified only in this range and is not shown outside it.",
+    "region": {
+      "ear": "its ear",
+      "foreleg": "its front leg",
+      "head": "its head",
+      "hindleg": "its hind leg",
+      "neck": "its neck",
+      "torso": "its trunk"
+    },
+    "shownOwn": "Shown: your cat’s size ({{length}}, {{weight}}, back {{height}}).",
+    "shownStandard": "Shown: standard cat (30 cm, about 4 kg).",
+    "standard": "Standard cat",
+    "touchesCoil": "{{part}} touches coil {{coil}}. The field is therefore not shown; choose the other position.",
+    "touchesFrame": "{{part}} touches the cage. The field is therefore not shown; choose the other position.",
+    "waiting": "Enter the length or the weight; until then the standard cat is shown.",
+    "weight": "Weight",
+    "which": "Which cat?"
   },
   "coil": {
     "lead": "CW-FT-50: a ready calculation of a small coil that is not in the cabinet. For researchers."
@@ -87,17 +123,19 @@
     "unsupported": "Elmer does not run on this computer. The 3D scene and the ready-made examples work."
   },
   "home": {
+    "advanced": "Advanced: research calculation",
     "compare": "Compare two lying positions",
     "compareText": "See the cat in two places side by side, with the same coil settings.",
     "examplesMore": "Advanced examples: timing (phase), another coil type, a research coil",
-    "lead": "Shows the field of the seven cabinet coils on a standard cat model, in 3D and in colour.",
+    "lead": "Shows the field of the seven coils in the cabin in 3D and in colour, on a standard cat or on a cat with the measurements you enter.",
     "live": "See the running session",
     "liveNone": "No coil is running now. When a session starts, its field appears here.",
     "liveRunning": "{{count}} coils are running. See where the field falls on the cat.",
-    "measureText": "Enter the body length; it is calculated for one coil under the cat. It needs an extra program.",
+    "measureText": "Enter its length and weight; the field of all seven coils is calculated on a cat of that size.",
     "newWork": "Start new work (choose a name and a position)",
     "other": "More",
     "playText": "For a break: pet the cat or solve the field puzzle.",
+    "singleText": "Not the seven-coil cabin: one single coil under the cat. Needs an extra program.",
     "slicesText": "Slices of the lower spine, with the tissues in different colours.",
     "title": "How does the coils’ field spread over the cat?",
     "try": "Switch coils on and off",
@@ -128,22 +166,6 @@
     "unconfirmed": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button. No field is shown.",
     "waiting": "Waiting for data from the app. This view is not live yet."
   },
-  "measure": {
-    "back": "Back to the size",
-    "expert": "Advanced settings: coil, frequency, waveform",
-    "lead": "A separate calculation for your cat’s body size: not the seven-coil cabinet, but one coil under the cat.",
-    "map": "3 · See the map",
-    "mapLead": "The colour shows where the magnetic field of one coil is strong in the cat’s body. It is an ideal coil calculation, not measured in the cabinet.",
-    "mapReady": "The map is ready.",
-    "mapTitle": "Field map",
-    "mapWaiting": "The map opens here when the calculation is done.",
-    "openMap": "Open the map",
-    "photo": "Take the height from a photo too (optional)",
-    "run": "2 · Calculate",
-    "size": "1 · The cat’s size",
-    "sizeHelp": "Measure from the point of the shoulder to the point of the rump. If you have no measurement, continue with the standard cat.",
-    "title": "With my cat’s size"
-  },
   "nav": {
     "back": "Start",
     "label": "Simulation sections",
@@ -153,6 +175,15 @@
   },
   "notice": "These are calculated values, not device measurements. They do not suggest session settings.",
   "notice2": "Changes made here do not go to the device.",
+  "own": {
+    "cancel": "Cancel",
+    "failed": "The electric field could not be calculated. Press “Electric field” to try again.",
+    "missing": "This server version cannot calculate the electric field for a measured cat. Update the program on the computer.",
+    "needsApp": "The electric field for a measured cat is calculated only inside the program.",
+    "progress": "Progress of the electric field calculation",
+    "running": "Calculating the electric field for this cat: {{percent}}%. Until then the magnetic field is shown.",
+    "source": "Solved again for the cat shaped to your measurements, not scaled from the standard cat."
+  },
   "play": {
     "lead": "Small games for a break. They have nothing to do with the device."
   },
@@ -167,6 +198,22 @@
   "scene": {
     "tiltDown": "Tilt down",
     "tiltUp": "Tilt up"
+  },
+  "single": {
+    "back": "Back to the single-coil calculation",
+    "expert": "Advanced settings: coil, frequency, waveform",
+    "lead": "This is not the seven-coil cabin: it is the magnetic field of one coil under the cat. It is for research; to see your cat with all seven coils, use the “My cat’s size” page.",
+    "map": "3 · See the map",
+    "mapLead": "The colour shows where the magnetic field of one coil is strong in the cat’s body. It is an ideal coil calculation, not measured in the cabinet.",
+    "mapReady": "The map is ready.",
+    "mapTitle": "Field map",
+    "mapWaiting": "The map opens here when the calculation is done.",
+    "openMap": "Open the map",
+    "photo": "Take the height from a photo too (optional)",
+    "run": "2 · Calculate",
+    "size": "1 · The cat’s size",
+    "sizeHelp": "Measure from the point of the shoulder to the point of the rump. If you have no measurement, continue with the standard cat.",
+    "title": "Field map of a single coil (Elmer)"
   },
   "slices": {
     "lead": "Slices of a cat’s spine with the tissues in different colours. For viewing only: it is not your patient’s image and it is not part of the field calculation.",

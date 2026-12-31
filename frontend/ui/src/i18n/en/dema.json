@@ -1,6 +1,7 @@
 {
   "baglantiAcilamadi": "The link could not be opened. Check your internet connection and try again.",
   "baslik": "PEMF / DEMA Studio",
+  "bicimSiniri": "The cat’s size is outside the range that can be calculated. Check the measurements.",
   "dosyaKaydedilemedi": "The file could not be saved. Try again.",
   "egitimEtiketi": "These are calculated values, not device measurements. They do not suggest session settings.",
   "elmerIstekBasarisiz": "PEMF Vet on the computer did not reply. Check that it is open and try again.",

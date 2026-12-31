@@ -1,6 +1,7 @@
 {
   "baglantiAcilamadi": "Bağlantı açılamadı. İnternet bağlantınızı denetleyip yeniden deneyin.",
   "baslik": "PEMF / DEMA Studio",
+  "bicimSiniri": "Kedinin ölçüsü hesaplanabilen sınırların dışında. Ölçüleri kontrol edin.",
   "dosyaKaydedilemedi": "Dosya kaydedilemedi. Yeniden deneyin.",
   "egitimEtiketi": "Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez.",
   "elmerIstekBasarisiz": "Bilgisayardaki PEMF Vet’ten yanıt gelmedi. Açık olduğunu denetleyip yeniden deneyin.",

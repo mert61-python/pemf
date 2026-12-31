@@ -97,6 +97,8 @@ describe("Elmer", () => {
 
   it("sınır dışı ölçü sunucuya gitmez, sayfa sınırları öğrenir", async () => {
     expect((await elmer("hesapla", { olcu: { length: 9000, height: 160, coil: "reference" } }))[0]).toMatchObject({ kod: "sinir", ileti: T("dema.olcuSiniri") });
+    expect((await elmer("hesaplaKedi", { bicim: { scale: [9, 1, 1], shift: [0, 0] } }))[0]).toMatchObject({ kod: "sinir", ileti: T("dema.bicimSiniri") });
+    expect(T("dema.bicimSiniri")).not.toBe("dema.bicimSiniri");
     expect(requests).toHaveLength(0);
   });
 });

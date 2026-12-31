@@ -7,11 +7,15 @@
 import type { Reading, Readings } from './cabin-model';
 import { t } from './i18n';
 import { COIL_MAP, type SceneCoil } from './live';
+import { type Cabinet, type Measures, validMeasures } from './own-cat';
+import { type CatProblem, createCats, type SceneBody } from './scene-cats';
+import { catName } from './cat-text';
 import { createSliceFrame } from './slice-frame';
 
 export type Quantity = 'B' | 'E';
 export type Placement = 'frame' | 'coils';
-export type Scenario = { placement: Placement; lower: 'ring' | 'spft'; coils: SceneCoil[] };
+/** `cat`: ölçüsü yazılan kedi (cm, kg); yoksa standart kedi. */
+export type Scenario = { placement: Placement; lower: 'ring' | 'spft'; coils: SceneCoil[]; cat?: Measures };
 export type Points = number[][];
 /** E şeridinin çözücü modülü (`unit-fields/unit-fields.mjs`). */
 export interface UnitFields {
@@ -25,6 +29,7 @@ const isTorus = (scenario: Scenario): boolean => scenario.placement === 'coils' 
 export function createScene() {
   const pointSets: Points[] = [];
   let checked: boolean | null = null;
+  const cats = createCats();
   const scene = {
     /** Kullanıcının seçtiği nicelik ve frekans (canlı seansta frekans bobinden gelir). */
     wanted: 'B' as Quantity,
@@ -33,6 +38,13 @@ export function createScene() {
     /** Paketteki dosya daha açılmadı: «kurulumda yok» denmez. */
     fileComing: false,
     live: null as Scenario | null,
+    /** Seçili kedi: ölçüsü yazılan (`src/cat-panel.ts`) ya da standart. */
+    cat: undefined as Measures | undefined,
+    cats,
+    /** Ölçüsü yazılan kedilerin sunucuda çözülen |E| alanı, `cats.key` ile (`src/own-fields.ts`). */
+    ownFiles: new Map<string, UnitFields>(),
+    /** Çizilen ayarın alanı neden gösterilemiyor (ölçü aralık dışı, kedi sığmıyor); gösterilebiliyorsa `null`. */
+    blocked: null as CatProblem | null,
     /** Son çizimde: |E| seçilebilir miydi, gerçekten ne çizildi. */
     electric: false,
     quantity: 'B' as Quantity,
@@ -43,6 +55,8 @@ export function createScene() {
     /** Son çizimin tablosu: ekrana yazılan değerlerin kendisi. */
     readings: new Map() as Readings,
     onFields: null as (() => void) | null,
+    /** Uygulamanın içinde mi: ölçülü kedinin |E|'si ancak sunucuda çözülür. */
+    canSolve: false,
     /** Sahnenin hesapladığı nokta kümeleri (yüzey, hacim). */
     pointSets: pointSets as readonly Points[] as Points[],
 
@@ -66,19 +80,39 @@ export function createScene() {
       checked = null;
       scene.onFields?.();
     },
+    /** Kedinin |E| alanı: standart kedide paketteki dosya, ölçüsü yazılanda sunucunun çözdüğü. */
+    fileFor: (key: string): UnitFields | null => (key ? (scene.ownFiles.get(key) ?? null) : scene.fileFits() ? scene.file : null),
+    canElectric: (list: Scenario[]): boolean => !list.some(isTorus) && list.every((item) => scene.fileFor(cats.key(item.cat)) !== null),
     /** Çizilecek senaryolar. Karşılaştırmanın iki yanı aynı niceliği gösterir: birinde torus varsa ikisi de |B|. */
-    shown(current: Scenario, pinned: Scenario | null): Scenario[] {
-      const list = scene.live ? [{ ...scene.live, placement: current.placement }] : pinned ? [current, pinned] : [current];
+    shown(current: Scenario, pinned: Scenario | null, cabinet?: Cabinet, body?: SceneBody): Scenario[] {
+      if (cabinet && body) cats.know(cabinet, body);
+      const list = scene.live ? [{ ...scene.live, placement: current.placement, cat: current.cat }] : pinned ? [current, pinned] : [current];
+      scene.blocked = list.map((item) => cats.problem(item.cat, item.placement)).find(Boolean) ?? null;
       scene.torus = list.some(isTorus);
-      scene.electric = !scene.torus && scene.fileFits();
+      scene.electric = !scene.blocked && scene.canElectric(list);
       scene.quantity = scene.electric ? scene.wanted : 'B';
+      scene.drawing = list;
       return list;
     },
+    /** Son çizilen senaryolar. */
+    drawing: [] as Scenario[],
+    // Hocanın sahnesinin ölçülü kedi için sorduğu yerler (`tools/patches.ts`).
+    catKey: (scenario: { cat?: Measures }): string => cats.key(scenario.cat),
+    catPoints: (scenario: { cat?: Measures; placement: Placement }, points: Points): Points => cats.points(scenario.cat, scenario.placement, points),
+    catNormals: (scenario: { cat?: Measures }, body: SceneBody): Points => cats.normals(scenario.cat, body.points, body.normals),
+    /** Ölçü değiştikçe eski kedilerin alanları bellekte birikmez: standart kedinin ve son iki ölçülü kedinin alanı kalır. */
+    trimFields(cache: Record<string, unknown>, key: string): void {
+      const own = Object.keys(cache).filter((name) => name.includes('|') && name !== key);
+      for (const name of own.slice(0, -5)) delete cache[name];
+    },
+    /** Ölçekli çizim de seçili kediyi çizer. */
+    outline: (points: Points): Points => cats.outline(scene.cat, points),
+    validCat: (data: { cat?: unknown; compare?: { cat?: unknown } }): boolean => validMeasures(data.cat) && validMeasures(data.compare?.cat),
     /** İlk çizimde noktalar henüz bilinmez; dosya onlara uyuyorsa sahne bir kez daha, bu kez |E| açık çizilir. */
     drawn(_list: Scenario[]): void {
       scene.readings = new Map();
       scene.onDrawn?.();
-      if (!scene.electric && !scene.torus && scene.fileFits()) queueMicrotask(() => scene.onFields?.());
+      if (!scene.electric && !scene.blocked && scene.canElectric(scene.drawing)) queueMicrotask(() => scene.onFields?.());
     },
     /** Sahnedeki sıradan cihazın bobin numarası: aynı bobin uygulamanın her ekranında aynı numarayı taşır. */
     coilNumber: (index: number): number => COIL_MAP.find((coil) => coil.studio === index + 1)!.device,
@@ -97,9 +131,10 @@ export function createScene() {
     },
     frameSlice: createSliceFrame(),
     /** Karşılaştırmanın bir yanı: hangi ayar, kedi nerede (düğmelerdeki sözle), kaç bobin. Hocanın başlığı yeri «Konum 1 / 2» diye yazar. */
-    sideTitle(index: number, placement: Placement, detail: string): string {
+    sideTitle(index: number, placement: Placement, detail: string, cat?: Measures): string {
       const place = placement === 'frame' ? t('cabin.placeFrame') : t('cabin.placeCoils');
-      return [index ? t('cabin.sideB') : t('cabin.sideA'), [place, ...detail.split(' · ').slice(1)].join(' · ')].join('\n');
+      const own = scene.drawing.some((item) => cats.key(item.cat)), who = own ? [catName(cat)] : [];
+      return [index ? t('cabin.sideB') : t('cabin.sideA'), [...who, place, ...detail.split(' · ').slice(1)].join(' · ')].join('\n');
     },
     unit: (): string => (scene.quantity === 'E' ? 'mV/m' : 'mT'),
   };

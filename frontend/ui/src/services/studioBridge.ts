@@ -3,7 +3,8 @@
  * Y812 (2.4.5) — Simülasyon sayfasının (PEMF / DEMA Studio, `frontend/dema-simulator`) uygulamadan isteyebildiği işler.
  *
  * Sayfa yalıtılmıştır: sunucuya, depoya ve kimlik anahtarına erişemez. Uygulama yalnız BURADA adı geçen iletileri tanır, gerisi yok sayılır.
- * Elmer istekleri sabit yollara gider; sayfadan gelen tek değişkenler sınırı denetlenmiş dört ölçü ve biçimi denetlenmiş hesap kimliğidir.
+ * Hesap istekleri sabit yollara gider; sayfadan gelen tek değişkenler sınırı denetlenmiş ölçüler (tek bobinli Elmer hesabının dört ölçüsü, ölçülü
+ * kedinin biçimi) ve biçimi denetlenmiş hesap kimliğidir.
  * CİHAZA KOMUT TAŞIYAN İLETİ YOKTUR ve eklenmez: tablodaki yolların hepsi `/simulation/` ile başlar (kapı: `studioBridge.test.ts`).
  */
 
@@ -26,8 +27,11 @@ const FILE_LIMIT = 40_000_000;
 const PAGE_LIMIT = 12000;
 
 export type CatSize = { length: number; height: number; width?: number; coil: "reference" | "ring-200" };
+/** Ölçüsü yazılan kedi: standart kediye göre boy, yükseklik, genişlik oranı ve iki yatış yerindeki kayma (mm). Sınırlar sunucununkiyle aynıdır
+ *  (`simulation/own_cat.py`). */
+export type CatShape = { scale: number[]; shift: number[] };
 export type StudioFile = { name: string; mime: string; base64: boolean; data: string };
-export type ElmerCall = { method: "GET" | "POST" | "DELETE"; path: string; body?: CatSize };
+export type ElmerCall = { method: "GET" | "POST" | "DELETE"; path: string; body?: CatSize | CatShape };
 /** Sayfanın bir bölümü, sayfa başından nokta (dp) olarak. */
 export type PagePart = { top: number; height: number };
 export type StudioRequest =
@@ -41,7 +45,7 @@ export type StudioRequest =
   /** Sayfa kendi ana sayfasında değil: geri tuşu önce onu oraya götürür (`STUDIO_BACK`). */
   | { kind: "place"; inner: boolean }
   /** Tanınan işin sınır dışı ölçüsü ya da bozuk dosyası: sayfa yanıt bekler, iş yapılmaz. */
-  | { kind: "refused"; no: number; why: "size" | "file" };
+  | { kind: "refused"; no: number; why: "size" | "shape" | "file" };
 
 type Fields = Record<string, unknown>;
 const isObject = (v: unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
@@ -55,8 +59,19 @@ export function catSize(raw: unknown): CatSize | null {
   return within(raw.width, 50, 300) ? { ...size, width: raw.width } : null;
 }
 
+const SCALE_LIMITS = [[0.5, 1.4], [0.4, 1.9], [0.4, 1.9]] as const;
+const SHIFT_LIMITS = [[-150, 150], [-150, 150]] as const;
+const list = (raw: unknown, limits: readonly (readonly [number, number])[]): number[] | null =>
+  Array.isArray(raw) && raw.length === limits.length && raw.every((v, i) => within(v, limits[i][0], limits[i][1])) ? raw.map(Number) : null;
+export function catShape(raw: unknown): CatShape | null {
+  if (!isObject(raw)) return null;
+  const scale = list(raw.scale, SCALE_LIMITS), shift = list(raw.shift, SHIFT_LIMITS);
+  return scale && shift ? { scale, shift } : null;
+}
+
 const ELMER = "/simulation/elmer";
 const RUNS = "/simulation/cat-runs";
+const OWN_RUNS = "/simulation/own-cat-runs";
 const PLAIN_CALLS: Record<string, ElmerCall> = {
   durum: { method: "GET", path: ELMER },
   indir: { method: "POST", path: `${ELMER}/download` },
@@ -73,9 +88,9 @@ function elmerRequest(no: number, o: Fields): StudioRequest | null {
   const job = String(o.is);
   if (Object.hasOwn(PLAIN_CALLS, job)) return { kind: "elmer", no, call: PLAIN_CALLS[job] };
   if (Object.hasOwn(RUN_CALLS, job)) return /^[0-9a-f]{32}$/.test(String(o.id)) ? { kind: "elmer", no, call: RUN_CALLS[job](String(o.id)) } : null;
-  if (job !== "hesapla") return null;
-  const body = catSize(o.olcu);
-  return body ? { kind: "elmer", no, call: { method: "POST", path: RUNS, body } } : { kind: "refused", no, why: "size" };
+  if (job !== "hesapla" && job !== "hesaplaKedi") return null;
+  const body = job === "hesapla" ? catSize(o.olcu) : catShape(o.bicim);
+  return body ? { kind: "elmer", no, call: { method: "POST", path: job === "hesapla" ? RUNS : OWN_RUNS, body } } : { kind: "refused", no, why: job === "hesapla" ? "size" : "shape" };
 }
 
 const EXTENSIONS: Record<string, string> = { "image/png": ".png", "text/csv": ".csv", "application/json": ".json" };

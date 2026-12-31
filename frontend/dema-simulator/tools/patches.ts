@@ -108,7 +108,7 @@ export const PATCHES: Patch[] = [
   },
   {
     file: "cat-scene.mjs", why: "canlı seans görünümü kullanıcının ayarını bozmadan sahneye kendi senaryosunu verir",
-    find: `const shown = [live(), pinned].filter(Boolean);`, replace: `const shown = studioScene.shown(live(), pinned);`,
+    find: `const shown = [live(), pinned].filter(Boolean);`, replace: `const shown = studioScene.shown(live(), pinned, cabinet, body);`,
   },
   {
     file: "cat-scene.mjs", why: "canlı seansta karşılaştırma yarısı çizilmez; hangi alanın çizildiği ekrana yazılır",
@@ -168,7 +168,7 @@ export const PATCHES: Patch[] = [
   },
   {
     file: "cat-scene.mjs", why: "karşılaştırmanın iki yanı adıyla yazılır",
-    find: "`${\"AB\"[i]} · ${scenarioTitle(scenario)}`", replace: "studioScene.sideTitle(i, scenario.placement, scenarioTitle(scenario))",
+    find: "`${\"AB\"[i]} · ${scenarioTitle(scenario)}`", replace: "studioScene.sideTitle(i, scenario.placement, scenarioTitle(scenario), scenario.cat)",
   },
   {
     file: "cat-scene.mjs", why: "karşılaştırmanın başlıkları kendi şeridinde: bobinlerin üstüne binmez",
@@ -189,6 +189,71 @@ export const PATCHES: Patch[] = [
   {
     file: "cat-scene.mjs", why: "sahnenin zemini programın zeminidir",
     find: `gl.clearColor(17 / 255, 26 / 255, 35 / 255, 1);`, replace: `gl.clearColor(7 / 255, 26 / 255, 28 / 255, 1);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); kedi seçimi ayarın parçasıdır",
+    find: `const live = () => ({ placement: el("cat-placement").value, lower: el("coil-lower").value, coils });`,
+    replace: `const live = () => ({ placement: el("cat-placement").value, lower: el("coil-lower").value, coils, ...(studioScene.cat && { cat: studioScene.cat }) });`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); saklanan ayar kediyi de taşır",
+    find: `coils: scenario.coils.map(({ on, current, phase }) => ({ on, current, phase })) };`,
+    replace: `coils: scenario.coils.map(({ on, current, phase }) => ({ on, current, phase })), ...(scenario.cat && { cat: { ...scenario.cat } }) };`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); her kedinin alanı ayrı saklanır",
+    find: `key = torus ? "torus" : placement;`,
+    replace: `own = studioScene.catKey(scenario), key = (torus ? "torus" : placement) + (own && \`|\${own}\`);\n  studioScene.trimFields(fieldCache, key);`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `fieldCache[key] = { surface: make(body.points), volume: make(grid.points) };`,
+    replace: `fieldCache[key] = { surface: make(studioScene.catPoints(scenario, body.points)), volume: make(studioScene.catPoints(scenario, grid.points)) };`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `const rings = scenarioFields({ placement });`,
+    replace: `const rings = scenarioFields({ placement, cat: scenario.cat });`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `[...fieldCache.torus[name], ...rings[name].slice(2)]`,
+    replace: `[...fieldCache[key][name], ...rings[name].slice(2)]`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `if (scenes[slot]?.placement === placement && scenes[slot].torus === torus) return scenes[slot];`,
+    replace: `const own = studioScene.catKey(scenario);\n  if (scenes[slot]?.placement === placement && scenes[slot].torus === torus && scenes[slot].own === own) return scenes[slot];`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `cat: upload(body.points, body.normals, body.indices),`,
+    replace: `cat: upload(studioScene.catPoints(scenario, body.points), studioScene.catNormals(scenario, body), body.indices),`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`)",
+    find: `scenes[slot] = { placement, torus, buffers,`,
+    replace: `scenes[slot] = { placement, torus, own, buffers,`,
+  },
+  {
+    file: "cat-scene.mjs", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); iki yan yer değiştirince kediler de değişir",
+    find: `  coils = next.coils;\n`,
+    replace: `  coils = next.coils;\n  studioScene.cat = next.cat;\n`,
+  },
+  {
+    file: "cat-model.js", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); ölçekli çizim de aynı kediyi çizer",
+    find: `const mesh = catPrimitive(kind, parameters);`,
+    replace: `const mesh = studioScene.outline(catPrimitive(kind, parameters));`,
+  },
+  {
+    file: "workspace.js", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); kayıt dosyası ölçüyü taşır",
+    find: `({ coils: data.coils, lower: data.lower } = window.catScene.state());`,
+    replace: `({ coils: data.coils, lower: data.lower, cat: data.cat } = window.catScene.state());`,
+  },
+  {
+    file: "workspace.js", why: "«Kedimin ölçüsü»: sahnedeki kedi ölçüye göre biçimlenir (`src/scene-cats.ts`); bozuk ölçülü dosya açılmaz, ölçüsüz eski dosya açılır",
+    find: `      (data.coils === undefined || validCoils(data.coils)) &&\n`,
+    replace: `      (data.coils === undefined || validCoils(data.coils)) && studioScene.validCat(data) &&\n`,
   },
   {
     file: "voxel.js", why: "doku kesiti boş çevresiyle değil, dokunun çevresiyle çizilir: omurga siyah alanın ortasında küçücük kalıyordu",

@@ -65,10 +65,10 @@ test("tablo çubukları en yüksek ortalamaya göre; karşılaştırmada ve alan
 });
 
 test("sayfanın adı, sekmesi ve geri dönüşü", () => {
-  const at = (page: string, more = {}) => currentView({ page, coil: false, section: "cabin", live: false, ...more });
-  assert.deepEqual([at("home", { live: true }), at("play", { coil: true }), at("work"), at("work", { live: true }), at("work", { section: "slices", live: true }), at("results"), at("work", { coil: true }), at("results", { coil: true })],
-    ["home", "play", "cabin", "live", "slices", "map", "coil", "coil"]);
-  assert.deepEqual([tabOf("map"), tabOf("coil"), tabOf("live"), backFrom("map"), backFrom("live")], ["measure", "home", "live", "measure", "home"]);
+  const at = (page: string, more = {}) => currentView({ page, coil: false, section: "cabin", live: false, measuring: false, ...more });
+  assert.deepEqual([at("home", { live: true }), at("play", { coil: true }), at("work"), at("work", { live: true }), at("work", { section: "slices", live: true, measuring: true }), at("results"), at("work", { coil: true }), at("results", { coil: true }), at("work", { measuring: true }), at("work", { measuring: true, live: true }), at("work", { section: "single" })],
+    ["home", "play", "cabin", "live", "slices", "map", "coil", "coil", "measure", "live", "single"]);
+  assert.deepEqual([tabOf("map"), tabOf("single"), tabOf("coil"), tabOf("live"), tabOf("measure"), backFrom("map"), backFrom("single"), backFrom("live")], ["home", "home", "home", "live", "measure", "single", "home", "home"]);
 });
 
 test("süren seansta sayfa canlı açılır: yalnız ilk kesin durumda, başlangıçtayken ve kullanıcı bir şeye dokunmadan", () => {

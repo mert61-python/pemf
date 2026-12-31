@@ -1,5 +1,5 @@
 /**
- * Sayfalar arası geçiş. Hocanın `setPage`'i durur; kedi sayfası üç bölüme ayrılır (kabin, ölçü, kesitler) ve her sayfanın sekmesi, başlığı ve geri
+ * Sayfalar arası geçiş. Hocanın `setPage`'i durur; kedi sayfası üç bölüme ayrılır (kabin, tek bobinli hesap, kesitler) ve her sayfanın sekmesi, başlığı ve geri
  * dönüşü buradan yönetilir. Hocanın kodu gizli bir bölümü göstermek isterse (`scrollIntoView`) önce o bölüm açılır.
  */
 import { button } from './dom';
@@ -10,12 +10,12 @@ import { backFrom, currentView, type Section, tabOf, type View } from './view-mo
 type Live = { readonly open: boolean; enter(): void; leave(): void };
 export type Views = { go(view: View): void; back(): void; current(): View; onChange(listener: (view: View) => void): void; reveal(target: Element): void; refresh(): void };
 
-const SECTIONS: Record<Section, string> = { cabin: 'cabin-view', measure: 'measure-view', slices: 'slices-view' };
+const SECTIONS: Record<Section, string> = { cabin: 'cabin-view', single: 'single-view', slices: 'slices-view' };
 
 export function installViews(scene: Scene, live: Live): Views {
-  let section: Section = 'cabin', shown: View | null = null;
+  let section: Section = 'cabin', shown: View | null = null, measuring = false;
   const listeners: ((view: View) => void)[] = [];
-  const current = (): View => currentView({ page: currentPage, coil: activeWorkspace === 'coil', section, live: live.open });
+  const current = (): View => currentView({ page: currentPage, coil: activeWorkspace === 'coil', section, live: live.open, measuring });
   scene.visible = () => !el('cat-page').hidden && section === 'cabin';
 
   const tab = (id: string, label: string, view: View): HTMLButtonElement => Object.assign(button(label, () => go(view), 'nav-button'), { id });
@@ -48,7 +48,7 @@ export function installViews(scene: Scene, live: Live): Views {
     }
     document.body.dataset.view = view;
     back.hidden = view === 'home';
-    back.textContent = view === 'map' ? t('measure.back') : t('nav.back');
+    back.textContent = view === 'map' ? t('single.back') : t('nav.back');
     if (view === shown) return;
     shown = view;
     for (const listener of listeners) listener(view);
@@ -61,7 +61,7 @@ export function installViews(scene: Scene, live: Live): Views {
     sync();
   };
 
-  /** Kabin, ölçü ve kesitler kedi çalışmasınındır; bobin örneğinden dönünce kedinin ayarı durduğu yerdedir. */
+  /** Kabin, tek bobinli hesap ve kesitler kedi çalışmasınındır; bobin örneğinden dönünce kedinin ayarı durduğu yerdedir. */
   function openCat(next: Section): void {
     if (activeWorkspace !== 'cat') {
       activeWorkspace = 'cat';
@@ -75,13 +75,14 @@ export function installViews(scene: Scene, live: Live): Views {
   }
 
   function go(view: View): void {
+    if (view === 'cabin' || view === 'measure') measuring = view === 'measure';
     if (view === 'live') {
       openCat('cabin');
       if (!live.open) live.enter();
-    } else if (view === 'cabin') {
+    } else if (view === 'cabin' || view === 'measure') {
       if (live.open) live.leave();
       openCat('cabin');
-    } else if (view === 'measure' || view === 'slices') openCat(view);
+    } else if (view === 'single' || view === 'slices') openCat(view);
     else if (view === 'map') openResults();
     else window.setPage(view);
   }

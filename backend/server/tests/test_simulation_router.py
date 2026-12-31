@@ -26,6 +26,7 @@ ENDPOINTS = (
     ("delete", "/api/simulation/elmer/download"),
     ("delete", "/api/simulation/elmer"),
     ("post", "/api/simulation/cat-runs"),
+    ("post", "/api/simulation/own-cat-runs"),
     ("get", f"/api/simulation/cat-runs/{RUN}"),
     ("get", f"/api/simulation/cat-runs/{RUN}/result"),
     ("delete", f"/api/simulation/cat-runs/{RUN}"),
@@ -81,6 +82,9 @@ class _Runs:
         self.settings = settings
         self.state[RUN] = {"id": RUN, "durum": "sirada", "onunde": 1, "neden": ""}
         return RUN
+
+    def start_own(self, shape):
+        return self.start(shape)
 
     def status(self, run_id):
         return self.state.get(run_id)
@@ -263,3 +267,34 @@ def test_KRITIK_only_ai_pro_blocks_the_calculation(monkeypatch, name):
     else:
         monkeypatch.setattr(ai_router, name, True)
     assert sim._ai_pro_active() is True
+
+
+SHAPE = {"scale": [1.1, 1.2, 1.2], "shift": [16, 0]}
+
+
+def test_measured_cat_starts_without_elmer_and_refuses_with_a_reason(kit, monkeypatch, tmp_path):
+    """Y848: ölçüsü yazılan kedinin elektrik alanı Elmer istemez; aynı sırayı, aynı izni ve aynı izleme uçlarını kullanır."""
+    path = "/api/simulation/own-cat-runs"
+    monkeypatch.setattr(sim, "cat_mesh", lambda: tmp_path)
+    answer = kit.client.post(path, json=SHAPE, params={"dil": "tr"})
+    assert answer.status_code == 202 and answer.json()["durum"] == "sirada" and answer.json()["id"] == RUN
+    assert kit.runs.settings == SHAPE and not kit.package.installed()
+    assert kit.client.get(f"/api/simulation/cat-runs/{RUN}").json()["durum"] == "sirada"
+    for body in ({}, {**SHAPE, "scale": [3, 1, 1]}, {**SHAPE, "shift": ["0", 0]}):
+        _refused(kit.client.post(path, json=body, params={"dil": "tr"}), 422, "bicim", "sınırların dışında")
+    assert kit.client.post(path, content="a=1", headers={"content-type": "text/plain"}).status_code == 422
+    kit.runs.full = True
+    _refused(kit.client.post(path, json=SHAPE, params={"dil": "en"}), 409, "sira_dolu", "waiting")
+    kit.session.active = True
+    _refused(kit.client.post(path, json=SHAPE, params={"dil": "tr"}), 409, "seans", "AI Pro")
+    monkeypatch.setattr(sim, "cat_mesh", lambda: None)
+    _refused(kit.client.post(path, json=SHAPE, params={"dil": "tr"}), 409, "ag_yok", "güncelleyin")
+
+
+def test_mesh_is_read_from_the_shipped_page(monkeypatch, tmp_path):
+    monkeypatch.setattr(sim, "packaged_resource_path", lambda *parts: tmp_path.joinpath(*parts))
+    assert sim.cat_mesh() is None
+    mesh = tmp_path / "dema-simulator" / "dist" / "unit-fields" / "cat-mesh.npz"
+    mesh.parent.mkdir(parents=True)
+    mesh.write_bytes(b"x")
+    assert sim.cat_mesh() == mesh

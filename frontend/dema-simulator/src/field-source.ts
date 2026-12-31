@@ -1,7 +1,7 @@
 /**
  * Hocanın `coil-field.mjs` modülünün 3B sahnedeki yerine geçer (yama: `cat-scene.mjs`): aynı adlar, aynı değişkenler.
  *
- * |B| hocanın formülüyle, |E| yedi bobinin alan dosyasıyla hesaplanır; ikisi de bobin başına AI Pro'nun ölçüm kazancıyla çarpılır (Y816).
+ * |B| hocanın formülüyle, |E| kedinin alan dosyasıyla (`scene.fileFor`) hesaplanır; ikisi de bobin başına AI Pro'nun ölçüm kazancıyla çarpılır (Y816).
  * SP-FT-180 kabinde ölçülmedi: onun alanı ideal hesap olarak kalır. Farklı frekanstaki bobinler faz toplamıyla toplanmaz: her frekans
  * kendi içinde fazlı toplanır, frekansların büyüklükleri kareler toplamıyla birleşir.
  */
@@ -12,7 +12,7 @@ import { type Placement, type Points, scene } from './scene';
 export { bodyGrid } from './body-grid';
 export const { cabinetToCat, torusRings } = formula;
 
-const origin = new WeakMap<object, { placement: Placement; count: number }>();
+const origin = new WeakMap<object, { placement: Placement; count: number; cat: string }>();
 const OFF: SceneCoil = { on: false, current: 0, phase: 0 };
 const unmeasured = new WeakSet<Float32Array>();
 /** Sahne sırasıyla (cabinet.json) kazançlar. */
@@ -25,9 +25,10 @@ export function torusFields(cabinet: object, points: Points): Float32Array[] {
 }
 
 export function unitFields(cabinet: object, placement: Placement, points: Points): Float32Array[] {
-  scene.remember(points);
+  const { key, base } = scene.cats.source(points);
+  scene.remember(base);
   const fields = formula.unitFields(cabinet, placement, points);
-  origin.set(fields, { placement, count: points.length });
+  origin.set(fields, { placement, count: points.length, cat: key });
   return fields;
 }
 
@@ -38,7 +39,7 @@ export function combine(fields: Float32Array[], settings: SceneCoil[]): Float64A
   });
   const magnitude = (group: SceneCoil[], frequency: number): Float64Array => {
     if (scene.quantity === 'B') return formula.combine(fields, group);
-    const { placement, count } = origin.get(fields)!, file = scene.file!;
+    const { placement, count, cat } = origin.get(fields)!, file = scene.fileFor(cat)!;
     const swings = group.map((coil) => ({ ...coil, current: coil.swing ?? coil.current }));
     return file.magnitude({ placement, quantity: 'E', where: count === file.header.points.surface ? 'surface' : 'volume', frequency, coils: swings });
   };
