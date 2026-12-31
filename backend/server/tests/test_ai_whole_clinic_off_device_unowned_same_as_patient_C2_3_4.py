@@ -6,7 +6,7 @@ ASCII dışı büyük harf yüzünden "sahipsiz" sayılıp BAŞKA hekimce cihaz 
 ÖLÇÜLEN KUSUR: Y104 tanımı iki yerde iki ayrı biçimde uygulanmış — hasta/seans: Python `(sahip or "").strip().lower()`
 (`delete_auth._yabanci`); arayüz: JS `.trim().toLowerCase()` (`patientScope.silinebilir`); AI: SQL `LOWER(TRIM(operator_email)) NOT IN
 (…)` (`thdb_ai_history.clear_ai_analyses`). SQLite `LOWER` yalnız ASCII küçültür, `TRIM` yalnız ' ' kırpar. Ölçüldü (sonda): kayıtlı
-Mehmet'in `\\t` / `\\n` / NBSP ile, Öz'ün `DR.ÖZ@…` ile yazılmış kaydı: hasta tarafında 403 (başka hekimin) — AI tarafında Ayşe'nin LAN
+Mehmet'in `\\t` / `\\n` / NBSP ile, Öz'ün `DR.ÖZ@…` ile yazılmış kaydı: hasta tarafında 404 (başka hekimin; 2.4.5 öncesi 403) — AI tarafında Ayşe'nin LAN
 "Tüm Klinik" isteğiyle SİLİNDİ. Ham sahip dizesi AI tablosunda ham saklanır (`add_ai_analysis`: "filtre için ham saklanır"); bugünkü
 yazıcılar normalleştirir (`cozumlenmis_operator`), varyant yalnız eski (2026-08-09 öncesi) / içe aktarılmış kayıtta olur.
 KARŞIT: görsel-eş (ZWSP) dize Y104/Y109 gereği sahipsiz KALIR (iki tarafta da) · boş/NULL/kayıtsız silinir · kendi silinir · Mehmet'in
@@ -97,14 +97,14 @@ def test_KRITIK_kayitli_hekimin_VARYANT_sahipli_AI_kaydi_cihaz_disi_tum_klinikte
         assert (
             c.execute("SELECT operator_email FROM ai_analyses WHERE id=?", (aid,)).fetchone()[0] == sahip
         )  # ham saklandı
-    # referans: AYNI sahip dizesi hasta tarafında "başka hekimin" (403) — Y104 kapısı
+    # referans: AYNI sahip dizesi hasta tarafında "başka hekimin" (404) — Y104 kapısı
     pid = str(o.hdb.add_patient({"name": f"H-{ad}", "species": "Kedi", "operator_email": sahip}))
     rh = o.lan.post(
         "/api/patients/delete_bulk",
         json={"patient_ids": [pid], "confirm": "DELETE_SELECTED"},
         headers={"X-PEMF-Operator": j[AYSE]},
     )
-    assert rh.status_code == 403, (
+    assert rh.status_code == 404, (
         f"referans değişti: hasta tarafı {ad!r} varyantını başka hekimin saymıyor ({rh.status_code})"
     )
     r = o.lan.post("/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE], **TOKEN})
@@ -112,7 +112,7 @@ def test_KRITIK_kayitli_hekimin_VARYANT_sahipli_AI_kaydi_cihaz_disi_tum_klinikte
     assert r.status_code == 200 and r.json().get("kapsam") == "kendi", r.text[:200]
     assert _var(o, aid), (
         f"{ad}: kayıtlı hekimin ({sahip!r}) AI kaydı başka hekimin cihaz DIŞI 'Tüm Klinik' isteğiyle SİLİNDİ — hasta tarafı aynı "
-        "sahibi 'başka hekimin' sayıyor (403); Y112: başka hekimin kayıtları cihaz dışından KALIR"
+        "sahibi 'başka hekimin' sayıyor (404); Y112: başka hekimin kayıtları cihaz dışından KALIR"
     )
 
 
