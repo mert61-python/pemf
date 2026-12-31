@@ -33,13 +33,11 @@ const REGION = {
 
 export function problemText(blocked: CatProblem): string {
   if (blocked.kind === 'range') {
-    const { why, low, high } = blocked.problem;
-    // Yuvarlama aralığın içine doğrudur: yazılan sınır kabul edilir.
-    const limits = { low: format.format(Math.ceil(low * 10 - 1e-6) / 10), high: format.format(Math.floor(high * 10 + 1e-6) / 10) };
+    const { why, low, high } = blocked.problem, limits = { low: format.format(low), high: format.format(high) };
     if (why === 'length') return t('cat.rangeLength', limits);
-    if (why === 'flat' && low) return t('cat.rangeHeight', limits);
     if (why === 'noLength') return t('cat.rangeNoLength', limits);
-    return why === 'flat' ? t('cat.rangeTogether') : t('cat.rangeWeight', limits);
+    if (why === 'apart') return t('cat.rangeTogether');
+    return why === 'flat' ? t('cat.rangeHeight', limits) : t('cat.rangeWeight', limits);
   }
   const { coil, region } = blocked.place.touches!, part = REGION[region]();
   const where = coil === null ? t('cat.touchesFrame', { part }) : t('cat.touchesCoil', { part, coil: COIL_MAP.find((item) => item.studio === coil + 1)!.device });

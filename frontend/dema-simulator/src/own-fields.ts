@@ -73,8 +73,8 @@ export function createOwnFields(scene: Scene, ask: Ask, decode: (base64: string)
       if (run && run.key !== next?.key) stop();
       if (!next || failed.has(next.key)) return;
       timer = setTimeout(() => {
-        const still = missing();
-        if (still?.key === next.key && !run) void solve(next.key, next.shape);
+        // Beklerken hesap başlamış, hatta başarısız olmuş olabilir: nedeni silinip kendiliğinden yeniden başlamaz.
+        if (missing()?.key === next.key && !run && !failed.has(next.key)) void solve(next.key, next.shape);
       }, times.settle);
     },
     /** «Elektrik alan»a yeniden basıldı: başarısız hesap bir kez daha denenir. */

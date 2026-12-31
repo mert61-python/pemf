@@ -74,7 +74,7 @@
     "rangeHeight": "Bu boy ve kiloda sırt yüksekliği {{low}} ile {{high}} cm arasında olmalı. Yeniden ölçün ya da boş bırakın.",
     "rangeLength": "Omuz–sağrı uzunluğu {{low}} ile {{high}} cm arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
     "rangeNoLength": "Omuz–sağrı uzunluğunu da yazın: yalnız bu ölçülerden doğrulanan aralıkta ({{low}}–{{high}} cm) bir kedi kestirilemiyor.",
-    "rangeTogether": "Bu ölçüler birbirini tutmuyor. Yeniden ölçün ya da emin olmadığınızı boş bırakın.",
+    "rangeTogether": "Bu boy ve kilo birlikte olmuyor. İkisini yeniden ölçün ya da sırt yüksekliğini boş bırakın.",
     "rangeWeight": "Bu boydaki kedide kilo {{low}} ile {{high}} kg arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
     "region": {
       "ear": "kulağı",

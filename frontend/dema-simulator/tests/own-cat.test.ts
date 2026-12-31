@@ -65,7 +65,7 @@ test("KRİTİK: doğrulanan aralığın dışı söylenir; sınır değeri yazı
   assert.equal(flat.why, "flat");
   assert.ok(flat.low > 9 && flat.high < 18 && flat.low < flat.high);
   for (const height of [flat.low + 0.03, (flat.low + flat.high) / 2, flat.high - 0.03]) assert.equal(why({ length: 26, weight: 3, height }), "", String(height));
-  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.1 }), why({ length: 26, weight: 3, height: flat.high + 0.1 }), why({ length: 26, height: NaN }), why({ length: 26, weight: 3, height: 400 }), why({}), why({ height: NaN })], ["flat", "flat", "flat", "flat", "noLength", "noLength"]);
+  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.2 }), why({ length: 26, weight: 3, height: flat.high + 0.2 }), why({ length: 26, height: NaN }), why({ length: 26, weight: 3, height: 400 }), why({}), why({ height: NaN })], ["flat", "flat", "flat", "flat", "noLength", "noLength"]);
   assert.deepEqual(LENGTH_CM, [18, 38]);
 });
 
@@ -76,16 +76,23 @@ test("KB-1: söylenen sınır yazılınca kabul edilir; boy yazılmadıysa sın�
   let asked = 0;
   for (let length = 18; length <= 38; length += 2.5) for (let weight = 0.4; weight < 14; weight += 0.7) for (const height of [undefined, 8, 12, 16, 20]) {
     const problem = rangeProblem({ length, weight, ...(height && { height }) });
-    if (!problem || problem.low >= problem.high) continue;
-    const name = problem.why === "flat" ? "height" : "weight", margin = 0.02 * (problem.high - problem.low);
-    for (const value of [problem.low + margin, (problem.low + problem.high) / 2, problem.high - margin]) {
+    if (!problem || problem.why === "apart") continue;
+    assert.ok(problem.low <= problem.high, JSON.stringify({ length, weight, height, problem }));
+    // Ekranda yazan sayının kendisi: bir ondalığa yuvarlanmış sınır.
+    assert.deepEqual([problem.low, problem.high].map((v) => Math.round(v * 10) / 10), [problem.low, problem.high]);
+    const name = problem.why === "flat" ? "height" : "weight";
+    for (const value of [problem.low, (problem.low + problem.high) / 2, problem.high]) {
       const next = rangeProblem({ length, weight, ...(height && { height }), [name]: value });
-      // Kilo düzeltilince geriye en çok sırt sorusu kalabilir; o da söylenen sınırla biter.
-      assert.ok(!next || (name === "weight" && height && next.why === "flat"), `${JSON.stringify({ length, weight, height })} → ${name} ${value}: ${JSON.stringify(next)}`);
+      // Kilo düzeltilince geriye en çok sırt sorusu kalabilir; ya söylenen sınırla ya da sırt boş bırakılınca biter.
+      const height2 = name === "weight" && height && (next?.why === "flat" || next?.why === "apart");
+      assert.ok(!next || height2, `${JSON.stringify({ length, weight, height })} → ${name} ${value}: ${JSON.stringify(next)}`);
+      if (height2) assert.equal(rangeProblem({ length, weight: value }), null, "sırt boş bırakılınca kabul edilir");
     }
     asked += 1;
   }
   assert.ok(asked > 300, String(asked));
+  // KB-2: uygun sırt aralığı bir ondalıktan dar kalınca «22,2 ile 22,1 arasında» yazıyordu; o boy ve kilo birlikte olmuyor.
+  assert.equal(rangeProblem({ length: 33.7, weight: 9.2, height: 11.6 })?.why, "apart");
 });
 
 test("biçim kuralı sunucununkiyle aynıdır (ortak örnek; ikizi `test_simulation_own_cat.py`)", () => {

@@ -144,6 +144,18 @@ test("başlatma yanıtı gelmeden vazgeçilirse sunucudaki hesap yine durdurulur
   assert.deepEqual([asked, scene.ownFiles.size], [["hesaplaKedi", "hesapIptal geç"], 0]);
 });
 
+test("KRİTİK: hesap sürerken yeniden çizildi, sonra hesap başarısız oldu: kendiliğinden yeniden başlamaz", async () => {
+  const scene = open(); let started = 0;
+  const ask = async (request: { is: string }) => (request.is === "hesaplaKedi" ? (started += 1, { id: "h", durum: "hesapliyor" }) : { id: "h", durum: "hata", ileti: "AI Pro çalışıyor." });
+  const fields = createOwnFields(scene, ask as never, async () => file(), () => {}, { settle: 60, poll: 90 });
+  scene.shown(own, null, cabinet, body);
+  fields.drawn(); // 60. ms'de başlar, 150. ms'de başarısız olur
+  await new Promise((resolve) => setTimeout(resolve, 110));
+  fields.drawn(); // sürerken çizim: bekleyen başlatma 170. ms'ye kurulur
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.deepEqual([started, fields.view()?.text], [1, "AI Pro çalışıyor."]);
+});
+
 test("olmayan hesap: nedeni yazar, kendiliğinden yinelemez, yeniden basınca dener", async () => {
   for (const [state, text] of [[{ durum: "hata", ileti: "AI Pro çalışıyor." }, "AI Pro çalışıyor."], [{ durum: "vazgecildi" }, "Elektrik alan hesaplanamadı. Yeniden denemek için «Elektrik alan»a basın."],
     [new AppError("x", "yok"), "Bu sunucu sürümü ölçüsü yazılan kedinin elektrik alanını hesaplamıyor. Bilgisayardaki programı güncelleyin."], [new Error("Bağlantı yok."), "Bağlantı yok."], [new Error(""), "Elektrik alan hesaplanamadı. Yeniden denemek için «Elektrik alan»a basın."]] as const) {
@@ -202,7 +214,7 @@ test("KRİTİK: aralık dışı ya da sığmayan kedide alan yoktur, nedeni söy
   scene.ownFiles.set(scene.catKey(big), file());
   assert.deepEqual([scene.electric, (say({ ...big, placement: "coils" }), scene.quantity), (say(big), scene.quantity), scene.electric], [false, "E", "B", false]);
   assert.match(problemText({ kind: "place", placement: "coils", place: { shift: 0, touches: { coil: null, region: "head" } } }), /^Bu ölçüdeki kedi alt bobinlerin üstüne sığmıyor: başı kafese değiyor\./);
-  assert.equal(problemText({ kind: "range", problem: { why: "flat", low: 0, high: 0 } }), "Bu ölçüler birbirini tutmuyor. Yeniden ölçün ya da emin olmadığınızı boş bırakın.");
+  assert.equal(problemText({ kind: "range", problem: { why: "apart", low: 1, high: 0 } }), "Bu boy ve kilo birlikte olmuyor. İkisini yeniden ölçün ya da sırt yüksekliğini boş bırakın.");
 });
 
 test("hangi kediye bakıldığı: standart, ölçülü, kestirilen ölçü; karşılaştırmada iki yanın kedisi", () => {
