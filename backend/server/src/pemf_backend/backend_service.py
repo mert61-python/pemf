@@ -1133,8 +1133,7 @@ def _bu_baglantinin_kimligi(core) -> tuple:
     oku = getattr(core, "stm_bu_baglanti_kimligi", None)
     if callable(oku):
         return oku()
-    sorgu_oku = getattr(core, "stm_sorgu_kimligi", None)
-    return getattr(core, "stm_kimlik", None), sorgu_oku() if callable(sorgu_oku) else None
+    return getattr(core, "stm_kimlik", None), None
 
 
 def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bool = False, kart_degisti=None) -> None:
