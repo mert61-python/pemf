@@ -59,7 +59,8 @@ export function DemaSimulatorScreen() {
   // aşıyor, alt kontroller kesiliyordu. Ölçüm gelirse (postMessage) o kullanılır, YOKSA pencere
   // yüksekliğinden CANLI türetilir.
   const [olculenH, setOlculenH] = useState<number | null>(null);
-  // Dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta): çerçeve ikisini de kaydırmadan gösterecek boyda.
+  // Y845: Studio boyunu bilgisayarda da bildirir → çerçevenin kendi kaydırma çubuğu olmaz, uygulamanın tek sayfası kayar. İlk ileti gelene dek:
+  // dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta), çerçeve ikisini de kaydırmadan gösterecek boyda.
   const webHeight = olculenH ?? Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
   const setWebHeight = setOlculenH;
   const [sahneTutuluyor, setSahneTutuluyor] = useState(false);

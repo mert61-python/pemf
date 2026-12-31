@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { answerText, beforeText, changeText, createHistory, type Reading, refusedText, shares, type Snapshot } from "../src/cabin-model";
 import { createSliceFrame } from "../src/slice-frame";
 import { backFrom, createArrival, currentView, tabOf } from "../src/view-model";
+import { warmUp } from "../src/warm-up";
 
 const format = new Intl.NumberFormat("tr", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const step = (current: number, region = ""): Snapshot => ({ scenario: { placement: "coils", lower: "ring", coils: [{ on: true, current, phase: 0 }] }, compare: null, region });
@@ -101,4 +102,16 @@ test("doku penceresi: boş çevre atılır, voksel aralığı durur, pencere dok
   assert.deepEqual([edge.width, [...edge.pixels.slice(0, 2)]], [14, [1, 2]], "kenardaki doku kesilmez");
   const empty = slice(blank(3, 3));
   assert.equal(frame(empty, study, 0), empty);
+});
+
+test("ön hesap: adımlar boş zamanda sırayla koşar, verisi gelmeyen adım sonra yeniden sorulur", () => {
+  const log: string[] = [], queue: (() => void)[] = [];
+  let ready = false;
+  const idle = (run: () => void) => { log.push("boş"); queue.push(run); }, later = (run: () => void) => { log.push("sonra"); queue.push(run); };
+  warmUp([() => (log.push("gövde"), ready), () => (log.push("alan"), true)], idle, later);
+  assert.deepEqual(log, ["boş"], "çağrı sırasında hesap yapılmaz");
+  queue.shift()!();
+  ready = true;
+  while (queue.length) queue.shift()!();
+  assert.deepEqual(log, ["boş", "gövde", "sonra", "boş", "gövde", "boş", "alan"]);
 });

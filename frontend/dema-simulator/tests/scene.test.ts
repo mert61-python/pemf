@@ -93,6 +93,19 @@ test("okunamayan ya da noktaları tutmayan dosyada |E| kapalı kalır", async ()
   assert.equal(other.electric, false);
 });
 
+test("dosya açılırken «kurulumda yok» denmez; açılamazsa denir", async () => {
+  const slow = createScene();
+  let fail = (_: Error) => {};
+  const warn = console.warn;
+  console.warn = () => {};
+  const loading = loadUnitFields(slow, "http://x/", true, () => new Promise((_, reject) => { fail = reject; }));
+  assert.equal(electricProblem(slow), "Elektrik alan hazırlanıyor…");
+  fail(new Error("bozuk"));
+  await loading;
+  console.warn = warn;
+  assert.equal(electricProblem(slow), "Elektrik alan için yedi bobinin alan dosyası gerekir. Bu kurulumda yok.");
+});
+
 test("|E| yalnız alan dosyasıyla; torus seçiliyken |B|, nedeni yazılır", () => {
   const picked = createScene();
   picked.wanted = "E";

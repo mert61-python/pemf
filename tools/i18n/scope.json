@@ -433,7 +433,7 @@
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
    "metin": 10,
-   "dosyaSayisi": 30
+   "dosyaSayisi": 32
   }
  ],
  "dosyalar": {
@@ -23100,6 +23100,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/body-grid.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/dema-simulator/src/bridge.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23481,6 +23492,17 @@
    "not": ""
   },
   "frontend/dema-simulator/src/views.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/warm-up.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,

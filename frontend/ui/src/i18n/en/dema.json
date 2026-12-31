@@ -16,9 +16,9 @@
   "ikizYukleniyor": "Loading the digital twin…",
   "ilkAcilis": "The first load may take a few seconds",
   "ogretici": {
-    "ayar": "Change and compare coils, frequency and placement on this page. No command goes to the device.",
+    "ayar": "On the \"Try it in the cabinet\" page, switch coils on and off and move the cat; the page says what changed. No command goes to the device.",
     "baslik": "Simulation: the coils' field in 3D",
-    "canli": "While the coils run, the \"Live session\" button brings the device's current coil settings into the scene.",
+    "canli": "While the coils run, this page opens in the \"Live session\" view: which coil is running and where the field falls on the cat.",
     "deger": "These values are calculated, not device measurements. They do not suggest session settings.",
     "sahne": "The field of the seven coils is drawn on a standard cat model. Drag sideways to turn the scene.",
     "yer": "The \"{{ad}}\" page is in the \"{{dugme}}\" menu. It opens when you continue."

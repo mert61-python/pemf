@@ -12,6 +12,8 @@ const VIEWS = [
   ['front', { yaw: -Math.PI / 2, pitch: 0 }, () => t('cabin.front')], ['3d', {}, () => t('cabin.first')],
 ] as const;
 
+const SAVED_MS = 3000;
+
 export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 3 }), history = createHistory();
   /** Tablodaki yazımın aynısı: cümledeki sayı tablodakiyle harfi harfine aynıdır. */
@@ -97,7 +99,17 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
     notice(t('cabin.resetDone'));
   });
   [undo.id, reset.id] = ['cabin-undo', 'cabin-reset'];
-  box('cabin-steps').append(undo, reset);
+  box('cabin-steps').prepend(undo, reset);
+
+  // Kaydedildiği basılan yerde de görünür: ileti sayfanın başındadır.
+  const save = el('save-cat'), saveText = save.textContent;
+  let back: ReturnType<typeof setTimeout> | undefined;
+  save.addEventListener('click', () => {
+    if (box('cat-notice').classList.contains('error')) return;
+    save.textContent = t('cabin.saved');
+    clearTimeout(back);
+    back = setTimeout(() => { save.textContent = saveText; }, SAVED_MS);
+  });
 
   /** Çizim bitti: cümle, düğmeler ve tablo çubukları ekrandaki tabloyla aynı değerlerden yazılır. */
   function settle(): void {

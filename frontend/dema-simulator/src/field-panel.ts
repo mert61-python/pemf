@@ -17,10 +17,11 @@ export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scen
   return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file!.header.conductivity) });
 }
 
-/** |E| neden seçilemiyor: dosya yok ya da alt bobinler SP-FT-180. Seçilebiliyorsa boş. */
-export function electricProblem(scene: Pick<Scene, 'electric' | 'torus'>): string {
+/** |E| neden seçilemiyor: alt bobinler SP-FT-180, dosya daha açılıyor ya da yok. Seçilebiliyorsa boş. */
+export function electricProblem(scene: Pick<Scene, 'electric' | 'fileComing' | 'torus'>): string {
   if (scene.electric) return '';
-  return scene.torus ? t('source.noElectricTorus') : t('source.noElectricFile');
+  if (scene.torus) return t('source.noElectricTorus');
+  return scene.fileComing ? t('source.electricComing') : t('source.noElectricFile');
 }
 
 export function installFieldPanel(scene: Scene): () => void {

@@ -160,8 +160,11 @@ export const PATCHES: Patch[] = [
     find: `if (catView !== "3d" || !cabinet || !catModel) return;`, replace: `if (catView !== "3d" || !cabinet || !catModel || !studioScene.visible()) return;`,
   },
   {
-    file: "cat-scene.mjs", why: "Yandan / Üstten / Önden düğmeleri sahneyi çevirir (`src/cabin.ts`)",
-    find: `window.catScene = { render, load,`, replace: `window.catScene = { look: view => { Object.assign(camera, HOME, view); draw(); }, works: () => Boolean(gl), render, load,`,
+    file: "cat-scene.mjs", why: "Yandan / Üstten / Önden düğmeleri sahneyi çevirir (`src/cabin.ts`); ağır hesap sayfa boştayken yapılır (`src/warm-up.ts`)",
+    find: `window.catScene = { render, load,`, replace: `window.catScene = { look: view => { Object.assign(camera, HOME, view); draw(); }, works: () => Boolean(gl), prepare: [
+    () => { if (catModel && !body) bodySurface(); return Boolean(body); },
+    () => { if (cabinet && body) scenarioFields({ placement: "coils" }); return Boolean(cabinet && body); },
+  ], render, load,`,
   },
   {
     file: "cat-scene.mjs", why: "karşılaştırmanın iki yanı adıyla yazılır",

@@ -9,7 +9,8 @@ import * as formula from '../upstream/web/coil-field.mjs';
 import { COIL_MAP, type SceneCoil } from './live';
 import { type Placement, type Points, scene } from './scene';
 
-export const { bodyGrid, cabinetToCat, torusRings } = formula;
+export { bodyGrid } from './body-grid';
+export const { cabinetToCat, torusRings } = formula;
 
 const origin = new WeakMap<object, { placement: Placement; count: number }>();
 const OFF: SceneCoil = { on: false, current: 0, phase: 0 };

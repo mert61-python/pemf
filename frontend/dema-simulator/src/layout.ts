@@ -14,7 +14,7 @@ const within = (page: string, selector: string): HTMLElement => el(page).querySe
 
 /** Kabin: solda sahne ve bobin düğmeleri, sağda sonuç, karşılaştırma ve kapalı ileri ayarlar. */
 function cabin(): HTMLElement {
-  const title = build('span', { id: 'cabin-title', textContent: t('cabin.title') }), page = head(title, t('cabin.lead'), el('live-toggle'), el('save-cat'));
+  const title = build('span', { id: 'cabin-title', textContent: t('cabin.title') }), page = head(title, t('cabin.lead'), el('live-toggle'));
   (page.querySelector('.lead') as HTMLElement).id = 'cabin-lead';
   const work = el('cat-title');
   work.setAttribute('role', 'none');
@@ -36,7 +36,7 @@ function cabin(): HTMLElement {
   stage.setAttribute('aria-labelledby', 'cabin-title');
   const side = build('section', { className: 'panel cabin-side' },
     el('field-panel'), el('scene-summary'), el('live-panel'),
-    build('div', { id: 'cabin-steps', className: 'cabin-row' }),
+    build('div', { id: 'cabin-steps', className: 'cabin-row' }, el('save-cat')),
     build('div', { id: 'cabin-compare' }, build('h2', { textContent: t('cabin.compareTitle') }), el('scene-pin-note'), compare),
     fold('cabin-expert', t('cabin.expert'), build('p', { className: 'muted', textContent: t('cabin.expertHelp') }), refused, el('cat-settings'),
       build('div', { className: 'cabin-drawing' }, build('p', { className: 'muted', textContent: t('cabin.drawing') }), drawing)),

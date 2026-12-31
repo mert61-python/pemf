@@ -30,6 +30,8 @@ export function createScene() {
     wanted: 'B' as Quantity,
     frequency: 100,
     file: null as UnitFields | null,
+    /** Paketteki dosya daha açılmadı: «kurulumda yok» denmez. */
+    fileComing: false,
     live: null as Scenario | null,
     /** Son çizimde: |E| seçilebilir miydi, gerçekten ne çizildi. */
     electric: false,

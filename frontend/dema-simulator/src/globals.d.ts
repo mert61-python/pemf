@@ -29,6 +29,7 @@ declare global {
       render(): void;
       look(angle: { yaw?: number; pitch?: number; zoom?: number }): void;
       works(): boolean;
+      prepare: (() => boolean)[];
       load(coils: SceneCoil[] | undefined, compare: Scenario | null, lower?: string): void;
       state(): Scenario;
       compared(): Scenario | null;

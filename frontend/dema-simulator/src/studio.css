@@ -156,6 +156,8 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 #cabin-answer { font-size: var(--row); font-weight: 600; line-height: 1.4; }
 #cabin-before { color: var(--accent); font-weight: 600; }
 #cabin-answer:empty, #cabin-before:empty { display: none; }
+/* Karşılaştırmada iki kedi ekranı doldurur: sonuç cümlesi onların üstünde. */
+.cabin-stage:has(#scene-titles:not([hidden])) #cabin-answer { order: -1; padding: 12px 16px 4px; }
 #cabin-before { padding-bottom: 16px; }
 .cabin-side .field-panel { padding: 12px 16px 0; }
 .scene-summary { font-size: var(--body); }

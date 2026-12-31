@@ -15,8 +15,10 @@ import { reversedCoils } from './live';
 import { installLivePanel } from './live-panel';
 import { installMapState } from './map-state';
 import { scene } from './scene';
+import { loadUnitFields } from './unit-fields';
 import { createArrival } from './view-model';
 import { installViews } from './views';
+import { warmUp } from './warm-up';
 
 const fieldPanel = installFieldPanel(scene), live = installLivePanel(scene, channel);
 scene.onFields = renderCat;
@@ -77,3 +79,8 @@ if (embedded) {
   }, () => {});
 }
 document.documentElement.classList.add('ready');
+scene.fileComing = __UNIT_FIELDS__;
+warmUp([...window.catScene!.prepare, () => {
+  void loadUnitFields(scene, new URL('.', document.baseURI).href, __UNIT_FIELDS__);
+  return true;
+}]);
