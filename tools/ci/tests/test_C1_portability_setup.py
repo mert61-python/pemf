@@ -167,7 +167,7 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     depo = tmp_path / "kok" / "guii"
     for g in ("tools/dev/setup.ps1", "tools/python/lock_hash.py", "tools/python/python-version.json", "tools/ci/ci_contract.json",
               "tools/build/myenv-requirements.txt", "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt",
-              *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")]):  # fmt: skip
+              *[f"tools/python/lock/{k}.txt" for k in ("runtime", "test", "dev", "build")]):  # fmt: skip
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)
     hedef = tmp_path / "bos_hedef"
@@ -261,14 +261,14 @@ def test_kur_ps1_kilitsha8_CRLF_klonda_da_AYNI(tmp_path):
         "tools/dev/setup.ps1",
         "tools/python/python-version.json",
         "tools/ci/ci_contract.json",
-        *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
+        *[f"tools/python/lock/{k}.txt" for k in ("runtime", "test", "dev", "build")],
         *[yol for _etiket, yol, *_ in _kilit_hashle().EK_KILITLER],
     ):
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         b = (KOK / g).read_bytes()
         crlf = g.endswith((".txt", "package-lock.json", ".lock"))
         (depo / g).write_bytes(b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") if crlf else b)
-    assert b"\r\n" in (depo / "tools/python/requirements-lock.txt").read_bytes()
+    assert b"\r\n" in (depo / "tools/python/lock/runtime.txt").read_bytes()
     r = _ps(depo / "tools/dev/setup.ps1", "-KilitSha8Yaz")
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == _kilit_hashle().kilitsha8(
         KOK
@@ -281,7 +281,7 @@ def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
     for g in (
         "tools/dev/setup.ps1",
         "tools/ci/ci_contract.json",
-        *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
+        *[f"tools/python/lock/{k}.txt" for k in ("runtime", "test", "dev", "build")],
     ):
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)

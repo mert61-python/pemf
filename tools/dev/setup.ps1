@@ -13,7 +13,7 @@
         2 Python: <KÖK>\python.exe (depo kökünün ÜSTÜ, Y355 — bütün worktree'ler paylaşır). VARSA üstüne yazılmaz (sürüm farklıysa KIRMIZI).
           Yoksa gömülü zip + dev.msi (C başlıkları + python3XY.lib — Cython kod koruması) + pip tekerleği: önce paketten, yoksa ağdan;
           SHA-256 = tools\python\python-version.json, tutmazsa DURUR.
-        3 Paketler: tools\python\requirements-{build,lock,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
+        3 Paketler: tools\python\lock\{build,runtime,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
         4 npm ci: frontend\ui (--legacy-peer-deps) · frontend\web · frontend\dema-simulator (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
@@ -89,6 +89,10 @@ function BagMi([string]$Yol) {
     return [bool]((Get-Item -LiteralPath $Yol -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)
 }
 
+function KilitYolu([string]$Grup) {
+    # tools\python\lock_hash.py DOSYA ile AYNI
+    return (Join-Path $Depo ("tools\python\lock\{0}.txt" -f $(if ($Grup -eq 'lock') { 'runtime' } else { $Grup })))
+}
 function KilitSha8 {
     # tools\python\lock_hash.py kilitsha8 ile AYNI tanım: grup sırası lock,test,dev,build; ad + "\n" + içerik (CRLF → LF);
     # sonra EK_KILITLER (npm + cargo, K1): etiket + "\n" + dış paketlerin parmak izleri (dosya sırasıyla, "\n" ayraçlı) + "\n".
@@ -96,7 +100,7 @@ function KilitSha8 {
     foreach ($g in @('lock', 'test', 'dev', 'build')) {
         $b = [Text.Encoding]::UTF8.GetBytes("requirements-$g.txt`n")
         $ms.Write($b, 0, $b.Length)
-        $c = [IO.File]::ReadAllBytes((Join-Path $Depo "tools\python\requirements-$g.txt"))
+        $c = [IO.File]::ReadAllBytes((KilitYolu $g))
         $t = New-Object System.Collections.Generic.List[byte]
         for ($i = 0; $i -lt $c.Length; $i++) {
             if ($c[$i] -eq 13 -and ($i + 1) -lt $c.Length -and $c[$i + 1] -eq 10) { continue }
@@ -245,9 +249,8 @@ function PaketleriKur([string]$PaketDizini) {
     $ortak = @('-I', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location', '--no-deps', '--require-hashes')
     if ($PaketDizini) { $ortak += @('--no-index', '--find-links', (Join-Path $PaketDizini 'tekerlekler')) }
     else { $ortak += @('--extra-index-url', $Surum.torch_dizini) }
-    $k = { param($g) Join-Path $Depo "tools\python\requirements-$g.txt" }
-    if ((Kos $Py ($ortak + @('-r', (& $k 'build')))) -ne 0) { Satir 'pip build kilidi' 'KIRMIZI' 'kurulamadı'; return }
-    $rc = Kos $Py ($ortak + @('--no-build-isolation', '-r', (& $k 'lock'), '-r', (& $k 'test'), '-r', (& $k 'dev')))
+    if ((Kos $Py ($ortak + @('-r', (KilitYolu 'build')))) -ne 0) { Satir 'pip build kilidi' 'KIRMIZI' 'kurulamadı'; return }
+    $rc = Kos $Py ($ortak + @('--no-build-isolation', '-r', (KilitYolu 'lock'), '-r', (KilitYolu 'test'), '-r', (KilitYolu 'dev')))
     if ($rc -ne 0) {
         $pd = @($Surum.pypi_disi.PSObject.Properties | Where-Object { $_.Name -ne 'aciklama' } | ForEach-Object { "$($_.Name)==$($_.Value.surum)" }) -join ', '
         $eylem = if ($PaketDizini) { 'paketi `offline_package.ps1 -Dogrula` ile denetleyin' } else { "PyPI'den kalkmış sürümler ($pd) yalnız çevrimdışı pakette — -Kaynak verin" }

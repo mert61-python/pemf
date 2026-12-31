@@ -489,7 +489,7 @@ guii\
 ├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
 ├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
-├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (setup.ps1 okur); pins\ = elle yazılan sürüm listeleri
+├─ tools\python\               # gömülü Python sürümü; lock\ = özetli kilitler (setup.ps1 kurar), pins\ = elle yazılan sürüm listeleri
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)

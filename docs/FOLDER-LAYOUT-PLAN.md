@@ -31,7 +31,7 @@ guii/
 │  ├─ i18n/          iki dillilik · tests/
 │  ├─ dev/           geliştirici ve tezgâh araçları; ortam kurulumu setup.ps1, bütün testler test.ps1 · tests/
 │  ├─ version/       sürüm numaralarının tek kaynağı versions.json; VERSION ve frontend_version.json ondan yazılır
-│  ├─ python/        gömülü Python sürümü ve kilitli paket listeleri · pins/ (elle yazılan sürüm listeleri)
+│  ├─ python/        gömülü Python sürümü · lock/ (özetli kilitler: runtime, test, dev, build) · pins/ (elle yazılan sürüm listeleri)
 │  └─ testkit/       testlerin ortak paketi (pemf_testkit)
 ├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
 ├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)

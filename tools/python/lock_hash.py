@@ -2,12 +2,12 @@
 # Author: mertaygn, cglrgrkn
 """C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — geliştirici Python ortamının HASH'Lİ kilitleri.
 
-Dört kilit (`tools/python/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `--require-hashes`):
-  requirements-lock.txt               ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
-  tools/python/requirements-test.txt  ← `tools/python/pins/requirements-test.txt`in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
-  tools/python/requirements-dev.txt   ← `pre-commit` (+ bağımlılıkları); ruff kilitte
-  requirements-build.txt              ← `setuptools` + `wheel`. `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART) YC1b'den beri kurtarma
-                                        kilidinde → requirements-lock.txt'te (C1b, 26-12)
+Dört kilit (`tools/python/lock/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `--require-hashes`):
+  runtime.txt  ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
+  test.txt     ← `tools/python/pins/requirements-test.txt`in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
+  dev.txt      ← `pre-commit` (+ bağımlılıkları); ruff kilitte
+  build.txt    ← `setuptools` + `wheel`. `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART) YC1b'den beri kurtarma
+                 kilidinde → runtime.txt'te (C1b, 26-12)
 Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `pip hash`); yeni bağımlılık yok.
 
 Alt komutlar:
@@ -32,6 +32,12 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 TORCH_DIZINI = "https://download.pytorch.org/whl/cpu"
 KILITLER = ("lock", "test", "dev", "build")
+DOSYA = {
+    "lock": "runtime.txt",
+    "test": "test.txt",
+    "dev": "dev.txt",
+    "build": "build.txt",
+}  # setup.ps1 KilitYolu ile AYNI
 DEV_KOKLER = ("pre-commit", "mypy", "ruff")
 BUILD_KOKLER = ("cython", "setuptools", "wheel")
 ZORUNLU = {"lock": ("cython",), "build": ("setuptools",), "dev": ("pre-commit",)}
@@ -75,7 +81,7 @@ def ayni(a: str, b: str) -> bool:
 
 
 def yollar(kok: Path) -> dict[str, Path]:
-    d = {k: kok / "tools" / "python" / f"requirements-{k}.txt" for k in KILITLER}
+    d = {k: kok / "tools" / "python" / "lock" / DOSYA[k] for k in KILITLER}
     d["surum"] = kok / "tools" / "python" / "python-version.json"
     d["myenv"] = kok / "tools" / "build" / "myenv-requirements.txt"
     d["kok_test"] = kok / "tools/python/pins/requirements-test.txt"
@@ -204,19 +210,19 @@ def pip_indir(python: str, gereksinim: Path, dizin: Path, yerel: Path | None = N
 
 BASLIK = """# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/lock_hash.py uret --tekerlek-dizini <dizin>
 # Grup: {grup} · kaynak: {kaynak}
-# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-{grup}.txt
+# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/lock/{dosya}
 #   (çevrimiçi: --extra-index-url {torch} · çevrimdışı: --no-index --find-links <paket>\\tekerlekler)
 """
 KAYNAK = {
     "lock": "tools/build/myenv-requirements.txt (birebir küme)",
-    "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",
-    "dev": "requirements-dev.txt (kurulu olanlar) kapanışı",
+    "test": "pins/requirements-test.txt kapanışının kilit DIŞI kısmı",
+    "dev": "pins/requirements-dev.txt (kurulu olanlar) kapanışı",
     "build": "setuptools + wheel (kaynak paket derlemesi)",
 }
 
 
 def yaz(grup: str, kume: dict[str, tuple[str, str]], esle: dict[tuple[str, str], list[Path]], hedef: Path) -> None:
-    satirlar = [BASLIK.format(grup=grup, kaynak=KAYNAK[grup], torch=TORCH_DIZINI)]
+    satirlar = [BASLIK.format(grup=grup, dosya=DOSYA[grup], kaynak=KAYNAK[grup], torch=TORCH_DIZINI)]
     for n, (yazi, v) in kume.items():
         dosyalar = esle.get((n, v)) or next((ps for (en, ev), ps in esle.items() if en == n and ayni(ev, v)), None)
         if not dosyalar:

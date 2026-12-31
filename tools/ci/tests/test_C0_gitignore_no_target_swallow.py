@@ -53,7 +53,7 @@ ORNEKLER = [
     "tools/release/offline_package.ps1",
     "tools/dev/e2e_ornek.py",
     "tools/python/python-version.json",
-    "tools/python/requirements-lock.txt",
+    "tools/python/lock/runtime.txt",
     "tools/testkit/src/pemf_testkit/plugin.py",
     "infra/supabase/ornek.sql",
     "assets/release/firmware-images/pemf-stm32-DDS-v9.9.bin",
