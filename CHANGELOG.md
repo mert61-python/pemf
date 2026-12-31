@@ -79,6 +79,7 @@
 - Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
 - Vazgeçilen analiz, bilgisayar o an yavaşlasa da "Analiz hazır" haberi göndermez ve jeton düşürmez.
+- Yara kapanma analizi Intel işlemcili bilgisayarlarda kat kat yavaş sürebiliyordu; düzeltildi, sonuçlar aynı.
 
 **Hastalar, geçmiş ve raporlar**
 
