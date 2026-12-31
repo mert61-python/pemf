@@ -24,6 +24,10 @@ export interface ApiError {
 }
 
 export const REASON_HEADER = "X-PEMF-Neden";
+/** Cihazın kimlik veritabanı okunamıyor (503 / 428). 2.4.4 sunucusu kod göndermez: çağıran o zaman cümlenin ön ekine bakar. */
+export const IDENTITY_DB_CODE = "identity_db";
+/** Kare termal kamera görüntüsü değil (422). 2.4.4 sunucusunda aynı yedek geçerlidir. */
+export const THERMAL_MISMATCH_CODE = "thermal_mismatch";
 /** Web çerçevesinin kendi 404 sözü: bu adreste uç yok. Kullanıcı metni değil, çevrilmez. */
 const FRAMEWORK_NO_ROUTE = "Not Found";
 
@@ -40,16 +44,17 @@ export function classifyApiError(status: number, body: unknown, code: string | n
   return error(status === 404 ? "notFound" : "other");
 }
 
-/** Yanıttan okur: `body` yanıtın çözülmüş gövdesidir. */
-export function readApiError(response: Pick<Response, "status" | "headers">, body: unknown): ApiError {
-  let code: string | null = null;
+/** Yanıtın makine kodu; başlık yoksa ya da okunamadıysa `null`. */
+export function reasonCode(response: Pick<Response, "headers">): string | null {
   try {
-    code = response.headers?.get?.(REASON_HEADER) || null;
+    return response.headers?.get?.(REASON_HEADER) || null;
   } catch {
-    // Başlık okunamadı: durum ve gövde yeter.
+    return null;
   }
-  return classifyApiError(response.status, body, code);
 }
+
+/** Yanıttan okur: `body` yanıtın çözülmüş gövdesidir. */
+export const readApiError = (response: Pick<Response, "status" | "headers">, body: unknown): ApiError => classifyApiError(response.status, body, reasonCode(response));
 
 /** Kendi `fetch`ini yapanlar için: sınıflar ve gereğini başlatır (eldeki hak bilgisi yenilenir, eşleştirme rehberi açılır). */
 export function receiveApiError(response: Pick<Response, "status" | "headers">, body: unknown): ApiError {

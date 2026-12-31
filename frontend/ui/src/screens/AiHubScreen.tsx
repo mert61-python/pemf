@@ -73,7 +73,7 @@ import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } fr
 import { ANALYSIS_JOB, analysisErrorNoted, emitToast, startJob } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
-import { receiveApiError, REASON_HEADER, type ApiError } from "@/services/apiErrors";
+import { reasonCode, receiveApiError, REASON_HEADER, type ApiError } from "@/services/apiErrors";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
 import {
   CANLI_ASGARI_ARALIK_MS,
@@ -2377,7 +2377,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
                 emitToast(erisimReddi, "error");
                 return;
               }
-              const kareDurumu = canliKareDurumu(endpoint, r.ok, r.status, data);
+              const kareDurumu = canliKareDurumu(endpoint, r.ok, r.status, data, reasonCode(r));
               setCanliDurum(kareDurumu);
               oturum.kareBildir(kareDurumu, bas);
               setCanliJeton(oturum.jetonSayisi());
