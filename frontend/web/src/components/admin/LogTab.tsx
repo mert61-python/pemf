@@ -36,8 +36,8 @@ export default function LogTab({ panel }: { panel: Panel }) {
     <div>
       <p className="max-w-3xl text-base text-muted">{t('admin.kayit.aciklama')}</p>
       {items.length > 0 && (
-        <table className="mt-6 w-full table-fixed border-collapse text-left text-base max-md:block">
-          <thead className="max-md:sr-only">
+        <table className="mt-6 w-full table-fixed border-collapse text-left text-base max-lg:block">
+          <thead className="max-lg:sr-only">
             <tr>
               <th scope="col" className="w-[14%] py-3 pr-4">{t('admin.kayit.zaman')}</th>
               <th scope="col" className="w-[20%] py-3 pr-4">{t('admin.kayit.kim')}</th>
@@ -46,17 +46,17 @@ export default function LogTab({ panel }: { panel: Panel }) {
               <th scope="col" className="py-3">{t('admin.kayit.degisiklik')}</th>
             </tr>
           </thead>
-          <tbody className="border-b border-border max-md:block">
+          <tbody className="border-b border-border max-lg:block">
             {items.map((i) => (
-              <tr key={i.id} className="border-t border-border align-top max-md:block max-md:py-3">
-                <td className="py-2 pr-4 text-muted max-md:block max-md:py-0">{timeText(i.at)}</td>
-                <td className="py-2 pr-4 [overflow-wrap:anywhere] max-md:block max-md:py-0">{logActor(i)}</td>
-                <td className="py-2 pr-4 font-bold max-md:block max-md:py-0">
+              <tr key={i.id} className="border-t border-border align-top max-lg:block max-lg:py-3">
+                <td className="py-2 pr-4 text-muted max-lg:block max-lg:py-0">{timeText(i.at)}</td>
+                <td className="py-2 pr-4 [overflow-wrap:anywhere] max-lg:block max-lg:py-0">{logActor(i)}</td>
+                <td className="py-2 pr-4 font-bold max-lg:block max-lg:py-0">
                   {logTitle(i, catalog)}
                   {!i.ok && <span className="block font-normal text-danger">{t('admin.kayit.reddedildi', { neden: refusalText(i.code) })}</span>}
                 </td>
-                <td className="py-2 pr-4 [overflow-wrap:anywhere] max-md:block max-md:py-0">{logTarget(i)}</td>
-                <td className="py-2 max-md:block max-md:py-0">{logChange(i, catalog)}</td>
+                <td className="py-2 pr-4 [overflow-wrap:anywhere] max-lg:block max-lg:py-0">{logTarget(i)}</td>
+                <td className="py-2 max-lg:block max-lg:py-0">{logChange(i, catalog)}</td>
               </tr>
             ))}
           </tbody>

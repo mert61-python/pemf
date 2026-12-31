@@ -81,6 +81,7 @@
     "kim": "By",
     "kimde": "Clinic / person",
     "modulAcik": "open, {{tarih}}",
+    "modulKapali": "closed",
     "moduller": "modules: {{deger}}",
     "panel": "SQL Editor",
     "reddedildi": "Refused: {{neden}}",

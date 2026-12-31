@@ -75,7 +75,7 @@ function valueText(v: Record<string, unknown>, catalog: Catalog): string {
   if (v.state === 'open') {
     out.push(i18n.t('admin.kayit.modulAcik', { tarih: typeof v.until === 'string' ? dayText(v.until) : i18n.t('admin.kayit.suresiz') }))
   }
-  if (v.state === 'closed') out.push(i18n.t('admin.kayit.kapali'))
+  if (v.state === 'closed') out.push(i18n.t('admin.kayit.modulKapali'))
   if ('active' in v) out.push(v.active ? i18n.t('admin.klinik.etkin') : i18n.t('admin.klinik.kapali'))
   if (v.admin === 'added') out.push(i18n.t('admin.kayit.yoneticiEklendi'))
   if (v.admin === 'invited') out.push(i18n.t('admin.kayit.yoneticiCagrildi'))

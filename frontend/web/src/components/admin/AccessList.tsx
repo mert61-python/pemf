@@ -40,21 +40,24 @@ export default function AccessList({ title, owner, items, saved, texts, busy, on
         {items.map((i, n) => (
           <li key={i.code} className="border-b border-border">
             {i.group && i.group !== items[n - 1]?.group && <p className="pt-3 text-base font-bold">{i.group}</p>}
-            <label className={`flex min-h-11 flex-wrap items-center gap-x-3 py-1.5 text-base ${i.available ? 'cursor-pointer' : 'text-muted'}`}>
+            <label className={`flex min-h-11 items-center gap-x-3 py-1.5 text-base ${i.available ? 'cursor-pointer' : 'text-muted'}`}>
               <input
                 type="checkbox" className="size-5 shrink-0 accent-primary" checked={i.available && draft.includes(i.code)} disabled={busy || !i.available}
                 onChange={(e) => setDraft(e.target.checked ? [...draft, i.code] : draft.filter((c) => c !== i.code))}
               />
-              <span className="min-w-0 flex-1">{i.name}</span>
-              {!i.available ? (
-                <span><span aria-hidden="true">– </span>{texts.missing}</span>
-              ) : changed(i.code) ? (
-                <span className="text-warning">{t('admin.liste.kaydedilmedi')}</span>
-              ) : given.includes(i.code) ? (
-                <span className="text-success"><span aria-hidden="true">✓ </span>{texts.on}</span>
-              ) : (
-                <span className="text-danger"><span aria-hidden="true">✕ </span>{texts.off}</span>
-              )}
+              {/* Dar ekranda işaret adın altına iner, üstüne binmez. */}
+              <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-3">
+                <span>{i.name}</span>
+                {!i.available ? (
+                  <span><span aria-hidden="true">– </span>{texts.missing}</span>
+                ) : changed(i.code) ? (
+                  <span className="text-warning">{t('admin.liste.kaydedilmedi')}</span>
+                ) : given.includes(i.code) ? (
+                  <span className="text-success"><span aria-hidden="true">✓ </span>{texts.on}</span>
+                ) : (
+                  <span className="text-danger"><span aria-hidden="true">✕ </span>{texts.off}</span>
+                )}
+              </span>
             </label>
           </li>
         ))}

@@ -81,6 +81,7 @@
     "kim": "Yapan",
     "kimde": "Klinik / kişi",
     "modulAcik": "açık, {{tarih}}",
+    "modulKapali": "kapalı",
     "moduller": "modüller: {{deger}}",
     "panel": "SQL Editor",
     "reddedildi": "Reddedildi: {{neden}}",
