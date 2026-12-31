@@ -280,6 +280,21 @@ describe("YE-1: menüden başka bölüme geçince", () => {
     expect(kutu(u)).toBeUndefined();
   });
 
+  it("KRİTİK SIRA: yarım DÜZENLEME varken başka ekrandan «Hasta ekle» boş yeni form açar; düzenleme kaybolmaz, sonraki gelişte açılır", async () => {
+    mockPost.mockResolvedValue({ status: "success", id: "h2" });
+    const u = await kur();
+    await yarimForm(u);
+    await go("dashboard");
+    await act(async () => { mockAddFromHome(); });
+    expect(kutu(u)).toBe("");
+    act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.adEtiketi")), "Boncuk"));
+    await bas(u, "hasta-tur-kedi");
+    await act(async () => void fireEvent.press(u.getByText(T("ayarlar.kaydet"))));
+    expect(mockPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Boncuk" }), expect.anything(), expect.anything());
+    await go("patients");
+    expect(form(u)).toEqual(["Mia", "Ayşe"]);
+  });
+
   it("KRİTİK: form ekrandayken bilerek çıkılırsa saklanmaz; aynı hesap yeniden girince boş", async () => {
     const u = await kur();
     await yarimForm(u);
