@@ -271,7 +271,7 @@ def test_KRITIK_solver_finds_its_files_when_the_install_path_is_outside_the_code
 def test_folder_left_by_a_crash_is_removed_by_the_next_calculation(make, solver):
     left = solver.home / ".run_eski" / "results"
     left.mkdir(parents=True)
-    (left / "ring_t0001.vtu").write_text("yarım")
+    (left / "ring_t0001.vtu").write_text("yarım", encoding="utf-8")
     keep = solver.home / "share"
     keep.mkdir()
     runs = make()
