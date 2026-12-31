@@ -58,5 +58,5 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     editor: { gap: d.space.lg, paddingHorizontal: d.layout.pad, paddingTop: d.space.sm, paddingBottom: d.space.lg },
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
-    remove: { marginRight: "auto" },
+    remove: { maxWidth: "100%", marginRight: "auto" },
   });

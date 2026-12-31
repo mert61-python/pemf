@@ -11,6 +11,7 @@ let mockReconnect: () => void;
 jest.mock("@/hooks/useNetworkReachability", () => ({ useNetworkReachability: (f: () => void) => { mockReconnect = f; } }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { MyTeamPanel } from "@/components/domain/team/MyTeamPanel";
 import { rights, Rights } from "@/context/__tests__/accessRig";
@@ -136,6 +137,9 @@ it("yönetici yetkisi kalktıysa hak bilgisi yenilenir (bölüm kendiliğinden k
   server.replies.team_remove = () => refused("not_allowed");
   const u = await draw();
   await press(u, "ekip-uye-tekin");
+  let wrap = u.getByTestId("ekip-cikar").parent;
+  while (wrap && StyleSheet.flatten(wrap.props.style)?.marginRight !== "auto") wrap = wrap.parent;
+  expect(StyleSheet.flatten(wrap!.props.style).maxWidth).toBe("100%"); // «Remove from team» yazısı büyütülmüş telefonda karttan taşmaz
   await press(u, "ekip-cikar");
   expect(rights.refresh).toHaveBeenCalledTimes(1);
 });

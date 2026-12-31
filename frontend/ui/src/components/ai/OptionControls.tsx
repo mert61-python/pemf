@@ -106,7 +106,7 @@ const createStyles = (d: Design) =>
       borderRadius: radius.control + 2,
       backgroundColor: colors.surface,
     },
-    segment: { alignItems: "center", justifyContent: "center", minHeight: d.control.min, minWidth: d.control.min, paddingVertical: d.space.xs, paddingHorizontal: d.space.md, borderRadius: radius.control },
+    segment: { maxWidth: "100%", alignItems: "center", justifyContent: "center", minHeight: d.control.min, minWidth: d.control.min, paddingVertical: d.space.xs, paddingHorizontal: d.space.md, borderRadius: radius.control },
     stretch: { flexGrow: 1 },
     equal: { flexGrow: 1, flexBasis: "40%" },
     segmentSelected: { backgroundColor: colors.surfaceSelected },

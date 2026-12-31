@@ -27,6 +27,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLargeText } from "@/hooks/useLargeText";
 import { useLock } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -163,9 +164,10 @@ export function PatientPage({
     [seansTarihi(x), seansDurumTonu(x.session_status) === "iyi" ? "" : statusEtiketi(x.session_status, x.durdurma_nedeni, x.kapanis_nedeni)].filter(Boolean).join(" · ");
 
   const lockOf = useLock();
+  const large = useLargeText();
   const baslik = (
     <View style={s.header}>
-      <View style={s.identity}>
+      <View style={[s.identity, large && s.wholeRow]}>
         <View style={s.slot}><SpeciesIcon species={tur} color={colors.textSecondary} size={s.slotIcon.width} /></View>
         <View style={s.names}>
           <Text style={s.name} accessibilityRole="header">{ad}</Text>
@@ -249,6 +251,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
     identity: { flexGrow: 1, flexShrink: 1, flexBasis: 160, minWidth: 160, flexDirection: "row", alignItems: "center", gap: d.space.md }, // DA-50: uzun adda düğmeler alt satıra iner, ad sıkışmaz
+    wholeRow: { flexBasis: "100%" }, // yazı büyütülünce düğmeler alt satıra iner, ad ortadan bölünmez
     slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, alignItems: "center", justifyContent: "center" },
     slotIcon: { width: d.control.icon + 5 },
     names: { flex: 1, minWidth: 0, gap: 2 },

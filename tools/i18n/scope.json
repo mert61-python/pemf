@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 178
+   "dosyaSayisi": 179
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -9273,6 +9273,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 #4 — metin yok"
+  },
+  "frontend/ui/src/hooks/useLargeText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/hooks/useOpenRoute.ts": {
    "yuzey": "arayuz",

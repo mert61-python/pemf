@@ -15,9 +15,26 @@ jest.mock("@/context/LiveDataContext", () => ({
 jest.mock("@/services/modules", () => ({ useModulSuruyor: () => false }));
 
 import { PatientPage } from "@/components/domain/PatientPage";
+import { setWindow } from "./windowSize";
+
+const noop = () => undefined;
+it("KRİTİK (yazı büyütülmüş telefon): ad satırın bütününü alır, düğmeler altına iner; normal yazıda yan yana", async () => {
+  const basis = async (fontScale: number) => {
+    setWindow(360, 740, fontScale);
+    const u = render(<PatientPage id="h1" ad="Boncuk" adTek altBaslik="Kedi" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }}
+      onTumSeanslar={noop} onDuzenle={noop} onSil={noop} onClose={noop} />);
+    await act(async () => undefined);
+    let n = u.getByText("Boncuk").parent;
+    while (n && StyleSheet.flatten(n.props.style)?.minWidth !== 160) n = n.parent;
+    const found = StyleSheet.flatten(n!.props.style).flexBasis;
+    u.unmount();
+    return found;
+  };
+  expect([await basis(1), await basis(2)]).toEqual([160, "100%"]);
+});
 
 it("KRİTİK: adın en az genişliği var ve satır kırılabilir", async () => {
-  const noop = () => undefined;
+  setWindow(360, 740);
   const u = render(
     <PatientPage id="h1" ad="Pamuk Prenses Karamel" adTek altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }}
       onTumSeanslar={noop} onDuzenle={noop} onSil={noop} onClose={noop} />,

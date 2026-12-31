@@ -4,7 +4,7 @@
  * yapılacağı yazar; cümle kilitli düğmelerdekiyle aynı işlevden gelir (`lockText`). Yalnız sunucuda kilit açıkken vardır.
  */
 import { useEffect } from "react";
-import { StyleSheet, Text, useWindowDimensions } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, RefreshCw } from "lucide-react-native";
@@ -17,6 +17,7 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { MODULE_IDS, MODULE_OF_PART, moduleName, partName, roleName } from "@/config/moduleCatalog";
 import { useAccess } from "@/context/AccessContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLargeText } from "@/hooks/useLargeText";
 import type { AccessInfo } from "@/services/accessInfo";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
@@ -82,7 +83,7 @@ function Holder({ view }: { view: AccessInfo }) {
 
 function ModuleRows({ view }: { view: AccessInfo }) {
   const { t } = useTranslation();
-  const large = useWindowDimensions().fontScale > 1.3; // büyük yazıda rozet alt satıra iner, yoksa modülün adı ortadan bölünür
+  const large = useLargeText(); // rozet alt satıra iner, yoksa modülün adı ortadan bölünür
   const common = commonReason(t, view);
   const lines = (id: (typeof MODULE_IDS)[number]): { open: boolean; text?: string } => {
     const lock = lockReason({ module: id }, view);
