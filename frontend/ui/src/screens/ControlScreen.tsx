@@ -70,6 +70,8 @@ import { useSavedSettings } from "@/components/domain/SavedSetting";
 import { bobinListesi, type Sablon } from "@/services/sessionPlans";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/coilVisibility";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
+import { useMiddleStopNeeded } from "@/components/ui/MenuStopBar";
+import { PinnedStop, useStopPinned } from "@/components/ui/PinnedStop";
 import { akimOlcumuAcik } from "@/utils/fieldRead";
 import { aiProSeansiMi, hedefEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
@@ -146,7 +148,7 @@ export function ControlScreen() {
   const design = useDesign();
   const styles = useDesignStyles(createStyles);
   const { contentWidth, height: pencereBoyu, isLandscapePhone } = useResponsive();
-  const { snapshot, telemetryStale, wsConnected, haveRealData, tanitimAcik } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected, haveRealData, donanimBelirsiz, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
@@ -164,7 +166,10 @@ export function ControlScreen() {
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
     dbSessionId, seansNesli, benimse,
   } = useSessionControl();
-  const stopAllPress = useStopPress(emergencyStop);
+  /** UX-023 gizle mantığı: "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir); yuvadayken hep görünür (C15). */
+  const tumAcilDurdurRef = useRef<View>(null);
+  const stopAllPress = useStopPress(emergencyStop, true, tumAcilDurdurRef);
+  const stopPinned = useStopPinned();
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
@@ -536,6 +541,8 @@ export function ControlScreen() {
   // Üst çubuktaki süreyle aynı saat; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: isActive, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
+  // Y832: bilgisayarda seans kartı ve sol menünün altındaki çubuk yeter; kart yokken ya da durum kuşkuluyken şerit kalır.
+  const middleStop = useMiddleStopNeeded(isActive && !time.frozen && donanimBelirsiz !== true && !stopUnconfirmed);
   // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = coilsStopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : seansBayat
     ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
@@ -949,8 +956,6 @@ export function ControlScreen() {
   const { hold: baslatmaDokunusunuTut } = baslatmaDokunusu;
   /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
   const teyitsizDurdurmaRef = useRef(false);
-  /** UX-023 gizle mantığı: yapışkan "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir). */
-  const tumAcilDurdurRef = useRef<View>(null);
   const kartAcilDurdurRef = useRef<View>(null);
   // UX-001 · Y562 karar 5: ACİL DURDUR'dan sonra (mandal kurulu) gözlem notu penceresi AÇILMAZ — mandal seans kapanmadan ÖNCE de
   // SONRA da gelebilir (geç gelen veri); bekleyen not düşer, "Sıfırla" pencereyi geri getirmez. Her E-stop mandalı kurar (D1.81).
@@ -1531,7 +1536,11 @@ export function ControlScreen() {
           `GlobalEmergencyStop` bunu telafi ediyor sanılıyordu ama o da yalnız
           `running || activeTreatment` iken çizilir ve STM çevrimdışıyken bobin durumu
           BİLİNMEDİĞİ için gizleniyordu. Düğme artık sekme çubuğunun ÜSTÜNDE: hangi sekme
-          açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA. */}
+          açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA.
+          Y832: bilgisayarda, seans kartı ve sol menünün altındaki çubuk ekrandayken çizilmez (`useMiddleStopNeeded`). */}
+      {middleStop ? (
+      <>
+      <PinnedStop>
       <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && !stopUnconfirmed && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} {...stopAllPress}
         testID="kontrol-acil-durdur-tum"
         accessibilityRole="button"
@@ -1542,10 +1551,13 @@ export function ControlScreen() {
           ? <StopLabel textStyle={sessionStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.dugmeTeyitsiz")} />
           : <StopLabel textStyle={sessionStopStyles.text} numberOfLines={2} adjustsFontSizeToFit text={kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")} />}
       </TouchableOpacity>
+      </PinnedStop>
       {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür.
           UX-023 gizle mantığı (G5-K SESSİZ ölçü, yan telefon 800 × 360): hasta + seans kartı düğmeyi görünür alanın altına itiyordu →
           işaret YALNIZ düğme görünür alandayken sayılır (UX-098 yöntemi); seans kartının ACİL DURDUR'u da kendi işaretini taşır. */}
-      <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
+      <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} pinned={stopPinned} />
+      </>
+      ) : null}
       {/* Hasta listesi ACİL DURDUR'un ALTINDA açılır, onu ne örter ne iter (tasarım s. 21). */}
       <PatientPickerOutlet />
 

@@ -7,9 +7,11 @@
  *  · `touchend`de hemen çağrılmaz: düğme «Başlat»a dönerse ardından gelen `click` ona düşerdi. Çağrılan, basıldığı andaki eylemdir.
  *  · Parmak oynadıysa yeni savurmadır, durdurmaz (yapışkan düğme savuran parmağın altına sık düşer).
  *  · Eylem çağrıldıktan sonra o basışın geç gelen `click`i yutulur; yeni bir dokunuş yutmayı kaldırır, ikinci basış kaybolmaz.
+ * Android'de (C15) kayan sayfadaki ilk dokunuş düğmeye hiç varmaz: düğme kaydolur, kabuğun kaydırma alanı onu bulup basar (`coastingStopTap`).
  */
-import { useRef } from "react";
-import { Platform, type GestureResponderEvent } from "react-native";
+import { useEffect, useRef, type RefObject } from "react";
+import { Platform, type GestureResponderEvent, type View } from "react-native";
+import { registerStopTarget } from "@/components/ui/coastingStopTap";
 
 const STILL_PX = 10;
 const CLICK_WAIT_MS = 300;
@@ -38,9 +40,17 @@ function swallowLateClick(at: Spot): void {
   document.addEventListener("touchstart", off, true);
 }
 
-export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true) {
+/** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa Android'de dönen `ref` düğmeye takılır (yayılan özelliklerin içinde). */
+export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true, own?: RefObject<View | null>) {
+  const spare = useRef<View>(null);
+  const node = own ?? spare;
+  const latest = useRef(onPress);
+  latest.current = onPress;
+  const rescue = Platform.OS === "android" && enabled;
+  useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)() }) : undefined), [rescue, node]);
   const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
   const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  if (rescue && !own) return { onPress, ref: spare };
   if (Platform.OS !== "web" || !enabled) return { onPress };
 
   const settle = () => {

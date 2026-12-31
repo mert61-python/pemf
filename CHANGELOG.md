@@ -49,6 +49,7 @@
 **Seans ve durdurma**
 
 - Seans kartında hastanın adı ve hedef bölge yazar; eşleştirilmiş telefonda da görünür. Son dakikada kalan süre saniyeyle iner.
+- Bilgisayarda seans sürerken Ana Ekran ve Seans ekranında iki ACİL DURDUR kalır: biri seans kartında, biri sol menünün altında. Ortadaki geniş düğme, bu ikisinden biri yoksa yerinde durur.
 - ACİL DURDUR kilitliyken Başlat düğmeleri sönüktür ve ne yapılacağı altında yazar. Bir satırı ✕ ile kapatınca alttaki düğmeler yerinden oynamaz.
 - Seans başka cihazdan yürütülüyorsa hangi cihazda sürdüğü yazar.
 - Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
