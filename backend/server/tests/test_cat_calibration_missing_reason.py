@@ -62,12 +62,12 @@ def o(monkeypatch, tmp_path):
         ns.geri()
 
 
-def measure(o, quality=None) -> bool:
+def measure(o, quality=None, frame=FRAME) -> bool:
     """Hazırlık döngüsünün bir ölçümü: lokalize et → önbelleğe yaz."""
     import time
 
     air = o.air
-    found, x, y, z, rel, _ov, seen, *_ = air._localize_organ_kalite_kapili(FRAME, 2, quality)
+    found, x, y, z, rel, _ov, seen, *_ = air._localize_organ_kalite_kapili(frame, 2, quality)
     with air._ai_cache_lock:
         air._ai_organ_cache.update(
             {
@@ -134,6 +134,81 @@ def test_COUNTER_with_calibration_file_the_reason_is_not_calibration(o):
     assert o.air._ai_organ_cache["kapi_eylem_kodu"] == ""
     r = propose(o)
     assert r.status_code == 409 and "X-PEMF-Neden" not in r.headers and "biraz çevirip" in r.json()["detail"]
+
+
+def frame_with_marker(dictionary="DICT_5X5_50") -> np.ndarray:
+    """Boş kabin karesi: zemin + basılı kabin işareti (ArUco), hayvan yok."""
+    cv2 = pytest.importorskip("cv2")
+    marker = cv2.aruco.generateImageMarker(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, dictionary)), 0, 120)
+    frame = np.full((480, 640, 3), 170, np.uint8)
+    frame[300:460, 80:240] = 255
+    frame[320:440, 100:220] = marker[..., None]
+    return frame
+
+
+def test_CRITICAL_marker_in_view_before_any_animal_is_not_called_uncalibrated(o):
+    """2.4.5 (INC-Y): konumu yalnız işaretten bulan kabinde program yeni açıldı, hayvan daha konmadı: eksik olan hayvandır, kalibrasyon değil."""
+    o.predictor.organs = {}
+    assert measure(o, frame=frame_with_marker()) is False
+    c = o.air._ai_organ_cache
+    assert (c["kapi_eylem_kodu"], c["kapi_eylem"]) == ("", "")
+    assert "kalibrasyon" not in o.cat.ipucu(False, "Mide").lower()
+    r = propose(o)
+    assert r.status_code == 409 and "X-PEMF-Neden" not in r.headers and r.json()["detail"] != TEXT_TR
+    measure(o)  # işaret bir an görünmedi
+    assert o.air._ai_organ_cache["kapi_eylem_kodu"] == ""
+
+
+def test_CRITICAL_measurement_of_the_animal_still_decides(o):
+    """İşaret görünse de hayvanlı ölçüm konumu ondan çıkaramadıysa neden yine kalibrasyondur."""
+    o.predictor.organs = {}
+    measure(o, frame=frame_with_marker())
+    o.predictor.organs = {2: organ(0.9, False)}
+    measure(o, frame=frame_with_marker())
+    assert o.air._ai_organ_cache["kapi_eylem_kodu"] == "kalibrasyon_yok"
+
+
+@pytest.mark.parametrize(
+    "case", ["other_print", "no_camera_data", "no_config_file", "broken_config", "unreadable_frame"]
+)
+def test_COUNTER_marker_that_cannot_give_a_position_does_not_hide_the_reason(o, monkeypatch, case):
+    from pemf_ai.inference_cat_organ.lib import cabin_config as cc
+
+    frame = frame_with_marker("DICT_7X7_50" if case == "other_print" else "DICT_5X5_50")
+    if case == "no_camera_data":
+        monkeypatch.setattr(cc, "has_perspective_data", lambda cfg: False)
+    elif case == "no_config_file":
+        monkeypatch.setattr(cc, "varsayilan_kabin_yaml", lambda: None)
+        monkeypatch.setattr(cc, "has_perspective_data", lambda cfg: True)
+    elif case == "broken_config":
+
+        def broken(path):
+            raise ValueError("bozuk")
+
+        monkeypatch.setattr(cc, "load_cabin_config", broken)
+    elif case == "unreadable_frame":
+        frame = np.zeros((0, 0, 3), np.uint8)
+        monkeypatch.setattr(o.air, "_gecici_gorsel_yaz", lambda path, img: None)
+    o.predictor.organs = {}
+    assert measure(o, frame=frame) is False
+    assert o.air._ai_organ_cache["kapi_eylem_kodu"] == "kalibrasyon_yok"
+
+
+def test_marker_is_searched_only_while_it_can_change_the_answer(o, monkeypatch):
+    """Arama ~0,25 sn: kalibrasyon dosyası varken, işaret bir kez görüldükten sonra ve hayvanlı ölçümde yapılmaz."""
+    from pemf_ai.inference_cat_organ.lib import marker_view
+
+    searched = []
+    monkeypatch.setattr(marker_view, "cabin_marker_visible", lambda img: bool(searched.append(1)) or len(searched) > 1)
+    measure(o)  # hayvanlı
+    o.predictor.organs = {}
+    o.plane_file = ({"kamera": {}}, None)
+    measure(o)
+    assert searched == []
+    o.plane_file = (None, None)
+    for _ in range(4):
+        measure(o)
+    assert searched == [1, 1]
 
 
 def test_COUNTER_cabin_measured_from_the_marker_is_not_called_uncalibrated(o):
