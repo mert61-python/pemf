@@ -6,7 +6,7 @@ import { combine, statistics, torusFields, unitFields } from "../src/field-sourc
 import { electricProblem, sourceText } from "../src/field-panel";
 import coilMap from "../src/coil-map.json";
 import { createScene, type Points, type Scenario, scene, type UnitFields } from "../src/scene";
-import { loadUnitFields } from "../src/unit-fields";
+import { flat, loadUnitFields, packed, unpack } from "../src/unit-fields";
 import * as formula from "../upstream/web/coil-field.mjs";
 
 const load = (name: string) => JSON.parse(readFileSync(`upstream/model/${name}`, "utf8"));
@@ -200,4 +200,21 @@ test("karşılaştırma başlığı kedinin yerini düğmelerdeki sözle yazar",
   const { sideTitle } = createScene();
   assert.equal(sideTitle(0, "coils", "Konum 2 · 7 bobin, 1 A"), "A · Sakladığınız ayar\nAlt bobinlerin üstünde · 7 bobin, 1 A");
   assert.equal(sideTitle(1, "frame", "Konum 1 · SP-FT-180 · bobinler kapalı"), "B · Şimdiki ayar\nKafes kirişlerinin üstünde · SP-FT-180 · bobinler kapalı");
+});
+
+test("işçide açılan |E| dosyası çözücünün kendisiyle aynı büyüklüğü verir; başka noktalara uygulanmaz", async () => {
+  const { decodeUnitFields } = await import("../unit-fields/unit-fields.mjs" as string), bytes = readFileSync("unit-fields/unit-fields.bin");
+  const decoded = await decodeUnitFields(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)), cat = JSON.parse(readFileSync("upstream/model/cat-sphinx.json", "utf8"));
+  const inner = formula.bodyGrid(cat).points, skin: Points = Array.from({ length: decoded.header.points.surface }, () => [0, 0, 0]);
+  assert.equal(unpack(decoded, [flat(skin), flat(inner)]).fits, false, "yüzey noktaları tutmuyor");
+  assert.equal(unpack(decoded, [flat(inner)]).fits, false, "yüzey hiç gönderilmedi");
+  const same = { ...decoded, matches: (a: Points, b: Points) => a.length === skin.length && b.length === inner.length && b.every((point, i) => point.join() === inner[i].join()) };
+  const file = packed(structuredClone(unpack(same, [flat(skin), flat(inner)])), [skin, inner]);
+  assert.deepEqual([file.matches(skin, inner), file.matches([...skin], inner), file.matches(skin, [...inner])], [true, false, false]);
+  const seven = [1, 0.7, 1.2, 0, 1, 2, 0.4].map((current, i) => ({ on: i !== 4, current, phase: 40 * i, swing: 9 }));
+  for (const placement of ["coils", "frame"] as const) for (const where of ["surface", "volume"] as const) {
+    const request = { placement, where, quantity: "E" as const, frequency: 78, coils: seven }, mine = file.magnitude(request), theirs = decoded.magnitude(request);
+    assert.equal(mine.length, theirs.length);
+    assert.ok(mine.every((value: number, i: number) => Math.abs(value - theirs[i]) <= 1e-12 * theirs[i]), `${placement} ${where}`);
+  }
 });

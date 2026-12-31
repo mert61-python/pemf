@@ -160,6 +160,14 @@ test("hocanın kodunun göstermek istediği bölüm açılır: sayfası ve kapal
   assert.equal(el("new-work").open, true);
 });
 
+test("kabin sekmesine basınca sahne bir kez çizilir: ağır hesap iki kez yapılmaz", () => {
+  let draws = 0;
+  const { drawn } = scene;
+  scene.drawn = (list) => { draws += 1; drawn(list); };
+  el("nav-work").click();
+  assert.equal(draws, 1);
+});
+
 test("sahne yalnız kabin sayfası açıkken çizilir", () => {
   assert.equal(scene.visible(), false);
   views.go("cabin");

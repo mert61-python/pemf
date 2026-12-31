@@ -87,8 +87,9 @@ export function installViews(scene: Scene, live: Live): Views {
   }
   const goBack = (): void => go(backFrom(current()));
 
-  // Hocanın kabin sekmesi son çalışma alanını açar (bobin örneğiyse onu); sekmenin adı kabindir.
-  el('nav-work').addEventListener('click', () => go('cabin'));
+  // Hocanın kabin sekmesi son çalışma alanını açar (bobin örneğiyse onu, canlıysa canlıyı); sekmenin adı kabindir. Kabin zaten açıldıysa ikinci
+  // kez çizilmez.
+  el('nav-work').addEventListener('click', () => { if (current() !== 'cabin') go('cabin'); });
 
   sync();
   return {

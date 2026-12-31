@@ -433,7 +433,7 @@
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
    "metin": 10,
-   "dosyaSayisi": 32
+   "dosyaSayisi": 33
   }
  ],
  "dosyalar": {
@@ -23451,6 +23451,17 @@
    "not": ""
   },
   "frontend/dema-simulator/src/slice-frame.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields-worker.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,

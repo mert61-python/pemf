@@ -43,6 +43,8 @@ export function createScene() {
     /** Son çizimin tablosu: ekrana yazılan değerlerin kendisi. */
     readings: new Map() as Readings,
     onFields: null as (() => void) | null,
+    /** Sahnenin hesapladığı nokta kümeleri (yüzey, hacim). */
+    pointSets: pointSets as readonly Points[] as Points[],
 
     /** Sahnenin hesapladığı nokta kümeleri; dosyanın noktalarıyla karşılaştırmak için. */
     remember(points: Points): void {
