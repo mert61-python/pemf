@@ -6349,11 +6349,11 @@ async def analyze_scratch(
                     if kod == 429:
                         raise HTTPException(status_code=429, detail=ceviri.t("ai.hata.scratchMesgul")) from devir_hatasi
                     if kod == 422:
-                        try:
-                            detay = devir_hatasi.response.json().get("error") or ceviri.t("ai.hata.gecersizParametre")
-                        except Exception:
-                            detay = ceviri.t("ai.hata.gecersizParametre")
-                        raise HTTPException(status_code=422, detail=detay) from devir_hatasi
+                        # Yön, yöntem, ölçek ve görüntü türü yukarıda kullanıcının diliyle denetlendi; buraya kalan, servisin iç iletisidir.
+                        logger.warning("Yara kapanma servisi isteği reddetti: %s", devir_hatasi.response.text[:300])
+                        raise HTTPException(
+                            status_code=422, detail=ceviri.t("ai.hata.gecersizParametre")
+                        ) from devir_hatasi
                 raise
 
         # Gömülü yol (karar 0.1: celldetection frozen'da). Girdi 25MB/50MP kapısından
