@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 85
+   "dosyaSayisi": 86
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 169
+   "dosyaSayisi": 170
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -24007,6 +24007,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/components/ui/MenuStopBar.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y832 menü altı çubuğun çizildiği bilgisi — ekran metni yok"
+  },
+  "frontend/ui/src/tutorial/sections/stopTargets.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y832 öğretici hedefi — ad kritikMetin'den, sabit metin yok"
   }
  }
 }
