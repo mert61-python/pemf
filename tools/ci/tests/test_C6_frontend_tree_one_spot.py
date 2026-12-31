@@ -249,7 +249,7 @@ def test_KRITIK_dependabot_dizinleri_VAR():
 # ---------------------------------------------------------------- belgeler
 #: O günün kaydı (taşımadan önceki adlarla anlatır).
 _TARIHI_BELGE = (
-    "CHANGELOG.md",
+    "docs/CHANGELOG.md",
     "docs/FAULT-LIST.md",
     "docs/REPO-AUDIT-2026-09-15.md",
     "docs/FOLDER-LAYOUT-PLAN.md",

@@ -26,7 +26,7 @@ TASINAN = {
 }
 #: O günün durumunu anlatan tarihî kayıtlar.
 TARIHI = re.compile(
-    r"^(?:CHANGELOG\.md|docs/(?:audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
+    r"^(?:docs/(?:CHANGELOG|audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
     r"xai-integration-plan)\.md)$"
 )
 #: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad): dosya → satırda geçen parça.

@@ -49,7 +49,7 @@ def test_243_note_says_which_phone_and_where_it_is_not_shown(field, box, profile
     explanation = re.search(r"\((?:telefon|phone) = ([^)]*)\)", note).group(1)
     assert box in explanation and profile in explanation
     if field == "notes":
-        log = _read("CHANGELOG.md")
+        log = _read("docs/CHANGELOG.md")
         section = log[log.index("## launcher 2.4.3") : log.index("## launcher 2.4.2")]
         assert box in section and "veterinerin iletişim telefonu" in section
 

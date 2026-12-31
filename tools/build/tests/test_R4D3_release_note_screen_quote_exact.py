@@ -49,14 +49,14 @@ _TIRNAK = re.compile(r'["“”]([^"“”\n]{1,160})["“”]')
 
 
 def _changelog_bolumu(surum: str) -> str:
-    t = (KOK / "CHANGELOG.md").read_text(encoding="utf-8")
+    t = (KOK / "docs/CHANGELOG.md").read_text(encoding="utf-8")
     bas = t.index(f"## launcher {surum}")
     son = t.find("\n## launcher ", bas + 1)
     return t[bas : son if son != -1 else len(t)]
 
 
 def _changelog_241() -> str:
-    t = (KOK / "CHANGELOG.md").read_text(encoding="utf-8")
+    t = (KOK / "docs/CHANGELOG.md").read_text(encoding="utf-8")
     bas = t.index("## launcher 2.4.1")
     return t[bas : t.index("## launcher 2.4.0", bas)]
 

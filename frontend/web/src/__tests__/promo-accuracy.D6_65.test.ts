@@ -20,7 +20,7 @@
 import { describe, expect, it } from 'vitest'
 
 import LIVE_STATE_SRC from '../../../../backend/server/src/pemf_backend/device/live_state.py?raw'
-import CHANGELOG_SRC from '../../../../CHANGELOG.md?raw'
+import CHANGELOG_SRC from '../../../../docs/CHANGELOG.md?raw'
 import { EN, TR } from './_sourceText'
 import { FEATURES, PATCH } from '../config'
 import { ICONS } from '../components/Icons'

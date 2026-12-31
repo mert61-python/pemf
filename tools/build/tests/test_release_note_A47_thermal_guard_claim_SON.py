@@ -24,7 +24,7 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-CHANGELOG = KOK / "CHANGELOG.md"
+CHANGELOG = KOK / "docs/CHANGELOG.md"
 NOTLAR = KOK / "docs" / "release_notes.json"
 #: A-47 (48 °C otomatik durdurma kaldırıldı) sahaya İLK bu sürümle çıkar — sabit (versions.json ilerlese de bu sürümün notu doğru kalmalı).
 A47_ILK_SURUM = "1.9.51"

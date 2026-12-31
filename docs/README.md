@@ -10,6 +10,7 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | [`RUNBOOK.md`](RUNBOOK.md) | Saha **operasyon / olay-müdahale** rehberi (klinik PC, `PemfBackend` NSSM servisi, hızlı komutlar) | Saha/destek |
 | [`VERIFICATION.md`](VERIFICATION.md) | Üretim **doğrulama checklist'i** (çalıştırılabilir adımlar; cihaz/panel gerektirenler işaretli) | Sürüm-öncesi doğrulama |
 | [`BUILD.md`](BUILD.md) | **Derleme ve yayın rehberi**: backend, katmanlı paket, başlatıcı, APK, kurucu | Derleyen / yayınlayan |
+| [`CHANGELOG.md`](CHANGELOG.md) | **Sürüm geçmişi** — her sürümde ne değişti; sürüm numarası burada geçmeden commit atılamaz | Herkes |
 | [`licenses/THIRD_PARTY_LICENSES.md`](licenses/THIRD_PARTY_LICENSES.md) | Üçüncü taraf bileşenlerin lisans envanteri (üretilir: `tools/release/license_inventory.py`); metinler aynı klasörde | Sahip/hukuk |
 | [`CLEAN-MACHINE.md`](CLEAN-MACHINE.md) | **Temiz makinede sıfırdan** — kur-kullan (Yol A) ve build/yayın (Yol B, sır geri-yükleme) akışlarını ayrık anlatır | Yeni makine / build |
 | [`TOKEN-SYSTEM.md`](TOKEN-SYSTEM.md) | **Jeton (token) ücretlendirme** sistemi — sahip kararı; ⚠️ `PEMF_TIER_ENFORCED` varsayılan **KAPALI** (bugün üretimde koşmuyor) | Ürün/ücretlendirme |

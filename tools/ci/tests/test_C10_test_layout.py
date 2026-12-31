@@ -33,7 +33,6 @@ KOKLER = suit_yollari()
 _TEST_ADI = re.compile(r"(^|/)(test_[^/]*|[^/]*_test)\.py$")
 #: Tarihli belge / üretilmiş taban: o günün yolunu taşır, düzeltilmez.
 TARIHLI = (
-    "CHANGELOG.md",
     "docs/",
     "tools/ci/gitleaks/.gitleaksignore",
     "tools/ci/package_path_base.json",  # üçüncü taraf paketlerin kendi `tests/` yolları

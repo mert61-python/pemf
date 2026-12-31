@@ -156,8 +156,8 @@ def test_KRITIK_CHANGELOG_guncel_surumleri_ICERIR():
     `## launcher 1.9.35 — …`, `## mobile 2.3.22 — …`. Birleşik başlıklar da geçerlidir
     (`## app 1.9.9 · launcher 1.9.20 — …`).
     """
-    ch = KOK / "CHANGELOG.md"
-    assert ch.exists(), "CHANGELOG.md yok"
+    ch = KOK / "docs/CHANGELOG.md"
+    assert ch.exists(), "docs/CHANGELOG.md yok"
     metin = ch.read_text(encoding="utf-8")
     v = json.loads((KOK / "tools/version/versions.json").read_text(encoding="utf-8"))
     # versions.json anahtarı → CHANGELOG başlığındaki kanal adı.
@@ -278,7 +278,7 @@ def test_CHANGELOG_yayindaki_paket_shasini_ICERIR():
     sha'dan (`_yayin_kimlikleri`) ve yalnız o sürümün bölümünde aranır."""
     capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)  # D5-F: İZLENEN dosya — ZORUNLU kipte DÜŞER
     m = json.loads((KOK / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
-    bulgu = _buildid_bulgulari(m, (KOK / "CHANGELOG.md").read_text(encoding="utf-8"))
+    bulgu = _buildid_bulgulari(m, (KOK / "docs/CHANGELOG.md").read_text(encoding="utf-8"))
     assert not bulgu, (
         "yayindaki paketin kimligi CHANGELOG'da yayindaki surumun bolumunde yok — sahadan gelen buildId hicbir kayitla "
         f"eslesmez: {bulgu}"

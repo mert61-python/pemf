@@ -44,9 +44,9 @@ def _eksik_kanallar(metin: str, v: dict) -> list[str]:
 
 
 def main() -> int:
-    ch = KOK / "CHANGELOG.md"
+    ch = KOK / "docs" / "CHANGELOG.md"
     if not ch.exists():
-        print("HATA: CHANGELOG.md yok")
+        print("HATA: docs/CHANGELOG.md yok")
         return 1
     metin = ch.read_text(encoding="utf-8")
     v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
@@ -54,7 +54,7 @@ def main() -> int:
     if eksik:
         print(
             f"versions.json'daki surum(ler) CHANGELOG'da gecmiyor: {eksik}\n"
-            "Surum yukseltildiyse degisiklik kaydi da yazilmali — CHANGELOG.md'ye\n"
+            "Surum yukseltildiyse degisiklik kaydi da yazilmali — docs/CHANGELOG.md'ye\n"
             "yeni surumun bolumunu ekleyip tekrar commit edin.\n"
             "(Ayni kural CI'da da var: backend/server/tests/test_version_visibility.py)"
         )
