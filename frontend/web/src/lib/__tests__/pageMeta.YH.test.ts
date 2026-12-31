@@ -5,7 +5,12 @@
 import { describe, expect, it } from 'vitest'
 import { EN, TR } from '../../__tests__/_sourceText'
 import APP_SRC from '../../App.tsx?raw'
+import FOOTER_SRC from '../../components/Footer.tsx?raw'
+import HEADER_SRC from '../../components/Header.tsx?raw'
+import NOT_FOUND_SRC from '../../pages/NotFound.tsx?raw'
+import { LEGAL_DOCS, NAV } from '../../config'
 import INDEX_HTML from '../../../index.html?raw'
+import ROBOTS from '../../../public/robots.txt?raw'
 import SITEMAP from '../../../public/sitemap.xml?raw'
 import {
   BILINEN_YOLLAR,
@@ -110,9 +115,30 @@ describe('B3 · dil bağlantıları', () => {
     expect(APP_SRC).toMatch(/<PageMeta \/>/)
   })
 
-  it('BILINEN_YOLLAR = App.tsx rotaları (yasal belgeler ve * hariç) — yeni rota eklenince burası da', () => {
+  it('BILINEN_YOLLAR = App.tsx rotaları (yasal belgeler ve * hariç) — yeni rota eklenince burası da; tek istisna /admin', () => {
     const rotalar = [...APP_SRC.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]).filter((p) => p !== '*')
-    expect(new Set(rotalar)).toEqual(new Set(BILINEN_YOLLAR))
+    expect(new Set(rotalar)).toEqual(new Set([...BILINEN_YOLLAR, '/admin']))
+    expect(BILINEN_YOLLAR).not.toContain('/admin')
+  })
+
+  it('/admin (Y839) dışarıdan bilinmeyen adresten AYIRT EDİLMEZ: aynı başlık, aynı meta; menüde ve site haritasında yok', () => {
+    for (const dil of ['tr', 'en'] as const) expect(hesap('/admin', dil)).toEqual(hesap('/boyle-yok', dil))
+    expect(SITEMAP).not.toContain('admin')
+    expect(ROBOTS).not.toContain('admin')
+    expect(INDEX_HTML).not.toContain('admin')
+    for (const kaynak of [HEADER_SRC, FOOTER_SRC, NOT_FOUND_SRC, JSON.stringify([NAV, LEGAL_DOCS])]) expect(kaynak).not.toMatch(/\/admin/)
+  })
+
+  it('bilinmeyen yolda «dizine alma» yazılır, bilinen yola dönünce KALKAR; bilinen yolda hiç yazılmaz', () => {
+    const b = sahteBelge()
+    metaUygula(b, hesap('/features', 'tr'))
+    expect(b.head.querySelector('meta[name="robots"]')).toBeNull()
+    metaUygula(b, hesap('/admin', 'tr'))
+    metaUygula(b, hesap('/yok', 'tr'))
+    expect(b.head.querySelectorAll('meta[name="robots"]').map((o) => o.nitelik.get('content'))).toEqual(['noindex'])
+    metaUygula(b, hesap('/kvkk', 'tr'))
+    expect(b.head.querySelector('meta[name="robots"]')).toBeNull()
+    for (const yol of BILINEN_YOLLAR) expect(hesap(yol, 'tr').noindex, yol).toBe(false)
   })
 
   it('sitemap: her URL tr / en / x-default alternatifli; URL kümesi ana + yasal sayfalar', () => {

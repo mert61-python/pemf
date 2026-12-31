@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
@@ -20,6 +20,9 @@ import ResetPassword from './pages/ResetPassword'
 import AuthRoute from './pages/AuthRoute'
 import Account from './pages/Account'
 import PageMeta from './components/PageMeta'
+import { loadAdmin } from './lib/loadAdmin'
+
+const Admin = lazy(loadAdmin)
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -69,6 +72,8 @@ export default function App() {
                 {LEGAL_DOCS.map((d) => (
                   <Route key={d.slug} path={`/${d.slug}`} element={<LegalPage />} />
                 ))}
+                {/* Menüde ve site haritasında YOK; yetkisi olmayan herkes alttaki «sayfa bulunamadı»nın aynısını görür. */}
+                <Route path="/admin" element={<Suspense fallback={<div className="min-h-[60vh]" />}><Admin /></Suspense>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>

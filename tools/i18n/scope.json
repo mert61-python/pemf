@@ -388,7 +388,7 @@
    "aciklama": "site üst menü / alt bilgi / ana sayfa / özellikler / destek / hata sayfaları",
    "durum": "tamam",
    "metin": 109,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 32
   },
   {
    "ad": "site-12b-indirme-hesap",
@@ -415,7 +415,7 @@
    "aciklama": "fiyatlar, ödeme, site işlevleri (api — makine-okur kod → istemcide çeviri)",
    "durum": "tamam",
    "metin": 158,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 19
   },
   {
    "ad": "site-12e-yasal",
@@ -4366,6 +4366,39 @@
    ],
    "birlesikIstisna": [],
    "not": "WS1'de katalogla doğdu (sabit metin yok)"
+  },
+  "frontend/web/src/lib/adminApi.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/lib/adminText.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/lib/loadAdmin.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/web/src/lib/pageHtml.ts": {
    "yuzey": "site",
@@ -21089,6 +21122,105 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/web/src/components/admin/AccessList.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/ClinicsTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/LogTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/ModulesTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/PartsTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/RolesTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/UsersTab.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/shared.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/admin/usePanel.ts": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/web/src/i18n/flag.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
@@ -21139,6 +21271,17 @@
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
   "frontend/web/src/main.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/pages/Admin.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,

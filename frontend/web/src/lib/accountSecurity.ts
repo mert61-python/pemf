@@ -18,7 +18,7 @@ export const ACCOUNT_REQUEST_TIMEOUT_MS = 20_000
 type Failure = { code?: string; name?: string; status?: number; message?: string } | null | undefined
 
 /** Fırlatılan hata ve zaman aşımı da `{ error }` olarak döner. */
-async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>): Promise<T | { error: NonNullable<Failure> }> {
+export async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>): Promise<T | { error: NonNullable<Failure> }> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<{ error: NonNullable<Failure> }>((resolve) => {
     timer = setTimeout(() => resolve({ error: new AuthRetryableFetchError('timeout', 0) }), ACCOUNT_REQUEST_TIMEOUT_MS)

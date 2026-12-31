@@ -30,6 +30,8 @@ import trOdeme from './tr/pay.json'
 import enOdeme from './en/pay.json'
 import trYasal from './tr/legal.json'
 import enYasal from './en/legal.json'
+import trAdmin from './tr/admin.json'
+import enAdmin from './en/admin.json'
 
 export const trKaynak = {
   ortak: trOrtak,
@@ -46,6 +48,7 @@ export const trKaynak = {
   fiyat: trFiyat,
   odeme: trOdeme,
   yasal: trYasal,
+  admin: trAdmin,
 }
 
 export const enKaynak: typeof trKaynak = {
@@ -63,6 +66,7 @@ export const enKaynak: typeof trKaynak = {
   fiyat: enFiyat,
   odeme: enOdeme,
   yasal: enYasal,
+  admin: enAdmin,
 }
 
 export const kaynaklar = {
