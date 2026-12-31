@@ -75,7 +75,7 @@ export function ListRow({
   const Chevron = expanded ? ChevronDown : ChevronRight;
   const state = checked !== undefined ? { checked } : expanded !== undefined ? { expanded } : { selected };
   const text = (
-    <View style={[s.text, longTitle && s.fromContent]}>
+    <View style={[s.text, longTitle ? s.fromContent : s.fill]}>
       <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
       {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
     </View>
@@ -97,7 +97,7 @@ export function ListRow({
       {selected ? <View style={s.marker} pointerEvents="none" /> : null}
       {onPress ? (
         <Pressable
-          style={[s.main, longTitle && s.fromContent]}
+          style={[s.main, longTitle ? s.fromContent : s.fill]}
           onPress={onPress}
           disabled={disabled}
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
@@ -110,7 +110,7 @@ export function ListRow({
           {content}
         </Pressable>
       ) : (
-        <View style={[s.main, longTitle && s.fromContent]} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
+        <View style={[s.main, longTitle ? s.fromContent : s.fill]} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
       )}
       {trailing}
     </View>
@@ -130,9 +130,9 @@ export function ListSkeleton({ rows = 3, label, testID }: { rows?: number; label
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} testID={testID}>
       <List>
         {Array.from({ length: rows }, (_, i) => (
-          <View key={i} style={[s.row, s.main]}>
+          <View key={i} style={[s.row, s.main, s.fill]}>
             <View style={s.slot} />
-            <View style={s.text}>
+            <View style={[s.text, s.fill]}>
               <View style={[s.bar, i % 2 ? s.barShort : null]} />
               <View style={s.barThin} />
             </View>
@@ -159,8 +159,9 @@ const createStyles = (d: Design) =>
     rowSelected: { backgroundColor: colors.surfaceSelected },
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
     // Ad 160 px'in altına sıkışacaksa `trailing` alt satıra iner.
-    main: { flex: 1, minWidth: 160, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
-    // Eni içeriğinden gelir: sığmayan komşusu alt satıra iner, içerik ancak tek başına sığmazsa daralır.
+    main: { minWidth: 160, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    fill: { flex: 1 },
+    // Eni içeriğinden gelir (`fill` ile birlikte verilmez): sığmayan komşusu alt satıra iner, içerik ancak tek başına sığmazsa daralır.
     fromContent: fillWrapRow(),
     wrap: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
     slot: {
@@ -184,7 +185,7 @@ const createStyles = (d: Design) =>
     boxIcon: { width: d.type.small + 1 },
     slotSelected: { backgroundColor: colors.surface },
     slotIcon: { width: d.control.icon + 3 },
-    text: { flex: 1, minWidth: 0, gap: 2 },
+    text: { minWidth: 0, gap: 2 },
     title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     titleDisabled: { color: colors.textSecondary },
     subtitle: { color: colors.textSecondary, fontSize: d.type.small },

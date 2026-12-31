@@ -13,10 +13,12 @@ interface Props extends Omit<TextInputProps, "placeholderTextColor" | "defaultVa
 
 export function ExampleInput({ inputRef, style, ...input }: Props) {
   if (Platform.OS !== "android") return <TextInput {...input} ref={inputRef} style={style} placeholderTextColor={colors.textTertiary} />;
-  const { fontFamily, fontSize, fontWeight, paddingVertical } = StyleSheet.flatten(style) ?? {};
+  // Kutunun `flex: 1`i satırda ENDİR ve çerçeveye geçer; kutuda kalsa yükseklik olur, uzun yazıda kutu büyümezdi.
+  const own = { ...StyleSheet.flatten(style), flex: undefined };
+  const { fontFamily, fontSize, fontWeight, paddingVertical } = own;
   return (
     <View style={styles.frame}>
-      <TextInput {...input} ref={inputRef} style={[style, styles.input]} placeholderTextColor="transparent" />
+      <TextInput {...input} ref={inputRef} style={own} placeholderTextColor="transparent" />
       {input.placeholder && !input.value ? (
         <View style={[styles.example, input.multiline && styles.exampleTall]} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <Text style={[styles.exampleText, { fontFamily, fontSize, fontWeight, paddingVertical }]} numberOfLines={input.multiline ? undefined : 1}>{input.placeholder}</Text>
@@ -28,8 +30,6 @@ export function ExampleInput({ inputRef, style, ...input }: Props) {
 
 const styles = StyleSheet.create({
   frame: { flex: 1, minWidth: 0 },
-  // Kutunun `flex: 1`i satırda ENDİR; çerçevenin içinde yükseklik olurdu.
-  input: { flexGrow: 0, flexShrink: 1, flexBasis: "auto" },
   example: { ...StyleSheet.absoluteFill, justifyContent: "center" },
   exampleTall: { justifyContent: "flex-start" },
   exampleText: { color: colors.textTertiary },

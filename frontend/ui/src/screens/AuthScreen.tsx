@@ -3,8 +3,8 @@
  * Giriş · kayıt · şifre sıfırlama (web + telefon, tek kod; tasarım s. 128–131, 158). Geniş pencerede solda ürünün kabini, sağda form; kayıt
  * iki sütunlu panel. Eksik ve yanlış kutunun nedeni kutunun ALTINDA, sunucu hatası düğmenin üstünde yazar.
  */
-import { type RefObject, useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { BackHandler, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Check, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
+import { platformConfirm } from "@/services/apiClient";
 import { hasEdgeSpace, isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
@@ -131,6 +132,27 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
     setClinicName(""); setClinicPhone(""); setCity(""); setDistrict(""); setAddress("");
     if (m !== "login") setNotice(""); // sıfırlama bilgisi girişe taşınır, diğerlerinde temizlenir
   };
+
+  /** Telefonun geri tuşu (kabuk çizilmez, `useBackKey` burada yok): kayıt ve şifre sıfırlama girişe, hesap ekleme önceki hesaba döner. */
+  const pressBack = (): boolean => {
+    if (mode === "login" && !onVazgec) return false; // girişten geri: uygulamadan çıkılır
+    if (loading) return true;
+    const typed = [firstName, lastName, title, phone, clinicName, clinicPhone, city, district, address].some((v) => v.trim());
+    if (mode === "login") onVazgec?.();
+    else if (!typed) switchMode("login");
+    else {
+      void platformConfirm(t("kabuk.geri.formBaslik"), t("kabuk.geri.formGovde"), t("kabuk.geri.formOnay"), { tehlikeli: true })
+        .then((ok) => { if (ok) switchMode("login"); });
+    }
+    return true;
+  };
+  const back = useRef(pressBack);
+  back.current = pressBack;
+  useEffect(() => {
+    if (Platform.OS === "web") return undefined;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => back.current());
+    return () => listener.remove();
+  }, []);
 
   const submit = async () => {
     // YENİDEN-GİRİŞ KİLİDİ: buton `loading` iken devre dışı, AMA klavyedeki "Git/Bitti" tuşu (`onSubmitEditing`) submit'i DOĞRUDAN

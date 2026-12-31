@@ -114,7 +114,7 @@ export function WelcomeScreen() {
             {shown.map((p) => (
               <Pressable
                 key={p.mode}
-                style={inRow ? [s.card, { minHeight: cardHeight }] : [s.card, s.cardStacked]}
+                style={inRow ? [s.card, s.cardInRow, { minHeight: cardHeight }] : [s.card, s.cardStacked]}
                 onPress={() => setUserMode(p.mode)}
                 accessibilityRole="button"
                 accessibilityLabel={p.label}
@@ -180,9 +180,10 @@ const createStyles = (d: Design) =>
     product: { color: colors.textSecondary, fontSize: d.phone ? d.type.body : d.type.section - 1 },
     cardsInRow: { flexDirection: "row", alignItems: "stretch", gap: d.layout.gap },
     cardsStacked: { gap: d.layout.gap },
-    card: { flex: 1, minWidth: 0, padding: d.space.xl + d.space.sm - 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    card: { minWidth: 0, padding: d.space.xl + d.space.sm - 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    cardInRow: { flex: 1 },
     // Alt alta dizilimde `flex: 1` YÜKSEKLİKTİR: kart içeriğinden kısalıp uzun yazıda sonrakinin altında kalıyordu (320 px).
-    cardStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", flexDirection: "row", alignItems: "center", gap: d.space.md + 2, padding: d.space.lg, minHeight: d.space.xxl * 4 },
+    cardStacked: { flexDirection: "row", alignItems: "center", gap: d.space.md + 2, padding: d.space.lg, minHeight: d.space.xxl * 4 },
     iconAbove: { width: d.space.xxl * 2, marginBottom: d.space.xl },
     iconBeside: { width: d.space.xxl + d.space.xs + 2 },
     // Adlar aynı hizada başlar (açıklama kaç satır olursa olsun), "Aç" kartın dibindedir.

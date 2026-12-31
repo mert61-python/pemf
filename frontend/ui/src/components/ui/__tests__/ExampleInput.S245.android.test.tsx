@@ -73,3 +73,13 @@ it("biçimi verilmeyen kutuda da örnek yazı çizilir", () => {
   const u = render(<ExampleInput placeholder="ör. 140" value="" />);
   expect(StyleSheet.flatten(drawn(u)[0].props.style).color).toBe(colors.textTertiary);
 });
+
+it("KRİTİK: Android'de kutunun `flex: 1`i çerçevededir, kutuda kalmaz: orada yükseklik olur, uzun not yazılınca kutu büyümezdi", () => {
+  Platform.OS = "android";
+  const u = render(field({ multiline: true }));
+  const own = StyleSheet.flatten(input(u).props.style);
+  expect([own.flex, own.flexGrow, own.flexBasis]).toEqual([undefined, undefined, undefined]);
+  expect(own.minHeight).toBeGreaterThan(0);
+  Platform.OS = "ios";
+  expect(StyleSheet.flatten(input(render(field())).props.style).flex).toBe(1);
+});

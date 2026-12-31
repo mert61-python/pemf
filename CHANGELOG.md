@@ -96,8 +96,10 @@
 - Yapay zekâ modülü sayfanın başından açılır; önceki sayfanın kaydırıldığı yerden başlıyordu.
 - Fotoğraf seçilmemişken kamera ve galeri düğmeleri kaydırmadan görünür.
 - Hasta değiştirirken seçili hastanın satırında onay işareti durur.
-- Kayıt başlığı ve hesap menüsündeki e-posta adresi harflerinin ortasından bölünmez; yanına sığmayan düğme alt satıra iner.
+- Kayıt başlığı, hesap menüsündeki ve hesaplar penceresindeki e-posta adresi harflerinin ortasından bölünmez; yanına sığmayan düğme alt satıra iner.
 - Şifre sıfırlama formu ilk ekranda açılır; üstteki çizimin altında kalıyordu.
+- Kayıt ve şifre sıfırlama ekranında telefonun geri tuşu girişe döner; uygulamayı kapatıyor, yazılanlar gidiyordu.
+- Android'de uzun not yazılırken yazı kutusu yazıyla birlikte büyür.
 - Android telefonda ACİL DURDUR ve durdurma düğmeleri, sayfa kayarken de, ekranda başka bir parmağınız ya da avucunuz dururken de ilk basışta çalışır (sanal kartla denendi).
   iPhone'da denenmedi: ilk dokunuş durdurmazsa bir kez daha basın.
 - Android uygulamayı arka planda yeniden kurunca (örneğin güncellemeden sonra) onay soruları telefonun kendi penceresiyle açılıyor, ACİL DURDUR arkada kalıyordu; artık kalmaz.

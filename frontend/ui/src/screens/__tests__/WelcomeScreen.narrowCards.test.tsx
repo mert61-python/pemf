@@ -33,7 +33,11 @@ const NAMES = ["Evcil Hayvan Sahibi", "Veteriner Hekim", "Araştırma Modu"];
 it.each([["telefonda", "sahteTelefon"], ["tablette", "sahteRay"]] as const)("%s alt alta: kart içeriği kadar uzar, kısılıp sonrakinin altında kalmaz", (_where, size) => {
   mockSize = size;
   const u = render(<WelcomeScreen />);
-  for (const name of NAMES) expect(cardOf(u, name)).toMatchObject({ flexBasis: "auto", flexShrink: 0, flexGrow: 0, flexDirection: "row" });
+  // Kural ötekilerle ezilmez, hiç yazılmaz: telefonda `flex: 1` + `flexBasis: "auto"` tabanı yine 0 yapar (tarayıcıda yapmaz).
+  for (const name of NAMES) {
+    const card = cardOf(u, name);
+    expect([card.flex, card.flexGrow, card.flexShrink, card.flexBasis, card.height, card.flexDirection]).toEqual([undefined, undefined, undefined, undefined, undefined, "row"]);
+  }
   expect(u.getByText("Seansı başlatın ve izleyin.")).toBeTruthy(); // dar kartta kısa cümle
 });
 

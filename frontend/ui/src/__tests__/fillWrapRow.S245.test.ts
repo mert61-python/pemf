@@ -61,3 +61,30 @@ it("fillWrapRow: tabanı verilen kadar, küçülmez, satırdan geniş olamaz", (
   expect(fillWrapRow()).toEqual({ flexGrow: 1, flexBasis: "auto", maxWidth: "100%" });
   expect(fillWrapRow(220)).toEqual({ flexGrow: 1, flexBasis: 220, maxWidth: "100%" });
 });
+
+const STYLE = /(\w+):\s*(?:[^\n{}]*\?\s*)?(\{[^{}]*\}|fillWrapRow\([^()]*\))/g;
+/** Aynı öğeye hem `flex: 1` hem içeriğinden gelen taban veren dizi: telefonda (Yoga, `processFlexBasis`) taban 0 kalır, tarayıcıda içerik kazanır. */
+export const flexBeatsBasis = (source: string): string[] => {
+  const styles = [...source.matchAll(STYLE)];
+  const names = (rule: RegExp) => new Set(styles.filter(([, , body]) => rule.test(body)).map(([, name]) => name));
+  const [flex, basis] = [names(/\bflex:\s*[1-9]/), names(/fillWrapRow\(|flexBasis:\s*"auto"/)];
+  const mixes = (list: string) => {
+    const used = [...list.matchAll(/\b(?:s|styles)\.(\w+)/g)].map(([, name]) => name);
+    return used.some((n) => flex.has(n)) && used.some((n) => basis.has(n));
+  };
+  // `a ? x : y`: ikisi aynı anda verilmez → dizi iki kez okunur.
+  return [...source.matchAll(/\[([^[\]]*)\]/g)].map(([, list]) => list)
+    .filter((list) => [/\?([^:,]*):[^,]*/g, /\?[^:,]*:([^,]*)/g].some((branch) => mixes(list.replace(branch, "&& $1"))));
+};
+
+it("KRİTİK: `flex: 1` ile içeriğinden gelen taban aynı öğede birleşmez (hesaplar penceresinde e-posta yine bölünüyordu)", () => {
+  expect(sources(SRC).flatMap((file) => flexBeatsBasis(readFileSync(file, "utf8")).map((list) => `${relative(SRC, file).replace(/\\/g, "/")}: ${list}`))).toEqual([]);
+});
+
+it("birleşme taraması kör değil: koşullu eklemeyi görür, ya biri ya öteki seçilince geçer", () => {
+  const defs = "a: { flex: 1, gap: 2 },\n b: fillWrapRow(),\n c: { flexBasis: \"auto\" },\n d: { gap: 2 },";
+  expect(flexBeatsBasis(`${defs} style={[s.a, wide && s.b]}`)).toHaveLength(1);
+  expect(flexBeatsBasis(`${defs} style={[styles.a, styles.c]}`)).toHaveLength(1);
+  expect(flexBeatsBasis(`${defs} style={[s.d, wide ? s.a : s.b]}`)).toEqual([]);
+  expect(flexBeatsBasis(`${defs} style={[s.a, wide ? s.d : s.b]}`)).toHaveLength(1);
+});
