@@ -16,7 +16,7 @@
 
 
 Backend'in okuduğu statik yapılandırma dosyaları. (Çalışma-zamanı özellik bayrakları **burada değil** —
-kök `.env.example`'daki `PEMF_*` değişkenlerindedir.)
+`infra/deploy/.env.example`'daki `PEMF_*` değişkenlerindedir.)
 
 ## Dosyalar
 | Yol | İçerik |

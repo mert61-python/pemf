@@ -132,7 +132,7 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
     """Ölçüm boş geçmesin: spec sonuna dek koştu ve depodaki zorunlu girdiler datas'ta."""
     gomulen = {g.lower() for s, _ in kosum["datas"] if (g := _depo_goreli(s))}
     for zorunlu in (
-        "infra/deploy",
+        "infra/deploy/device.env",
         "backend/server/config/pemf_config.json",
         "tools/version/frontend_version.json",
         "tools/version/version",
@@ -142,6 +142,22 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
         assert zorunlu in gomulen, (
             f"{zorunlu} datas'ta yok — sürücü spec'i koşturamadı mı? {sorted(g for g in gomulen if g)[:20]}"
         )
+
+
+def test_CRITICAL_deploy_layer_holds_the_same_files_as_the_released_package(kosum):
+    """Y840: `.env.example` kökten `infra/deploy/`e taşındı; paketteki `deploy/` klasörü yayındakiyle aynı dört dosya kalır."""
+    taban = json.loads((KOK / "tools/ci/package_path_base.json").read_text(encoding="utf-8"))
+    (paketteki,) = [v for k, v in _klasorler(taban) if k == "PEMF_Backend/_internal/deploy"]
+    giren = sorted(g.rsplit("/", 1)[1] for s, h in kosum["datas"] if h == "deploy" and (g := _depo_goreli(s)))
+    assert giren == sorted(a.lower() for a in paketteki) and len(giren) == 4, giren
+
+
+def _klasorler(d):
+    for k, v in d.items():
+        if isinstance(v, dict):
+            yield from _klasorler(v)
+        else:
+            yield k, v
 
 
 def test_KRITIK_A31_onefile_spec_SILINDI_belge_ve_kapilar_ANMAZ_D236():

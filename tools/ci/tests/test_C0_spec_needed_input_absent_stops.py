@@ -46,7 +46,10 @@ def _ayna(tmp: Path) -> Path:
     (kok / "backend/ai/src/pemf_ai/ornek/infer.py").write_text("# ornek\n", encoding="utf-8")
     (kok / "backend" / "server" / "config" / "alt").mkdir(parents=True)
     (kok / "backend" / "server" / "config" / "alt" / "ayar.json").write_text("{}", encoding="utf-8")
-    return sozlesme_aynasi(kok)
+    kok = sozlesme_aynasi(kok)
+    for ad in ("device.env", ".env.example"):
+        (kok / "infra" / "deploy" / ad).write_text("PEMF_API_PORT=8000\n", encoding="utf-8")
+    return kok
 
 
 def _kos(kok: Path, tmp: Path) -> tuple[subprocess.CompletedProcess, list]:
@@ -133,7 +136,8 @@ def test_KRITIK_hedefler_TEK_TABLODAN_ve_BUGUNKU_paketle_ayni(tam):
     hedef = {}
     for s, d in datas:
         hedef.setdefault(Path(s).name, set()).add(d)
-    assert hedef["mosquitto"] == {"bin/mosquitto"} and hedef["nssm"] == {"bin/nssm"} and hedef["deploy"] == {"deploy"}
+    assert hedef["mosquitto"] == {"bin/mosquitto"} and hedef["nssm"] == {"bin/nssm"}
+    assert hedef["device.env"] == {"deploy"} and ".env.example" not in hedef, "geliştirici örneği pakete giriyor"
     assert hedef["i18n"] == {"i18n"} and not {"web_static", "templates"} & set(hedef)
     assert hedef["VERSION"] == {"."} and hedef["frontend_version.json"] == {"."}
     assert hedef["ai_models_sha256.json"] == {"pemf_ai"}

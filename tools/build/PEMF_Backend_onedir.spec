@@ -241,7 +241,7 @@ datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 
 # Dağıtım profilleri (infra/deploy/device.env, infra/deploy/server.env) → setup_services.ps1 -Mode okur
 deploy_dir = os.path.join(project_path, 'infra', 'deploy')
-datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/deploy`)
+# C0: zorunlu (APP kökü `_internal/deploy`); dosyaları aşağıda, filter_bloat'tan SONRA eklenir (oradaki `.md` süzgeci README'yi atardı)
 
 # Y809 (2.4.5): kart yazılımı uyum kuralı + önerilen imaj → `_internal/board_firmware` (APP kökü; `update/firmware_manager.paket_kurali`).
 # C0: ikisi de zorunlu. Kural ↔ imaj (SHA) kapısı: tools/build/tests/test_board_firmware_in_app_layer_Y809.py
@@ -465,6 +465,8 @@ def filter_bloat(items):
 
 datas = filter_bloat(datas)
 binaries = filter_bloat(binaries)
+# Y840: `.env.example` aynı klasörde duran geliştirici örneğidir, pakete girmez; ötekiler README ile birlikte bugünkü gibi girer
+datas += [(os.path.join(deploy_dir, ad), _ps.PY.DEPLOY) for ad in sorted(os.listdir(deploy_dir)) if ad != '.env.example']
 print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---
