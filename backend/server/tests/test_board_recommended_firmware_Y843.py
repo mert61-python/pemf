@@ -319,6 +319,16 @@ def test_KRITIK_Y843_yazmadan_hemen_ONCE_mesgul_olursa_da_yazilmaz(y):
     assert y.kart.yazilan == [] and d["onerilen"]["durum"] == y.fm.OD_BOSTA and y.fm.bekleme_nedeni() == y.fm.BK_BOSTA
 
 
+def test_KRITIK_Y843_numara_sorulurken_KAPANAN_kilit_yazdirmaz(y):
+    """Boşta görünen programda numara sorusunun kapısı kilidi görür: karta dokunulmaz, boş kalınması beklenir."""
+    gercek = y.fm._kart_kimligi
+    y.mp.setattr(y.fm, "_kart_kimligi", lambda *a, **k: (y.cihaz.kilit.update(kapali=True), gercek(*a, **k))[1])
+    d = y.denetle()
+    assert y.soru == [] and y.kart.yazilan == [] and d["onerilen"]["durum"] == y.fm.OD_BOSTA, d
+    assert y.fm.bekleme_nedeni() == y.fm.BK_BOSTA and d["onerilen"]["neden"]
+    _klinik_calisiyor(d)
+
+
 def test_KRITIK_Y843_karar_verilirken_kart_DEGISIRSE_yazilmaz(y):
     d = y.denetle(kart_degisti=lambda: True)
     assert y.kart.yazilan == [] and y.soru == [] and "ESKİ kartındır" in d["onerilen"]["neden"]
@@ -429,6 +439,32 @@ def test_KRITIK_Y843_yarim_kart_KILITLIYKEN_yazilmaz_ekran_kilidi_soyler(y):
         assert y.fm.yarim_karti_onar(y.kaynak) is False and y.kart.yazilan == []
         assert y.ekran()["durum"] == "yarim_kaldi", "konuşmayan karta «seans bitince yapılır» yazıldı"
     assert y.fm.yarim_karti_onar(y.kaynak) is True
+
+
+@pytest.mark.parametrize("imaj", ["var", "yok"])
+def test_KRITIK_Y843_onarim_hazirlanirken_KAPANAN_kilit_yazdirmaz_guncelleniyor_DENMEZ_hak_harcanmaz(y, imaj):
+    """Kilit, imaj alınırken kapanır: ne aynı yazılım (imaj var) ne yedek (imaj yok) yazılır; kayıt onarılacak hâlde kalır."""
+    _yarida_kes(y)
+    y.sorun.clear()
+    y.yayin.clear()
+    gercek, n = y.fm._ikili_al, len(y.kart.yazilan)
+
+    def _al(girdi):
+        sonuc = gercek(girdi)
+        y.cihaz.kilit["kapali"] = True
+        if imaj == "var":
+            return sonuc
+        y.fm._gecici_sil(sonuc[0])
+        return None, "sahte: imaj yok"
+
+    y.mp.setattr(y.fm, "_ikili_al", _al)
+    assert y.fm.yarim_karti_onar(y.kaynak) is False and len(y.kart.yazilan) == n, "kilit kapalıyken karta yazıldı"
+    assert "guncelleniyor" not in [m["data"]["durum"] for m in y.yayin if m["type"] == "kart_guncelleme"]
+    kayit = json.loads((y.kok / "yarim_yakma.json").read_text(encoding="utf-8"))
+    assert kayit["sayi"] == 1 and y.fm.durum()["yarimYakma"]["sonuc"] == "basarisiz", kayit
+    y.mp.setattr(y.fm, "_ikili_al", gercek)
+    y.cihaz.kilit["kapali"] = False
+    assert y.fm.yarim_karti_onar(y.kaynak) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI), "kilit açıldı"
 
 
 def test_KRITIK_Y843_BASKA_sessiz_karta_yarim_kaydi_UYGULANMAZ(y):
@@ -633,6 +669,25 @@ def test_KRITIK_Y843_nobet_kilidi_beklerken_BAGLANAN_karta_dokunmaz(tetik, monke
     tetik.bs._donanim_guncellemesi_kur(_Cekirdek(), logging.getLogger("y843"), tetik.bus)
     time.sleep(0.1)
     assert onarim == []
+
+
+def test_KRITIK_Y843_yeni_kurulum_ONCEKI_nobeti_bitirir_isaretle_DURUR(tetik, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("PEMF_FW_AUTO_UPDATE", "1")
+    monkeypatch.setattr(tetik.bs, "DONANIM_YARIM_YOKLAMA_S", 0.01)
+
+    def _nobetler():
+        return {t for t in threading.enumerate() if t.name.endswith("yarim-kart")}
+
+    once = _nobetler()
+    tetik.kur()
+    ilk = _nobetler() - once
+    tetik.kur()
+    assert len(ilk) == 1 and _bekle(lambda: not ilk & _nobetler()), "iki nöbet yan yana: aynı kart iki kez yazılır"
+    ikinci = _nobetler() - once
+    time.sleep(0.05)
+    assert len(ikinci) == 1 and ikinci <= _nobetler(), "nöbet kendiliğinden bitti"
+    tetik.bs._yarim_nobet_dur.set()
+    assert _bekle(lambda: not ikinci & _nobetler())
 
 
 def test_KRITIK_Y843_nobet_otomatik_yazim_KAPALIYKEN_kurulmaz(tetik, monkeypatch):  # noqa: F811

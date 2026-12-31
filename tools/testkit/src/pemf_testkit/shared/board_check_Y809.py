@@ -145,7 +145,11 @@ def tetik(monkeypatch):
     import pemf_backend.backend_service as bs
     from pemf_backend.device import live_state as ls
     from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import stm_flash
 
+    monkeypatch.setattr(
+        stm_flash, "yasayan_yakici", lambda: ""
+    )  # bu bilgisayarda o an koşan bir st-flash denetimi bekletmesin
     monkeypatch.setattr(bs, "DONANIM_KARAR_YEDEK_S", 60.0)
     monkeypatch.setattr(bs, "DONANIM_TEKRAR_YOKLAMA_S", 0.01)
     monkeypatch.setitem(ls._live_state, "internet", "offline")

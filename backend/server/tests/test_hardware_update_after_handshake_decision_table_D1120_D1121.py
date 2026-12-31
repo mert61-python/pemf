@@ -275,7 +275,11 @@ def tetik(monkeypatch):
     import time
 
     import pemf_backend.backend_service as bs
+    from pemf_backend.update import stm_flash
 
+    monkeypatch.setattr(
+        stm_flash, "yasayan_yakici", lambda: ""
+    )  # bu bilgisayarda o an koşan bir st-flash kararı bekletmesin
     cagrilar: list = []
     kilit = threading.Lock()
     davranis = {"olcum_sure": 0.0}

@@ -451,6 +451,10 @@ def _yarim_kart_engeli_sizmaz():
     m = sys.modules.get("pemf_backend.device.firmware_flash_window")
     if m is not None:
         m.yarim_isaretle(False)
+    # Testin kurduğu yarım kart nöbeti sonraki testin sahte kartına numara sormasın.
+    dur = getattr(sys.modules.get("pemf_backend.backend_service"), "_yarim_nobet_dur", None)
+    if dur is not None:
+        dur.set()
 
 
 @pytest.fixture(autouse=True)

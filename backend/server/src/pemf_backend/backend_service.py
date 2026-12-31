@@ -971,6 +971,8 @@ DONANIM_YARIM_YOKLAMA_S = 3.0
 DONANIM_ONARIM_BEKLEME_S = 30.0
 #: Y843: yeni takılan kart bu kadar (sn) susmadan yarım sayılıp yazılmaz — sağlam kart açılıp el sıkışana dek de sessizdir.
 DONANIM_SESSIZLIK_S = 12.0
+#: Y843: süren nöbetin durdurma işareti — yeni kurulum öncekini bitirir (süreçte TEK nöbet); süit de her testin nöbetini bununla bitirir.
+_yarim_nobet_dur = threading.Event()
 
 
 def _internet_var() -> bool:
@@ -1000,8 +1002,11 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
     `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`; yeniden deneme:
     `backend/server/tests/test_board_check_offline_and_every_connection_Y809.py`; önerilen yazılım ve yarım kalan kart:
     `backend/server/tests/test_board_recommended_firmware_Y843.py`."""
+    global _yarim_nobet_dur
     from pemf_backend.update import firmware_manager as fm
 
+    _yarim_nobet_dur.set()
+    nobet_dur = _yarim_nobet_dur = threading.Event()
     bus = event_bus or get_event_bus()
     verildi = threading.Event()
     kilit = threading.Lock()
@@ -1078,8 +1083,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
 
     def _yarim_nobeti() -> None:
         """Y843: yazımı yarıda kesilen kart konuşmaz → bağlantı olayı gelmez. Kaydı duruyorsa ve kart bağlı değilse aralıkla onarılır."""
-        while True:
-            time.sleep(DONANIM_YARIM_YOKLAMA_S)
+        while not nobet_dur.wait(DONANIM_YARIM_YOKLAMA_S):
             if fm.yarim_kart_konustu(getattr(core, "stm_banner_isareti", lambda: 0)()):
                 _karar("yarım kalan kart yeniden konuştu")
                 continue
