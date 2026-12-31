@@ -21,6 +21,7 @@
     "aciklama": "The invitation is valid for 14 days; the person accepts it after signing in with this address. No email is sent; please let them know.",
     "baslik": "Invite a person",
     "bekleyen": "Pending invitations",
+    "cagiran": "Invited by: {{kisi}}",
     "eposta": "Email address",
     "geriAl": "Withdraw invitation",
     "gonder": "Invite",
@@ -83,6 +84,7 @@
     "modulAcik": "open, {{tarih}}",
     "modulKapali": "closed",
     "moduller": "modules: {{deger}}",
+    "ozelIzinler": "personal permissions: {{deger}}",
     "panel": "SQL Editor",
     "reddedildi": "Refused: {{neden}}",
     "rolunki": "as in the role",
@@ -100,7 +102,8 @@
     "aciklama": "A person can only use what is both open for the clinic and given to them.",
     "analizleri": "Analyses",
     "cikar": "Remove from the clinic",
-    "cikarSorusu": "Remove {{kisi}} from the clinic? The account and its records are not deleted, but the clinic’s modules can no longer be used.",
+    "cikarOzelIzin": "Their personal permissions are deleted too ({{izinler}}); if invited again, they start with the permissions of their role.",
+    "cikarSorusu": "Remove {{kisi}} from the clinic? The account and its records are not deleted, but the clinic’s modules can no longer be used. Pending invitations they sent are withdrawn.",
     "hicbiri": "None",
     "hicbiriniVerme": "Give none",
     "izinAc": "Allow for this person",
@@ -145,7 +148,8 @@
     "yonetici": "Email address of its administrator",
     "yoneticiNotu": "If this address has an account, the person becomes administrator right away. Otherwise an invitation waits for 14 days, to be accepted after signing up. No email is sent; please let them know.",
     "yoneticiler": "Administrator: {{liste}}",
-    "yoneticisiz": "No administrator (an invitation may be pending)"
+    "yoneticisiz": "No administrator (an invitation may be pending)",
+    "zatenVar": "This person already has a clinic. Do not create another one: search for their email below and rename it. If it is not listed, they work at another clinic and must be removed from it first."
   },
   "liste": {
     "kaydedilmedi": "Not saved",
@@ -167,7 +171,8 @@
     "analizYok": "There is no such analysis.",
     "bilinmiyor": "The request was refused (code {{kod}}).",
     "bulunamadi": "The record was not found; it may have been removed in the meantime.",
-    "cagriBitti": "The invitation has expired. Send a new one.",
+    "cagriBitti": "This invitation is no longer valid: it has expired, or the person who sent it no longer manages the clinic. Invite them again.",
+    "cokCagri": "This clinic has 50 pending invitations, so no more can be added. Withdraw the ones you do not need first.",
     "gecersiz": "The value is not valid. Check the email address, the name or the date (the date cannot be in the past).",
     "girisYok": "You have been signed out. Sign in again.",
     "izinYok": "There is no such permission.",
@@ -181,8 +186,12 @@
     "zatenUye": "This person already belongs to a clinic."
   },
   "rol": {
-    "aciklama": "A checked box means the role has the permission. A change affects every clinic and is saved immediately.",
-    "izin": "Permission"
+    "aciklama": "A checked box means the role has that permission. Changes affect all clinics; you are asked to confirm first.",
+    "izin": "Permission",
+    "kaldir": "Remove permission",
+    "kaldirSorusu": "Remove the “{{izin}}” permission from the {{rol}} role? It applies to everyone with this role in all clinics.",
+    "ver": "Grant permission",
+    "verSorusu": "Grant the “{{izin}}” permission to the {{rol}} role? It applies to everyone with this role in all clinics."
   },
   "secici": {
     "kapali": "{{ad}} (disabled)",

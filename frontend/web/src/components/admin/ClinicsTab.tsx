@@ -17,8 +17,10 @@ function NewClinic({ panel }: { panel: Panel }) {
     e.preventDefault()
     const ad = name.trim()
     const eposta = email.trim()
-    const created = await panel.run<{ admin: 'added' | 'invited' }>('admin_clinic_create', { p_name: ad, p_admin_email: eposta }, ad, (r) =>
-      r.admin === 'added' ? t('admin.klinik.kuruldu', { ad, eposta }) : t('admin.klinik.kurulduCagri', { ad, eposta }),
+    const created = await panel.run<{ admin: 'added' | 'invited' }>(
+      'admin_clinic_create', { p_name: ad, p_admin_email: eposta }, ad,
+      (r) => (r.admin === 'added' ? t('admin.klinik.kuruldu', { ad, eposta }) : t('admin.klinik.kurulduCagri', { ad, eposta })),
+      { already_member: t('admin.klinik.zatenVar') }, // bugünkü her kullanıcının kişisel kliniği vardır: yenisi kurulmaz, adı değiştirilir
     )
     if (!created) return
     setName('')

@@ -4,7 +4,9 @@
  * EN değeri boş olan anahtar EKLENMEZ (yarım çeviri geçemez). Metin kataloğa taşınınca görünür kalır; `t()` kalkınca, TR değişince ya da EN
  * boşken görünmez → kapı KIRMIZI. Yapısal iddialar kaynakta aranmaya devam eder.
  */
+import enAdmin from '../i18n/en/admin.json'
 import { enKaynak, trKaynak } from '../i18n/resources'
+import trAdmin from '../i18n/tr/admin.json'
 
 type Agac = { [k: string]: string | Agac }
 
@@ -17,8 +19,8 @@ function duzlestir(o: Agac, onek = '', c: Record<string, string> = {}): Record<s
   return c
 }
 
-export const TR = duzlestir(trKaynak as unknown as Agac)
-export const EN = duzlestir(enKaynak as unknown as Agac)
+export const TR = duzlestir({ ...trKaynak, admin: trAdmin } as unknown as Agac)
+export const EN = duzlestir({ ...enKaynak, admin: enAdmin } as unknown as Agac)
 const KULLANIM = /(?:\bt\(\s*|\bi18nKey=\{?\s*)["']([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)["']/g
 
 export function kullanilanAnahtarlar(src: string): Set<string> {

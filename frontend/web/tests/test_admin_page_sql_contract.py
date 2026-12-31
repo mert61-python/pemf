@@ -46,10 +46,10 @@ def test_parameters_match():
 
 def test_every_refusal_code_has_its_sentence():
     codes = set(
-        re.findall(r"(?:then|:=|,)\s*'((?:not|self|last|unknown|already|invite|platform|invalid)_[a-z_]+)'", SQL)
+        re.findall(r"(?:then|:=|,)\s*'((?:not|self|last|unknown|already|invite|platform|invalid|too)_[a-z_]+)'", SQL)
     )
     codes -= set(FUNCTIONS) | set(re.findall(r"_(?:done|refuse)\('(\w+)'", SQL))
-    assert len(codes) >= 14
+    assert len(codes) >= 15
     assert codes == _keys("lib/adminApi.ts", "REFUSALS")
 
 

@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Yönetim sayfasının ortak yazıları (2.4.5, Y839): katalog adı, tarih, modül durumu ve kayıt satırı. */
-import i18n from '../i18n'
+import i18n from '../i18n/adminResources'
 import type { Catalog, LogItem, ModuleState, Named } from './adminApi'
 
 /** Katalogdaki adın etkin dildeki hâli; katalogda olmayan kod olduğu gibi yazılır. */
@@ -65,12 +65,18 @@ const listText = (list: unknown, names: readonly Named[]) =>
   !Array.isArray(list) ? i18n.t('admin.kayit.tamami') : list.map((c) => nameOf(names, c)).join(', ') || i18n.t('admin.kayit.hicbiri')
 const onOff = (v: unknown) => (v ? i18n.t('admin.kayit.acik') : i18n.t('admin.kayit.kapali'))
 
+/** Kişiye özel izinler: «Kayıt silme: kapalı, Seans başlatma: açık»; yoksa boş. */
+export const exceptionsText = (own: Record<string, unknown>, permissions: readonly Named[]) =>
+  Object.entries(own).map(([code, on]) => `${nameOf(permissions, code)}: ${onOff(on)}`).join(', ')
+
 /** Kayıttaki önceki ya da sonraki değer; yazılacak bir şey yoksa boş. */
 function valueText(v: Record<string, unknown>, catalog: Catalog): string {
   const out: string[] = []
   if (typeof v.role === 'string') out.push(nameOf(catalog.roles, v.role))
   if ('modules' in v) out.push(i18n.t('admin.kayit.moduller', { deger: listText(v.modules, catalog.modules) }))
   if ('parts' in v) out.push(i18n.t('admin.kayit.analizler', { deger: listText(v.parts, catalog.parts) }))
+  const ozel = exceptionsText((v.exceptions ?? {}) as Record<string, unknown>, catalog.permissions)
+  if (ozel) out.push(i18n.t('admin.kayit.ozelIzinler', { deger: ozel }))
   if ('allowed' in v) out.push(v.allowed === null ? i18n.t('admin.kayit.rolunki') : onOff(v.allowed))
   if (v.state === 'open') {
     out.push(i18n.t('admin.kayit.modulAcik', { tarih: typeof v.until === 'string' ? dayText(v.until) : i18n.t('admin.kayit.suresiz') }))

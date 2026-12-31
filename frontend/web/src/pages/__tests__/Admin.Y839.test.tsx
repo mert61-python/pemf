@@ -57,7 +57,10 @@ const fresh = () => ({
         { user_id: 'u1', email: 'ayse@ornek.test', name: 'Ayşe', role: 'clinic_admin', modules: null as string[] | null, parts: null as string[] | null, exceptions: {} },
         { user_id: 'u2', email: 'tekin@ornek.test', name: null, role: 'technician', modules: ['goruntu'], parts: ['landmark', 'thermal'], exceptions: { 'record.delete': true } as Record<string, boolean> },
       ],
-      invites: [{ id: 'i1', email: 'gelen@ornek.test', role: 'technician', expires: '2027-01-14T10:00:00Z' }],
+      invites: [
+        { id: 'i1', email: 'gelen@ornek.test', role: 'technician', expires: '2027-01-14T10:00:00Z', invited_by: 'Ayşe' },
+        { id: 'i2', email: 'bizden@ornek.test', role: 'technician', expires: '2027-01-14T10:00:00Z', invited_by: null },
+      ],
     },
     y: { ok: true, modules: [], parts: [], members: [], invites: [] },
   } as Record<string, any>,
@@ -247,7 +250,12 @@ describe('değişikliğin sonucu sunucudan yazılır', () => {
     await openTab('roles')
   })
   const cell = () => hepsi(c.agac, (d) => d.tip === 'input')[1] // Kayıt silme × Teknisyen
-  const flip = async () => { cell().props.onChange(); await c.bosalt() }
+  const ask = async (x = cell()) => { x.props.onChange(); await c.bosalt() }
+  const flip = async () => {
+    const label = cell().props.checked ? t('admin.rol.kaldir') : t('admin.rol.ver')
+    await ask()
+    await c.tikla(button(label))
+  }
 
   it('yanıttan önce kutu değişmez, ikinci değişiklik gitmez; yanıttan sonra yeniden okunan değer yazar', async () => {
     let done!: (r: Reply) => void
@@ -255,7 +263,9 @@ describe('değişikliğin sonucu sunucudan yazılır', () => {
     await flip()
     expect(cell().props).toMatchObject({ checked: false, disabled: true })
     expect(notice()).toContain(t('admin.bekleyin'))
-    await flip()
+    await ask()
+    expect(button(t('admin.rol.ver')).props.disabled).toBe(true)
+    await c.tikla(button(t('admin.rol.ver')))
     expect(changes()).toEqual([['admin_set_role_permission', { p_role: 'technician', p_permission: 'record.delete', p_allowed: true }]])
     server.overview.role_permissions.technician = ['record.delete']
     done({ data: { ok: true, changed: true }, error: null })
@@ -293,6 +303,43 @@ describe('değişikliğin sonucu sunucudan yazılır', () => {
     await flip()
     expect(notice()).toContain('Kaydedildi')
     expect(notice()).toContain(t('admin.hata.okunamadi'))
+  })
+  it('kutu önce sorar: kimi etkilediği yazar; vazgeçince çağrı gitmez, odak kutuya döner', async () => {
+    const box = () => hepsi(c.agac, (d) => d.tip === 'input')[0] // Kayıt silme × Klinik yöneticisi (izni var)
+    await ask(box())
+    expect(changes()).toEqual([])
+    expect(box().props.checked).toBe(true)
+    expect(text()).toContain(t('admin.rol.kaldirSorusu', { rol: 'Klinik yöneticisi', izin: 'Kayıt silme' }))
+    expect(button(t('admin.vazgec')).dom.odak).toBe(1)
+    await c.tikla(button(t('admin.vazgec')))
+    expect(text()).not.toContain('kaldırılsın mı?')
+    expect([changes(), doc.focused]).toEqual([[], 'rol-clinic_admin-record.delete'])
+    await ask(box())
+    await c.tikla(button(t('admin.rol.kaldir')))
+    expect(changes()).toEqual([['admin_set_role_permission', { p_role: 'clinic_admin', p_permission: 'record.delete', p_allowed: false }]])
+    expect(notice()).toContain('Kaydedildi: Klinik yöneticisi, Kayıt silme')
+  })
+  it('izin verirken de sorar; başka kutuya basınca soru ona geçer, eski ileti sorunun üstünde kalmaz', async () => {
+    await flip()
+    expect(notice()).not.toBe('')
+    await ask()
+    expect(notice()).toBe('')
+    expect(text()).toContain(t('admin.rol.verSorusu', { rol: 'Teknisyen', izin: 'Kayıt silme' }))
+    await ask(hepsi(c.agac, (d) => d.tip === 'input')[0])
+    expect(text()).not.toContain('verilsin mi?')
+    expect(text()).toContain('Klinik yöneticisi rolünden «Kayıt silme» izni kaldırılsın mı?')
+    await ask(hepsi(c.agac, (d) => d.tip === 'input')[2])
+    expect(hepsi(c.agac, (d) => d.props.role === 'group').map((d) => d.props['aria-label'])).toEqual([
+      t('admin.rol.kaldirSorusu', { rol: 'Klinik yöneticisi', izin: 'Ekip yönetimi' }),
+    ])
+  })
+  it('sorarken izin başka yerden değişirse onaylanan, sorulan değişikliktir', async () => {
+    await ask()
+    server.overview.role_permissions.technician = ['record.delete']
+    await c.tikla(button('Yenile'))
+    expect(cell().props.checked).toBe(true)
+    await c.tikla(button(t('admin.rol.ver')))
+    expect(changes()[0][1].p_allowed).toBe(true)
   })
   it('bölüm değişince ileti kalkar', async () => {
     await flip()
@@ -358,8 +405,15 @@ describe('klinikler', () => {
     expect(notice()).toContain('14 günlük çağrı')
     on.admin_clinic_create = { data: { ok: false, code: 'already_member' }, error: null }
     await fill()
-    expect(notice()).toContain(t('admin.ret.zatenUye'))
+    expect(notice()).toContain(`Deniz: ${t('admin.klinik.zatenVar')}`) // ne yapılacağını söyler; olağan cümle bunu yazmıyordu
+    expect(notice()).not.toContain(t('admin.ret.zatenUye'))
     expect(values()).toEqual(['  Deniz ', ' d@ornek.test '])
+    on.admin_clinic_create = { data: { ok: false, code: 'platform_admin_cannot_join' }, error: null }
+    await fill()
+    expect(notice()).toContain(t('admin.ret.platformYoneticisi'))
+    on.admin_clinic_create = { data: null, error: null } // boş yanıt: kod yok
+    await fill()
+    expect(notice()).toContain(t('admin.ret.bilinmiyor', { kod: '?' }))
   })
   it('kapatma önce sorar: vazgeçince çağrı yok, odak gider ve döner; onayda kapatır; soru eski iletiyi kaldırır', async () => {
     const start = () => button(t('admin.klinik.kapat'), row('m'))
@@ -631,11 +685,17 @@ describe('kullanıcılar', () => {
     expect(last()![1].p_allowed).toBe(true)
     expect(metin(row('u1', 'team.manage'))).not.toContain(t('admin.kisi.izinRoluneDon'))
   })
+  it('kişiye özel izni olan çıkarılırken soru onların da silineceğini söyler', async () => {
+    await pick('m')
+    await c.tikla(button(t('admin.kisi.cikar'), card()))
+    expect(metin(card())).toContain(`${t('admin.kisi.cikarSorusu', { kisi: 'tekin@ornek.test' })} Kişiye özel izinleri de silinir (Kayıt silme: açık)`)
+  })
   it('çıkarma sorar, sonra çıkarır', async () => {
     await pick('m')
     await c.tikla(button(t('admin.kisi.cikar'), card('u1')))
     expect(changes()).toEqual([])
     expect(metin(card('u1'))).toContain(t('admin.kisi.cikarSorusu', { kisi: 'Ayşe' }))
+    expect(metin(card('u1'))).not.toContain('Kişiye özel izinleri de')
     await c.tikla(button(t('admin.kisi.cikar'), card('u1')))
     expect(last()).toEqual(['admin_team_remove', { p_clinic: 'm', p_user: 'u1' }])
   })
@@ -644,14 +704,20 @@ describe('kullanıcılar', () => {
     const form = () => byId('kisi-cagir')
     await c.yaz(inputs(form())[0], ' yeni@ornek.test ')
     await c.yaz(tek(within(form()), (d) => d.tip === 'select', 'rol'), 'technician')
+    on.admin_team_invite = { data: { ok: false, code: 'too_many_invites' }, error: null }
+    await c.gonder(form())
+    expect(notice()).toContain('50 bekleyen çağrı')
     on.admin_team_invite = { data: { ok: false, code: 'already_member' }, error: null }
     await c.gonder(form())
+    expect(notice()).toContain(t('admin.ret.zatenUye'))
     expect(inputs(form())[0].props.value).toBe(' yeni@ornek.test ')
     delete on.admin_team_invite
     await c.gonder(form())
     expect(last()).toEqual(['admin_team_invite', { p_clinic: 'm', p_email: 'yeni@ornek.test', p_role: 'technician' }])
     expect(inputs(form())[0].props.value).toBe('')
-    expect(text()).toContain('gelen@ornek.test · Teknisyen · son gün 14 Ocak 2027')
+    const row = (email: string) => metin(tek(c.agac, (d) => d.tip === 'li' && metin(d).startsWith(email), email))
+    expect(row('gelen@ornek.test')).toContain('gelen@ornek.test · Teknisyen · son gün 14 Ocak 2027Çağıran: Ayşe')
+    expect(row('bizden@ornek.test')).not.toContain('Çağıran')
     await c.tikla(button(t('admin.cagri.geriAl')))
     expect(last()).toEqual(['admin_team_invite_cancel', { p_clinic: 'm', p_invite: 'i1' }])
   })
@@ -712,6 +778,6 @@ describe('düğme adları', () => {
     for (const d of hepsi(c.agac, (x) => (x.tip === 'input' && x.props.type !== 'checkbox') || x.tip === 'select')) {
       expect(hepsi(c.agac, (l) => l.tip === 'label' && l.props.htmlFor === d.props.id)).toHaveLength(1)
     }
-    expect(dugme(c.agac, t('admin.cagri.geriAl'))).toBeTruthy()
+    expect(dugme(c.agac, `${t('admin.cagri.geriAl')}: gelen@ornek.test`)).toBeTruthy()
   })
 })
