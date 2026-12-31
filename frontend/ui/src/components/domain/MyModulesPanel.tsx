@@ -17,7 +17,6 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { MODULE_IDS, MODULE_OF_PART, moduleName, partName, roleName } from "@/config/moduleCatalog";
 import { useAccess } from "@/context/AccessContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { useLargeText } from "@/hooks/useLargeText";
 import type { AccessInfo } from "@/services/accessInfo";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
@@ -83,7 +82,6 @@ function Holder({ view }: { view: AccessInfo }) {
 
 function ModuleRows({ view }: { view: AccessInfo }) {
   const { t } = useTranslation();
-  const large = useLargeText(); // rozet alt satıra iner, yoksa modülün adı ortadan bölünür
   const common = commonReason(t, view);
   const lines = (id: (typeof MODULE_IDS)[number]): { open: boolean; text?: string } => {
     const lock = lockReason({ module: id }, view);
@@ -105,7 +103,7 @@ function ModuleRows({ view }: { view: AccessInfo }) {
           const { open, text } = lines(id);
           return (
             <ListRow
-              key={id} title={moduleName(t, id)} subtitle={text} locked={!open} longTitle={large} testID={`modul-${id}`}
+              key={id} title={moduleName(t, id)} subtitle={text} locked={!open} testID={`modul-${id}`}
               meta={<Badge tone={open ? "good" : "neutral"} icon={open ? <CircleCheck /> : undefined} label={open ? t("ayarlar.deger.acik") : t("ayarlar.deger.kapali")} />}
             />
           );

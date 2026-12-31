@@ -284,6 +284,16 @@ it("KRİTİK: kaydedilmemiş değişiklik ve yazılmış adres «açık form» s
   expect([...seen, acikFormVarMi()]).toEqual([false, false, true, false, true, false, true, true, false]);
 });
 
+it("KRİTİK SIRA: kaydederken ağ koparsa düğmeler hemen kapanır, yanıtı gecikecek yeni okuma beklenmez", async () => {
+  const u = await draw();
+  await press(u, "ekip-uye-tekin");
+  await press(u, "ekip-rol-researcher");
+  server.replies.team_set_role = () => NO_REPLY;
+  server.replies.team_get = () => new Promise(() => undefined) as never;
+  await press(u, "ekip-kaydet");
+  expect([!!u.queryByTestId("ekip-cevrimdisi"), disabled(u, "ekip-kaydet"), !!u.getByTestId("ekip-kaydet").props.accessibilityState.busy]).toEqual([true, true, false]);
+});
+
 it("okunurken bekleme görünür", async () => {
   server.replies.team_get = () => new Promise(() => undefined) as never;
   expect((await draw()).getByTestId("ekip-bekleniyor")).toBeTruthy();
