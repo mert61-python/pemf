@@ -467,6 +467,26 @@ def test_KRITIK_Y843_onarim_hazirlanirken_KAPANAN_kilit_yazdirmaz_guncelleniyor_
     assert y.fm.yarim_karti_onar(y.kaynak) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI), "kilit açıldı"
 
 
+def test_KRITIK_Y843_onarimi_erteleyen_kilit_HEMEN_acilsa_da_yedek_YAZILMAZ_yeni_yazilim_bekler(y):
+    """Yeniden yazma karta dokunmadan durduysa (kilit) tutmamış SAYILMAZ: eski yazılıma dönülmez, sonraki yoklamada yeniden denenir."""
+    _yarida_kes(y)
+    y.sorun.clear()
+    gercek, n = y.sy.yakma_akisi, len(y.kart.yazilan)
+
+    def _akis(*a, **k):
+        y.cihaz.kilit["kapali"] = True
+        sonuc = gercek(*a, **k)
+        y.cihaz.kilit["kapali"] = False
+        return sonuc
+
+    y.mp.setattr(y.sy, "yakma_akisi", _akis)
+    assert y.fm.yarim_karti_onar(y.kaynak) is False and len(y.kart.yazilan) == n, (
+        "karta dokunulmadan duran onarım yedeğe geçti"
+    )
+    y.mp.setattr(y.sy, "yakma_akisi", gercek)
+    assert y.fm.yarim_karti_onar(y.kaynak) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI)
+
+
 def test_KRITIK_Y843_BASKA_sessiz_karta_yarim_kaydi_UYGULANMAZ(y):
     _yarida_kes(y)
     y.sorun.clear()
@@ -1021,6 +1041,16 @@ def test_KRITIK_INC6_calisan_B_kartinda_A_kartinin_yarim_yazisi_CIKMAZ(y):
     assert y.ekran()["durum"] is None, "çalışan kart çıkarılınca başka kartın «yarım kaldı» yazısı çıktı"
     y.sorun[:] = [lambda adim, a: (1, "sahte: yok")]
     assert y.fm.yarim_karti_onar(y.kaynak) is False and y.ekran()["durum"] is None
+
+
+def test_KRITIK_INC6_numarasi_SORULAMAYAN_calisan_kart_cikinca_baska_kartin_yazisi_CIKMAZ(y):
+    """Seans sürerken B'nin numarası sorulamaz → A'nın kaydı ekrandan düşürülemez; çalışan B çıkınca yine de «yarım kaldı» yazmaz."""
+    _a_yarim(y)
+    _mesgul_et(y, "seans")
+    y.denetle(surum=YENI)
+    assert y.soru == [] and y.fm.yarim_kart_var() and y.ekran() == _ekran("uyumlu", kart=YENI, hedef="")
+    y.fm.kart_ayrildi()
+    assert y.ekran()["durum"] is None, "çalışan kart çıkarılınca başka kartın «yarım kaldı» yazısı çıktı"
 
 
 def test_KRITIK_INC6_kenardaki_kaydin_onarimi_tutmazsa_DESTEK_yazar(y):
