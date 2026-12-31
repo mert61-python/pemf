@@ -76,10 +76,11 @@ test("KRITIK: basamaklar SINIRDA durur (sarma yok)", () => {
   expect(oncekiBasamak(b, 5)).toBeCloseTo(2, 5);
 });
 
-test("bilinmeyen deger ilk basamaga toparlanir (cokmez)", () => {
-  const b = [1, 2];
-  expect(sonrakiBasamak(b, 3.7)).toBe(1);
-  expect(oncekiBasamak(b, 3.7)).toBe(1);
+test("tekerlegin arada biraktigi deger en yakin basamaga gider: + buyutur, - kucultur; liste disi deger sinirda durur", () => {
+  const b = [1, 2, 5];
+  expect([sonrakiBasamak(b, 1.15), oncekiBasamak(b, 1.15)]).toEqual([2, 1]);
+  expect([sonrakiBasamak(b, 3.7), oncekiBasamak(b, 3.7)]).toEqual([5, 2]);
+  expect([sonrakiBasamak(b, 9), oncekiBasamak(b, 0.5)]).toEqual([5, 1]);
 });
 
 // ============================================================================
