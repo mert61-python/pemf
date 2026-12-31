@@ -87,7 +87,7 @@ updates:
   # uygulanıyor. Denetimde bulunan somut açıklar bu iki ağaçtaydı: frontend/web lock'unda
   # undici 5.28.4 (CVE-2025-22150) ve path-to-regexp 6.1.0 (CVE-2024-45296).
 
-  # Mobil/web arayüz (Expo SDK 57 / React 19 / RN 0.86 — bleeding-edge).
+  # Mobil/web arayüz (Expo SDK 58 / React 19 / RN 0.88 — bleeding-edge).
   - package-ecosystem: "npm"
     directory: "/frontend/ui"
     schedule:

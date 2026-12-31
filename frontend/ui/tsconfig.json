@@ -4,6 +4,8 @@
     "strict": true,
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
+    // RN 0.88'in yeni katı tipleri bileşen adını ref tipi saymaz (`useRef<View>`, 35 yer) → RN'in geçiş için verdiği eski tip kümesi.
+    "customConditions": ["react-native", "react-native-legacy-deep-imports"],
     "types": [
       "jest",
       "node"

@@ -20,5 +20,9 @@ allprojects {
   }
 }
 
+// AGP 9.2'nin istediği en düşük (ve varsayılan) build-tools 36.0.0'dır; React Native 0.88 kataloğu 37.0.0 yazar.
+// `expo-root-project` yalnız tanımlı OLMAYAN değeri doldurur → bu satır ondan ÖNCE durmalı.
+ext.buildToolsVersion = "36.0.0"
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"

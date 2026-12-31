@@ -3,7 +3,7 @@
  * DA-41 — telefon uygulamasında dersin gösterdiği düğmenin yeri. GERÇEK: React Native'in telefondaki çizicisi (Fabric) ve gerçek
  * View / Text / Pressable / ScrollView / TextInput — çizim ağacının biçimi değişirse bu dosya kırmızı olur. SAHTE: yerleşim (testID → yer).
  */
-jest.mock("react-native/src/private/webapis/dom/nodes/specs/NativeDOM", () => ({ __esModule: true, default: { linkRootNode: () => ({}) } }));
+jest.mock("../../../node_modules/react-native/src/private/webapis/dom/nodes/specs/NativeDOM", () => ({ __esModule: true, default: { linkRootNode: () => ({}) } }));
 jest.mock("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry", () => ({
   __esModule: true, register: (n: string) => n, customBubblingEventTypes: {}, customDirectEventTypes: {},
   get: (n: string) => ({ uiViewClassName: n, validAttributes: { testID: true, accessibilityLabel: true }, bubblingEventTypes: {}, directEventTypes: {} }),

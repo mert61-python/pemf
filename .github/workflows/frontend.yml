@@ -4,7 +4,7 @@ name: frontend-ci
 # ⚠️ MONOREPO (2026-08-18): kaynak `frontend/ui/` alt dizinine tasindi. Bu dosya KOK
 # `.github/workflows/` altinda DURMAK ZORUNDA — GitHub yalnizca kokteki workflow'lari
 # calistirir; `frontend/ui/.github/workflows/` altinda kalsaydi CI SESSIZCE hic kosmazdi.
-# NOT: React 19 / RN 0.86 bleeding-edge → bazı test araçları peer-dep çakışması verir;
+# NOT: React 19 / RN 0.88 bleeding-edge → bazı test araçları peer-dep çakışması verir;
 # kurulum --legacy-peer-deps ile yapılır (yerelde de böyle kuruldu).
 
 on:

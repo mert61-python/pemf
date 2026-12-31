@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * C15 (Y792) · HASTA GÜVENLİĞİ — Android'de sayfa kendi kendine kayarken durdurma düğmesine yapılan ilk dokunuş. Olay sırası RN 0.85.3 kaynağından (0.86.3'te aynı):
+ * C15 (Y792) · HASTA GÜVENLİĞİ — Android'de sayfa kendi kendine kayarken durdurma düğmesine yapılan ilk dokunuş. Olay sırası RN 0.85.3 kaynağından (0.88.2'ye dek aynı):
  * `touchStart` + aynı anda `touchCancel` + `scrollBeginDrag`, parmak kalkınca `scrollEndDrag` (Android yolu); ya da alan yanıtlayan olur ve
  * `touchEnd` gelir (JS yolu).
  */

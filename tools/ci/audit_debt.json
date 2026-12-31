@@ -69,14 +69,6 @@
     "tavsiye": "GHSA-rgw5-rvv9-x895"
    },
    {
-    "paket": "decode-uri-component",
-    "tavsiye": "GHSA-qr28-fpjm-wq7f"
-   },
-   {
-    "paket": "decode-uri-component",
-    "tavsiye": "GHSA-vcc3-ghjq-m6fr"
-   },
-   {
     "paket": "shell-quote",
     "tavsiye": "GHSA-395f-4hp3-45gv"
    },

@@ -3,7 +3,7 @@
  * 2.4.5 #4 — iPhone'da menüden seçilen işin penceresi hiç gelmiyordu: menü çift basış koruması için yarım saniye yerinde kalıyor, iOS o arada
  * istenen ikinci pencereyi sunmuyor, RN de yeniden denemiyor. İkinci pencere birincinin kapanışını bekler; Android ve web'de beklemez.
  *
- * SAHTE PENCERE iOS'un kuralını taşır (RN 0.85.3 ve 0.86.3 `RCTModalHostViewComponentView.mm` › `ensurePresentedOnlyIfNeeded`): kök yalnız bir pencere sunar;
+ * SAHTE PENCERE iOS'un kuralını taşır (RN 0.85.3 … 0.88.2 `RCTModalHostViewComponentView.mm` › `ensurePresentedOnlyIfNeeded`): kök yalnız bir pencere sunar;
  * o doluyken istenen sunum düşer ve `_isPresented` yine YES olduğu için bir daha denenmez. Kapanış canlandırma sürer, bitince `onDismiss` gelir.
  */
 const ANIMATION_MS = 400;

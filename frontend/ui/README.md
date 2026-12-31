@@ -4,7 +4,7 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 1. **Android APK / iOS IPA** (mobil uygulama),
 2. **Web bundle** (`expo export --platform web` → `frontend/ui/dist`) — backend'in `localhost:8000/` kökünden servis ettiği React arayüz.
 
-> `package.json` adı: **`pemf-responsive-frontend`**. Expo `~57`, React Native `0.86.3`, React `19`, expo-router.
+> `package.json` adı: **`pemf-responsive-frontend`**. Expo `~58`, React Native `0.88.2`, React `19`, expo-router.
 > Tek kod tabanı → **Web + Android + iOS**. Üç profil (Evcil Hayvan Sahibi · Veteriner · Araştırma) UI'yi role göre uyarlar.
 
 > ⚠️ **Burayı düzenle.** Arayüzün tek kaynağı bu klasör; `npm run export:web` çıktısı `frontend/ui/dist`'te kalır, spec ve kaynaktan koşan backend onu okur (eski kök ayna C6'da kalktı, 2026-12-26).

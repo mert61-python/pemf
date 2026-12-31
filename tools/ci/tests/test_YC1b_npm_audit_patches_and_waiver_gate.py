@@ -24,7 +24,7 @@ derleme aracında (iOS imzası), web çıktısında ve telefon paketinde yok.
 2.4.5 (30-12): altı yeni kayıt → ws 7.5.16 / 8.23.4 (< 7.5.15 · 8.x < 8.23.2), js-yaml 3.15.3 / 4.3.3 (< 3.15.3 · 4.x < 4.3.3), glob 14.0.6 → 15.0.9
 (GHSA-ph72: 10.4.0–15.0.4; 15'te kalkan `globStream`i Expo tek yerde, `tsconfig.json` yokken çağırır; bizde var). Önce-KIRMIZI: `c18ff20ca` kilidi.
 2.4.5 (31-12): glob 15.0.9 → 15.0.14 (GHSA-w4g8: 9.2.0–15.0.13, düşük; düzeltilmiş en eski sürüm). Önce-KIRMIZI: `b1921968e` kilidi.
-2.4.5 (31-12, Expo 57): Expo artık `glob ^14` istiyor; geçersiz kılma `glob@^14` satırına taşındı, sürüm aynı (15.0.14).
+2.4.5 (31-12, Expo 58): geçersiz kılma `glob@^10` ve `glob@^13` satırlarında, sürüm aynı (15.0.14); minimatch 10.x → 11.0.31 üç kullanıcısında.
 """
 
 from __future__ import annotations
