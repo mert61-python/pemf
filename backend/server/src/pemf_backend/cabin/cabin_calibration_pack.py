@@ -46,15 +46,14 @@ import time
 import zipfile
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from pemf_backend.cabin import cabin_id as kk
 from pemf_backend.common import translate as ceviri
-from pemf_backend.security.entitlement import require_research
 
 logger = logging.getLogger(__name__)
-router = APIRouter(dependencies=[Depends(require_research)])
+router = APIRouter()
 
 PAKET_BICIMI = "pemf-kabin-kalibrasyonu"
 PAKET_SURUMU = 1

@@ -73,20 +73,13 @@ def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, cap
 
     monkeypatch.setattr(ipd, "scratch_analiz", _patla)
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    # araştırma kapısı: uç `require_research` bağımlılığı taşıyor — testte serbest bırak
-    import pemf_backend.api.api_server as apis
-
-    apis.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        with caplog.at_level(logging.ERROR, logger="ai_router"):
-            r = client.post(
-                "/api/ai/vision/scratch",
-                # TD11: 1×1 PNG mikroskopi kapısında 422 alır — kurulum eksiği yoluna gerçek scratch kesiti ulaşır.
-                files={"file": ("x.png", _KESIT.read_bytes(), "image/png")},
-                data={"scratch_yonu": "dikey", "pixel_mm": "0.0016"},
-            )
-    finally:
-        apis.app.dependency_overrides.pop(air.require_research, None)
+    with caplog.at_level(logging.ERROR, logger="ai_router"):
+        r = client.post(
+            "/api/ai/vision/scratch",
+            # TD11: 1×1 PNG mikroskopi kapısında 422 alır — kurulum eksiği yoluna gerçek scratch kesiti ulaşır.
+            files={"file": ("x.png", _KESIT.read_bytes(), "image/png")},
+            data={"scratch_yonu": "dikey", "pixel_mm": "0.0016"},
+        )
 
     assert r.status_code == 503
     # Kullanıcıya giden metin sade kalır, teknik ayrıntı sızdırmaz (BG89: ne yapılacağını söyler)

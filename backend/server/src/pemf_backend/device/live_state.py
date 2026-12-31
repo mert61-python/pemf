@@ -27,6 +27,7 @@ from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import HARDWARE_VERSION, get_app_version
 from pemf_backend.device import estop_latch
 from pemf_backend.device.current_sensing import akim_olcumu_acik
+from pemf_backend.security import module_gate
 
 _APP_VERSION = get_app_version()
 
@@ -970,6 +971,8 @@ def _build_ws_snapshot() -> dict:
             # Y230 (BE 3 · yalnız-ek): ESP alt sistemi açık mı — arayüzün ESP / MQTT yüzeylerini çizmesinin TEK kaynağı (alanı göndermeyen
             # eski backend → gizli; ESP bugün sahada kapalı).
             "espEtkin": esp_etkin(),
+            # Y839 (yalnız-ek): erişim kilidi "off" | "log" | "on" — arayüz `/api/access/me`yi yalnız "on" iken ister (alan yoksa "off").
+            "moduleLock": module_gate.lock_state(),
         }
 
 

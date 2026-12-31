@@ -42,7 +42,6 @@ def acilis(monkeypatch):
     monkeypatch.setattr(
         iu, "find_spec", lambda ad, *a, **k: object() if ad.endswith(".cell.cpn") else gercek(ad, *a, **k)
     )
-    monkeypatch.setitem(api_server.app.dependency_overrides, ai_router.require_research, lambda: True)
     return api_server.app, cagri, isindi
 
 

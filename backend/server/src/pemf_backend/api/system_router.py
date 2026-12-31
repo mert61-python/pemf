@@ -23,7 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 
@@ -33,6 +33,7 @@ from pemf_backend.common import translate as ceviri
 # icerik kimligi (/api/health `paketIcerigi`).
 from pemf_backend.common.path_utils import HARDWARE_VERSION, get_paket_icerigi
 from pemf_backend.network import hotspot_opening
+from pemf_backend.security import module_gate
 
 router = APIRouter(tags=["system"])
 
@@ -62,7 +63,6 @@ def _cihaz_ekrani(request: Request) -> bool:
 async def system_info(request: Request):
     """Return software/hardware version, device ID, uptime."""
     from pemf_backend.api import api_server as _api
-    from pemf_backend.security import entitlement
 
     try:
         from pemf_backend.common.path_utils import get_unique_device_id
@@ -101,9 +101,6 @@ async def system_info(request: Request):
         # eskiden yazım hatası yalnız DEBUG'dı ve `durum()` hiçbir uçta yoktu. Yol taşımaz; yalnız yerel/LAN, tünel (uzak) istemcisine None.
         # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_compress).
         "sensorKaydi": (_sensor_kaydi_durumu() if _local else None),
-        # DS-11 (K-b50 · BG63): araştırma modüllerinin kilidi gerçekten uygulanıyor mu — kapının okuduğu değerin aynısı. Kapalıyken ekran
-        # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: test_module_lock_state_is_reported
-        "moduleLockEnforced": entitlement.TIER_ENFORCED,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
 
@@ -1472,7 +1469,10 @@ class _RetentionAyar(BaseModel):
     clock_confirm: bool = False
 
 
-@router.post("/api/settings/retention")
+@router.post(
+    "/api/settings/retention",
+    dependencies=[Depends(module_gate.access_required(permission="record.delete", deferred=True))],
+)
 async def retention_ayarla(payload: _RetentionAyar, request: Request):
     """Geri dönüşsüz maskelemeyi / anonimleştirmeyi onayla, anonimleştirme onayını geri al ya da cihaz saatini doğrula.
 
@@ -1483,6 +1483,10 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
     enforce_privileged(request)
     if payload.anonymize_acknowledge and payload.anonymize_revoke:
         raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.anonimGeriAlma"))
+    if (
+        payload.acknowledge or payload.anonymize_acknowledge
+    ):  # Y839: geri dönüşsüz maskeleme = kayıt silme; geri alma ve saat onayı serbest
+        await module_gate.check_async(request)
     from pemf_backend.database.thdb_pii import PiiKarisimi
 
     gun = PiiKarisimi.PII_SAKLAMA_GUN

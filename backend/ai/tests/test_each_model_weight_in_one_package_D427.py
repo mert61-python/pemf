@@ -203,9 +203,7 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
     n = int(meta["n_input_genes_total"])
     csv = "id," + ",".join(f"g{i}" for i in range(n)) + "\nH1," + ",".join("1" for _ in range(n)) + "\n"
     yanit = asyncio.run(
-        ai_router.analyze_kidney_rna(
-            file=None, csv_base64=base64.b64encode(csv.encode()).decode(), explain=True, _res=None
-        )
+        ai_router.analyze_kidney_rna(file=None, csv_base64=base64.b64encode(csv.encode()).decode(), explain=True)
     )
     assert yanit.get("status") == "success", yanit
     assert "xai_error" not in yanit, f"launcher duzeninde RNA aciklamasi DUSTU: {yanit.get('xai_error')}"

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""KP (Y236 · kapsam) — `security/entitlement.py` abonelik kapıları: Supabase doğrulaması, başlık yedeği, önbellek, araştırma kapısı, AI kuyruğu.
+"""KP (Y236 · kapsam) — `security/entitlement.py` abonelik kapıları: Supabase doğrulaması, başlık yedeği, önbellek, AI kuyruğu.
 
 Bugün `PEMF_TIER_ENFORCED` KAPALI (satış açılmadı) ama kapılar açıldığı gün tıbbi güvenlik iddiaları taşır: tedavi uçları ASLA kuyruğa
-girmez, Supabase kesintisinde ödeyen araştırmacı 402 yemez (fail-open), token yokken başlığa GÜVENİLMEZ (fail-closed, Audit P3), kuyruk
+girmez, Supabase kesintisi kimseyi durdurmaz (fail-open), kuyruk
 zaman aşımında izin SIZMAZ (Audit P3). Bu dosyadan önce `_supabase_entitlement`, token yolu ve kuyruğun hiçbiri koşmuyordu (%50).
 Ağa ÇIKILMAZ: `requests.post` ve kasa okuması (`pemf_backend.security.secrets_manager.get_secret`) en alt katta sahte.
 """
@@ -16,7 +16,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
 from pemf_backend.security import entitlement as en
 
 
@@ -62,16 +61,15 @@ def supabase(monkeypatch):
     return durum
 
 
-def test_KRITIK_supabase_satiri_tier_ve_eklentiye_cevrilir_RPC_ile_istenir(supabase):
+def test_KRITIK_supabase_satiri_katmana_cevrilir_RPC_ile_istenir(supabase):
     supabase["yanit"] = _Yanit(200, [{"tier": "PRO", "status": "active", "addons": ["Research", ""]}])
     e = en._supabase_entitlement("jwt-1")
-    assert (e.tier, e.addons, e.research, e.realtime, e.verified) == ("pro", ("research",), True, False, True)
+    assert (e.tier, e.realtime) == ("pro", False)
     url, k = supabase["cagrilar"][0]
     assert url == "https://ornek.supabase.co/rest/v1/rpc/abonelik_getir", "tablo değil SECURITY DEFINER RPC çağrılmalı"
     assert k["headers"]["Authorization"] == "Bearer jwt-1" and k["headers"]["apikey"] == "anon" and k["json"] == {}
     supabase["yanit"] = _Yanit(200, [{"tier": "pro_plus", "status": "trialing", "addons": "research, x"}])
-    e = en._supabase_entitlement("jwt-2")
-    assert e.realtime and e.addons == ("research", "x")
+    assert en._supabase_entitlement("jwt-2").realtime
 
 
 @pytest.mark.parametrize(
@@ -82,12 +80,9 @@ def test_KRITIK_supabase_satiri_tier_ve_eklentiye_cevrilir_RPC_ile_istenir(supab
         {"tier": None, "status": None, "addons": None},
     ],
 )
-def test_KRITIK_etkin_olmayan_ya_da_tanimsiz_abonelik_EN_DUSUK_katmana_ve_eklentisiz_duser(supabase, satir):
+def test_KRITIK_etkin_olmayan_ya_da_tanimsiz_abonelik_EN_DUSUK_katmana_duser(supabase, satir):
     supabase["yanit"] = _Yanit(200, [satir])
-    e = en._supabase_entitlement("jwt")
-    assert e.tier == "baslangic"
-    if satir["status"] == "past_due":
-        assert e.addons == (), "ödenmemiş abonelikte eklenti korundu"
+    assert en._supabase_entitlement("jwt").tier == "baslangic"
 
 
 def test_supabase_yanit_turleri_KESIN_ya_da_YEDEGE_dusme(supabase):
@@ -104,47 +99,43 @@ def test_supabase_yanit_turleri_KESIN_ya_da_YEDEGE_dusme(supabase):
     assert en._supabase_entitlement("t") is None
     supabase["yanit"] = OSError("ag yok")
     assert en._supabase_entitlement("t") is None
-    supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active", "addons": 7}])
-    assert en._supabase_entitlement("t").addons == ()
     supabase["sir"] = {"supabase_url": "", "supabase_anon_key": "a"}
     assert en._supabase_entitlement("t") is None, "Supabase yapılandırılmamışken istek atıldı"
 
 
-def test_KRITIK_token_yolu_ONBELLEKLI_kesintide_DOGRULANMAMIS_isaretlenir(supabase):
+def test_KRITIK_token_yolu_ONBELLEKLI_kesintide_BASLIGA_duser(supabase):
     supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active", "addons": []}])
     r = _istek({"Authorization": "Bearer jwt-x"})
     assert en._resolve_uncached(r).tier == "pro"
     assert en._resolve_uncached(_istek({"Authorization": "Bearer jwt-x"})).tier == "pro"
     assert len(supabase["cagrilar"]) == 1, "önbellek çalışmıyor (her istekte Supabase'e gidiliyor)"
     supabase["yanit"] = _Yanit(500)
-    d = en._resolve_uncached(_istek({"Authorization": "bearer jwt-y", "X-PEMF-Tier": "pro_plus"}))
-    assert d.verified is False and d.tier == "pro_plus"
-    assert en._resolve_uncached(_istek({"Authorization": "Bearer jwt-y"})).verified is False
+    assert (
+        en._resolve_uncached(_istek({"Authorization": "bearer jwt-y", "X-PEMF-Tier": "baslangic"})).tier == "baslangic"
+    )
+    assert en._resolve_uncached(_istek({"Authorization": "Bearer jwt-y"})).tier == "baslangic"
     assert len(supabase["cagrilar"]) == 2, "kısa negatif önbellek yok → çift sorgu"
 
 
 def test_KRITIK_kesinti_NEGATIF_onbellegi_en_cok_5_sn_kesin_sonuc_TTL_boyu_tutulur(supabase, monkeypatch):
-    """Supabase kesintisinde DOĞRULANMAMIŞ sonuç yalnız ≤ 5 sn tutulur → servis dönünce ödeyen kullanıcı TTL (60 sn) boyunca
-    yanlış "doğrulanmamış" kalmaz; KESİN sonuç ise TTL boyunca yeniden sorgulanmaz."""
+    """Supabase kesintisinde başlıktan alınan katman yalnız ≤ 5 sn tutulur → servis dönünce ödeyen kullanıcı TTL (60 sn) boyunca
+    yanlış katmanda kalmaz; KESİN sonuç ise TTL boyunca yeniden sorgulanmaz."""
     saat = {"t": 1000.0}
     monkeypatch.setattr(en, "time", SimpleNamespace(monotonic=lambda: saat["t"]))
     monkeypatch.setattr(en, "_CACHE_TTL", 60.0)
     supabase["yanit"] = _Yanit(500)
-    assert en._resolve_uncached(_istek({"Authorization": "Bearer jwt-z"})).verified is False
-    supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active", "addons": ["research"]}])
+    kesinti = {"Authorization": "Bearer jwt-z", "X-PEMF-Tier": "baslangic"}
+    assert en._resolve_uncached(_istek(kesinti)).tier == "baslangic"
+    supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active"}])
     saat["t"] += 4.9
-    assert en._resolve_uncached(_istek({"Authorization": "Bearer jwt-z"})).verified is False, (
-        "negatif önbellek 5 sn dolmadan bitti"
-    )
+    assert en._resolve_uncached(_istek(kesinti)).tier == "baslangic", "negatif önbellek 5 sn dolmadan bitti"
     saat["t"] += 0.2  # 5,1 sn → negatif kayıt süresi DOLDU → yeniden sorgu
-    d = en._resolve_uncached(_istek({"Authorization": "Bearer jwt-z"}))
-    assert d.verified is True and d.research is True, "kesinti bitti ama doğrulanmamış sonuç TTL boyunca tutuldu"
+    assert en._resolve_uncached(_istek(kesinti)).tier == "pro", (
+        "kesinti bitti ama başlıktaki katman TTL boyunca tutuldu"
+    )
     n = len(supabase["cagrilar"])
     saat["t"] += 59.0
-    assert (
-        en._resolve_uncached(_istek({"Authorization": "Bearer jwt-z"})).research is True
-        and len(supabase["cagrilar"]) == n
-    )
+    assert en._resolve_uncached(_istek(kesinti)).tier == "pro" and len(supabase["cagrilar"]) == n
     saat["t"] += 1.1
     en._resolve_uncached(_istek({"Authorization": "Bearer jwt-z"}))
     assert len(supabase["cagrilar"]) == n + 1, "kesin sonuç TTL dolunca yeniden doğrulanmadı"
@@ -159,9 +150,7 @@ def test_onbellek_512_ustunde_temizlenir(supabase, monkeypatch):
 
 
 def test_baslik_yedegi_ve_istek_ici_memo(monkeypatch):
-    assert en._headers_entitlement(_istek({"X-PEMF-Tier": "PRO", "X-PEMF-Addons": "research, b"})) == en.Entitlement(
-        "pro", ("research", "b")
-    )
+    assert en._headers_entitlement(_istek({"X-PEMF-Tier": "PRO"})) == en.Entitlement("pro")
     assert en._headers_entitlement(_istek({"X-PEMF-Tier": "sahte"})).tier == en.DEFAULT_TIER
     assert en._headers_entitlement(SimpleNamespace(headers=None)) == en.Entitlement(), (
         "bozuk istek fail-open varsayılana düşmeli"
@@ -169,27 +158,9 @@ def test_baslik_yedegi_ve_istek_ici_memo(monkeypatch):
     r = _istek({"X-PEMF-Tier": "pro"})
     ilk = en.resolve_entitlement(r)
     r.headers["x-pemf-tier"] = "baslangic"
-    assert en.resolve_entitlement(r) is ilk, "aynı istekte ikinci kapı yeniden çözdü (memo yok)"
+    assert en.resolve_entitlement(r) is ilk, "aynı istekte yeniden çözüldü (memo yok)"
     assert en.resolve_entitlement(_istek({"X-PEMF-Tier": "pro"}, state=False)).tier == "pro", "state yokken çözüm düştü"
     assert en._bearer_token(_istek({"Authorization": "Basic abc"})) == ""
-
-
-def test_KRITIK_arastirma_kapisi_kapaliyken_noop_aciKken_tokensiz_FAIL_CLOSED(supabase, monkeypatch):
-    en.require_research(_istek({"X-PEMF-Addons": "research"}))  # kapalı → no-op
-    monkeypatch.setattr(en, "TIER_ENFORCED", True)
-    with pytest.raises(HTTPException) as h:
-        en.require_research(_istek({"X-PEMF-Addons": "research"}))
-    assert h.value.status_code == 402, "token yokken sahte başlığa güvenildi (Audit P3)"
-    supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active", "addons": []}])
-    with pytest.raises(HTTPException) as h:
-        en.require_research(_istek({"Authorization": "Bearer t1"}))
-    assert h.value.detail["error"] == "research_required"
-    supabase["yanit"] = _Yanit(200, [{"tier": "pro", "status": "active", "addons": ["research"]}])
-    en.require_research(_istek({"Authorization": "Bearer t2"}))
-    supabase["yanit"] = OSError("kesinti")
-    en.require_research(
-        _istek({"Authorization": "Bearer t3"})
-    )  # Supabase kesintisinde ödeyen araştırmacı 402 YEMEZ (fail-open)
 
 
 def _kapidan_gec(r):

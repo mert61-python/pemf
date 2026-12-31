@@ -1,10 +1,4 @@
 {
-  "abonelik": {
-    "mesaj": {
-      "dogrulanmisGerekir": "Araştırma modelleri doğrulanmış abonelik gerektirir (kimlik doğrulama gerekli).",
-      "eklentiGerekir": "Araştırma modelleri Araştırma eklentisi gerektirir."
-    }
-  },
   "ai": {
     "alan": {
       "ayrac": " veya ",
@@ -1091,7 +1085,13 @@
     }
   },
   "modulKilidi": {
+    "dosyaKabulEdilmedi": "Bu dosya kabul edilmedi. Dosyayı size gönderildiği hâliyle yeniden seçin; sürerse bilgisayar kodunuzla ({{kod}}) destek ekibine yazın.",
+    "girisGerekli": "Bu işlem için giriş yapmanız gerekiyor. Hesabınızla giriş yapıp yeniden deneyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "izinYok": "Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden izin isteyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "klinikKapali": "Kliniğinizin hesabı kapalı olduğu için yeni iş başlatılamadı. Klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "okunamadi": "Modül bilgisi okunamadığı için bu işlem başlatılamadı. İnternete bağlanıp yeniden deneyin; sürerse destek ekibine yazın. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "parcaKlinikteYok": "Bu analiz kliniğinizde açık değil. Yeni analiz için klinik yöneticinizle görüşün. Eski analizlerinizi görmeye devam edebilirsiniz.",
+    "parcaSizeVerilmedi": "Bu analiz kliniğinizde var ama size açılmamış. Yeni analiz için klinik yöneticinizden açmasını isteyin. Eski analizlerinizi görmeye devam edebilirsiniz.",
     "satinAlinmadi": "Bu modül kliniğinizde açık değil. Kullanmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "sizeVerilmedi": "Bu modül kliniğinizde var ama size açılmamış. Klinik yöneticinizden açmasını isteyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
     "suresiBitti": "Bu modülün süresi bitti. Uzatmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez."

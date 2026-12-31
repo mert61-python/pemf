@@ -37,11 +37,7 @@ def gpu(monkeypatch):
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: True)
     monkeypatch.setattr(air, "delegate_infer", _devret)
-    apis.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        yield TestClient(apis.app, client=("127.0.0.1", 51234)), devir
-    finally:
-        apis.app.dependency_overrides.pop(air.require_research, None)
+    yield TestClient(apis.app, client=("127.0.0.1", 51234)), devir
 
 
 def _gonder(client, dil: str = "tr"):

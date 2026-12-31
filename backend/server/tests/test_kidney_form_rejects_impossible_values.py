@@ -25,13 +25,9 @@ def o(monkeypatch):
         return {"prob_ckd": 0.115, "label": "notckd", "model": "X"}
 
     monkeypatch.setattr(kd, "predict_one", predict_one)
-    api_server.app.dependency_overrides[ai_router.require_research] = lambda: None
-    try:
-        c = TestClient(api_server.app)
-        c.seen = seen
-        yield c
-    finally:
-        api_server.app.dependency_overrides.pop(ai_router.require_research, None)
+    c = TestClient(api_server.app)
+    c.seen = seen
+    yield c
 
 
 def test_impossible_values_are_named_with_their_range(o):

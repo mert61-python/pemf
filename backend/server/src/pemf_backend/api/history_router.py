@@ -24,6 +24,7 @@ from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.current_sensing import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
+from pemf_backend.security.module_gate import access_required
 from pemf_backend.session import coil_settings as bobin_ayarlari
 from pemf_backend.session import history_search
 from pemf_backend.session.session_status import (
@@ -49,6 +50,7 @@ def _sure_hucresi(seans: dict):
 
 
 router = APIRouter(prefix="/api/history", tags=["history"])
+_DELETE_GATE = Depends(access_required(permission="record.delete"))  # Y839
 logger = logging.getLogger("HistoryRouter")
 
 
@@ -581,7 +583,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     return {"status": "success"}
 
 
-@router.post("/delete")
+@router.post("/delete", dependencies=[_DELETE_GATE])
 def delete_session_compat(request: Request, payload: HistoryDeletePayload, db=Depends(get_db)):
     """Backward-compatible delete route used by the current Expo app."""
     return _tekil_seans_sil(request, db, payload.session_id)
@@ -592,7 +594,7 @@ class HistoryNotesPayload(BaseModel):
     notes: str = ""
 
 
-@router.post("/delete_bulk")
+@router.post("/delete_bulk", dependencies=[_DELETE_GATE])
 def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db=Depends(get_db)):
     """SEÇİLİ seansları TEK İŞLEMDE siler (atomik).
 
@@ -1111,7 +1113,7 @@ def get_session_detail(session_id: int, db=Depends(get_db)):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
-@router.delete("/{session_id}")
+@router.delete("/{session_id}", dependencies=[_DELETE_GATE])
 def delete_session(session_id: int, request: Request, db=Depends(get_db)):
     """Seans sil"""
     return _tekil_seans_sil(request, db, session_id)

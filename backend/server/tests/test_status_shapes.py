@@ -110,8 +110,6 @@ GOLDEN_SHAPES = {
         # 2-F incelemesi §10 #7 (D5, BILINCLI sekil eki): sensor telemetri kaydi yazilabiliyor mu {acik, hata, sonHata, yazilan,
         # atilan}. Yol tasimaz; yerel/LAN'a dict, tunel istemcisine None. Bkz. backend/server/tests/test_sensor_record_error_visible_half_line_apart_D5E7.py.
         "sensorKaydi",
-        # DS-11 (2026-12-28, BILINCLI sekil eki): modul kilidi uygulaniyor mu (bool; gizli degil, herkese ayni).
-        "moduleLockEnforced",
     },
     "/api/gateway/status": {
         "bridgeConnected",
