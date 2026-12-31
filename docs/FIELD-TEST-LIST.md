@@ -312,7 +312,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | 8.5 | Uzaktan erişim (tünel) ile bağlan | Çalışır; ⚠️ `resolve_device` tazelik SQL'i canlı Supabase'e uygulanmadıysa bayat cihaz görünebilir |
 | 8.6 | Araştırma AI Pro'da **fantom** sürüşünü dene (bobinin üstünde yalnız fantom) | Sürüş **AÇIK** (Y422): düzlem kalibrasyonu yapılmışsa öneriyi onaylayıp Başlat'a basınca bobinler GERÇEKTEN sürülür (duty en çok %50). Kalibrasyon yoksa başlamaz ve nedenini yazar. Kalibrasyonsuz sürüyorsa bulgudur |
 | 8.7 | Güncelleme kartına (bilgisayar) ve sürüm bandına (telefon) bak | Yeni sürüm yayınlanmışsa PEMF Vet Client açılışta "Güncelle" / "Şimdi değil" diye **sorar**, telefonda "Telefon sürümü eski" bandı çıkar. Yeni sürüm yoksa ikisi de görünmez. Onay verilmeden kurulum başlıyorsa bulgudur |
-| 8.8 | Araştırma AI Pro'da **petri** sürüşünü dene | Kabin kalibrasyonu yapılmışsa öneri gelir, onaylanınca sürer (Y805). `PEMF_ARASTIRMA_AIPRO=0` yazılan kurulumda sürüş yok, yalnız görüntüleme; o durumda bobin sürüyorsa bulgudur |
+| 8.8 | Araştırma AI Pro'da **petri** sürüşünü dene | Kabin kalibrasyonu yapılmışsa öneri gelir, onaylanınca sürer (Y805). `PEMF_PETRI_AIPRO_SURUS=0` yazılan kurulumda sürüş yok, yalnız görüntüleme; o durumda bobin sürüyorsa bulgudur |
 
 ---
 

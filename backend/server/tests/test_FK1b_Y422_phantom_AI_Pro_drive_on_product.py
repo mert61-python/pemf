@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """FK1b · Y422 (sahip 05-12: fantom sürüşü "neden kapalı onu anlamadım" → "2.4.0'da açılsın") — Y283'ün FANTOM ODAK kilidi
 (`FANTOM_ODAK_ERTELENDI`, engel `fantomErtelendi`) ve T-f'nin ayrı fantom araştırma bayrağı KALKTI: fantom AI Pro önerisi, onayı,
-başlatması ve sürüşü ODAK planıyla yapılır — araştırma bayrakları (petri `PEMF_ARASTIRMA_AIPRO`, eski `PEMF_ARASTIRMA_AIPRO_FANTOM`) ve
+başlatması ve sürüşü ODAK planıyla yapılır — araştırma bayrakları (petri `PEMF_PETRI_AIPRO_SURUS`, eski `PEMF_ARASTIRMA_AIPRO_FANTOM`) ve
 kedi bayrağı YOKKEN de. AYNEN KALAN: ODAK plan engelleri (doz tavanı vb.), duty ≤ %50.
 Eski `test_ODK9_Y283_fantom_AI_Pro_FAIL_CLOSED.py`'nin yerine (sözleşme Y422 ile tersine döndü).
 EN ALT sahte: ODAK modeli (fizikle tutan); alan tablosu + kalibrasyon + ODAK planı GERÇEK (aparat `test_ODK_ai_pro_integration`)."""
@@ -14,7 +14,7 @@ import pytest
 from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit.shared.ODK_ai_pro_integration import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
 
-BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
+BAYRAKLAR = ("PEMF_PETRI_AIPRO_SURUS", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 
 
 @pytest.fixture

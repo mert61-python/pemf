@@ -93,7 +93,7 @@ def env(monkeypatch):
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "sahte", _Sag())
     # Bayrak AÇIK: bu dosya kare YOLUNU ölçüyor, bayrak kapısını değil (o ayrı kapıda).
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
 
     # Kedi hattı çağrıldı mı? (eski APK geriye-uyumu için gereken karşıt kanıt)
     kedi_izi = {"n": 0}

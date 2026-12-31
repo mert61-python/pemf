@@ -415,7 +415,7 @@ turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
 Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`).
 
 > **GÜNCEL (30-12-2026 · Y805, 2.4.5):** petri sürüşü üründe **AÇIK** (fantom Y422'den beri açık); konum kabin kalibrasyonundan gelir,
-> kalibrasyon + kuyu aralığı + kabin içi kapıları ve operatör onayı şart. `PEMF_ARASTIRMA_AIPRO=0` yalnız KAPATIR. Aşağısı ArUco
+> kalibrasyon + kuyu aralığı + kabin içi kapıları ve operatör onayı şart. `PEMF_PETRI_AIPRO_SURUS=0` yalnız KAPATIR. Aşağısı ArUco
 > dönemindeki kapalı kararın TARİHÇESİDİR.
 
 O dönemde sürüş kapalıydı. Sebep ölçülmüş bir belirsizlik, tahmin değil:
@@ -466,10 +466,10 @@ O dönemde sürüş kapalıydı. Sebep ölçülmüş bir belirsizlik, tahmin de�
 4. Fantom için: fantomu modelin eğitim aralığına (kabin ortasına) yükseltmek mi, kamerayı üst
    köşeye taşımak mı — karar ölçüme göre verilir. Kamera taşınırsa **kedi akışı yeniden
    doğrulanmalıdır** (aynı kamera onu da besliyor).
-5. Y805'ten beri petri varsayılan açıktır; bir cihazda kapatmak için `PEMF_ARASTIRMA_AIPRO=0` yazılır.
+5. Y805'ten beri petri varsayılan açıktır; bir cihazda kapatmak için `PEMF_PETRI_AIPRO_SURUS=0` yazılır.
    **NSSM servis kipinde** kurulum bunu servis ortamına yazar; **launcher kipinde** `device.env`'e yazmak ETKİSİZDİR — launcher
-   bayrağı yalnız kendi ortamında TANIMLIYSA aynen geçirir (`launcher/core/src/install.rs` `ENV_ARASTIRMA_AIPRO`; 2.4.5'ten beri
-   varsayılan yazmaz, 2.4.4 ve öncesi `0` yazardı); backend `.env`i
+   bayrağı yalnız kendi ortamında TANIMLIYSA aynen geçirir (`launcher/core/src/install.rs` `ENV_PETRI_AIPRO_SURUS`; varsayılan
+   yazmaz). 2.4.4 ve öncesinin adı `PEMF_ARASTIRMA_AIPRO` artık okunmaz; backend `.env`i
    KENDİ okumaz. Doğrulama: `GET /api/ai/hazirlik?derin=1` yanıtında
    `arastirmaAiPro.acik == true`.
 

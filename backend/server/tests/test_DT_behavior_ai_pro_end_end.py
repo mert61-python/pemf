@@ -26,7 +26,7 @@ from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit.shared.ODK_ai_pro_integration import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
 from pemf_testkit.sim_board import bekle, bilinmeyen_alanlar, paket_alanlari, sanal_kartli_sistem, sozlesme
 
-BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
+BAYRAKLAR = ("PEMF_PETRI_AIPRO_SURUS", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 
 
 @pytest.fixture

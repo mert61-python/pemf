@@ -1549,9 +1549,10 @@ _ai_hedef_yerel = _ai_threading.local()
 #: kapatır. Fantom bayraktan BAĞIMSIZ açıktır (FK1b · Y422); kedinin kendi bayrağı var. Kapalıyken analiz ve önizleme çalışır, öneri /
 #: başlatma / sürüş 409 (kapı BACKEND'de: AI Pro uçları auth-muaf, düğmeyi gizlemek yetmez).
 #: Taşıyıcılar kendiliğinden değer YAZMAZ (`infra/deploy/device.env`, başlatıcı `install.rs`), yalnız operatörünkini geçirir.
-#: ⚠️ 2.4.4 ve öncesi başlatıcı "0" gönderir: yalnız sunucu paketi yenilenmişse petri, başlatıcı güncellenene dek kapalı kalır.
+#: Eski ad `PEMF_ARASTIRMA_AIPRO` OKUNMAZ: 2.4.4 ve öncesinde "0" kimsenin seçimi değil, ürünün kendi varsayılanıydı (servis kurulumu onu
+#: servisin ortamına yazdı, başlatıcı her açılışta gönderdi) ve güncellemeden sonra petriyi kapalı tutardı.
 #: Kapılar: test_petri_ai_pro_drive_default.py (varsayılan + taşıyıcı) · test_ai_pro_research_flag.py (kapalı kol).
-ARASTIRMA_AIPRO_BAYRAGI = "PEMF_ARASTIRMA_AIPRO"
+ARASTIRMA_AIPRO_BAYRAGI = "PEMF_PETRI_AIPRO_SURUS"
 ARASTIRMA_AIPRO_VARSAYILAN_ACIK = True
 
 

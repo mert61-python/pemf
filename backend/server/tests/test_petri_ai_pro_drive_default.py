@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Y805 (sahip 30-12, 2.4.5 #55): petri AI Pro sürüşü yeni kurulumda da AÇIK; `PEMF_ARASTIRMA_AIPRO` kapatma bayrağı oldu.
+"""Y805 (sahip 30-12, 2.4.5 #55): petri AI Pro sürüşü yeni kurulumda da AÇIK; `PEMF_PETRI_AIPRO_SURUS` kapatma bayrağı oldu.
 
 🔴 Yeni kurulumda bayrak yok / "0" idi: petri önerisi 409 "tezgâh doğrulaması bekliyor" ile dönüyor, kart «Deneysel» yazıyordu.
 SÖZLEŞME (kedi bayrağı Y764 ile AYNI): verilmemişse (yok / boş) ürün varsayılanı (açık) · `1|true|yes|on` açar · başka her değer kapatır.
@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit import kok
 
-FLAG = "PEMF_ARASTIRMA_AIPRO"
+FLAG = "PEMF_PETRI_AIPRO_SURUS"
 ON = ["1", "true", "yes", "on", " ON "]
 OFF = ["0", "false", "no", "off", "kapali", "2", "evet"]
 
@@ -59,6 +59,22 @@ def test_CRITICAL_shipped_default_is_open_and_the_service_profile_writes_no_valu
     assert air.ARASTIRMA_AIPRO_VARSAYILAN_ACIK is True
     profile = (kok() / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     assert [s for s in profile if s.startswith(f"{FLAG}=")] == [] and f"# {FLAG}=0" in profile
+
+
+OLD_FLAG = "PEMF_ARASTIRMA_AIPRO"
+
+
+def test_CRITICAL_zero_left_in_an_old_service_environment_does_not_keep_petri_closed(o, monkeypatch):
+    """2.4.5 (INC-Y): 2.4.4'ün servis kurulumu ürün varsayılanı olan `0`ı servisin ortamına yazdı ve güncelleme o ortamı yenilemez; 2.4.4 başlatıcısı
+    da aynı `0`ı gönderir. İkisi de kimsenin kararı değildir. Kapatmak isteyenin yeni adı yazdığı değer ise eski ad ne derse desin geçerlidir."""
+    from pemf_backend.api import ai_router as air
+
+    monkeypatch.setenv(OLD_FLAG, "0")
+    air._arastirma_aipro_kapisi(air.ai_pro_hedef.SAGLAYICILAR["petri"])  # 409 YOK
+    assert o.c.get("/api/ai/pro/status").json()["arastirmaAiProAcik"] is True
+    monkeypatch.setenv(OLD_FLAG, "1")
+    monkeypatch.setenv(FLAG, "0")
+    assert o.c.get("/api/ai/pro/status").json()["arastirmaAiProAcik"] is False
 
 
 def test_CRITICAL_new_install_offers_petri_and_says_so(o):

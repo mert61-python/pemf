@@ -68,7 +68,7 @@ def env(monkeypatch, tmp_path):
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     secim = {"indeks": 1, "kimlik": None}

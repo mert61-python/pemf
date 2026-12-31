@@ -10,7 +10,7 @@
  * ⚠️ Kartlar yetki vermez: seçim yalnız isteklerin `model` alanını belirler. Doz onayı ve sürüş
  * backend'de mühürle kapılıdır (bkz. ai/ai_pro_target.py).
  *
- * Y422 · Y805: fantom ve petri sürüşü üründe AÇIK → rozet ve not yok. Cihaz petriyi bilerek kapattıysa (`PEMF_ARASTIRMA_AIPRO=0`,
+ * Y422 · Y805: fantom ve petri sürüşü üründe AÇIK → rozet ve not yok. Cihaz petriyi bilerek kapattıysa (`PEMF_PETRI_AIPRO_SURUS=0`,
  * `arastirmaAiProAcik: false`) kart PASİF DEĞİL, "yalnız görüntüleme" olarak işaretlenir: önizleme çalışır, sürüşü backend 409 ile
  * reddeder ve kart bunu peşinen söyler. Fantom alanını göndermeyen eski backend'de fantom genel bayrağa düşer.
  */

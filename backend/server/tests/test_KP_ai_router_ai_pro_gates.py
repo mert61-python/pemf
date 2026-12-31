@@ -93,7 +93,7 @@ def test_uzak_istek_kimlik_denetimi_YAPILAMAZSA_hasta_BAGLANMAZ(monkeypatch):
 
 def test_propose_arastirma_OTOMATIK_hedefin_secili_kimligi_GECERSIZSE_409(ns, monkeypatch):
     """Petri (bayrak açık), organ 0 = otomatik; önbellekteki seçili kimlik 999 modelin hedeflerinde YOK → 409 otomatikHedefGecersiz."""
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     ns.air._ai_organ_cache.update(
         {"localized": True, "organ_id": 0, "model": "petri", "at": time.time(), "secili_id": 999, "kosulsuz": False}
     )

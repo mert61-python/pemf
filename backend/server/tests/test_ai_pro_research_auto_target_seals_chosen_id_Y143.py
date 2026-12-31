@@ -10,7 +10,7 @@ ekranı o anki otomatik seçimin ETİKETİNİ ("Tümör 2") gösteriyordu ama se
 SÖZLEŞME (Y143): `/propose` hedef 0 iken o anki seçili hedefin KİMLİĞİNİ mühüre yazar (`specs.organ_id`); `/start` mühürden okur;
 döngü / kare yolu yalnız o kimliği sürer (D1.60 2. katman). Seçili hedef yoksa öneri anlaşılır iletiyle REDDEDİLİR. Kimlik
 kaybolunca / başka hedefe geçince sürüş durur (AII-2.1 korunur). Mühür onaydan SONRA güncellenmez. Kedi hattı (0 = Tüm Vücut)
-DEĞİŞMEZ. `PEMF_ARASTIRMA_AIPRO` ürün varsayılanı KAPALI (Y145) — bu kapı bayrak AÇIK kolla sınar (kapalıyken öneri zaten 409).
+DEĞİŞMEZ. `PEMF_PETRI_AIPRO_SURUS` ürün varsayılanı KAPALI (Y145) — bu kapı bayrak AÇIK kolla sınar (kapalıyken öneri zaten 409).
 
 KAPI: sahte EN ALT katta (`process_image` + doz modelinin `predict`'i — çağrılan koordinat kaydedilir); sağlayıcı (gerçek
 `FantomSaglayici` takip / seçim), `/frame`, `/propose`, `/start`, `_predict_and_drive`, `_drive_coils_ai_pro` ve
