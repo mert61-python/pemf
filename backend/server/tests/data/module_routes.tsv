@@ -1,173 +1,173 @@
-path	methods	module	pending	reason
-/api/ai/ai_pro/frame	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/disease	POST	on-degerlendirme		yeni analiz başlatır
-/api/ai/disease/kidney	POST	bobrek		yeni analiz başlatır
-/api/ai/hazirlik	GET	-		durum / tanılama
-/api/ai/log	GET	-		kayıt
-/api/ai/log	POST	-		kayıt
-/api/ai/log/delete	POST	-		kayıt
-/api/ai/log/delete_all	POST	-		kayıt
-/api/ai/log/delete_bulk	POST	-		kayıt
-/api/ai/log/review	POST	-		kayıt
-/api/ai/log/{analiz_id}	GET	-		kayıt
-/api/ai/log/{analiz_id}/pdf	GET	-		kayıt
-/api/ai/pro/approve	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/pro/calibrate	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/pro/hazirlik/baslat	POST	ai-pro		AI Pro hazırlığı başlatır; modül seçilen modelden çıkar
-/api/ai/pro/hazirlik/durdur	POST	-		durdurma
-/api/ai/pro/kalibrasyon	GET	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/dogrula	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/fantom	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/hesapla	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/isaret	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/kare	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/kaydet	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/kimlik-onayla	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/paket/disa-aktar	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/paket/ice-aktar	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/paket/incele	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/sahne-yenile	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/kalibrasyon/taban	POST	-		kabin doğruluğu; seans başlatmaz
-/api/ai/pro/organ	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/pro/propose	POST	ai-pro		yeni AI Pro önerisi; modül seçilen modelden çıkar
-/api/ai/pro/reject	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/pro/start	POST	ai-pro		AI Pro seansı başlatır; modül onaylanan öneriden (mühürden) okunur
-/api/ai/pro/status	GET	-		durum
-/api/ai/pro/stop	POST	-		durdurma
-/api/ai/pro/surdur	POST	-		süren seans / verilmiş önerinin yanıtı
-/api/ai/rna/kidney	POST	bobrek		yeni analiz başlatır
-/api/ai/sound/cat	POST	on-degerlendirme		yeni analiz başlatır
-/api/ai/vision/cat_organ	POST	klinik-goruntu		yeni analiz başlatır
-/api/ai/vision/em_fantom	POST	petri-fantom		yeni analiz başlatır
-/api/ai/vision/em_petri	POST	petri-fantom		yeni analiz başlatır
-/api/ai/vision/histopath	POST	bobrek		yeni analiz başlatır
-/api/ai/vision/kidney_ct	POST	bobrek		yeni analiz başlatır
-/api/ai/vision/landmark	POST	on-degerlendirme		yeni analiz başlatır
-/api/ai/vision/reticulocytes	POST	klinik-goruntu		yeni analiz başlatır
-/api/ai/vision/scratch	POST	yara		yeni analiz başlatır
-/api/ai/vision/scratch/isit	POST	yara		yeni analiz başlatır
-/api/ai/vision/segmentation	POST	klinik-goruntu		yeni analiz başlatır
-/api/ai/vision/thermal	POST	klinik-goruntu		yeni analiz başlatır
-/api/audit/events	GET	-		kayıt
-/api/auth/desktop-session	DELETE	-		hesap / ayar
-/api/auth/desktop-session	GET	-		hesap / ayar
-/api/auth/desktop-session	POST	-		hesap / ayar
-/api/auth/eslesmis-cihazlar	GET	-		hesap / ayar
-/api/auth/eslesmis-cihazlar/{kimlik}/kaldir	POST	-		hesap / ayar
-/api/auth/eslestirme-kodu/yenile	POST	-		hesap / ayar
-/api/auth/exchange	POST	-		hesap / ayar
-/api/auth/token	GET	-		hesap / ayar
-/api/client/error	POST	-		güncelleme uyarısı / destek
-/api/coil/batch	POST	seans		bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
-/api/coil/surus_kipi	POST	-		ayar / öneri / süren seans; bobini başlatmaz
-/api/coil/{coil_id}/control	POST	seans		bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
-/api/dashboard-snapshot	GET	-		durum / bağlantı
-/api/data/export	POST	-		kayıt
-/api/data/import	POST	-		kayıt
-/api/discovery	GET	-		durum / bağlantı
-/api/gateway/hotspot-karekod	GET	-		durum / bağlantı
-/api/gateway/status	GET	-		durum / bağlantı
-/api/hardware/auto_preset	POST	-		ayar / öneri / süren seans; bobini başlatmaz
-/api/hardware/cleanup_esp	POST	-		durdurma / donanım güvenliği
-/api/hardware/command	POST	seans		bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
-/api/hardware/emergency_stop	POST	-		durdurma / donanım güvenliği
-/api/hardware/estop_mandali/sifirla	POST	-		durdurma / donanım güvenliği
-/api/hardware/kapanis_durdur	POST	-		durdurma / donanım güvenliği
-/api/hardware/reset_pwm	POST	-		durdurma / donanım güvenliği
-/api/hardware/selftest	POST	-		durdurma / donanım güvenliği
-/api/health	GET	-		durum / bağlantı
-/api/history/	GET	-		kayıt
-/api/history/csv_kaydet	POST	-	2.4.5	kayıt
-/api/history/delete	POST	-		kayıt
-/api/history/delete_bulk	POST	-		kayıt
-/api/history/export_csv	GET	-		kayıt
-/api/history/export_patient_pdf	GET	-		kayıt
-/api/history/export_pdf	GET	-		kayıt
-/api/history/pemf_vet_klasoru/ac	POST	-		kayıt
-/api/history/raporlar_klasoru/ac	POST	-		kayıt
-/api/history/seans_csv_klasoru/ac	POST	-		kayıt
-/api/history/statistics	GET	-		kayıt
-/api/history/update_notes	POST	-		kayıt
-/api/history/{session_id}	DELETE	-		kayıt
-/api/history/{session_id}	GET	-		kayıt
-/api/history/{session_id}/coil_runs.csv	GET	-		kayıt
-/api/history/{session_id}/details	GET	-		kayıt
-/api/history/{session_id}/sensor_konumu	POST	-		kayıt
-/api/history/{session_id}/sensor_konumu/{kayit_id}	DELETE	-		kayıt
-/api/history/{session_id}/sensor_konumu/{kayit_id}	PUT	-		kayıt
-/api/ikiz/arsiv	GET	-		durdurma / kayıtlı çıktı
-/api/ikiz/kamera/baslat	POST	simulasyon		canlı alan haritasını başlatır
-/api/ikiz/kamera/durdur	POST	-		durdurma / kayıtlı çıktı
-/api/ikiz/kamera/kare	GET	-		durdurma / kayıtlı çıktı
-/api/jeton/bakiye	GET	-		bilgi
-/api/kpi/summary	GET	-		kayıt
-/api/moduller	GET	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/baslat	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/birak	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/durdur	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/durum	GET	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/gorunurluk	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/uygula	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/moduller/{kimlik}/sec	POST	-		geliştirici modülü; satılmaz, ayardan açılır
-/api/notifications/clear	POST	-		güncelleme uyarısı / destek
-/api/operators	GET	-		hesap / ayar
-/api/operators/enroll	POST	-		hesap / ayar
-/api/operators/lock	POST	-		hesap / ayar
-/api/operators/remove	POST	-		hesap / ayar
-/api/operators/verify	POST	-		hesap / ayar
-/api/patients	GET	-		kayıt
-/api/patients	POST	-		kayıt
-/api/patients/delete_all	POST	-		kayıt
-/api/patients/delete_bulk	POST	-		kayıt
-/api/patients/{patient_id}	DELETE	-		kayıt
-/api/patients/{patient_id}/delete	POST	-		kayıt
-/api/seans-sablonlari	GET	-		kullanıcının kaydı; yeni seansı başlatmaz
-/api/seans-sablonlari	POST	-		kullanıcının kaydı; yeni seansı başlatmaz
-/api/seans-sablonlari/{kimlik}	DELETE	-		kullanıcının kaydı; yeni seansı başlatmaz
-/api/seans-sablonlari/{kimlik}	PUT	-		kullanıcının kaydı; yeni seansı başlatmaz
-/api/seans-sablonlari/{kimlik}/yukle	POST	-		kullanıcının kaydı; yeni seansı başlatmaz
-/api/session/active	GET	-		durum
-/api/session/interrupted	GET	-		durum
-/api/session/interrupted/{session_id}/seen	POST	-		durum
-/api/session/notes	POST	-		kayıt
-/api/session/parametre_guncelle	POST	-		ayar / öneri / süren seans; bobini başlatmaz
-/api/session/sensor_konumu	GET	-		kayıt
-/api/session/sensor_konumu	POST	-		kayıt
-/api/session/start	POST	seans		yeni seans başlatır
-/api/session/stop	POST	-		durdurma / donanım güvenliği
-/api/settings/	GET	-		hesap / ayar
-/api/settings/	POST	-		hesap / ayar
-/api/settings/arayuz-dili	GET	-		hesap / ayar
-/api/settings/arayuz-dili	POST	-		hesap / ayar
-/api/settings/kabin-kamerasi	GET	-		hesap / ayar
-/api/settings/kabin-kamerasi	POST	-		hesap / ayar
-/api/settings/kabin-kamerasi/canli/baslat	POST	-		hesap / ayar
-/api/settings/kabin-kamerasi/canli/durdur	POST	-		hesap / ayar
-/api/settings/kabin-kamerasi/canli/kare	GET	-		hesap / ayar
-/api/settings/kabin-kamerasi/kare	POST	-		hesap / ayar
-/api/settings/kabin-kamerasi/tara	POST	-		hesap / ayar
-/api/settings/retention	GET	-		kayıt / kurtarma
-/api/settings/retention	POST	-		kayıt / kurtarma
-/api/simulation/cat-runs	POST	simulasyon	2.4.5	yeni hesap başlatır
-/api/simulation/cat-runs/{run_id}	DELETE	-	2.4.5	durdurma (hesaptan vazgeç)
-/api/simulation/cat-runs/{run_id}	GET	-	2.4.5	durum
-/api/simulation/cat-runs/{run_id}/result	GET	-	2.4.5	bitmiş hesabın sonucu
-/api/simulation/elmer	DELETE	-	2.4.5	hesap motorunu bilgisayardan kaldırır
-/api/simulation/elmer	GET	-	2.4.5	durum
-/api/simulation/elmer/download	DELETE	-	2.4.5	durdurma (indirmeden vazgeç)
-/api/simulation/elmer/download	POST	-	2.4.5	hesap motorunu indirir; hesap başlatmaz
-/api/support/bundle	POST	-		güncelleme uyarısı / destek
-/api/system/info	GET	-		durum / bağlantı
-/api/system/recovery-ack	POST	-		kayıt / kurtarma
-/api/system/recovery-challenge	GET	-		kayıt / kurtarma
-/api/system/recovery-code	GET	-		kayıt / kurtarma
-/api/system/recovery-code/kaydet	POST	-		kayıt / kurtarma
-/api/system/recovery-status	GET	-		kayıt / kurtarma
-/api/update/apply	POST	-		güncelleme uyarısı / destek
-/api/update/rollback	POST	-		güncelleme uyarısı / destek
-/api/update/status	GET	-		güncelleme uyarısı / destek
-/favicon.ico	GET	-		durum / bağlantı
-/ikiz		-		durağan sayfa; kapı canlı görüntüyü başlatan uçta
-/metrics	GET	-		durum / bağlantı
-/simulator		-		durağan sayfa; kilidi ekran ve hesap ucu taşır
-/ws		-		durum / bağlantı
+path	methods	module	reason
+/api/ai/ai_pro/frame	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/disease	POST	on-degerlendirme	yeni analiz başlatır
+/api/ai/disease/kidney	POST	bobrek	yeni analiz başlatır
+/api/ai/hazirlik	GET	-	durum / tanılama
+/api/ai/log	GET	-	kayıt
+/api/ai/log	POST	-	kayıt
+/api/ai/log/delete	POST	-	kayıt
+/api/ai/log/delete_all	POST	-	kayıt
+/api/ai/log/delete_bulk	POST	-	kayıt
+/api/ai/log/review	POST	-	kayıt
+/api/ai/log/{analiz_id}	GET	-	kayıt
+/api/ai/log/{analiz_id}/pdf	GET	-	kayıt
+/api/ai/pro/approve	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/pro/calibrate	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/pro/hazirlik/baslat	POST	ai-pro	AI Pro hazırlığı başlatır; modül seçilen modelden çıkar
+/api/ai/pro/hazirlik/durdur	POST	-	durdurma
+/api/ai/pro/kalibrasyon	GET	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/dogrula	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/fantom	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/hesapla	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/isaret	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/kare	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/kaydet	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/kimlik-onayla	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/paket/disa-aktar	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/paket/ice-aktar	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/paket/incele	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/sahne-yenile	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/kalibrasyon/taban	POST	-	kabin doğruluğu; seans başlatmaz
+/api/ai/pro/organ	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/pro/propose	POST	ai-pro	yeni AI Pro önerisi; modül seçilen modelden çıkar
+/api/ai/pro/reject	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/pro/start	POST	ai-pro	AI Pro seansı başlatır; modül onaylanan öneriden (mühürden) okunur
+/api/ai/pro/status	GET	-	durum
+/api/ai/pro/stop	POST	-	durdurma
+/api/ai/pro/surdur	POST	-	süren seans / verilmiş önerinin yanıtı
+/api/ai/rna/kidney	POST	bobrek	yeni analiz başlatır
+/api/ai/sound/cat	POST	on-degerlendirme	yeni analiz başlatır
+/api/ai/vision/cat_organ	POST	klinik-goruntu	yeni analiz başlatır
+/api/ai/vision/em_fantom	POST	petri-fantom	yeni analiz başlatır
+/api/ai/vision/em_petri	POST	petri-fantom	yeni analiz başlatır
+/api/ai/vision/histopath	POST	bobrek	yeni analiz başlatır
+/api/ai/vision/kidney_ct	POST	bobrek	yeni analiz başlatır
+/api/ai/vision/landmark	POST	on-degerlendirme	yeni analiz başlatır
+/api/ai/vision/reticulocytes	POST	klinik-goruntu	yeni analiz başlatır
+/api/ai/vision/scratch	POST	yara	yeni analiz başlatır
+/api/ai/vision/scratch/isit	POST	yara	analizin modelini ısıtmayı başlatır; analiz ucuyla aynı modülde
+/api/ai/vision/segmentation	POST	klinik-goruntu	yeni analiz başlatır
+/api/ai/vision/thermal	POST	klinik-goruntu	yeni analiz başlatır
+/api/audit/events	GET	-	kayıt
+/api/auth/desktop-session	DELETE	-	hesap / ayar
+/api/auth/desktop-session	GET	-	hesap / ayar
+/api/auth/desktop-session	POST	-	hesap / ayar
+/api/auth/eslesmis-cihazlar	GET	-	hesap / ayar
+/api/auth/eslesmis-cihazlar/{kimlik}/kaldir	POST	-	hesap / ayar
+/api/auth/eslestirme-kodu/yenile	POST	-	hesap / ayar
+/api/auth/exchange	POST	-	hesap / ayar
+/api/auth/token	GET	-	hesap / ayar
+/api/client/error	POST	-	güncelleme uyarısı / destek
+/api/coil/batch	POST	seans	bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
+/api/coil/surus_kipi	POST	-	ayar / öneri / süren seans; bobini başlatmaz
+/api/coil/{coil_id}/control	POST	seans	bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
+/api/dashboard-snapshot	GET	-	durum / bağlantı
+/api/data/export	POST	-	kayıt
+/api/data/import	POST	-	kayıt
+/api/discovery	GET	-	durum / bağlantı
+/api/gateway/hotspot-karekod	GET	-	durum / bağlantı
+/api/gateway/status	GET	-	durum / bağlantı
+/api/hardware/auto_preset	POST	-	ayar / öneri / süren seans; bobini başlatmaz
+/api/hardware/cleanup_esp	POST	-	durdurma / donanım güvenliği
+/api/hardware/command	POST	seans	bobini başlatır; 0 Hz ve start=false (durdurma) kapıya girmez
+/api/hardware/emergency_stop	POST	-	durdurma / donanım güvenliği
+/api/hardware/estop_mandali/sifirla	POST	-	durdurma / donanım güvenliği
+/api/hardware/kapanis_durdur	POST	-	durdurma / donanım güvenliği
+/api/hardware/reset_pwm	POST	-	durdurma / donanım güvenliği
+/api/hardware/selftest	POST	-	durdurma / donanım güvenliği
+/api/health	GET	-	durum / bağlantı
+/api/history/	GET	-	kayıt
+/api/history/csv_kaydet	POST	-	kayıt
+/api/history/delete	POST	-	kayıt
+/api/history/delete_bulk	POST	-	kayıt
+/api/history/export_csv	GET	-	kayıt
+/api/history/export_patient_pdf	GET	-	kayıt
+/api/history/export_pdf	GET	-	kayıt
+/api/history/pemf_vet_klasoru/ac	POST	-	kayıt
+/api/history/raporlar_klasoru/ac	POST	-	kayıt
+/api/history/seans_csv_klasoru/ac	POST	-	kayıt
+/api/history/statistics	GET	-	kayıt
+/api/history/update_notes	POST	-	kayıt
+/api/history/{session_id}	DELETE	-	kayıt
+/api/history/{session_id}	GET	-	kayıt
+/api/history/{session_id}/coil_runs.csv	GET	-	kayıt
+/api/history/{session_id}/details	GET	-	kayıt
+/api/history/{session_id}/sensor_konumu	POST	-	kayıt
+/api/history/{session_id}/sensor_konumu/{kayit_id}	DELETE	-	kayıt
+/api/history/{session_id}/sensor_konumu/{kayit_id}	PUT	-	kayıt
+/api/ikiz/arsiv	GET	-	durdurma / kayıtlı çıktı
+/api/ikiz/kamera/baslat	POST	simulasyon	canlı alan haritasını başlatır
+/api/ikiz/kamera/durdur	POST	-	durdurma / kayıtlı çıktı
+/api/ikiz/kamera/kare	GET	-	durdurma / kayıtlı çıktı
+/api/jeton/bakiye	GET	-	bilgi
+/api/kpi/summary	GET	-	kayıt
+/api/moduller	GET	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/baslat	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/birak	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/durdur	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/durum	GET	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/gorunurluk	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/uygula	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/moduller/{kimlik}/sec	POST	-	geliştirici modülü; satılmaz, ayardan açılır
+/api/notifications/clear	POST	-	güncelleme uyarısı / destek
+/api/operators	GET	-	hesap / ayar
+/api/operators/enroll	POST	-	hesap / ayar
+/api/operators/lock	POST	-	hesap / ayar
+/api/operators/remove	POST	-	hesap / ayar
+/api/operators/verify	POST	-	hesap / ayar
+/api/patients	GET	-	kayıt
+/api/patients	POST	-	kayıt
+/api/patients/delete_all	POST	-	kayıt
+/api/patients/delete_bulk	POST	-	kayıt
+/api/patients/{patient_id}	DELETE	-	kayıt
+/api/patients/{patient_id}/delete	POST	-	kayıt
+/api/seans-sablonlari	GET	-	kullanıcının kaydı; yeni seansı başlatmaz
+/api/seans-sablonlari	POST	-	kullanıcının kaydı; yeni seansı başlatmaz
+/api/seans-sablonlari/{kimlik}	DELETE	-	kullanıcının kaydı; yeni seansı başlatmaz
+/api/seans-sablonlari/{kimlik}	PUT	-	kullanıcının kaydı; yeni seansı başlatmaz
+/api/seans-sablonlari/{kimlik}/yukle	POST	-	kullanıcının kaydı; yeni seansı başlatmaz
+/api/session/active	GET	-	durum
+/api/session/interrupted	GET	-	durum
+/api/session/interrupted/{session_id}/seen	POST	-	durum
+/api/session/notes	POST	-	kayıt
+/api/session/parametre_guncelle	POST	-	ayar / öneri / süren seans; bobini başlatmaz
+/api/session/sensor_konumu	GET	-	kayıt
+/api/session/sensor_konumu	POST	-	kayıt
+/api/session/start	POST	seans	yeni seans başlatır
+/api/session/stop	POST	-	durdurma / donanım güvenliği
+/api/settings/	GET	-	hesap / ayar
+/api/settings/	POST	-	hesap / ayar
+/api/settings/arayuz-dili	GET	-	hesap / ayar
+/api/settings/arayuz-dili	POST	-	hesap / ayar
+/api/settings/kabin-kamerasi	GET	-	hesap / ayar
+/api/settings/kabin-kamerasi	POST	-	hesap / ayar
+/api/settings/kabin-kamerasi/canli/baslat	POST	-	hesap / ayar
+/api/settings/kabin-kamerasi/canli/durdur	POST	-	hesap / ayar
+/api/settings/kabin-kamerasi/canli/kare	GET	-	hesap / ayar
+/api/settings/kabin-kamerasi/kare	POST	-	hesap / ayar
+/api/settings/kabin-kamerasi/tara	POST	-	hesap / ayar
+/api/settings/retention	GET	-	kayıt / kurtarma
+/api/settings/retention	POST	-	kayıt / kurtarma
+/api/simulation/cat-runs	POST	simulasyon	yeni hesap başlatır
+/api/simulation/cat-runs/{run_id}	DELETE	-	durdurma (hesaptan vazgeç)
+/api/simulation/cat-runs/{run_id}	GET	-	durum
+/api/simulation/cat-runs/{run_id}/result	GET	-	bitmiş hesabın sonucu
+/api/simulation/elmer	DELETE	-	hesap motorunu bilgisayardan kaldırır
+/api/simulation/elmer	GET	-	durum
+/api/simulation/elmer/download	DELETE	-	durdurma (indirmeden vazgeç)
+/api/simulation/elmer/download	POST	-	hesap motorunu indirir; hesap başlatmaz
+/api/support/bundle	POST	-	güncelleme uyarısı / destek
+/api/system/info	GET	-	durum / bağlantı
+/api/system/recovery-ack	POST	-	kayıt / kurtarma
+/api/system/recovery-challenge	GET	-	kayıt / kurtarma
+/api/system/recovery-code	GET	-	kayıt / kurtarma
+/api/system/recovery-code/kaydet	POST	-	kayıt / kurtarma
+/api/system/recovery-status	GET	-	kayıt / kurtarma
+/api/update/apply	POST	-	güncelleme uyarısı / destek
+/api/update/rollback	POST	-	güncelleme uyarısı / destek
+/api/update/status	GET	-	güncelleme uyarısı / destek
+/favicon.ico	GET	-	durum / bağlantı
+/ikiz		-	durağan sayfa; kapı canlı görüntüyü başlatan uçta
+/metrics	GET	-	durum / bağlantı
+/simulator		-	durağan sayfa; kilidi ekran ve hesap ucu taşır
+/ws		-	durum / bağlantı

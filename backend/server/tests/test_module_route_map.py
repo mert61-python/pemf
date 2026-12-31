@@ -1,8 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """2.4.5 · Y821 / Y823 — her uç ya bir modüle kapılıdır ya da gerekçeli açıktır (`data/module_routes.tsv`).
 
-`module`: kısa ad · `ai-pro` = modül seçilen hedef modelinden çıkar (`module_gate.ai_pro_modulu`) · `-` = açık. `pending` dolu satır: 2.4.5'in
-öteki dallarında eklenen uç; bu ağaçta yoksa eksik sayılmaz, birleşince canlı listeyle eşleşir.
+`module`: kısa ad · `ai-pro` = modül seçilen hedef modelinden çıkar (`module_gate.ai_pro_modulu`) · `-` = açık.
 Eşleme, kapının uca BAĞLANDIĞINI söylemez: bağlama birleşmeden sonra yapılır."""
 
 import csv
@@ -42,7 +41,7 @@ def _violations(rows: list[dict], live: set[tuple[str, str]]) -> list[str]:
     keys = [(r["path"], r["methods"]) for r in rows]
     out = [f"iki kez: {k}" for k in set(keys) if keys.count(k) > 1]
     out += [f"eşlemede yok: {k}" for k in sorted(live - set(keys))]
-    out += [f"uç yok: {k}" for k, r in zip(keys, rows) if k not in live | _CONDITIONAL and not r["pending"]]
+    out += [f"uç yok: {k}" for k in keys if k not in live | _CONDITIONAL]
     out += [f"gerekçe boş: {k}" for k, r in zip(keys, rows) if not (r["reason"] or "").strip()]
     out += [f"tanımsız modül: {k}" for k, r in zip(keys, rows) if r["module"] not in {*MODULLER, "ai-pro", "-"}]
     out += [
@@ -61,7 +60,7 @@ def test_every_live_route_is_mapped():
 def test_every_module_that_can_be_sold_gates_something():
     used = {r["module"] for r in _rows()} - {"-"}
     assert used - {"ai-pro"} | {"ai-pro-kedi"} == set(MODULLER) and "ai-pro" in used
-    assert sum(r["module"] != "-" for r in _rows() if not r["pending"]) == 23
+    assert sum(r["module"] != "-" for r in _rows()) == 24
 
 
 @pytest.mark.parametrize(
@@ -117,11 +116,6 @@ def test_stop_and_running_session_routes_stay_open_even_with_a_new_reason(path):
     (row,) = [r for r in _rows() if r["path"] == path]
     broken = [{**row, "module": "yara", "reason": "yeni iş başlatır"}]
     assert any(v.startswith("kapılanamaz") for v in _violations(broken, _live()))
-
-
-def test_pending_route_is_accepted_before_and_after_the_merge():
-    pending = {(r["path"], r["methods"]) for r in _rows() if r["pending"]}
-    assert len(pending) == 9 and _violations(_rows(), _live() | pending) == []
 
 
 #: Ekrandaki analiz kimliği → onu başlatan uç.
