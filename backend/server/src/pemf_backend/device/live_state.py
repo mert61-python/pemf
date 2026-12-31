@@ -754,10 +754,28 @@ _COZUM_SINIFI = {"BLD-1": "durma", "BLD-3": "kilit", "ACIL-DURDUR": "kilit"}
 _cozum_bekleyen: dict[int, dict] = {}
 
 
+def _cozum_sinifi(meta: dict | None) -> str | None:
+    return (meta or {}).get("cozum") or _COZUM_SINIFI.get((meta or {}).get("tur"))
+
+
+def _suren_uyariyi_cikar_locked(message: str, meta: dict | None) -> dict | None:
+    """YE-13: «bobinler durmamış olabilir» bir DURUMDUR, kanıt gelene dek sürer. Kart yokken ACİL DURDUR'a her basış aynı cümleden bir satır
+    daha açıyor, Ana Ekran'ın altı görünmüyordu. Aynı cümlenin çözülmemiş satırı listeden çıkar (dönen değer), yerine yenisi girer: yeni
+    kimlik ve saatle, okunmamış olarak. Olayın denetim kaydı ve telefon bildirimi her basışta yine gider. Tek olayın toplanan iletileri
+    (`olay`, kablo çekilişi) buraya girmez: ikinci çekiliş ayrı satırdır."""
+    if _cozum_sinifi(meta) != "durma" or (meta or {}).get("olay"):
+        return None
+    satirlar = _live_state["notifications"]
+    eski = next((n for n in satirlar if n.get("message") == message and n.get("id") in _cozum_bekleyen), None)
+    if eski is not None:
+        satirlar.remove(eski)
+    return eski
+
+
 def _cozum_kaydet_locked(kimlik: int, meta: dict | None) -> None:
     """Yeni ya da yinelenen uyarı satırını beklemeye alır: olay yeniden olduysa eski kanıt GEÇMEZ. Listeden düşen satırın kaydı silinir."""
     tur = (meta or {}).get("tur")
-    sinif = (meta or {}).get("cozum") or _COZUM_SINIFI.get(tur)
+    sinif = _cozum_sinifi(meta)
     if sinif:
         # "ACİL DURDUR uygulandı" yalnız durdurma TEYİTLİYKEN yazılır (INC-D-52) → kanıtı baştan var, kilidin açılmasını bekler.
         _cozum_bekleyen[kimlik] = {"sinif": sinif, "durdu": tur == "ACIL-DURDUR"}
@@ -854,6 +872,9 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
         notif = {"id": _notif_counter, "message": message, "level": level, "timestamp": datetime.now().isoformat()}
         if mesajlar:
             notif["mesajlar"] = dict(mesajlar)
+        eski = _suren_uyariyi_cikar_locked(message, _BILDIRIM_META.get())
+        if eski is not None:
+            notif["tekrar"] = int(eski.get("tekrar", 1)) + 1
         olay = (_BILDIRIM_META.get() or {}).get("olay")
         # 2.4.5 #6: tek olayın (kablo çekildi) iletileri zilde ayrı durur; arayüz aynı `olay`ı tek satırda gösterir
         if olay:
@@ -870,6 +891,8 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
         "yalniz_zil"
     ):  # SHP-22: seçilmiş alt küme telefona (zil çift iletisi yukarıda birleşti → telefona da gitmez)
         cihaz_bildirimi_yayinla(meta, notif.get("mesajlar") or {"tr": message}, level)
+    if eski is not None:  # istemci eski satırı listesinden ancak tam görüntüyle düşürür
+        _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
 
 
 def _bildir(uret, level: str = "info", gonder=None, meta: dict | None = None) -> None:
