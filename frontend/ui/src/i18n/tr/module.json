@@ -11,6 +11,7 @@
     "notGiven": "{{ad}} kliniğinizde var, size açılmamış. Klinik yöneticinizden açmasını isteyin.",
     "notInClinic": "{{ad}} kliniğinizde yok. Klinik yöneticinizle görüşün.",
     "notInClinicAdmin": "{{ad}} kliniğinizde yok. Eklenmesi için destek ekibimize yazın.",
+    "personal": "Bu işlem hesabınızda size özel olarak kapatılmış. Klinik yöneticinizle görüşün.",
     "readOnly": "Salt okunur: eski sonuçlarınız açık, yeni analiz kapalı.",
     "role": "Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden rolünüzü değiştirmesini isteyin.",
     "roleList": "Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: {{roller}}.",

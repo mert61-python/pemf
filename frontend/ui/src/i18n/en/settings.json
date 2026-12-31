@@ -148,7 +148,8 @@
     "rol": "Role",
     "secilenler": "My selection",
     "siz": "You",
-    "tumModuller": "All modules"
+    "tumModuller": "All modules",
+    "yarimKaldi": "{{neden}} Saved: {{olanlar}}. Not saved: {{kalanlar}}."
   },
   "eslesmisCihazlar": {
     "aciklama": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach patient data until the code is entered again; EMERGENCY STOP keeps working from every device.",

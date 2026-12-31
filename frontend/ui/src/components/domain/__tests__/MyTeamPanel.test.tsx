@@ -14,6 +14,7 @@ import React from "react";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { MyTeamPanel } from "@/components/domain/team/MyTeamPanel";
 import { rights, Rights } from "@/context/__tests__/accessRig";
+import i18n from "i18next";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { setToastHandler } from "@/services/toastBridge";
@@ -50,7 +51,7 @@ it("KRİTİK: rol, modül ve analiz seçilip kaydedilir; klinikte şu an kapalı
   await press(u, "ekip-analizler-thermal");
   await press(u, "ekip-kaydet");
   expect(server.writes()).toEqual([
-    ["team_set_role", { p_user: "tekin", p_role: "researcher" }], ["team_set_modules", { p_user: "tekin", p_modules: ["petri-fantom", "klinik-goruntu"] }], ["team_set_parts", { p_user: "tekin", p_parts: ["thermal"] }],
+    ["team_set_modules", { p_user: "tekin", p_modules: ["petri-fantom", "klinik-goruntu"] }], ["team_set_parts", { p_user: "tekin", p_parts: ["thermal"] }], ["team_set_role", { p_user: "tekin", p_role: "researcher" }],
   ]);
   expect(toast).toHaveBeenCalledWith("Tekin Teknisyen güncellendi.", "success");
   expect(u.queryByTestId("ekip-duzenle")).toBeNull();
@@ -113,6 +114,23 @@ it("KRİTİK: reddedilen değişikliğin nedeni yazar, düzenleme ve seçimler y
   expect(server.calls.filter(([n]) => n === "team_get")).toHaveLength(2);
   expect(rights.refresh).not.toHaveBeenCalled();
 });
+
+it.each([["tr", "İnternete ulaşılamadı. Bağlantıyı denetleyip yeniden deneyin. Kaydedilen: modüller. Kaydedilmeyen: analizler, rol."], ["en", "The internet could not be reached. Check the connection and try again. Saved: modules. Not saved: analyses, role."]])(
+  "KRİTİK (%s): yarıda kalan kayıtta neyin yazıldığı ve yazılmadığı söylenir, liste yeniden okunur", async (lang, text) => {
+    await act(async () => { await i18n.changeLanguage(lang); });
+    server.replies.team_set_parts = () => NO_REPLY;
+    const u = await draw();
+    await press(u, "ekip-uye-tekin");
+    await press(u, "ekip-rol-clinic_admin");
+    await press(u, "ekip-moduller-none");
+    await press(u, "ekip-analizler-none");
+    await press(u, "ekip-kaydet");
+    expect(server.writes().map(([n]) => n)).toEqual(["team_set_modules", "team_set_parts"]);
+    expect(toast).toHaveBeenLastCalledWith(text, "error");
+    expect(server.calls.filter(([n]) => n === "team_get")).toHaveLength(2);
+    expect(u.queryByTestId("ekip-cevrimdisi")).toBeNull(); // okuma başarılı: bağlantı geri geldi
+    await act(async () => { await i18n.changeLanguage("tr"); });
+  });
 
 it("yönetici yetkisi kalktıysa hak bilgisi yenilenir (bölüm kendiliğinden kalkar)", async () => {
   server.replies.team_remove = () => refused("not_allowed");

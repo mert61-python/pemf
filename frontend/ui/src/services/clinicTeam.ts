@@ -101,16 +101,23 @@ export const inviteMember = (email: string, role: string) => call("team_invite",
 export const cancelInvite = (id: string) => call("team_invite_cancel", { p_invite: id });
 export const removeMember = (user: string) => call("team_remove", { p_user: user });
 
-/** Kişinin değişen yanlarını sırayla yazar; ilk rette durur (sonrakiler yazılmaz). */
-export async function saveMember(member: TeamMember, next: Pick<TeamMember, "role" | "modules" | "parts">): Promise<TeamResult> {
+export type MemberSide = "modules" | "parts" | "role";
+/** `saved` / `left`: yarıda kaldıysa yazılanlar ve yazılmayanlar. */
+export type SaveResult = { ok: true } | { ok: false; code: TeamFailure; saved: MemberSide[]; left: MemberSide[] };
+
+/**
+ * Kişinin değişen yanlarını sırayla yazar; ilk rette durur. Önce kısıtlar, EN SON rol: yarıda kalırsa kişi geniş rolü kısıtsız almış olmaz.
+ */
+export async function saveMember(member: TeamMember, next: Pick<TeamMember, "role" | "modules" | "parts">): Promise<SaveResult> {
   const same = (a: Grant, b: Grant): boolean => JSON.stringify(a && [...a].sort()) === JSON.stringify(b && [...b].sort());
-  const steps: (() => Promise<TeamResult>)[] = [];
-  if (next.role !== member.role) steps.push(() => call("team_set_role", { p_user: member.id, p_role: next.role }));
-  if (!same(next.modules, member.modules)) steps.push(() => call("team_set_modules", { p_user: member.id, p_modules: next.modules }));
-  if (!same(next.parts, member.parts)) steps.push(() => call("team_set_parts", { p_user: member.id, p_parts: next.parts }));
-  for (const step of steps) {
-    const r = await step();
-    if (!r.ok) return r;
+  const steps: [MemberSide, () => Promise<TeamResult>][] = [];
+  if (!same(next.modules, member.modules)) steps.push(["modules", () => call("team_set_modules", { p_user: member.id, p_modules: next.modules })]);
+  if (!same(next.parts, member.parts)) steps.push(["parts", () => call("team_set_parts", { p_user: member.id, p_parts: next.parts })]);
+  if (next.role !== member.role) steps.push(["role", () => call("team_set_role", { p_user: member.id, p_role: next.role })]);
+  const sides = steps.map(([side]) => side);
+  for (const [i, [, write]] of steps.entries()) {
+    const r = await write();
+    if (!r.ok) return { ok: false, code: r.code, saved: sides.slice(0, i), left: sides.slice(i) };
   }
   return { ok: true };
 }

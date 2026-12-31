@@ -148,7 +148,8 @@
     "rol": "Rol",
     "secilenler": "Seçtiklerim",
     "siz": "Siz",
-    "tumModuller": "Bütün modüller"
+    "tumModuller": "Bütün modüller",
+    "yarimKaldi": "{{neden}} Kaydedilen: {{olanlar}}. Kaydedilmeyen: {{kalanlar}}."
   },
   "eslesmisCihazlar": {
     "aciklama": "Bu cihaza eşleştirme koduyla bağlanan telefonlar ve tarayıcılar. Kaldırılan cihaz yeniden kod girmeden hasta verisine ulaşamaz; ACİL DURDUR her cihazdan çalışmaya devam eder.",

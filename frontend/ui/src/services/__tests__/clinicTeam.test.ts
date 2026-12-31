@@ -59,15 +59,17 @@ it("KRİTİK: üyenin yalnız değişen yanı yazılır; «tamamı» null, «hi�
   expect(server.writes()).toEqual([]);
   await saveMember(tekin, { role: "researcher", modules: null, parts: [] });
   expect(server.writes()).toEqual([
-    ["team_set_role", { p_user: "tekin", p_role: "researcher" }], ["team_set_modules", { p_user: "tekin", p_modules: null }], ["team_set_parts", { p_user: "tekin", p_parts: [] }],
+    ["team_set_modules", { p_user: "tekin", p_modules: null }], ["team_set_parts", { p_user: "tekin", p_parts: [] }], ["team_set_role", { p_user: "tekin", p_role: "researcher" }],
   ]);
 });
 
-it("KRİTİK: ilk rette durur, sonrakiler yazılmaz", async () => {
+it("KRİTİK: ilk rette durur; rol EN SON yazıldığı için kısıt yazılamadıysa geniş rol de yazılmaz; nerede kaldığı bildirilir", async () => {
   const [, tekin] = (await team()).members;
+  server.replies.team_set_parts = () => NO_REPLY;
+  expect(await saveMember(tekin, { role: "clinic_admin", modules: [], parts: [] })).toEqual({ ok: false, code: "offline", saved: ["modules"], left: ["parts", "role"] });
+  expect(server.writes().map(([n]) => n)).toEqual(["team_set_modules", "team_set_parts"]);
   server.replies.team_set_role = () => refused("last_admin");
-  expect(await saveMember(tekin, { role: "researcher", modules: [], parts: [] })).toEqual({ ok: false, code: "last_admin" });
-  expect(server.writes()).toHaveLength(1);
+  expect(await saveMember(tekin, { ...tekin, role: "clinic_admin" })).toEqual({ ok: false, code: "last_admin", saved: [], left: ["role"] });
 });
 
 it("çağırma, geri alma, çıkarma ve yanıt doğru işlevi doğru alanlarla çağırır", async () => {

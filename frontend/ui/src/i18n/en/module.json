@@ -11,6 +11,7 @@
     "notGiven": "Your clinic has {{ad}}, but it is not open for you. Ask your clinic administrator to open it.",
     "notInClinic": "Your clinic does not have {{ad}}. Talk to your clinic administrator.",
     "notInClinicAdmin": "Your clinic does not have {{ad}}. Write to our support team to have it added.",
+    "personal": "This action has been turned off for your account specifically. Talk to your clinic administrator.",
     "readOnly": "Read only: your past results are open, new analyses are closed.",
     "role": "Your role in the clinic does not cover this action. If you need it, ask your clinic administrator to change your role.",
     "roleList": "Your role in the clinic does not cover this action. It is open to these roles: {{roller}}.",

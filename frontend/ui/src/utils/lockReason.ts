@@ -45,6 +45,7 @@ export function lockText(t: TFunction, lock: AccessRefusal, view: AccessInfo | n
     case "forbidden": {
       if (clinicless) return t("module.lock.noClinic");
       const roles = (lock.permission && view?.rolesOf[lock.permission]) || [];
+      if (view?.role && roles.includes(view.role)) return t("module.lock.personal"); // rolü yeterli, izin bu kişide kapatılmış
       return roles.length ? t("module.lock.roleList", { roller: roles.map((r) => roleName(t, r)).join(", ") }) : t("module.lock.role");
     }
     default: return licenseText(t, lock, view?.role === "clinic_admin", clinicless);

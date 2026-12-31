@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import i18n, { type TFunction } from "i18next";
 import { CloudOff, RefreshCw, UserRound } from "lucide-react-native";
 import { InviteForm } from "@/components/domain/team/InviteForm";
 import { MemberEditor } from "@/components/domain/team/MemberEditor";
@@ -22,12 +22,14 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { platformConfirm } from "@/services/apiClient";
 import {
-  cancelInvite, inviteMember, readTeam, removeMember, saveMember, teamFailureText, type Team, type TeamFailure, type TeamInvite, type TeamMember, type TeamResult,
+  cancelInvite, inviteMember, readTeam, removeMember, saveMember, teamFailureText, type MemberSide, type SaveResult, type Team, type TeamFailure, type TeamInvite, type TeamMember, type TeamResult,
 } from "@/services/clinicTeam";
 import { emitToast } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { tarihMetni } from "@/utils/dateFormat";
 
+/** Tek istek ya da kişinin kaydı (o yarıda kalabilir). */
+type Outcome = TeamResult | SaveResult;
 type Busy = "save" | "remove" | "invite" | `cancel:${string}`;
 
 export function MyTeamPanel() {
@@ -53,17 +55,20 @@ export function MyTeamPanel() {
   const offline = failure === "offline";
   useNetworkReachability(useCallback(() => { if (offline) void load(); }, [offline, load]));
   /** Değişikliği gönderir; olmadıysa nedeni döner. Liste her durumda yeniden okunur: yanıtı gelmeyen iş sunucuda yapılmış olabilir. */
-  const run = async (what: Busy, work: () => Promise<TeamResult>): Promise<string | null> => {
+  const run = async (what: Busy, work: () => Promise<Outcome>): Promise<string | null> => {
     setBusy(what);
     const r = await work();
-    if (r.ok || r.code !== "offline") await load();
+    if (!r.ok && r.code === "offline") {
+      setFailure("offline");
+      void load(); // yanıt beklenmez: yarı açık ağda düğmeler 20 sn daha dönmesin
+    } else await load();
     setBusy(null);
     if (r.ok) return null;
-    if (r.code === "offline") setFailure("offline");
     if (r.code === "not_allowed") void refreshAccess(); // rolü değişmişse bölüm kendiliğinden kalkar
-    return teamFailureText(t, r.code);
+    const neden = teamFailureText(t, r.code);
+    return "saved" in r && r.saved.length ? t("ayarlar.ekip.yarimKaldi", { neden, olanlar: sideNames(t, r.saved), kalanlar: sideNames(t, r.left) }) : neden;
   };
-  const act = async (what: Busy, work: () => Promise<TeamResult>, done: string): Promise<boolean> => {
+  const act = async (what: Busy, work: () => Promise<Outcome>, done: string): Promise<boolean> => {
     const reason = await run(what, work);
     emitToast(reason ?? done, reason ? "error" : "success");
     return reason === null;
@@ -130,6 +135,12 @@ export function MyTeamPanel() {
       <InviteForm team={team} disabled={offline || (busy !== null && busy !== "invite")} busy={busy === "invite"} onInvite={invite} />
     </>
   );
+}
+
+/** "modüller, rol" */
+function sideNames(t: TFunction, sides: readonly MemberSide[]): string {
+  const names: Record<MemberSide, string> = { modules: t("ayarlar.ekip.moduller"), parts: t("ayarlar.ekip.analizler"), role: t("ayarlar.ekip.rol") };
+  return sides.map((side) => names[side].toLocaleLowerCase(i18n.language)).join(", ");
 }
 
 /** "Bütün modüller", "2 modül · analizler kısıtlı", "Modül yok". */

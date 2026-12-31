@@ -91,6 +91,12 @@ describe("cümle", () => {
   });
 });
 
+it("KRİTİK: izin kişiye özel kapatıldıysa «şu rollere açık» denmez (kişinin rolü zaten listede)", () => {
+  const v = view({ role: "veterinarian", permissions: ["patient.write"], denied: ["record.delete"] });
+  expect(say({ permission: "record.delete" }, v)).toBe("Bu işlem hesabınızda size özel olarak kapatılmış. Klinik yöneticinizle görüşün.");
+  expect(say({ permission: "record.delete" }, v, "en")).toBe("This action has been turned off for your account specifically. Talk to your clinic administrator.");
+});
+
 it("eski sonuçlar yalnız parça ve rol kilidinde açık kalır", () => {
   const base = { reason: null, until: null, module: null, part: null, permission: null };
   expect((["sign_in_required", "clinic_inactive", "forbidden", "module_not_licensed", "part_not_licensed"] as const).filter((code) => readOnlyLock({ ...base, code }))).toEqual(["forbidden", "part_not_licensed"]);
