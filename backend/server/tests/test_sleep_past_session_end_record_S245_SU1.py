@@ -545,8 +545,12 @@ def test_V4_kisa_takilmada_neden_KART_ZAMAN_ASIMI_uyku_DEGIL(duzen, yol):
 
 
 def test_V4_seans_disinda_calistirilan_bobinin_kosusu_da_KARTIN_kestigi_an(duzen):
+    from pemf_backend.session import coil_run_tracker
+
     _satir, _sure, kosu = _yoldan_kapat(duzen, "acil_durdur", [(True, UYKU_SN)], bobin=2)
     assert kosu == pytest.approx(4.5, abs=0.5)
+    # satırı seans kapanışı da kapatır; koşu kapanışı hata verirse koşu bellekte açık kalır ve sonraki seansa sızar
+    assert 2 not in coil_run_tracker._active_coil_runs, "koşu bellekte açık kaldı"
 
 
 @pytest.mark.parametrize("sebep, durum", [("donanim-reddi", "HARDWARE_REJECTED"), ("iptal", "cancelled")])
