@@ -30,6 +30,7 @@ import time
 import pytest
 
 from pemf_testkit.shared.TD1_board_compat_Y68 import YENI_KIMLIK, _besle, _uyum_olaylari, cekirdek
+from pemf_testkit.time_limit import DUZENEK_SN
 
 #: Tezgâh kanıtındaki GERÇEK satırlar (`tz13\kanit\kok_f_backend_service.log`, `A8_*.txt`, `C6_*`).
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
@@ -329,7 +330,7 @@ def isci(monkeypatch, hizli):
         assert core.baglanti[-1:] == [True], f"aparat: bağlantı kurulmadı {core.baglanti}"
         # Bağlantı göstergesi READY satırında "bağlı" olur; doğrulama yoklaması (kimlik sorgusu + ≤ 3 sıfır-duty) ondan
         # SONRA biter → kararı en çok 3 sn bekle (tabanda karar hiç değişmez → test süre dolunca ölçer).
-        bitis = time.monotonic() + 3.0
+        bitis = time.monotonic() + DUZENEK_SN
         while time.monotonic() < bitis and not any(
             t == "hardware.stm.uyum" and v.get("neden") in ("paket yanıtı", "kimlik sorgusu", "el sıkışma doğrulaması")
             for t, v in core.olaylar
@@ -341,7 +342,7 @@ def isci(monkeypatch, hizli):
     yield _kos
     for core, t in calisan:
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
 
 
 def test_KRITIK_ESKI_firmwareli_kart_baglaninca_HEMEN_uyumsuz_seans_beklenmez(isci):

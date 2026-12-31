@@ -17,6 +17,9 @@ import time
 import numpy as np
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
+
 
 class _Kamera:
     kilit = threading.Lock()
@@ -78,24 +81,15 @@ def kk(monkeypatch):
     kk.canli_durdur(bekle_sn=5.0)
 
 
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return kosul()
-
-
 def test_KRITIK_canli_ACILIRKEN_AI_Pro_kamera_ac_canliyi_KAPATIR_iki_kamera_ACIK_kalmaz(kk):
     _Kamera.acilis_sn = 0.6
     t = threading.Thread(target=kk.canli_baslat, daemon=True)
     t.start()
-    assert _Kamera.acilisa_girdi.wait(5), (
+    assert _Kamera.acilisa_girdi.wait(DUZENEK_SN), (
         "aparat: canlı başlatma kamerayı açmaya başlamadı"
     )  # açıyor, henüz kayıtlı değil
     cap, _ = kk.kamera_ac()
-    t.join(5)
+    t.join(DUZENEK_SN)
     try:
         assert not kk.canli_acik(), "AI Pro kamerayı açtıktan SONRA canlı oturum da AÇIK — iki okuyucu aynı kamerada"
         assert _Kamera.en_cok_acik == 1, f"aynı anda {_Kamera.en_cok_acik} VideoCapture açık"
@@ -157,7 +151,7 @@ def test_KRITIK_AI_Pro_kamera_ac_ASILI_canli_acilisini_SINIRLI_bekler(kk, monkey
     _Kamera.sifirla(sira=(3.0,))  # 1. açılış (canlı) 3 sn asılı; AI Pro'nunki hızlı
     t = threading.Thread(target=kk.canli_baslat, daemon=True)
     t.start()
-    assert _Kamera.acilisa_girdi.wait(5), "aparat: canlı başlatma kamerayı açmaya başlamadı"
+    assert _Kamera.acilisa_girdi.wait(DUZENEK_SN), "aparat: canlı başlatma kamerayı açmaya başlamadı"
     t0 = time.monotonic()
     cap, _ = kk.kamera_ac()
     sure = time.monotonic() - t0

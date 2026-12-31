@@ -42,7 +42,10 @@ from pemf_testkit.shared.Y176_green_suite_stamp import (
 KOK = kok()
 YAYINDAKI = KOK / "assets" / "release" / "manifest.json"
 
-pytestmark = pytest.mark.skipif((GIT is None) and not capraz.ZORUNLU, reason="git gerekir (damga HEAD'e bağlıdır)")
+pytestmark = [
+    pytest.mark.skipif((GIT is None) and not capraz.ZORUNLU, reason="git gerekir (damga HEAD'e bağlıdır)"),
+    pytest.mark.gercek_saat,  # damgayı pwsh yazar, yaşını Python alt süreci ölçer
+]
 
 
 def _zipler(dizin: Path, isaret: bytes = b"APP") -> None:
@@ -143,8 +146,8 @@ def test_KARSIT_gecerli_damga_ile_YAZAR(depo):
     [
         ({"kip": "DAR"}, "kipi TAM degil"),
         ({"head": "0" * 40}, "baska bir HEAD"),
-        ({"zaman": int(time.time()) - 25 * 3600}, "BAYAT"),
-        ({"zaman": int(time.time()) + 3600}, "GELECEKTE"),
+        ({"zaman": -25 * 3600}, "BAYAT"),
+        ({"zaman": 3600}, "GELECEKTE"),
         ({"zaman": "dun"}, "zamani yok / bozuk"),
     ],
     ids=["kip_dar", "baska_head", "bayat_25sa", "gelecek", "zaman_bozuk"],
@@ -152,6 +155,10 @@ def test_KARSIT_gecerli_damga_ile_YAZAR(depo):
 def test_KRITIK_gecersiz_damga_RED(depo, ek, neden):
     once = _onceki_yaz(depo).read_bytes()
     _zipler(depo / "assets" / "release")
+    if isinstance(
+        ek.get("zaman"), int
+    ):  # şimdiye göre: toplama anında hesaplanan "bir saat sonrası" uzun süitte geçmişte kalır
+        ek = {"zaman": int(time.time()) + ek["zaman"]}
     _damga_yaz(depo, **ek)
     r = _manifest(depo)
     assert r.returncode == 1 and neden in r.stderr, f"rc={r.returncode} beklenen neden '{neden}'\n{r.stderr[-800:]}"

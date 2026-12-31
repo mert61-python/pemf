@@ -16,6 +16,8 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture()
 def acilis(monkeypatch):
@@ -53,5 +55,5 @@ def test_KRITIK_INCD21_acilis_yara_modelini_ISITMAZ_modul_acilinca_isinir(acilis
         assert not any(t.name == "scratch-warmup" for t in threading.enumerate())
         r = c.post("/api/ai/vision/scratch/isit", json={})  # KARŞIT KANIT: aynı süreçte modül ucu ısıtır
         assert r.status_code == 200 and r.json()["durum"] == "hazirlaniyor", r.text
-        assert isindi.wait(5)
+        assert isindi.wait(DUZENEK_SN)
     assert cagri == ["scratch-isit"]

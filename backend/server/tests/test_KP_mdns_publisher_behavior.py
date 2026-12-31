@@ -14,7 +14,10 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+import zeroconf  # noqa: F401 — paket yüklü olsun: yokluğu denenen alt modülü kendisi de yükler, dosya tek başına koşunca düşüyordu
 from pemf_backend.network import mdns_service as ms
+
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 class _Zc:
@@ -125,7 +128,7 @@ def test_baslat_durdur_kollari(monkeypatch, zc, caplog):
     s = ms.MDNSService()
     monkeypatch.setattr(s, "_ip_monitor_loop", lambda: calisti.append(1))
     assert s.start() is True and s.is_running()
-    s._ip_monitor_thread.join(5)
+    s._ip_monitor_thread.join(DUZENEK_SN)
     assert calisti == [1]
     assert s.start() is True and calisti == [1], "zaten çalışırken ikinci izleyici açıldı"
     s._zeroconf, s._service_info = zc.zc, "bilgi"

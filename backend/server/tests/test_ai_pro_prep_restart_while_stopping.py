@@ -18,16 +18,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 BASLAT, DURDUR = "/api/ai/pro/hazirlik/baslat", "/api/ai/pro/hazirlik/durdur"
-
-
-def _bekle(kosul, sure=10.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.01)
-    return False
 
 
 class _Adim:
@@ -122,6 +115,7 @@ def test_KRITIK_olcum_surerken_durdurulup_yeniden_baslatilan_hazirlik_TEK_kamera
     o.iste(BASLAT, organ_id=5)
     yeni = o.air._ai_hazirlik_thread
     assert yeni is not eski and o.durum()["hazirlikActive"] is True
+    _bekle(lambda: o.kamera.acilan == 1)
     time.sleep(0.3)
     assert o.kamera.acilan == 1, "eski önizleme kamerayı bırakmadan yenisi açtı"
     o.olcum.izin.set()

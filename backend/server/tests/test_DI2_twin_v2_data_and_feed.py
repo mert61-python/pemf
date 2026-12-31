@@ -24,6 +24,7 @@ import types
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = str(kok())
 KAL = os.path.join(KOK, "backend", "server", "tests", "data", "focus_calib_example.json")
@@ -417,7 +418,7 @@ def test_KRITIK_DI2_yayin_DONGU_son_abonede_biter_hata_DONGUYU_oldurmez(monkeypa
     assert "ikiz_sensor" in giden
     is_ = y._is
     y.abone(w, False)
-    is_.join(5)
+    is_.join(DUZENEK_SN)
     assert not is_.is_alive() and y._is is None and y._geo_kimlik is None and y._hedef_ozet is None
 
 

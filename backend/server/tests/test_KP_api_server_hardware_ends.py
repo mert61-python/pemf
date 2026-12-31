@@ -23,6 +23,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
 
 DUTY_NACK_1 = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800000 max_milli=500000 kip=bipolar"
@@ -177,7 +178,7 @@ def test_reset_STM_sifirlamasi_PATLASA_da_ESP_STOP_yayini_denenir(ortam, monkeyp
     r = ortam.c.post("/api/hardware/reset_pwm")
     assert r.json()["status"] == "success"
     for t in [t for t in threading.enumerate() if t.name == "hw-reset-pwm"]:
-        t.join(5)
+        t.join(DUZENEK_SN)
     assert hc.cagri == [("stop_all_coils",)]
     assert ortam.mqtt == [(f"pemf/coil/{i}/control", "stop") for i in sorted(TUM_ESP)]
 

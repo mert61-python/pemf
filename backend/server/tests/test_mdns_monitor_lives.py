@@ -29,6 +29,8 @@ import threading
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _SahteZeroconf:
     def __init__(self):
@@ -162,7 +164,7 @@ def test_KARSIT_KANIT_stop_dongunun_disina_cikarir(md, monkeypatch):
 
     t = threading.Thread(target=_kos, daemon=True)
     t.start()
-    assert bitti.wait(5.0), "stop() sonrasi dongu DEVAM ETTI (sonsuz retry)"
+    assert bitti.wait(DUZENEK_SN), "stop() sonrasi dongu DEVAM ETTI (sonsuz retry)"
 
 
 if __name__ == "__main__":

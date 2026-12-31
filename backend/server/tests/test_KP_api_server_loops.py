@@ -29,6 +29,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pemf_testkit import PLUGIN_YOLU
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
 
 
@@ -106,7 +107,7 @@ def ortam(monkeypatch):
         yield SimpleNamespace(a=a, ls=ls, yayin=yayin, bildirim=bildirim, mqtt=mqtt)
     finally:
         for t in [t for t in threading.enumerate() if t.name in ("kvkk-vacuum", "BrokerKimlikSondasi")]:
-            t.join(5)
+            t.join(DUZENEK_SN)
         with seans_kilidi:
             a._active_session.clear()
             a._active_session.update(seans_once)

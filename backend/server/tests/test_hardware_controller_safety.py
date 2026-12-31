@@ -21,6 +21,7 @@ from pemf_backend.device.hardware_controller import (
 )
 from pemf_backend.device.stm32_protocol_limits import DURATION_MAX_MINUTES
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import TUM_STM
 
 #: D1.05 (B-10.42): bobin kümesi TOPOLOJİDEN (`live_state.STM_COIL_IDS`) — literal 1..5 aralığı
@@ -52,7 +53,7 @@ def hw():
     c = HardwareController(_FakeCore())
     # keep-alive thread'ini durdur → testler _tick'i DETERMİNİSTİK sürsün (arka-plan yarışı yok).
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         yield c
     finally:
@@ -358,7 +359,7 @@ def test_KRITIK_core_YOKKEN_stop_all_coils_False_doner():
     """Core/kuyruk hiç yoksa STM'e tek bayt gitmez. Eskiden bu da True dönüyordu."""
     c = HardwareController(None)
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         assert c.stop_all_coils() is False
     finally:

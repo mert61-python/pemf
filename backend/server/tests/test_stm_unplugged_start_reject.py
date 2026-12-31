@@ -47,6 +47,8 @@ import pytest
 from pemf_backend.device import live_state
 from pemf_backend.device.hardware_controller import HardwareController
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _FakeCore:
     def __init__(self):
@@ -58,7 +60,7 @@ def hw():
     c = HardwareController(_FakeCore())
     # keep-alive thread'i DURDURULUR → kuyruk sayımı deterministik olur.
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     yield c
     c.stop()
 

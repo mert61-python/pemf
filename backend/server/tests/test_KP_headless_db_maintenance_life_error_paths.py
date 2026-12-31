@@ -28,6 +28,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 _LOG = "pemf_backend.maintenance.headless_db_maintenance"
 _MB = 1024 * 1024
 _Kullanim = collections.namedtuple("_Kullanim", "total used free")  # shutil.disk_usage dönüş biçimi
@@ -240,7 +242,7 @@ def test_start_IKINCI_cagrida_ikinci_is_parcacigi_ACMAZ_stop_SUREN_turu_BEKLER_d
     serbest = None
     w.start()
     try:
-        assert giris.wait(5), "döngü disk denetimine girmedi"
+        assert giris.wait(DUZENEK_SN), "döngü disk denetimine girmedi"
         ilk = w._thread
         w.start()
         assert w._thread is ilk and ilk.daemon
@@ -249,7 +251,7 @@ def test_start_IKINCI_cagrida_ikinci_is_parcacigi_ACMAZ_stop_SUREN_turu_BEKLER_d
         # Tur, stop() join'e GİRDİKTEN 0,15 sn sonra serbest kalır (stop'tan sonra da süren yedek/bakım turu) → kısa bütçeli
         # bir join turu beklemeden döner; stop() turun bitmesini beklemeli.
         def _serbest_birak():
-            if join_basladi.wait(5):
+            if join_basladi.wait(DUZENEK_SN):
                 time.sleep(0.15)
             kapi.set()
 
@@ -270,7 +272,7 @@ def test_start_IKINCI_cagrida_ikinci_is_parcacigi_ACMAZ_stop_SUREN_turu_BEKLER_d
         if w._thread is not None:
             w._thread.join(10)
         if serbest is not None:
-            serbest.join(5)
+            serbest.join(DUZENEK_SN)
 
 
 # ───────────────────────────── modül düzeyi başlat / durdur ─────────────────────────────

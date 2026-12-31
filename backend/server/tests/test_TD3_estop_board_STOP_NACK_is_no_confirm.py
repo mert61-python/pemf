@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import pytest
 
 import pemf_testkit
+from pemf_testkit.time_limit import DUZENEK_SN
 
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
@@ -242,7 +243,7 @@ def ortam(monkeypatch):
         except Exception:
             pass
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
     with ls._live_state_lock:
         for k, v in eski.items():
             ls._live_state[k] = v
@@ -364,7 +365,7 @@ def test_KARSIT_T2D1_gec_gelen_tum_sifir_ACK_teyidi_VERIR(ortam):
 
     o.core._publish_event = _yonlendir
     o.kart.sessiz.clear()
-    bitis = time.monotonic() + 3.0
+    bitis = time.monotonic() + DUZENEK_SN
     while time.monotonic() < bitis and not o.ls._live_state["estopTeyit"]["teyitli"]:
         time.sleep(0.05)
     assert o.ls._live_state["estopTeyit"]["teyitli"] is True, o.ls._live_state["estopTeyit"]

@@ -27,6 +27,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 
 class _AcikCap:
     def isOpened(self):  # noqa: N802  (OpenCV adı)
@@ -126,15 +128,6 @@ def env(monkeypatch):
     with apis._session_lock:
         apis._active_session.clear()
         apis._active_session.update(sess_snap)
-
-
-def _bekle(kosul, sn=5.0):
-    son = time.time() + sn
-    while time.time() < son:
-        if kosul():
-            return True
-        time.sleep(0.03)
-    return False
 
 
 def test_KRITIK_model_KAMERADAN_ONCE_yuklenir(env):

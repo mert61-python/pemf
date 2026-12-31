@@ -19,6 +19,7 @@ import time
 import pytest
 
 from pemf_testkit.shared.stm_reject_watchdog_stop_session import _estop_bekle, ortam  # noqa: F401
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 @pytest.fixture(autouse=True)
@@ -54,13 +55,6 @@ def _olaylari_dinle():
     gelen: list = []
     assert eb.subscribe("session.*", lambda e: gelen.append((e.event_type, e.data)), "test.shp21")
     return gelen
-
-
-def _bekle(kosul, sure=5.0):
-    bitis = time.monotonic() + sure
-    while time.monotonic() < bitis and not kosul():
-        time.sleep(0.02)
-    return kosul()
 
 
 def _watchdog(veri):
@@ -234,7 +228,7 @@ def test_KRITIK_INCD32_uyku_olayi_ACIL_DURDURDAN_SONRA_ve_yayincinin_is_parcacig
         {"message": "Watchdog Timeout", "bosluk_ms": 90_000, "surus_bitti_mono": mono + 300.0},
     )
     gecen = time.monotonic() - t0
-    assert _bekle(lambda: any(t == "olay" for t, _ in sira), 5.0), "uyku olayı yayınlanmadı"
+    assert _bekle(lambda: any(t == "olay" for t, _ in sira)), "uyku olayı yayınlanmadı"
     assert [t for t, _ in sira][:2] == ["estop", "olay"], f"olay ACİL DURDUR'dan ÖNCE yayınlandı: {sira}"
     assert [i for t, i in sira if t == "olay"][0] != yayinci, (
         "abone yayıncının (HWSender / okuyucu) iş parçacığında koştu"

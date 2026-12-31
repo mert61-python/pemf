@@ -29,6 +29,8 @@ from golden.artifact import ckd_eserleri as _ckd_eserleri
 from golden.artifact import eser_var_mi as _eser_var_mi
 from golden.artifact import zorunlu_mu as _zorunlu_mu
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 _MODEL_VAR = _eser_var_mi(*_ckd_eserleri())
 gercek_model_gerekir = pytest.mark.skipif(
     not _MODEL_VAR and not _zorunlu_mu(),
@@ -149,5 +151,5 @@ def test_HATA_yolunda_da_KURESEL_durum_geri_yuklenir_ve_kilit_BIRAKILIR(monkeypa
     assert _durum_esit(once, np.random.get_state()), (
         "açıklayıcı hata verdiğinde küresel np.random durumu çağrı öncesine DÖNMEDİ (hata yolunda set_state yok)"
     )
-    assert ihd._SHAP_RNG_KILIDI.acquire(timeout=2), "açıklayıcı hata verdiğinde kilit BIRAKILMADI"
+    assert ihd._SHAP_RNG_KILIDI.acquire(timeout=DUZENEK_SN), "açıklayıcı hata verdiğinde kilit BIRAKILMADI"
     ihd._SHAP_RNG_KILIDI.release()

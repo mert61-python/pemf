@@ -21,6 +21,7 @@ from pemf_testkit.shared.stm_absent_log_on_state_change_summary_D210 import (  #
     _metinler,
     ortam,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 def test_KRITIK_k5c_el_sikisma_ZAMAN_ASIMI_sonrasi_ayni_acilis_hatasi_YENIDEN_bir_kez_gorunur(ortam, monkeypatch):
@@ -66,7 +67,7 @@ def test_KRITIK_k5c_el_sikisma_ZAMAN_ASIMI_sonrasi_ayni_acilis_hatasi_YENIDEN_bi
         for c in baglantilar:
             c.close()
         sunucu.close()
-        is_parcacigi.join(timeout=5)
+        is_parcacigi.join(timeout=DUZENEK_SN)
     m = _metinler(ortam)
     assert baglantilar, "aparat: port hiç açılmadı (el sıkışma denenmedi):\n" + "\n".join(m)
     basarisiz = [x for x in m if "Bağlantı başarısız" in x]

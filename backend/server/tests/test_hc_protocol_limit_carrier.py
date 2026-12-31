@@ -24,6 +24,7 @@ import zlib
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 
@@ -55,7 +56,7 @@ def hc():
     c = HardwareController(_SahteCore())
     # keep-alive thread'i durur → kuyruktaki paketler yalnız test edilen çağrıdan gelir.
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         yield c
     finally:

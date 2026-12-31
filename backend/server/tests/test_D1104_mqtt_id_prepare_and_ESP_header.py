@@ -25,6 +25,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 FW = KOK / "firmware"
@@ -278,7 +279,7 @@ def test_KRITIK_ESP_acik_HAZIRLANMAMIS_broker_acilista_UYARILIR(mk, tmp_path, mo
         try:
             with caplog.at_level("WARNING"):
                 api._start_mqtt_for_api()
-                son = time.monotonic() + 5.0
+                son = time.monotonic() + DUZENEK_SN
                 while time.monotonic() < son and any(t.name == "BrokerKimlikSondasi" for t in threading.enumerate()):
                     time.sleep(0.05)
         finally:

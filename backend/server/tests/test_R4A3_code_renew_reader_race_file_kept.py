@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture
 def k():
@@ -118,7 +120,7 @@ def test_KRITIK_uc_okuyucu_aralıksiz_yoklarken_yenileme_HATASIZ_ve_ekran_SIR_il
     finally:
         dur.set()
         for t in ts:
-            t.join(5)
+            t.join(DUZENEK_SN)
     assert (hata, farkli) == (0, 0), f"paylaşım hatası (takas 503) {hata} · ekran ≠ sır {farkli} / 120"
 
 

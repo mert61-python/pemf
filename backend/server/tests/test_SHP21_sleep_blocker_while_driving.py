@@ -18,6 +18,8 @@ import pytest
 from pemf_backend.device import liveness_guard as cb
 from pemf_backend.device import sleep_blocker as uo
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _Saat:
     def __init__(self, t: float = 1000.0):
@@ -112,7 +114,7 @@ def test_KRITIK_gercek_is_parcacigi_TUT_ve_BIRAK_AYNI_is_parcaciginda_durdurunca
     o = uo.UykuOnleyici(cagri=cagri, tur_s=0.02)
     try:
         o.surus_goruldu()
-        bitis = time.monotonic() + 5
+        bitis = time.monotonic() + DUZENEK_SN
         while not cagri.bayraklar and time.monotonic() < bitis:
             time.sleep(0.01)
         assert cagri.bayraklar[:1] == [0x80000003]
@@ -213,7 +215,7 @@ def test_surus_BITINCE_is_parcacigi_kendisi_birakir_durdur_ikinci_kez_BIRAK_cagi
     o = uo.UykuOnleyici(cagri=cagri, saat=saat, tur_s=0.02)
     try:
         o.surus_goruldu()
-        bitis = time.monotonic() + 5
+        bitis = time.monotonic() + DUZENEK_SN
         while cagri.bayraklar != [0x80000003] and time.monotonic() < bitis:
             time.sleep(0.01)
         saat.t += uo.BIRAK_S + 1  # sürüş bitti (RUN yok)

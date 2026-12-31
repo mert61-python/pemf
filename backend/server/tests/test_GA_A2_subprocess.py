@@ -22,6 +22,8 @@ import time
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 def test_KRITIK_GA_alt_surec_KOMUT_donmus_ve_kaynak(monkeypatch):
     from pemf_backend.common import subprocesses
@@ -216,7 +218,7 @@ def test_KRITIK_GA_JsonSatirSureci_OLU_surec_ve_YAZMA_hatasi_None():
             break
         time.sleep(0.01)
     surecler[0]._bitir()  # süreç yanıt vermeden öldü → akış biter
-    t.join(5)
+    t.join(DUZENEK_SN)
     assert surec_bitir == [None] and not j.calisiyor()
     j2 = JsonSatirSureci(["x"], baslatici=lambda k: _SahteSurec(lambda i: {"x": 1}, yazma_hatasi=True))
     assert j2.istek({"n": 1}, 5) is None and not j2.calisiyor()

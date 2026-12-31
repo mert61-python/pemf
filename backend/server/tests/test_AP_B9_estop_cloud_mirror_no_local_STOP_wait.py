@@ -18,6 +18,8 @@ import time
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture
 def api(monkeypatch):
@@ -58,7 +60,7 @@ def test_KRITIK_ASILI_bulut_aynasi_yerel_STOPu_GECIKTIRMEZ(api, monkeypatch):
         t0 = time.monotonic()
         api._emergency_stop_all(reason="ap-b9", kalici=False)
         sure = time.monotonic() - t0
-        assert basladi.wait(5), "bulut aynası hiç başlamadı — senaryo kurulamadı (test kör)"
+        assert basladi.wait(DUZENEK_SN), "bulut aynası hiç başlamadı — senaryo kurulamadı (test kör)"
         assert sure < 5.0, f"_emergency_stop_all asılı bulut aynasını BEKLEDİ ({sure:.1f} sn)"
         assert not birak.is_set()
         assert olaylar[0] == "stm_stop", f"STM STOP bulut aynasından ÖNCE gitmeli: {olaylar}"

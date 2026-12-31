@@ -38,6 +38,7 @@ from pemf_testkit.shared.board_check_Y809 import (  # noqa: F401 — `o` / `ciha
 from pemf_testkit.shared.firmware_auto_preconditions_Y80_Y81_Y82_LN import _ac, _yeni_surec, ortam  # noqa: F401
 from pemf_testkit.stlink_fake import TEK_SN
 from pemf_testkit.stlink_fake import liste as stlink_liste
+from pemf_testkit.time_limit import bekle
 
 # ══ (a) uygulamayla gelen kural + imaj ═══════════════════════════════════════════════════════════════════════════════════════════
 
@@ -464,6 +465,7 @@ def test_KRITIK_Y809_denetim_surerken_gelen_baglantilar_TEK_denetimde_birlesir_y
         tetik.tak()
     tetik.dur.set()
     assert _bekle(lambda: len(tetik.karar) == 2)
+    bekle(lambda: tetik.karar == [True, False] and tetik.enfazla == 1)
     time.sleep(0.1)
     assert tetik.karar == [True, False] and tetik.enfazla == 1, (
         f"ilk karar 'kart değişti' görmeli, sonrakiler TEK denetimde birleşmeli: {tetik.karar}"
@@ -477,6 +479,7 @@ def test_KRITIK_Y809_seans_bitince_ya_da_kilit_acilinca_denetim_YENIDEN_kosar(te
     tetik.kur()
     tetik.tak()
     assert _bekle(lambda: len(tetik.karar) == 1)
+    bekle(lambda: len(tetik.karar) == 1)
     time.sleep(0.15)
     assert len(tetik.karar) == 1, "engel sürerken denetim yinelendi"
     tetik.engel[0] = ""
@@ -488,10 +491,12 @@ def test_KRITIK_Y809_internet_GELINCE_bir_kez_yeniden_denenir_yayina_ulasilamasa
     tetik.kur()
     tetik.tak()
     assert _bekle(lambda: len(tetik.karar) == 1)
+    bekle(lambda: len(tetik.karar) == 1)
     time.sleep(0.1)
     assert len(tetik.karar) == 1, "internet yokken yinelendi"
     tetik.ls._live_state["internet"] = "online"
     assert _bekle(lambda: len(tetik.karar) == 2), "internet geldi ama ertelenen denetim koşmadı"
+    bekle(lambda: len(tetik.karar) == 2)
     time.sleep(0.15)
     assert len(tetik.karar) == 2, "internet var, yayına ulaşılamıyor → her yoklamada yeniden denendi"
     tetik.ls._live_state["internet"] = "offline"
@@ -513,6 +518,7 @@ def test_KRITIK_Y809_internet_haberi_GELMESE_de_aralikla_denenir_uyumlu_kartta_D
     tetik.kur()
     tetik.tak()
     assert _bekle(lambda: len(tetik.karar) == 2), "aralıklı yeniden deneme yok"
+    bekle(lambda: len(tetik.karar) == 2)
     time.sleep(0.5)
     assert len(tetik.karar) == 2, "uyumlu kart internetsiz klinikte aralıkla yeniden denetleniyor (günlük gürültüsü)"
     tetik.ls._live_state["internet"] = "online"
@@ -528,6 +534,7 @@ def test_KRITIK_Y809_kart_CIKARILINCA_bekleyen_deneme_DUSER_ve_ekran_temizlenir(
     tetik.cikar()
     assert tetik.ls._live_state["kartGuncelleme"]["durum"] is None
     tetik.engel[0] = ""
+    bekle(lambda: len(tetik.karar) == 1)
     time.sleep(0.15)
     assert len(tetik.karar) == 1, "takılı olmayan kart için denetim koştu"
 

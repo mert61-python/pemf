@@ -32,6 +32,7 @@ from pemf_testkit.shared.hwsender_revival_no_stale_RUN import (
     _stop_mu,
     _surulen_bobin,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 
 DENEME = 30
 
@@ -91,7 +92,7 @@ def test_KRITIK_canlandirma_sirasinda_ESTOP_sonrasi_porta_duty_pozitif_YAZILMAZ_
             _bekle(lambda: core._hw_send_queue.empty(), 2.0)
             for t in list(threading.enumerate()):
                 if t.name.startswith("estop-"):
-                    t.join(timeout=5)
+                    t.join(timeout=DUZENEK_SN)
             time.sleep(0.1)
             t_stop = d.durdur_bitti[0]
             sonra = [x for x in d.yazilan[once:] if x[0] > t_stop]

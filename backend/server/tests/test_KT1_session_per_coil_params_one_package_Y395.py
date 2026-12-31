@@ -22,6 +22,7 @@ import time
 import pytest
 
 from pemf_testkit.shared.KT1_session_per_coil_params_one_package_Y395 import _BOBINLER, _govde, ortam
+from pemf_testkit.time_limit import DUZENEK_SN
 
 # bobin → (frekans Hz, duty %, faz °): üç alan da bobinden bobine FARKLI; duty ≤ %50 (çift yönlü tavan, Y221 · Y20)
 _FREKANS = [76.0, 100.0, 107.0, 147.0, 63.0, 88.0, 121.0]
@@ -176,7 +177,7 @@ def test_KARSIT_ESP_acikken_ESP_bobini_KENDI_parametresiyle_yayinlanir(ortam, mo
         json=_govde([b1, ESP_BOBIN], [{"coil_id": ESP_BOBIN, "frequency": 40, "duty": 33, "phase": 210}]),
     )
     assert r.status_code == 200, r.text[:300]
-    t_son = time.monotonic() + 3
+    t_son = time.monotonic() + DUZENEK_SN
     while time.monotonic() < t_son and not any(f"/{ESP_BOBIN}/" in t for t, _p in yayinlar):
         time.sleep(0.02)
     esp = [p for t, p in yayinlar if f"/{ESP_BOBIN}/" in t and p.get("command") == "start"]
@@ -355,7 +356,7 @@ def _blokta_bekleyen(hc, b1):
 
     t = threading.Thread(target=_calis, daemon=True)
     t.start()
-    assert iceride.wait(5), "aparat: blok içine girilmedi"
+    assert iceride.wait(DUZENEK_SN), "aparat: blok içine girilmedi"
     return t, birak
 
 
@@ -375,7 +376,7 @@ def test_KRITIK_blok_SURERKEN_baska_is_parcaciginin_DURDURMASI_beklemez_ve_ANIND
             assert len(hc.core._hw_send_queue.paketler) == 1, "durdurma paketi blok sonunu bekledi"
         finally:
             birak.set()
-            t.join(5)
+            t.join(DUZENEK_SN)
         duty, *_ = paket_coz(hc.core._hw_send_queue.paketler[-1])
     assert duty[b1 - 1] == 0.0, "blok sonu paketi durdurulmuş bobini yeniden sürdü"
 
@@ -396,7 +397,7 @@ def test_KRITIK_blok_SURERKEN_keep_alive_DUZ_tazelemeyi_atlar_DURDURMA_tazelemes
             assert len(hc.core._hw_send_queue.paketler) == 1, "keep-alive durdurma tazelemesini blok yüzünden ATLADI"
         finally:
             birak.set()
-            t.join(5)
+            t.join(DUZENEK_SN)
         assert len(hc.core._hw_send_queue.paketler) == 2, "blok sonu paketi gitmedi"
         hc._tick()
         assert len(hc.core._hw_send_queue.paketler) == 3, "blok bittikten sonra keep-alive tazelemesi dönmedi"

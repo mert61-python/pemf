@@ -53,11 +53,14 @@ def _cikarim_yuklenir(monkeypatch, meipass: Path) -> bool:
     import pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease as kd
 
     monkeypatch.setattr(kd, "THIS_DIR", meipass / MODUL)  # donmuşta modül dizini
+    kd.load_model.cache_clear()  # önceki testin yüklediği sağlam model "yüklendi" dedirtmesin
     try:
         kd.load_model("ExtraTrees")
         return True
     except Exception:
         return False
+    finally:
+        kd.load_model.cache_clear()  # geçici klasörün modeli sonraki teste kalmasın
 
 
 @pytest.mark.parametrize("profilde_saglam", [False, True], ids=["kokte_yok", "kokte_SAGLAM_kopya"])

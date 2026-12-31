@@ -14,6 +14,8 @@ import time
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
 
@@ -117,4 +119,4 @@ def cekirdek(monkeypatch):
         yield core, kart
     finally:
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)

@@ -27,6 +27,8 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 #: Hata açıldıktan sonra beklenen ek tur ve süre üst sınırı.
 EK_TUR = 3
 SURE_S = 5.0
@@ -263,15 +265,6 @@ DONGULER = {
     "db_bakim": _db_bakim,
     "mdns_ip_izleyici": _mdns,
 }
-
-
-def _bekle(kosul, sure=SURE_S) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.005)
-    return kosul()
 
 
 @pytest.fixture()

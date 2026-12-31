@@ -19,6 +19,7 @@ import threading
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 @pytest.fixture
@@ -69,7 +70,7 @@ def test_KRITIK_c_ESZAMANLI_iki_start_yalniz_BASLAYANIN_onayi_tuketilir(o):
     yanit: dict = {}
 
     def _baslat(pid):
-        kapi.wait(5)
+        kapi.wait(DUZENEK_SN)
         yanit[pid] = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})
 
     ts = [threading.Thread(target=_baslat, args=(p,), daemon=True) for p in pids]

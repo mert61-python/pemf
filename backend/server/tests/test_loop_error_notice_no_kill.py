@@ -48,6 +48,7 @@ import sys
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN, bekle
 
 KOK = kok()
 
@@ -724,12 +725,6 @@ def test_KRITIK_GERCEK_keep_alive_dongusu_tick_ve_LOG_hatasinda_YASAR(patlak, mo
             if durum.hata.is_set():
                 raise RuntimeError("TICK-HATASI (test)")
 
-    def bekle(kosul, sure=5.0):
-        son = time.monotonic() + sure
-        while time.monotonic() < son and not kosul():
-            time.sleep(0.005)
-        return kosul()
-
     monkeypatch.setattr(sys, "__stderr__", io.StringIO())
     hc = _HC(types.SimpleNamespace())
     lg = _KosulluLogger()
@@ -745,7 +740,7 @@ def test_KRITIK_GERCEK_keep_alive_dongusu_tick_ve_LOG_hatasinda_YASAR(patlak, mo
     finally:
         lg.patlat.clear()
         hc._keep_alive_stop.set()
-        hc._keep_alive_thread.join(timeout=2)
+        hc._keep_alive_thread.join(timeout=DUZENEK_SN)
     assert dondu and canli, f"keep-alive tick{' + LOG' if patlak else ''} hatasında ÖLDÜ ({durum.tik - n0} tur)"
     assert lg.cagri >= 1, "hata yolu günlüğe uğramadı — kapı vakumda"
 
@@ -832,12 +827,6 @@ def test_KRITIK_GERCEK_HWSender_kablo_cikinca_LOG_hatasinda_YASAR_ve_kopusu_bild
         )
     )
 
-    def bekle(kosul, sure=5.0):
-        son = time.monotonic() + sure
-        while time.monotonic() < son and not kosul():
-            time.sleep(0.01)
-        return kosul()
-
     t = threading.Thread(target=core._hw_sender_worker, daemon=True, name="test-HWSender")
     t.start()
     try:
@@ -853,7 +842,7 @@ def test_KRITIK_GERCEK_HWSender_kablo_cikinca_LOG_hatasinda_YASAR_ve_kopusu_bild
     finally:
         lg.patlat.clear()
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
     assert canli, f"HWSender kablo-çıktı dalında ÖLDÜ (günlük hatası) — {durum}"
     assert bildirildi, (
         f"kablo çekildi ama `hardware.stm.disconnected` YAYINLANMADI (bayat 'bağlı', STM seansı durmaz) — {durum}"

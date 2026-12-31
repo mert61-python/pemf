@@ -149,6 +149,26 @@ def _tani() -> str:
 DUZENEK_SN = 15.0
 
 
+def bekle(kosul, sure: float = DUZENEK_SN, aralik: float = 0.01) -> bool:
+    """`kosul()` doğru olana dek yoklar; doğruysa hemen True. Testler sabit süre uyumak ya da kendi yoklamasını yazmak yerine bunu kullanır.
+    Kısa `sure` yalnız "bu olmamalı" beklemesinde verilir; olması BEKLENEN olayın sınırı kısaltılmaz (dolu makinede yalancı kırmızı)."""
+    son = time.monotonic() + sure
+    while not (tamam := kosul()) and time.monotonic() < son:
+        time.sleep(aralik)
+    return bool(tamam)
+
+
+def en_kisa(dene, sinir_sn: float, deneme: int = 5) -> float:
+    """`dene()` olayı baştan kurar ve ölçtüğü süreyi (sn) döndürür → en kısası; sınırın altına inince durur. Ürünün eklediği gecikme her
+    denemede vardır, dolu makinenin eklediği yalnız bazılarında: sözleşme sınırı (ör. 50 ms) büyütülmeden ölçülür."""
+    en_iyi = float("inf")
+    for _ in range(deneme):
+        en_iyi = min(en_iyi, dene())
+        if en_iyi <= sinir_sn:
+            break
+    return en_iyi
+
+
 def sure_sinirli(is_, *, sinir_sn: float, ad: str):
     """`is_()`in dönüşü; istisnası AYNEN yükselir; `sinir_sn` içinde bitmezse tanılı `pytest.fail`."""
     sonuc: dict = {}

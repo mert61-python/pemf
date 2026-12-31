@@ -22,6 +22,7 @@ import types
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
 from pemf_testkit.topology import ESP_BOBIN
 
 GOVDE = {"start": True, "freq": 100, "duty": 50, "phase": 0, "duration": 60}
@@ -77,15 +78,6 @@ def _acik_run(api):
 def _bekleyen(api) -> set:
     with api._pending_acks_lock:
         return set(api._pending_acks.keys())
-
-
-def _bekle(kosul, saniye: float) -> bool:
-    son = _time.monotonic() + saniye
-    while _time.monotonic() < son:
-        if kosul():
-            return True
-        _time.sleep(0.01)
-    return kosul()
 
 
 def _calismiyor_bildirimleri(bildirimler) -> list:

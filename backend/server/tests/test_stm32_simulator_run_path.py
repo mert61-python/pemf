@@ -31,6 +31,7 @@ import pytest
 
 # ⚠️ importorskip DEĞİL: simülatör depoda izli; yüklenemezse bu kapı SESSİZCE atlanmamalı (Ö.7).
 import tools.dev.stm32_simulator as sim
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 class _SahteCore:
@@ -50,7 +51,7 @@ def hw():
         _ls._live_state["stm"] = "online"  # sürüş kapısının "STM bağlı" ön koşulu (paket ÜRETİMİ için)
     c = HardwareController(_SahteCore())
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         yield c
     finally:
@@ -150,9 +151,9 @@ def test_KRITIK_bekci_suskunlukta_ERR_basar_ve_isciler_baglantiyla_BITER(hw, mon
         assert {"_watchdog_worker", "_duration_worker"} <= adlar, f"kurulum: bekçi/süre işçileri yok ({sorted(adlar)})"
     finally:
         istemci.close()
-    t.join(timeout=3)
+    t.join(timeout=DUZENEK_SN)
     sunucu_tarafi.close()
-    bitis = time.monotonic() + 3.0
+    bitis = time.monotonic() + DUZENEK_SN
     while time.monotonic() < bitis and any(x.is_alive() for x in isciler):
         time.sleep(0.05)
     yasayan = [x.name for x in isciler if x.is_alive()]
@@ -180,7 +181,7 @@ def test_suresi_dolan_bobinden_sonra_bekci_ISLEMEZ(hw, monkeypatch):
         assert sim_istemci._any_active is False
     finally:
         istemci.close()
-        t.join(timeout=3)
+        t.join(timeout=DUZENEK_SN)
         sunucu_tarafi.close()
 
 

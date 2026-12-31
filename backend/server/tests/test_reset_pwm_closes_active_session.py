@@ -14,6 +14,8 @@ import time
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
@@ -66,7 +68,7 @@ def _row(o, sid):
 
 def _join_reset_threads():
     for t in [t for t in threading.enumerate() if t.name == "hw-reset-pwm"]:
-        t.join(5)
+        t.join(DUZENEK_SN)
 
 
 def _is_active(o) -> bool:
@@ -151,7 +153,7 @@ def test_without_session_reset_stays_fire_and_forget(o, monkeypatch):
     monkeypatch.setattr(o.hc, "stop_all_coils", lambda: (sent.set(), real())[1])
     r = o.c.post("/api/hardware/reset_pwm")
     assert r.status_code == 200 and r.json() == {"status": "success", "message": "All PWM signals reset."}
-    assert sent.wait(5), "STOP gönderilmedi"
+    assert sent.wait(DUZENEK_SN), "STOP gönderilmedi"
     _join_reset_threads()
 
 

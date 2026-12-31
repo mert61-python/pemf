@@ -36,19 +36,13 @@ from pemf_backend.device.stm32_transport import (
 )
 from pemf_backend.event_bus import EventPriority
 
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
+
 GUNLUK = "HeadlessCore"
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 SIFIR_ACK = "-> STM_OK: D=0,0,0,0,0,0,0 P=0,0,0,0,0,0,0 F=0,0,0,0,0,0,0 T=0,0,0,0,0,0,0"
 ARKA_PLAN_ADLARI = ("STM32Reader", "STM32Reconnect")
-
-
-def _bekle(kosul, sure: float = 5.0) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.01)
-    return bool(kosul())
 
 
 def _paket(duty: float) -> bytes:
@@ -153,7 +147,7 @@ def hat(monkeypatch):
                 raise OSError(5, "test: ReadFile basarisiz (kablo cikti)")
             if d.okuma_tut.is_set():  # port zaman aşımı içinde bekleyen okuma
                 d.okuma_bekliyor.set()
-                d.okuma_serbest.wait(5)
+                d.okuma_serbest.wait(DUZENEK_SN)
                 return b""
             try:
                 return d.satirlar.get(timeout=0.02)
@@ -164,7 +158,7 @@ def hat(monkeypatch):
             d.yazim_basladi.set()
             bekle, d.yazim_bekle = d.yazim_bekle, None
             if bekle is not None:
-                bekle.wait(5)  # port tamponu dolu: yazım takılı
+                bekle.wait(DUZENEK_SN)  # port tamponu dolu: yazım takılı
             if d.yazim_patlat:
                 raise OSError(22, "test: WriteFile basarisiz (USB yari kopuk)")
             d.yazilan.append((self.ad, bytes(b)))
@@ -252,7 +246,7 @@ def hat(monkeypatch):
         c._hw_sender_stop.set()
     d.okuma_serbest.set()
     for c in d.cekirdekler:
-        c._hw_sender_thread.join(timeout=3)
+        c._hw_sender_thread.join(timeout=DUZENEK_SN)
     _bekle(_arka_plan_bitti, 3.0)
 
 
@@ -280,9 +274,9 @@ def test_UDP_yayin_soketi_KURULUR_paketler_ESPye_gider_kapanista_seri_ve_UDP_KAP
     c._hw_send_queue.put((stop, b"\x02ESP", "192.168.137.51", 4211))
     assert _bekle(lambda: len(hat.gonderilen) == 2 and len(hat.yazilan) == 1)
     hat.okuma_tut.set()
-    assert hat.okuma_bekliyor.wait(2), "aparat: okuyucu beklemeye girmedi"
+    assert hat.okuma_bekliyor.wait(DUZENEK_SN), "aparat: okuyucu beklemeye girmedi"
     c._hw_sender_stop.set()
-    t.join(timeout=3)
+    t.join(timeout=DUZENEK_SN)
     assert not t.is_alive()
     assert hat.kapatma == ["C0"] and hat.acilan[0].is_open is False, hat.kapatma
     assert hat.udp_kapanma == 1
@@ -291,7 +285,7 @@ def test_UDP_yayin_soketi_KURULUR_paketler_ESPye_gider_kapanista_seri_ve_UDP_KAP
     assert hat.gonderilen == [(b"\x01ESP", ("192.168.137.50", 4210)), (b"\x02ESP", ("192.168.137.51", 4211))]
     assert hat.yazilan == [("C0", stop)] and c._hw_son_stop_yazimi == 1
     hat.okuma_serbest.set()
-    assert _bekle(_arka_plan_bitti, 3.0)
+    assert _bekle(_arka_plan_bitti)
     assert hat.istisnalar == []
 
 
@@ -305,13 +299,13 @@ def test_kapanista_seri_ve_UDP_KAPATMA_hatalari_YUTULUR_okuyucu_da_istisnasiz_bi
     hat.kapat_patlat = {"C0"}
     hat.udp_kapat_patlat = True
     hat.okuma_tut.set()
-    assert hat.okuma_bekliyor.wait(2)
+    assert hat.okuma_bekliyor.wait(DUZENEK_SN)
     c._hw_sender_stop.set()
-    t.join(timeout=3)
+    t.join(timeout=DUZENEK_SN)
     assert not t.is_alive()
     assert hat.kapatma == ["C0"] and hat.acilan[0].is_open is True and hat.udp_kapanma == 1
     hat.okuma_serbest.set()
-    assert _bekle(_arka_plan_bitti, 3.0)
+    assert _bekle(_arka_plan_bitti)
     assert hat.kapatma == ["C0", "C0"]
     assert hat.istisnalar == []
 
@@ -345,7 +339,7 @@ def test_kuyruk_DOLUYKEN_NACK_tekrar_istegi_DUSER_okuyucu_ve_baglanti_SURER(hat,
     assert _bekle(lambda: c.stm_is_connected)
     p1 = _paket(40.0)
     c._hw_send_queue.put((p1, None, None, None))
-    assert hat.yazim_basladi.wait(2), "aparat: ilk yazim baslamadi"
+    assert hat.yazim_basladi.wait(DUZENEK_SN), "aparat: ilk yazim baslamadi"
     sonrakiler = [_paket(10.0 + i) for i in range(4)]
     for p in sonrakiler:
         c._hw_send_queue.put_nowait((p, None, None, None))
@@ -463,7 +457,7 @@ def test_okuyucu_OKUMA_hatasinda_KOPUK_yayinlar_portunu_KAPATAMASA_da_istisnasiz
     with caplog.at_level(logging.WARNING, logger=GUNLUK):
         hat.okuma_patlat = True
         assert _bekle(lambda: bus.hepsi("hardware.stm.disconnected"))
-        assert _bekle(_arka_plan_bitti, 3.0)
+        assert _bekle(_arka_plan_bitti)
     assert "[STM32 READER] [Errno 5] test: ReadFile basarisiz (kablo cikti)" in _mesajlar(caplog, logging.WARNING)
     assert "C0" in hat.kapatma and hat.acilan[0].is_open is True
     assert c.stm_is_connected is False and c._seri_baglanti.aktif() is None

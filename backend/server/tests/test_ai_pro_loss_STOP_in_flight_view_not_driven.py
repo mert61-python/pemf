@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 N_PIN = 3  # ⚠️ ürünün sabitinden OKUNMAZ (mutant kaynaktan okumak kapıyı kör eder — i7-F-5) — İG-5.1'in değeri
 DENEME = 30
@@ -122,7 +123,7 @@ def test_KRITIK_TAHMINDE_ucustaki_kare_kayip_STOPundan_sonra_SURULEMEZ(o, monkey
     o.tahmin.engel = threading.Event()  # A: hedef BULUNMUŞ kare tahminde bekler (uçuşta)
     o.tahmin.girdi.clear()
     t, kutu = ap.kare_arka_planda(o)
-    assert o.tahmin.girdi.wait(5), "aparat: A tahmine girmedi"
+    assert o.tahmin.girdi.wait(DUZENEK_SN), "aparat: A tahmine girmedi"
     stop_paket = _kayip_stopu(o, durum)
     o.tahmin.engel.set()
     t.join(10)
@@ -139,7 +140,7 @@ def test_KRITIK_LOKALIZASYONDA_ucustaki_gozlem_kayip_STOPundan_sonra_SURULEMEZ(o
     durum["engel"] = ev  # A′: "bulundu" gözlemi lokalizasyonda bekler (kare STOP'tan ÖNCE, sonuç STOP'tan SONRA)
     durum["girdi"].clear()
     t, kutu = ap.kare_arka_planda(o)
-    assert durum["girdi"].wait(5), "aparat: A′ lokalizasyona girmedi"
+    assert durum["girdi"].wait(DUZENEK_SN), "aparat: A′ lokalizasyona girmedi"
     stop_paket = _kayip_stopu(o, durum)
     ev.set()
     t.join(10)
@@ -233,7 +234,7 @@ def test_KRITIK_DONGU_kayip_STOPu_tahmindeki_frame_karesini_SURDURMEZ(monkeypatc
             assert ap.bekle(lambda: bool(ap.calisan(ns)), 5), "aparat: döngü sürmedi"
             durum["a_bekle"] = True
             t, kutu = ap.kare_arka_planda(ns)
-            assert a_tahminde.wait(5), "aparat: A tahmine girmedi"
+            assert a_tahminde.wait(DUZENEK_SN), "aparat: A tahmine girmedi"
             durum["kedi"] = False
             assert ap.bekle(lambda: durum["dongu_kayip_turu"] >= N_PIN and not ap.calisan(ns), 8), (
                 f"aparat: döngü kayıp STOP'u vermedi (tur={durum['dongu_kayip_turu']}, çalışan={ap.calisan(ns)})"
@@ -280,7 +281,7 @@ def test_KRITIK_DONGU_tahmindeki_KENDI_gozlemi_frame_kayip_STOPundan_sonra_SURUL
             assert r.status_code == 200, r.text[:200]
             assert ap.bekle(lambda: bool(ap.calisan(ns)), 5), "aparat: döngü sürmedi"
             durum["dongu_bekle"] = True
-            assert dongu_tahminde.wait(5), "aparat: döngü tahmine girmedi"
+            assert dongu_tahminde.wait(DUZENEK_SN), "aparat: döngü tahmine girmedi"
             durum["kedi"] = False
             for _ in range(N_PIN):
                 ap.kare(ns)  # /frame kayıp sayacı → STOP

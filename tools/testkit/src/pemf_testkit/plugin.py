@@ -12,6 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import run_conditions
+
+run_conditions.saati_kur()  # ürün ve testler içe aktarılmadan ÖNCE; yalnız TESTKIT_CLOCK verildiyse
+
 # Import yolları (depo kökü, `backend/server/src/pemf_backend`, testkit, araç dizinleri) burada DEĞİL: pyproject `pythonpath` (C7).
 
 
@@ -224,6 +228,7 @@ def pytest_configure(config):
     from pemf_testkit import coverage_trace_repair
 
     coverage_trace_repair.kur()
+    run_conditions.kur(config)  # başka gün / karışık sıra / dolu işlemci; yalnız TESTKIT_* verildiyse
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(
@@ -608,6 +613,19 @@ def _canli_tedavi_durumu_sizmaz():
 
 
 @pytest.fixture(autouse=True)
+def _sensor_birikimi_sizmaz():
+    """Seansın yazılmayı bekleyen sensör satırları ve dakika birikimi (`_sensor_sample_buffer`, `_minute_acc`) modül-geneldir: bırakan testten
+    sonra kapanan ilk seansa bir satır fazla yazılıyordu (karışık sıra buldu). Kapı: test_CT3b_ai_pro_drive_accounting_no_test_leak.py"""
+    yield
+    api = sys.modules.get("pemf_backend.api.api_server")
+    if api is not None:
+        with api._sensor_sample_buffer_lock:
+            api._sensor_sample_buffer.clear()
+        with api._minute_acc_lock:
+            api._minute_acc.clear()
+
+
+@pytest.fixture(autouse=True)
 def _ai_pro_surus_muhasebesi_sizmaz():
     """CT3 (istem 66, ilk GitHub koşusu @ 6d1ebb75): YS2 a'nın AI Pro sürüş muhasebesi (`pemf_backend.ai.ai_pro_drive_accounting.
     _kayitlar`, anahtar = `db_session_id`) modül-geneldir. AI Pro döngüsünü (`basla`) koşturup seansı tek kapanış yolundan
@@ -636,6 +654,11 @@ def _ai_pro_son_gorulme_sizmaz():
     m = sys.modules.get("pemf_backend.api.ai_router")
     if m is not None:
         m._dogrulama_sifirla()
+    # Hedef sağlayıcıları (fantom, petri) süreçte tektir; önceki testin hedef adlarını, ızgarasını ve örneğe yazılmış sahte işlevi taşırdı.
+    hedef = sys.modules.get("pemf_backend.ai.ai_pro_target")
+    for saglayici in hedef.SAGLAYICILAR.values() if hedef is not None else ():
+        vars(saglayici).clear()
+        vars(saglayici).update(vars(type(saglayici)()))
 
 
 # ⚠️ O-A2.4 (2-B incelemesi → 2-B2) — CİHAZ OPERATÖR KAYDI testler arası SIZMAZ. `pemf_backend.security.auth_db.get_auth_db()` süreç-

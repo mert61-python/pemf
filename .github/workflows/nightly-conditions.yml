@@ -1,0 +1,62 @@
+name: gece-kosullu
+
+# TS (Y846, Y847): testler tarih, sıra ya da saat dilimi değişince kırılmasın. Süit her gece bir yıl sonrasının tarihiyle, karışık sırada ve
+# başka saat diliminde de koşar → seneye kırılacak test bugün görünür. Tohum koşunun sırasıdır: her gece başka sıra; düşen parçanın günlüğü
+# yineleyen ortam satırıyla biter. Koşullar: tools/testkit/README.md «Başka koşullarda koşturma».
+# Gerekli iş DEĞİL (tools/ci/ci_contract.json). Dal değişmese de koşar: tarih ve tohum her gece değişir. nightly.yml'den ayrı dosya, çünkü
+# aynı koşudaki iki tam süit birbirinin eserlerinin adını taşır. Kapı: tools/ci/tests/test_nightly_conditions.py
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # gece-tam-suit'ten iki saat sonra
+  workflow_dispatch:
+    inputs:
+      kosul:
+        description: "boş = olağan gece koşulu · ör. TESTKIT_CLOCK=2028-02-29T10:00:00 · TESTKIT_SEED=7 · TESTKIT_LOAD=8 · TZ=UTC0 (boşlukla ayrılır)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gece-kosullu-${{ github.ref }}-${{ inputs.kosul }}
+  cancel-in-progress: false
+
+jobs:
+  kosul:
+    name: koşul
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python: ${{ steps.kosul.outputs.python }}
+      arayuz: ${{ steps.kosul.outputs.arayuz }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - id: kosul
+        env:
+          ISTENEN: ${{ inputs.kosul }}
+          TOHUM: ${{ github.run_number }}
+        run: python3 tools/ci/ci_conditions.py "$ISTENEN" --tohum "$TOHUM" --github-output "$GITHUB_OUTPUT"
+
+  python:
+    needs: kosul
+    uses: ./.github/workflows/tests.yml
+    with:
+      kip: tam
+      kosul: ${{ needs.kosul.outputs.python }}
+    secrets: inherit
+
+  arayuz:
+    needs: kosul
+    uses: ./.github/workflows/frontend.yml
+    with:
+      kosul: ${{ needs.kosul.outputs.arayuz }}
+
+  site:
+    needs: kosul
+    uses: ./.github/workflows/site.yml
+    with:
+      kosul: ${{ needs.kosul.outputs.arayuz }}

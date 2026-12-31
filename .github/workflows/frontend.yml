@@ -28,10 +28,15 @@ on:
   pull_request:
     paths: [ "frontend/ui/**", "frontend/dema-simulator/src/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/screen_scan.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/modules/README.md", "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", "tools/i18n/**", "backend/server/src/pemf_backend/security/**", "infra/supabase/module_rights.sql" ]
   workflow_dispatch:
+  workflow_call:      # TS (Y846, Y847): başka gün / sıra / saat dilimi (nightly-conditions.yml)
+    inputs:
+      kosul:
+        type: string
+        default: ""
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).
 concurrency:
-  group: frontend-${{ github.ref }}
+  group: frontend-${{ github.ref }}${{ inputs.kosul }}
   cancel-in-progress: true
 
 defaults:
@@ -73,9 +78,14 @@ jobs:
       - name: Typecheck (tsc --noEmit)
         run: npx tsc --noEmit
 
+      - name: Koşul (gün / sıra / saat dilimi)
+        env:
+          KOSUL: ${{ inputs.kosul }}      # olağan koşuda boş; içeriğini ci_conditions.py denetledi
+        run: for k in $KOSUL; do echo "$k" >> "$GITHUB_ENV"; done
+
       # Y243 (KP-2 A5): `--coverage` → jest.config.js `coverageThreshold` UYGULANIR (eşik altı kapsam işi kırar).
       - name: Unit tests (jest)
-        run: npm test -- --coverage
+        run: npm test -- --coverage ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}
 
       # CT1 f-3 (istem 66 · Y311 / Y325): dalın değiştirdiği her ölçülen satır testle koşmuş olmalı (fark kapsamı %100; jest lcov).
       # Eşikler (coverageThreshold) tools/ci/cov_baseline.json'dan. Kapı: tools/ci/tests/test_CT1f_cov_baseline_lock.py

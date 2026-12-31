@@ -28,15 +28,9 @@ import types
 import pytest
 
 from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 NACK = b"-> STM_NACK: CRC hatasi\n"
-
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.005)
-    return kosul()
 
 
 def _stop_mu(paket: bytes) -> bool:
@@ -127,7 +121,7 @@ def aparat(monkeypatch, tmp_path):
         _ls._live_state["stm"] = "online"
     hc = HardwareController(core)
     hc._keep_alive_stop.set()  # paketler yalnız test edilen çağrılardan gelsin
-    hc._keep_alive_thread.join(timeout=2)
+    hc._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         assert _bekle(lambda: d.acilan and core.stm_is_connected), f"aparat: STM baglanmadi {d}"
         yield core, hc, d
@@ -135,7 +129,7 @@ def aparat(monkeypatch, tmp_path):
         d.surekli_nack = False
         d.birak.set()
         core._hw_sender_stop.set()
-        core._hw_sender_thread.join(timeout=3)
+        core._hw_sender_thread.join(timeout=DUZENEK_SN)
         for c in d.acilan:
             c.close()
         hc.stop()
@@ -150,25 +144,25 @@ def test_KRITIK_NACK_tekrari_STOPtan_SONRA_eski_RUNi_porta_YAZMAZ(aparat, sira):
     core, hc, d = aparat
     d.tut = True
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert d.tutuluyor.wait(3), "aparat: gonderici RUN yaziminda tutulmadi"
+    assert d.tutuluyor.wait(DUZENEK_SN), "aparat: gonderici RUN yaziminda tutulmadi"
     assert not _stop_mu(d.yazilan[-1][1]), "aparat: tutulan yazim RUN degil"
     if sira == "STOP_sonra_NACK":
         assert hc.stop_all_coils() is True
         t_stop = time.perf_counter()
         d.satirlar.put(NACK)
-        assert _bekle(lambda: core._hw_send_queue.qsize() == 2, 3.0), (
+        assert _bekle(lambda: core._hw_send_queue.qsize() == 2), (
             f"aparat: NACK islenmedi (kuyruk {core._hw_send_queue.qsize()})"
         )
     else:
         d.satirlar.put(NACK)
-        assert _bekle(lambda: core._hw_send_queue.qsize() == 1, 3.0), (
+        assert _bekle(lambda: core._hw_send_queue.qsize() == 1), (
             f"aparat: NACK islenmedi (kuyruk {core._hw_send_queue.qsize()})"
         )
         assert hc.stop_all_coils() is True
         t_stop = time.perf_counter()
         assert core._hw_send_queue.qsize() == 2, "aparat: STOP kuyruga girmedi"
     d.birak.set()
-    assert _bekle(lambda: core._hw_send_queue.empty(), DUZENEK_SN), "aparat: kuyruk bosalmadi"
+    assert _bekle(lambda: core._hw_send_queue.empty()), "aparat: kuyruk bosalmadi"
     time.sleep(0.3)
     sonrasi = [b for ts, b in d.yazilan if ts > t_stop]
     assert sonrasi, "aparat: STOP'tan sonra hic yazim yok (STOP porta gitmedi)"
@@ -185,9 +179,9 @@ def test_KARSIT_yeni_niyet_YOKKEN_NACKlenen_RUN_bir_kez_YENIDEN_yazilir(aparat):
     core, hc, d = aparat
     yazim_once = len(d.yazilan)
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: len(d.yazilan) == yazim_once + 1, DUZENEK_SN), "aparat: RUN yazilmadi"
+    assert _bekle(lambda: len(d.yazilan) == yazim_once + 1), "aparat: RUN yazilmadi"
     d.satirlar.put(NACK)
-    assert _bekle(lambda: len(d.yazilan) == yazim_once + 2, 3.0), "NACK'lenen RUN yeniden YAZILMADI (telafi yok)"
+    assert _bekle(lambda: len(d.yazilan) == yazim_once + 2), "NACK'lenen RUN yeniden YAZILMADI (telafi yok)"
     assert d.yazilan[-1][1] == d.yazilan[-2][1], "yeniden yazilan paket NACK'lenen paket degil"
 
 
@@ -228,13 +222,13 @@ def test_KARSIT_NACKlenen_STOP_araya_YENI_NIYET_girse_de_YENIDEN_yazilir(aparat)
     core, hc, d = aparat
     d.tut = True
     assert hc.stop_all_coils() is True
-    assert d.tutuluyor.wait(3), "aparat: gonderici STOP yaziminda tutulmadi"
+    assert d.tutuluyor.wait(DUZENEK_SN), "aparat: gonderici STOP yaziminda tutulmadi"
     assert _stop_mu(d.yazilan[-1][1]), "aparat: tutulan yazim STOP degil"
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True  # yeni niyet kuyrukta
     d.satirlar.put(NACK)  # kart STOP'u reddetti
-    assert _bekle(lambda: core._hw_send_queue.qsize() == 2, DUZENEK_SN), "aparat: NACK islenmedi"
+    assert _bekle(lambda: core._hw_send_queue.qsize() == 2), "aparat: NACK islenmedi"
     d.birak.set()
-    assert _bekle(lambda: core._hw_send_queue.empty(), DUZENEK_SN), "aparat: kuyruk bosalmadi"
+    assert _bekle(lambda: core._hw_send_queue.empty()), "aparat: kuyruk bosalmadi"
     time.sleep(0.3)
     stoplar = [b for _, b in d.yazilan if _stop_mu(b)]
     assert len(stoplar) >= 2, f"NACK'lenen STOP yeniden YAZILMADI ({len(stoplar)} STOP) — STOP tekrari azaldi (Y8)"

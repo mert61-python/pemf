@@ -21,6 +21,7 @@ import threading
 import pytest
 
 from pemf_testkit.shared.stm_absent_log_on_state_change_summary_D210 import _YOK_PORT, _dene, _metinler, ortam
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _TAVAN_60SN = 3  # plan: 60 sn'de (20 deneme) toplam kayıt tavanı
 
@@ -116,7 +117,7 @@ def test_KRITIK_basari_sonrasi_YENI_kesinti_yeniden_bir_kez_GORUNUR_D210(ortam, 
         for c in baglantilar:
             c.close()
         sunucu.close()
-        is_parcacigi.join(timeout=5)
+        is_parcacigi.join(timeout=DUZENEK_SN)
     m = _metinler(ortam)
     basarisiz = [x for x in m if "Bağlantı başarısız" in x]
     assert len(basarisiz) == 2, f"iki kesintinin her biri BİR KEZ yazılmalı (bulunan {len(basarisiz)}):\n" + "\n".join(

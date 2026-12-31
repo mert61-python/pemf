@@ -21,6 +21,8 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 #: TR / EN beklenen metinler TESTTE PİNLİ (katalogdan okunmaz — katalog değeri değişirse kapı kırmızı olur).
 _SABLON_TR = "Hiçbir bobin komutu kabul etmedi; seans BAŞLATILMADI. "
 _SABLON_EN = "No coil accepted the command; the session was NOT STARTED. "
@@ -202,7 +204,7 @@ def test_update_coil_red_sebebini_TASIR_donus_bool_kalir_is_parcacigi_yerel():
             baska: list = []
             t = threading.Thread(target=lambda: baska.append(hc.son_baslatma_reddi()))
             t.start()
-            t.join(5)
+            t.join(DUZENEK_SN)
             assert baska == [""], f"red sebebi başka iş parçacığına sızdı: {baska!r}"
         with _stm_durumu("online"):
             # parametre reddi (üçüncü sebep) de kendi metnini taşır — durum DEĞİŞMEZ

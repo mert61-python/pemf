@@ -21,15 +21,8 @@ import types
 
 import pytest
 
-
-def _bekle(kosul, sure=5.0) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.005)
-    return kosul()
-
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 #: Bağımsız inceleme (r4): aparat eskiden yalnız TEDAVİ DB'sini patlatıyordu — hasta DB'si yine döngü
 #: öncesinde ve try dışında açılsa (mutant) kapı yeşil kalıyordu. B-4.15 "tek bir DB açılış hatası (yarım
@@ -85,7 +78,7 @@ def senkron_aparati(request, monkeypatch):
     yield durum, baslat
     w.stop_event.set()
     for t in isler:
-        t.join(5)
+        t.join(DUZENEK_SN)
     assert not any(t.is_alive() for t in isler), "senkron iş parçacığı durdurulamadı (aparat)"
 
 
