@@ -36,6 +36,7 @@ import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
 import { frekansDegeri } from "@/utils/frequencyText";
 import { modEtiketi } from "@/utils/sessionValueTag";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
+import { PinnedStop, useStopPinned } from "@/components/ui/PinnedStop";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
@@ -103,9 +104,10 @@ export function DashboardScreen() {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
     durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
-  const stopAllPress = useStopPress(emergencyStop);
-  // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
+  // UX-098: kendi düğmesi sayfanın çok altında olabilir (1 034 px) → işaret yalnız düğme görünür alandayken sayılır; yuvadayken hep görünür (C15).
   const acilDurdurRef = useRef<View>(null);
+  const stopAllPress = useStopPress(emergencyStop, true, acilDurdurRef);
+  const stopPinned = useStopPinned();
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
   // Durdur + ACİL DURDUR) — aynı kanca, aynı sayaç: Ana Ekran "KALAN 30 dk" derken Kontrol 29:13 demez. Davranış aynen, yalnız yer.
   const kartAcilDurdurRef = useRef<View>(null);
@@ -491,6 +493,7 @@ export function DashboardScreen() {
         <>
           {/* F-1 a11y: ekran-okuyucu için rol+etiket+ipucu (WCAG 4.1.2). Çift-tık koruması BİLEREK YOK —
               acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}
+          <PinnedStop>
           <TouchableOpacity
             ref={acilDurdurRef}
             style={[homeStopStyles.button, YAPISKAN_ACIL_DURDUR]}
@@ -503,8 +506,9 @@ export function DashboardScreen() {
           >
             <StopLabel textStyle={homeStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.dugme")} />
           </TouchableOpacity>
+          </PinnedStop>
           {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ ve (UX-098) GÖRÜNÜR ALANDA olduğu sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
-          <KendiDurdurmaIsareti hedef={acilDurdurRef} />
+          <KendiDurdurmaIsareti hedef={stopPinned ? undefined : acilDurdurRef} />
         </>
       ) : null}
 

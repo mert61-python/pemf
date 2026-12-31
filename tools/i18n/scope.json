@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 84
+   "dosyaSayisi": 85
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -208,7 +208,7 @@
    "aciklama": "ACİL DURDUR, mandal bandı, seans ilerleme, söküm koruması, ana ekran (KRİTİK)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 24
+   "dosyaSayisi": 25
   },
   {
    "ad": "arayuz-06a-ai-hub",
@@ -1102,6 +1102,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 çift basış — metin yok"
+  },
+  "frontend/ui/src/components/ui/coastingStopTap.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "C15 (Y792) — metin yok"
   },
   "frontend/ui/src/components/ui/ExampleInput.tsx": {
    "yuzey": "arayuz",
@@ -4181,6 +4192,17 @@
    "not": "I18N-0 pilotu (kritik desen)"
   },
   "frontend/ui/src/components/ui/OwnStopControl.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/PinnedStop.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
