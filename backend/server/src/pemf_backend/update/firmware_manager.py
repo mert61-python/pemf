@@ -170,10 +170,12 @@ class KartMesgul(Exception):
 
 
 def kart_takildi() -> None:
-    """Yeni bağlantı: kart konuşuyor; öncekinden başkası olabilir → öğrenilen numara geçersiz, yarım kart engeli kalkar."""
+    """Yeni bağlantı: kart konuşuyor; öncekinden başkası olabilir → öğrenilen numara geçersiz. Yarım yazılmış kart da konuşabilir (bozuk bellek açılışı
+    engellemeyebilir) → bobin engelini bağlantı değil, hemen ardından koşan denetim kaldırır (`_denetle`)."""
     _takili.clear()
     _sessiz.clear()
-    _yarim_isaretle(False)
+    if yarim_kart_var():
+        _yarim_isaretle(True)
 
 
 def kart_ayrildi() -> None:
@@ -185,6 +187,8 @@ def kart_ayrildi() -> None:
     _takista_denenen.clear()
     _takili.clear()
     _sessiz.clear()
+    if not _stlink_gorunuyor():
+        _surec_kurtarmalari.clear()  # kablo gerçekten çıktı: sonraki takışta onarım bir kez daha denenir
     # Çalışan kart çıktıysa duran kayıt başka kartındır: onun yazısı gösterilmez.
     if yarim_kart_var() and _kart["durum"] not in (KD_UYUMLU, KD_ESKI_SURUMLE):
         _yarim_ekrani()
@@ -759,6 +763,8 @@ def _denetle(
         yarim, numara_bekler = {"sonuc": "basarisiz", "ayrinti": str(e)} if kilitli else None, not kilitli
     if stm_bagli and firmware_surum and _takili:
         _degistirileni_gizle(_takili["sn"])
+    if stm_bagli:  # kart sağlam çıktı / onarıldı / kayıt başka kartınmış → bobin açılır; onarım tutmadıysa kapalı kalır
+        _yarim_isaretle((yarim or {}).get("sonuc") == "basarisiz", banner_kaynagi)
     with _kart_kilidi:
         _kart["numara_bekler"] = numara_bekler
     # Kart az önce yeniden yazıldıysa karar YENİ sürümle verilir (çağıranın okuduğu sürüm onarımdan öncekidir).
@@ -1164,7 +1170,7 @@ def _stlink_gorunuyor() -> bool:
 
 
 def _yarim_isaretle(yarim: bool, banner_kaynagi=None) -> None:
-    """Takılı kartın yazımı yarıda kaldı / kart yeniden konuşuyor → bobin başlatma kapısı (`firmware_flash_window.yarim_isaretle`)."""
+    """Takılı kartın yazımı yarıda kaldı / kart sağlam → bobin başlatma kapısı (`firmware_flash_window.yarim_isaretle`)."""
     from pemf_backend.device import firmware_flash_window as pencere
 
     _yarim_takili.clear()
@@ -1174,10 +1180,11 @@ def _yarim_isaretle(yarim: bool, banner_kaynagi=None) -> None:
 
 
 def yarim_kart_konustu(isaret: int) -> bool:
-    """Takılıyken yarım kalan kart sonradan açılış satırı bastı mı (USB çıkmadığı için bağlantı olayı gelmez)? Bastıysa engel kalkar."""
+    """Takılıyken yarım kalan kart sonradan açılış satırı bastı mı (USB çıkmadığı için bağlantı olayı gelmez)? Bir kez True: çağıran denetimi koşar,
+    bobin engelini denetim kaldırır."""
     if not _yarim_takili or isaret <= _yarim_takili["isaret"]:
         return False
-    _yarim_isaretle(False)
+    _yarim_takili.clear()
     return True
 
 

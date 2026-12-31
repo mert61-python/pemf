@@ -49,8 +49,8 @@ YARIM_ENGELI = (
 
 
 def yarim_isaretle(yarim: bool) -> None:
-    """Y843: yazma yarıda kaldı ama USB takılı → COM kapısı açık olduğu için kart «bağlı» görünür, konuşmaz. Kart yeniden konuşana dek bobin
-    başlatma reddedilir (yoksa seans sayacı işler, bobin çalışmaz). ACİL DURDUR kapılanmaz."""
+    """Y843: yazma yarıda kaldı ama USB takılı → COM kapısı açık olduğu için kart «bağlı» görünür. Denetim kartı sağlam görene
+    dek bobin başlatma reddedilir (yoksa seans sayacı işler, bobin çalışmaz ya da kart doğrulanmamış yazılımla sürer). ACİL DURDUR kapılanmaz."""
     global _yarim
     _yarim = yarim
 

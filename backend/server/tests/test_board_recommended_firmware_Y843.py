@@ -875,7 +875,7 @@ def _bobin_baslar(y) -> tuple[bool, str]:
     return not engel, engel
 
 
-def test_KRITIK_INC5_takiliyken_yarim_kalan_SAGIR_kartta_bobin_baslatilmaz_konusunca_acilir(y):
+def test_KRITIK_INC5_takiliyken_yarim_kalan_kartta_bobin_baslatilmaz_konusmasi_YETMEZ(y):
     assert _bobin_baslar(y)[0] is True
     _sagir_kart(y)
     acik, metin = _bobin_baslar(y)
@@ -886,21 +886,47 @@ def test_KRITIK_INC5_takiliyken_yarim_kalan_SAGIR_kartta_bobin_baslatilmaz_konus
     y.mp.setattr(pencere.ceviri, "t", lambda *a, **k: 1 / 0)
     assert pencere.baslatma_engeli() == pencere.YARIM_ENGELI
     assert y.fm.yarim_kart_konustu(0) is False, "eski açılış satırı kanıt sayıldı"
-    assert y.fm.yarim_kart_konustu(1) is True and pencere.baslatma_engeli() == ""
-    assert y.fm.yarim_kart_konustu(2) is False
+    assert y.fm.yarim_kart_konustu(1) is True and y.fm.yarim_kart_konustu(2) is False
+    assert pencere.baslatma_engeli() != "", "yazımı doğrulanmamış kart açılış satırı basınca bobin açıldı"
+    y.denetle(YENI)  # denetim: kart hedef yazılımı söylüyor
+    assert pencere.baslatma_engeli() == "" and y.fm._yarim_kayitlari() == []
 
 
-@pytest.mark.parametrize("nasil", ["baglandi", "onarildi", "onarim_tutmadi"])
-def test_KRITIK_INC5_engel_yeniden_BAGLANINCA_ya_da_onarilinca_kalkar_tutmazsa_KALIR(y, nasil):
+@pytest.mark.parametrize("nasil", ["baglandi", "baska_kart", "onarildi", "onarim_tutmadi"])
+def test_KRITIK_INC5_engel_kart_SAGLAM_gorulunce_kalkar_onarim_tutmazsa_KALIR(y, nasil):
     _sagir_kart(y)
     if nasil == "baglandi":
+        y.sorun.clear()
         y.fm.kart_takildi()
+        assert _bobin_baslar(y)[0] is False, "denetim bitmeden bobin açıldı"
+        assert y.denetle(ESKI)["yarimYakma"]["sonuc"] == "tamamlandi"
+    elif nasil == "baska_kart":
+        y.sonraki_takis()
+        _sn(y, BASKA_SN)
+        y.fm.kart_takildi()
+        y.denetle(YENI)
     elif nasil == "onarildi":
         y.sorun.clear()
         assert y.fm.yarim_karti_onar(y.kaynak) is True
     else:
-        assert y.fm.yarim_karti_onar(y.kaynak) is False
+        assert y.denetle(ESKI)["yarimYakma"]["sonuc"] == "basarisiz"
+        assert y.fm.yarim_kart_var() is True, "takılı kartın kendi kaydı gizlendi"
+        y.denetle(ESKI)
     assert _bobin_baslar(y)[0] is (nasil != "onarim_tutmadi")
+
+
+def test_KRITIK_INC5_bozuk_yarim_kayit_yokken_baglanan_kartta_engel_YOK(y):
+    y.fm.kart_takildi()
+    assert _bobin_baslar(y)[0] is True
+
+
+@pytest.mark.parametrize("usbde", [True, False])
+def test_KRITIK_INC5_tutmayan_onarimin_hakki_kablo_GERCEKTEN_cikinca_yenilenir(y, usbde):
+    """Kart kendini yeniden başlatınca da bağlantı bir an kopar; hak o zaman yenilenseydi kart döngüde yazılırdı."""
+    y.fm._surec_kurtarmalari.add(TEK_SN)
+    y.mp.setattr(y.fm, "_stlink_gorunuyor", lambda: usbde)
+    y.fm.kart_ayrildi()
+    assert y.fm._surec_kurtarmalari == ({TEK_SN} if usbde else set())
 
 
 def test_KRITIK_INC5_nobet_takiliyken_konusan_kartin_denetimini_yeniden_kosar(tetik, monkeypatch):  # noqa: F811
