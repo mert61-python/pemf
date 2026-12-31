@@ -245,9 +245,9 @@ const ALTIN: Record<string, unknown> = {
   "date": "30 Ara 2026",
   "notes": [
    "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
-   "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. İnternet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
+   "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. Daha önce giriş yaptığınız bilgisayarda internet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
    "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
-   "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır."
+   "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin; cihazın Wi-Fi şifresi de bir kez değişir."
   ]
  },
  "COMPARE": [
