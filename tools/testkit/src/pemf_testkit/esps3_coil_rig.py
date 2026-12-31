@@ -35,7 +35,7 @@ def _sha(p: Path) -> str:
 
 def derle(dizin: Path) -> Path:
     """GERÇEK CoilController (ayrı çeviri birimi) + koşum takımı → s3_kosum."""
-    from pemf_testkit.firmware_host_rig import derleyici_gerekli
+    from pemf_testkit.firmware_host_rig import derleyici_gerekli, derleyici_kos
 
     tur, arac = derleyici_gerekli()
     dizin.mkdir(parents=True, exist_ok=True)
@@ -61,15 +61,12 @@ def derle(dizin: Path) -> Path:
             f"{kaynak_satiri} /Fe:{exe.name}\r\n",
             encoding="ascii",
         )
-        r = subprocess.run(["cmd", "/c", str(dizin / "derle_s3_kosum.bat")], cwd=str(dizin), timeout=300, **_METIN)
+        r = derleyici_kos(["cmd", "/c", str(dizin / "derle_s3_kosum.bat")], dizin)
     else:
         gpp = shutil.which("g++") or shutil.which("clang++")
         assert gpp, "aparat: C++ derleyicisi (g++/clang++) yok"
-        r = subprocess.run(
-            [gpp, "-std=c++17", "-O2", "-w", f"-I{TAKIM}", f"-I{dizin}", *kaynaklar, "-o", exe.name],
-            cwd=str(dizin),
-            timeout=300,
-            **_METIN,
+        r = derleyici_kos(
+            [gpp, "-std=c++17", "-O2", "-w", f"-I{TAKIM}", f"-I{dizin}", *kaynaklar, "-o", exe.name], dizin
         )
     # ⚠️ derleyici çıktısı yalnız hata hâlinde ve yalnız SON kısmı (kaynaklar sırsız: CoilController / taklitler).
     assert r.returncode == 0 and exe.is_file(), f"derleme başarısız ({tur}):\n{(r.stdout or '')[-2500:]}"

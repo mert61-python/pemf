@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit.hotspot_winrt_fake import PS51, SahteMakine
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 @pytest.fixture
@@ -41,17 +42,8 @@ def _tutucu(m: SahteMakine, birak: bool = True) -> tuple[subprocess.Popen, Path,
         f"while (-not (Test-Path -LiteralPath '{birak_iste}') -and $n -lt 6000) {{ [System.Threading.Thread]::Sleep(20); $n++ }}; {son}"
     )
     p = subprocess.Popen([str(PS51), "-NoProfile", "-NonInteractive", "-Command", komut])
-    assert _bekle(tutuyor.exists, 60), "kilit tutucu süreç başlamadı (aparat)"
+    assert _bekle(tutuyor.exists), "kilit tutucu süreç başlamadı (aparat)"
     return p, birak_iste, birakti
-
-
-def _bekle(kosul, sn: float = 240.0) -> bool:
-    son = time.monotonic() + sn
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return bool(kosul())
 
 
 def _kos_arkada(ex: ThreadPoolExecutor, m: SahteMakine, isaret: Path, *a, **k):

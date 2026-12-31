@@ -34,20 +34,12 @@ from fastapi.testclient import TestClient
 
 from pemf_testkit import kok
 from pemf_testkit.shared.DI3_twin_camera_server import _desen, api, ik, kk
+from pemf_testkit.time_limit import bekle as _bekle
 
 KOK = kok()
 KAHIN = KOK / "backend" / "ai" / "tests" / "oracle" / "fk0_2026_12_03"
 DOGRU = "DI3-dogru-anahtar-0123456789abcdef"
 TUNEL = {"cf-connecting-ip": "203.0.113.47"}
-
-
-def _bekle(kosul, sn=3.0):
-    son = time.monotonic() + sn
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.01)
-    return kosul()
 
 
 @pytest.fixture

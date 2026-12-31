@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import fake_sqlcipher as sahte_sqlcipher
+from pemf_testkit.time_limit import DUZENEK_SN
 
 K = "Y93-at-rest-anahtar"
 _SQLITE_BASLIK = b"SQLite format 3\x00"
@@ -60,7 +61,7 @@ def test_KRITIK_Y94_gocteki_yedek_sifrelemesi_ACILISI_BEKLETMEZ(baglayici, kok, 
 
     def _yavas(*a, **k):
         calisan["is"] = threading.current_thread()
-        birak.wait(6)
+        birak.wait(DUZENEK_SN)
         return {"sifrelendi": [], "sifrelenemedi": []}
 
     monkeypatch.setattr(su, "duz_metin_yedekleri_sifrele", _yavas)
@@ -97,7 +98,7 @@ def test_KARSIT_Y93_ayni_veri_kokunde_TEK_is_ve_hata_GUNLUGE(kok, monkeypatch, c
 
     def _bekle(*a, **k):
         say.append(1)
-        birak.wait(5)
+        birak.wait(DUZENEK_SN)
         raise OSError("disk dolu (aparat)")
 
     monkeypatch.setattr(su, "duz_metin_yedekleri_sifrele", _bekle)

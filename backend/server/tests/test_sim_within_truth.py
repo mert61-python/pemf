@@ -30,6 +30,7 @@ import pytest
 from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.shared.sim_within_truth import _tek_tur, _yayin_kaydedicisini_bagla, izole_sim
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kaynak_kokunu_bul(__file__)
 API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
@@ -220,7 +221,7 @@ def test_KRITIK_tek_tur_yamasi_BASKA_is_parcacigini_OLDURMEZ(izole_sim, monkeypa
         assert th.is_alive(), "sim tek-tur yaması BAŞKA bir iş parçacığını öldürdü (süreç geneli sleep yaması)"
     finally:
         durum["dur"] = True
-        th.join(timeout=2)
+        th.join(timeout=DUZENEK_SN)
 
 
 def test_DAVRANIS_sim_STM_bobinine_sicaklik_VERMEZ(izole_sim, monkeypatch):

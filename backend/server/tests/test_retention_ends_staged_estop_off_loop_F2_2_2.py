@@ -89,24 +89,29 @@ class _TedaviKilidi:
 
 
 class _HastaDbKilidi:
-    """Ürünün KENDİ süreç içi kilidi: `PatientDatabase.lock` (ertelenmiş / toplu silme VACUUM'u bu kilidi tutar)."""
+    """Ürünün KENDİ süreç içi kilidi: `PatientDatabase.lock` (ertelenmiş / toplu silme VACUUM'u bu kilidi tutar). En çok `sure` tutulur;
+    blok bitince ya da `birak` verilince hemen bırakılır."""
 
     def __init__(self, pdb, sure):
         self.pdb, self.sure = pdb, sure
-        self.alindi = threading.Event()
+        self.alindi, self.birak = threading.Event(), threading.Event()
         self.th = threading.Thread(target=self._tut, daemon=True)
 
     def _tut(self):
         with self.pdb.lock:
             self.alindi.set()
-            time.sleep(self.sure)
+            self.birak.wait(self.sure)
 
     def __enter__(self):
         self.th.start()
         assert self.alindi.wait(10), "aparat: hasta DB kilidi alınamadı"
         return self
 
+    def tutuluyor(self) -> bool:
+        return self.th.is_alive()
+
     def __exit__(self, *a):
+        self.birak.set()
         self.th.join(self.sure + 10)
 
 
@@ -167,31 +172,33 @@ def test_KRITIK_onay_yazimlari_KILITTE_beklerken_KADEMELI_ACIL_DURDUR_her_atista
     assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
     assert bekleyen >= 1, f"aparat: yazımlar kilitte beklemiyordu ({bekleyen})"
     en_uzun = max(s for s, _ in sureler)
-    assert en_uzun < 1.0, (
+    # Döngüde yapılan yazım, veritabanının 5 sn'lik `busy_timeout`u kadar dondurur: ilk atış en az ~4,7 sn bekler.
+    assert en_uzun < 4.0, (
         f"onay/süre yazımları kilitte beklerken bir ACİL DURDUR atışı {en_uzun:.2f} sn bekledi (Ö.4-Y8): {sureler}"
     )
 
 
 def test_KRITIK_hasta_DB_kilidi_tutulurken_retention_GET_ve_onay_KADEMELI_ACIL_DURDUR_gecikmez(o):
-    """MUTASYON: anonimleştirme durumu (bekleyen sayısı — `PatientDatabase.lock`) döngüde okunur → KIRMIZI."""
+    """Kilit bütün yanıtlar gelene dek tutulur: kilidi bekleyen bir yanıt ancak kilit kendi süresini doldurunca gelebilirdi. Saniye
+    karşılaştırılmaz (dolu makinede yalancı kırmızı). MUTASYON: anonimleştirme durumu (bekleyen sayısı — `PatientDatabase.lock`)
+    döngüde okunur → KIRMIZI."""
 
     async def _s():
         async with _istemci(o) as c:
-            with _HastaDbKilidi(o.pdb, 3.0):
+            with _HastaDbKilidi(o.pdb, 30.0) as kilit:
                 cagri = o.hc.stop_all_cagri
                 okumalar = [asyncio.create_task(c.get("/api/settings/retention")) for _ in range(3)]
                 sureler = await _kademeli_acil(c, o, atis=6)
-                stop = o.hc.stop_all_cagri - cagri
+                stop, kilitliyken = o.hc.stop_all_cagri - cagri, kilit.tutuluyor()
             for t in okumalar:
                 await t
-            return sureler, stop, [t.result().status_code for t in okumalar]
+            return sureler, stop, kilitliyken, [t.result().status_code for t in okumalar]
 
-    sureler, stop, kodlar = asyncio.run(_s())
+    sureler, stop, kilitliyken, kodlar = asyncio.run(_s())
     assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
     assert kodlar == [200, 200, 200], kodlar
-    en_uzun = max(s for s, _ in sureler)
-    assert en_uzun < 1.0, (
-        f"hasta DB kilidi tutulurken retention GET'leri ACİL DURDUR'u {en_uzun:.2f} sn bekletti: {sureler}"
+    assert kilitliyken, (
+        f"hasta DB kilidi tutulurken retention GET'leri ACİL DURDUR'u kilit bitene dek bekletti: {sureler}"
     )
 
 

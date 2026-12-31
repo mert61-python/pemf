@@ -27,15 +27,7 @@ from types import SimpleNamespace
 import pytest
 
 from pemf_testkit.shared.T2D2_cabin_camera_choice_and_1080p import _SahteCv2, veri  # noqa: F401
-
-
-def _bekle(kosul, sn=3.0):
-    son = time.monotonic() + sn
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return kosul()
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 @pytest.fixture()
@@ -94,7 +86,7 @@ def test_KRITIK_canli_kare_ISTENMEZSE_kendiliginden_kapanir_ve_kamerayi_birakir(
     kk.kamera_sec(1)
     kk.canli_baslat(cv)
     assert kk.canli_acik()
-    assert _bekle(lambda: not kk.canli_acik(), sn=4.0), "kare istenmeyen canlı oturum kapanmadı"
+    assert _bekle(lambda: not kk.canli_acik()), "kare istenmeyen canlı oturum kapanmadı"
     assert _bekle(lambda: cv.capler[0].sira[-1] == ("release",)), "zaman aşımında kamera bırakılmadı"
     # KARŞIT: kare istendikçe oturum AÇIK kalır
     kk.canli_baslat(cv)

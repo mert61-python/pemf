@@ -28,6 +28,7 @@ import pytest
 from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 from pemf_testkit.shared.firmware_version_banner_compat_asset_D1120 import KAYNAK_SURUM, KURALLI, saha_banneri
+from pemf_testkit.time_limit import bekle as _bekle
 
 KOK = kok()
 
@@ -293,14 +294,6 @@ def tetik(monkeypatch):
 
     monkeypatch.setattr(bs, "_donanim_guncellemesi_safe", _kayitci)
     return bs, cagrilar, davranis
-
-
-def _bekle(kosul, sure=3.0):
-    import time
-
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.02)
 
 
 def test_KRITIK_ilk_karar_EL_SIKISMADAN_once_verilmez_yeniden_baglanma_YENI_karar_uretir(tetik, monkeypatch):

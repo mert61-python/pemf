@@ -25,6 +25,8 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 BOSTA_SN = 15 * 60
 
 
@@ -275,7 +277,7 @@ def test_isit_model_YOKKEN_ayri_is_parcaciginda_isitir_sonra_HAZIR_ve_IDEMPOTENT
     r = _isit(client)
     assert r.status_code == 200, r.text
     assert r.json()["durum"] == "hazirlaniyor"
-    assert bitti.wait(5)
+    assert bitti.wait(DUZENEK_SN)
     assert isit_cagri == ["scratch-isit"], "ısıtma varsayılan yürütücüde değil AYRI iş parçacığında"
     r2 = _isit(client)
     assert r2.json()["durum"] == "hazir"

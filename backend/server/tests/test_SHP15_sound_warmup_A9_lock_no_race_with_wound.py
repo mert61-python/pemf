@@ -24,6 +24,7 @@ import pemf_backend.backend_service as bs
 import pytest
 
 from pemf_testkit.shared.KP_backend_service_startup_helpers import _gunlukcu, _SatirIciThread
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _GercekThread = (
     threading.Thread
@@ -63,14 +64,14 @@ def test_KRITIK_ses_isitmasi_bitince_kilit_BIRAKILIR(ses):
     alindi = []
 
     def _dene():
-        ok = ai._KILIT.acquire(timeout=2)
+        ok = ai._KILIT.acquire(timeout=DUZENEK_SN)
         alindi.append(ok)
         if ok:
             ai._KILIT.release()
 
     t = _GercekThread(target=_dene, daemon=True)
     t.start()
-    t.join(5)
+    t.join(DUZENEK_SN)
     assert alindi == [True], "ısıtma kilidi bırakmadı (öteki AI içe aktarmaları 120 sn bekler)"
 
 
@@ -83,11 +84,11 @@ def test_kilit_ALINAMAZSA_kilitsiz_cagrilir_UYARI(ses, monkeypatch):
     def _tut():
         with ai._KILIT:
             tutuldu.set()
-            birak.wait(5)
+            birak.wait(DUZENEK_SN)
 
     t = _GercekThread(target=_tut, daemon=True)
     t.start()
-    assert tutuldu.wait(5)
+    assert tutuldu.wait(DUZENEK_SN)
     try:
         lg, h = _gunlukcu("shp15_kilitsiz")
         bs._start_ai_warmup_safe(lg)
@@ -96,4 +97,4 @@ def test_kilit_ALINAMAZSA_kilitsiz_cagrilir_UYARI(ses, monkeypatch):
         assert any(m.startswith("AI ısıtma tamam") for m in h.metinler(logging.INFO))
     finally:
         birak.set()
-        t.join(5)
+        t.join(DUZENEK_SN)

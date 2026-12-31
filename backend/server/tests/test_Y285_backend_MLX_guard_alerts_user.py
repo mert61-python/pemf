@@ -21,6 +21,7 @@ from pemf_testkit.shared.TD1_STM_reader_joins_half_line_SGI_3_1 import (
     cekirdek,  # noqa: F401  (gerçek okuyucu aparatı)
 )
 from pemf_testkit.shared.Y285_backend_MLX_guard_alerts_user import TELE_B, _bekci, _kayip, _Saat, yalin
+from pemf_testkit.time_limit import DUZENEK_SN
 
 TELE_ISARETSIZ_B = "-> STM_TELE: C=6,B=1.866,N=284,XN=-0.445,XP=-0.306,YN=1.130,YP=1.262,ZN=-1.359,ZP=-1.139"
 TELE_YALNIZ_T = "-> STM_TELE: C=7,T=25.10,A=24.00"
@@ -114,7 +115,7 @@ def test_KRITIK_okuyucu_SESSIZ_kartta_da_bekciyi_tiklar(cekirdek):  # noqa: F811
     core._mlx_bekci_durumu = MlxBekci(esik_s=0.5)
     core._mlx_bekci_durumu.baglandi()  # aparat `_set_stm_connected`ı yakalar
     kart.q.put((TELE_B + "\r\n").encode())
-    bitis = time.monotonic() + 5.0
+    bitis = time.monotonic() + DUZENEK_SN
     while time.monotonic() < bitis and not any(v and v.get("alan_kayip") for _t, v in core.olaylar):
         time.sleep(0.05)
     assert [v for _t, v in core.olaylar if v and v.get("alan_kayip")] == [{"coil_id": 6, "alan_kayip": True}], (

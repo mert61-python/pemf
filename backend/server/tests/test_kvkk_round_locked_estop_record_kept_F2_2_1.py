@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 N_HASTA = 300
 M_KIMLIKSIZ = 5000
@@ -189,7 +190,7 @@ def _olc(o, n_hasta, m_kimliksiz):
     finally:
         geri()
         yok.dur.set()
-        yok.th.join(5)
+        yok.th.join(DUZENEK_SN)
     assert not th.is_alive() and durum["hata"] is None and durum["uyku"] == 2, f"ölçüm aracı: tur koşmadı {durum}"
     assert off_loop_write.bosalt(30), "aparat: kayıt kuyruğu boşalmadı"
     with o.db._get_connection() as c:

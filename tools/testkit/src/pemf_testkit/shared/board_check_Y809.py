@@ -26,6 +26,8 @@ from pemf_testkit.shared.firmware_auto_preconditions_Y80_Y81_Y82_LN import (  # 
     ortam,
 )
 from pemf_testkit.stlink_fake import liste as stlink_liste
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 PAKET_IKILISI = b"PAKET-FW-2.4-" * 60
 BASKA_SN = "0670FF999888777666555444"
@@ -132,13 +134,6 @@ class _Bus:
         self.geri[olay] = geri
 
 
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
-
-
 @pytest.fixture()
 def tetik(monkeypatch):
     """GERÇEK `_donanim_guncellemesi_kur`; denetimin kendisi kayıtçı, sonucu `t.sonuc` (firmware_manager'ın yazdığı durum) belirler."""
@@ -164,7 +159,7 @@ def tetik(monkeypatch):
         t.es += 1
         t.enfazla = max(t.enfazla, t.es)
         if t.dur is not None:
-            t.dur.wait(5)
+            t.dur.wait(DUZENEK_SN)
         t.karar.append(kart_degisti())
         t.sonuc()
         t.es -= 1

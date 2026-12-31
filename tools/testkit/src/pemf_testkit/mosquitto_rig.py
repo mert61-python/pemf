@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 _KURULUM = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
@@ -144,7 +145,7 @@ def istemci(port: int, kullanici: str | None = None, parola: str | None = None, 
     except Exception:
         return None, None
     c.loop_start()
-    son = time.monotonic() + 5
+    son = time.monotonic() + DUZENEK_SN
     while "rc" not in sonuc and time.monotonic() < son:
         time.sleep(0.02)
     rc = sonuc.get("rc")

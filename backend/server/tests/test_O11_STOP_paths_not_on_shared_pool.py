@@ -59,7 +59,7 @@ def _ilk_stop_esp(o, t0: float):
 
 
 #: aparat: havuz işçilerinin kilide girmesini en çok bu kadar bekle (tipik ~0,05 sn; yalnız DOLMAYAN havuzda dolar → aparat kırmızısı)
-DOLUM_S = 10.0
+DOLUM_S = 60.0  # düzeneğin ön koşulu: havuzlar dolunca bekleme biter
 #: kilit açıldıktan sonra havuz işlerinin ve isteğin bitmesini en çok bu kadar bekle (tipik ~0,01 sn)
 TOPLAMA_S = 10.0
 
@@ -87,7 +87,7 @@ async def _havuzlari_doldur():
     sinirlayici = anyio.to_thread.current_default_thread_limiter()
     n_anyio = int(sinirlayici.total_tokens)
     olay = threading.Event()
-    kilit_s = GUVENLIK_S + 30.0
+    kilit_s = DOLUM_S + GUVENLIK_S + 30.0
     giren = {"asyncio": 0, "anyio": 0}
     sayac_kilidi = threading.Lock()
 

@@ -27,6 +27,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _DurduranDonanim:
     def __init__(self):
@@ -202,7 +204,7 @@ def test_KRITIK_b_ayna_YALNIZ_STM_seansinda_da_TUM_ESP_bobinlerini_hedefler(esto
     with api._session_lock:
         api._active_session.update({"is_active": True, "coil_ids": sorted(TUM_STM)[:3]})
     api._emergency_stop_all(reason="d113-ayna-hedef")
-    bitis = time.monotonic() + 5
+    bitis = time.monotonic() + DUZENEK_SN
     while not aynalanan and time.monotonic() < bitis:
         time.sleep(0.01)
     assert aynalanan, "bulut aynası çağrılmadı"

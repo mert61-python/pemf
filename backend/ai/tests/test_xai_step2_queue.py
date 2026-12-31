@@ -27,6 +27,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 
@@ -208,12 +209,12 @@ def test_KRITIK_D557_XAI_kilidi_GERCEK_kilit_ve_MODULDEKI_tum_explain_cagrilari_
     assert callable(getattr(kilit, "acquire", None)) and callable(getattr(kilit, "release", None)), (
         f"{dosya}: _XAI_KILIT bir kilit DEĞİL ({type(kilit).__name__}) — eşzamanlı CAM istekleri hook'lu açıklayıcıyı paylaşır"
     )
-    assert kilit.acquire(timeout=5), f"{dosya}: aparat — _XAI_KILIT alınamadı (başka iş tutuyor)"
+    assert kilit.acquire(timeout=DUZENEK_SN), f"{dosya}: aparat — _XAI_KILIT alınamadı (başka iş tutuyor)"
     try:
         alindi: list = []
         t = threading.Thread(target=lambda: alindi.append(kilit.acquire(blocking=False)), daemon=True)
         t.start()
-        t.join(5)
+        t.join(DUZENEK_SN)
         if alindi == [True]:
             kilit.release()  # sızan ikinci edinimi geri ver (bozuk kilitte bile durum temiz kalsın)
         assert alindi == [False], (

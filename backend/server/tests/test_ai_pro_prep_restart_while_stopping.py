@@ -18,16 +18,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 BASLAT, DURDUR = "/api/ai/pro/hazirlik/baslat", "/api/ai/pro/hazirlik/durdur"
-
-
-def _bekle(kosul, sure=10.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.01)
-    return False
 
 
 class _Adim:

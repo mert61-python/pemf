@@ -36,6 +36,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import bekle as _bekle
 from pemf_testkit.topology import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 KOK = kok()
@@ -133,15 +134,6 @@ def _acik_run_var(api, coil_id: int) -> bool:
         return int(coil_id) in api._active_coil_runs
 
 
-def _bekle(kosul, saniye=2.0):
-    son = _time.time() + saniye
-    while _time.time() < son:
-        if kosul():
-            return True
-        _time.sleep(0.02)
-    return kosul()
-
-
 def test_KRITIK_manuel_start_NACK_inde_kosu_kaydi_KAPANIR(istemci, monkeypatch):
     client, api, bildirimler = istemci
     # Aktif seans olmadan _begin_coil_run no-op olur → run-map'i doğrudan gözlemlemek için
@@ -202,7 +194,7 @@ def test_KRITIK_ack_TIMEOUT_unda_kayit_KALIR_yalniz_uyari(istemci, monkeypatch):
     )
     assert r.status_code == 200
     # ack HİÇ gelmiyor → bekçi timeout'a düşer
-    assert _bekle(lambda: any(str(ESP_BOBIN) in m and "onay" in m.lower() for m, s in bildirimler), saniye=3.0), (
+    assert _bekle(lambda: any(str(ESP_BOBIN) in m and "onay" in m.lower() for m, s in bildirimler)), (
         f"ack timeout'u operatöre uyarı üretmedi: {bildirimler!r}"
     )
     assert _acik_run_var(api, ESP_BOBIN), "timeout'ta koşu kaydı KAPATILMIŞ — kayıp ack, gerçek koşuyu kayıttan siler"

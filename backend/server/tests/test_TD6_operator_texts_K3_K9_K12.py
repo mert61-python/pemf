@@ -28,6 +28,7 @@ from types import SimpleNamespace
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 
@@ -214,7 +215,7 @@ def ortam(monkeypatch):
         except Exception:
             pass
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
     with ls._live_state_lock:
         for k, v in eski.items():
             ls._live_state[k] = v

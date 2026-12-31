@@ -25,6 +25,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
 from pemf_testkit.topology import TUM_STM
 
 _DOSYA = "estop_mandali.json"
@@ -75,15 +76,6 @@ def ortam(monkeypatch, tmp_path):
             os.chmod(ns.dosya, stat.S_IREAD | stat.S_IWRITE)
     except OSError:
         pass
-
-
-def _bekle(kosul, sure=3.0) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return kosul()
 
 
 def _metinler(x):

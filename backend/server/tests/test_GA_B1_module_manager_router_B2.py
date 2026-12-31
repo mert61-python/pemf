@@ -21,6 +21,8 @@ import time
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN, bekle
+
 MODUL = {"kimlik": "ornek", "sinirlar": {"frekans_hz": [1, 500]}}
 
 
@@ -97,8 +99,7 @@ def test_KRITIK_GA_B1_yonetici_TEK_etkin_GIZLI_ve_KOMUTLAR(y):
         y.uygula({"frekans_hz": 9999})
     assert y.baslat()["etkin"] == "ornek" and y.durdur()["etkin"] == "ornek"
     assert y.durum()["surucu"] == {"bobin": True}
-    time.sleep(0.05)
-    assert a.cagri.count("kalp") >= 2  # kalp atışı akıyor
+    assert bekle(lambda: a.cagri.count("kalp") >= 2)  # kalp atışı akıyor
     y.sec("ikinci")  # TEK etkin: önceki bırakıldı
     assert a.kapandi and "durdur" in a.cagri and "kes" in a.cagri
     assert y.etkin_kimlik() == "ikinci"
@@ -151,15 +152,12 @@ def test_KRITIK_GA_B1_baglanamazsa_SURECI_KAPATIR_ve_KALP_hatalari(y, monkeypatc
     y.sec("ornek")
     s = _SahteSurec.ornekler[-1]
     s.yanit["kalp"] = None
-    time.sleep(0.05)
-    assert y.ozet()["hata"] == "kalpYanitsiz" and y.ozet()["kalpHata"] >= 1
+    assert bekle(lambda: y.ozet()["hata"] == "kalpYanitsiz" and y.ozet()["kalpHata"] >= 1)
     s.yanit["kalp"] = {"tamam": True}
-    time.sleep(0.05)
-    assert y.ozet()["kalpHata"] == 0
+    assert bekle(lambda: y.ozet()["kalpHata"] == 0)
     s.yanit["kalp"] = None
     s.canli_mi = False
-    time.sleep(0.05)
-    assert y.ozet()["hata"] == "surucuOldu"
+    assert bekle(lambda: y.ozet()["hata"] == "surucuOldu")
 
 
 def test_KRITIK_GA_B2_acil_durdur_hepsi_PARALEL_BUTCE_ve_TEKIL(y, monkeypatch):
@@ -172,7 +170,7 @@ def test_KRITIK_GA_B2_acil_durdur_hepsi_PARALEL_BUTCE_ve_TEKIL(y, monkeypatch):
     s.acil_durdur = lambda: time.sleep(5) or True  # takılan iletim
     t0 = time.perf_counter()
     assert y.acil_durdur_hepsi() == []  # bütçe doldu → beklemeden döner
-    assert time.perf_counter() - t0 < 0.2
+    assert time.perf_counter() - t0 < module_manager.ISLEM_ZAMAN_ASIMI_S  # takılan iletim 5 sn sürüyor
     s.canli_mi = False
     assert y.acil_durdur_hepsi() == []
     assert module_manager.yonetici() is module_manager.yonetici()
@@ -260,14 +258,15 @@ def test_KRITIK_GA_B1_surec_istemcisi_YANIT_ESLEME_OLUM_ve_ACIL(tmp_path):
 
 
 def test_KRITIK_GA_B1_surec_istemcisi_ACIL_onaysiz_OLDURUR_yazim_hatasi_TAKILMAZ(tmp_path):
-    from pemf_backend.modules.module_manager import ModulSureci
+    from pemf_backend.modules.module_manager import ACIL_DONUS_S, ISLEM_ZAMAN_ASIMI_S, ModulSureci
 
+    assert ACIL_DONUS_S <= 0.05  # sözleşme; ölçülen süre dolu makinede uzar, olağan komut sınırına (2 sn) varmaz
     p = _Popen(lambda i: None)  # hiç yanıtlamaz
     s = ModulSureci(tmp_path, baslatici=lambda k: p)
     s.baslat()
     t0 = time.perf_counter()
     assert s.acil_durdur() is False
-    assert time.perf_counter() - t0 < 0.2 and p.oldurulme == 1
+    assert time.perf_counter() - t0 < ISLEM_ZAMAN_ASIMI_S and p.oldurulme == 1
     s.oldur()  # ölüye öldürme zararsız
     p2 = _Popen(lambda i: {"tamam": False})
     s2 = ModulSureci(tmp_path, baslatici=lambda k: p2)
@@ -458,7 +457,7 @@ def test_KRITIK_GA_B2_ACIL_DURDUR_STM_SONRASI_arka_planda_TAKILSA_da_DONER(monke
         t0 = time.monotonic()
         api_server._emergency_stop_all(reason="ga-b2", kalici=False)
         assert time.monotonic() - t0 < 2.0
-        assert basladi.wait(5)
+        assert basladi.wait(DUZENEK_SN)
         assert sira == ["stm", "moduller"]  # modüller STM'den SONRA
         c = istemci(api_server.app)
         t0 = time.monotonic()

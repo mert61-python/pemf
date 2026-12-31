@@ -31,6 +31,7 @@ import pemf_backend.backend_service as bs
 import pytest
 
 from pemf_testkit.shared.KP_backend_service_startup_helpers import _gunlukcu, _SatirIciThread
+from pemf_testkit.time_limit import DUZENEK_SN
 
 # ── ortak aparat ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -564,7 +565,7 @@ def api_durum(monkeypatch):
     hw = api.state.hardware
     if hw is not None and getattr(hw, "_keep_alive_thread", None) is not None:
         hw.stop()
-        hw._keep_alive_thread.join(timeout=3)
+        hw._keep_alive_thread.join(timeout=DUZENEK_SN)
 
 
 def test_API_baglantisi_cekirdek_HC_ve_DISKTEKI_mandali_kurar(api_durum, tmp_path):

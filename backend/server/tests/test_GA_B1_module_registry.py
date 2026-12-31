@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 GECERLI = {
     "sema": 1,
     "kimlik": "deneme",
@@ -328,7 +330,7 @@ def test_KRITIK_GA_B1_kabuk_ACIL_takili_komutu_BEKLEMEZ_ve_EOF_ACIL_KES():
     assert ys[8] == {"id": 8, "tamam": True, "durum": {"bobin": False}}
     assert ys[2]["tamam"] is True and ys[3]["tamam"] is True
     g.q.put(None)  # ebeveyn gitti
-    t.join(5)
+    t.join(DUZENEK_SN)
     assert not t.is_alive()
     assert s.cagri[-2:] == ["acil", "kes"]  # ÖNCE acil, sonra kes
 

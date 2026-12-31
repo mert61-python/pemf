@@ -23,6 +23,7 @@ import types
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 @pytest.fixture
@@ -153,12 +154,12 @@ def test_KRITIK_sure_kancasi_GECIKSE_de_araya_giren_YENI_kosuyu_KAPATMAZ(o, monk
     monkeypatch.setattr(o.api, "_finish_coil_run", _geciken)
     _saati_ilerlet(monkeypatch, 61)
     o.hc._tick()
-    assert girdi.wait(5), "aparat: süre kapağı kancası kayıt kapatmayı denemedi"
+    assert girdi.wait(DUZENEK_SN), "aparat: süre kapağı kancası kayıt kapatmayı denemedi"
     _tekil(o, 2, 600)  # aynı bobine YENİ başlatma → yeni koşu
     yeni = _kosu(o, sid, 2)["id"]
     assert yeni != eski
     serbest.set()
-    assert bitti.wait(5)
+    assert bitti.wait(DUZENEK_SN)
     kosular = {k["id"]: k for k in o.db.get_session_coil_runs(sid)}
     assert kosular[eski]["ended_epoch"] is not None, "süresi dolan koşu kapanmadı"
     assert kosular[yeni]["ended_epoch"] is None, (

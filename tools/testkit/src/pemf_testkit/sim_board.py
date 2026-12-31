@@ -34,21 +34,16 @@ import types
 from pathlib import Path
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import (
+    DUZENEK_SN,
+    bekle,  # noqa: F401 — düzeneği kullananlar buradan alır
+)
 
 _KOK = kok()
 
 #: ST-Link VCP kimliği (ürünün oto-algılamasının aradığı VID / PID) — sanal kartın port listesindeki satırı.
 _ST_VID, _ST_PID = 0x0483, 0x374B
 PORT = "COM10"  # ürünün sabit varsayılanı (`stm32_transport.FIXED_STM32_PORT`); PEMF_STM_PORT test boyunca SİLİNİR
-
-
-def bekle(kosul, sure: float = 5.0, aralik: float = 0.01) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(aralik)
-    return bool(kosul())
 
 
 class _Hat:
@@ -154,7 +149,7 @@ class _SanalSeriPort:
         if self.is_open:
             self.is_open = False
             self._porta.kapat()  # simülatörün recv'i b"" döner → run() biter (bekçi / süre işçileri durur)
-            self._is.join(timeout=3)
+            self._is.join(timeout=DUZENEK_SN)
 
 
 class SanalKart:
@@ -337,14 +332,14 @@ def sanal_kartli_sistem(monkeypatch, tmp_path):
     gonderici.start()
     hc = None
     try:
-        assert bekle(lambda: core.stm_is_connected, 8.0), "sanal kart: el sıkışma bitmedi (STM bağlanmadı)"
-        assert bekle(lambda: core.stm_uyumlu is True, 8.0), (
+        assert bekle(lambda: core.stm_is_connected), "sanal kart: el sıkışma bitmedi (STM bağlanmadı)"
+        assert bekle(lambda: core.stm_uyumlu is True), (
             f"sanal kart: doğrulama yoklaması kartı uyumlu bulmadı ({core.stm_uyumlu!r} · {core.stm_uyumsuzluk_sebebi!r})"
         )
-        assert bekle(lambda: ls._live_state.get("stm") == "online", 3.0), "sanal kart: canlı durum STM çevrimiçi olmadı"
+        assert bekle(lambda: ls._live_state.get("stm") == "online"), "sanal kart: canlı durum STM çevrimiçi olmadı"
         # Bağlantının doğrulama yoklaması (kimlik sorgusu + sıfır-duty paket) testin ilk isteğiyle AYNI anda porta düşebiliyordu
         # (ölçüldü DT2: 14 koşuda 2) → test o yoklama paketini "STOP" sanıyordu. Port 0,3 sn susana dek beklenir.
-        assert bekle(lambda: time.monotonic() - (kart.yazilanlar[-1][0] if kart.yazilanlar else 0.0) > 0.3, 3.0), (
+        assert bekle(lambda: time.monotonic() - (kart.yazilanlar[-1][0] if kart.yazilanlar else 0.0) > 0.3), (
             "sanal kart: bağlantı yoklaması bitmedi (port susmadı)"
         )
         hc = HardwareController(core)
@@ -354,9 +349,9 @@ def sanal_kartli_sistem(monkeypatch, tmp_path):
     finally:
         if hc is not None:
             hc.stop()
-            hc._keep_alive_thread.join(timeout=3)
+            hc._keep_alive_thread.join(timeout=DUZENEK_SN)
         core._hw_sender_stop.set()
-        gonderici.join(timeout=5)
+        gonderici.join(timeout=DUZENEK_SN)
         kart.kapat()
         bekle(
             lambda: (

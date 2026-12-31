@@ -35,6 +35,8 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1)"  # Y7 (saha günlüğü, 2026-09-30)
 _S = " Waiting for commands..."
 
@@ -225,7 +227,7 @@ def isci(monkeypatch, caplog):
     yield _kos
     for core, t in calisan:
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
 
 
 def _kimlik_uyarilari(caplog) -> list[str]:

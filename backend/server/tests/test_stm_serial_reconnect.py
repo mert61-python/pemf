@@ -32,6 +32,8 @@ import threading
 
 from pemf_backend.headless_core import SeriBaglantiDurumu
 
+from pemf_testkit.time_limit import DUZENEK_SN, bekle
+
 
 class _SahteConn:
     """Kapatılıp kapatılmadığını sayan asgari seri-bağlantı taklidi."""
@@ -280,12 +282,6 @@ def test_KRITIK_GERCEK_HWSender_ESKI_okuyucu_YENI_baglantiyi_DUSUREMEZ(monkeypat
     core._set_stm_connected = lambda v: d.stm.append(v)
     core._handle_stm_line = lambda *a, **k: None
 
-    def bekle(kosul, sure=8.0):
-        son = time.monotonic() + sure
-        while time.monotonic() < son and not kosul():
-            time.sleep(0.01)
-        return kosul()
-
     t = threading.Thread(target=core._hw_sender_worker, daemon=True, name="test-HWSender-cagri-yeri")
     t.start()
     try:
@@ -319,7 +315,7 @@ def test_KRITIK_GERCEK_HWSender_ESKI_okuyucu_YENI_baglantiyi_DUSUREMEZ(monkeypat
     finally:
         eski_uyan.set()
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
 
     assert aktif is yeni, (
         f"ESKI okuyucu YENI baglantiyi paylasilan durumdan DUSURDU (aktif={aktif!r}) — "

@@ -24,6 +24,8 @@ import pytest
 from pemf_backend.event_bus import EventPriority
 from pemf_backend.network import headless_services as hs
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 AF_INET = _gercek_soket.AF_INET
 SOCK_DGRAM = _gercek_soket.SOCK_DGRAM
 SOCK_STREAM = _gercek_soket.SOCK_STREAM
@@ -695,7 +697,7 @@ def test_ag_izleyici_TEK_is_parcacigi_ilk_turda_yayinlar_stop_ile_BITER(plat, ag
     try:
         n.start()
         ilk = n._thread
-        assert bus.ilk.wait(5.0)
+        assert bus.ilk.wait(DUZENEK_SN)
         n.start()
         assert n._thread is ilk
     finally:
@@ -930,7 +932,7 @@ def test_kesif_servisi_TEK_is_parcacigi_stop_soketi_KAPATIR_ve_BEKLER(kesif, ag)
     s, bus = kesif
     s.start()
     ilk = s._thread
-    assert bus.ilk.wait(5.0)
+    assert bus.ilk.wait(DUZENEK_SN)
     assert bus.turler()[0] == "discovery.started"
     s.start()
     assert s._thread is ilk and s.get_status()["running"] is True

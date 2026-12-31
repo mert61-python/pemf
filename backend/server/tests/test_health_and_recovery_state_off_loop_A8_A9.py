@@ -7,7 +7,7 @@ OLAY DÖNGÜSÜNDE yapıyordu. Veri kökü asılı bir ağ sürücüsündeyse (y
 Düzeltme: sağlık DB durumu C02 / E2-3.10 kalıbı — TEK-UÇUŞLU daemon iş parçacığı + `shield(wrap_future)` + süre sınırı (ortak havuzu
 TÜKETMEZ: N eşzamanlı yoklama tek sorgu); süre dolarsa son tamamlanan sonuç, yoksa dürüst "yanıt vermiyor". `recovery-status` `to_thread`.
 ÖLÇÜM: tek PAYLAŞILAN olay döngüsü (httpx ASGITransport), GERÇEK `HardwareController`; arıza EN ALT katta: test kökündeki dosyalar için
-`sqlite3.connect` 3 sn takılıp G/Ç hatası verir (asılı ağ sürücüsü benzetimi; WAL'da kilitçi EXCLUSIVE alamadığından kilit yerine bu kat).
+`sqlite3.connect` test bırakana dek takılır, sonra G/Ç hatası verir (asılı ağ sürücüsü benzetimi; WAL'da kilitçi EXCLUSIVE alamadığından kilit yerine bu kat).
 """
 
 from __future__ import annotations
@@ -20,8 +20,9 @@ import time
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
-ASILI_SN = 4.0  # sağlık süre sınırının (2,5 sn) üstünde
+ASILI_SN = 30.0  # yanıt takılan bağlantıyı beklerse bu kadar sürer; beklemiyorsa test yanıt gelince bırakır
 
 
 @pytest.fixture
@@ -35,21 +36,25 @@ def o(monkeypatch, tmp_path):
             ns.hc = hc
             yield ns
     finally:
+        getattr(ns, "birak", threading.Event()).set()
         ns.geri()
 
 
 def _asili_kok(o, monkeypatch, tmp_path):
-    """Veri kökü `tmp/asili`: oradaki her `sqlite3.connect` ASILI_SN takılır ve G/Ç hatası verir (öteki DB'ler — ACİL DURDUR yolu dahil —
-    gerçek bağlantıyla sürer). Dönen sayaç takılan çağrıları sayar."""
+    """Veri kökü `tmp/asili`: oradaki her `sqlite3.connect` `birak` verilene dek takılır ve G/Ç hatası verir (öteki DB'ler — ACİL DURDUR yolu
+    dahil — gerçek bağlantıyla sürer). `n` takılan, `biten` takılması sona eren çağrıları sayar: yanıt geldiğinde `biten` 0 ise yanıt
+    takılan bağlantıyı BEKLEMEDİ. Saniye karşılaştırılmaz (dolu makinede yalancı kırmızı)."""
     kok = tmp_path / "asili"
     kok.mkdir()
     orj = sqlite3.connect
-    sayac = {"n": 0, "bitti": threading.Event()}
+    sayac = {"n": 0, "biten": 0, "birak": threading.Event(), "bitti": threading.Event()}
+    o.birak = sayac["birak"]
 
     def _connect(yol, *a, **k):
         if str(yol).startswith(str(kok)):
             sayac["n"] += 1
-            time.sleep(ASILI_SN)
+            sayac["birak"].wait(ASILI_SN)
+            sayac["biten"] += 1
             sayac["bitti"].set()
             raise sqlite3.OperationalError("disk I/O error (asili ag surucusu — aparat)")
         return orj(yol, *a, **k)
@@ -74,28 +79,27 @@ def test_KRITIK_saglik_ve_recovery_yoklamalari_ASILI_DBde_beklerken_ACIL_DURDUR_
     async def _s():
         async with _istemci(o) as c:
             cagri = o.hc.stop_all_cagri
-            t0 = time.monotonic()  # ⚠️ istekler kuyruğa girmeden ÖNCE (Ö.4-Y8 kapısının dersi)
             yoklamalar = [asyncio.create_task(c.get("/api/health")) for _ in range(10)]
             yoklamalar += [asyncio.create_task(c.get("/api/system/recovery-status")) for _ in range(3)]
             acil = asyncio.create_task(c.post("/api/hardware/emergency_stop"))
             r = await acil
-            sure = time.monotonic() - t0
-            stop = o.hc.stop_all_cagri - cagri
+            beklenen, stop = sayac["biten"], o.hc.stop_all_cagri - cagri
+            sayac["birak"].set()
             for t in yoklamalar:
                 await t
-            return r, sure, stop
+            return r, beklenen, stop
 
-    r, sure, stop = asyncio.run(_s())
-    sayac["bitti"].wait(ASILI_SN + 2)
+    r, beklenen, stop = asyncio.run(_s())
+    sayac["bitti"].wait(DUZENEK_SN)
     assert sayac["n"] >= 1, "aparat: asılı bağlantı hiç denenmedi (uç DB'ye dokunmadı mı?)"
     assert r.status_code == 200 and stop >= 1, f"ACİL DURDUR çalışmadı: {r.status_code} stop={stop}"
-    assert sure < 1.0, (
-        f"sağlık / recovery-status yoklamaları asılı DB'de beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
+    assert beklenen == 0, (
+        "ACİL DURDUR yanıtı, sağlık / recovery-status yoklamalarının takıldığı veritabanını bekledi (Ö.4-Y8)"
     )
 
 
 def test_KRITIK_saglik_ASILI_DBde_SURE_SINIRLI_ve_TEK_UCUS(o, monkeypatch, tmp_path):
-    """10 eşzamanlı sağlık yoklaması: her biri süre sınırında döner (asılı sorgunun 4 sn'sini beklemez) ve asılı sorgu TEK kez başlar
+    """10 eşzamanlı sağlık yoklaması: her biri süre sınırında döner (asılı sorguyu beklemez) ve asılı sorgu TEK kez başlar
     (ortak havuz tükenmez). Durum dürüst: dbReady BİLİNMİYOR (null) + neden — `false` DEĞİL: launcher güncelleme sonrası tek istekte
     `dbReady == false` görürse güncellemeyi GERİ ALIR (yavaş ama sağlam açılış yanlışlıkla geri alınırdı); null = bilinmiyor → normal onay.
     MUTASYON: tek-uçuş yok → KIRMIZI; süre dolunca `false` / `true` → KIRMIZI."""
@@ -115,14 +119,15 @@ def test_KRITIK_saglik_ASILI_DBde_SURE_SINIRLI_ve_TEK_UCUS(o, monkeypatch, tmp_p
 
     async def _s():
         async with _istemci(o) as c:
-            t0 = time.monotonic()
             yanitlar = await asyncio.gather(*[c.get("/api/health") for _ in range(10)])
-            return yanitlar, time.monotonic() - t0
+            beklenen = sayac["biten"]
+            sayac["birak"].set()
+            return yanitlar, beklenen
 
-    yanitlar, sure = asyncio.run(_s())
-    sayac["bitti"].wait(ASILI_SN + 2)
+    yanitlar, beklenen = asyncio.run(_s())
+    sayac["bitti"].wait(DUZENEK_SN)
     assert all(y.status_code == 200 for y in yanitlar)
-    assert sure < ASILI_SN - 0.5, f"sağlık yoklaması asılı DB sorgusunu bekledi ({sure:.2f} sn)"
+    assert sayac["n"] >= 1 and beklenen == 0, "sağlık yoklaması asılı DB sorgusunu bekledi"
     assert sorgu["n"] == 1, (
         f"asılı DB sağlık sorgusu {sorgu['n']} kez başladı — tek-uçuş yok (iş parçacığı / havuz tükenir)"
     )
@@ -133,6 +138,12 @@ def test_KRITIK_saglik_ASILI_DBde_SURE_SINIRLI_ve_TEK_UCUS(o, monkeypatch, tmp_p
 
 
 def test_KARSIT_saglikli_DBde_saglik_GERCEK_durumu_soyler(o):
+    from pemf_backend.api import system_router as sr
+
+    sr._saglik_db_durumu(
+        o.api
+    )  # ilk açılış (tablolar kurulur) yavaş makinede ucun 2,5 sn'sini aşar; burada ölçülen o değil
+
     async def _s():
         async with _istemci(o) as c:
             return await c.get("/api/health")

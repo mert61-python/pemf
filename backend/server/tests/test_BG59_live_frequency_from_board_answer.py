@@ -30,18 +30,11 @@ from pemf_backend.device.stm32_transport import (
 )
 
 import tools.dev.stm32_simulator as sim
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as wait_for
 
 READY = "-> STM_READY: DDS v2.6 (7-ch KARMA uni=0x60) proto=3 pkt=121 Waiting for commands..."
 ZERO = "0,0,0,0,0,0"
-
-
-def wait_for(check, seconds=5.0):
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        if check():
-            return True
-        time.sleep(0.01)
-    return bool(check())
 
 
 class Port:
@@ -126,14 +119,14 @@ def bench(monkeypatch):
     assert wait_for(lambda: core.stm_is_connected), "sanal kart bağlanmadı"
     hw = HardwareController(core)
     hw._keep_alive_stop.set()
-    hw._keep_alive_thread.join(timeout=2)
+    hw._keep_alive_thread.join(timeout=DUZENEK_SN)
     b.core, b.hw = core, hw
     b.coil = lambda i: ls._live_state["coils"][i - 1]
     b.hz = lambda i: b.coil(i)["frequencyHz"]
     yield b
     hw.stop()
     core._hw_sender_stop.set()
-    sender.join(timeout=3)
+    sender.join(timeout=DUZENEK_SN)
     for s in b.sockets:
         s.close()
 

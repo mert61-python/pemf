@@ -27,6 +27,8 @@ from pathlib import Path
 import pytest
 from pemf_backend.common.path_utils import kaynak_kokunu_bul  # kök çıpası: SABİT DERİNLİK YOK
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 KOK = kaynak_kokunu_bul(__file__)
 API_SERVER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 AI_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
@@ -229,7 +231,7 @@ def test_eszamanli_import_SERILESIR(agir, monkeypatch):
 def test_kilit_REENTRANT(agir):
     """Ağır modüller birbirini import eder; düz Lock aynı thread'de KİLİTLENİRDİ."""
     with agir._KILIT:
-        alindi = agir._KILIT.acquire(timeout=2)
+        alindi = agir._KILIT.acquire(timeout=DUZENEK_SN)
         assert alindi, "kilit reentrant DEĞİL (RLock olmalı) — iç içe import kilitlenir."
         agir._KILIT.release()
 
@@ -250,14 +252,14 @@ def test_kilit_alinamazsa_DONMAZ(agir, monkeypatch):
 
     th = threading.Thread(target=tutucu, daemon=True)
     th.start()
-    assert tutuldu.wait(timeout=5)
+    assert tutuldu.wait(timeout=DUZENEK_SN)
     try:
         t0 = time.monotonic()
         agir.agir_import("sahte_zaman_asimi")
         gecen = time.monotonic() - t0
     finally:
         birak.set()
-        th.join(timeout=5)
+        th.join(timeout=DUZENEK_SN)
 
     assert cagrildi == ["sahte_zaman_asimi"], "zaman aşımında import HİÇ yapılmadı — uç ÖLÜR"
     assert gecen < 5, f"{gecen:.1f} sn bekledi — zaman aşımı uygulanmıyor"

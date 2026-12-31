@@ -22,6 +22,7 @@ from pemf_testkit.shared.KT1_session_per_coil_params_one_package_Y395 import (  
     _govde,
     ortam,
 )
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 def _acik_kosular(db) -> set:
@@ -30,15 +31,6 @@ def _acik_kosular(db) -> set:
             int(r[0])
             for r in conn.execute("SELECT coil_id FROM session_coil_runs WHERE ended_epoch IS NULL").fetchall()
         }
-
-
-def _bekle(kosul, s=3.0):
-    son = time.monotonic() + s
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.05)
-    return kosul()
 
 
 def test_BI2_A3_batch_bobin_basina_SIFIR_HZ_bobin_durur_KOSU_KAYDI_KAPANIR(ortam):
@@ -56,7 +48,7 @@ def test_BI2_A3_batch_bobin_basina_SIFIR_HZ_bobin_durur_KOSU_KAYDI_KAPANIR(ortam
     assert hc.coils_state[b1]["is_running"] is False, "0 Hz bobin durmadı"  # donanım: park edildi (A-05)
     assert hc.coils_state[b2]["is_running"] is True
     # koşu kaydı donanımla tutarlı: duran bobinin kaydı kapanır, süren bobininki açık kalır
-    assert _bekle(lambda: b1 not in _acik_kosular(db), 2.0), f"durmuş bobin {b1} koşu kaydı AÇIK: {_acik_kosular(db)}"
+    assert _bekle(lambda: b1 not in _acik_kosular(db)), f"durmuş bobin {b1} koşu kaydı AÇIK: {_acik_kosular(db)}"
     assert b2 in _acik_kosular(db), "0 Hz OLMAYAN bobinin koşu kaydı kapanmamalı"
 
 
@@ -88,4 +80,4 @@ def test_BI2_A3_TABAN_govde_SIFIR_HZ_yolu_kaydi_kapatir(ortam):
         "/api/coil/batch", json={"coil_ids": [b1], "freq": 0, "duty": 25, "phase": 0, "duration": 300, "start": True}
     )
     assert r.status_code == 200 and hc.coils_state[b1]["is_running"] is False
-    assert _bekle(lambda: b1 not in _acik_kosular(db), 2.0), _acik_kosular(db)
+    assert _bekle(lambda: b1 not in _acik_kosular(db)), _acik_kosular(db)

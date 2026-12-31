@@ -22,6 +22,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from pemf_testkit.time_limit import bekle
+
 
 def _veri(pdb, tdb, n_hasta, n_kimliksiz):
     eski = (datetime.now() - timedelta(days=2200)).isoformat()
@@ -77,10 +79,10 @@ def _es_yazar(yol, bitti: threading.Event, sonuc: dict, bekleme_sn: float):
             except sqlite3.OperationalError:
                 dusen += 1
             en_uzun = max(en_uzun, time.monotonic() - t0)
+            sonuc.update(deneme=deneme, dusen=dusen, en_uzun=en_uzun)
             time.sleep(0.05)
     finally:
         c.close()
-    sonuc.update(deneme=deneme, dusen=dusen, en_uzun=en_uzun)
 
 
 def test_KRITIK_F2_4_2_tur_suresince_esazamanli_yazim_DUSMEZ(db):
@@ -118,7 +120,7 @@ def test_KRITIK_F2_4_2_tur_suresince_esazamanli_yazim_DUSMEZ(db):
 
 
 def test_KARSIT_esazamanli_yazar_KOR_DEGIL(db):
-    """Araç kör değil: ikinci bağlantı 1,5 sn EXCLUSIVE tutarken 1 sn bekleyen yazar en az bir kez DÜŞER."""
+    """Araç kör değil: ikinci bağlantı EXCLUSIVE tutarken 1 sn bekleyen yazar DÜŞER (kilit yazar düşene dek tutulur)."""
     _, tdb = db
     bitti, yazar = threading.Event(), {}
     th = threading.Thread(target=_es_yazar, args=(str(tdb.db_path), bitti, yazar, 1.0), daemon=True)
@@ -127,11 +129,10 @@ def test_KARSIT_esazamanli_yazar_KOR_DEGIL(db):
         c.execute("BEGIN EXCLUSIVE")
         c.execute("INSERT OR REPLACE INTO system_settings (setting_key, setting_value) VALUES ('f242_kilit', '1')")
         th.start()
-        time.sleep(1.5)
+        bekle(lambda: yazar.get("dusen", 0) >= 1)
         c.execute("ROLLBACK")
     finally:
         c.close()
-    time.sleep(0.3)
     bitti.set()
     th.join(10)
     assert yazar["dusen"] >= 1, yazar

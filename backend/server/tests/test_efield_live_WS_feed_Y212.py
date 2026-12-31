@@ -15,6 +15,8 @@ import ast
 import time
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 KOK = kok()
 
@@ -40,15 +42,6 @@ def _dongu(monkeypatch, aktif: dict, yayinlar: list):
     return efield_live, t
 
 
-def _bekle(kosul, sure=3.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.01)
-    return False
-
-
 def test_KRITIK_seans_suresince_HER_yeni_hesap_yayinlanir_bitince_TEK_None_sonra_SUSAR(monkeypatch):
     aktif = {"seans": True}
     yayinlar: list = []
@@ -68,7 +61,7 @@ def test_KRITIK_seans_suresince_HER_yeni_hesap_yayinlanir_bitince_TEK_None_sonra
         assert ef.get_live() is None
     finally:
         aktif["dur"] = True
-        t.join(timeout=3)
+        t.join(timeout=DUZENEK_SN)
         ef._set_live(None)
     assert not t.is_alive(), "aparat: döngü iş parçacığı kapanmadı"
 
@@ -96,7 +89,7 @@ def test_KARSIT_yayinla_VERILMEZSE_davranis_eskisi_gibi_yalniz_onbellek(monkeypa
         assert _bekle(lambda: len(yazilan) >= 3), "yayinla'sız döngü önbelleğe hesap yazmadı"
     finally:
         aktif["dur"] = True
-        t.join(timeout=3)
+        t.join(timeout=DUZENEK_SN)
         asil(None)
 
 

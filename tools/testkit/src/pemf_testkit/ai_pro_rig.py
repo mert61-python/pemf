@@ -23,6 +23,7 @@ import types
 import numpy as np
 
 from pemf_testkit import open_databases
+from pemf_testkit.time_limit import bekle  # noqa: F401 — düzeneği kullananlar buradan alır
 
 D_AI = 0.30  # sahte doz modelinin bobin başı duty oranı (seans duty'lerinden ayırt edilir)
 
@@ -301,12 +302,3 @@ def surus_paketleri(o, once: int) -> list:
 
 def calisan(o) -> list:
     return [i for i, s in o.hc.coils_state.items() if s["is_running"]]
-
-
-def bekle(kosul, sure: float = 5.0, aralik: float = 0.01) -> bool:
-    bitis = time.monotonic() + sure
-    while time.monotonic() < bitis:
-        if kosul():
-            return True
-        time.sleep(aralik)
-    return bool(kosul())

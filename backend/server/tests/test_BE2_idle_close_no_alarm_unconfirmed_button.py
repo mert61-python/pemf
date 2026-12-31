@@ -26,6 +26,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import ESP_BOBIN, TUM_STM
 
 _UC = "/api/hardware/kapanis_durdur"
@@ -197,18 +198,18 @@ def test_KRITIK_calisiyordu_okumasi_KILIDI_BEKLEMEZ_STOP_gecikmez(ortam):
         def _tut():
             with o.ls._live_state_lock:
                 tutuldu.set()
-                birak.wait(5)
+                birak.wait(DUZENEK_SN)
 
         t = threading.Thread(target=_tut, daemon=True)
         t.start()
-        assert tutuldu.wait(5)
+        assert tutuldu.wait(DUZENEK_SN)
         t0 = time.monotonic()
         try:
             assert o.api._durdurma_aninda_calisiyor_mu(False) is None
         finally:
             sure = time.monotonic() - t0
             birak.set()
-            t.join(5)
+            t.join(DUZENEK_SN)
         assert sure < 0.2, f"durum okuması kilidi BEKLEDİ ({sure:.3f} sn) — STOP gecikir"
         assert o.api._durdurma_aninda_calisiyor_mu(True) is True
     finally:

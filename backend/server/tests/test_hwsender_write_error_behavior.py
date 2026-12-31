@@ -25,6 +25,9 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
+
 
 class _KayitciKuyruk(queue.Queue):
     def __init__(self):
@@ -34,13 +37,6 @@ class _KayitciKuyruk(queue.Queue):
     def put_nowait(self, item):
         self.konan.append(item)
         return super().put_nowait(item)
-
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
 
 
 @pytest.fixture
@@ -130,7 +126,7 @@ def aparat(monkeypatch):
         yield core, d, t
     finally:
         core._hw_sender_stop.set()
-        t.join(timeout=3)
+        t.join(timeout=DUZENEK_SN)
 
 
 def _paket(ad: bytes):
