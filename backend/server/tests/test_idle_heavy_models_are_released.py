@@ -138,7 +138,8 @@ def test_use_reported_during_the_release_keeps_one_timer(timers):
 
     def _release():
         seen.append(idle.lock.locked())
-        idle.used()
+        if not seen[-1]:
+            idle.used()
         return False
 
     idle = IdleModel("m", 1, lambda: True, _release, lambda: False)
@@ -329,6 +330,8 @@ def test_each_heavy_model_makes_room_only_when_it_has_to_be_loaded(pathology, ti
 def test_asking_whether_a_model_is_loaded_does_not_import_its_package(monkeypatch):
     for name in ("inference_scratch_assay", "inference_renal_histopath_kmc"):
         monkeypatch.delitem(sys.modules, f"pemf_ai.{name}.{name}", raising=False)
+        if parent := sys.modules.get(f"pemf_ai.{name}"):
+            monkeypatch.delattr(parent, name, raising=False)
     assert air._scratch_yuklu() is False and air._patoloji_aciklama_yuklu() is False
     assert not [
         m for m in sys.modules if m.endswith(("assay.inference_scratch_assay", "kmc.inference_renal_histopath_kmc"))
