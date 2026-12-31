@@ -20,15 +20,23 @@ from collections.abc import Callable, Iterable
 IDLE_S = 15 * 60
 #: Bobin sürülüyorsa ya da model o an kullanılıyorsa bu kadar sonra yeniden denenir.
 RETRY_S = 60.0
-#: Büyük bir modelin yüklenmesi için istenen boş bellek (en büyüğü yüklenirken ~3,3 GB alıyor).
-ROOM_B = 4 * 2**30
+#: Modelin kendi boyunun üstüne, sunucu ve ekran için bırakılan pay.
+MARGIN_B = 2**30
 
 
 class IdleModel:
-    """Bir modelin son kullanım saati ve tek boşta zamanlayıcısı."""
+    """Bir modelin son kullanım saati ve tek boşta zamanlayıcısı. `size_gb`: yüklenip bir kez koşunca aldığı bellek (ölçülen)."""
 
-    def __init__(self, name: str, loaded: Callable[[], bool], release: Callable[[], bool], busy: Callable[[], bool]):
+    def __init__(
+        self,
+        name: str,
+        size_gb: float,
+        loaded: Callable[[], bool],
+        release: Callable[[], bool],
+        busy: Callable[[], bool],
+    ):
         self.name, self.loaded, self.release, self.busy = name, loaded, release, busy
+        self.room_b = int(size_gb * 2**30) + MARGIN_B
         self.last = 0.0
         self.timer: threading.Timer | None = None
         self.lock = threading.Lock()
@@ -78,12 +86,13 @@ def free_memory() -> int | None:
 
 
 def make_room(models: Iterable[IdleModel], loading: IdleModel) -> None:
-    """`loading` yüklenmeden önce: boş bellek `ROOM_B`den azsa, yer açılana dek kullanılmayan öteki büyük modelleri bırakır. Bobin sürülürken
-    bırakmaz. Fırlatmaz: yer açılamasa da analiz koşar. İş parçacığından çağrılır (bırakma birkaç saniye sürebilir)."""
+    """`loading` yüklenmeden önce: boş bellek ona yetmiyorsa (`room_b`), yetene dek kullanılmayan öteki büyük modelleri bırakır; sığan küçük
+    model ötekileri atmaz. Bobin sürülürken bırakmaz. Fırlatmaz: yer açılamasa da analiz koşar. İş parçacığından çağrılır (birkaç saniye
+    sürebilir)."""
     for model in models:
         try:
             free = free_memory()
-            if free is None or free >= ROOM_B:
+            if free is None or free >= loading.room_b:
                 return
             if model is not loading and model.loaded() and not model.busy():
                 model.release()

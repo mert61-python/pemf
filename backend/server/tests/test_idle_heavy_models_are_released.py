@@ -141,7 +141,7 @@ def test_use_reported_during_the_release_keeps_one_timer(timers):
         idle.used()
         return False
 
-    idle = IdleModel("m", lambda: True, _release, lambda: False)
+    idle = IdleModel("m", 1, lambda: True, _release, lambda: False)
     idle.check()
     assert seen == [False] and timers() == [IDLE_S]
 
@@ -211,13 +211,13 @@ def memory(monkeypatch):
     """Boş bellek (GB): her bırakmada `gain` kadar artar."""
     state = types.SimpleNamespace(free=2.0, log=[])
 
-    def _model(name, gain=1.0, loaded=True, busy=False, fail=False):
+    def _model(name, gain=1.0, loaded=True, busy=False, fail=False, size=3):
         def _release():
             state.log.append(name)
             state.free += gain
             return 1 / 0 if fail else True
 
-        return IdleModel(name, lambda: loaded, _release, lambda: busy)
+        return IdleModel(name, size, lambda: loaded, _release, lambda: busy)
 
     monkeypatch.setattr(idle_models, "free_memory", lambda: None if state.free is None else state.free * 2**30)
     state.model = _model
@@ -233,7 +233,7 @@ def test_CRITICAL_low_memory_releases_the_others_until_there_is_room(memory, cap
     ]
     others += [loading, memory.model("a"), memory.model("b"), memory.model("c")]
     idle_models.make_room(others, loading)
-    assert memory.log == ["arızalı", "a", "b"]  # 2 + 1 + 1 = 4 GB yeter, üçüncüsü yüklü kalır
+    assert memory.log == ["arızalı", "a", "b"]  # 3 GB'lık model + 1 GB pay: 2 + 1 + 1 yeter, üçüncüsü yüklü kalır
     assert "arızalı" in caplog.text
 
 
@@ -242,6 +242,34 @@ def test_enough_or_unknown_memory_releases_nothing(memory, free):
     memory.free = free
     idle_models.make_room([memory.model("a")], memory.model("yüklenecek"))
     assert memory.log == []
+
+
+@pytest.mark.parametrize(("free", "left"), [(3.5, {"cat_organ", "em_petri_cv"}), (1.2, {"em_petri_cv"})])
+def test_CRITICAL_small_model_pushes_the_others_out_only_when_it_does_not_fit(models, timers, monkeypatch, free, left):
+    """8 GB'lık kabin bilgisayarında boşta ~3,5 GB vardır: petri sığar, kedi organ atılmaz (iki analiz arasında gidip gelen her seferinde
+    yüklemeyi beklerdi)."""
+    monkeypatch.setattr(idle_models, "free_memory", lambda: int(free * 2**30))
+    models["cat_organ"] = "yüklü"
+    air._get_or_load_model("em_petri_cv", lambda: "petri")
+    assert set(models) == left
+
+
+@pytest.mark.parametrize("look", [1, 2])
+def test_CRITICAL_model_released_between_the_look_and_the_read_is_loaded_again(models, timers, monkeypatch, look):
+    """Boşta zamanlayıcısı ya da yer açma, analiz modeli önbellekte GÖRDÜKTEN hemen sonra onu bırakır: analiz düşmez."""
+
+    class _Cache(dict):
+        looks = 0
+
+        def __contains__(self, key):
+            found = super().__contains__(key)
+            self.looks += found
+            if self.looks == look:
+                self.pop(key, None)
+            return found
+
+    monkeypatch.setattr(air, "_models", _Cache(histopath="eski"))
+    assert air._get_or_load_model("histopath", lambda: "yeni") in ("eski", "yeni")
 
 
 def test_free_memory_is_the_real_one(monkeypatch):

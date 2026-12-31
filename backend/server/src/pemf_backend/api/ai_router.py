@@ -240,14 +240,15 @@ def _get_or_load_model(key: str, loader_fn):
     """
     if key in _bosta_modeller:
         _bosta_modeller[key].used()
-    if key in _models:
-        return _models[key]
+    # Tek okuma: boşta kalan model «var mı» sorusu ile okuma arasında bırakılabilir (DZ-6).
+    if (model := _models.get(key)) is not None:
+        return model
     if key in _bosta_modeller:
         _yer_ac(_bosta_modeller[key])
     with _model_lock:
         # Double-check after acquiring lock
-        if key in _models:
-            return _models[key]
+        if (model := _models.get(key)) is not None:
+            return model
         logger.info(f"Model yükleniyor: {key}")
         try:
             model = loader_fn()
@@ -6499,15 +6500,15 @@ def _patoloji_aciklama_birak() -> bool:
     return _irh.xai_birak()
 
 
-#: Boşta kalınca bırakılan modeller (`ai/idle_models`). Ölçülen özel bellek: yara ~3 GB (kullanım = ısıtma isteği ya da gömülü analiz),
-#: patoloji 1,5 GB, patoloji açıklaması 3,3 GB, petri ve kedi organ 0,5'er GB. Ötekiler 0,1–0,3 GB: yüklü kalır, ilk analiz beklemez.
-_scratch_bosta = IdleModel("scratch", _scratch_yuklu, _scratch_birak, _donanim_suruluyor)
+#: Boşta kalınca bırakılan modeller (`ai/idle_models`) ve ölçülen belleği (GB). Yarada kullanım = ısıtma isteği ya da gömülü analiz. Ötekiler
+#: 0,1–0,3 GB: yüklü kalır, ilk analiz beklemez.
+_scratch_bosta = IdleModel("scratch", 3.3, _scratch_yuklu, _scratch_birak, _donanim_suruluyor)
 _patoloji_aciklama_bosta = IdleModel(
-    "patoloji-aciklama", _patoloji_aciklama_yuklu, _patoloji_aciklama_birak, _donanim_suruluyor
+    "patoloji-aciklama", 3.4, _patoloji_aciklama_yuklu, _patoloji_aciklama_birak, _donanim_suruluyor
 )
 _bosta_modeller = {
-    ad: IdleModel(ad, lambda ad=ad: ad in _models, lambda ad=ad: _onbellekten_birak(ad), _donanim_suruluyor)
-    for ad in ("histopath", "em_petri_cv", "cat_organ")
+    ad: IdleModel(ad, boy, lambda ad=ad: ad in _models, lambda ad=ad: _onbellekten_birak(ad), _donanim_suruluyor)
+    for ad, boy in (("histopath", 1.7), ("em_petri_cv", 0.6), ("cat_organ", 0.6))
 }
 
 

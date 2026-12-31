@@ -224,7 +224,7 @@ def air(monkeypatch, ipd):
     _SahteZamanlayici.kurulan = []
     sahte = types.SimpleNamespace(Timer=_SahteZamanlayici, Lock=threading.Lock)  # yalnız bu modülün gördüğü `threading`
     monkeypatch.setattr(idle_models, "threading", sahte)
-    bosta = idle_models.IdleModel("scratch", m._scratch_yuklu, m._scratch_birak, m._donanim_suruluyor)
+    bosta = idle_models.IdleModel("scratch", 3.3, m._scratch_yuklu, m._scratch_birak, m._donanim_suruluyor)
     monkeypatch.setattr(m, "_scratch_bosta", bosta)
     monkeypatch.setattr(m, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(m, "_ai_loop_active", False)
