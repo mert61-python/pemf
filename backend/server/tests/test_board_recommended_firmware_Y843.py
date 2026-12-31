@@ -990,6 +990,19 @@ def test_KRITIK_INC9_yeni_takilan_SESSIZ_kart_hemen_yazilmaz_el_sikismasi_bozulm
     assert y.fm.yarim_karti_onar(y.kaynak, 0.3) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI)
 
 
+def test_KRITIK_INC9_onarilamayan_kart_her_yoklamada_yeniden_BASLATILMAZ_destek_yazisi_KALIR(y):
+    _yarida_kes(y)
+    y.sorun[:] = [lambda adim, a: (1, "sahte: bozuk bellek") if adim == "yaz" else None]
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.5) is False  # görüldü
+    y.fm._sessiz["t"] -= 1
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.5) is False and y.ekran()["durum"] == "basarisiz"
+    n = len(y.soru)
+    for _ in range(4):
+        assert y.fm.yarim_karti_onar(y.kaynak, 0.5) is False
+    assert len(y.soru) == n + 1, "tutmayan onarımdan sonra kart her yoklamada (3 sn) sıfırlanıyor"
+    assert y.ekran()["durum"] == "basarisiz"
+
+
 def test_KRITIK_INC9_baska_sessiz_kart_her_yoklamada_yeniden_BASLATILMAZ(y):
     _yarida_kes(y)
     y.sorun.clear()
