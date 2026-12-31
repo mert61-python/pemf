@@ -43,10 +43,7 @@ export default defineConfig({
   test: {
     // YS1c · Y320 (3): testlerin dili makinenin yereline değil TR'ye sabit (GitHub ubuntu koşucusu en-US → 25-11 site-ci 12 dosya kırmızı).
     // Saat ve karışık sıra yalnız TESTKIT_* verildiyse (tools/testkit/README.md «Başka koşullarda koşturma»).
-    setupFiles: [
-      ...(process.env.TESTKIT_CLOCK ? ['clockShift', 'clockShiftEachTest'].map((f) => `../../tools/testkit/js/${f}.cjs`) : []),
-      './src/__tests__/_langTr.setup.ts',
-    ],
+    setupFiles: ['./src/__tests__/_langTr.setup.ts', ...(process.env.TESTKIT_CLOCK ? ['./src/__tests__/_clock.setup.mjs'] : [])],
     sequence: process.env.TESTKIT_SEED ? { shuffle: true, seed: Number(process.env.TESTKIT_SEED) } : undefined,
     coverage: {
       provider: 'v8',

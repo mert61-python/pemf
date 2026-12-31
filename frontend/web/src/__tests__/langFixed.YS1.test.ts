@@ -23,7 +23,7 @@ describe('YS1c site test dili TR sabit (Y320)', () => {
   })
 
   it('KRİTİK: vite.config kurulum dosyasını setupFiles ile HER test dosyasından önce yükler', () => {
-    expect(VITE_YAPILANDIRMA).toMatch(/setupFiles:\s*\[\s*'\.\/src\/__tests__\/_langTr\.setup\.ts'\s*\]/)
+    expect(VITE_YAPILANDIRMA).toMatch(/setupFiles:\s*\[\s*'\.\/src\/__tests__\/_langTr\.setup\.ts'\s*[,\]]/)
   })
 
   it('bu süreçte navigator dili tr-TR ve i18n (bayrak açık, seçim / adres yok) TR açılır', async () => {
