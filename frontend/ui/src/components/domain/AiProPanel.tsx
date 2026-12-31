@@ -355,7 +355,7 @@ interface AiProStatus {
   subjectLabel?: string;
   /** Özne kadrajda mı (kedi hattındaki `catDetected`in model-bağımsız adı). */
   subjectDetected?: boolean;
-  /** Araştırma modelleriyle SÜRÜŞ açık mı (`PEMF_ARASTIRMA_AIPRO`). Alan yoksa bilinmiyor. */
+  /** Araştırma modelleriyle SÜRÜŞ açık mı (`PEMF_PETRI_AIPRO_SURUS`). Alan yoksa bilinmiyor. */
   arastirmaAiProAcik?: boolean;
   /** FANTOM AI Pro sürüşü açık mı (FK1b · Y422: üründe AÇIK, bayrak yok — yeni backend hep true). Alan yoksa (eski backend) `arastirmaAiProAcik`. */
   arastirmaAiProFantomAcik?: boolean;
@@ -556,7 +556,7 @@ export function AiProPanel({
   /** T3 · Y189: backend'in ETKİN kipi (rozet bunu gösterir — panelin seçimi değil, sürülen kip). */
   const [sunucuKosulsuz, setSunucuKosulsuz] = useState(false);
   const [ozneVar, setOzneVar] = useState(false);
-  /** `PEMF_ARASTIRMA_AIPRO`: null = bilinmiyor (alan yok / durum okunamadı). */
+  /** `PEMF_PETRI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı). */
   const [arastirmaAcik, setArastirmaAcik] = useState<boolean | null>(null);
   /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);

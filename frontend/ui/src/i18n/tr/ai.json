@@ -1485,7 +1485,7 @@
       "izinBekleniyor": "Kamera izni bekleniyor…",
       "kapali": "Kamera kapalı",
       "konumDogrulanmadi": "{{ad}} konumu doğrulanmadı",
-      "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
+      "koptu": "Kabin kamerasından yeni görüntü gelmiyor (bağlantı koptu ya da görüntü dondu) — bobinler durduruldu. Kamerayı çıkarıp yeniden takın; görüntü gelince konum yeniden ölçülür.",
       "modelSecildi": "{{ad}} modeli seçildi",
       "sonGoruntu": "AI Pro durdu — son görüntü, canlı değil",
       "sonGoruntuSeanssiz": "Son görüntü, canlı değil",

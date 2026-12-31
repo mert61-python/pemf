@@ -216,7 +216,7 @@ def test_KRITIK_seans_dongusu_MUHURLU_hedef_disinda_SURMEZ(sag, monkeypatch):
     monkeypatch.setattr(air, "_ai_started_at", 0.0)
     monkeypatch.setattr(air, "_ai_relocalize", True)
     monkeypatch.setattr(air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setattr(air, "_ai_hedef_modeli", "fantom")
     # Onay anı (hazırlık): 3 tümör, kimlik 3 = P3 mühürlenir.
     _lokalize(hedef.SAGLAYICILAR["fantom"], DIZI[0], 3)

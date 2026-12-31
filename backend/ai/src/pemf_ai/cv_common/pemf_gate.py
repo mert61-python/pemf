@@ -16,7 +16,7 @@ NEDEN TEK MODÜL (pemf_ai'de, backend'de değil): üç tüketici aynı kuralı u
 modülün ürettiği eylem metinleri). Kopyalanırsa sürüklenir. Saf fonksiyonlar; cv2 / numpy İÇE AKTARILMAZ.
 
 ⚠️ FAIL-CLOSED: alan YOKSA (eski v1 sonucu, bozuk yanıt) "geçerli" SAYILMAZ — `pemf_valid` / `reliable` eksikse sürülemez.
-⚠️ Bu kapı `PEMF_ARASTIRMA_AIPRO` bayrağından BAĞIMSIZDIR: bayrak araştırma sürüşünü AÇAR, bu kapı geçersiz sonucu yine KESER.
+⚠️ Bu kapı `PEMF_PETRI_AIPRO_SURUS` bayrağından BAĞIMSIZDIR: bayrak araştırma sürüşünü AÇAR, bu kapı geçersiz sonucu yine KESER.
 ⚠️ Bu bir HEDEF GEÇERLİLİK denetimidir (lokalizasyon) — tedavi doz kıskacı değil (Ö.4-Y9 temiz); ACİL DURDUR'a dokunmaz (Ö.4-Y8).
 
 KOŞULSUZ KİP (T3 · Y189, sahip + Çağlar Hoca 2026-10-23: "engelleri tamamen kaldırdığın bir sürüm, düğmeyle; AI tek başına ne

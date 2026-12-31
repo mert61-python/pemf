@@ -13,7 +13,7 @@
  * VERMEZ; kısıt yalnız arayüzdedir. Güvenlik onay mührüyle sağlanır: `/propose` modeli mühürler,
  * `/start` onu mühürden okur (bkz. ai/ai_pro_target.py).
  *
- * Petri ile SÜRÜŞ üründe açıktır (Y805); `PEMF_ARASTIRMA_AIPRO=0` onu o cihazda kapatır (fantomun bayrağı yok, Y422). Panel bunu
+ * Petri ile SÜRÜŞ üründe açıktır (Y805); `PEMF_PETRI_AIPRO_SURUS=0` onu o cihazda kapatır (fantomun bayrağı yok, Y422). Panel bunu
  * `/ai/pro/status` yanıtındaki `arastirmaAiProAcik` alanından okur, kartta "yalnız görüntüleme" yazar.
  */
 

@@ -29,6 +29,7 @@ SÖZLEŞMELER (kedi yolundan türetildi, DEĞİŞTİRİLMEDİ):
 
 from __future__ import annotations
 
+import logging
 from typing import Protocol, runtime_checkable
 
 from pemf_backend.ai import ai_pro_measurement_time as _olcum_suresi
@@ -128,7 +129,7 @@ class KediSaglayici:
         if sonuc is None:
             sonuc = air._localize_organ_cpu(frame_bgr, hedef_id)
         self._kabin_disi_isaretle(sonuc)
-        self._isaret_kalibresi_isle(getattr(air._kedi_organ_izi, "organlar", None))
+        self._isaret_kalibresi_isle(getattr(air._kedi_organ_izi, "organlar", None), frame_bgr)
         # FK · K1: sabit düzlem engeli (ilk kod) — ipucu "organ görünmüyor" yerine kalibrasyonun EYLEMİNİ söyler. Engel yoksa None.
         self._duzlem_engeli = next(
             iter((getattr(air._kedi_organ_izi, "duzlem", None) or {}).get("engeller") or []), None
@@ -153,15 +154,23 @@ class KediSaglayici:
         except Exception:
             self._kabin_disi = False
 
-    #: #42: kalibrasyon dosyası YOKKEN son ölçümde kabin konumu ArUco işaretinden bulundu mu (bulunduysa "kalibrasyon yok" denmez).
+    #: #42: kalibrasyon dosyası YOKKEN kabin konumu ArUco işaretinden bulunuyor mu (bulunuyorsa "kalibrasyon yok" denmez).
     _isaretten_kalibre = False
 
-    def _isaret_kalibresi_isle(self, organlar) -> None:
-        """Hayvan görülen her ölçümde yenilenir; hayvan görülmeyen kare bilgi taşımaz (önceki değer kalır)."""
+    def _isaret_kalibresi_isle(self, organlar, frame_bgr) -> None:
+        """Hayvan görülen her ölçümde yenilenir. Hayvan daha görülmediyse işaretin karede görünmesi yeter (kabin yeni açıldı); görüldüyse önceki
+        değer kalır. Kalibrasyon dosyası varsa işaret aranmaz (~0,25 sn)."""
         if organlar:
             self._isaretten_kalibre = any(
                 isinstance(o, dict) and bool(o.get("calibrated") or o.get("coord_cabin_cm")) for o in organlar.values()
             )
+        elif not self._isaretten_kalibre and duzlem_durumu() == (None, None):
+            from pemf_ai.inference_cat_organ.lib import marker_view
+
+            try:
+                self._isaretten_kalibre = marker_view.cabin_marker_visible(frame_bgr)
+            except Exception:
+                logging.getLogger(__name__).warning("Kabin işareti aranamadı (kalibrasyon yok sayılır)", exc_info=True)
 
     def kapi_engeli(self) -> tuple:
         """#42 (2.4.5): kedide konumu kesen KALİBRASYON nedeni → (makine kodu, istek dilinde metin); engel yoksa ("", "").
@@ -695,7 +704,7 @@ def saglayici_al(model: "str | None"):
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # ARAŞTIRMA SAĞLAYICILARI — Fantom Tümör / Petri Kuyu (Faz 2, 2026-09-09)
 # ══════════════════════════════════════════════════════════════════════════════════════════
-# PETRİ (Y805) ve FANTOM (FK1b · Y422) sürüşü üründe AÇIK; `PEMF_ARASTIRMA_AIPRO=0` petriyi KAPATIR (ÖNERİ ve SEANS 409 — ai_router
+# PETRİ (Y805) ve FANTOM (FK1b · Y422) sürüşü üründe AÇIK; `PEMF_PETRI_AIPRO_SURUS=0` petriyi KAPATIR (ÖNERİ ve SEANS 409 — ai_router
 # `_arastirma_aipro_kapisi`). İkisinde de sabit düzlem kalibrasyonu + PEMF kapısı şart. ArUco yolunun eski sınırı: phantom_cv_v3/petri_cv_v2 dönüşümü
 # marker→kabin ROTASYONUNU uygulamıyor ve kesişimi kabin Z=plate_z düzleminde alıyor; kedi hattı
 # kabin-merkezli PnP kullanıyor → iki hattın AYNI çerçeveyi ürettiği KANITLANMADI (plan kararı #6).
@@ -1436,7 +1445,7 @@ class _EmCvSaglayici:
         # fantomda `reliable`, engelleyici uyarılar (`layout_mismatch`, `control_cancer_missed`, `control_healthy_flagged`)
         # ve yeniden-çekim uyarıları (`oblique_view`, `low_resolution`, `ring_partial`). Geçmezse kare LOKALİZE SAYILMAZ:
         # `/propose` taze hedef bulamaz (409 + eylem), seans döngüsü sürmez, `_predict_and_drive` ÇAĞRILMAZ. FAIL-CLOSED ve
-        # `PEMF_ARASTIRMA_AIPRO` bayrağından BAĞIMSIZ (bayrak sürüşü açar, bu kapı geçersiz sonucu yine keser). Hedef
+        # `PEMF_PETRI_AIPRO_SURUS` bayrağından BAĞIMSIZ (bayrak sürüşü açar, bu kapı geçersiz sonucu yine keser). Hedef
         # adayları meta'da kalır (operatör ne görüldüğünü görür) ama hiçbiri seçili değildir.
         # KD: hat FİZİKSEL nedenle hedef üretmeden durduysa (fantom boyu ayardakinden farklı — boş kabin) kapı yine hesaplanır:
         # şerit "hedef seçilemedi" değil NEDENİ ve EYLEMİ söyler.

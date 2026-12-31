@@ -35,9 +35,8 @@ const MANIFEST_URL: &str = "https://github.com/mert61-python/pemf-update/release
 /// ATOMİK; port her zaman child ile birlikte set edilir ('child var ama port yok' imkânsız).
 struct AppState {
     proc: Mutex<Option<(std::process::Child, u16)>>,
-    /// Son ilerleme snapshot'ı — frontend `get_progress` ile POLL eder. Neden event değil:
-    /// Tauri `emit` spawn_blocking thread'inden webview `listen`'e güvenilir ULAŞMIYOR (indirme
-    /// boyunca UI donuk kaldı); invoke/polling kesin çalışıyor.
+    /// Son ilerleme snapshot'ı — frontend `get_progress` ile POLL eder. Neden event değil: akış durdurulduktan sonra gelen olay
+    /// "Duraklatıldı" ekranını yeniden "İndiriliyor…" yapardı; yoklama akışla birlikte durur.
     progress: Arc<Mutex<Option<serde_json::Value>>>,
     /// ARKA PLAN ön-indirmenin ilerlemesi — `progress`ten AYRI tutulur (2026-08-16, sahip
     /// isteği: "yüzdelik real-time bar"). Neden ayrı: `progress`i kurulum ekranı yokluyor;
@@ -80,6 +79,12 @@ const OLAY_KAPANIS_YAKMA_BEKLENIYOR: &str = "pemf://kapanis-yakma-bekleniyor";
 /// SHP-3: uygulama penceresi sayfayı YÜKLEDİ (`on_page_load` Finished) → başlatıcı arayüzü "açıldı" der ve 4/4'ü işaretler (`index.html`
 /// dinler). Eskiden "hazır — uygulama penceresi açıldı" backend sağlıklı olur olmaz yazılıyordu; pencere 51 sn sonra geldi (sahip 21-12).
 const OLAY_UYGULAMA_PENCERESI_YUKLENDI: &str = "pemf://uygulama-penceresi-yuklendi";
+
+/// The page can hear the two events above only because `capabilities/launcher-window.json` lets it: without that file Tauri refuses
+/// every `listen`, and the page waited 30 s for a window that was already open.
+fn app_context() -> tauri::Context<tauri::Wry> {
+    tauri::generate_context!()
+}
 
 impl Default for AppState {
     fn default() -> Self {
@@ -458,10 +463,9 @@ fn clear_port_if_stopped(root: &std::path::Path, port: Option<u16>) {
 /// İlerleme raporlayıcı: son snapshot'ı paylaşılan `store`'a yazar (frontend POLL eder). İndirme
 /// olayları ~80ms'e throttle'lı (net.rs 256KB-başı çağırır → her seferinde JSON+kilit gereksiz);
 /// faz-değişimi (manifest/verify/extract/start/ready) + her indirmenin SON parçası HER ZAMAN yazılır.
-/// (emit de yapılır — bazı ortamlarda çalışır, zararsız — ama UI polling'e dayanır.)
 /// İlerleme snapshot'larını paylaşılan bir store'a yazan THROTTLE'lı yazıcı.
 ///
-/// `progress_reporter` (kurulum) ve `prefetch_runtime_update` (arka plan) AYNI mantığı
+/// Kurulum (`KomutOrtami::ilerleme_yazici`) ve `prefetch_runtime_update` (arka plan) AYNI mantığı
 /// kullanır; buraya çıkarıldı çünkü iki kural da sessizce bozulabiliyordu ve ikisi de
 /// kullanıcıya doğrudan yansıyor:
 ///   • throttle YOKSA: indirme 256 KB başına olay üretir → her seferinde JSON+kilit israfı.
@@ -473,7 +477,7 @@ fn clear_port_if_stopped(root: &std::path::Path, port: Option<u16>) {
 /// gerçek kurulum akışları (ağ + disk + gerçek backend süreci). Üretim: `tauri::AppHandle` (impl shell.rs'te — İNCE S bağ, karar YOK);
 /// test: kayıtçı sahte (sıra iddiası). Karar (kilit, seans kapısı, sonuç eşlemesi, temizlik, sıra) gövdelerde (`*_ile`, K) kalır.
 trait KomutOrtami: Clone + Send + Sync + 'static {
-    /// Kurulum yolunun ilerleme yazıcısı (üretim: `progress_reporter` — ortak `snapshot_yazici` + olay).
+    /// Kurulum yolunun ilerleme yazıcısı (üretim: ortak `snapshot_yazici`).
     fn ilerleme_yazici(&self, store: Arc<Mutex<Option<serde_json::Value>>>) -> Box<dyn FnMut(flow::Progress) + Send>;
     /// Oturumu backend'e devret (üretim: `hand_off_session`) — pencere AÇILMADAN önce.
     fn oturumu_devret<'a>(
@@ -982,7 +986,7 @@ fn profilleri_getir(
     }))
 }
 
-/// SEÇİLEN PROFİLLERİ kur ve başlat. İlerleme `install://progress` olayıyla akar.
+/// SEÇİLEN PROFİLLERİ kur ve başlat. İlerleme `get_progress` yoklamasıyla okunur.
 /// `profiles`: bir veya birden çok profil ("home"/"vet"/"research") — çoklu seçim desteklenir.
 ///
 /// KP-6 D4 (madde 6): `install_and_launch` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: pencere / olay /
@@ -1324,7 +1328,7 @@ fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) ->
 }
 
 /// Onar: kurulu profilleri (+base) yeniden doğrula/çıkar (bozuk/eksik dosyaları onarır), sonra
-/// backend'i başlat. İlerleme `install://progress` ile akar.
+/// backend'i başlat. İlerleme `get_progress` yoklamasıyla okunur.
 ///
 /// KP-6 D4 (madde 6): `repair` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; kilit, KESİN-seans
 /// kapısı (`Some(true)`), E-stop + kill, sonuç eşlemesi AYNEN.
@@ -1537,11 +1541,11 @@ fn check_runtime_update_ile(root: &std::path::Path, manifest_raw: String) -> Res
     Ok(plan_to_json(&plan))
 }
 
-/// #56: başlatıcı açılışındaki eski model temizliği (arka plan iş parçacığında) — güncelleme sonunda arka uç açık olduğu için bırakılanlar
-/// ve 2.4.5'ten önce güncellenmiş bilgisayarlar. Başka pencere kurulum / güncelleme yaparken dokunmaz.
-fn acilista_eski_modelleri_sil(root: &std::path::Path, manifest_raw: &str, arka_uc_acik: &dyn Fn() -> bool) {
+/// #56: başlatıcı açılışındaki eski model temizliği (arka plan iş parçacığında) — güncelleme sonunda silinemeyenler ve 2.4.5'ten önce
+/// güncellenmiş bilgisayarlar. Başka pencere kurulum / güncelleme yaparken dokunmaz.
+fn acilista_eski_modelleri_sil(root: &std::path::Path, manifest_raw: &str, kedi_modeli_kullanimda: &dyn Fn() -> bool) {
     if !install::kurulum_kilidi_tutuluyor_mu(root) {
-        pemf_launcher_core::model_list::eski_dosyalari_sil(manifest_raw, root, arka_uc_acik());
+        pemf_launcher_core::model_list::eski_dosyalari_sil(manifest_raw, root, kedi_modeli_kullanimda());
     }
 }
 
@@ -1762,7 +1766,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
         if !geri.bir_sey_yapildi() {
             // DK madde 3: katman değişmedi ama PROFİL güncellenmiş olabilir (sağlık kapısı yok) → saklama kuralı burada.
             ortam2.zip_saklamasi(&manifest_raw, &root2);
-            pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true); // #56: sahiplenilmiş arka uç açık olabilir
+            let kullanimda = backend::eski_kedi_modeli_kullanimda(&root2, install::DEFAULT_PORT); // #56: sahiplenilmiş arka uç açık olabilir
+            pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, kullanimda);
             return Ok(GuncellemeSonucu::DegisiklikYok);
         }
         // Bu süreç onaydan SONRA da çalışmaya devam eder → kimliği eski kayıttan değil, onaylanacak paketten
@@ -1811,8 +1816,9 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                 flow::guncellemeyi_onayla(&root2, &geri);
                 // DK madde 3: sağlık kapısı GEÇTİ, kayıt yeni sha'yı taşıyor → katman zip'leri artık "kurulu" (saklama kuralı).
                 ortam2.zip_saklamasi(&manifest_raw, &root2);
-                // #56: eski sürüme dönüş kapandı → hiçbir pakette olmayan eski model dosyaları gider (yeni arka uç açık).
-                pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true);
+                // #56: eski sürüme dönüş kapandı → hiçbir pakette olmayan eski model dosyaları gider. Yeni arka uç açık ama kedi organ
+                // modellerini paketten yüklediğini söylüyorsa onların eski kopyası (~209 MB) da hemen gider, sonraki açılışı beklemez.
+                pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, backend::eski_kedi_modelini_tutabilir(port));
                 // C2: gerçekten çalıştı → döngü-kırıcı sayacı sıfırla (bir sonraki gerçek
                 // güncelleme eski başarısızlıkların kalıntısına takılmasın).
                 install::clear_runtime_attempt(&root2);
@@ -3544,6 +3550,25 @@ mod tests {
         assert_eq!(OLAY_KAPANIS_YAKMA_BEKLENIYOR, "pemf://kapanis-yakma-bekleniyor");
     }
 
+    /// The launcher page may listen, and that is all it may do; the program window and web addresses may not even listen.
+    #[test]
+    fn only_the_launcher_page_may_listen_to_launcher_events() {
+        let mut ctx = app_context();
+        let rights = ctx.runtime_authority_mut();
+        let page = tauri::ipc::Origin::Local;
+        let web = tauri::ipc::Origin::Remote { url: "http://127.0.0.1:8000/".parse().unwrap() };
+        for command in ["plugin:event|listen", "plugin:event|unlisten"] {
+            assert!(rights.resolve_access(command, "main", "main", &page).is_some(), "{command} refused: the page hears no event");
+            assert!(rights.resolve_access(command, "app", "app", &page).is_none(), "{command} allowed in the program window");
+            assert!(rights.resolve_access(command, "main", "main", &web).is_none(), "{command} allowed to a web address");
+        }
+        for command in ["plugin:event|emit", "plugin:event|emit_to", "plugin:window|close", "plugin:webview|create_webview"] {
+            assert!(rights.resolve_access(command, "main", "main", &page).is_none(), "{command} should stay closed");
+        }
+        let html = include_str!("../ui/index.html");
+        assert_eq!(html.matches("listen(\"").count(), 2, "a new listener: is it one the program really sends?");
+    }
+
     /// SHP-3: uygulama penceresinin sayfa yükleme BİTİŞİ ana pencereye olay olarak gider; arayüz onu dinler. Kart algılayıcısı açılışta kurulur.
     #[test]
     fn KRITIK_SHP3_pencere_YUKLENDI_olayi_ve_kart_algilayicisi_BAGLI() {
@@ -4679,7 +4704,7 @@ Connection: close
     /// hâlde SPA eski `?profiles=` listesiyle açık kalır ve kaldırılan profil seçilebilir kalır;
     /// (2) kapatma `stop_tracked_backend`ten SONRA gelir — `state.proc` orada atomik alınıp E-stop →
     /// kill tamamlanır, Destroyed kancası boş bulur (yarış yok); (3) ilerleme YAYINLANMAZ —
-    /// `progress_reporter` "extracting"i "Kuruluyor…" diye bastırır, kaldırma sırasında yanıltıcı.
+    /// `ilerleme_yazici` "extracting"i "Kuruluyor…" diye bastırır, kaldırma sırasında yanıltıcı.
     #[test]
     fn profil_kaldirma_komutu_pencereyi_stop_SONRASI_kapatir_ilerleme_yayinlamaz() {
         let soy = f5_yorumlari_soy(include_str!("main.rs"));
@@ -4705,7 +4730,7 @@ Connection: close
         assert!(stop < pencere, "pencere kapatma stop_tracked_backend'ten ÖNCE — Destroyed kancası ile yarış (E-stop sırası)");
         assert!(pencere < spawn, "pencere kapatma dosya silme başladıktan SONRA — eski profil listesi açık kalır");
         assert!(
-            !govde.contains("progress_reporter(") && !govde.contains("ilerleme_yazici("),
+            !govde.contains("snapshot_yazici(") && !govde.contains("ilerleme_yazici("),
             "remove_profiles ilerleme yayınlıyor — UI bunu 'Kuruluyor…/Installing…' diye gösterir (yanıltıcı)"
         );
     }
@@ -6484,7 +6509,7 @@ Connection: close
         /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
         /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
         saklama: Arc<Mutex<Vec<(usize, bool)>>>,
-        /// INC-C-4: ilerleme yazıcısı GERÇEK kanala da yazsın mı (üretim `progress_reporter` gibi) · `izlenen_backendi_durdur` anında
+        /// INC-C-4: ilerleme yazıcısı GERÇEK kanala da yazsın mı (üretimdeki gibi) · `izlenen_backendi_durdur` anında
         /// kanalda ne vardı (AYRI kayıt — mevcut `iz` sıra iddiaları değişmesin).
         ilerleme_kanala: bool,
         durdurda_ilerleme: Arc<Mutex<Vec<Option<serde_json::Value>>>>,

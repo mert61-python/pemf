@@ -29,6 +29,7 @@ from pemf_backend.api.settings_router import router as settings_router
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common import user_errors
 from pemf_backend.common.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
+from pemf_backend.common.row_id import RowId
 from pemf_backend.device import (
     estop_latch,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
     live_state,  # audit B-2.2: canlı-durum (WS/live-state) çekirdeği ayrı modülde
@@ -575,6 +576,9 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
     dil = ceviri.istekten_dil(request)
     if user_errors.disk_full(exc):  # BG88
         return JSONResponse(status_code=507, content={"detail": ceviri.t("hata.diskDolu", dil=dil), "error_id": err_id})
+    if user_errors.data_folder_not_writable(exc):
+        ileti = ceviri.t("hata.klasoreYazilamiyor", dil=dil)
+        return JSONResponse(status_code=507, content={"detail": ileti, "error_id": err_id})
     return JSONResponse(status_code=500, content={"detail": ceviri.t("hata.beklenmeyen", dil=dil), "error_id": err_id})
 
 
@@ -3797,7 +3801,7 @@ def _bobin_suresi_doldu(bobinler) -> None:
     def _kapat():
         for c, r in hedef:
             try:
-                _finish_coil_run(c, only_run_id=r)
+                _bobin_kosusunu_kapat(c, only_run_id=r)
             except Exception:
                 logging.getLogger(__name__).warning("sure kapagi: kosu kaydi kapatilamadi (bobin %s)", c, exc_info=True)
 
@@ -4236,7 +4240,7 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload, request
             if _stm_kabul:
                 _begin_coil_run(coil_id, _uyg["freq"], _uyg["duty_yuzde"], _uyg["faz"], None, "stm")  # D1.99
         else:
-            _finish_coil_run(coil_id)
+            _bobin_kosusunu_kapat(coil_id)
         _stm_yanit = {
             "status": "success" if _stm_kabul else "error",
             "command_id": command_id,
@@ -4474,7 +4478,7 @@ async def control_batch_coils(payload: BatchCoilPayload, request: Request = None
                     _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
                     _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
             else:
-                _finish_coil_run(coil_id)
+                _bobin_kosusunu_kapat(coil_id)
             _b_durum = "invalid"
             if _b_stm_kabul:
                 _b_durum = "stopped" if _b_sifir else "success"
@@ -5056,7 +5060,8 @@ async def start_session(payload: SessionStartPayload, request: Request):
         # Asama-2: onceki seanstan artmis acik coil-run / istatistik kalmasin.
         # ⚠️ D1.68 (B-1.6): artık koşu haritadan SESSİZCE SİLİNMEZ, KAPATILIR (`end_coil_run` + özet). Eskiden `.clear()`
         # önceki seansın açık koşusunu (ör. seans sırasında tekil başlatılmış, seans durdurmasının kapsamı dışındaki bobin)
-        # `ended_epoch=NULL` kalıcı bırakıyordu. Bitiş bilinmiyor → bu başlatma anı (üst sınır); bobin hâlâ sürülüyorsa günlüğe.
+        # `ended_epoch=NULL` kalıcı bırakıyordu. Bitiş bilinmiyor → sürüşü kart kestiyse o an, yoksa bu başlatma anı (üst sınır); bobin
+        # hâlâ sürülüyorsa günlüğe.
         with _active_coil_runs_lock:
             _artik_kosular = list(_active_coil_runs.keys())
         if _artik_kosular:
@@ -5068,7 +5073,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             def _artiklari_kapat():
                 for _cid in _artik_kosular:
                     try:
-                        _finish_coil_run(_cid)
+                        _bobin_kosusunu_kapat(_cid)
                     except Exception:
                         logging.getLogger(__name__).warning("artik kosu kapatilamadi (bobin %s)", _cid, exc_info=True)
 
@@ -5510,7 +5515,7 @@ def _seanssiz_durdur() -> list:
                 teyitsiz.append(coil_id)
     for coil_id in range(1, 9):
         try:
-            _finish_coil_run(coil_id)
+            _bobin_kosusunu_kapat(coil_id)
         except Exception:
             logging.getLogger(__name__).debug("seanssiz stop: _finish_coil_run hatasi", exc_info=True)
     return teyitsiz
@@ -6004,6 +6009,13 @@ def _kart_kestiyse(start_mono, durdurma_mono=None) -> tuple:
     except Exception:
         logging.getLogger(__name__).warning("seans kapanisi: kart kesintisi okunamadi (STOP gitti)", exc_info=True)
     return None, None
+
+
+def _bobin_kosusunu_kapat(coil_id, **kosu) -> None:
+    """Seansı değil TEK bobini durduran yolların koşu kapanışı: sürüşü kart kestiyse (uyku / donma / yazılamayan STOP) koşu o anda, yoksa şimdi
+    biter. Koşunun KENDİ başlangıcı ölçüttür (seans bitmiş olabilir). STOP'tan SONRA çağrılır. ESP bobinini bu kart sürmez, kesmesi onu durdurmaz."""
+    _basladi = coil_run_tracker.acik_kosu_baslangici(coil_id) if coil_id in STM_COIL_IDS else None
+    _finish_coil_run(coil_id, bitis_mono=_kart_kestiyse(_basladi)[0], **kosu)
 
 
 def _kart_surus_bitisi(bitis_mono, start_mono=None) -> float:
@@ -7591,7 +7603,7 @@ async def _ai_kaydini_oku(db, analiz_id: int) -> dict:
 
 
 @app.get("/api/ai/log/{analiz_id}")
-async def get_ai_log_kaydi(request: Request, analiz_id: int):
+async def get_ai_log_kaydi(request: Request, analiz_id: RowId):
     """TEK AI kaydı + ÖNCEKİ değerlendirmelerin metinleri (Y122 "Önceki değerlendirmeler": karar, metin, hekim, zaman).
 
     ⚠️ Y122 / Y126: metinler kaydı görebilen hekime — kimlik kuralı silme/değerlendirmeyle aynı: cihazda kayıtlı operatör VARSA kimlik
@@ -7666,7 +7678,7 @@ class AiLogDeleteAllPayload(BaseModel):
 
 
 @app.get("/api/ai/log/{analiz_id}/pdf")
-async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum: str = ""):
+async def ai_analiz_pdf(request: Request, analiz_id: RowId, kaydet: int = 0, kurum: str = ""):
     """Tek bir AI analizini PDF olarak ver — EV SAHİBİ PAYLAŞIMI (sahip isteği 2026-09-12).
 
     ⚠️ NEDEN EKLENDİ: ev sahibi profili analiz yapabiliyordu ama sonucu veterinerine

@@ -233,8 +233,8 @@ pub fn listeleri_gocla(manifest_raw: &str, install_root: &Path) -> usize {
 /// yüzden hiç silinmediler (38 dosya, 816 MB). Bir paketten model çıkarılırsa buraya eklenir; kapı `launcher/tests/test_retired_model_files.py`.
 const ESKI_URUN_DOSYALARI: &str = include_str!("retired_models.json");
 
-/// Çalışan arka uç bu klasördeki dosya YOLUNU bellekte tutuyor olabilir (kedi organ modelleri; aynıları program paketinin içinde) → arka uç
-/// açıkken dokunulmaz, bir sonraki açılışta silinir.
+/// 2.4.4 ve öncesinin arka ucu bu klasördeki dosya YOLUNU bellekte tutuyor olabilir (kedi organ modelleri; aynıları program paketinin içinde)
+/// → öyle bir arka uç açıkken dokunulmaz (`backend::eski_kedi_modelini_tutabilir`), bir sonraki açılışta silinir.
 const ACIKKEN_DOKUNULMAZ: &str = "ai_models/ai_hub/inference_cat_organ/";
 
 /// Eski model dosyası temizliğinin sonucu.
@@ -250,15 +250,16 @@ pub struct EskiTemizlik {
 /// (eski sürüm yedekte duruyor) · kurulu bir profilin dosya listesi bilinmiyorsa ya da manifestteki pakete ait değilse → HİÇBİRİ. Tek tek:
 /// bir paketin listesindeki dosya, boyutu ya da içeriği üründekinden farklı olan (değiştirilmiş) ve tabloda adı geçmeyen her şey kalır:
 /// kullanıcının / hocanın modeli, kalibrasyon setleri (`odak/veri`), tanınmayan klasör.
-pub fn eski_dosyalari_sil(manifest_raw: &str, install_root: &Path, arka_uc_acik: bool) -> EskiTemizlik {
+/// `kedi_modeli_kullanimda`: çalışan arka uç kedi organ klasörünü kullanıyor olabilir → o klasör kalır.
+pub fn eski_dosyalari_sil(manifest_raw: &str, install_root: &Path, kedi_modeli_kullanimda: bool) -> EskiTemizlik {
     let adaylar: Vec<ListeGirdisi> = serde_json::from_str(ESKI_URUN_DOSYALARI).unwrap_or_default();
-    eski_dosyalari_sil_ile(&adaylar, manifest_raw, install_root, arka_uc_acik)
+    eski_dosyalari_sil_ile(&adaylar, manifest_raw, install_root, kedi_modeli_kullanimda)
 }
 
-fn eski_dosyalari_sil_ile(adaylar: &[ListeGirdisi], manifest_raw: &str, install_root: &Path, arka_uc_acik: bool) -> EskiTemizlik {
+fn eski_dosyalari_sil_ile(adaylar: &[ListeGirdisi], manifest_raw: &str, install_root: &Path, kedi_modeli_kullanimda: bool) -> EskiTemizlik {
     let mut sonuc = EskiTemizlik::default();
     let Some(paketteki) = guncel_paket_dosyalari(manifest_raw, install_root) else { return sonuc };
-    for g in adaylar.iter().filter(|g| !arka_uc_acik || !g.yol.starts_with(ACIKKEN_DOKUNULMAZ)) {
+    for g in adaylar.iter().filter(|g| !kedi_modeli_kullanimda || !g.yol.starts_with(ACIKKEN_DOKUNULMAZ)) {
         // Kilitli dosya diğerlerini durdurmaz; sonraki açılışta yeniden denenir.
         if let Ok((_, bayt @ 1..)) = yetimleri_sil(install_root, std::slice::from_ref(g), &HashSet::new(), Some(&paketteki)) {
             sonuc.adet += 1;

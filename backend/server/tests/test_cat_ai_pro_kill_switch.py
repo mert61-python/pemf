@@ -441,7 +441,7 @@ def test_KRITIK_Y142_ARASTIRMA_saglayicisi_kedi_bayragindan_ETKILENMEZ(o, monkey
             return None
 
     _bayrak(monkeypatch, "0")
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setitem(ai_pro_hedef.SAGLAYICILAR, "sahte", _Sag())
     pid = _onayli_kayit(model="sahte")
     r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})

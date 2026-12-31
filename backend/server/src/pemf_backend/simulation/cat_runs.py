@@ -12,7 +12,6 @@ import logging
 import os
 import shutil
 import subprocess
-import tempfile
 import threading
 import time
 import uuid
@@ -21,6 +20,7 @@ from pathlib import Path
 from pemf_backend.common import hidden_process
 from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.common.subprocesses import DUSUK_ONCELIK, TEK_IS_PARCACIGI
+from pemf_backend.common.temp_files import new_temp_folder
 from pemf_backend.simulation import cat_field, job_guard
 
 logger = logging.getLogger(__name__)
@@ -159,7 +159,7 @@ class CatRuns:
         # Aynı anda tek hesap koşar: burada duran klasör çöken bir sunucudan kalmıştır.
         for left in home.glob(f"{FOLDER_PREFIX}*"):
             shutil.rmtree(left, ignore_errors=True)
-        folder = Path(tempfile.mkdtemp(prefix=FOLDER_PREFIX, dir=home))
+        folder = Path(new_temp_folder(home, prefix=FOLDER_PREFIX))
         try:
             axes = cat_field.prepare_case(folder, run.settings)
             log = self._run_solver(run, solver, folder)

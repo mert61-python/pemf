@@ -36,6 +36,7 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { latestPerModule, useRecentAnalyses } from "@/hooks/useRecentAnalyses";
 import { useGaleriYuksekligi, useStageHeight } from "@/hooks/useStageHeight";
 import { ImageStage, type ImageStageProps } from "@/components/ui/ImageStage";
+import { ageYears } from "@/utils/ageRecord";
 import { sahneSayfalari, type SahneSayfasi } from "@/utils/imageStagePages";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import { groupFindings, individualMarks, readFindings, type FindingGroup, type FindingMark, type ImageFindings } from "@/utils/numberedFindings";
@@ -1785,7 +1786,7 @@ function DiseaseModule() {
   const { hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
-  const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(secili?.age), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
+  const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(ageYears(secili?.age)?.toString()), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
   const girdiler = useRef<(TextInput | null)[]>([]);  // UX-115: klavyede "İleri" → sonraki kutu
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
   // Sonucun dayandığı ortalama değerler (yazılmayanlar) — DA-14: kilo kayıttan dolu geldiği hâlde "kilo ~4 kg kullanıldı" yazıyordu.

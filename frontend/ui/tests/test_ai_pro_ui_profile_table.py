@@ -141,7 +141,7 @@ def test_KRITIK_START_govdesi_modeli_TASIMAZ_model_MUHURDEN_okunur():
 
 
 #: Kullanıcıya ASLA gösterilmeyecek ham teknik terimler (eylem söyleyen hata kuralı).
-_YASAK_TERIM = ("VideoCapture", "Traceback", "aruco_pnp", "PEMF_ARASTIRMA_AIPRO", "onnx", "ImportError", "pxn")
+_YASAK_TERIM = ("VideoCapture", "Traceback", "aruco_pnp", "PEMF_PETRI_AIPRO_SURUS", "onnx", "ImportError", "pxn")
 
 
 def _kullanici_metinleri(src: str) -> "list[str]":

@@ -2641,11 +2641,9 @@
         }
         if (typeof drawMeta === "function") drawMeta();
       }
-      // Emit'i de dinle (bazı ortamlarda çalışır, zararsız); ASIL mekanizma polling — Tauri emit
-      // spawn_blocking thread'inden webview'e güvenilir ulaşmıyor, invoke ise kesin çalışıyor.
-      try { listen("install://progress", (e) => applyProgress(e.payload)); } catch (_) {}
+      // İlerleme yalnız yoklamayla okunur (`startPolling`). Aşağıdaki iki olay `capabilities/launcher-window.json` izniyle gelir.
       // LN L3 · Y82: kapanış, kart yazılımı (STM32) yakılırken ERTELENDİ — kullanıcıya söyle; pencere yakma bitince kendisi kapanır
-      // (olay pencere iş parçacığından gönderilir — `install://progress`in spawn_blocking sorunu burada yok).
+      // (olay pencere iş parçacığından gönderilir).
       try { listen("pemf://kapanis-yakma-bekleniyor", () => notice(t().kapanisYakmaBekleniyor)); } catch (_) {}
       // SHP-3: uygulama penceresi sayfayı yükledi (shell.rs `on_page_load` Finished, pencere iş parçacığından).
       try { listen("pemf://uygulama-penceresi-yuklendi", () => pencereYuklendiIsle()); } catch (_) {}

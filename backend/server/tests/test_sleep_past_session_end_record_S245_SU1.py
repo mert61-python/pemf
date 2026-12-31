@@ -600,3 +600,157 @@ def test_KRITIK_V4_uyanista_program_OLURSE_acilista_kurtarilan_kayit_uykuyu_SAYM
     sure = ayrinti["ended_epoch"] - (time.time() - 65.0)
     print(f"\nOLCUM acilis olcum={olcum}: seans {sure:.1f} sn")
     assert sure == pytest.approx(3.0, abs=1.0), "kurtarılan kayıt uykuyu da sürüş saydı"
+
+
+# ── Tek bobinin durdurulması: seans sürer (ya da çoktan bitmiştir), yalnız o bobinin koşusu kapanır ──────────────────────────────
+def _tekil(hiz, basla):
+    return lambda api, bobin: asyncio.run(api.control_single_coil(bobin, api.CoilControlPayload(freq=hiz, start=basla)))
+
+
+def _toplu(hiz, basla):
+    return lambda api, bobin: asyncio.run(
+        api.control_batch_coils(api.BatchCoilPayload(coil_ids=[bobin], freq=hiz, start=basla))
+    )
+
+
+def _toplu_bobine_0hz(api, bobin):
+    p = api.BobinParametresi(coil_id=bobin, frequency=0.0, duty=20.0, phase=0.0)
+    asyncio.run(api.control_batch_coils(api.BatchCoilPayload(coil_ids=[bobin], bobin_parametreleri=[p])))
+
+
+def _sure_kapagi(api, bobin):
+    api._bobin_suresi_doldu([bobin])
+    for t in [t for t in threading.enumerate() if t.name == "sure-kapagi-kayit"]:
+        t.join(10)
+
+
+#: yol → (kapanış, seans hâlâ sürüyor mu)
+TEK_BOBIN_YOLLARI = {
+    "tekil": (_tekil(50.0, False), True),
+    "tekil_seans_bittikten_sonra": (_tekil(50.0, False), False),
+    "tekil_0hz": (_tekil(0.0, True), True),
+    "toplu": (_toplu(50.0, False), True),
+    "toplu_0hz": (_toplu(0.0, True), True),
+    "toplu_bobine_0hz": (_toplu_bobine_0hz, True),
+    "bobinin_suresi_doldu": (_sure_kapagi, True),
+    "seanssiz_durdur": (lambda api, _bobin: api._seanssiz_durdur(), False),
+}
+
+
+def _kosuyu_ac(d, bobin, once=65.0):
+    from pemf_backend.session import coil_run_tracker
+
+    coil_run_tracker._begin_coil_run_govde(
+        bobin, 50.0, 20.0, 0.0, 5.0, "stm", _baslangic=(time.time() - once, time.monotonic() - once)
+    )
+
+
+def _tek_bobini_durdur(d, yol, paketler, bobin=1):
+    """Dönen: bobin koşusunun süresi (sn) ve seansın hâlâ sürüp sürmediği."""
+    from pemf_backend.common import off_loop_write
+    from pemf_backend.session import coil_run_tracker
+
+    durdur, seans_suruyor = TEK_BOBIN_YOLLARI[yol]
+    _kosuyu_ac(d, bobin)
+    if not seans_suruyor:
+        with d.api._session_lock:
+            d.api._active_session.clear()
+            d.api._active_session["is_active"] = False
+    for run, once in paketler:
+        d.yaz(run, once=once)
+    durdur(d.api, bobin)
+    assert off_loop_write.bosalt(30), "kayıt kuyruğu boşalmadı"
+    assert bobin not in coil_run_tracker._active_coil_runs, "koşu bellekte açık kaldı"
+    with d.db._get_connection() as c:
+        kosu = c.execute("SELECT duration_seconds FROM session_coil_runs WHERE session_id = ?", (d.sid,)).fetchone()[0]
+    return kosu, bool(d.api._active_session.get("is_active"))
+
+
+@pytest.mark.parametrize("yol", TEK_BOBIN_YOLLARI)
+def test_KRITIK_tek_bobin_durdurulunca_kosu_KARTIN_kestigi_anda_biter(duzen, yol):
+    """Uyanıştan sonraki ilk yarım saniyede (kesme olayı işlenmeden) yalnız o bobin durduruldu: koşu uykuyu sürüş saymaz, seans sürer."""
+    kosu, suruyor = _tek_bobini_durdur(duzen, yol, [(True, UYKU_SN)])
+    assert kosu == pytest.approx(4.5, abs=0.5), "bobin koşusu uykuyu da sürüş saydı"
+    assert suruyor is TEK_BOBIN_YOLLARI[yol][1]
+
+
+@pytest.mark.parametrize("durum", ["kesintisiz", "duraklatilmis", "okunamadi"])
+@pytest.mark.parametrize("yol", TEK_BOBIN_YOLLARI)
+def test_KARSIT_tek_bobin_kart_kesmediyse_kosu_DURDURMA_aninda_biter(duzen, monkeypatch, yol, durum):
+    d = duzen
+    if durum == "okunamadi":
+
+        def _patlar(_bas):
+            raise RuntimeError("okunamadı")
+
+        d.hw.core.kart_kesintisi = _patlar
+    paketler = {"duraklatilmis": [(True, UYKU_SN), (False, UYKU_SN - 0.4)], "okunamadi": [(True, UYKU_SN)]}
+    kosu, _suruyor = _tek_bobini_durdur(d, yol, paketler.get(durum, [(True, 0.4)]))
+    assert kosu == pytest.approx(65.0, abs=1.0)
+
+
+def test_KARSIT_kosudan_ONCEKI_kesinti_ve_ESP_bobini_kosuyu_KISALTMAZ(duzen):
+    """Kesinti bu koşu başlamadan önceyse ona ait değildir; kartın sürmediği bobin (8) kartın kesmesiyle durmaz."""
+    d, kapananlar = duzen, []
+    d.hw.core.kart_kesintisi = lambda bas: (time.monotonic() - 30.0, 20.0) if time.monotonic() - 30.0 >= bas else None
+    _kosuyu_ac(d, 2, once=10.0)
+    _kosuyu_ac(d, 8, once=65.0)
+    gercek = d.api._finish_coil_run
+    d.api._finish_coil_run = lambda c, **k: (kapananlar.append((c, k["bitis_mono"])), gercek(c, **k))[1]
+    try:
+        for bobin in (2, 8):
+            d.api._bobin_kosusunu_kapat(bobin)
+    finally:
+        d.api._finish_coil_run = gercek
+    assert kapananlar == [(2, None), (8, None)]
+
+
+@pytest.mark.parametrize("yol", ["tekil", "toplu", "seanssiz_durdur"])
+def test_KRITIK_tek_bobinde_kesinti_STOPtan_SONRA_okunur(duzen, yol):
+    d, okumalar, stoplar = duzen, [], []
+    gercek_oku, gercek_stop, gercek_bobin = d.core.kart_kesintisi, d.hw.stop_all_coils, d.hw.update_coil
+    d.hw.stop_all_coils = lambda: (stoplar.append(1), gercek_stop())[1]
+    d.hw.update_coil = lambda *a, **k: (stoplar.append(1), gercek_bobin(*a, **k))[1]
+    d.hw.core.kart_kesintisi = lambda bas: (okumalar.append(len(stoplar)), gercek_oku(bas))[1]
+    _tek_bobini_durdur(d, yol, [(True, UYKU_SN)])
+    assert okumalar and min(okumalar) >= 1, "kesinti STOP'tan önce okundu"
+
+
+def test_KRITIK_onceki_seanstan_kalan_kosu_yeni_seans_baslarken_KARTIN_kestigi_anda_biter(duzen):
+    """Seans bitti, kapsamı dışındaki bobin sürmeye devam etti, bilgisayar uyudu; yeni seans başlarken açık koşu kapatılır."""
+    from pemf_backend.common import off_loop_write
+
+    d = duzen
+    _kosuyu_ac(d, 3)
+    with d.api._session_lock:
+        d.api._active_session.clear()
+        d.api._active_session["is_active"] = False
+    d.yaz(True, once=UYKU_SN)
+    kapananlar: list = []
+    gercek = d.api._finish_coil_run
+    d.api._finish_coil_run = lambda c, **k: (kapananlar.append((c, k.get("bitis_mono"))), gercek(c, **k))[1]
+    try:
+        try:
+            istek = d.api.SessionStartPayload(frequency=50.0, duty=20.0, duration_minutes=1, coil_ids=[1])
+            asyncio.run(d.api.start_session(istek, None))
+        except d.api.HTTPException:
+            pass  # sahte kart sürmeyi teyit etmez; ölçülen, ondan önce kapatılan koşudur
+    finally:
+        d.api._finish_coil_run = gercek
+    assert off_loop_write.bosalt(30)
+    kesti = dict(kapananlar)[3]
+    assert kesti is not None and time.monotonic() - kesti == pytest.approx(UYKU_SN - 1.5, abs=1.0)
+
+
+def test_KARSIT_suresi_dolan_kosunun_yerine_yenisi_basladiysa_o_KAPANMAZ(duzen):
+    from pemf_backend.common import off_loop_write
+    from pemf_backend.session import coil_run_tracker
+
+    _kosuyu_ac(duzen, 1)
+    surmekte = coil_run_tracker._active_coil_runs[1]
+    duzen.api._bobin_kosusunu_kapat(1, only_run_id=surmekte + 1)
+    assert off_loop_write.bosalt(30)
+    assert coil_run_tracker._active_coil_runs.get(1) == surmekte
+    duzen.api._bobin_kosusunu_kapat(1, only_run_id=surmekte)
+    assert off_loop_write.bosalt(30)
+    assert 1 not in coil_run_tracker._active_coil_runs

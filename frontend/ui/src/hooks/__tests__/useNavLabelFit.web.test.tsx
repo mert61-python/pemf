@@ -1,0 +1,92 @@
+/**
+ * @jest-environment jsdom
+ */
+// Author: mertaygn, cglrgrkn
+/**
+ * 2.4.5: 320 px'te büyük yazıyla alt çubuğun adları sözcük ortasından bölünmez («Ekra / n», «Fazl / a»). Kural burada, gerçek enler gerçek
+ * tarayıcıda ölçülür (jsdom yerleşim yapmaz: `scrollWidth` / `clientWidth` elle verilir).
+ */
+jest.mock("react-native", () => jest.requireActual("react-native-web"));
+
+import React, { act } from "react";
+import { House } from "lucide-react-native";
+import { Platform, View } from "react-native";
+import { ShellNavButton } from "@/components/ui/ShellNavButton";
+import { Sahne } from "@/context/__tests__/operatorRig";
+import { useNavLabelFit } from "@/hooks/useNavLabelFit";
+
+let layout: (width: number) => void;
+function Bar() {
+  const nav = useNavLabelFit();
+  layout = (width) => nav.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: 60 } } } as never);
+  return (
+    <View ref={nav.bar} testID="bar">
+      {["Ana Ekran", "Deney"].map((text) => <ShellNavButton key={text} label={text} icon={House} active={false} place="bottom" fit={nav.fit} onPress={jest.fn()} testID={text} />)}
+      <ShellNavButton label="Ray" icon={House} active={false} place="rail" fit={nav.fit} onPress={jest.fn()} testID="ray" />
+    </View>
+  );
+}
+
+let s: Sahne;
+const el = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+/** Çubuğun eni `have`, içindekilerin istediği en `need`. */
+async function measure(have: number, need: number) {
+  Object.defineProperty(el("bar"), "clientWidth", { value: have, configurable: true });
+  Object.defineProperty(el("bar"), "scrollWidth", { value: need, configurable: true });
+  await act(async () => { layout(have); });
+  await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+}
+/** Satır içi değer önce: jsdom hesaplanmış stili önbelleğe alır, sonradan değişen satır içi değeri görmez. */
+const font = (id: string) => {
+  const text = Array.from(el(id).querySelectorAll("div")).find((e) => e.textContent && !e.children.length)!;
+  return parseFloat(text.style.fontSize || getComputedStyle(text).fontSize);
+};
+/** Sözcüğün bölünmemesi: öğe en uzun sözcüğünden dar olamaz. */
+const whole = (id: string) => /min-content/.test(getComputedStyle(el(id)).minWidth) || /min-content/.test(el(id).getAttribute("style") ?? "");
+
+beforeEach(async () => {
+  s = new Sahne();
+  await s.ciz(<Bar />);
+});
+afterEach(() => s.sok());
+
+it("KRİTİK: ad en uzun sözcüğünden dar olmaz; yer yetiyorsa yazı küçülmez", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 320);
+  expect([whole("Ana Ekran"), whole("Deney"), font("Ana Ekran")]).toEqual([true, true, full]);
+});
+
+it("KRİTİK: sığmazsa bütün adlar sığana dek birlikte küçülür; ray etkilenmez", async () => {
+  const [full, rail] = [font("Ana Ekran"), font("ray")];
+  await measure(320, 336);
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.95, 5);
+  expect(font("Deney")).toBe(font("Ana Ekran"));
+  expect([whole("Ana Ekran"), whole("ray"), font("ray")]).toEqual([true, false, rail]);
+  await measure(320, 330); // küçülünce hâlâ taşıyorsa bir daha
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.92, 5);
+});
+
+it("KRİTİK: 0,7 kattan küçüğü gerekirse küçültmez, bölünmeye izin verir: çubuktan taşan düğmeye basılamazdı", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 458);
+  expect([font("Ana Ekran"), whole("Ana Ekran")]).toEqual([full, false]);
+  await measure(320, 457 * 0.999); // aynı ende yeniden denenmez
+  expect(font("Ana Ekran")).toBe(full);
+});
+
+it("en değişince (telefon yan dönünce) baştan denenir", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 336);
+  await measure(640, 640);
+  expect([font("Ana Ekran"), whole("Ana Ekran")]).toEqual([full, true]);
+});
+
+it("telefon uygulamasında ölçüm yapılmaz (yazıyı sistem küçültür)", async () => {
+  const full = font("Ana Ekran");
+  const os = Platform.OS;
+  (Platform as { OS: string }).OS = "android";
+  await measure(320, 336);
+  (Platform as { OS: string }).OS = os;
+  await s.ciz(<Bar />); // o arada tutulan bir oran olsaydı burada görünürdü
+  expect(font("Ana Ekran")).toBe(full);
+});

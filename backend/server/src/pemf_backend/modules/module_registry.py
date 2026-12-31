@@ -18,9 +18,10 @@ import math
 import os
 import re
 import sys
-import tempfile
 import threading
 from pathlib import Path
+
+from pemf_backend.common.temp_files import new_temp_file
 
 SEMA = 1
 KIMLIK_DESENI = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
@@ -155,7 +156,7 @@ def gorunur_mu() -> bool:
 def gorunur_yaz(gorunur: bool) -> bool:
     yol = _ayar_yolu()
     with _ayar_kilidi:
-        fd, gecici = tempfile.mkstemp(dir=str(yol.parent), prefix=".gm-", suffix=".tmp")
+        fd, gecici = new_temp_file(yol.parent, prefix=".gm-")
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 json.dump({"gorunur": bool(gorunur)}, fh)

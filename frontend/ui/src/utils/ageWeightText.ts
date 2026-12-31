@@ -1,6 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** Hasta kaydındaki yaş (YIL, ondalık) ve kilonun (kg) ekranda okunuşu; sayı değilse (eski kayıt) aynen, boşsa "". */
 import i18n from "i18next";
+import { ageLabel } from "@/utils/ageRecord";
 
 const parse = (raw: string): number => Number(raw.replace(",", "."));
 /** TR ondalık virgül; basamak eklenmez ("5" → "5"). */
@@ -15,9 +16,5 @@ export function weightText(weight: string | undefined): string {
 
 /** UX-012: 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806). */
 export function ageText(age: string | undefined): string {
-  if (!age) return "";
-  const n = parse(age);
-  if (!Number.isFinite(n) || n < 0) return age;
-  if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
-  return i18n.t("hasta.kart.yasYil", { count: n, n: decimal(n) });
+  return ageLabel(i18n.t, age, decimal);
 }

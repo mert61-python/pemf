@@ -23,12 +23,12 @@ import socket
 import subprocess
 import sys
 import tarfile
-import tempfile
 import threading
 import urllib.request
 from pathlib import Path
 
 from pemf_backend.common.loop_safety import dongu_hatasini_bildir
+from pemf_backend.common.temp_files import new_temp_file
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +148,7 @@ def _download_cloudflared() -> Path | None:
     try:
         _BIN_DIR.mkdir(parents=True, exist_ok=True)
         # Audit P3: ATOMİK — geçici dosyaya yaz, doğrula, os.replace (kesik indirme önbellekte kalmaz).
-        fd, tmp = tempfile.mkstemp(dir=str(_BIN_DIR), suffix=".part")
+        fd, tmp = new_temp_file(_BIN_DIR, suffix=".part")
     except Exception as e:
         logger.error("cloudflared indirilemedi: %s", e)
         return None

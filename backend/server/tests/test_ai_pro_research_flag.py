@@ -66,7 +66,7 @@ def env(monkeypatch):
             return None
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "sahte", _Sag())
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # Y805: ürün varsayılanı AÇIK — bu dosya KAPALI kolu sınar
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "0")  # Y805: ürün varsayılanı AÇIK — bu dosya KAPALI kolu sınar
 
     snap_cache = dict(air._ai_organ_cache)
     snap = (air._ai_hedef_modeli, air._ai_organ_id, air._ai_owner_client)
@@ -143,7 +143,7 @@ def test_KRITIK_bayrak_KEDIYI_etkilemez(env):
 def test_KRITIK_bayrak_ACIKKEN_arastirma_modeli_gecer(env):
     """Karşıt-kanıt: kapı "her zaman reddet" mutasyonuna dönüşmemeli."""
     air, apis, client, taze, mp = env
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     taze("sahte")
 
     r = client.post("/api/ai/pro/propose", json={"organ_id": 1, "duration_minutes": 5, "model": "sahte"})
@@ -156,14 +156,14 @@ def test_KRITIK_bayrak_ACIKKEN_alinan_onay_bayrak_KAPANINCA_baslatilamaz(env):
     """Tezgâh sonucu olumsuz çıkıp bayrak kapatılırsa, ELDEKİ onay da sürülmemeli.
     MUTASYON: `start`taki bayrak kontrolünü kaldırın → KIRMIZI."""
     air, apis, client, taze, mp = env
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     taze("sahte")
     r = client.post("/api/ai/pro/propose", json={"organ_id": 1, "duration_minutes": 5, "model": "sahte"})
     assert r.status_code == 200, r.text[:200]
     pid = r.json()["proposalId"]
     assert client.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": "t@t"}).status_code == 200
 
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # bayrak KAPATILDI
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "0")  # bayrak KAPATILDI
     rs = client.post("/api/ai/pro/start", json={"proposal_id": pid, "client_id": "S"})
 
     assert rs.status_code == 409, f"bayrak kapandığı hâlde eldeki onay başlatıldı ({rs.status_code})"
@@ -184,10 +184,10 @@ def test_KRITIK_bayrak_durumu_STATUS_ve_HAZIRLIK_uclarinda_gorunur(env):
     hz = client.get("/api/ai/hazirlik").json()
     blok = hz.get("arastirmaAiPro") or {}
     assert blok.get("acik") is False, f"hazırlık ucu bayrağı bildirmiyor: {blok}"
-    assert blok.get("bayrak") == "PEMF_ARASTIRMA_AIPRO", f"bayrak adı yanlış: {blok}"
+    assert blok.get("bayrak") == "PEMF_PETRI_AIPRO_SURUS", f"bayrak adı yanlış: {blok}"
     assert blok.get("neden"), "kapalı bayrak için gerekçe metni yok"
 
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     st2 = client.get("/api/ai/pro/status").json()
     assert st2.get("arastirmaAiProAcik") is True, "bayrak açıldı ama status hâlâ kapalı diyor"
 
@@ -199,5 +199,5 @@ def test_YAPISAL_kapatma_yolu_device_envde_YAZILI(env):
     kok = pemf_testkit.kok()
     env_dosyasi = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     satirlar = env_dosyasi.splitlines()
-    assert "# PEMF_ARASTIRMA_AIPRO=0" in satirlar, "kapatma satırı device.env'de yazmıyor"
-    assert not [s for s in satirlar if s.startswith("PEMF_ARASTIRMA_AIPRO=")]
+    assert "# PEMF_PETRI_AIPRO_SURUS=0" in satirlar, "kapatma satırı device.env'de yazmıyor"
+    assert not [s for s in satirlar if s.startswith("PEMF_PETRI_AIPRO_SURUS=")]

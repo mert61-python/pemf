@@ -256,6 +256,7 @@
       "dosyaBuyuk": "The file is too large (limit {{sinir}}). Choose a smaller file.",
       "durumGecersiz": "status must be 'approved', 'rejected' or 'corrected'.",
       "fantomAnaliz": "Phantom analysis error",
+      "fotografGelmedi": "The photo did not arrive or arrived damaged. Choose the photo again and retry.",
       "gecersizParametre": "Invalid parameter",
       "gecmiseYazilamadi": "The AI analysis could not be saved to the history (the record could not be written to the database — the disk may be full or the database locked). The result is still on screen; fix the problem and run the analysis again to evaluate it and create the report.",
       "genSutunSayisi": "The number of gene columns does not match: expected {{beklenen}} (training/TCGA order), received {{gelen}}. The first column must be the sample name.",
@@ -295,6 +296,7 @@
       "scratchYonu": "scratch_yonu must be 'dikey' or 'yatay'",
       "segmentasyon": "Segmentation error",
       "sesAnaliz": "Audio analysis error",
+      "sesGelmedi": "The sound did not arrive or arrived damaged. Choose the sound file again and retry.",
       "sesSessiz": "The recording is silent or too weak — the sound may not have been captured. Move the microphone closer and record again for ~5 seconds in a quiet place.",
       "termal": "Thermal model error",
       "xaiEnFazla25": "The explanation is produced for CSVs with at most 25 samples (IG cost).",
@@ -1031,6 +1033,7 @@
     "cokIstek": "Too many requests, please wait a moment",
     "diskDolu": "The disk is full, so nothing was saved. Free up space on the computer and try again.",
     "gecersizIstek": "The request data is invalid.",
+    "klasoreYazilamiyor": "Could not write to the data folder, so nothing was saved. Close and reopen the program; if this continues, the folder may be write-protected. Contact support.",
     "sureEnAzBirDakika": "The duration must be a whole number of at least 1 minute. The session did not start."
   },
   "jeton": {

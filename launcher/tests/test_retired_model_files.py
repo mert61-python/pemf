@@ -79,3 +79,17 @@ def test_core_model_folder_is_left_alone_while_the_app_runs():
     assert f'const ACIKKEN_DOKUNULMAZ: &str = "{folders[0]}";' in source, (
         "çekirdek model klasörü değişti, başlatıcı kuralı eski"
     )
+
+
+def test_CRITICAL_update_end_asks_the_new_backend_before_leaving_the_old_core_models_behind():
+    """2.4.5: eski kedi organ modelleri (~209 MB) güncelleme biter bitmez silinir. Üç yerde de karar çalışan arka uca sorulur; sabit bir «açık»
+    ya hep bekletir ya da 2.4.4'ün kullandığı modeli siler."""
+    main = (KOK / "launcher" / "app" / "src" / "main.rs").read_text(encoding="utf-8").replace("\r\n", "\n")
+    shell = (KOK / "launcher" / "app" / "src" / "shell.rs").read_text(encoding="utf-8")
+    product = main.split("#[cfg(test)]")[0]
+    approved = product.split("flow::guncellemeyi_onayla(&root2, &geri);")[1].split("Ok(GuncellemeSonucu::Hazir(")[0]
+    assert "eski_dosyalari_sil(&manifest_raw, &root2, backend::eski_kedi_modelini_tutabilir(port));" in approved
+    unchanged = product.split("if !geri.bir_sey_yapildi() {")[1].split("return Ok(GuncellemeSonucu::DegisiklikYok);")[0]
+    assert "let kullanimda = backend::eski_kedi_modeli_kullanimda(&root2, install::DEFAULT_PORT);" in unchanged
+    assert "eski_dosyalari_sil(&manifest_raw, &root2, kullanimda);" in unchanged
+    assert "&|| backend::eski_kedi_modeli_kullanimda(&root, install::DEFAULT_PORT)" in shell

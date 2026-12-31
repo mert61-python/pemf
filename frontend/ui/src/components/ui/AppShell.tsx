@@ -25,6 +25,7 @@ import { setShellStopSpace, useTopWindow } from "@/components/ui/openWindows";
 import { SessionChip } from "@/components/ui/SessionChip";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
+import { useNavLabelFit } from "@/hooks/useNavLabelFit";
 import { bottomMenuSpace, contentEndSpace, STOP_BAR_CONTENT_GAP, STOP_BAR_GAP, STOP_BAR_MENU_MARGIN } from "@/components/ui/stopBarPlacement";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 import { RouteKey } from "@/types/domain";
@@ -171,6 +172,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
+  const navFit = useNavLabelFit();
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
@@ -723,6 +725,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
       {!desktop && !(klavye.acik && responsive.isNative) ? (
         <View
           testID="kabuk-alt-menu"
+          ref={navFit.bar}
+          onLayout={navFit.onLayout}
           style={[
             s.bottomNav,
             {
@@ -740,6 +744,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               icon={item.icon}
               active={activeRoute === item.key}
               place="bottom"
+              fit={navFit.fit}
               onPress={() => openRoute(item.key)}
               testID={`menu-${item.key}`}
             />
@@ -747,7 +752,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           {/* UX-109: ev sahibinde "Daha Fazla" yalnız Çıkış açıyordu → kalan rota yoksa çizilmez (çıkış profil menüsünde). */}
           {moreRoutes.length > 0 ? (
             <ShellNavButton label={t("kabuk.menu.dahaFazlaEtiketi")} text={t("kabuk.menu.dahaFazla")} icon={MoreHorizontal} active={moreActive}
-              place="bottom" onPress={() => setShowMore(true)} testID="menu-daha-fazla" />
+              place="bottom" fit={navFit.fit} onPress={() => setShowMore(true)} testID="menu-daha-fazla" />
           ) : null}
         </View>
       ) : null}

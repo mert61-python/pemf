@@ -156,6 +156,15 @@ def _finish_coil_run(coil_id, only_run_id=None, bitis_mono=None):
     )
 
 
+def acik_kosu_baslangici(coil_id) -> float | None:
+    """Bobinin açık koşusunun başladığı an (monotonik); açık koşu yoksa None."""
+    with _active_coil_runs_lock:
+        run_id = _active_coil_runs.get(int(coil_id))
+    with _coil_run_stats_lock:
+        damga = (_coil_run_stats.get(run_id) or {}).get("saat0")
+    return damga[1] if damga else None
+
+
 def kosuyu_unut(coil_id) -> None:
     """OYZ4 (D5 kalıcı kilit): açık koşuyu DB'ye YAZMADAN bellekten düş — kapanış kayıt bütçesi kilitte tükendiğinde. DB satırı seans
     kapanışıyla (`acik_kosulari_kapat`) ya da açılış kurtarmasıyla kapanır; bellekte kalırsa sonraki seansa sızardı."""
