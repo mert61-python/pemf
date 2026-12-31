@@ -11,6 +11,7 @@ sayılmaz; kesintisiz seans «Tamamlandı» kalır; olay seansı kapatamazsa ya 
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import queue
 import threading
@@ -58,6 +59,7 @@ def duzen(ortam, monkeypatch):  # noqa: F811
         return True
 
     hw.stop_all_coils = stop_all_coils
+    hw.update_coil = lambda *_a, **_k: (yaz(False), True)[1]
     hw.core = types.SimpleNamespace(
         kart_kesintisi_varsa_bildir=getattr(core, "kart_kesintisi_varsa_bildir", None),
         kart_kesintisi=getattr(core, "kart_kesintisi", None),
@@ -66,6 +68,9 @@ def duzen(ortam, monkeypatch):  # noqa: F811
     d.stoplar = []
     gercek = api._stop_session_coils
     monkeypatch.setattr(api, "_stop_session_coils", lambda *a, **k: (d.stoplar.append(a), gercek(*a, **k), [])[2])
+    monkeypatch.setitem(
+        api._tamamlandi_bildirilen, "seans", None
+    )  # süreç geneli: haber seans kimliği başına bir kez gider
     d.sid = db.start_session(treatment_mode="Manuel", target_condition="test", patient_name="Pamuk")
     d.bas = time.monotonic() - 65.0
     with api._session_lock:
@@ -303,3 +308,256 @@ def test_SU1_olu_adam_suresinden_KISA_gorunen_kesinti_de_STOPtan_sonra_hatirlani
 def test_SU1_bekci_kurulmamis_cekirdek_kesinti_YOK_der(duzen):
     del duzen.core._canlilik_bekcisi
     assert duzen.core.kart_kesintisi_varsa_bildir(0.0) is False
+
+
+# ── V-4: kaydı kapatan öteki yollar ─────────────────────────────────────────────────────────────────────────────────────────────
+def _ai_pro_yap(d, once):
+    """Süren seansı AI Pro'ya çevirir: bobinler baştan beri sürülüyor, konum bekçisi son kez `once` sn önce baktı."""
+    from pemf_backend.ai import ai_pro_drive_accounting as muhasebe
+
+    with d.api._session_lock:
+        d.api._active_session.update(tur="ai_pro", mode="AI Pro · Petri Kuyu", onay_kimligi="v4")
+    muhasebe.basla(d.sid, d.bas)
+    muhasebe.surdu(d.sid, d.bas)
+    muhasebe.yokla(time.monotonic() - once)
+
+
+def _durdur(d):
+    asyncio.run(d.api.stop_session())
+
+
+def _servis_kapanisi(d):
+    anlik = d.api.kapanis_seansi_pasife_al()
+    d.hw.stop_all_coils()
+    d.api.kapanis_seans_kaydini_kapat(anlik)
+
+
+def _sure_bekcisi_olaysiz(d):
+    """Kesme olayı işlenemiyor (yayın hata veriyor): süre bekçisi seansı kendisi kapatır."""
+
+    def _patlar(_bas):
+        raise RuntimeError("olay yayınlanamadı")
+
+    d.hw.core.kart_kesintisi_varsa_bildir = _patlar
+    d.adimlar["sure"]()
+
+
+def _ai_pro_dongusu(d):
+    """Döngünün kendi kesintisi (uyanışta kamera yok): STOP, sonra satır. Gerçek döngü: `test_ai_pro_time_counts_only_driving.py`."""
+    from pemf_backend.api import ai_router
+
+    with d.api._session_lock:
+        anlik = dict(d.api._active_session)
+        d.api._active_session["is_active"] = False
+    an = time.monotonic()
+    d.hw.stop_all_coils()
+    ai_router._ai_pro_satirini_kapat(anlik, "ai-pro-kesinti", an)
+
+
+def _ai_pro_durdur(_d):
+    from pemf_backend.api import ai_router
+
+    ai_router.stop_ai_pro()
+
+
+def _ai_pro_baslayamadi(d):
+    from pemf_backend.api import ai_router
+
+    d.hw.coils_state = {1: {"is_running": True}}  # kare yolu bobinleri sürmüştü
+    ai_router._ai_seansi_pasife_al("kamera açılamadı")
+
+
+def _ai_devralma(d):
+    d.api.start_ai_session(50.0, 20.0, 5, [1], mode="AI Pro · Petri Kuyu", tur="ai_pro")
+
+
+_ACIL = "EMERGENCY_STOPPED"
+#: yol → (AI Pro seansı mı, kapanış, kart kesmediyse (durum, neden), kart uykuda kestiyse (durum, neden))
+KAPANIS_YOLLARI = {
+    "durdur": (False, _durdur, ("completed", None), ("stopped", "uyku")),
+    "durdur_ai_pro": (True, _durdur, ("completed", None), ("stopped", "uyku")),
+    "acil_durdur": (
+        False,
+        lambda d: d.api._emergency_stop_all("manual"),
+        (_ACIL, "operator_acil"),
+        (_ACIL, "operator_acil"),
+    ),
+    "cikista": (False, lambda d: d.api._emergency_stop_all("cikista_durdurma"), (_ACIL, "cikista"), (_ACIL, "cikista")),
+    "pencere_kapandi": (
+        False,
+        lambda d: d.api._emergency_stop_all("uygulama_kapanisi"),
+        (_ACIL, "cikista"),
+        (_ACIL, "cikista"),
+    ),
+    "servis_kapandi": (False, _servis_kapanisi, ("interrupted", None), ("interrupted", "uyku")),
+    "sure_bekcisi_olaysiz": (False, _sure_bekcisi_olaysiz, ("completed", None), ("stopped", "uyku")),
+    "ai_pro_durdur": (True, _ai_pro_durdur, ("stopped", None), ("stopped", "uyku")),
+    "ai_pro_durdur_elle_seans": (False, _ai_pro_durdur, ("interrupted", None), ("interrupted", "uyku")),
+    "ai_pro_dongusu": (True, _ai_pro_dongusu, ("interrupted", None), ("interrupted", "uyku")),
+    "ai_pro_baslayamadi": (True, _ai_pro_baslayamadi, ("interrupted", None), ("interrupted", "uyku")),
+    "ai_devralma": (False, _ai_devralma, ("interrupted", None), ("interrupted", "uyku")),
+}
+
+
+def _yoldan_kapat(d, yol, paketler, bobin=1):
+    """`paketler`: karta giden (sürüş mü, kaç sn önce). Dönen: satır, seansın süresi (sn), bobin koşusunun süresi (sn)."""
+    from pemf_backend.session import coil_run_tracker
+
+    ai_pro, kapat, *_ = KAPANIS_YOLLARI[yol]
+    if ai_pro:
+        _ai_pro_yap(d, UYKU_SN if paketler[-1] == (True, UYKU_SN) else 0.4)
+    coil_run_tracker._begin_coil_run_govde(
+        bobin, 50.0, 20.0, 0.0, 5.0, "stm", _baslangic=(time.time() - (time.monotonic() - d.bas), d.bas)
+    )
+    for run, once in paketler:
+        d.yaz(run, once=once)
+    kapat(d)
+    satir, sure = d.kapanis()
+    with d.db._get_connection() as c:
+        kosu = c.execute("SELECT duration_seconds FROM session_coil_runs WHERE session_id = ?", (d.sid,)).fetchone()[0]
+    print(
+        f"\nOLCUM {yol}: {satir['session_status']} · {satir['durdurma_nedeni']} · seans {sure:.1f} sn · koşu {kosu:.1f} sn"
+    )
+    return satir, sure, kosu
+
+
+@pytest.mark.parametrize("yol", KAPANIS_YOLLARI)
+def test_KRITIK_V4_kesme_olayindan_ONCE_kapanan_seansin_kaydi_KARTIN_kestigi_an(duzen, yol):
+    """Kart uykuda kesti; uyanışta kesme olayı işlenmeden seansı bu yol kapattı. Süre, bitiş ve bobin koşusu kartın kestiği ana dek."""
+    satir, sure, kosu = _yoldan_kapat(duzen, yol, [(True, UYKU_SN)])
+    assert sure == pytest.approx(4.5, abs=0.5), "kayıt uykuyu da sürüş saydı"
+    assert kosu == pytest.approx(4.5, abs=0.5), "bobin koşusu uykuyu da sürüş saydı"
+    assert satir["duration_minutes"] == 0
+    assert (satir["session_status"], satir["durdurma_nedeni"]) == KAPANIS_YOLLARI[yol][3]
+    assert not any("tamamlandı" in m for m, _t in duzen.bildirimler), "yarıda kesilen seansa «tamamlandı» haberi gitti"
+
+
+@pytest.mark.parametrize(
+    "durum", ["kesintisiz", "duraklatilmis", "onceki_seansin_kesintisi", "okunamadi", "STOP_yazilamadi"]
+)
+@pytest.mark.parametrize("yol", KAPANIS_YOLLARI)
+def test_KARSIT_V4_kartin_kesmedigi_seansin_kaydi_AYNEN(duzen, monkeypatch, yol, durum):
+    """STOP_yazilamadi: kart ancak durdurmadan SONRA, STOP'u alamadığı için kendisi kesti → olağan durdurma."""
+    from pemf_backend.device import liveness_guard
+
+    d = duzen
+    paketler = {
+        "duraklatilmis": [(True, UYKU_SN), (False, UYKU_SN - 0.4)],
+        "onceki_seansin_kesintisi": [(True, 90.0), (False, 80.0)],
+        "okunamadi": [(True, UYKU_SN)],
+    }.get(durum, [(True, 0.4)])
+    if durum == "okunamadi":
+
+        def _patlar(_bas):
+            raise RuntimeError("okunamadı")
+
+        d.hw.core.kart_kesintisi = _patlar
+    elif durum == "STOP_yazilamadi":
+
+        def _stop_gitmedi(*_a, **_k):
+            monkeypatch.setattr(liveness_guard, "_saat", lambda: time.monotonic() + 3.0)
+            return True
+
+        d.hw.stop_all_coils = d.hw.update_coil = _stop_gitmedi
+    ai_pro = KAPANIS_YOLLARI[yol][0]
+    satir, sure, kosu = _yoldan_kapat(d, yol, paketler)
+    assert sure == pytest.approx(65.0, abs=1.0) and kosu == pytest.approx(65.0, abs=1.0)
+    if not (ai_pro and durum == "okunamadi"):  # AI Pro muhasebesi uykuyu kendisi düşer (Y776)
+        assert satir["duration_minutes"] == 1
+        assert (satir["session_status"], satir["durdurma_nedeni"]) == KAPANIS_YOLLARI[yol][2]
+    if yol == "sure_bekcisi_olaysiz":
+        assert any("tamamlandı" in m for m, _t in d.bildirimler), "süresi dolan seansın haberi kayboldu"
+
+
+@pytest.mark.parametrize(
+    "yol", [y for y in KAPANIS_YOLLARI if y != "ai_devralma"]
+)  # devralmada bobinler yeni seansa geçer
+def test_KRITIK_V4_kesinti_yalniz_STOPtan_SONRA_okunur(duzen, yol):
+    """Okuma takılsa ya da hata verse STOP çoktan gitmiştir."""
+    d, okumalar = duzen, []
+    gercek_oku, gercek_stop, gercek_bobin = d.core.kart_kesintisi, d.hw.stop_all_coils, d.hw.update_coil
+    stoplar: list = []
+    d.hw.stop_all_coils = lambda: (stoplar.append(1), gercek_stop())[1]
+    d.hw.update_coil = lambda *a, **k: (stoplar.append(1), gercek_bobin(*a, **k))[1]
+    d.hw.core.kart_kesintisi = lambda bas: (okumalar.append(len(stoplar)), gercek_oku(bas))[1]
+    _yoldan_kapat(d, yol, [(True, UYKU_SN)])
+    assert okumalar and min(okumalar) >= 1, "kesinti STOP'tan önce okundu"
+
+
+@pytest.mark.parametrize("dakika", [1, 5])
+@pytest.mark.parametrize(
+    "sira",
+    ["durdur", "durdur gonderici", "durdur kart", "durdur sure", "durdur kopus", "gonderici durdur", "kart durdur"],
+)
+def test_KRITIK_V4_uyanista_DURDUR_hangi_sirada_islenirse_islensin_kayit_AYNI(duzen, sira, dakika):
+    d = duzen
+    with d.api._session_lock:
+        d.api._active_session["duration_minutes"] = dakika
+    d.adimlar["durdur"] = lambda: _durdur(d)
+    d.yaz(True, once=UYKU_SN)
+    for adim in sira.split():
+        d.adimlar[adim]()
+    satir, sure = d.kapanis()
+    assert satir["session_status"] == ("stopped" if sira.startswith("durdur") else _ACIL)
+    assert satir["durdurma_nedeni"] == "uyku" and sure == pytest.approx(4.5, abs=0.5)
+
+
+@pytest.mark.parametrize("yol", ["durdur", "servis_kapandi"])
+def test_V4_kisa_takilmada_neden_KART_ZAMAN_ASIMI_uyku_DEGIL(duzen, yol):
+    satir, sure, kosu = _yoldan_kapat(duzen, yol, [(True, 6.0)])
+    assert satir["durdurma_nedeni"] == "kart_zaman_asimi" and satir["session_status"] == KAPANIS_YOLLARI[yol][3][0]
+    assert sure == pytest.approx(60.5, abs=0.5) and kosu == pytest.approx(60.5, abs=0.5)
+
+
+def test_V4_seans_disinda_calistirilan_bobinin_kosusu_da_KARTIN_kestigi_an(duzen):
+    _satir, _sure, kosu = _yoldan_kapat(duzen, "acil_durdur", [(True, UYKU_SN)], bobin=2)
+    assert kosu == pytest.approx(4.5, abs=0.5)
+
+
+@pytest.mark.parametrize("sebep, durum", [("donanim-reddi", "HARDWARE_REJECTED"), ("iptal", "cancelled")])
+def test_KARSIT_V4_hic_surulmeyen_baslatmaya_kesinti_nedeni_YAZILMAZ(duzen, sebep, durum):
+    d = duzen
+    d.yaz(True, once=UYKU_SN)
+    d.api._seansi_geri_al(sebep)
+    satir, _sure = d.kapanis()
+    assert (satir["session_status"], satir["durdurma_nedeni"]) == (durum, None)
+
+
+@pytest.mark.parametrize("olcum", [False, True])
+def test_KRITIK_V4_uyanista_program_OLURSE_acilista_kurtarilan_kayit_uykuyu_SAYMAZ(duzen, monkeypatch, olcum):
+    """Uyanınca sensör döngüsü kesme olayından önce koştu, sonra program öldü: son görülme damgası ve dakikalık ölçüm kanıt sayılır."""
+    from pemf_backend.session import last_seen
+
+    d = duzen
+    last_seen.reset()
+    d.db.set_session_parameter(d.sid, last_seen.PARAMETER, f"{time.time() - 62.0:.1f}", "epoch")  # uykudan hemen önce
+    bas = time.localtime(time.time() - 65.0)
+    with d.db._get_connection() as c:
+        c.execute(
+            "UPDATE treatment_sessions SET session_date = ?, start_time = ? WHERE id = ?",
+            (time.strftime("%Y-%m-%d", bas), time.strftime("%H:%M:%S", bas), d.sid),
+        )
+        c.commit()
+    d.yaz(True, once=UYKU_SN)
+    if olcum:
+        with d.api._minute_acc_lock:
+            d.api._minute_acc[1] = {
+                "n": 1,
+                "b_sum": 1.0,
+                "b_n": 1,
+                "t_sum": 0.0,
+                "i_sum": 0.0,
+                "freq": 50,
+                "duty": 20,
+                "phase": 0,
+            }
+    bir_tur_kos(d.api._sensor_persistence_loop, dakika_atla=olcum)
+    with monkeypatch.context() as m:  # program 10 dk sonra yeniden açıldı
+        m.setattr(time, "time", lambda simdi=time.time() + 600.0: simdi)
+        d.db.recover_stale_active_sessions(max_age_hours=0)
+    ayrinti = d.db.get_session_details(d.sid)
+    d.api._minute_acc.clear()
+    assert ayrinti["session_status"] == "ABORTED_DUE_TO_POWER"
+    sure = ayrinti["ended_epoch"] - (time.time() - 65.0)
+    print(f"\nOLCUM acilis olcum={olcum}: seans {sure:.1f} sn")
+    assert sure == pytest.approx(3.0, abs=1.0), "kurtarılan kayıt uykuyu da sürüş saydı"
