@@ -205,6 +205,9 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 .field-frequency input { width: 96px; }
 #puzzle-source { margin: 0; padding: 0 16px 12px; text-align: center; font-size: var(--small); }
 
+/* Bu ende sonuç cümlesi iki satırdır: yeri baştan ayrılır, ilk hesap bitince bobin düğmeleri kaymaz. */
+@media (min-width: 961px) and (max-width: 1100px) { .cabin-stage > #cabin-answer { min-height: 48px; } }
+
 /* Canlı seans: durum cümlesi sahnenin üstünde, elle ayarın düğmeleri kapalı; çıkınca olduğu gibi geri gelir. */
 body:not(.live-session) #live-status { display: none; }
 #live-status { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; background: var(--raised); }

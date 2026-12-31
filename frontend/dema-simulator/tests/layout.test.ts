@@ -249,6 +249,14 @@ test("«Kaydet» basılan yerde de yanıt verir: üç saniye «Kaydedildi» yaza
   assert.equal(save.textContent, label);
 });
 
+test("ilk hesap bitmeden sonuç satırının yeri doludur: bobin düğmeleri sonradan kaymaz", async () => {
+  await settled();
+  assert.deepEqual([el("cabin-answer").textContent, el("cabin-before").textContent], ["Renkler hesaplanıyor…", HINT]);
+  views.go("cabin");
+  await settled();
+  assert.match(String(el("cabin-answer").textContent), /^Vücut ortalaması/);
+});
+
 test("yeni çalışma açılınca eski adımlar geri alınmaz ve «önce» söylenmez", async () => {
   views.go("cabin");
   await settled();

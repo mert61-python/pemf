@@ -140,7 +140,8 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
     const answer = answerText(scene.readings, names, scene.unit(), exact, scene.quantity === 'E' ? t('cabin.highestE') : t('cabin.highest'));
     // Kedinin yerini cihaz bilmez: canlıda sonuç, seçili yere bağlı olarak söylenir.
     if (live) say('cabin-answer', now ? `${placement.value === 'frame' ? t('cabin.ifFrame') : t('cabin.ifCoils')} ${answer}` : '');
-    else say('cabin-answer', answer);
+    // İlk hesap bitene dek de satırın yeri doludur: düğmeler basılırken yerinden oynamaz.
+    else say('cabin-answer', answer || t('cabin.wait'));
     const changed = live ? '' : beforeText(before, scene.readings, scene.unit(), exact);
     say('cabin-before', changed || (live || compare ? '' : t('cabin.hint')));
     box('cabin-before').classList.toggle('changed', changed !== '');

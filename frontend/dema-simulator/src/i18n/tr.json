@@ -53,7 +53,8 @@
     "undo": "Geri al",
     "unitB": "mT (militesla), manyetik alanın birimidir. Dünya’nın manyetik alanı yaklaşık 0,05 mT’dir.",
     "unitE": "mV/m (metre başına milivolt), değişen manyetik alanın dokuda oluşturduğu elektrik alanın birimidir.",
-    "views": "Bakış"
+    "views": "Bakış",
+    "wait": "Renkler hesaplanıyor…"
   },
   "coil": {
     "lead": "CW-FT-50: kabinde olmayan küçük bir bobinin hazır hesabı. Araştırmacılar içindir."

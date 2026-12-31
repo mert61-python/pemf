@@ -53,7 +53,8 @@
     "undo": "Undo",
     "unitB": "mT (millitesla) is the unit of magnetic field. The Earth’s magnetic field is about 0.05 mT.",
     "unitE": "mV/m (millivolts per metre) is the unit of the electric field that a changing magnetic field creates in tissue.",
-    "views": "View"
+    "views": "View",
+    "wait": "Calculating the colours…"
   },
   "coil": {
     "lead": "CW-FT-50: a ready calculation of a small coil that is not in the cabinet. For researchers."
