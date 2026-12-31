@@ -773,8 +773,8 @@
       "en": "Souvenir card"
     },
     "Hazır Elmer çözümü": {
-      "en": "Slice of a small coil (CW-FT-50)",
-      "tr": "Küçük bir bobinin kesiti (CW-FT-50)"
+      "en": "Ready calculation of a small coil",
+      "tr": "Küçük bir bobinin hazır hesabı"
     },
     "Hazır mısın?": {
       "en": "Ready?"
@@ -1260,8 +1260,7 @@
       "en": "Copy the result"
     },
     "Sonuçlar": {
-      "en": "Field map",
-      "tr": "Alan haritası"
+      "en": "Results"
     },
     "Sonuçları CSV olarak dışa aktar": {
       "en": "Download the map as a table (CSV)",

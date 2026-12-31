@@ -67,7 +67,7 @@ test("sayfalarımızın kullandığı her öğe ya hocanın sayfasında beklenir
   const code = readdirSync("src").filter((name) => name.endsWith(".ts")).map((name) => readFileSync(`src/${name}`, "utf8")).join("\n");
   const used = [...new Set([...code.matchAll(/\bel(?:<[^>]+>)?\('([\w-]+)'\)/g)].map(([, id]) => id))], ours = (id: string) => new RegExp(`\\bid(?:: | = )'${id}'|(?:tab|fold)\\('${id}'`).test(code);
   assert.deepEqual(used.filter((id) => !EXPECTED_IDS.includes(id) && !ours(id)), []);
-  assert.deepEqual(EXPECTED_IDS.filter((id) => !used.includes(id)), [], "artık kullanılmayan beklenti");
+  assert.deepEqual(EXPECTED_IDS.filter((id) => !code.includes(`'${id}'`)), [], "artık kullanılmayan beklenti");
   assert.throws(() => applyPatches("index.html", "", []), /beklediği satır yok: index\.html — id="/);
 });
 

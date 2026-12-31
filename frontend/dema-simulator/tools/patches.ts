@@ -225,10 +225,10 @@ export const EXPECTED: [file: string, text: string][] = [
 /** Sayfalarımızın (`src/layout.ts`, `home.ts`, `cabin.ts`, `views.ts` …) kullandığı hoca öğeleri: biri yeni sürümde yoksa derleme durur. */
 export const EXPECTED_IDS = `
   brand-home cat-caption cat-coil cat-coils cat-drive-settings cat-field-form cat-field-result cat-frequency cat-length cat-notice
-  cat-page cat-placement cat-region cat-results-go cat-results-page cat-scene cat-settings cat-title cat-view-title cat-voxel-toggle
-  cat-voxels coil-equal coil-rows home-notice home-page menu-new nav-home nav-play nav-results nav-work new-project photo-fit play-stage
-  play-start plot project-file puzzle-canvas recent-projects save-cat save-dialog scene-home scene-out scene-pin-note scene-summary
-  solve-cat-field voxel-slice
+  cat-page cat-placement cat-region cat-results-go cat-results-page cat-results-title cat-scene cat-settings cat-title cat-view-title
+  cat-voxel-toggle cat-voxels coil-equal coil-rows home-notice home-page menu-new nav-home nav-play nav-results nav-work new-project
+  notice photo-fit play-stage play-start plot project-file puzzle-canvas recent-projects save-cat save-dialog scene-home scene-out
+  scene-pin-note scene-summary solve-cat-field voxel-slice work-page
 `.trim().split(/\s+/);
 EXPECTED.push(...EXPECTED_IDS.map((id): [string, string] => ["index.html", `id="${id}"`]));
 

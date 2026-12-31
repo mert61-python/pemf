@@ -41,7 +41,7 @@ window.activateProject = (...details) => {
 };
 views.onChange((view) => {
   // İleti yapılan işindir; başka sayfaya taşınmaz.
-  for (const id of ['home-notice', 'cat-notice', 'cat-results-notice', 'play-notice']) el(id).textContent = '';
+  for (const id of ['home-notice', 'cat-notice', 'cat-results-notice', 'play-notice', 'notice']) el(id).textContent = '';
   if (view !== 'live' && view !== 'cabin') return;
   el('cabin-title').textContent = view === 'live' ? t('cabin.liveTitle') : t('cabin.title');
   el('cabin-lead').textContent = view === 'live' ? t('cabin.liveLead') : t('cabin.lead');

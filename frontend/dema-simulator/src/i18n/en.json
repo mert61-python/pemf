@@ -125,6 +125,7 @@
     "map": "3 · See the map",
     "mapLead": "The colour shows where the magnetic field of one coil is strong in the cat’s body. It is an ideal coil calculation, not measured in the cabinet.",
     "mapReady": "The map is ready.",
+    "mapTitle": "Field map",
     "mapWaiting": "The map opens here when the calculation is done.",
     "openMap": "Open the map",
     "photo": "Take the height from a photo too (optional)",

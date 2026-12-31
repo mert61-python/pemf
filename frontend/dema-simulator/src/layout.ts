@@ -10,6 +10,7 @@ export const head = (title: Child, lead: string, ...actions: Child[]): HTMLEleme
   build('div', { className: 'page-head' }, build('div', {}, build('h1', {}, title), build('p', { className: 'lead', textContent: lead })), ...(actions.length ? [build('div', { className: 'head-actions' }, ...actions)] : []));
 const fold = (id: string, label: string, ...children: Child[]): HTMLDetailsElement => build('details', { id, className: 'fold' }, build('summary', { textContent: label }), ...children);
 const find = (selector: string): HTMLElement => document.querySelector(selector) as HTMLElement;
+const within = (page: string, selector: string): HTMLElement => el(page).querySelector(selector) as HTMLElement;
 
 /** Kabin: solda sahne ve bobin düğmeleri, sağda sonuç, karşılaştırma ve kapalı ileri ayarlar. */
 function cabin(): HTMLElement {
@@ -28,17 +29,17 @@ function cabin(): HTMLElement {
   const stage = build('section', { className: 'panel cabin-stage' },
     el('live-status'),
     build('div', { id: 'cabin-place', className: 'cabin-row' }),
-    find('#cat-page .plot'),
+    within('cat-page', '.plot'),
     build('div', { id: 'cabin-coils', className: 'cabin-row' }),
     answer, build('p', { id: 'cabin-before' }),
-    build('div', { id: 'cabin-views', className: 'cabin-row' }, frame));
+    build('div', { id: 'cabin-views', className: 'cabin-row' }, frame, el('cat-caption')));
   stage.setAttribute('aria-labelledby', 'cabin-title');
   const side = build('section', { className: 'panel cabin-side' },
     el('field-panel'), el('scene-summary'), el('live-panel'),
     build('div', { id: 'cabin-steps', className: 'cabin-row' }),
     build('div', { id: 'cabin-compare' }, build('h2', { textContent: t('cabin.compareTitle') }), el('scene-pin-note'), compare),
     fold('cabin-expert', t('cabin.expert'), build('p', { className: 'muted', textContent: t('cabin.expertHelp') }), refused, el('cat-settings'),
-      build('div', { className: 'cabin-drawing' }, build('p', { className: 'muted', textContent: t('cabin.drawing') }), drawing, el('cat-caption'))),
+      build('div', { className: 'cabin-drawing' }, build('p', { className: 'muted', textContent: t('cabin.drawing') }), drawing)),
     fold('cabin-sources', t('cabin.sources'), build('p', { id: 'cabin-unit' }), build('p', { textContent: t('cabin.scale') }), el('field-source'), build('p', { textContent: t('cabin.corrected') })));
   page.firstElementChild!.append(build('div', { className: 'cabin-open' }, t('cabin.open'), ' ', work));
   const view = build('div', { id: 'cabin-view' }, page, build('div', { className: 'cabin-grid' }, stage, side));
@@ -69,10 +70,11 @@ export function installLayout(): void {
   const views = [cabin(), measure(), slices()], toggle = el('cat-voxel-toggle'), notice = el('cat-notice');
   toggle.hidden = true;
   el('cat-page').replaceChildren(notice, ...views, toggle);
-  el('cat-results-page').prepend(build('p', { className: 'lead', textContent: t('measure.mapLead') }));
-  el('cat-results-page').prepend(find('#cat-results-page > .project-heading'));
-  find('#work-page .project-heading').after(build('p', { className: 'lead', textContent: t('coil.lead') }));
-  find('#play-page .project-heading').after(build('p', { className: 'lead', textContent: t('play.lead') }));
+  el('cat-results-title').textContent = t('measure.mapTitle');
+  el('work-page').prepend(el('notice'));
+  for (const [page, lead] of [['cat-results-page', t('measure.mapLead')], ['work-page', t('coil.lead')], ['play-page', t('play.lead')]]) {
+    within(page, '.project-heading').after(build('p', { className: 'lead', textContent: lead }));
+  }
   const bar = find('.topbar'), files = find('.file-anchor');
   bar.append(files, el('project-file'));
   find('.top-actions:has(#solver)').hidden = true;

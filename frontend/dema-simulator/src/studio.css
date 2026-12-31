@@ -47,7 +47,8 @@ summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color:
 summary::-webkit-details-marker { display: none; }
 summary::before { content: "›"; width: 14px; flex: none; color: var(--accent); font-size: 20px; line-height: 1; text-align: center; transition: rotate .15s; }
 details[open] > summary::before { rotate: 90deg; }
-.cat-export-menu summary::before { display: none; }
+.cat-export-menu summary::before, .cat-export-menu summary > span { display: none; }
+.cat-export-menu summary::after { content: "▾"; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { summary::before { transition: none; } }
 .notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); color: var(--ink); }
 .notice.error { border-color: var(--warn); color: var(--warn); }
@@ -173,7 +174,7 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 #cabin-refused { margin: 0 0 8px; color: var(--warn); font-weight: 600; }
 #cabin-refused:empty, #place-note:empty, #coils-help:empty { display: none; }
 .cabin-drawing .tabs { margin-top: 8px; width: fit-content; }
-.cabin-drawing .caption { padding: 0; }
+#cat-caption { flex-basis: 100%; color: var(--muted); font-size: var(--small); }
 #cabin-sources p { margin: 0 0 8px; font-size: var(--small); }
 /* Ölçekli çizimde alan yoktur: bobin düğmeleri ve sonuç cümlesi de görünmez. */
 #cabin-view:has(#cat-canvas:not([hidden])) :is(#cabin-coils, #cabin-answer, #cabin-before, .scene-check, #cabin-sources) { display: none; }
@@ -185,7 +186,7 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 #field-why:empty, #field-ideal:empty, #puzzle-source:empty { display: none; }
 .field-frequency { display: flex; align-items: center; gap: 8px; }
 .field-frequency input { width: 96px; }
-#puzzle-source { padding: 0 16px 12px; text-align: center; }
+#puzzle-source { margin: 0; padding: 0 16px 12px; text-align: center; font-size: var(--small); }
 
 /* Canlı seans: durum cümlesi sahnenin üstünde, elle ayarın düğmeleri kapalı; çıkınca olduğu gibi geri gelir. */
 body:not(.live-session) #live-status { display: none; }
@@ -238,6 +239,8 @@ main > .lead { margin: 0 0 16px; }
 body:not(.elmer-ready) #solve-cat-field { display: none; }
 
 /* Oyun: düğmeler programınki, resimler hocanın. */
+.play-hint { font-size: clamp(13px, 2vw, 15px); }
+.play-score span { font-size: var(--small); }
 .play-choice label span, .play-pet-choices button { min-height: 44px; }
 
 /* Dokunmatik ekranda tuvaller sayfa kaydırmayı kilitlemez; döndürülen iki sahne yatay sürüklemeyi alır. */
@@ -259,7 +262,8 @@ canvas { touch-action: auto; }
 /* Dar ekran: tek sütun; öteki işler uzun örnek listesinden önce gelir. */
 @media (max-width: 760px) {
   .home-page > .examples { order: 3; }
-  #new-work { order: 4; }
+  #recent-projects:has(.recent-list:empty) { order: 4; }
+  #new-work { order: 5; }
   .cabin-grid, .workspace, .cat-results-grid, .voxel-layout, .play-layout { grid-template-columns: minmax(0, 1fr); }
   .workspace { grid-template-areas: "viewer" "setup" "result"; }
   .workspace:has(#pulse-summary:not([hidden])) { grid-template-areas: "viewer" "setup" "pulse" "result"; }
@@ -273,7 +277,13 @@ canvas { touch-action: auto; }
   .cabin-row { padding: 8px 10px; }
   .row-label { flex-basis: 100%; }
   .choice { flex: 1 1 auto; padding-inline: 10px; }
-  #cat-scene { height: 330px; }
+  /* Büyütme ve eğme düğmeleri bobinlerin üstünde değil, renk ölçeğinin yanında. */
+  #cat-scene-box { --legend: 52px; display: flex; flex-wrap: wrap; align-items: center; }
+  #cat-scene { flex: 0 0 100%; height: 320px; }
+  .scene-legend { order: 1; flex: 1; min-width: 0; padding: 0 8px 0 10px; }
+  .scene-legend i { flex: 1 1 16px; width: auto; }
+  .scene-legend span { white-space: nowrap; }
+  .scene-tools { order: 2; position: static; translate: none; flex-direction: row; gap: 4px; padding-right: 6px; }
   .chips { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .coil-chip { min-height: 48px; }
   .coil-chip small { display: none; }
