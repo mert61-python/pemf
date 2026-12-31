@@ -20,7 +20,7 @@ import { useSidePanel } from "@/hooks/useSidePanel";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
-import { ageLabel, ageYears } from "@/utils/ageRecord";
+import { ageLabel, ageYears, yearsFromMonths } from "@/utils/ageRecord";
 import { decimalText } from "@/utils/driveInputs";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
 import { dropHeldForm, holdFormOnLeave, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
@@ -100,7 +100,7 @@ export function kayitliYasFormu(yas: string): { deger: string; birim: AgeUnit } 
   const deger = Number.isFinite(Number(yas.replace(",", "."))) ? yas : String(n);
   if (n <= 0 || n >= 1) return { deger, birim: "yil" };
   const ay = Math.round(n * 12);
-  return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger, birim: "yil" };
+  return ay >= 1 && yearsFromMonths(ay) === n ? { deger: String(ay), birim: "ay" } : { deger, birim: "yil" };
 }
 
 /** Bu en ve üstünde listede bilgi sütunları (Sahip · Kilo · Yaş) durur; altında satır ad + türden ibarettir, bilgiler hastanın sayfasında. */
@@ -338,7 +338,7 @@ export function PatientScreen() {
     // Validasyon — TR ondalık virgülünü kabul et (3,5 → 3.5).
     const ageN = Number(String(form.age).replace(",", "."));
     // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
-    const yasYil = yasBirimi === "ay" ? Math.round((ageN / 12) * 100) / 100 : ageN;
+    const yasYil = yasBirimi === "ay" ? yearsFromMonths(ageN) : ageN;
     const weightN = Number(String(form.weight).replace(",", "."));
     // INC-E-25 (4) (E-G5H-R1): denetim yalnız formda ÇİZİLEN alanlar için — araştırma ÖRNEK formu yaş / kilo / e-posta göstermez; kayıtlı
     // değeri geçersiz eski örnek ("2 yaş") ekranda olmayan bir kutu yüzünden hiç düzenlenemiyordu (değişmeyen gizli alan zaten gönderilmez).
@@ -424,8 +424,8 @@ export function PatientScreen() {
       name: p.name || "",
       species: p.species || "",
       breed: p.breed || "",
-      age: p.age || "",
-      weight: p.weight || "",
+      age: String(p.age || ""), // eski önbellekte sayı olabilir
+      weight: String(p.weight || ""),
       owner: p.owner || "",
       vet_contact: p.vet_contact || "",
       owner_email: p.owner_email || ""

@@ -170,6 +170,19 @@ describe.each([["android", true], ["android", false], ["ios", true]] as const)("
     expect(s.calls).toEqual([]);
   });
 
+  it("KRİTİK: sayfa kayarken iki parmak AYRI durdurma düğmelerindeyse ikisi de durdurur", async () => {
+    const s = await screen(false);
+    s.press(0, "zemin");
+    s.scroll();
+    s.press(1, "sayfa-dur");
+    s.press(2, "sayfa-ust-dur");
+    s.lift(1);
+    expect(s.calls).toEqual(["sayfa-dur"]);
+    s.lift(2);
+    s.lift(0);
+    expect(s.calls).toEqual(["sayfa-dur", "sayfa-ust-dur"]);
+  });
+
   it("KRİTİK: sayfa kayarken iki parmak AYNI düğmedeyse tek durdurma gider; sonraki basış kaybolmaz", async () => {
     const s = await screen(false);
     s.press(0, "zemin");

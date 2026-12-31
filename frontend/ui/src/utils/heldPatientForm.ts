@@ -6,6 +6,7 @@
  * Bilerek çıkışta ve başka hesap girince silinir. Kişi (hekim) ayrımı ekranda: form yalnız yazanın kimliği gelince görünür (DA-35 kuralı).
  */
 import type { UserMode } from "@/context/UserModeContext";
+import { yearsFromMonths } from "@/utils/ageRecord";
 
 export interface PatientFormDraft {
   /** Formu yazanın kimliği (etkin operatör; operatörsüz klinikte hesap). */
@@ -39,9 +40,11 @@ export function holdOpenForm(account: string): void {
   if (open) held = { ...open, account: accountKey(account) };
 }
 
-/** Formda kullanıcının yazdığı bir şey var mı (yeni kayıtta dolu alan, düzenlemede değişen alan). */
-const written = ({ editingId, form, baseline }: PatientFormDraft): boolean =>
-  Object.entries(form).some(([field, value]) => value.trim() !== (editingId ? baseline[field] ?? "" : "").trim());
+/** Formda kullanıcının yazdığı bir şey var mı (yeni kayıtta dolu alan, düzenlemede değişen alan). "Ay" ile açılan yaşın ilk hâli YIL saklanır. */
+const written = ({ editingId, form, baseline, ageUnit }: PatientFormDraft): boolean =>
+  Object.entries(form).some(([field, value]) => editingId
+    ? (value && field === "age" && ageUnit === "ay" ? String(yearsFromMonths(Number(value))) : value.trim()) !== baseline[field].trim()
+    : value.trim() !== "");
 
 /** Hastalar ekranından başka bölüme geçildi. */
 export function holdFormOnLeave(account: string | undefined): void {

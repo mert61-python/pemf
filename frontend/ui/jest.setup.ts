@@ -87,3 +87,10 @@ jest.mock("react-native-safe-area-context", () => {
 // 2.4.5 #4: iPhone'da (jest-expo varsayılanı) pencere, kapanmakta olanı gerçek süreyle bekler; sahte Modal'ın kapanışı yoktur. VARSAYILAN: sıra
 // beklenmez. Kuralı ölçen test gerçeğini kurar (windowTurn.S245); her pencerenin ona bağlı olduğunu envanter kapısı ölçer (INCD68).
 jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closing: boolean) => ({ visible: open || closing }) }));
+
+// 2.4.5 YE-1: yarım hasta formu ekran kapanınca bellekte kalır; bir testin yarım formu sonraki testte açılmasın.
+beforeEach(() => {
+  const { dropHeldForm, keepHeldFormFor } = require("@/utils/heldPatientForm") as typeof import("@/utils/heldPatientForm");
+  dropHeldForm();
+  keepHeldFormFor("");
+});

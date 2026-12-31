@@ -40,5 +40,11 @@ it.each(TABLE)("KRİTİK: kayıtta «%s» → «%s» / «%s» (hasta kartı, se�
 
 it("yıl karşılığı: sayı aynen, birimli metin çevrilir, okunamayan ve boş kayıt yoktur", () => {
   expect(["0.33", "2,5", " 3 ", "4 ay", "1 yıl 3 ay"].map(ageYears)).toEqual([0.33, 2.5, 3, 0.33, 1.25]);
+  expect([3, 0.33, 0].map(ageYears)).toEqual([3, 0.33, 0]);
   expect(["yavru", "-1", "", "  ", "yıl", null, undefined].map(ageYears)).toEqual(Array(7).fill(null));
+});
+
+it("KRİTİK: yaşı sayı olarak saklanmış kayıt da okunur, hasta listesi açılır", () => {
+  const recorded = 3 as unknown as string;
+  expect([yasMetni(recorded), ageText(recorded), animalDetails(i18n.t, { age: recorded })]).toEqual(["3 yaş", "3 yaş", "3 yaş"]);
 });

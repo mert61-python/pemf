@@ -97,3 +97,13 @@ it("telefon uygulamasında ölçüm yapılmaz (yazıyı sistem küçültür)", a
   await s.ciz(<Bar />); // o arada tutulan bir oran olsaydı burada görünürdü
   expect(font("Ana Ekran")).toBe(full);
 });
+
+it("çubuk ölçümden önce ekrandan kalkarsa (çıkış yapıldı) hata çıkmaz", async () => {
+  const failed = jest.fn();
+  window.addEventListener("error", failed);
+  await act(async () => { layout(320); });
+  s.sok();
+  await new Promise((done) => setTimeout(done, 60));
+  window.removeEventListener("error", failed);
+  expect(failed).not.toHaveBeenCalled();
+});

@@ -94,7 +94,7 @@ test("KRİTİK: maskelenecek kayıt varken kart çizilir; süre seçeneği YOK (
   expect(govde).toMatchObject({ needsDecision: true, days: 1825, pending: 1 });
   const m = await ciz();
   expect(m).toContain(BASLIK);
-  expect(m).toContain("Onaylarsanız 1825 günden eski kayıtlardaki hasta ve operatör adları kalıcı olarak maskelenir");
+  expect(m).toContain("Onaylarsanız 1825 günden eski kayıtlardaki hasta ve hekim adları kalıcı olarak maskelenir");
   expect(m).not.toMatch(/1 yıl|2 yıl|Kapalı/);
   expect(document.querySelectorAll("[aria-pressed]")).toHaveLength(0);
 });
@@ -166,7 +166,7 @@ describe("BG61 — araştırmada kart örnekleri de söyler; süre, onay ve geri
     Object.assign(govde.anonymization!, { pending: 4 });
     const m = await ciz();
     expect(m).toContain("Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).");
-    expect(m).toMatch(/onay verilmeden hiçbir seans kaydı maskelenmez\. Onaylarsanız 1825 günden eski kayıtlardaki hasta, örnek ve operatör adları/);
+    expect(m).toMatch(/onay verilmeden hiçbir seans kaydı maskelenmez\. Onaylarsanız 1825 günden eski kayıtlardaki hasta, örnek ve kişi adları/);
     expect(m).toMatch(/7 seans kaydı 1825 günlük süreyle .*GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir/);
     expect(m).toMatch(/4 hasta \/ örnek kaydı 1825 gündür .*GERİ ALINAMAZ.*iletişim bilgileri, yaş ve kilo.*Onaylayana kadar hiçbir kayda dokunulmaz/);
   });

@@ -155,3 +155,14 @@ it("KRİTİK: organ bulma ve petri / fantom canlısı da aynı nedeni yazar; can
   await act(async () => { fireEvent.press(petri.getByText(T("ai.gorsel.canliKamera"))); });
   expect(shown(petri)).toBe(false);
 });
+
+it("KRİTİK: petri / fantom canlısında «Tekrar Dene» kamerayı yeniden açar", async () => {
+  mockError = { name: "NotReadableError" };
+  mockMode = "researcher";
+  const u = await canliAc(/^Petri Kuyu/);
+  await ilerle(1100);
+  expect([shown(u), mockMounts]).toEqual([true, 1]);
+  mockError = null;
+  await act(async () => { fireEvent.press(u.getByTestId("kamera-tekrar")); });
+  expect([shown(u), mockMounts]).toEqual([false, 2]);
+});
