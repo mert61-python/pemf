@@ -26,12 +26,12 @@ export function registerStopTarget(target: StopTarget): () => void {
   return () => { targets.delete(target); };
 }
 
-/** Noktanın (kök koordinatı) altındaki durdurma düğmesi. */
-export function stopAt(x: number, y: number): StopTarget | null {
-  let found: StopTarget | null = null;
+/** Yeri noktayı (kök koordinatı) kaplayan bütün durdurma düğmeleri. Ölçü kırpılmaz: sabit düğmenin altına kaymış, görünmeyen sayfa düğmesi de gelir. */
+export function stopsAt(x: number, y: number): StopTarget[] {
+  const found: StopTarget[] = [];
   for (const target of Array.from(targets)) {
     (target.node.current as Measurable | null)?.measure?.((_x, _y, w, h, left, top) => {
-      if (!found && x >= left && x <= left + w && y >= top && y <= top + h) found = target;
+      if (x >= left && x <= left + w && y >= top && y <= top + h) found.push(target);
     });
   }
   return found;
@@ -39,7 +39,7 @@ export function stopAt(x: number, y: number): StopTarget | null {
 
 /** Noktanın altındaki durdurma düğmesine bir kez basar. */
 export function pressStopAt(x: number, y: number): void {
-  stopAt(x, y)?.press();
+  stopsAt(x, y)[0]?.press();
 }
 
 type TouchHandler = (e: GestureResponderEvent) => void;

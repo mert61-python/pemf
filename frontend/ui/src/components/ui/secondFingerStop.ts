@@ -11,7 +11,7 @@
  *    iPhone'da gerekmez: dokunuşları kök görünümün kendi tanıyıcısı okur, kaydırma onu durdurmaz (`RCTSurfaceTouchHandler`).
  */
 import { DeviceEventEmitter, type GestureResponderEvent } from "react-native";
-import { stopAt, type StopTarget } from "@/components/ui/coastingStopTap";
+import { stopsAt, type StopTarget } from "@/components/ui/coastingStopTap";
 
 /** React'in çizim ağacındaki düğüm; belgelenmiş arayüz değildir → okunamazsa dinleyici hiçbir şey yapmaz, basış bugünkü gibi kalır. */
 interface Fiber { type: unknown; return: Fiber | null; alternate: Fiber | null; stateNode: { node?: unknown } | null }
@@ -27,16 +27,18 @@ const chain = (f: Fiber | null): Fiber[] => {
 
 /** Noktada görünen, üstü örtülmemiş durdurma düğmesi. `from`: aynı ekrandaki herhangi bir öğe (dokunulan ya da kök). */
 function visibleStop(from: unknown, x: number, y: number): StopTarget | null {
-  const stop = stopAt(x, y);
-  if (!stop) return null;
+  const stops = stopsAt(x, y);
+  if (!stops.length) return null;
   try {
     const hosts = chain(fiberOf(from)).filter((u) => typeof u.type === "string"); // sonuncusu ekranın kökü
     if (hosts.some((u) => u.type === "RCTModalHostView")) return null;
-    const button = fiberOf(stop.node.current);
-    let seen = false;
+    let seen: Fiber[] = [];
     (globalThis as unknown as { nativeFabricUIManager: HitTest }).nativeFabricUIManager.findNodeAtPoint(
-      hosts[hosts.length - 1].stateNode?.node, x, y, (hit) => { seen = chain(hit).some((u) => u === button || u.alternate === button); });
-    return seen ? stop : null;
+      hosts[hosts.length - 1].stateNode?.node, x, y, (hit) => { seen = chain(hit); });
+    return stops.find((stop) => {
+      const button = fiberOf(stop.node.current);
+      return seen.some((u) => u === button || u.alternate === button);
+    }) ?? null;
   } catch (e) {
     console.warn("[secondFingerStop] noktadaki öğe okunamadı; ikinci parmakla durdurma çalışmaz:", e);
     return null;
