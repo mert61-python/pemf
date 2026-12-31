@@ -66,7 +66,7 @@ def test_KAPI_ISTEMCI_KOLU_profil_degisince_BASLIK_esZamanli_ve_ACIK_EKRAN_yenid
     govde = re.search(r"const setUserMode = useCallback\(\(mode: UserMode\) => \{(.*?)\}, \[\]\);", baglam, re.S)
     assert govde, "setUserMode gövdesi bulunamadı — kapı kör"
     satirlar = [s.strip() for s in govde.group(1).splitlines() if s.strip()]
-    assert satirlar[:2] == ["setProfilBasligi(mode);", "setUserModeState(mode);"], (
+    assert satirlar[:2] == ["dropTitle.current = setProfilBasligi(mode);", "setUserModeState(mode);"], (
         f"profil başlığı state'ten ÖNCE ve eşzamanlı güncellenmiyor: {satirlar}"
     )
     uygulama = (KOK / "frontend/ui/src/PemfApp.tsx").read_text(encoding="utf-8")
