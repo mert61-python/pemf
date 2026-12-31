@@ -112,8 +112,12 @@ export default function Admin() {
   const known = !!user && answer?.user === user
   const admin = known && answer.admin
   useEffect(() => {
-    // Bilinmeyen yolun başlığı «Sayfa bulunamadı»dır (`lib/pageMeta.ts`); yalnız yönetici gerçek adı görür.
-    if (admin) document.title = t('ortak.sayfa.alt', { sayfa: t('admin.baslik') })
+    // Bilinmeyen yolun başlığı «Sayfa bulunamadı»dır (`lib/pageMeta.ts`); gerçek adı yalnız yönetici görür, çıkınca geri gelir.
+    if (!admin) return
+    document.title = t('ortak.sayfa.alt', { sayfa: t('admin.baslik') })
+    return () => {
+      document.title = t('ortak.sayfa.alt', { sayfa: t('bulunamadi.baslik') })
+    }
   }, [admin, t])
 
   if (admin) return <AdminPanel key={user} />

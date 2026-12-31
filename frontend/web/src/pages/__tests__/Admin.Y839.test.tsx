@@ -193,6 +193,7 @@ describe('kim görür', () => {
     state.session = null
     c.yenile()
     expect(text()).toBe('404')
+    expect(doc.title).toBe('Sayfa bulunamadı — PEMF Vet')
   })
 })
 
