@@ -674,10 +674,9 @@ def test_KRITIK_tek_bobin_durdurulunca_kosu_KARTIN_kestigi_anda_biter(duzen, yol
     assert suruyor is TEK_BOBIN_YOLLARI[yol][1]
 
 
-@pytest.mark.parametrize("durum", ["kesintisiz", "duraklatilmis", "STOP_yazilamadi", "okunamadi"])
+@pytest.mark.parametrize("durum", ["kesintisiz", "duraklatilmis", "okunamadi"])
 @pytest.mark.parametrize("yol", TEK_BOBIN_YOLLARI)
 def test_KARSIT_tek_bobin_kart_kesmediyse_kosu_DURDURMA_aninda_biter(duzen, monkeypatch, yol, durum):
-    """STOP_yazilamadi: kart ancak durdurmadan SONRA, STOP'u alamadığı için kendisi kesti."""
     d = duzen
     if durum == "okunamadi":
 
@@ -685,8 +684,6 @@ def test_KARSIT_tek_bobin_kart_kesmediyse_kosu_DURDURMA_aninda_biter(duzen, monk
             raise RuntimeError("okunamadı")
 
         d.hw.core.kart_kesintisi = _patlar
-    elif durum == "STOP_yazilamadi":
-        d.hw.core.kart_kesintisi = lambda _bas: (time.monotonic() + 0.1, 3.0)
     paketler = {"duraklatilmis": [(True, UYKU_SN), (False, UYKU_SN - 0.4)], "okunamadi": [(True, UYKU_SN)]}
     kosu, _suruyor = _tek_bobini_durdur(d, yol, paketler.get(durum, [(True, 0.4)]))
     assert kosu == pytest.approx(65.0, abs=1.0)
@@ -743,3 +740,17 @@ def test_KRITIK_onceki_seanstan_kalan_kosu_yeni_seans_baslarken_KARTIN_kestigi_a
     assert off_loop_write.bosalt(30)
     kesti = dict(kapananlar)[3]
     assert kesti is not None and time.monotonic() - kesti == pytest.approx(UYKU_SN - 1.5, abs=1.0)
+
+
+def test_KARSIT_suresi_dolan_kosunun_yerine_yenisi_basladiysa_o_KAPANMAZ(duzen):
+    from pemf_backend.common import off_loop_write
+    from pemf_backend.session import coil_run_tracker
+
+    _kosuyu_ac(duzen, 1)
+    surmekte = coil_run_tracker._active_coil_runs[1]
+    duzen.api._bobin_kosusunu_kapat(1, only_run_id=surmekte + 1)
+    assert off_loop_write.bosalt(30)
+    assert coil_run_tracker._active_coil_runs.get(1) == surmekte
+    duzen.api._bobin_kosusunu_kapat(1, only_run_id=surmekte)
+    assert off_loop_write.bosalt(30)
+    assert 1 not in coil_run_tracker._active_coil_runs

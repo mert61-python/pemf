@@ -3788,12 +3788,11 @@ def _bobin_suresi_doldu(bobinler) -> None:
     hedef = [(c, r) for c, r in hedef if r is not None]
     if not hedef:
         return
-    _doldu_mono = time.monotonic()
 
     def _kapat():
         for c, r in hedef:
             try:
-                _bobin_kosusunu_kapat(c, _doldu_mono, only_run_id=r)
+                _bobin_kosusunu_kapat(c, only_run_id=r)
             except Exception:
                 logging.getLogger(__name__).warning("sure kapagi: kosu kaydi kapatilamadi (bobin %s)", c, exc_info=True)
 
@@ -4128,7 +4127,6 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload):
     - API/MQTT payload duration is seconds (ESP-compatible).
     - STM32 firmware duration is minutes, converted only for HardwareController.
     """
-    _varis_mono = time.monotonic()
     if coil_id < 1 or coil_id > 8:
         raise HTTPException(status_code=400, detail=ceviri.t("donanim.hata.bobinKimligi"))
 
@@ -4196,7 +4194,7 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload):
             if _stm_kabul:
                 _begin_coil_run(coil_id, _uyg["freq"], _uyg["duty_yuzde"], _uyg["faz"], None, "stm")  # D1.99
         else:
-            _bobin_kosusunu_kapat(coil_id, _varis_mono)
+            _bobin_kosusunu_kapat(coil_id)
         _stm_yanit = {
             "status": "success" if _stm_kabul else "error",
             "command_id": command_id,
@@ -4338,7 +4336,6 @@ async def control_batch_coils(payload: BatchCoilPayload):
     - API/MQTT payload duration is seconds (ESP-compatible).
     - STM32 firmware duration is minutes, converted only for HardwareController.
     """
-    _varis_mono = time.monotonic()
     # D1.53 (A-05): 0 Hz BAŞLATMA = seçili bobinler için STOP (tekil uçla AYNI kural ve gerekçe).
     from pemf_backend.device.hardware_controller import sifir_hz_durdurma_mi
 
@@ -4431,7 +4428,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
                     _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
                     _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
             else:
-                _bobin_kosusunu_kapat(coil_id, _varis_mono)
+                _bobin_kosusunu_kapat(coil_id)
             _b_durum = "invalid"
             if _b_stm_kabul:
                 _b_durum = "stopped" if _b_sifir else "success"
@@ -5444,7 +5441,6 @@ def _seanssiz_durdur() -> list:
     """`/api/session/stop` AKTİF SEANS YOKKEN (D1.81 · İG-5.3): yetkiyi kes + TÜM STM bobinlerine tek STOP paketi
     (`stop_all_coils`), ESP açıksa ESP bobinlerine STOP; seanssız (tekil/batch) açılmış koşu kayıtları kapanır.
     Dönen: STOP'u DOĞRULANAMAYAN bobinler (STM kontrolcüsü yoksa STM tarafında durdurulacak bir şey de yoktur)."""
-    _varis_mono = time.monotonic()
     estop_latch.nesil_artir()
     teyitsiz: list = []
     if state.hardware:
@@ -5465,7 +5461,7 @@ def _seanssiz_durdur() -> list:
                 teyitsiz.append(coil_id)
     for coil_id in range(1, 9):
         try:
-            _bobin_kosusunu_kapat(coil_id, _varis_mono)
+            _bobin_kosusunu_kapat(coil_id)
         except Exception:
             logging.getLogger(__name__).debug("seanssiz stop: _finish_coil_run hatasi", exc_info=True)
     return teyitsiz
@@ -5961,11 +5957,11 @@ def _kart_kestiyse(start_mono, durdurma_mono=None) -> tuple:
     return None, None
 
 
-def _bobin_kosusunu_kapat(coil_id, durdurma_mono=None, **kosu) -> None:
-    """Seansı değil TEK bobini durduran yolların koşu kapanışı: sürüşü kart daha önce kestiyse (uyku / donma) koşu o anda biter. Koşunun KENDİ
-    başlangıcı ölçüttür (seans bitmiş olabilir). STOP'tan SONRA çağrılır. ESP bobinini bu kart sürmez, kesmesi onu durdurmaz."""
+def _bobin_kosusunu_kapat(coil_id, **kosu) -> None:
+    """Seansı değil TEK bobini durduran yolların koşu kapanışı: sürüşü kart kestiyse (uyku / donma / yazılamayan STOP) koşu o anda, yoksa şimdi
+    biter. Koşunun KENDİ başlangıcı ölçüttür (seans bitmiş olabilir). STOP'tan SONRA çağrılır. ESP bobinini bu kart sürmez, kesmesi onu durdurmaz."""
     _basladi = coil_run_tracker.acik_kosu_baslangici(coil_id) if coil_id in STM_COIL_IDS else None
-    _finish_coil_run(coil_id, bitis_mono=_kart_kestiyse(_basladi, durdurma_mono)[0], **kosu)
+    _finish_coil_run(coil_id, bitis_mono=_kart_kestiyse(_basladi)[0], **kosu)
 
 
 def _kart_surus_bitisi(bitis_mono, start_mono=None) -> float:
