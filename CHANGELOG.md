@@ -36,6 +36,7 @@
 **Açılış ve başlatıcı (PEMF Vet Client)**
 
 - Program beklenmedik biçimde kapanırsa başlatıcı en çok üç kez yeniden açar ve ne olduğunu yazar. Bobinleri çalıştırmaz, seansı sürdürmez, ACİL DURDUR kilidini açmaz.
+- Güncellemeden sonra program geç yanıt verirse kayıtların açılıp açılmadığı yeniden sorulur. Kayıtları açamayan sürüm onaylanmaz, önceki sürüme dönülür.
 - İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
 - Şifre değişince ya da çıkış yapılınca, program o sırada kapansa bile, eski şifre o bilgisayarı internetsiz açmaz.
 - "Beni hatırla" açıkken çıkış yapınca, program hemen ardından kapansa bile çıkan kişinin hesabı yeniden açılmaz.

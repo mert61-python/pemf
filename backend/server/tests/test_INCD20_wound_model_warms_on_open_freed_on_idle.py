@@ -220,7 +220,13 @@ def air(monkeypatch, ipd):
     from pemf_backend.api import ai_router as m
 
     _SahteZamanlayici.kurulan = []
-    monkeypatch.setattr(m._ai_threading, "Timer", _SahteZamanlayici)
+    # `Timer` bütün sürecindir: önceki testten kalan iş parçacığının kurduğu zamanlayıcı gerçek kalır, sayılmaz (R3, tam koşuda bir kez kırmızı).
+    gercek, denetle = threading.Timer, m._scratch_bosta_denetle
+    monkeypatch.setattr(
+        m._ai_threading,
+        "Timer",
+        lambda sn, hedef, *a, **k: (_SahteZamanlayici if hedef is denetle else gercek)(sn, hedef, *a, **k),
+    )
     monkeypatch.setattr(m, "_scratch_bosta", {"son": 0.0, "zamanlayici": None})
     monkeypatch.setattr(m, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(m, "_ai_loop_active", False)
@@ -388,6 +394,7 @@ def test_KRITIK_SURUS_SURERKEN_birakma_ERTELENIR_bitince_birakir(air, ipd, monke
     air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
     with monkeypatch.context() as mp:
         surus(air, mp)
+        threading.Timer(30, print)  # başka testten kalan iş parçacığı gibi (başlatılmaz): sayılmamalı
         air._scratch_bosta_denetle()
         assert "cpn" in ipd._PREDICTOR_CACHE, "sürüş sürerken model bırakılmaz"
         assert [z.sn for z in _SahteZamanlayici.kurulan] == [60.0]

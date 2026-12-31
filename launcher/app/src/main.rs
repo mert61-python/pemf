@@ -4370,7 +4370,9 @@ Connection: close
             for _ in 0..istek_sayisi {
                 let Ok((mut c, _)) = ln.accept() else { break };
                 let mut buf = [0u8; 2048];
-                let _ = c.read(&mut buf);
+                if c.read(&mut buf).unwrap_or(0) == 0 {
+                    continue; // yalnız TCP yoklaması: istek değil, gecikmesi seans sorusunun 10 sn'lik bütçesini yemesin
+                }
                 std::thread::sleep(gecikme);
                 let _ = c.write_all(
                     format!(
@@ -5134,14 +5136,17 @@ Connection: close
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let adres = l.local_addr().unwrap();
         let oku = |parcalar: &'static [&'static str]| {
+            // Yan yana koşan testlerin port yoklaması buraya boş bağlantı açabilir (2.4.5 #Z6: yük altında bir kez kırmızı) → yalnız bizimki okunur.
+            drop(std::net::TcpStream::connect(adres).unwrap());
+            let mut giden = std::net::TcpStream::connect(adres).unwrap();
+            let bizim = giden.local_addr().unwrap();
             let istemci = std::thread::spawn(move || {
-                let mut c = std::net::TcpStream::connect(adres).unwrap();
                 for p in parcalar {
-                    c.write_all(p.as_bytes()).unwrap();
+                    giden.write_all(p.as_bytes()).unwrap();
                     std::thread::sleep(std::time::Duration::from_millis(150));
                 }
             });
-            let (mut c, _) = l.accept().unwrap();
+            let mut c = std::iter::repeat_with(|| l.accept().unwrap()).find(|(_, kim)| *kim == bizim).unwrap().0;
             let mut al = Vec::new();
             while kp5_istek_surer(&mut c, &mut al) {}
             istemci.join().unwrap();
