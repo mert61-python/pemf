@@ -635,7 +635,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         )}
         {connectionQuality === "offline" && !eslesmemis && (
           <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : t("kabuk.baglanti.gercekDegil")} action={
-            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t(onDeviceScreen ? "kabuk.baglanti.yenile" : "kabuk.baglanti.secenekleriAc")}
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={onDeviceScreen ? t("kabuk.baglanti.yenile") : t("kabuk.baglanti.secenekleriAc")}
               loading={retrying} onPress={() => { if (!onDeviceScreen) return setRehberAcik(true); setRetrying(true); reconnect(); }} testID="conn-banner" />
           } />
         )}
