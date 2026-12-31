@@ -16,7 +16,7 @@ Somut maliyetleri:
 ⚠️ SURUM DORDUNCU KEZ YAZILMAZ. `[project] version = "1.9.50"` yazmak, surumu DORDUNCU
 bir yere koymak olurdu: versions.json (tek kaynak) -> VERSION -> CHANGELOG -> pyproject.
 Bu depo tam bu tuzaga README'de UC kez dustu (bkz. test_readme_version_current.py).
-Bu yuzden `dynamic = ["version"]` + `[tool.setuptools.dynamic] version = {file="VERSION"}`
+Bu yuzden `dynamic = ["version"]` + `[tool.setuptools.dynamic] version = {file="tools/version/VERSION"}`
 kullanilir: pyproject VERSION'dan, VERSION da versions.json'dan turer.
 
 ⚠️ Test kökleri (`…/tests/`) BILEREK DISARIDA: oraya `__init__.py` koymak pytest'in kok-dizin tabanli
@@ -43,8 +43,8 @@ except ModuleNotFoundError:  # pragma: no cover
 
 KOK = kok()
 _PYPROJECT = KOK / "pyproject.toml"
-_VERSION = KOK / "VERSION"
-_SURUMLER = KOK / "versions.json"
+_VERSION = KOK / "tools" / "version" / "VERSION"
+_SURUMLER = KOK / "tools" / "version" / "versions.json"
 
 #: `__init__.py` tasimasi gereken, uretimde/araclarda paket gibi import edilen dizinler.
 _PAKET_DIZINLERI = (
@@ -129,8 +129,8 @@ def test_KRITIK_surum_DORDUNCU_kez_YAZILMAZ():
         "[project] dynamic listesinde 'version' yok -> surum nereden gelecek belirsiz"
     )
     dyn = t.get("tool", {}).get("setuptools", {}).get("dynamic", {})
-    assert dyn.get("version", {}).get("file") == "VERSION", (
-        "[tool.setuptools.dynamic] version dosyasi `VERSION` olmali -> tek kaynak zinciri: "
+    assert dyn.get("version", {}).get("file") == "tools/version/VERSION", (
+        "[tool.setuptools.dynamic] version dosyasi `tools/version/VERSION` olmali -> tek kaynak zinciri: "
         "versions.json -> VERSION -> pyproject"
     )
 

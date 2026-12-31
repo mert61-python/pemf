@@ -14,16 +14,16 @@
 ;
 ; ⚠️ SURUM ETIKETI — CIPLAK ISCC KORIDORU ([BLD-6], denetim 2026-08-24)
 ; Yukaridaki adim 2 (ciplak iscc.exe / Inno Setup IDE) build_installer.ps1'i ATLAR. O betikteki
-; Sync-ReleaseVersion, asagidaki MyAppVersion'i guii\VERSION dosyasindan YENIDEN YAZAN TEK yerdir.
+; Sync-ReleaseVersion, asagidaki MyAppVersion'i guii\tools\version\VERSION dosyasindan YENIDEN YAZAN TEK yerdir.
 ; Bu koridordan derlenen kurulum, kodu yeni olsa bile ESKI surum etiketini tasir: "Program
 ; Ekle/Kaldir"da yanlis surum, yanlis OutputBaseFilename, yanlis destek kaydi.
-; ⚠️ CIPLAK ISCC KULLANACAKSANIZ: once guii\VERSION degerini asagiya yazin, sonra derleyin.
+; ⚠️ CIPLAK ISCC KULLANACAKSANIZ: once guii\tools\version\VERSION degerini asagiya yazin, sonra derleyin.
 ; Kapi: tools/build/tests/test_iss_version_sync.py — iki deger ayrisirsa KIRMIZI olur (olculdu: 1.9.33
 ; vs 1.9.50, yani 17 surum sessizce ayrismisti).
 ; ============================================================================
 
 #define MyAppName      "PEMF Medical Backend"
-; ⚠️ guii\VERSION ile AYNI olmak ZORUNDA — yukaridaki nota bakin.
+; ⚠️ guii\tools\version\VERSION ile AYNI olmak ZORUNDA — yukaridaki nota bakin.
 #define MyAppVersion   "2.4.5"
 #define MyAppPublisher "İBİA Teknoloji Ltd. Şti."
 ; ⚠️ pemfvet.com KULLANILMIYOR (2026-08-18): alan adı Vercel'e hiç bağlanmadı, kayıt

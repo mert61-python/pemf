@@ -27,7 +27,7 @@ _REPO = "https://github.com/gitleaks/gitleaks"
 
 
 def _rev() -> str:
-    cfg = (kok() / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    cfg = (kok() / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8")
     return re.search(r"repo:\s*https://github\.com/gitleaks/gitleaks\s+rev:\s*(\S+)", cfg).group(1)
 
 

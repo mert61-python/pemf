@@ -28,7 +28,7 @@ from pemf_testkit import kok
 from pemf_testkit.web_bundle import app_json, web_js, web_yaz
 
 KOK = kok()
-SURUM = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]
+SURUM = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["mobile"]
 _PWSH = shutil.which("pwsh")
 
 
@@ -194,7 +194,7 @@ def test_versions_json_ile_app_json_ayrismissa_kirmizi(tmp_path):
     ui = tmp_path / "frontend" / "ui"
     (ui / "src").mkdir(parents=True)
     (ui / "app.json").write_text(json.dumps({"expo": {**app_json(), "version": "2.4.3"}}), encoding="utf-8")
-    shutil.copy2(KOK / "versions.json", tmp_path / "versions.json")
+    shutil.copytree(KOK / "tools" / "version", tmp_path / "tools" / "version")
     bul = [a for a, ok, _ in kapi.denetle({"e.js": web_js(version="2.4.3")}, tmp_path) if not ok]
     assert bul == ["version"]
 

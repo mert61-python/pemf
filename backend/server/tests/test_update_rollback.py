@@ -119,12 +119,13 @@ def test_kurulu_surum_backend_kanalindan_okunur(um):
     """VERSION (exe/installer kanalı) frontend_version.json'dan ÖNCE gelmeli."""
 
     root = kok()
-    beklenen = (root / "VERSION").read_text(encoding="utf-8").strip()
+    beklenen = (root / "tools" / "version" / "VERSION").read_text(encoding="utf-8").strip()
     assert um.get_current_version() == beklenen, "kurulu sürüm VERSION (backend kanalı) yerine başka kanaldan okunuyor"
 
     import json as _json
 
-    frontend_ota = str(_json.loads((root / "frontend_version.json").read_text(encoding="utf-8"))["version"])
+    ota = root / "tools" / "version" / "frontend_version.json"
+    frontend_ota = str(_json.loads(ota.read_text(encoding="utf-8"))["version"])
     if frontend_ota != beklenen:  # iki kanal ayrıştığında karışıklık görünür olur
         assert um.get_current_version() != frontend_ota, (
             "kurulu sürüm frontendOta kanalından okunuyor — exe latest.json ile kıyaslanamaz"

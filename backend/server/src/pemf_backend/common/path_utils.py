@@ -6,8 +6,9 @@ import sys
 from pathlib import Path
 
 #: Depo kökünü BENZERSİZ biçimde işaretleyen dosyalar. Üçü BİRDEN aranır — tek dosya yetmez,
-#: çünkü alt dizinlerde de `VERSION` bulunabilir ve kök yanlış yere düşerdi.
-KOK_ISARETLERI = ("VERSION", "pyproject.toml", "versions.json")
+#: çünkü testlerin kurduğu geçici ağaçlarda da `pyproject.toml` bulunur ve kök yanlış yere düşerdi. Sürüm dosyaları depoda
+#: `tools/version/` altındadır; pakette `_internal/` köküne konur (`package_paths.KAYNAK_DOSYASI`).
+KOK_ISARETLERI = ("pyproject.toml", "tools/version/VERSION", "tools/version/versions.json")
 
 
 def kaynak_kokunu_bul(baslangic=None):
@@ -26,7 +27,7 @@ def kaynak_kokunu_bul(baslangic=None):
     pakete girmediği için burada arama YAPILMAZ (bkz. `packaged_resource_path`).
     """
     # ⚠️⚠️ DONMUS EXE'DE ASLA YUKARI YURUME (2026-09-18'de OLCULDU, kod korumasini KIRDI).
-    # Paket icinde `VERSION` VAR ama `pyproject.toml`/`versions.json` YOK; yuruyus paketi
+    # Paketin kokunde `VERSION` VAR ama depo isaretleri (`KOK_ISARETLERI`) YOK; yuruyus paketi
     # gecip DEPO KOKUNE cikiyor ve cagiran orayi `sys.path`e ekliyordu. AI paketi o gun depo kokunde
     # DUZ KAYNAK olarak duruyordu -> paketlenmis `.pyd`/`.pyenc` GOLGELENIYOR ve kod korumasi
     # SESSIZCE ETKISIZ kaliyor. Build kapisi olctu: "16/16 modul .pyd/.pyenc DISINDAN
@@ -45,11 +46,12 @@ def kaynak_kokunu_bul(baslangic=None):
 
 
 def _kaynak_yolu(goreli):
-    """C8 / C9: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` · `pemf_ai/` adını kaynaktaki yerine çevirir."""
-    from pemf_backend.common.package_paths import KAYNAK_DIZINI
+    """C8 / C9: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` · `pemf_ai/` adını ve sürüm dosyalarını kaynaktaki yerine
+    çevirir."""
+    from pemf_backend.common.package_paths import KAYNAK_DIZINI, KAYNAK_DOSYASI
 
     ilk, ayrac, kalan = str(goreli).replace("\\", "/").partition("/")
-    return KAYNAK_DIZINI.get(ilk, ilk) + ayrac + kalan
+    return {**KAYNAK_DIZINI, **KAYNAK_DOSYASI}.get(ilk, ilk) + ayrac + kalan
 
 
 def resource_path(relative_path):
@@ -926,7 +928,7 @@ def get_app_version() -> str:
         SURUM_DOSYASI,
     )
 
-    for base in (packaged_resource_path(SURUM_DOSYASI), kaynak_kokunu_bul(__file__) / "VERSION"):
+    for base in (packaged_resource_path(SURUM_DOSYASI),):
         try:
             v = Path(base).read_text(encoding="utf-8").strip()
             if v:
@@ -934,10 +936,7 @@ def get_app_version() -> str:
                 return v
         except Exception:
             pass
-    for base in (
-        packaged_resource_path(FRONTEND_SURUM_DOSYASI),
-        kaynak_kokunu_bul(__file__) / "frontend_version.json",
-    ):
+    for base in (packaged_resource_path(FRONTEND_SURUM_DOSYASI),):
         try:
             v = str(_json.loads(Path(base).read_text(encoding="utf-8")).get("version", "")).strip()
             if v:

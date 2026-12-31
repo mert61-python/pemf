@@ -37,4 +37,4 @@ Hepsi **Qt-bağımsızdır** (headless EXE'ye uygun).
 - `MosquittoSupervisor`, `NetworkStatusService` ve `UdpDiscoveryService` `headless_core.py` tarafından oluşturulur; `MDNSService`'i `MosquittoSupervisor` oluşturur (`headless_services.py`), `HeadlessDBMaintenance` `backend_service.py` → `start_headless_db_maintenance` ile başlar. API katmanından [`event_bus`](../event_bus.py) ile gevşek bağlıdırlar.
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [servers/](../api/README.md) · [config/](../../../config/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [servers/](../api/README.md) · [config/](../../../config/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)

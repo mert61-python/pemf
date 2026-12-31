@@ -158,7 +158,7 @@ export const DOWNLOAD_HOST = {
   // APK'yı kurdunuz?" cevapsız kalıyordu. Windows `windowsTag`ten türetilebiliyor (etiket sürümü
   // taşır); Android'in etiketi `launcher-v*` olduğu için MOBİL sürümü ayrıca tutmak ZORUNLU.
   //
-  // ⚠️ TEK KAYNAK guii/versions.json → mobile.name. Burası ELLE eşlenir; APK yayınlarken ikisini
+  // ⚠️ TEK KAYNAK guii/tools/version/versions.json → mobile.name. Burası ELLE eşlenir; APK yayınlarken ikisini
   // birlikte güncelleyin (`scripts/check-legal-config.mjs` tutarlılığı ayrıca kilitler).
   // ⚠️ SÜRÜM FARKI KULLANICIYA AÇIKLANIR (metin denetimi 2026-08-20): İndir sayfasında bilgisayar
   // kartı "1.9.32", telefon kartı "2.3.18" gösteriyor ve sebebi hiçbir yerde yazmıyordu. Telefon
@@ -568,7 +568,7 @@ export const FEATURES = [
 
 // Sürüm notları CLIENT.version ile HİZALI olmalı: burası 1.2.4/12 Haz 2026'da donmuştu ve
 // üründe olmayan "Bluetooth"tan bahsediyordu — site 1.9.8 dağıtırken eski sürüm notu gösteriyordu.
-// D6.65 (B-7.31): notlar CHANGELOG.md'nin `## launcher <CLIENT.version>` bölümünden gelir — "Son güncelleme · v1.9.51" altında
+// D6.65 (B-7.31): notlar docs/CHANGELOG.md'nin `## launcher <CLIENT.version>` bölümünden gelir — "Son güncelleme · v1.9.51" altında
 // app 1.9.19 / mobil 2.3.20 notları duruyordu. Kapı: `src/__tests__/promo-accuracy.D6_65.test.ts`.
 export const PATCH = {
   version: CLIENT.version,

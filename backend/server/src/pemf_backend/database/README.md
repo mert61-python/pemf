@@ -131,7 +131,7 @@ modülünde ise **satır yoksa alınmamıştır**. Sütun açıklamalarında da 
 - Gerçek DB dosyaları burada değil, app-data'dadır (`~/.pemf_gui` / `PEMF_DATA_DIR`, tipik `C:\ProgramData\PEMF_System\PEMF_GUI`).
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [servers/](../api/README.md) · [security/secrets_manager](../common/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [servers/](../api/README.md) · [security/secrets_manager](../common/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)
 
 ## ⚠️ Uygulama sırası GÜVENLİĞİ — `ON_ERROR_STOP` ŞART
 

@@ -99,12 +99,12 @@ Sonra **bir kez** oturum aç (bunlar makineye özeldir, taşınmaz):
 gh auth login          # GitHub Releases yayını için (hesap: mert61-python)
 ```
 
-### Adım 1b — Python, paketler, npm: `setup.ps1`
+### Adım 1b — Python, paketler, npm: `tools\dev\setup.ps1`
 Depo kökünden. Her sürüm kilitli ve SHA-256 doğrulamalı; var olan Python'un üstüne yazmaz.
 ```powershell
-.\setup.ps1                                         # internetli
-.\setup.ps1 -Kaynak E:\PEMF-cevrimdisi -Cevrimdisi  # internetsiz (paket: tools\release\offline_package.ps1)
-.\setup.ps1 -SadeceDogrula                          # yalnız denetim, hiçbir şey yazmaz
+.\tools\dev\setup.ps1                                         # internetli
+.\tools\dev\setup.ps1 -Kaynak E:\PEMF-cevrimdisi -Cevrimdisi  # internetsiz (paket: tools\release\offline_package.ps1)
+.\tools\dev\setup.ps1 -SadeceDogrula                          # yalnız denetim, hiçbir şey yazmaz
 ```
 Modelleri de getirir (Adım 2 ile aynı betik); atlamak için `-ModelAtla`.
 
@@ -134,7 +134,7 @@ Betik bittiğinde ekrana **iki hatırlatma** basar — ikisini de yapın:
 > şifre-yöneticisi eki gibi erişimi sınırlı yerde taşıyın. Ayrıntı: `tools/build/secrets_backup.py`.
 
 ### Adım 4 — Derle + doğrula
-Önce testler (CI ile aynı bayraklar): `.\test.ps1 -Tam`.
+Önce testler (CI ile aynı bayraklar): `.\tools\dev\test.ps1 -Tam`.
 ```powershell
 .\tools\build\build_backend_exe.ps1 -SkipWeb     # frozen backend EXE (~5-10 dk, çıktı guii\PEMF_BUILD)
 ```
@@ -163,4 +163,4 @@ artık her zaman %100).
 
 ---
 
-*Referanslar: build derinliği [`BUILD.md`](BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*
+*Referanslar: build derinliği [`BUILD.md`](BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../tools/version/versions.json).*

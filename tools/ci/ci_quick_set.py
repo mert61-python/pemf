@@ -70,6 +70,7 @@ GENIS = [
 SABIT = (
     "tools/ci/tests/test_C12_english_names_gate.py",
     "tools/ci/tests/test_dead_line_gate.py",
+    "tools/ci/tests/test_repo_root_stays_empty_Y840.py",  # kökte fazla dosya / eski kök yolu hangi dosyada olursa olsun (Y840)
     "tools/ci/tests/test_ci_*.py",
     "tools/ci/tests/test_CT1*.py",
     "tools/ci/tests/test_CT2*.py",

@@ -46,8 +46,8 @@ def _kos(tmp_path: Path, apksigner: tuple[list[str], int] | None, kapi: int = 0)
     apk.parent.mkdir(parents=True)
     apk.write_bytes(b"PK-sahte-apk")
     gui = tmp_path / "guii"
-    gui.mkdir()
-    (gui / "versions.json").write_text('{"mobile": {"name": "9.9.9"}}', encoding="utf-8")
+    (gui / "tools" / "version").mkdir(parents=True)
+    (gui / "tools" / "version" / "versions.json").write_text('{"mobile": {"name": "9.9.9"}}', encoding="utf-8")
     yerel = tmp_path / "yerel"
     if apksigner is not None:
         satirlar, cikis = apksigner

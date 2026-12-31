@@ -49,7 +49,7 @@ def test_KRITIK_surum_BACKEND_kanalindan_okunur():
     _temiz_surum()
     from pemf_backend.common.path_utils import get_app_version
 
-    beklenen = (KOK / "VERSION").read_text(encoding="utf-8").strip()
+    beklenen = (KOK / "tools/version/VERSION").read_text(encoding="utf-8").strip()
     assert get_app_version() == beklenen, "app surumu VERSION (backend kanali) yerine baska kanaldan okunuyor"
 
 
@@ -57,9 +57,9 @@ def test_KRITIK_frontendOta_surumu_app_surumu_SANILMAZ():
     _temiz_surum()
     from pemf_backend.common.path_utils import get_app_version
 
-    fo = str(json.loads((KOK / "frontend_version.json").read_text(encoding="utf-8"))["version"])
+    fo = str(json.loads((KOK / "tools/version/frontend_version.json").read_text(encoding="utf-8"))["version"])
     v = get_app_version()
-    if fo != (KOK / "VERSION").read_text(encoding="utf-8").strip():
+    if fo != (KOK / "tools/version/VERSION").read_text(encoding="utf-8").strip():
         assert v != fo, f"app surumu frontendOta kanalindan ({fo}) okunuyor"
 
 
@@ -96,7 +96,7 @@ def test_VERSION_dosyasi_yoksa_frontend_version_a_DUSER(tmp_path, monkeypatch):
 
 def test_X_API_Version_headeri_DOGRU(client):
     r = client.get("/api/health")
-    beklenen = (KOK / "VERSION").read_text(encoding="utf-8").strip()
+    beklenen = (KOK / "tools/version/VERSION").read_text(encoding="utf-8").strip()
     assert r.headers.get("X-API-Version") == beklenen, (
         f"X-API-Version yanlis: {r.headers.get('X-API-Version')} != {beklenen}"
     )
@@ -105,7 +105,7 @@ def test_X_API_Version_headeri_DOGRU(client):
 def test_health_SURUMU_bildirir(client):
     g = client.get("/api/health").json()
     assert g.get("version"), "health surumu hic bildirmiyor — teshisin ilk verisi eksik"
-    assert g["version"] == (KOK / "VERSION").read_text(encoding="utf-8").strip()
+    assert g["version"] == (KOK / "tools/version/VERSION").read_text(encoding="utf-8").strip()
 
 
 # ── buildId ─────────────────────────────────────────────────────────────────
@@ -156,10 +156,10 @@ def test_KRITIK_CHANGELOG_guncel_surumleri_ICERIR():
     `## launcher 1.9.35 — …`, `## mobile 2.3.22 — …`. Birleşik başlıklar da geçerlidir
     (`## app 1.9.9 · launcher 1.9.20 — …`).
     """
-    ch = KOK / "CHANGELOG.md"
-    assert ch.exists(), "CHANGELOG.md yok"
+    ch = KOK / "docs/CHANGELOG.md"
+    assert ch.exists(), "docs/CHANGELOG.md yok"
     metin = ch.read_text(encoding="utf-8")
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools/version/versions.json").read_text(encoding="utf-8"))
     # versions.json anahtarı → CHANGELOG başlığındaki kanal adı.
     kanallar = (
         ("launcher", "launcher", v["launcher"]),
@@ -222,7 +222,7 @@ def test_KRITIK_site_APK_surumu_versions_json_ile_AYNI():
     testlerinin HİÇBİRİNİ kırmıyordu.)"""
     cfg = KOK / "frontend/web" / "src" / "config.ts"
     capraz.atla_yoksa("frontend/web/src/config.ts", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
-    beklenen = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
+    beklenen = json.loads((KOK / "tools/version/versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
     m = re.search(r"androidVersion:\s*'([^']+)'", cfg.read_text(encoding="utf-8"))
     assert m, "site config'inde androidVersion bulunamadı"
     assert m.group(1) == beklenen, (
@@ -278,7 +278,7 @@ def test_CHANGELOG_yayindaki_paket_shasini_ICERIR():
     sha'dan (`_yayin_kimlikleri`) ve yalnız o sürümün bölümünde aranır."""
     capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)  # D5-F: İZLENEN dosya — ZORUNLU kipte DÜŞER
     m = json.loads((KOK / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
-    bulgu = _buildid_bulgulari(m, (KOK / "CHANGELOG.md").read_text(encoding="utf-8"))
+    bulgu = _buildid_bulgulari(m, (KOK / "docs/CHANGELOG.md").read_text(encoding="utf-8"))
     assert not bulgu, (
         "yayindaki paketin kimligi CHANGELOG'da yayindaki surumun bolumunde yok — sahadan gelen buildId hicbir kayitla "
         f"eslesmez: {bulgu}"

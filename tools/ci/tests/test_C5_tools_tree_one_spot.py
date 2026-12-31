@@ -24,7 +24,7 @@ import pytest
 from pemf_testkit import kok, suit_yolu_mu
 
 KOK = kok()
-ALT = {"build", "ci", "dev", "i18n", "python", "release", "testkit"}
+ALT = {"build", "ci", "dev", "i18n", "python", "release", "testkit", "version"}
 URUN_BETIKLERI = "backend/server/scripts/"
 
 
@@ -197,7 +197,7 @@ def _akis_yollari(metin: str) -> set[str]:
 def test_KRITIK_is_akislari_ve_pre_commit_VAR_olan_araci_cagirir():
     yok, n = [], 0
     for y in [y for y in IZLENEN if y.startswith(".github/workflows/")] + [
-        ".pre-commit-config.yaml",
+        "tools/ci/pre-commit-config.yaml",
         "tools/ci/ci_contract.json",
     ]:
         for yol in _akis_yollari((KOK / y).read_text(encoding="utf-8")):

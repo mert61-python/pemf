@@ -21,7 +21,7 @@ KOK = kok()
 
 
 def _kanca() -> dict:
-    d = yaml.safe_load((KOK / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    d = yaml.safe_load((KOK / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8"))
     kancalar = [h for r in d["repos"] for h in r["hooks"] if h.get("id") == "eslint-arayuz-hata"]
     assert len(kancalar) == 1, f"pre-commit'te TEK `eslint-arayuz-hata` kancası bekleniyordu, bulunan {len(kancalar)}"
     return kancalar[0]

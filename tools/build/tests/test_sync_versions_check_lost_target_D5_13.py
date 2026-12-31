@@ -26,13 +26,13 @@ from pemf_testkit import kok
 KOK = kok()
 #: `sync_versions.ps1`'in yazdığı hedefler (betikteki `Set-Value -Path` listesi) — burada PİNLİ.
 HEDEFLER = (
-    "VERSION",
+    "tools/version/VERSION",
     "docs/version_info.txt",
     "launcher/Cargo.toml",
     "launcher/app/tauri.conf.json",
     "frontend/ui/app.json",
     "frontend/ui/android/app/build.gradle",
-    "frontend_version.json",
+    "tools/version/frontend_version.json",
 )
 PWSH = shutil.which("pwsh")
 
@@ -41,7 +41,7 @@ pytestmark = pytest.mark.skipif((PWSH is None) and not capraz.ZORUNLU, reason="p
 
 def _agac(tmp: Path) -> Path:
     kok = tmp / "agac"
-    for rel in ("tools/build/sync_versions.ps1", "versions.json", *HEDEFLER):
+    for rel in ("tools/build/sync_versions.ps1", "tools/version/versions.json", *HEDEFLER):
         hedef = kok / rel
         hedef.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / rel, hedef)

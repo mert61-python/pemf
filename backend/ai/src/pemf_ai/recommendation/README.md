@@ -11,4 +11,4 @@ Buradaki "AI" **kural/bilgi-tabanlıdır**: PEMF tedavi parametrelerini (freq/du
 | `hybrid_recommender.py` | Kural-tabanlı + adaptif PEMF parametre önericisi (18+ klinik protokol, tür/yaş/kilo uyarlaması, interpolasyon, seans-geçmişinden öğrenme); Türkçe metin normalizasyonu + tür-alias haritası. **Sinir ağı yok** |
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [pemf_ai/ (teşhis modelleri)](../README.md) · [pemf_ai_service/ (GPU inference)](../../pemf_ai_service/README.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [pemf_ai/ (teşhis modelleri)](../README.md) · [pemf_ai_service/ (GPU inference)](../../pemf_ai_service/README.md)

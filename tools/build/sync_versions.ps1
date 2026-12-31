@@ -1,5 +1,5 @@
 ﻿# =============================================================================
-# PEMF surum senkronizasyonu - versions.json TEK KAYNAK
+# PEMF surum senkronizasyonu - tools\version\versions.json TEK KAYNAK
 # -----------------------------------------------------------------------------
 # versions.json'daki degerleri hedef dosyalara yazar. build_installer.ps1 ve
 # build_apk.ps1 basladiginda otomatik cagrilir; elle de calistirilabilir:
@@ -18,7 +18,7 @@ param([switch]$Check)
 $ErrorActionPreference = "Stop"
 $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $ScriptDir)
-$VersionsFile = Join-Path $ProjectRoot "versions.json"
+$VersionsFile = Join-Path $ProjectRoot "tools\version\versions.json"
 
 if (-not (Test-Path $VersionsFile)) { Write-Host "[surum] HATA: versions.json yok: $VersionsFile" -ForegroundColor Red; exit 1 }
 $v = Get-Content $VersionsFile -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -91,7 +91,7 @@ if ($Check) { Write-Host "  MOD: yalnizca kontrol, dosya yazilmayacak" -Foregrou
 
 # --- backend: VERSION dosyasi ---
 #     .iss (MyAppVersion) build_installer.ps1 icindeki Sync-ReleaseVersion'da kalir (Inno'ya ozgu).
-Set-Value -Path "VERSION" -Label "backend (VERSION)" -New $v.backend `
+Set-Value -Path "tools\version\VERSION" -Label "backend (VERSION)" -New $v.backend `
           -Pattern '(\A\s*)(\d+\.\d+\.\d+)(\s*\z)'
 
 # --- backend: docs/version_info.txt (EXE dosya-ozellikleri metadata'si) ---
@@ -137,7 +137,7 @@ Set-Value -Path "frontend/ui\android\app\build.gradle" -Label "mobile versionCod
           -Pattern '(versionCode\s+)(\d+)()' -FirstOnly
 
 # --- frontend OTA ---
-Set-Value -Path "frontend_version.json" -Label "frontend OTA" -New $v.frontendOta `
+Set-Value -Path "tools\version\frontend_version.json" -Label "frontend OTA" -New $v.frontendOta `
           -Pattern '("version"\s*:\s*")(\d+\.\d+\.\d+)(")' -FirstOnly
 
 Write-Host ""

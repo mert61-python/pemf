@@ -338,9 +338,9 @@ def _version_paths():
             exe_dir = Path(sys.executable).resolve().parent
             roots.append(exe_dir / name)
             roots.append(exe_dir / "_internal" / name)
-        from pemf_backend.common.path_utils import kaynak_kokunu_bul
+        from pemf_backend.common.path_utils import packaged_resource_path
 
-        roots.append(kaynak_kokunu_bul(__file__) / name)
+        roots.append(packaged_resource_path(name))  # kaynakta `tools/version/<ad>`, pakette `_internal/<ad>`
 
     _add("VERSION")  # exe/installer kanali (latest.json ile AYNI kanal)
     _add("frontend_version.json")  # geriye uyum: VERSION'i bundle etmeyen eski build'ler

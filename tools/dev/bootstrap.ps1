@@ -258,12 +258,12 @@ if (Test-Path $embPy) {
 } else {
     # C1 (B §d-6): eskiden yalniz uyari + exit 0 → 5 / 5b / 5c sessizce atlanip kurulum "basarili" gorunuyordu. Python'u setup.ps1 kurar
     # (python.org gomulu zip, SHA-256 dogrulamali; internetsizse -Kaynak <cevrimdisi paket>).
-    Err "Embedded python yok ($embPy). EYLEM: depo kokunden .\setup.ps1 (internetsiz: .\setup.ps1 -Kaynak <paket> -Cevrimdisi), sonra bootstrap'i yeniden kosun."
+    Err "Embedded python yok ($embPy). EYLEM: depo kokunden .\tools\dev\setup.ps1 (internetsiz: .\tools\dev\setup.ps1 -Kaynak <paket> -Cevrimdisi), sonra bootstrap'i yeniden kosun."
     $script:PythonEksik = $true
 }
 
 # --- 5b. SIR TARAMASI KAPISI (pre-commit + gitleaks) ---
-# ⚠️ DENETIM 2026-08-09 (Tier 3): `.pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama
+# ⚠️ DENETIM 2026-08-09 (Tier 3): `tools/ci/pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama
 # `pre-commit install` HIC calistirilmamisti (`.git/hooks` bostu) — kapi bir kez bile acilmadi.
 # Depo PUBLIC ve gecmisinde canli sir bulunmus bir depo. Kurulum adimini bootstrap'a bagliyoruz
 # ki "yeni makinede unutuldu" diye acik kalmasin. CI'da ayrica gitleaks isi kosar (kapiyi kuran
@@ -284,10 +284,10 @@ if (Test-Path $embPy) {
         Warn "Bu klasor bir git deposu degil -> pre-commit hook'u kurulamadi."
     } else {
         Push-Location $GuiRoot
-        & $embPy -m pre_commit install *> $null
+        & $embPy -m pre_commit install -c tools/ci/pre-commit-config.yaml *> $null
         $hook = Join-Path $GuiRoot ".git\hooks\pre-commit"
         if (Test-Path $hook) { OK "pre-commit hook kurulu (gitleaks + ruff + buyuk-dosya kapisi)" }
-        else { Warn "pre-commit install basarisiz -> elle: $embPy -m pre_commit install" }
+        else { Warn "pre-commit install basarisiz -> elle: $embPy -m pre_commit install -c tools/ci/pre-commit-config.yaml" }
         Pop-Location
     }
 }
@@ -363,7 +363,7 @@ if ($missing -eq 0) {
 # --- 7. SONRAKI ADIMLAR ---
 if ($script:PythonEksik) {
     Write-Host ""
-    Write-Host "  >> Gomulu Python YOK — 5 / 5b / 5c yapilamadi. EYLEM: .\setup.ps1 (cikis 1)" -ForegroundColor Red
+    Write-Host "  >> Gomulu Python YOK — 5 / 5b / 5c yapilamadi. EYLEM: .\tools\dev\setup.ps1 (cikis 1)" -ForegroundColor Red
 }
 Write-Host ""
 Write-Host "  SONRAKI ADIMLAR:" -ForegroundColor Cyan
@@ -371,7 +371,7 @@ Write-Host "   1) YENI bir PowerShell terminali ac (PATH guncellemesi icin)." -F
 Write-Host "   2) Yayin oturumu (makineye ozel, tasinmaz):" -ForegroundColor White
 Write-Host "        gh auth login          # GitHub Releases icin" -ForegroundColor DarkGray
 Write-Host "        npx vercel login       # (web deploy yapacaksan)" -ForegroundColor DarkGray
-Write-Host "   3) Python + paketler + npm + modeller: .\setup.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\test.ps1" -ForegroundColor White
+Write-Host "   3) Python + paketler + npm + modeller: .\tools\dev\setup.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\tools\dev\test.ps1" -ForegroundColor White
 Write-Host "   4) Build'ler (guii kokunden — detay: docs/BUILD.md):" -ForegroundColor White
 Write-Host "        .\tools\build\build_backend_exe.ps1          # backend frozen EXE" -ForegroundColor DarkGray
 Write-Host "        python .\tools\build\make_base_zip.py    # base-app.zip + base-deps.zip" -ForegroundColor DarkGray

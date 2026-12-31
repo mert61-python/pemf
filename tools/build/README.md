@@ -13,8 +13,8 @@ Tüm build tarifleri. **Tam adım-adım rehber: [`../../docs/BUILD.md`](../../do
 | `ship_tree_ai_hub_gate.py` | **(6. koruma kapısı, `build_backend_exe.ps1`)** — kaynaktaki HER `pemf_ai` modülünün sevk ağacına girdiğini doğrular. `../../backend/ai/src/pemf_ai/xai_tabular/ig_torch.py` adında "torch" geçtiği için torch-eleme filtresine takılıp üründe yalnız PYZ bytecode'u olarak yaşıyordu → yol-çıpasız filtrenin sessiz düşürmesini yakalar (denetim 2026-08-28 #07) |
 | `embedded_values_gate.py` | **Gömülü değer kapısı** — derlenen arayüzün içindeki sürüm, `app.json` ve `EXPO_PUBLIC_*` değerleri kaynakla aynı değilse derleme durur. Üç yerde koşar: web çıktısı (`build_backend_exe.ps1`), paket zip'inin içi (`make_base_zip.py`), APK (`build_apk.ps1`). Neden: Metro'nun ortak önbelleği 2.4.4 çıktısına 2.4.3 gömmüştü (2026-12-29). Anahtar değeri yazdırmaz |
 | `build_apk.ps1` | Android release APK — `frontend/ui\`'i kısa yola (`C:\pb`, MAX_PATH kaçışı) aynala → `gradle assembleRelease` → **`../../assets/release/PEMF_Vet_Mobil.apk`** |
-| `build_installer.ps1` | **Inno offline installer** (PyInstaller onedir + Inno Setup); `-Mode device\|server`; sürümü `../../VERSION`/`../../versions.json`'dan senkronlar |
-| `sync_versions.ps1` | **`../../versions.json` (tek-kaynak)** değerlerini hedef dosyalara (`frontend/ui\app.json` vb.) yazar; `build_apk.ps1`/`build_installer.ps1` otomatik çağırır; PS 5.1 için ASCII-only |
+| `build_installer.ps1` | **Inno offline installer** (PyInstaller onedir + Inno Setup); `-Mode device\|server`; sürümü `../version/VERSION`/`../version/versions.json`'dan senkronlar |
+| `sync_versions.ps1` | **`../version/versions.json` (tek-kaynak)** değerlerini hedef dosyalara (`frontend/ui\app.json` vb.) yazar; `build_apk.ps1`/`build_installer.ps1` otomatik çağırır; PS 5.1 için ASCII-only |
 | `PEMF_Backend_onedir.spec` | PyInstaller **onedir** spec (birincil) — mosquitto, cloudflared, web arayüzü (`frontend/ui/dist`), `infra/deploy/` env, ai_models gömer |
 | `PEMF_Backend_Setup.iss` | Inno Setup scripti → `PEMFBackendSetup_device_vX.exe` (DiskSpanning `.bin` dilimleri); `[Run]`'da `setup_services.ps1` çağırır |
 | `make_model_zip.py` | Profil model paketlerini üretir → **`home.zip`/`vet.zip`/`research.zip`** (manifest `models`/`profiles`); `inference_cat_organ` çekirdek modelinin hangi zip'te olduğunu kilitler. **ODAK** alan tablosu + KNN modelleri (`backend/ai/src/pemf_ai/focus/data/` adları; 2.4.2'den kalibrasyon başına set de — `_ODAK_R1D_SETI`) **research** (tamamı) ve **vet** (kedi modelleri) paketlerine girer — paketsiz kurulumda ODAK sürmez. Her profil kendi ekranının bütün modellerini taşır; ortak dosya birden çok pakette aynı yolda durur (Y791, kapı `../../backend/ai/tests/test_Y791_each_profile_screen_modules_weights_in_own_package.py`) |
@@ -29,7 +29,7 @@ Tüm build tarifleri. **Tam adım-adım rehber: [`../../docs/BUILD.md`](../../do
 
 ## ⚠️ Dikkat
 - **`build-launcher.bat` YOKtur** — launcher `npx @tauri-apps/cli build` ile derlenir (bkz. [`../../launcher/README.md`](../../launcher/README.md)).
-- Sürüm elle değil `../../versions.json`'dan; önce onu değiştir, sonra build al (`sync_versions.ps1` propagasyon yapar).
+- Sürüm elle değil `../version/versions.json`'dan; önce onu değiştir, sonra build al (`sync_versions.ps1` propagasyon yapar).
 
 ---
 İlgili: [docs/BUILD.md (ana rehber)](../../docs/BUILD.md) · [tools/](../README.md) · [backend/server/scripts/](../../backend/server/scripts/README.md) · PEMF_BUILD/ · [assets/release/](../../assets/release/README.md)

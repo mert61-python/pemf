@@ -88,6 +88,12 @@ I18N = "i18n"
 # Sürüm dosyaları (başlatıcı `install::kurulu_surum` → `_internal/VERSION`; `path_utils.get_app_version`).
 SURUM_DOSYASI = "VERSION"
 FRONTEND_SURUM_DOSYASI = "frontend_version.json"
+# Y840: paketin kökündeki tek dosya → kaynaktaki yeri (paket HEDEFİ değişmez: eski başlatıcılar `_internal/VERSION` okur). Donmuş EXE bu
+# tabloyu HİÇ kullanmaz.
+KAYNAK_DOSYASI = {
+    SURUM_DOSYASI: "tools/version/VERSION",
+    FRONTEND_SURUM_DOSYASI: "tools/version/frontend_version.json",
+}
 # Yapılandırma şablonları (credentials HARİÇ) · dağıtım profilleri (APP kökü).
 CONFIG = "config"
 DEPLOY = "deploy"

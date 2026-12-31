@@ -5,7 +5,7 @@
 ÖLÇÜLEN (29-12): sürüm 2.4.4'e yükseltildikten sonra `expo export` ortak Metro önbelleğiyle hâlâ 2.4.3 gömüyordu (`app.json` önbellek
 anahtarında yok). Dosya doğru, paket yanlış; paket kendini eski sürüm sanıyordu.
 
-Denetlenen: `versions.json` (mobil sürüm, Android sürüm kodu) · `app.json`'un kalanı · `EXPO_PUBLIC_*` (ortam değişkeni → .env dosyası → koddaki
+Denetlenen: `tools/version/versions.json` (mobil sürüm, Android sürüm kodu) · `app.json`'un kalanı · `EXPO_PUBLIC_*` (ortam değişkeni → .env dosyası → koddaki
 varsayılan). `EXPO_PUBLIC_*` değerleri YAZDIRILMAZ, yalnız eşit / FARKLI.
 
 Kullanım (çıkış 0 = eşit, 1 = farklı ya da okunamadı):
@@ -111,7 +111,7 @@ def _farklar(beklenen, bulunan, yol: str = "") -> list[str]:
 
 def _app_denetle(kopyalar: list[dict], kok: Path, atla: tuple[str, ...]) -> list[tuple[str, bool, str]]:
     kaynak = json.loads((Path(kok) / "frontend" / "ui" / "app.json").read_text(encoding="utf-8"))["expo"]
-    surum = json.loads((Path(kok) / "versions.json").read_text(encoding="utf-8"))["mobile"]
+    surum = json.loads((Path(kok) / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["mobile"]
     if not kopyalar:
         raise Okunamadi("çıktıda gömülü app.json kopyası bulunamadı (Expo biçimi değiştiyse kapıyı güncelleyin)")
     s = []

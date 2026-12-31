@@ -189,7 +189,7 @@ printf '\n\033[1;32m✓ BİTTİ\033[0m  %s (%s)\n' "$OUT_ZIP" "$(du -h "$OUT_ZIP
 cat <<EOF
 
 Sıradaki adımlar (yayın):
-  1. base-mac.zip → GitHub release 'client-app-v$(cat VERSION 2>/dev/null || echo X.Y.Z)' varlıklarına yükle
+  1. base-mac.zip → GitHub release 'client-app-v$(cat tools/version/VERSION 2>/dev/null || echo X.Y.Z)' varlıklarına yükle
   2. assets/release/manifest.json → 'base_mac' bloğu ekle (url + yukarıdaki sha256 + size)
   3. frontend/web/src/config.ts → macosReady: true
   4. Vercel deploy → mac istemcisi sitede canlı

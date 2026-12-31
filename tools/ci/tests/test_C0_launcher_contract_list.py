@@ -339,6 +339,7 @@ _R245_KENDI_TABANINDAN = {
     "launcher/core/src/flow.rs": "#41: iptal edilebilir başlatma",
     "launcher/core/src/install.rs": "#55 (Y805): petri bayrağı tanımsızken «0» yazılmaz",
     "launcher/core/src/lib.rs": "#40 · #41: yeni modüllerin kaydı",
+    "launcher/core/src/manifest.rs": "Y840: yalnız test bölümü (sürüm dosyasının yeni yolu, `tools/version/`)",
     "launcher/core/src/model_list.rs": "#56: hiçbir pakette olmayan eski ürün modelleri silinir",
     "launcher/core/src/offline_account.rs": "#40 (yeni): çevrimdışı açma kaydı",
     "launcher/core/src/retired_models.json": "#56 (yeni): silinebilecek eski model dosyalarının tablosu",

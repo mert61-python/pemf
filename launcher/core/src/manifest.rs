@@ -880,7 +880,7 @@ mod tests {
         );
     }
 
-    /// Sürüm TEK kaynaktan (`versions.json` → `sync_versions.ps1`): çalışma alanı (`CARGO_PKG_VERSION`) · `tauri.conf.json` (kurucu adı
+    /// Sürüm TEK kaynaktan (`tools/version/versions.json` → `sync_versions.ps1`): çalışma alanı (`CARGO_PKG_VERSION`) · `tauri.conf.json` (kurucu adı
     /// ve "Uygulamalar"da görünen) · `Cargo.lock` (iki paket) AYNI. Biri kayarsa kurulan sürüm ile kendini bildiren sürüm ayrışır.
     #[test]
     fn KRITIK_L12_surum_TEK_KAYNAKLA_tutarli() {
@@ -889,7 +889,7 @@ mod tests {
             std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{} okunamadı: {e}", p.display()))
         };
         let kendi = env!("CARGO_PKG_VERSION");
-        let v: serde_json::Value = serde_json::from_str(&oku("../../versions.json")).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&oku("../../tools/version/versions.json")).unwrap();
         assert_eq!(v["launcher"].as_str(), Some(kendi), "versions.json launcher ≠ Cargo.toml");
         let c: serde_json::Value = serde_json::from_str(&oku("../app/tauri.conf.json")).unwrap();
         assert_eq!(c["version"].as_str(), Some(kendi), "tauri.conf.json version ≠ Cargo.toml");

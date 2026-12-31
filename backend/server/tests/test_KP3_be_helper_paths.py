@@ -255,7 +255,7 @@ def test_KRITIK_resource_path_EXEde_paket_ici_KAYNAKTAN_kosarken_backend_server(
 
     sablon = Path(resource_path("config/config.json.template"))
     assert sablon == kok() / "backend" / "server" / "config" / "config.json.template" and sablon.is_file()
-    assert Path(resource_path("VERSION")) == kok() / "VERSION"
+    assert Path(resource_path("VERSION")) == kok() / "tools" / "version" / "VERSION"
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
     (tmp_path / "pemf_gui" / "config").mkdir(parents=True)
     (tmp_path / "pemf_gui" / "config" / "yok.json").write_text("{}", encoding="utf-8")

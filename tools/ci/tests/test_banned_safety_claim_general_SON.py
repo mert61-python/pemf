@@ -89,7 +89,7 @@ OZNE_ESP_DISI = r"(backend|back-end|sunucu|server|arayüz|arayuz|istemci|fronten
 
 SATICI_KOKLERI = ("firmware/stm32_pemf/Drivers/", "training_archive/", "bin/")
 DOSYA_MUAF = {
-    "CHANGELOG.md": "sürüm tarihçesi",
+    "docs/CHANGELOG.md": "sürüm tarihçesi",
     "tools/i18n/scope.json": "i18n meta (katalog/kaynak dizgelerinin aynası — kaynakları ayrıca taranır)",
     "tools/i18n/critical-keys.json": "i18n meta",
     "tools/build/dema_claim_check.py": "iddia denetleyicisinin kendisi (yasak deseni tanımlar)",

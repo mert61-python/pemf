@@ -4,16 +4,16 @@
 
   Yeni makine:
     git clone <depo> <KÖK>\guii ; cd <KÖK>\guii
-    .\setup.ps1 -Kaynak E:\PEMF-cevrimdisi -Cevrimdisi     # internetsiz (çevrimdışı paket: tools\release\offline_package.ps1)
-    .\setup.ps1                                            # internetli (python.org / PyPI / npm / crates.io; SHA-256 doğrulamalı)
-    .\test.ps1 -Tam
-  Yalnız denetim (hiçbir şey yazmaz):  .\setup.ps1 -SadeceDogrula
+    .\tools\dev\setup.ps1 -Kaynak E:\PEMF-cevrimdisi -Cevrimdisi     # internetsiz (çevrimdışı paket: tools\release\offline_package.ps1)
+    .\tools\dev\setup.ps1                                            # internetli (python.org / PyPI / npm / crates.io; SHA-256 doğrulamalı)
+    .\tools\dev\test.ps1 -Tam
+  Yalnız denetim (hiçbir şey yazmaz):  .\tools\dev\setup.ps1 -SadeceDogrula
 
   Sıra: 1 ön koşul tablosu (git · node · rustc · arm-none-eabi-gcc — sürümler tools\ci\ci_contract.json'dan, CI ile tek kaynak)
         2 Python: <KÖK>\python.exe (depo kökünün ÜSTÜ, Y355 — bütün worktree'ler paylaşır). VARSA üstüne yazılmaz (sürüm farklıysa KIRMIZI).
           Yoksa gömülü zip + dev.msi (C başlıkları + python3XY.lib — Cython kod koruması) + pip tekerleği: önce paketten, yoksa ağdan;
           SHA-256 = tools\python\python-version.json, tutmazsa DURUR.
-        3 Paketler: tools\python\requirements-{build,lock,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
+        3 Paketler: tools\python\lock\{build,runtime,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
         4 npm ci: frontend\ui (--legacy-peer-deps) · frontend\web · frontend\dema-simulator (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
@@ -38,7 +38,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
-$Depo = $PSScriptRoot
+$Depo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Kok) {
     # KÖK = depo kökünün üstü (Y355). Worktree düzeni KÖK\is\<ad> (TK1) → bir üstte python.exe varsa orası.
     $Kok = Split-Path -Parent $Depo
@@ -89,6 +89,10 @@ function BagMi([string]$Yol) {
     return [bool]((Get-Item -LiteralPath $Yol -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)
 }
 
+function KilitYolu([string]$Grup) {
+    # tools\python\lock_hash.py DOSYA ile AYNI
+    return (Join-Path $Depo ("tools\python\lock\{0}.txt" -f $(if ($Grup -eq 'lock') { 'runtime' } else { $Grup })))
+}
 function KilitSha8 {
     # tools\python\lock_hash.py kilitsha8 ile AYNI tanım: grup sırası lock,test,dev,build; ad + "\n" + içerik (CRLF → LF);
     # sonra EK_KILITLER (npm + cargo, K1): etiket + "\n" + dış paketlerin parmak izleri (dosya sırasıyla, "\n" ayraçlı) + "\n".
@@ -96,7 +100,7 @@ function KilitSha8 {
     foreach ($g in @('lock', 'test', 'dev', 'build')) {
         $b = [Text.Encoding]::UTF8.GetBytes("requirements-$g.txt`n")
         $ms.Write($b, 0, $b.Length)
-        $c = [IO.File]::ReadAllBytes((Join-Path $Depo "tools\python\requirements-$g.txt"))
+        $c = [IO.File]::ReadAllBytes((KilitYolu $g))
         $t = New-Object System.Collections.Generic.List[byte]
         for ($i = 0; $i -lt $c.Length; $i++) {
             if ($c[$i] -eq 13 -and ($i + 1) -lt $c.Length -and $c[$i + 1] -eq 10) { continue }
@@ -245,9 +249,8 @@ function PaketleriKur([string]$PaketDizini) {
     $ortak = @('-I', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location', '--no-deps', '--require-hashes')
     if ($PaketDizini) { $ortak += @('--no-index', '--find-links', (Join-Path $PaketDizini 'tekerlekler')) }
     else { $ortak += @('--extra-index-url', $Surum.torch_dizini) }
-    $k = { param($g) Join-Path $Depo "tools\python\requirements-$g.txt" }
-    if ((Kos $Py ($ortak + @('-r', (& $k 'build')))) -ne 0) { Satir 'pip build kilidi' 'KIRMIZI' 'kurulamadı'; return }
-    $rc = Kos $Py ($ortak + @('--no-build-isolation', '-r', (& $k 'lock'), '-r', (& $k 'test'), '-r', (& $k 'dev')))
+    if ((Kos $Py ($ortak + @('-r', (KilitYolu 'build')))) -ne 0) { Satir 'pip build kilidi' 'KIRMIZI' 'kurulamadı'; return }
+    $rc = Kos $Py ($ortak + @('--no-build-isolation', '-r', (KilitYolu 'lock'), '-r', (KilitYolu 'test'), '-r', (KilitYolu 'dev')))
     if ($rc -ne 0) {
         $pd = @($Surum.pypi_disi.PSObject.Properties | Where-Object { $_.Name -ne 'aciklama' } | ForEach-Object { "$($_.Name)==$($_.Value.surum)" }) -join ', '
         $eylem = if ($PaketDizini) { 'paketi `offline_package.ps1 -Dogrula` ile denetleyin' } else { "PyPI'den kalkmış sürümler ($pd) yalnız çevrimdışı pakette — -Kaynak verin" }
@@ -291,7 +294,7 @@ function CargoKur([string]$PaketDizini) {
     $v = Join-Path $PaketDizini 'cargo-vendor'
     if (-not (Test-Path $v)) { Satir 'cargo vendor' 'KIRMIZI' 'pakette cargo-vendor\ yok'; return }
     $cfg = Join-Path $Kok '.cargo\config.toml'
-    if ((Test-Path $cfg) -and -not ((Get-Content $cfg -Raw) -match 'kur\.ps1 \(C1\)')) {
+    if ((Test-Path $cfg) -and -not ((Get-Content $cfg -Raw) -match '(?:setup|kur)\.ps1 \(C1\)')) {
         Satir 'cargo vendor' 'KIRMIZI' "$cfg zaten var (setup.ps1'in değil) — üstüne yazılmadı. EYLEM: içeriği birleştirin"
         return
     }
@@ -329,17 +332,18 @@ function KayittakiPythonYollari {
         if ($a) { [string]$a.GetValue('') }
     })
 }
+$KancaAyari = 'tools/ci/pre-commit-config.yaml'   # kökte değil: pre-commit onu yalnız -c ile bulur
 function KancaDene {
     # Kurulu kanca çalışmayabilir: ortamı ilk çalıştırmada kurulur ve o hata ilk `git commit`te çıkardı.
-    $c = Cikti $Py @('-I', '-m', 'pre_commit', 'run', '--files', 'README.md')
+    $c = Cikti $Py @('-I', '-m', 'pre_commit', 'run', '-c', $KancaAyari, '--files', 'pyproject.toml')
     if ($c.Rc -eq 0) { Satir 'pre-commit' 'TAMAM' 'kanca kurulu ve çalışıyor (gitleaks + ruff + büyük dosya)'; return }
     $kayit = @(KayittakiPythonYollari)
     if ($c.Metin -match 'DLL load failed' -and $kayit) {
-        Satir 'pre-commit' 'KIRMIZI' "kanca kuruldu ama ÇALIŞMIYOR: kayıt defterindeki başka bir Python ($($kayit -join ' · ')) sanal ortamı bozuyor. EYLEM: kancayı kaydı olmayan bir Python sürümünden kurun: <python.exe> -m pre_commit install"
+        Satir 'pre-commit' 'KIRMIZI' "kanca kuruldu ama ÇALIŞMIYOR: kayıt defterindeki başka bir Python ($($kayit -join ' · ')) sanal ortamı bozuyor. EYLEM: kancayı kaydı olmayan bir Python sürümünden kurun: <python.exe> -m pre_commit install -c $KancaAyari"
         return
     }
     $durum = if ($Cevrimdisi) { 'UYARI' } else { 'KIRMIZI' }
-    Satir 'pre-commit' $durum "kanca kuruldu ama ÇALIŞMIYOR (çıkış $($c.Rc)): $(Son $c.Metin 4). EYLEM: hatayı giderip yineleyin (kanca ortamları ilk çalıştırmada internetten kurulur): $Py -m pre_commit run --files README.md"
+    Satir 'pre-commit' $durum "kanca kuruldu ama ÇALIŞMIYOR (çıkış $($c.Rc)): $(Son $c.Metin 4). EYLEM: hatayı giderip yineleyin (kanca ortamları ilk çalıştırmada internetten kurulur): $Py -m pre_commit run -c $KancaAyari --files pyproject.toml"
 }
 function GitKur {
     Adim "7) git: pre-commit · sır koruması · i18n tabanı · nssm"
@@ -347,7 +351,7 @@ function GitKur {
     if (Test-Path $git -PathType Container) {
         Push-Location $Depo
         try {
-            $rc = Kos $Py @('-I', '-m', 'pre_commit', 'install')
+            $rc = Kos $Py @('-I', '-m', 'pre_commit', 'install', '-c', $KancaAyari)
             if ($rc -eq 0) { KancaDene } else { Satir 'pre-commit' 'KIRMIZI' "install çıkış $rc" }
         }
         finally { Pop-Location }
@@ -361,7 +365,7 @@ function GitKur {
 # ---------------------------------------------------------------- 8. doğrulama
 function Dogrula {
     Adim "8) Doğrulama tablosu"
-    if (-not (Test-Path $Py)) { Satir 'Python' 'KIRMIZI' "$Py yok. EYLEM: .\setup.ps1"; return }
+    if (-not (Test-Path $Py)) { Satir 'Python' 'KIRMIZI' "$Py yok. EYLEM: .\tools\dev\setup.ps1"; return }
     $v = (Cikti $Py @('-I', '-c', "import sys; print('%d.%d.%d' % sys.version_info[:3])")).Metin
     if ($v -eq $Surum.python) { Satir 'Python sürümü' 'TAMAM' $v } else { Satir 'Python sürümü' 'KIRMIZI' "$v ≠ $($Surum.python)" }
     $c = Cikti $Py @('-I', (Join-Path $Depo 'tools\python\lock_hash.py'), 'pip-check', '--python', $Py)
@@ -371,13 +375,13 @@ function Dogrula {
     $d = Cikti $Py @('-I', (Join-Path $Depo 'tools\python\lock_hash.py'), 'denetle')
     if ($d.Rc -eq 0) { Satir 'kilit kuralları' 'TAMAM' $d.Metin } else { Satir 'kilit kuralları' 'KIRMIZI' (Ilk $d.Metin 3) }
     if ((Test-Path (Join-Path $Kok 'include\Python.h')) -and (Test-Path (Join-Path $Kok "libs\$PyAd.lib"))) { Satir 'Cython başlıkları' 'TAMAM' 'include\ + libs\' }
-    else { Satir 'Cython başlıkları' 'KIRMIZI' "include\Python.h / libs\$PyAd.lib yok — compile_pyd derleyemez. EYLEM: .\setup.ps1 (dev.msi)" }
+    else { Satir 'Cython başlıkları' 'KIRMIZI' "include\Python.h / libs\$PyAd.lib yok — compile_pyd derleyemez. EYLEM: .\tools\dev\setup.ps1 (dev.msi)" }
     if ($YalnizPython) { return }
     foreach ($p in $NpmProjeleri) {
         $nm = Join-Path (Join-Path $Depo $p.Yol) 'node_modules'
         if (BagMi $nm) { Satir "node_modules $($p.Yol)" 'UYARI' 'bağ (junction)' }
         elseif (Test-Path $nm) { Satir "node_modules $($p.Yol)" 'TAMAM' 'var' }
-        else { Satir "node_modules $($p.Yol)" 'KIRMIZI' 'yok. EYLEM: .\setup.ps1' }
+        else { Satir "node_modules $($p.Yol)" 'KIRMIZI' 'yok. EYLEM: .\tools\dev\setup.ps1' }
     }
     if (Get-Command cargo -ErrorAction SilentlyContinue) {
         $cm = Cikti 'cargo' @('metadata', '--format-version', '1', '--locked', '--offline', '--manifest-path', (Join-Path $Depo 'launcher\Cargo.toml'))

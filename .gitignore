@@ -368,3 +368,7 @@ toplama.json
 parcalar/
 ci-kip.txt
 ci_kirmizi.txt
+
+# Claude Code (2.4.5, Y840): .claude/ içinde yalnız ortak kural dosyası paylaşılır; kişisel ayar ve çalışma ağaçları herkese açık depoya girmez
+/.claude/*
+!/.claude/CLAUDE.md

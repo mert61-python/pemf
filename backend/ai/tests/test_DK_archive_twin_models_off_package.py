@@ -36,7 +36,6 @@ IZINLI = (
     "backend/ai/src/pemf_ai/__init__.py",
     "assets/models/ai_models_sha256.json",
     "tools/ci/ci_models_list.json",
-    "CHANGELOG.md",
 )
 IZINLI_ONEK = (*(f"{y}/" for y in suit_yollari()), "docs/", "training_archive/")
 
