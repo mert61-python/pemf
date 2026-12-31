@@ -265,6 +265,21 @@
     "etiket": "Copy: {{etiket}}",
     "kopyalandi": "{{etiket}} copied to clipboard"
   },
+  "moduller": {
+    "bitis": "Until {{tarih}}",
+    "cevrimdisi": "No internet. The information shown was received: {{zaman}}",
+    "ekSure": "Ended on {{tarih}}, stays open until {{son}}. Talk to your clinic administrator to extend it.",
+    "ekSureYonetici": "Ended on {{tarih}}, stays open until {{son}}. Write to our support team to extend it.",
+    "kapaliAnalizler": "Closed analyses: {{adlar}}",
+    "klinik": "Clinic",
+    "okundu": "Information received: {{zaman}}",
+    "okunuyor": "Reading your modules",
+    "ozet": "{{acik}} open, {{kapali}} closed",
+    "rol": "Your role in the clinic",
+    "suresiz": "No end date",
+    "yenile": "Refresh",
+    "yenilenemedi": "The information could not be refreshed, try again shortly. The information shown was received: {{zaman}}"
+  },
   "profil": {
     "baslik": "Profile Settings",
     "degistirmekEylem": "Changing the profile",

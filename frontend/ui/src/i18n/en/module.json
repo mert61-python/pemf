@@ -2,7 +2,9 @@
   "lock": {
     "clinicInactive": "Your clinic account is closed. Talk to your clinic administrator.",
     "expired": "{{ad}}: the usage period has ended. Talk to your clinic administrator to extend it.",
+    "expiredAdmin": "{{ad}}: the usage period has ended. Write to our support team to extend it.",
     "expiredOn": "{{ad}}: the usage period ended on {{tarih}}. Talk to your clinic administrator to extend it.",
+    "expiredOnAdmin": "{{ad}}: the usage period ended on {{tarih}}. Write to our support team to extend it.",
     "label": "Locked",
     "named": "{{ad}}, locked",
     "noClinic": "Your account does not belong to a clinic. Ask your clinic administrator to invite you to the team.",

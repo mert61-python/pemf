@@ -179,6 +179,10 @@ it("KRİTİK (ev sahibi): kapalı soru açılır, nedeni üstte yazar; seçim de
   mockMode = "pet_owner";
   const u = await draw();
   expect(u.getByTestId("pet-galeri").props.accessibilityLabel).not.toMatch(/kilitli/);
+  for (const [part, id] of [["landmark", "yuz"], ["cat_sound", "ses"], ["disease", "belirti"]]) {
+    give({ partLocks: { [part]: PART } });
+    expect(["yuz", "ses", "belirti"].filter((k) => /kilitli/.test(u.getByTestId(`pet-${k}-baslik`).props.accessibilityLabel))).toEqual([id]);
+  }
   give({ partLocks: { landmark: PART, cat_sound: PART } });
   expect(readOnly(u)).toBe(true);
   for (const id of ["pet-kamera", "pet-galeri"]) { await act(async () => { fireEvent.press(u.getByTestId(id)); }); await flush(3); }

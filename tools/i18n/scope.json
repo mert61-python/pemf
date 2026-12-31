@@ -172,7 +172,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 175
+   "dosyaSayisi": 176
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -7531,6 +7531,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/MyModulesPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/aipro/TargetPicker.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
@@ -7937,6 +7948,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/utils/dayMath.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/utils/lockReason.ts": {
    "yuzey": "arayuz",

@@ -2,7 +2,9 @@
   "lock": {
     "clinicInactive": "Klinik hesabınız kapalı. Klinik yöneticinizle görüşün.",
     "expired": "{{ad}}: kullanım süresi bitti. Uzatılması için klinik yöneticinizle görüşün.",
+    "expiredAdmin": "{{ad}}: kullanım süresi bitti. Uzatılması için destek ekibimize yazın.",
     "expiredOn": "{{ad}}: kullanım süresi {{tarih}} günü bitti. Uzatılması için klinik yöneticinizle görüşün.",
+    "expiredOnAdmin": "{{ad}}: kullanım süresi {{tarih}} günü bitti. Uzatılması için destek ekibimize yazın.",
     "label": "Kilitli",
     "named": "{{ad}}, kilitli",
     "noClinic": "Hesabınız bir kliniğe bağlı değil. Klinik yöneticinizden sizi ekibine çağırmasını isteyin.",

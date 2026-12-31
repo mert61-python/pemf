@@ -188,7 +188,7 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
 
 describe("B5 — `ayarBolumleri` (access.ts, TEK KAYNAK)", () => {
   it("sıra sabit; veteriner = araştırma; ev sahibi uzman bölümlerini görmez; profil yoksa yalnız ortak bölümler", () => {
-    expect(AYAR_BOLUMU_SIRASI.uzman).toEqual(["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"]);
+    expect(AYAR_BOLUMU_SIRASI.uzman).toEqual(["hesap", "moduller", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"]);
     const k = { dil: false, bildirim: false };
     expect(ayarBolumleri("veterinarian", k)).toEqual(["hesap", "baglanti", "yedek", "hakkinda", "servis"]);
     expect(ayarBolumleri("researcher", k)).toEqual(ayarBolumleri("veterinarian", k));

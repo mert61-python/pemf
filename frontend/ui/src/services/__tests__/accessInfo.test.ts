@@ -24,9 +24,13 @@ it.each([null, undefined, "metin", [], {}, { lock: "acik" }, { lock: true }])("h
   expect(readAccess(body)).toBeNull();
 });
 
+it.each([[10, 10], [0, 0], [undefined, 30], ["10", 30], [7.5, 30]])("ek süre (%j) → %i gün; okunamayan değer sunucunun varsayılanına düşer", (sent, days) => {
+  expect(readAccess(accessBody({ grace_days: sent }))!.graceDays).toBe(days);
+});
+
 it("kilit kapalı yanıtı: alanlar boş", () => {
   expect(readAccess({ lock: "off" })).toEqual({
-    lock: "off", signedIn: false, source: "none", asOf: null, clinic: null, role: null, permissions: [], modules: [], rolesOf: {}, locks: {}, partLocks: {}, denied: [],
+    lock: "off", signedIn: false, source: "none", asOf: null, clinic: null, role: null, permissions: [], modules: [], graceDays: 30, rolesOf: {}, locks: {}, partLocks: {}, denied: [],
   });
 });
 

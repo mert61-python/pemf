@@ -58,7 +58,11 @@ function licenseText(t: TFunction, lock: AccessRefusal, admin: boolean, clinicle
       if (clinicless) return t("module.lock.noClinic");
       return admin ? t("module.lock.notInClinicAdmin", { ad }) : t("module.lock.notInClinic", { ad });
     case "user_not_granted": return t("module.lock.notGiven", { ad });
-    case "expired": return lock.until ? t("module.lock.expiredOn", { ad, tarih: tarihMetni(lock.until) }) : t("module.lock.expired", { ad });
+    case "expired": {
+      if (!lock.until) return admin ? t("module.lock.expiredAdmin", { ad }) : t("module.lock.expired", { ad });
+      const tarih = tarihMetni(lock.until);
+      return admin ? t("module.lock.expiredOnAdmin", { ad, tarih }) : t("module.lock.expiredOn", { ad, tarih });
+    }
     default: return t("module.lock.unknown");
   }
 }

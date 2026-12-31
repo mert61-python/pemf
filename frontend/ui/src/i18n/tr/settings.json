@@ -265,6 +265,21 @@
     "etiket": "Kopyala: {{etiket}}",
     "kopyalandi": "{{etiket}} panoya kopyalandı"
   },
+  "moduller": {
+    "bitis": "{{tarih}} gününe kadar",
+    "cevrimdisi": "İnternet yok. Gösterilen bilginin alındığı an: {{zaman}}",
+    "ekSure": "Süresi {{tarih}} günü bitti, {{son}} gününe kadar açık kalır. Uzatılması için klinik yöneticinizle görüşün.",
+    "ekSureYonetici": "Süresi {{tarih}} günü bitti, {{son}} gününe kadar açık kalır. Uzatılması için destek ekibimize yazın.",
+    "kapaliAnalizler": "Kapalı analizler: {{adlar}}",
+    "klinik": "Klinik",
+    "okundu": "Bilginin alındığı an: {{zaman}}",
+    "okunuyor": "Modülleriniz okunuyor",
+    "ozet": "{{acik}} açık, {{kapali}} kapalı",
+    "rol": "Klinikteki rolünüz",
+    "suresiz": "Süresiz",
+    "yenile": "Bilgiyi yenile",
+    "yenilenemedi": "Bilgi yenilenemedi, biraz sonra yeniden deneyin. Gösterilen bilginin alındığı an: {{zaman}}"
+  },
   "profil": {
     "baslik": "Profil Ayarları",
     "degistirmekEylem": "Profil değiştirmek",

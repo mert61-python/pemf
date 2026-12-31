@@ -17,7 +17,8 @@ jest.mock("@/context/LiveDataContext", () => ({
 jest.mock("@/context/EntitlementContext", () => ({ EntitlementProvider: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null, OperatorProvider: ({ children }: { children: React.ReactNode }) => children }));
 let mockShellRoute: string | null = null;
-jest.mock("@/components/ui/AppShell", () => ({ AppShell: ({ children, activeRoute }: { children: React.ReactNode; activeRoute: string }) => { mockShellRoute = activeRoute; return children; } }));
+const mockDrawn: string[] = [];
+jest.mock("@/components/ui/AppShell", () => ({ AppShell: ({ children, activeRoute }: { children: React.ReactNode; activeRoute: string }) => { mockShellRoute = activeRoute; mockDrawn.push(activeRoute); return children; } }));
 jest.mock("@/screens/DashboardScreen", () => ({
   DashboardScreen: () => {
     const { Text: T } = jest.requireActual("react-native");
@@ -54,7 +55,7 @@ it("KRİTİK: kilitliyken bağlantı ana ekranda bırakır ve nedeni yazar; hak 
   give({ locks: { simulasyon: lockOf("module_not_licensed", "user_not_granted") } });
   fireEvent.press(u.getByText("simülasyona git"));
   await settle();
-  expect([mockShellRoute, u.queryByText("SİMÜLASYON")]).toEqual(["dashboard", null]);
+  expect([mockDrawn.includes("simulator"), mockShellRoute, u.queryByText("SİMÜLASYON")]).toEqual([false, "dashboard", null]); // bir çizim bile kurulmaz
   expect(u.getByText("Simülasyon kliniğinizde var, size açılmamış. Klinik yöneticinizden açmasını isteyin.")).toBeTruthy();
   give({});
   fireEvent.press(u.getByText("simülasyona git"));

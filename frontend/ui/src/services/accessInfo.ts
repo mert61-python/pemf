@@ -24,6 +24,8 @@ export interface AccessInfo {
   role: string | null;
   permissions: string[];
   modules: AccessModuleRow[];
+  /** Bitiş gününden sonra modülün açık kaldığı gün sayısı. */
+  graceDays: number;
   /** İzin → o izni taşıyan rollerin kodları (sunucu yazmadıysa boş). */
   rolesOf: Partial<Record<PermissionId, string[]>>;
   locks: Partial<Record<ModuleId, ModuleLock>>;
@@ -37,6 +39,9 @@ export interface AccessRefusal extends ModuleLock {
   part: string | null;
   permission: PermissionId | null;
 }
+
+/** Sunucu ek süreyi yazmadıysa; sunucunun kendi varsayılanı. */
+const GRACE_DAYS = 30;
 
 type Dict = Record<string, unknown>;
 const REASONS: readonly unknown[] = ["clinic_not_licensed", "user_not_granted", "expired", "unknown"] satisfies LockReason[];
@@ -86,6 +91,7 @@ export function readAccess(body: unknown): AccessInfo | null {
     role: text(body.role),
     permissions: list(body.permissions).filter((p): p is string => typeof p === "string"),
     modules: list(body.modules).flatMap((m) => (isDict(m) && isModule(m.code) ? [{ code: m.code, until: text(m.until) }] : [])),
+    graceDays: Number.isInteger(body.grace_days) ? (body.grace_days as number) : GRACE_DAYS,
     rolesOf,
     locks: readLocks(body.locks, isModule),
     partLocks: readLocks(body.part_locks, isPart),

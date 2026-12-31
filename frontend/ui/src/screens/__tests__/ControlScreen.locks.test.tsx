@@ -125,9 +125,14 @@ describe("AI Pro sekmesi", () => {
 
   it("araştırmada iki hedeften biri açıksa sekme açıktır; ikisi de kapalıysa ilk açılış sessizce hazır ayara iner", async () => {
     mockProfile = "researcher";
-    const one = await draw({ partLocks: { aipro_petri: lockOf("part_not_licensed", "clinic_not_licensed") } });
-    expect([panel(one), tabLocked(one)]).toEqual([true, false]);
-    one.unmount();
+    for (const part of ["aipro_petri", "aipro_fantom"]) {
+      const one = await draw({ partLocks: { [part]: lockOf("part_not_licensed", "clinic_not_licensed") } });
+      expect([panel(one), tabLocked(one)]).toEqual([true, false]);
+      await press(one, "kontrol-sekme-manual");
+      expect(tabLocked(one)).toBe(false);
+      one.unmount();
+      mockMemory = { current: {} };
+    }
     const none = await draw({ locks: { "petri-fantom": NONE } });
     expect([panel(none), tabLocked(none), toast.mock.calls.length]).toEqual([false, true, 0]);
   });

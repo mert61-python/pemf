@@ -32,7 +32,7 @@ import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { HistorySaveToggle } from "@/components/domain/HistorySaveToggle";
 import { KarsilamaKarti, SonHastalarKarti } from "@/components/domain/HomeCards";
 import { PatientForm } from "@/components/domain/PatientForm";
-import { PatientGate } from "@/components/domain/PatientGate";
+import { OrnekSecici, PatientGate } from "@/components/domain/PatientGate";
 import { PatientPage } from "@/components/domain/PatientPage";
 import { QuickPatient } from "@/components/domain/QuickPatient";
 import { SessionHistoryRow } from "@/components/domain/SessionHistoryRow";
@@ -83,15 +83,14 @@ describe.each<[string, React.ReactElement, string, string, () => number]>([
   });
 });
 
-it("hayvan listesi boşken kapının içindeki ekle bağlantısı da role bağlıdır", async () => {
-  await draw(<PatientGate>{null}</PatientGate>);
+it("açılan hasta listesinin altındaki ekle bağlantısı da role bağlıdır", async () => {
+  await draw(<OrnekSecici onKapat={noop} />);
   give({ role: "technician" });
-  for (const button of screen.getAllByLabelText(/Ekle.*, kilitli$/)) {
-    toast.mockClear();
-    await act(async () => { fireEvent.press(button); });
-    expect(toast).toHaveBeenCalledWith(WRITE, "info");
-  }
-  expect(mockNav.navigateTo).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.press(screen.getByLabelText(/, kilitli$/)); });
+  expect([mockNav.navigateTo.mock.calls.length, toast.mock.calls]).toEqual([0, [[WRITE, "info"]]]);
+  give(null);
+  await act(async () => { fireEvent.press(screen.getByText("Hasta Ekle")); });
+  expect(mockNav.navigateTo).toHaveBeenCalledTimes(1);
 });
 
 it("KRİTİK: form açıkken gelen kilit yazılanı silmez; ne düğme ne klavyenin tamam tuşu kaydeder", async () => {
