@@ -148,8 +148,16 @@ describe("INC-E-25 (4) — araştırma formu GİZLİ alanları denetlemez (E-G5H
     expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", vet_contact: "48 sa" });
   });
 
-  it("KARŞIT: veterinerde AYNI geçersiz yaş görünür kutuda — denetim KALIR (istek gitmez, örnekli ileti)", async () => {
+  it("KRİTİK Y806: veterinerde «2 yaş» yazılmış eski kayıt da düzenlenir — kutuda 2 yazar, dokunulmayan yaş gönderilmez", async () => {
     const u = await duzenle(VET, { age: "2 yaş" });
+    expect(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")).props.value).toBe("2");
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.kiloEtiketi")), "5");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", weight: "5" });
+  });
+
+  it("KARŞIT: veterinerde okunamayan yaş görünür kutuda — denetim KALIR (istek gitmez, örnekli ileti)", async () => {
+    const u = await duzenle(VET, { age: "yavru" });
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.kiloEtiketi")), "5");
     await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
     expect(mockToast).toHaveBeenCalledWith(i18n.t("hasta.form.yasAraligi"), "error");

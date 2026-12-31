@@ -7,7 +7,7 @@ import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecording
 import {
   Activity, ArrowLeft, AudioLines, Camera, Cat, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
   Grid3x3, Image as ImageIcon, Info, Lock, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
-  Sparkles, Square, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, type LucideIcon,
+  Sparkles, Square, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
@@ -405,6 +405,9 @@ export function AiHubScreen() {
   const [istenen, setIstenen] = useState<AiModule | null>(null);
   const oncekiIstenen = useRef<AiModule | null>(null);
   const hastaVar = !!selectedPatient?.name;
+  // Ev sahibinde seçim listesi dokunulan kartın içindedir.
+  const [listInCard, setListInCard] = useState(false);
+  const cardOpened = useCallback((card: TanitimKarti | null) => { tanitimKartiniYaz(card); setListInCard(card !== null); }, []);
 
   const sonSahip = useRef(aiCacheOwnerKey);
   useEffect(() => {
@@ -428,12 +431,12 @@ export function AiHubScreen() {
     return (
       <Page>
         <YeniHayvandaBasaDon hayvan={selectedPatient?.name ? selectedPatient.id || selectedPatient.name : ""} />
-        <PatientGate>
+        <PatientGate pickerElsewhere={!hastaVar && listInCard}>
           {/* D2.E08: hasta/profil değişince ev sahibi ekranı (FGS + ses kartı + hastalık formu) YENİDEN KURULUR. */}
           <PetOwnerAiScreen key={aiCacheOwnerKey} />
         </PatientGate>
         {/* UX-052: hayvan seçilmeden de ne yapılabildiği görünür (yüz · ses · belirti); seçim kartın içinde, kapı AYNEN. */}
-        {!selectedPatient?.name && <PetOwnerTourCards onKart={tanitimKartiniYaz} />}
+        {!selectedPatient?.name && <PetOwnerTourCards onKart={cardOpened} />}
       </Page>
     );
   }
@@ -502,7 +505,7 @@ export function AiHubScreen() {
       {/* HASTA KAPISI (2026-08-07): hasta seçilmeden modül AÇILMAZ (kartları görünür; dokununca önce hayvan seçilir). AI Hub'da
           güvenlik-kritik bir kontrol (ACİL DURDUR vb.) yok → sert kapı güvenli.
           Kontrol ekranında ise `soft` kip kullanılır, bkz. PatientGate prop açıklaması. */}
-      <PatientGate>
+      <PatientGate pickerElsewhere={!hastaVar && !!istenen}>
         {acik ? (
           <>
             {/* Listeye yalnız bu düğme döndürür (2.4.5 #31): açık sekmeye basmak modülü kapatıyor, yarım kalan iş kaybolmuş sanılıyordu. */}
@@ -2063,12 +2066,14 @@ function resetAiCachesForOwner(owner: string | null): boolean {
  * karenin yaşı görünür ("Son analiz 1,8 sn önce"). `CameraView` hep aynı ağaç konumunda kalır (yeniden bağlanmaz; kare yakalama
  * önizleme boyutundan bağımsızdır).
  */
-function CanliKameraKutusu({ cameraRef, facing, onFlip, sonKareB64, sonKareYasMs, rozet }: {
-  cameraRef: MutableRefObject<any>; facing: "back" | "front"; onFlip: () => void;
+function CanliKameraKutusu({ cameraRef, facing, onFlip, onFailed, sonKareB64, sonKareYasMs, rozet }: {
+  cameraRef: MutableRefObject<any>; facing: "back" | "front"; onFlip: () => void; onFailed: () => void;
   sonKareB64: string | null; sonKareYasMs: number | null; rozet: string;
 }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
+  const [failed, setFailed] = useState<CameraFailure | null>(null);
+  if (failed) return <View style={styles.kameraAlani}><KameraAcilamadi reason={failed} onRetry={() => setFailed(null)} /></View>;
   return (
     <View style={styles.kameraAlani}>
       {sonKareB64 ? (
@@ -2081,11 +2086,34 @@ function CanliKameraKutusu({ cameraRef, facing, onFlip, sonKareB64, sonKareYasMs
         />
       ) : null}
       <View style={sonKareB64 ? styles.canliOnizlemeKose : styles.canliOnizlemeTam} testID={sonKareB64 ? "canli-onizleme-kose" : "canli-onizleme-tam"}>
-        <CameraView ref={cameraRef} style={styles.kameraGoruntusu} facing={facing} />
+        <CameraView ref={cameraRef} style={styles.kameraGoruntusu} facing={facing} onMountError={(e) => { setFailed(cameraFailure(e)); onFailed(); }} />
       </View>
       <CanliRozeti metin={rozet} />
       <KamerayiCevir onPress={onFlip} />
       <CanliYasi ms={sonKareB64 ? sonKareYasMs : null} />
+    </View>
+  );
+}
+
+type CameraFailure = "denied" | "missing" | "busy";
+/** Tarayıcının kamera hatası (`getUserMedia`) → neden. Tanınmayan hata «meşgul»dür: kamera var, açılmıyor. */
+const cameraFailure = (error: unknown): CameraFailure => {
+  const name = (error as { name?: string } | null)?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+  return name === "NotFoundError" || name === "OverconstrainedError" ? "missing" : "busy";
+};
+
+/** YE-7: kamera açılamadı. Eskiden kara ekranın üstünde «KAMERA AKTİF», altında «Ağ veya sunucu hatası» yazıyordu. Kamera bu sırada bağlı değildir,
+ *  analiz döngüsü kare istemez. */
+function KameraAcilamadi({ reason, onRetry }: { reason: CameraFailure; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
+  return (
+    <View style={styles.kameraBekliyor} accessibilityRole="alert" testID="kamera-acilamadi">
+      <VideoOff color={colors.textTertiary} size={styles.simge.width * 2} />
+      <Text style={styles.metin}>{Platform.OS !== "web" ? t("ai.canli.kameraAcilamadi.telefon") : reason === "denied" ? t("ai.canli.kameraAcilamadi.izin")
+        : reason === "missing" ? t("ai.canli.kameraAcilamadi.yok") : t("ai.canli.kameraAcilamadi.mesgul")}</Text>
+      <Button variant="secondary" label={t("ortak.tekrarDene")} onPress={onRetry} testID="kamera-tekrar" />
     </View>
   );
 }
@@ -2572,6 +2600,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
               cameraRef={cameraRef}
               facing={facing}
               onFlip={() => setFacing((f) => (f === "back" ? "front" : "back"))}
+              onFailed={() => setCanliDurum(null)}
               sonKareB64={result?.image_base64 || null}
               sonKareYasMs={sonKareZamani != null ? simdi - sonKareZamani : null}
               rozet={t("ai.canli.kameraAktif")}
@@ -3064,13 +3093,18 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
 function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yukseklik: number }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  if (!c.isLive) return null;
+  const [failed, setFailed] = useState<CameraFailure | null>(null);
+  const { isLive } = c;
+  useEffect(() => { if (!isLive) setFailed(null); }, [isLive]);
+  if (!isLive) return null;
   const image_base64 = c.onizleme;
   return (
     <>
       <View style={[styles.kameraCercevesi, { height: yukseklik }]} testID="em-canli-kutusu">
         <View style={styles.kameraAlani}>
-          {!c.kabin ? <CameraView ref={c.cameraRef} style={styles.kameraGoruntusu} facing={c.facing} /> : image_base64 ? (
+          {failed ? <KameraAcilamadi reason={failed} onRetry={() => setFailed(null)} /> : !c.kabin ? (
+            <CameraView ref={c.cameraRef} style={styles.kameraGoruntusu} facing={c.facing} onMountError={(e) => setFailed(cameraFailure(e))} />
+          ) : image_base64 ? (
             <Image
               source={{ uri: `data:image/jpeg;base64,${image_base64}` }}
               style={styles.kameraGoruntusu}
@@ -3084,12 +3118,16 @@ function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yuk
               <Text style={styles.metin}>{t("ai.canli.kabinAciliyor")}</Text>
             </View>
           )}
-          <CanliRozeti metin={c.kabin ? t("ai.canli.kabinRozet") : t("ai.canli.kameraAktif")} />
-          {c.kabin ? null : <KamerayiCevir onPress={c.cevir} />}
-          <CanliYasi ms={c.sonKareYasMs} />
+          {failed ? null : (
+            <>
+              <CanliRozeti metin={c.kabin ? t("ai.canli.kabinRozet") : t("ai.canli.kameraAktif")} />
+              {c.kabin ? null : <KamerayiCevir onPress={c.cevir} />}
+              <CanliYasi ms={c.sonKareYasMs} />
+            </>
+          )}
         </View>
       </View>
-      {c.durum ? <CanliDurumSatiri durum={c.durum} jeton={c.jeton} /> : null}
+      {c.durum && !failed ? <CanliDurumSatiri durum={c.durum} jeton={c.jeton} /> : null}
       {/* T3 · Y192: analiz hızı (hedef) — en çok 1 kare/sn (jeton kare tavanı); gerçekleşen hız analiz süresiyle sınırlıdır. */}
       <Segmented
         label={t("ai.canli.hizEtiket")}
@@ -4911,6 +4949,7 @@ function CatOrganModule() {
             cameraRef={cameraRef}
             facing={facing}
             onFlip={() => setFacing((f) => (f === "back" ? "front" : "back"))}
+            onFailed={() => setCanliDurum(null)}
             sonKareB64={result?.image_base64 || null}
             sonKareYasMs={sonKareZamani != null ? simdi - sonKareZamani : null}
             rozet={result ? t("ai.organ.rozet", { count: result.n_organs ?? 0 }) : t("ai.organ.rozetAraniyor")}

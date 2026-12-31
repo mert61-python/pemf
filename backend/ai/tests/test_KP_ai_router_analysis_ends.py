@@ -847,12 +847,13 @@ def test_histopath_indirici_HATASINDA_modul_yani_yola_duser_gecici_dosya_silinmi
 # ───────────────────────────── scratch ─────────────────────────────
 
 
-def test_scratch_servis_422_JSON_hata_metni_AYNEN_iletilir(istemci, monkeypatch):
-    """GPU servisi 422 {'error': …} → uç 422 + aynı metin (jenerik 500 değil)."""
-    istekler = _servis(monkeypatch, lambda r: httpx.Response(422, json={"error": "pixel_mm aralık dışı"}))
-    r = istemci.post("/api/ai/vision/scratch", data={"image_base64": _b64(_jpg())})
-    assert r.status_code == 422 and r.json()["detail"] == "pixel_mm aralık dışı"
-    assert istekler[0]["yol"] == "/infer/scratch"
+def test_scratch_service_422_text_goes_to_the_log_not_to_the_user(istemci, monkeypatch, caplog):
+    """GPU servisi 422 {'error': …} → uç 422 + kullanıcının dilinde metin; servisin iç iletisi yalnız günlükte."""
+    istekler = _servis(monkeypatch, lambda r: httpx.Response(422, json={"error": "pixel_mm out of range"}))
+    with caplog.at_level("WARNING"):
+        r = istemci.post("/api/ai/vision/scratch", data={"image_base64": _b64(_jpg())})
+    assert r.status_code == 422 and r.json()["detail"] == ceviri.t("ai.hata.gecersizParametre")
+    assert istekler[0]["yol"] == "/infer/scratch" and "pixel_mm out of range" in caplog.text
 
 
 def test_scratch_servis_422_govdesi_JSON_DEGILSE_gecersiz_parametre_metni(istemci, monkeypatch):

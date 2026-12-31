@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.row_id import QueryNumber
 from pemf_backend.database.patient_database import get_patient_database
 from pemf_backend.database.profile import istek_profili
 from pemf_backend.security.module_gate import access_required
@@ -72,7 +73,7 @@ def _db_siz_liste_iletisi() -> str:
 
 
 @router.get("/api/patients")
-def get_all_patients(request: Request, limit: int = 0, offset: int = 0):
+def get_all_patients(request: Request, limit: QueryNumber = 0, offset: QueryNumber = 0):
     """Hastaları döndürür. Pagination (audit B-8.2): limit>0 ile sayfalanır (offset kaydırır);
     limit=0 → HEPSİ (geriye uyumlu — eski istemci parametre göndermez). Yanıt: {status,data,total}."""
     _enforce_patient_auth(request)

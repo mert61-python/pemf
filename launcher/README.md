@@ -52,6 +52,7 @@ npx @tauri-apps/cli build         # cargo + NSIS
 - **npm ile derlenmez** (app'te build package.json yok) → `npx @tauri-apps/cli build` (cargo).
 - **AYRI yayınlanır:** runtime katmanı (`base-app.zip`/`base-deps.zip`)/APK republish launcher binary'yi güncellemez.
 - `withGlobalTauri: true` ve **E-stop-önce-kill** davranışını bozma (güvenlik + UI donması).
+- **Sayfanın tek izni olay dinlemektir** (`app/capabilities/launcher-window.json`, yalnız `main` penceresi). Dosya silinirse «pencere açıldı» ve «kart yazılıyor» olayları sessizce düşer; izin eklemek `test_C0_launcher_contract_list.py`'de gerekçe ister. İlerleme olayla değil `get_progress` yoklamasıyla okunur.
 - **Bloklayan komutları senkron yapma:** Tauri komut varsayılanı `Blocking`'dir (gövde IPC/olay-döngüsü thread'inde koşar) → ağ/E-stop içeren komutlar `async fn` + `spawn_blocking` olmalı. `fetch_profiles` ve `uninstall` bu yüzden async'e taşındı.
 - **Çevrimdışı erişilebilirlik (tıbbi):** internet yokken kurulu cihaz açılabilmeli. Kayıtlı oturum "süresi dolmuş" olsa bile kullanıcı kilitlenmez; yalnız sunucu jetonu **açıkça reddederse** (`SessionRevoked`) kayıt silinir. Kayıtlı oturum yoksa daha önce bu bilgisayarda doğrulanmış hesap e-posta + şifreyle açılır (`offline_account.rs`); şifre boşken program hesapsız başlar.
 - Supabase host'unu `net::ALLOWED_HOSTS`'a **EKLEME** (o liste imzasız setup indirme yetkisi demektir).

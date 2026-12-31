@@ -30,7 +30,7 @@ import { colors } from "@/theme/tokens";
 import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
 import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/fieldRead";
 import { profilSozlugu } from "@/utils/profileTerms";
-import { readStatistics, readSummary, type SessionReport } from "@/utils/sessionReport";
+import { readStatistics, readSummary, runningSessions, type SessionReport } from "@/utils/sessionReport";
 
 /** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; kancanın kendisi her çizimde çağrılır. */
 function useEtkinProfil(): UserMode {
@@ -110,9 +110,11 @@ export function KpiDashboardScreen() {
     .reduce((sum, c) => sum + bobinGucuW(c.currentA), 0);
 
   const unknown = failed ? "—" : "…";
-  const rate = report && report.total > 0 ? t("ai.ortak.yuzde", { deger: Math.round((report.completed / report.total) * 100) }) : "—";
+  const going = report ? runningSessions(report) : 0;
+  const ended = report ? report.total - going : 0; // süren seans tamamlanma oranını düşürmez
+  const rate = report && ended > 0 ? t("ai.ortak.yuzde", { deger: Math.round((report.completed / ended) * 100) }) : "—";
   const stats = [
-    { label: terms.raporToplam, value: report ? String(report.total) : unknown },
+    { label: terms.raporToplam, value: report ? String(report.total) : unknown, unit: going > 0 ? t("ana.kpi.suruyor", { n: going }) : undefined },
     { label: t("ana.kpi.tamamlanmaOrani"), value: report ? rate : unknown },
     { label: t("ana.kpi.ortSure"), ...(report ? averageDuration(t, report) : { value: unknown }) },
     { label: t("ana.kpi.durdurulanIptal"), value: report ? String(report.stopped ?? "—") : unknown },

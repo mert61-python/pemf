@@ -181,7 +181,7 @@ def _yas_yili(deger) -> float | None:
     """Kayıttaki yaş, YIL olarak: sayı ya da birimiyle yazılmış metin ("2 yıl", "6 ay", "1 yıl 3 ay"). Okunamayan / negatif → None."""
     n = _kayitli_sayi(deger)
     if n is None:
-        m = _BIRIMLI_YAS.fullmatch(str(deger).strip().lower())
+        m = _BIRIMLI_YAS.fullmatch(deger.strip().lower()) if isinstance(deger, str) else None
         if m and any(m.groups()):
             yil, ay = (float((g or "0").replace(",", ".")) for g in m.groups())
             n = math.floor((yil + ay / 12) * 100 + 0.5) / 100
@@ -673,6 +673,8 @@ class PDFReportGenerator:
             self._add_patient_treatment_history(story, patient_sessions)
             self._add_footer(story, arastirma=arastirma)
             return self._build_pdf(story, output_path, "Hasta raporu")
+        except (NoSessions, AmbiguousPatient):
+            raise  # arıza değil: ucun yanıtı nedenini yazar
         except Exception as e:
             self.logger.error(f"Hasta raporu oluşturma hatası: {e}")
             raise
@@ -952,7 +954,7 @@ class PDFReportGenerator:
             saniye=_seans_saniyesi(details),
         )
 
-        session_table = _tablo(self._uzunlari_sar(rows, 9, 6 * cm), colWidths=[4 * cm, 6 * cm])
+        session_table = _tablo(self._uzunlari_sar(rows, 9, 7 * cm), colWidths=[4 * cm, 7 * cm])
         session_table.setStyle(
             TableStyle(
                 [
@@ -1461,7 +1463,7 @@ class PDFReportGenerator:
 
     def _uzunlari_sar(self, satirlar, punto: int, en: float) -> list:
         """İki sütunlu bilgi tablosunda `en`e sığmayan değer alt satıra iner (uzun hasta adı hücreden taşıp sayfa kenarında kesiliyordu)."""
-        yazi = getattr(self, 'unicode_font', 'Helvetica')
+        yazi = self.unicode_font
         stil = ParagraphStyle('BilgiDegeri', fontName=yazi, fontSize=punto, leading=punto * 1.2)
         return [
             [etiket, Paragraph(_esc(deger), stil)]

@@ -145,7 +145,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // GK6 YENİ-A4: telefon uygulamasında pencere açıkken ileti en üstteki pencerenin içinde çizilir.
-  const inWindow = useTopWindow() !== null && Platform.OS !== "web";
+  const topWindow = useTopWindow();
+  const inWindow = topWindow !== null && Platform.OS !== "web";
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
@@ -166,7 +167,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (current) setLifted({ id: toastId, by: liftOverStops({ top: box.top + liftRef.current, height: box.height }, stops, STOP_BAR_GAP, insets.top) });
     });
     return () => { current = false; };
-  }, [toastId, altBosluk, tostYukseklik, insets.top]);
+  }, [toastId, altBosluk, tostYukseklik, insets.top, topWindow]); // pencere açılınca / kapanınca yeniden: soru, ileti dururken de gelebilir
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
   // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın

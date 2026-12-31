@@ -29,12 +29,14 @@ function Bar() {
 
 let s: Sahne;
 const el = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
-/** Çubuğun eni `have`, içindekilerin istediği en `need`. */
-async function measure(have: number, need: number) {
+let fullFont = 0;
+/** Çubuğun eni `have`, içindekilerin tam boy yazıyla istediği en `need`; `fixed` px'i yazıyla küçülmez (boşluklar). */
+async function measure(have: number, need: number, fixed = 0) {
+  fullFont ||= font("Ana Ekran");
   Object.defineProperty(el("bar"), "clientWidth", { value: have, configurable: true });
-  Object.defineProperty(el("bar"), "scrollWidth", { value: need, configurable: true });
+  Object.defineProperty(el("bar"), "scrollWidth", { get: () => fixed + (need - fixed) * (font("Ana Ekran") / fullFont), configurable: true });
   await act(async () => { layout(have); });
-  await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+  for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
 }
 /** Satır içi değer önce: jsdom hesaplanmış stili önbelleğe alır, sonradan değişen satır içi değeri görmez. */
 const font = (id: string) => {
@@ -62,8 +64,13 @@ it("KRİTİK: sığmazsa bütün adlar sığana dek birlikte küçülür; ray et
   expect(font("Ana Ekran") / full).toBeCloseTo(0.95, 5);
   expect(font("Deney")).toBe(font("Ana Ekran"));
   expect([whole("Ana Ekran"), whole("ray"), font("ray")]).toEqual([true, false, rail]);
-  await measure(320, 330); // küçülünce hâlâ taşıyorsa bir daha
-  expect(font("Ana Ekran") / full).toBeCloseTo(0.92, 5);
+});
+
+it("KRİTİK: boşluklar küçülmediği için hâlâ taşıyorsa, yeni yerleşim olayı gelmeden bir daha küçülür (İngilizce Araştırma, 320 px)", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 376, 80);
+  expect(el("bar").scrollWidth).toBeLessThanOrEqual(320);
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.81, 5);
 });
 
 it("KRİTİK: 0,7 kattan küçüğü gerekirse küçültmez, bölünmeye izin verir: çubuktan taşan düğmeye basılamazdı", async () => {
@@ -89,4 +96,14 @@ it("telefon uygulamasında ölçüm yapılmaz (yazıyı sistem küçültür)", a
   (Platform as { OS: string }).OS = os;
   await s.ciz(<Bar />); // o arada tutulan bir oran olsaydı burada görünürdü
   expect(font("Ana Ekran")).toBe(full);
+});
+
+it("çubuk ölçümden önce ekrandan kalkarsa (çıkış yapıldı) hata çıkmaz", async () => {
+  const failed = jest.fn();
+  window.addEventListener("error", failed);
+  await act(async () => { layout(320); });
+  s.sok();
+  await new Promise((done) => setTimeout(done, 60));
+  window.removeEventListener("error", failed);
+  expect(failed).not.toHaveBeenCalled();
 });

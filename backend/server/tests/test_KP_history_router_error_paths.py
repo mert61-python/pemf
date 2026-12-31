@@ -109,6 +109,16 @@ def test_SEANS_PDF_uretici_DISK_DOLU_507_rapor_dizini_olusur(o):
     assert istenen == [([1, 2], "temp_reports", True)]
 
 
+@pytest.mark.parametrize("session_ids", ["1,x", ",", " , "])
+def test_pdf_request_without_a_usable_session_number_is_refused(o, session_ids):
+    """Seans numarası okunamayan ya da hiç olmayan PDF isteği → 400 `gecmis.hata.gecersizSessionIds`; rapor üretilmez."""
+    uretilen: list = []
+    o.pdf.append(SimpleNamespace(generate_session_report=lambda **k: uretilen.append(k)))
+    r = o.c.get("/api/history/export_pdf", params={"session_ids": session_ids})
+    assert uretilen == []
+    assert (r.status_code, r.json()["detail"]) == (400, _tr("gecmis.hata.gecersizSessionIds"))
+
+
 def test_CSV_gecersiz_kimlik_listesi_400_duz_metin(o):
     """`session_ids=1,x` → 400 `text/plain`, gövde `gecmis.hata.gecersizSessionIds`."""
     r = o.c.get("/api/history/export_csv", params={"session_ids": "1,x"})
@@ -217,9 +227,9 @@ def test_NOT_guncelleme_DB_de_DUSERSE_500(o, monkeypatch):
 
 
 def test_AYRINTI_olmayan_seans_404_DB_hatasi_500(o, monkeypatch):
-    """Olmayan seans → GET /{id}/details 404 "Session not found" (500'e çevrilmez); `get_session_details` OperationalError → 500."""
+    """Olmayan seans → GET /{id}/details 404 `seansYok` (500'e çevrilmez); `get_session_details` OperationalError → 500."""
     r = o.c.get("/api/history/987654/details")
-    assert (r.status_code, r.json()["detail"]) == (404, "Session not found")
+    assert (r.status_code, r.json()["detail"]) == (404, _tr("gecmis.hata.seansYok"))
     monkeypatch.setattr(o.tdb, "get_session_details", _patla(sqlite3.OperationalError("database is locked")))
     r = o.c.get("/api/history/1/details")
     assert (r.status_code, r.json()["detail"]) == (500, _tr("gecmis.hata.islemBasarisiz"))
@@ -233,14 +243,13 @@ def test_BOBIN_CSV_DB_hatasi_500(o, monkeypatch):
 
 
 def test_TEK_SEANS_var_200_yok_404_DB_hatasi_500(o, monkeypatch):
-    """GET /api/history/{id}: var olan seans → 200 ve gövde DB'nin ayrıntısıyla aynı kimlik/hasta; olmayan → 404 "Session not
-    found" (500'e çevrilmez); DB OperationalError → 500 `islemBasarisiz`."""
+    """GET /api/history/{id}: var olan seans → 200 ve gövde DB'nin ayrıntısıyla aynı kimlik/hasta; olmayan → 404 `seansYok` (500'e çevrilmez); DB OperationalError → 500 `islemBasarisiz`."""
     sid = _seans(o.tdb, "Boncuk")
     r = o.c.get(f"/api/history/{sid}")
     assert r.status_code == 200
     assert (r.json()["id"], r.json()["patient_name"]) == (sid, "Boncuk")
     r = o.c.get("/api/history/987654")
-    assert (r.status_code, r.json()["detail"]) == (404, "Session not found")
+    assert (r.status_code, r.json()["detail"]) == (404, _tr("gecmis.hata.seansYok"))
     monkeypatch.setattr(o.tdb, "get_session_details", _patla(sqlite3.OperationalError("database is locked")))
     r = o.c.get(f"/api/history/{sid}")
     assert (r.status_code, r.json()["detail"]) == (500, _tr("gecmis.hata.islemBasarisiz"))

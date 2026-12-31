@@ -17,7 +17,7 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
-import { latchNotice, startLockReason } from "@/services/latchNotice";
+import { boardMissingReason, latchNotice, startLockReason } from "@/services/latchNotice";
 import { sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
@@ -2002,9 +2002,9 @@ export function AiProPanel({
   fantomKalinligiYokRef.current = fantomKalinligiYok;
   /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
-  /** 2.4.5 #9: cihaz kilitliyken Başlat ve «Onayla ve Başlat» sönük (karar her çizimde canlı durumdan). Yalnız analiz yapan düğme, «Hazırlığı
+  /** 2.4.5 #9 · YE-3: cihaz kilitliyken ya da kart takılı değilken Başlat ve «Onayla ve Başlat» sönük (karar her çizimde canlı durumdan). Yalnız analiz yapan düğme, «Hazırlığı
    *  durdur» ve Durdur kilide bağlanmaz. */
-  const startLock = startLockReason(snapshot?.estopMandali);
+  const startLock = startLockReason(snapshot?.estopMandali) ?? boardMissingReason(snapshot, { wsConnected: wsConnected !== false, haveRealData });
   const locked = startLock !== null && !kediSurusKapali;
   const baslatKapali = !running && (arastirmaMobilKapali || locked || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
   /** Hazırlığın TEK çıkışı (UX-084): ana düğme "Hazırlığı durdur" olur; kedide de (eskiden pasif görünümlü "Hazırlanıyor…" düğmesi basınca

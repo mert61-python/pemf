@@ -9,7 +9,11 @@ Kapı: backend/server/tests/test_temp_files_fail_at_once.py"""
 from __future__ import annotations
 
 import os
+import time
 import uuid
+
+#: Hedefi o anda okuyan ya da değiştiren birinin beklendiği en uzun süre.
+REPLACE_WAIT_S = 1.0
 
 
 def _name(folder, prefix: str, suffix: str) -> str:
@@ -27,3 +31,17 @@ def new_temp_folder(folder, *, prefix: str = "") -> str:
     path = _name(folder, prefix, "")
     os.mkdir(path, 0o700)
     return path
+
+
+def replace_when_free(source, target) -> None:
+    """`os.replace`, ama Windows «dosya kullanımda» derse (aynı anda ikinci yazma, okuyan istek) kısa aralıklarla yeniden dener; süre dolarsa hata
+    yükselir. Yazma izni olmayan klasör buraya gelmez: geçici dosyanın kendisi açılamaz."""
+    deadline = time.monotonic() + REPLACE_WAIT_S
+    while True:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+        time.sleep(0.02)

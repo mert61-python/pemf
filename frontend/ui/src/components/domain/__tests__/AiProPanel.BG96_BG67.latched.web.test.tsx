@@ -279,6 +279,20 @@ describe("2.4.5 #9 — cihaz kilitliyken AI Pro başlatma düğmeleri sönük, n
     expect([off(u, START), u.queryAllByText(REASON()).length]).toEqual([false, 0]);
   });
 
+  it("KRİTİK SIRA (YE-3): kart çıkınca Başlat söner ve nedeni yazar, takılınca döner", async () => {
+    const MISSING = i18n.t("ana.cihaz.bulunamadi");
+    mockStatus = { ...IDLE };
+    const u = await open();
+    await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
+    await live(u, { snapshot: { stm: "warning", estopMandali: { aktif: false } } });
+    expect([off(u, START), u.queryAllByText(MISSING).length]).toEqual([true, 1]);
+    mockPost.mockClear();
+    await act(async () => { fireEvent.press(u.getByLabelText(START)); });
+    expect(mockPost).not.toHaveBeenCalled();
+    await live(u, { snapshot: ON });
+    expect([off(u, START), u.queryAllByText(MISSING).length]).toEqual([false, 0]);
+  });
+
   it("KRİTİK: öneri penceresi açıkken kilit gelirse onay söner ve nedeni yazar, Reddet açık kalır; kilit açılınca onay döner", async () => {
     mockStatus = { ...IDLE };
     const u = await open();

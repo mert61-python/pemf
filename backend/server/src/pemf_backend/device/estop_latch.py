@@ -75,7 +75,7 @@ NESIL_MESAJI = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sü
 
 KAYIP_MESAJI = "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi."
 
-DURAKLATMA_MESAJI = "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez."
+DURAKLATMA_MESAJI = "AI Pro sürüşü kayıp nedeniyle duraklatıldı — siz Sürdür'e basmadan bobin sürülmez."
 
 KAPANIS_MESAJI = "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor)."
 

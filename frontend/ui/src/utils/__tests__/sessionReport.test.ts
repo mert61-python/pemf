@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Raporlar'ın sayıları: sunucu yanıtı → ekranın çizdiği özet. Eksik / bozuk alan ne çökertir ne de uydurma sayı üretir. */
-import { barHeight, dayLabel, modeShares, monthSpan, readStatistics, readSummary } from "@/utils/sessionReport";
+import { barHeight, dayLabel, modeShares, monthSpan, readStatistics, readSummary, runningSessions } from "@/utils/sessionReport";
 import { ayAdi } from "@/utils/dateFormat";
 
 describe("readSummary", () => {
@@ -69,4 +69,9 @@ describe("barHeight — taban SIFIR (küçük fark büyük görünmez)", () => {
     expect(barHeight(0, 0, 168)).toBe(0);
   });
   it("çok küçük pay da görünür (en az 2 px)", () => expect(barHeight(1, 500, 168)).toBe(2));
+});
+
+it("süren seans: toplamda var, ne tamamlandı ne durduruldu; durdurulan bilinmiyorsa iddia edilmez, eksiye düşmez", () => {
+  const report = (total: number, completed: number, stopped: number | null) => ({ total, completed, stopped, averageMinutes: 0, days: [], modes: [] });
+  expect([report(5, 3, 1), report(4, 3, 1), report(9, 3, null), report(3, 3, 1)].map(runningSessions)).toEqual([1, 0, 0, 0]);
 });

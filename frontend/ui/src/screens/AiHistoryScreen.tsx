@@ -201,7 +201,10 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       setHasMore(data.length === AI_HISTORY_LIMIT); // tam sayfa → daha fazlası olabilir
     } else setError(true);
     setLoading(false);
+    return res.status === "success";
   }, []);
+  /** «Yenile»: liste aynı kalınca basıldığı anlaşılmıyordu (YE-6). Okunamazsa nedenini liste yazar. */
+  const reload = async () => { if (await load()) emitToast(t("ortak.guncellendi"), "success"); };
   const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti
   useRetryOnReconnect(error, load);
 
@@ -555,7 +558,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ...(modullerMenude ? secenekler("module", modulSecenekleri, filter, setFilter) : []),
   ];
   const secKipi = { label: t("hasta.liste.sec"), accessibilityLabel: t("ai.gecmis.secimKipiEtiketi"), icon: <ListChecks />, onPress: secim.secimModunuDegistir };
-  const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void load(), testID: "ai-yenile" };
+  const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void reload(), testID: "ai-yenile" };
   // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Geçmişi Sil" yalnız Seç kipinde.
   const aracSatiri = evSahibi ? (
     <View style={s.ownerBar}>

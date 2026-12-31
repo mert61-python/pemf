@@ -101,3 +101,31 @@ def test_masking_uses_the_same_marks():
         False,
     ]
     assert (removed_value.name_text(None), removed_value.note_text("uyudu")) == (None, "uyudu")
+
+
+REACTIONS = {"en": "Calmed, Slept — sağ bacak", "tr": "Sakinleşti, Uyudu — sağ bacak"}
+
+
+@pytest.mark.parametrize("lang", ["en", "tr"])
+def test_the_animals_reaction_is_written_in_the_reports_language(o, speak, monkeypatch, lang):  # noqa: F811
+    """Tepki kayda Türkçe yazılır; İngilizce rapor ve CSV «Sakinleşti» diyordu. Serbest yazı çevrilmez."""
+    from pemf_backend.api import history_router
+
+    sid = o.db.start_session(treatment_mode="Manuel", patient_name="Pamuk")
+    o.db.end_session(sid, duration_minutes=3, patient_notes=REACTIONS["tr"], session_status="completed")
+    path, _story = _rapor(o, [sid], lang)
+    assert REACTIONS[lang] in " ".join(_pdf_metni(path).split())
+    speak(lang)
+    monkeypatch.setattr(history_router, "_masaustune_yazilir_mi", lambda *a: False)
+    rows = history_router.export_csv(session_ids=str(sid), kaydet=0, db=o.db).body.decode("utf-8-sig")
+    assert REACTIONS[lang] in rows
+
+
+def test_only_a_known_reaction_is_translated(speak):
+    from pemf_backend.common.removed_value import note_text
+
+    speak("en")
+    every = "Sakinleşti, Hareket etti, Uyudu, Endişeli, Tepki yok, Rahatsızlık"
+    assert note_text(every) == "Calmed, Moved around, Slept, Anxious, No reaction, Discomfort"
+    for note in ("Uyudu, iştahı yerinde — not", "Boncuk — Uyudu", "", None):
+        assert note_text(note) == note

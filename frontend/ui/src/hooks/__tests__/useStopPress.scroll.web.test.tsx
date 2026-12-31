@@ -11,6 +11,8 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 
 import React, { act } from "react";
 import { Pressable, TouchableOpacity } from "react-native";
+import { House } from "lucide-react-native";
+import { ShellNavButton } from "@/components/ui/ShellNavButton";
 import { Sahne } from "@/context/__tests__/operatorRig";
 import { useStopPress } from "@/hooks/useStopPress";
 import { click, CLICK_WAIT_MS, pass, SETTLE_MS, tap, tapWhileScrolling, touch } from "./scrollTapRig";
@@ -183,4 +185,22 @@ it("durdurma olmayan düğmede (kapalı) ek yol yoktur", async () => {
   expect(stop).not.toHaveBeenCalled();
   await click(el);
   expect(stop).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK: sayfa savrulurken alt menüye ilk dokunuş da ekranı açar (40 denemenin 20'sinde açılmıyordu); `click` geldiyse bir kez", async () => {
+  const el = await draw(<ShellNavButton label="dur" icon={House} active={false} place="bottom" onPress={stop} testID="menu-control" />);
+  await tapWhileScrolling(el);
+  expect(stop).toHaveBeenCalledTimes(1);
+  await tap(el);
+  await click(el);
+  await pass(SETTLE_MS);
+  expect(stop).toHaveBeenCalledTimes(2);
+  await act(async () => { touch(el, "touchstart"); touch(el, "touchmove", 100, 60); touch(el, "touchend", 100, 40); });
+  await pass(SETTLE_MS);
+  expect(stop).toHaveBeenCalledTimes(2); // parmak menüden savurdu: ekran değişmez
+});
+
+it("KARŞIT: bilgisayarın kenar menüsünde ek yol yoktur", async () => {
+  await tapWhileScrolling(await draw(<ShellNavButton label="dur" icon={House} active={false} place="sidebar" onPress={stop} testID="menu-control" />));
+  expect(stop).not.toHaveBeenCalled();
 });

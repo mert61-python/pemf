@@ -379,7 +379,7 @@
     "maskeOnay": "Anladım, maskelemeyi başlat",
     "maskeOnayEtiketi": "Geri dönüşsüz maskelemeyi onayla ve başlat",
     "maskeSoru": "Adlar kalıcı olarak maskelensin mi?",
-    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta ve operatör adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
+    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta ve hekim adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
     "oncekiOnayEski": "Önceki onay hangi süreye verildiğini taşımıyor (eski sürüm); yeni onay gerekiyor.",
     "oncekiOnaySure": "Önceki onay {{gun}} günlük süre içindi; süre ya da maskeleme kapsamı değiştiği için yeni onay gerekiyor.",
     "saatOnay": "Saat doğru, saklamayı sürdür",
@@ -394,7 +394,7 @@
     "anonimOnayli": "Anonimleştirme onaylı — {{gun}} gün (5 yıl) seans yapılmayan hasta ve örnek kayıtları otomatik anonimleştirilir.",
     "maskeBekleyen_one": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
     "maskeBekleyen_other": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
-    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta, örnek ve operatör adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
+    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta, örnek ve kişi adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
     "sonTur": " Son tur: {{zaman}} — {{sayi}} kayıt."
   },
   "servis": {

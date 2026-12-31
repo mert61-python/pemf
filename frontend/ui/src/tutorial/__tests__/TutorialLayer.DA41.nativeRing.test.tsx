@@ -73,6 +73,7 @@ it("KRİTİK SIRA: düğme sonradan çizilir → önce adı söylenir, bulununca
   await act(async () => void o!.ileri());
   expect([halka(u), ad(u), mockBul.mock.calls]).toEqual([null, null, [["b"]]]);
   await act(async () => void fireEvent.press(u.getByTestId("ogretici-atla")));
+  await sure(500); // balon çift basış için kısa süre yerinde kalır
   mockBul.mockClear();
   await sure(1200);
   expect([u.queryAllByTestId("ogretici-halka-katmani").length, mockBul.mock.calls.length]).toEqual([0, 0]);

@@ -74,8 +74,8 @@ def test_temp_file_is_open_new_and_named_as_asked(tmp_path):
     paths = []
     for _ in range(3):
         fd, path = new_temp_file(tmp_path, prefix=".a-", suffix=".x")
-        with os.fdopen(fd, "wb") as f:
-            f.write(b"a\nb")
+        os.write(fd, b"a\nb")  # `fdopen` satır sonunu kendisi korur; ham yazıda bayrak korur
+        os.close(fd)
         assert Path(path).read_bytes() == b"a\nb", "satır sonu değişti"
         paths.append(path)
     assert len(set(paths)) == 3 and all(Path(p).name.startswith(".a-") and p.endswith(".x") for p in paths)
@@ -202,3 +202,41 @@ def test_COUNTER_a_permission_fault_elsewhere_is_not_blamed_on_the_data_folder(d
         sqlite3.OperationalError("database is locked"),
     ]
     assert [user_errors.data_folder_not_writable(e) for e in others] == [False] * 3
+
+
+def test_CRITICAL_two_language_presses_at_once_are_both_saved(tmp_path, monkeypatch):
+    """YE-8: «English»a hızlı iki basış — iki yazma aynı dosyayı aynı anda değiştirince Windows ikincisini reddediyor, istek 503 veriyordu."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from pemf_backend.common import translate
+
+    monkeypatch.setattr(translate, "_veri_koku", lambda: tmp_path)
+    with ThreadPoolExecutor(8) as pool:
+        written = list(pool.map(translate.cihaz_dili_yaz, ["en", "tr"] * 60))
+        read = list(pool.map(lambda _: translate.cihaz_dili_ayarli_mi(), range(60)))
+    assert written == ["en", "tr"] * 60 and set(read) <= {"en", "tr"}
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+@pytest.mark.parametrize("busy_for,saved", [(3, True), (10**9, False)])
+def test_a_busy_file_is_waited_for_a_moment_only(tmp_path, monkeypatch, busy_for, saved):
+    from pemf_backend.common import temp_files
+
+    (tmp_path / "new").write_text("yeni")
+    real, calls = os.replace, []
+
+    def replace(a, b):
+        calls.append(a)
+        if len(calls) <= busy_for:
+            raise PermissionError(13, "Erişim engellendi")
+        real(a, b)
+
+    monkeypatch.setattr(temp_files.os, "replace", replace)
+    monkeypatch.setattr(temp_files, "REPLACE_WAIT_S", 0.3)
+    if saved:
+        temp_files.replace_when_free(tmp_path / "new", tmp_path / "old")
+        assert (tmp_path / "old").read_text() == "yeni" and len(calls) == 4
+    else:
+        with pytest.raises(PermissionError):
+            temp_files.replace_when_free(tmp_path / "new", tmp_path / "old")
+        assert not (tmp_path / "old").exists()

@@ -31,6 +31,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { CircleQuestionMark, Info, Trash2, TriangleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { registerOwnStop } from "@/components/ui/ownStops";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -126,6 +127,10 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
   };
   const shown = useHeldAfterPress(ust ?? null);
   const uyari = shown?.tur === "uyari";
+  // Kısa ileti sorunun düğmelerini örtmesin: çok kısa pencerede «Sil» 3–4 sn görünmüyor, dokunuş yine ona gidiyordu.
+  const answers = useRef<View>(null);
+  const open = shown !== null;
+  useEffect(() => (open ? registerOwnStop(answers) : undefined), [open]);
   const deletes = shown?.tehlikeli === true && shown.onayEtiketi === t("ortak.sil");
 
   return (
@@ -145,7 +150,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
             </View>
           }
           footer={
-            <View style={s.actions}>
+            <View ref={answers} style={s.actions}>
               {uyari ? null : (
                 <View style={s.action}>
                   <Button label={shown.vazgecEtiketi ?? t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(shown, false)} testID="onay-penceresi-vazgec" />

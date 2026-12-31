@@ -9,7 +9,8 @@
     "gercekDegil": "Cannot connect to the device — the values shown are NOT REAL.",
     "otomatikEslesti": "Device paired automatically",
     "secenekleriAc": "Open device connection options",
-    "yenile": "Refresh connection"
+    "yenile": "Refresh connection",
+    "yenileniyor": "Refreshing the connection…"
   },
   "bildirim": {
     "baslik": "Notifications",

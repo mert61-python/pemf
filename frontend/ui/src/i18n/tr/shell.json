@@ -9,7 +9,8 @@
     "gercekDegil": "Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.",
     "otomatikEslesti": "Cihaz otomatik eşleştirildi",
     "secenekleriAc": "Cihaza bağlanma seçeneklerini aç",
-    "yenile": "Bağlantıyı yenile"
+    "yenile": "Bağlantıyı yenile",
+    "yenileniyor": "Bağlantı yenileniyor…"
   },
   "bildirim": {
     "baslik": "Bildirimler",

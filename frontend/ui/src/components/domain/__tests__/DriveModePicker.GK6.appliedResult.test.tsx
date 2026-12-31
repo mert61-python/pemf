@@ -78,3 +78,12 @@ test("KARŞIT: gönderilemeyen seçimin uyarısı sürüş başlayınca kalkmaz"
   u.rerender(ciz(bobinler(true, {}, {})));
   expect(screen.getByTestId("surus-kipi-sonuc")).toHaveTextContent(uyari);
 });
+
+test("KRITIK: sonuç basılan düğmelerin ÜSTÜNDE yazar; altta kalınca kısa ekranda görünmüyordu (YE-9 ile aynı kusur)", async () => {
+  const u = render(ciz(bobinler(false, {})));
+  await act(async () => { fireEvent.press(screen.getByLabelText("Tüm bobinleri unipolar sür")); });
+  const drawn = JSON.stringify(u.toJSON());
+  const [result, button] = ["surus-kipi-sonuc", "Tüm bobinleri unipolar sür"].map((x) => drawn.indexOf(x));
+  expect(result).toBeGreaterThan(0);
+  expect(result).toBeLessThan(button);
+});

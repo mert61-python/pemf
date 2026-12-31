@@ -71,6 +71,7 @@
     "ortSure": "Avg. duration",
     "sonYediGun": "Last 7 days — sessions",
     "sonYediGunKisa": "Last 7 days",
+    "suruyor": "({{n}} running)",
     "tamamlanmaOrani": "Completion",
     "tekModSatiri_one": "{{mod}} · {{count}} session",
     "tekModSatiri_other": "{{mod}} · {{count}} sessions",

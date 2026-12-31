@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 179
+   "dosyaSayisi": 183
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 78
+   "dosyaSayisi": 81
   },
   {
    "ad": "launcher-11a-ui",
@@ -626,6 +626,47 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useNavLabelFit.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/emergencyStopCount.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ageRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "^(?:{{NUMBER}}\\s*(?:yıl|yil|yaş|yas|yaşında|yasinda|yıllık|yillik|sene|years?|yrs?)(?:\\s+old)?)?[\\s,]*(?:{{NUMBER2}}\\s*(?:ay|aylık|aylik|months?|mos?)(?:\\s+old)?)?$",
+     "gerekce": "eski kaydı okuyan desen — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/attributionText.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -658,6 +699,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 #16 — metin yok"
+  },
+  "frontend/ui/src/utils/sessionReaction.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/species.ts": {
    "yuzey": "arayuz",
@@ -8113,6 +8165,10 @@
      "turler": [
       "sablon-parcasi"
      ]
+    },
+    {
+     "metin": "Operatör",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
     }
    ],
    "birlesikIstisna": [],
@@ -10580,7 +10636,16 @@
    "durum": "tamam",
    "metin": 25,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
+    },
+    {
+     "metin": "Operatör bulunamadı.",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -10873,6 +10938,39 @@
   "backend/server/src/pemf_backend/cabin/sensor_pos.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/common/row_id.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/common/session_reaction.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/common/temp_files.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
    "sira": 10,
    "durum": "tamam",
    "metin": 0,
@@ -12954,6 +13052,7 @@
      "metin": "'{{patient_name}}' adlı hasta için seans bulunamadı",
      "gerekce": "iç istisna iletisi — uç günlüğe yazıp genel 500 `gecmis.hata.islemBasarisiz` döner; kullanıcıya gitmez",
      "turler": [
+      "cagri",
       "istisna"
      ]
     },
@@ -13142,7 +13241,7 @@
      ]
     },
     {
-     "metin": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez.",
+     "metin": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — siz Sürdür'e basmadan bobin sürülmez.",
      "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek); gösterim katalogdan istek dilinde üretilir (eşlik testi `test_TE4_*`; TE-4 · Y521)",
      "turler": [
       "sabit"

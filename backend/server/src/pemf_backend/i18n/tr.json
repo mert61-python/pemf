@@ -746,7 +746,7 @@
     },
     "aiProKabinYapilandirma": "⚠️ AI Pro: kabin yapılandırması okunamıyor — hedef doğrulanamadığı için bobinler SÜRÜLMEZ. Hayvanı yeniden konumlamak çözmez: kabin yapılandırma dosyasını (kurulum) kontrol edin ya da teknik desteğe başvurun.",
     "aiProKendiligindenDurdu": "⚠️ AI Pro kendiliğinden durdu: {{neden}}. Bobinler durduruldu, seans açık. Kabini kontrol edin; ekranda sürmek için Sürdür'e, seansı bitirmek için Bitir'e basın.",
-    "aiProPlandanCikti": "Bobin {{coil}} AI Pro planından çıkarıldı — operatör durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
+    "aiProPlandanCikti": "Bobin {{coil}} AI Pro planından çıkarıldı — kullanıcı durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
     "akimGuvenilmez": "⚠️ Bobin {{coil}}: Akım ölçümü bu bobinde güvenilir değil — doz kaydına akım yazılmadı.",
     "alanDogrulanamadi": "⚠️ Kabin sensörü (MLX, kartta kanal {{coil}}) doğrulanamadı — ölçülen alan (mT) gösterilmiyor ve kayda yazılmıyor. Teknik desteğe bildirin (kod: FW-ALAN).",
     "alanDoygun": "⚠️ Kabin sensörünün (MLX, kartta kanal {{coil}}) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
@@ -855,7 +855,7 @@
     }
   },
   "estop": {
-    "duraklatmaMesaji": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez.",
+    "duraklatmaMesaji": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — siz Sürdür'e basmadan bobin sürülmez.",
     "kapanisMesaji": "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor).",
     "kayipMesaji": "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi.",
     "mandalMesaji": "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
@@ -970,6 +970,14 @@
       "bulunamadi": "Seans ya da konum kaydı bulunamadı — listeyi yenileyip yeniden deneyin.",
       "gecersiz": "Sensör konumu geçersiz: sol, ön ve yükseklik 0–100 cm arası sayı olmalı (konum bilinmiyorsa \"Serbest\"i seçin); not en çok 200 karakter.",
       "zamanDisi": "Konumun başlangıç saati seansın başlangıç–bitiş aralığında olmalı."
+    },
+    "tepki": {
+      "endiseli": "Endişeli",
+      "hareketEtti": "Hareket etti",
+      "rahatsizlik": "Rahatsızlık",
+      "sakinlesti": "Sakinleşti",
+      "tepkiYok": "Tepki yok",
+      "uyudu": "Uyudu"
     }
   },
   "guncelleme": {
@@ -1036,6 +1044,7 @@
     "cokIstek": "Cok fazla istek, biraz bekleyin",
     "diskDolu": "Diskte yer yok, işlem kaydedilemedi. Bilgisayarda yer açıp yeniden deneyin.",
     "gecersizIstek": "Geçersiz istek verisi.",
+    "istekOkunamadi": "İstek okunamadı. Uygulamanızı güncelleyip yeniden deneyin.",
     "klasoreYazilamiyor": "Veri klasörüne yazılamadı, işlem kaydedilmedi. Programı kapatıp yeniden açın; sürerse klasörün yazma izni kapalı olabilir, destek ekibine yazın.",
     "sureEnAzBirDakika": "Süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı."
   },
@@ -1066,9 +1075,9 @@
       "kayitSunucuHatasi": "Kayıt başarısız (sunucu hatası).",
       "kodYenilenemedi": "Eşleştirme kodu yenilenemedi — cihazı yeniden başlatıp tekrar deneyin; eski kod geçerli kaldı.",
       "operatorCikarmaCihazdan": "Hekim kaydı eşleşmiş telefondan ya da uzaktan silinemez.",
-      "operatorKaydedilemedi": "Operatör kaydedilemedi.",
-      "operatorKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
-      "operatorYok": "Operatör bulunamadı.",
+      "operatorKaydedilemedi": "Kişi kaydedilemedi.",
+      "operatorKilitli": "Çok fazla hatalı deneme — bu kişi geçici olarak kilitlendi.",
+      "operatorYok": "Kişi bulunamadı.",
       "pinHane": "PIN 6 haneli bir sayı olmalı.",
       "pinHatali": "PIN hatalı.",
       "sifirlamaSunucuHatasi": "Sıfırlama başarısız (sunucu hatası).",
@@ -1272,7 +1281,7 @@
       "kart_reddetti": "kart reddetti",
       "kart_zaman_asimi": "kart güvenlik zaman aşımı",
       "olcum_yavas": "konum ölçümü çok uzun sürdü",
-      "operator_acil": "operatör",
+      "operator_acil": "kullanıcı",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı",
       "uyku": "bilgisayar uykuya geçti / yanıt vermedi"
@@ -1338,7 +1347,7 @@
       "sinirRejenerasyonu": "Sinir Rejenerasyonu"
     },
     "kapanisNedeni": {
-      "operator": "operatör durdurdu"
+      "operator": "kullanıcı durdurdu"
     },
     "kimlik": {
       "guncelleEki": " Uygulamanız hekim seçimi sunmuyorsa güncelleyin.",

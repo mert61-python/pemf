@@ -21,6 +21,12 @@
     "kabinAciliyor": "Opening the cabin camera…",
     "kabinOnizleme": "Cabin camera live view",
     "kabinRozet": "CABIN CAMERA · LIVE",
+    "kameraAcilamadi": {
+      "izin": "Camera access is off. Allow desktop apps in Windows Settings › Privacy & security › Camera, then press Try Again.",
+      "mesgul": "Another program may be using the camera. Close it, then press Try Again.",
+      "telefon": "The camera could not be opened. Close the other app that is using it, then press Try Again.",
+      "yok": "No camera found. Check that the camera is plugged in, then press Try Again."
+    },
     "kameraAktif": "CAMERA ACTIVE",
     "kamerayiCevir": "Flip camera",
     "kayitNotu": "The live view and its results are not saved. To save a result, evaluate a photo.",

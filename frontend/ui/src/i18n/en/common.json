@@ -1,6 +1,8 @@
 {
   "cikis": "Sign out",
   "geri": "Back",
+  "guncellendi": "Updated.",
+  "guncellenemedi": "Could not update. Check the connection and try again.",
   "hata": {
     "agSunucu": "Network or server error.",
     "aiGecersizYanit": "The device software returned an invalid response (not JSON). Try again; if it continues, send the application logs to the support team.",

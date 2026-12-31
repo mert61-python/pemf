@@ -52,7 +52,6 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     * 10,  # KI1: İşaretleri denetle (aynı koşulla pasif)
     "frontend/ui/src/components/domain/CabinCameraCard.tsx": [("if", "ULASILAMAZ")]
     * 2,  # KP-7 B2: tara / seç kilitliyken pasif
-    "frontend/ui/src/components/domain/ObservationNotesModal.tsx": [("next", "ULASILAMAZ")],
     "frontend/ui/src/components/domain/OperatorSwitcher.tsx": [("if", "ULASILAMAZ")]
     * 3,  # KP-7 B2: PIN / ad korumaları
     "frontend/ui/src/components/domain/DriveModePicker.tsx": [("next", "SAVUNMA")],
@@ -185,10 +184,10 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 60, "SAVUNMA": 20, "PLATFORM": 2}
+        {"ULASILAMAZ": 59, "SAVUNMA": 20, "PLATFORM": 2}
     ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28 · 2.4.4 DA4: SAVUNMA 28 → 21
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43 · DB2B: 43 → 59 (pasif düğmelerin ikinci kilidi) · GK6 C19: 59 → 60
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43 · DB2B: 43 → 59 (pasif düğmelerin ikinci kilidi) · GK6 C19: 59 → 60 · 2.4.5: 60 → 59 (tepki etiketleri tablodan)
     assert set(toplam) <= set(ETIKETLER)
 
 

@@ -2,6 +2,8 @@
 /** Üst çubuktaki cihaz durumu: yazı ve nokta canlı veriden, veri geç gelince kendiliğinden döner; dokununca bağlantı yenilenir. */
 let mockLive: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockLive }));
+const mockToast = jest.fn();
+jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockToast(...a) }));
 
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
@@ -43,6 +45,7 @@ it("dar üst çubukta yalnız nokta; durum ekran okuyucuda kalır, dokununca ba�
   expect(dugme.props.accessibilityValue).toEqual({ text: T("kabuk.baglanti.cihazBagli") });
   fireEvent.press(dugme);
   expect(mockReconnect).toHaveBeenCalledTimes(1);
+  expect(mockToast.mock.calls).toEqual([["Bağlantı yenileniyor…", "info"]]); // YE-6: sağlam bağlantıda basıldığı anlaşılmıyordu
 });
 
 it("KRİTİK: kart bağlı ama yazılımı uyumsuz → nokta yeşil DEĞİL", () => {

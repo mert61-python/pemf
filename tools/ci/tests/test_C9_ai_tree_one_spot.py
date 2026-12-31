@@ -106,7 +106,7 @@ def test_KRITIK_model_VERI_adlari_ai_hub_KALIR():
 
 
 #: Model düzenindeki KLASÖR adları (dosya adı çağıran tarafta eklenir); model kökü altında aranır, kod yolu değildir.
-MODEL_KLASORLERI = {"ai_hub/odak/veri", "ai_hub/inference_cat_organ/models"}
+MODEL_KLASORLERI = {"ai_hub/odak/veri", "ai_hub/inference_cat_organ/", "ai_hub/inference_cat_organ/models"}
 
 
 def _model_adi_mi(ad: str) -> bool:

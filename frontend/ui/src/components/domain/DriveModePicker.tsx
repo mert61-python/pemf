@@ -229,6 +229,8 @@ export function DriveModePicker({
       {disabled && <Text style={s.note}>{t("kontrol.surus.seansKilitli")}</Text>}
       {!disabled && surusVar && <Text style={s.note}>{t("kontrol.surus.seansDisiAninda")}</Text>}
 
+      {/* Sonuç basılan düğmenin üstünde: kutuların altındayken kısa ekranda görünmüyordu (YE-9 ile aynı kusur). */}
+      {durum && <Text style={[s.note, s.result]} testID="surus-kipi-sonuc">{durum.metin}</Text>}
       <View style={s.row}>
         <Button variant="secondary" grow label={t("kontrol.surus.hepsiBipolar")} accessibilityLabel={t("kontrol.surus.hepsiBipolarEtiketi")}
           onPress={() => hepsi(false)} disabled={kilitli} />
@@ -285,7 +287,6 @@ export function DriveModePicker({
           {t("kontrol.surus.kayitliBaslatincaUygulanir", { count: farkli.length, liste: farkliAnahtar })}
         </Text>
       )}
-      {durum && <Text style={[s.note, s.result]} testID="surus-kipi-sonuc">{durum.metin}</Text>}
       {!stmConnected && <Text style={[s.note, s.result]}>{t("kontrol.surus.stmBagliDegil")}</Text>}
     </Section>
   );

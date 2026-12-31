@@ -12,6 +12,7 @@ import pytest
 from fastapi import HTTPException
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit import cross as capraz
 
 TEXT_TR = "Kabin kalibrasyonu yapılmamış — kurulumu yapan kişi yapmalı."
 FRAME = np.zeros((8, 8, 3), np.uint8)
@@ -138,7 +139,7 @@ def test_COUNTER_with_calibration_file_the_reason_is_not_calibration(o):
 
 def frame_with_marker(dictionary="DICT_5X5_50") -> np.ndarray:
     """Boş kabin karesi: zemin + basılı kabin işareti (ArUco), hayvan yok."""
-    cv2 = pytest.importorskip("cv2")
+    cv2 = capraz.paket_yoksa_atla("cv2")
     marker = cv2.aruco.generateImageMarker(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, dictionary)), 0, 120)
     frame = np.full((480, 640, 3), 170, np.uint8)
     frame[300:460, 80:240] = 255

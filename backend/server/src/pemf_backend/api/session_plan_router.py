@@ -50,7 +50,7 @@ from pydantic import (
 )
 
 from pemf_backend.common.path_utils import get_app_data_directory
-from pemf_backend.common.temp_files import new_temp_file
+from pemf_backend.common.temp_files import new_temp_file, replace_when_free
 
 router = APIRouter(prefix="/api/seans-sablonlari", tags=["seans-sablonlari"])
 logger = logging.getLogger("SeansSablonu")
@@ -322,7 +322,7 @@ def _yaz(sablonlar: list[Sablon]) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(govde, f, ensure_ascii=False, indent=2)
-        os.replace(gecici, yol)
+        replace_when_free(gecici, yol)
     except OSError:
         try:
             os.unlink(gecici)

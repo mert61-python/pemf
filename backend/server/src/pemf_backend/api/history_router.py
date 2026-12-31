@@ -19,7 +19,7 @@ from pemf_backend.cabin.sensor_pos import SensorKonumuGovde
 from pemf_backend.common import export_format, removed_value
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import get_app_data_directory
-from pemf_backend.common.row_id import MAX_ROW_ID, RowId, parse_row_ids
+from pemf_backend.common.row_id import BodyRowId, QueryNumber, RowId, parse_row_ids
 from pemf_backend.common.user_errors import http_error
 from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
@@ -55,6 +55,13 @@ _DELETE_GATE = Depends(access_required(permission="record.delete"))  # Y839
 logger = logging.getLogger("HistoryRouter")
 
 
+def _failed_export(e: Exception, what: str) -> HTTPException:
+    """Dışa aktarmanın yanıtı. Günlüğe yalnız gerçek arıza hata diye yazılır: yanlış istek ya da seansı olmayan hasta arıza değildir."""
+    answer = http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
+    logger.log(logging.ERROR if answer.status_code >= 500 else logging.INFO, "Error generating %s: %s", what, e)
+    return answer
+
+
 def _akimsiz_ozet(ozet, akim_acik: bool):
     """CH4 · Y154: akım sensörü KAPALIYKEN bobin çalışması özetinin `current_avg`'ı verilmez (kopya; DB'deki değer değişmez)."""
     if akim_acik or not isinstance(ozet, dict):
@@ -75,7 +82,7 @@ def _alan_notlu_ozet(ozet):
 
 
 class HistoryDeletePayload(BaseModel):
-    session_id: int = Field(le=MAX_ROW_ID)
+    session_id: BodyRowId
 
 
 class HistoryBulkDeletePayload(BaseModel):
@@ -204,7 +211,7 @@ def get_pdf_gen():
 def get_history(
     request: Request,
     limit: int = 100,
-    cursor: int | None = Query(None, le=MAX_ROW_ID),
+    cursor: QueryNumber | None = None,
     q: str = Query("", max_length=200, description="Hasta adı, not ya da tarih; BÜTÜN geçmişte aranır (BG8)"),
     patient_uuid: str | None = Query(None, min_length=1, max_length=200, description="Yalnız bu hastanın seansları"),
     db=Depends(get_db),
@@ -318,8 +325,7 @@ def export_pdf(
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
-        logger.error(f"Error generating PDF: {e}")
-        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise _failed_export(e, "PDF")
 
 
 #: D2.16: CSV dışa aktarmasının geçmiş SAYFA boyu (tavan DEĞİL — sayfalar sonuna kadar okunur).
@@ -482,8 +488,7 @@ def export_csv(
             headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
     except Exception as e:
-        logger.error(f"Error generating CSV: {e}")
-        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise _failed_export(e, "CSV")
 
 
 @router.get("/export_patient_pdf")
@@ -518,8 +523,7 @@ def export_patient_pdf(
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
-        logger.error(f"Error generating patient PDF: {e}")
-        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise _failed_export(e, "patient_pdf")
 
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
@@ -598,7 +602,7 @@ def delete_session_compat(request: Request, payload: HistoryDeletePayload, db=De
 
 
 class HistoryNotesPayload(BaseModel):
-    session_id: int = Field(le=MAX_ROW_ID)
+    session_id: BodyRowId
     notes: str = ""
 
 

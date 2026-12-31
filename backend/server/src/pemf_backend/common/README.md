@@ -11,7 +11,10 @@ Backend'in her yerinden kullanılan bağımsız yardımcılar: yollar, ayar birl
 | `production_config_manager.py` | **`ProductionConfigManager`** singleton — bundled+kullanıcı JSON config birleştir (şifreli değerler, noktalı-anahtar get/set) |
 | `hidden_process.py` | **Konsol penceresi AÇMADAN alt-süreç başlatma** TEK KAYNAK (`calistir` / `baslat`) — konsolsuz backend'ten spawn'da siyah pencere sızmasını önler; `creationflags` EZER (ek bayrak `bayraklar()`a EKLENİR, ayrıca verilmez) |
 | `turkish_text.py` | **Türkçe metin yardımcıları** — `arama_katla()` aksan-KORUYAN arama katlaması (yalnız `İ→i` / `I→ı` + NFC; `Şirin`≠`Sirin`, yanlış-hasta riskini önler — mobil ile bit-aynı) + `sayiya_cevir()` Türkçe ondalık-virgül toleranslı sayı ayrıştırma (`"3,5"`→`3.5`; float() ValueError→sessiz varsayılan-kilo→yanlış-doz kategorisini önler). Yaprak modül (stdlib + unicodedata) |
-| `user_errors.py` | Kullanıcının çözebileceği hataları tanır (model kurulu değil, dosya bozuk ya da çok büyük, disk dolu, aynı adda birden çok hasta) ve nedenini söyler |
+| `user_errors.py` | Kullanıcının çözebileceği hataları tanır (model kurulu değil, dosya bozuk, çok büyük ya da hiç gelmedi, disk dolu, klasöre yazılamıyor, aynı adda birden çok hasta, seansı olmayan hasta) ve nedenini söyler |
+| `temp_files.py` | Geçici dosya / klasör ve yer değiştirme. `tempfile` yerine: yazılamayan klasörde Windows'ta hiç bitmiyordu; dosya o an okunuyorsa kısa süre bekler |
+| `row_id.py` | Kayıt numarasının ve sayfa boyunun sınırı: veri tabanının tutamayacağı sayı 422 alır |
+| `removed_value.py` · `session_reaction.py` | Raporda ve CSV'de: silinmiş ad / not okunur sözle, hasta tepkisi okuyanın dilinde (kayıt değişmez) |
 | `runtime_guards.py` | **Çalışma-anı davranış kilitleri** — `pip_kurulumunu_yasakla()` sevk edilen EXE'nin kendine `pip install` denemesini engeller (ultralytics her AI modelinde `onnxruntime`'ı EKSİK sanıp `PEMF_Backend.exe -m pip install …` çalıştırıyordu). Üç zararı keser: yanıltıcı kırmızı log, model başına ~2,9 sn israf (3,975 s→1,069 s), istenmeyen internet erişimi. `kurulum_yasagi_etkin_mi()` durum sorgusu (DENETİM 2026-08-28 #10) |
 | `subprocesses.py` | Yardımcı süreç başlatıcısı; canlı alan ve modüller ortak kullanır |
 | `translate.py` | Sunucu iletilerinin Türkçe / İngilizce karşılığı |
