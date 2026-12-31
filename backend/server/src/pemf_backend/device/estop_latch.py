@@ -313,9 +313,8 @@ def yazim_durumu(yol_dahil: bool = False, bitmedi: bool = False, acilis: bool = 
         return ceviri.t("estop.sonuc.gelmeyecek", dil=dil)
 
     def mesaj_uret(dil: str) -> str:
-        if (
-            suruyor and sonuc_kodu == "gelmeyecek"
-        ):  # kilit ne diskte ne istekte: yazım yarım kalsa da değişen bir şey yok
+        # Kilit ne diskte ne istekte: yazım yarım kalsa da değişen bir şey yok.
+        if suruyor and sonuc_kodu == "gelmeyecek":
             return ceviri.t("estop.yazimSuruyor", dil=dil)
         if suruyor:
             return ceviri.t("estop.yazimSuruyorSonuc", dil=dil, sonuc=sonuc_metni(dil))
