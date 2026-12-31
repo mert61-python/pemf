@@ -16,6 +16,8 @@
  * NE OLACAK (2.4.5, Y809): sunucu `kartGuncelleme.durum / eylem` ile kartın yazılımının güncelleneceğini, interneti beklediğini ya da
  * güncellendiğini bildirir. Kart uyumluysa tek başına banttır (bilgi / sarı); uyumsuzsa kırmızı bandın altına yazar ve "destek arayın" kalkar.
  * Karta yazacak araç ya da ST-Link yoksa güncelleme OLMAZ: iki durumda da eksik araç ve yapılacak iş yazar (sunucu `durum`u yine «güncellenecek» der).
+ * Y843: önerilen kart yazılımı yüklenemezse kart öncekiyle çalışır → bant değil, küçük bir satır (`tur: "satir"`); yazma yarıda kesildiyse bobinler
+ * kapalıdır → sarı bant nedenini ve kabloyu takmayı söyler («SİYAH düğmeye basın» onu onarmaz).
  * ⚠️ "Bağlı" ile "uyumlu" AYRI (hafıza "Bağlantı 2-durum"): bağlantı göstergesine üçüncü durum EKLENMEZ.
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).
  */
@@ -41,7 +43,7 @@ const yakiciYok = (): string => i18n.t("guvenlik.stmUyum.yakiciYok");
 const stlinkYok = (): string => i18n.t("guvenlik.stmUyum.stlinkYok");
 
 export interface StmUyumBandiMetni {
-  tur: "kirmizi" | "sari" | "bilgi";
+  tur: "kirmizi" | "sari" | "bilgi" | "satir";
   mesaj: string;
   ayrinti: string;
   /** Uyumsuz kartın yazılımına ne olacağı, bandın altında ayrı satır. */
@@ -58,6 +60,7 @@ function actionText(eylem: KartGuncelleme["eylem"]): string {
     case "kilidi_ac": return i18n.t("guvenlik.stmUyum.eylem.kilidiAc");
     case "yeniden_baslat": return i18n.t("guvenlik.stmUyum.eylem.yenidenBaslat");
     case "destek": return i18n.t("guvenlik.stmUyum.eylem.destek");
+    case "kabloyu_tak": return i18n.t("guvenlik.stmUyum.eylem.kabloyuTak");
     default: return "";
   }
 }
@@ -74,6 +77,11 @@ function updatePlan(kg: KartGuncelleme): Pick<StmUyumBandiMetni, "tur" | "mesaj"
     case "internet_bekleniyor": return { tur: "sari", mesaj: withAction(i18n.t("guvenlik.stmUyum.durum.internetBekleniyor")) };
     case "guncelleniyor": return { tur: "bilgi", mesaj: i18n.t("guvenlik.stmUyum.durum.guncelleniyor") };
     case "basarisiz": return { tur: "sari", mesaj: withAction(i18n.t("guvenlik.stmUyum.durum.basarisiz")) };
+    case "yarim_kaldi": return { tur: "sari", mesaj: withAction(i18n.t("guvenlik.stmUyum.durum.yarimKaldi")) };
+    case "eski_surumle": {
+      const next = kg.eylem === "yok" ? i18n.t("guvenlik.stmUyum.eylem.yenidenDenenir") : i18n.t("guvenlik.stmUyum.eylem.gerekmez");
+      return { tur: "satir", mesaj: `${i18n.t("guvenlik.stmUyum.durum.eskiSurumle")} ${next}` };
+    }
     default: return null;
   }
 }
@@ -91,7 +99,8 @@ export function stmUyumBandiMetni(
   u: StmUyum | null | undefined,
   kg?: KartGuncelleme | null,
 ): StmUyumBandiMetni | null {
-  const plan = kg ? updatePlan(kg) : null;
+  // Uyumsuz kartta «seans başlatabilirsiniz» yazılmaz.
+  const plan = kg && !(kg.durum === "eski_surumle" && u?.uyumlu === false) ? updatePlan(kg) : null;
   const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
   const missing = missingTool(kg);
   // Yazma asılı kaldı: kilidi yalnız yeniden başlatma açar; kart düğmesi ya da "destek" bunu söylemez.
@@ -110,8 +119,8 @@ export function stmUyumBandiMetni(
         ? { tur: "kirmizi", mesaj: k1Yedek(), ayrinti: ayrintiPaket(), ayrintiSeciliDilde: true }
         : { tur: "kirmizi", mesaj, ayrinti };
     }
-    // Kart yazılırken kimliği okunamaz; "SİYAH düğmeye basın" o anda yazmayı keser.
-    if (u.uyumlu === null && u.kod && kg?.durum !== "guncelleniyor") {
+    // Kart yazılırken kimliği okunamaz; "SİYAH düğmeye basın" o anda yazmayı keser, yarım yazılmış kartı da onarmaz.
+    if (u.uyumlu === null && u.kod && kg?.durum !== "guncelleniyor" && kg?.durum !== "yarim_kaldi") {
       return u.kod === "FW-KIMLIK" || !mesaj
         ? { tur: "sari", mesaj: k2Yedek(), ayrinti: ayrintiKimlik(), ayrintiSeciliDilde: true }
         : { tur: "sari", mesaj, ayrinti };
@@ -140,6 +149,7 @@ export function StmCompatBand() {
   const [ayrintiAcik, setAyrintiAcik] = useState(false);
   const bant = stmUyumBandiMetni(snapshot.stmUyum, snapshot.kartGuncelleme);
   if (!bant) return null;
+  if (bant.tur === "satir") return <Text style={s.line} testID="stm-uyum-satiri">{bant.mesaj}</Text>;
   const own = bant.ayrintiSeciliDilde;
   const label = ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : own ? t("guvenlik.stmUyum.destekAyrintisi") : t("guvenlik.stmUyum.ayrintiGoster");
   const spoken = own ? t("guvenlik.stmUyum.destekAyrintisiEtiketi") : t("guvenlik.stmUyum.ayrintiGosterEtiketi");
@@ -164,4 +174,5 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     plan: { color: colors.text, fontSize: d.type.body },
     detail: { color: colors.textSecondary, fontSize: d.type.small },
+    line: { color: colors.textSecondary, fontSize: d.type.small, marginTop: d.space.md, marginHorizontal: d.layout.edge },
   });

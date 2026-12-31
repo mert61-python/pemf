@@ -101,6 +101,7 @@
    ],
    "PEMF_Backend/_internal/board_firmware": [
     "firmware-images/pemf-stm32-DDS-v2.6.bin",
+    "firmware-images/pemf-stm32-DDS-v2.7.bin",
     "firmware_uyum.json"
    ],
    "PEMF_Backend/_internal/dema-simulator": [

@@ -282,10 +282,11 @@ export interface KartGuncelleme {
   kod: "FW-YAKICI" | "FW-STLINK" | null;
   /** Destek / servis ayrıntısı (teknik, Türkçe) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
   ayrinti?: string;
-  /** Kart yazılımına ne olacak (2.4.5, Y809); null / yok = söylenecek bir şey yok ya da eski sunucu. */
-  durum?: "uyumlu" | "guncellenecek" | "internet_bekleniyor" | "guncelleniyor" | "basarisiz" | null;
+  /** Kart yazılımına ne olacak (2.4.5, Y809); null / yok = söylenecek bir şey yok ya da eski sunucu.
+   * Y843: `eski_surumle` = önerilen yazılım yüklenemedi, kart öncekiyle ÇALIŞIYOR · `yarim_kaldi` = yazma kesildi, bobinler kapalı. */
+  durum?: "uyumlu" | "guncellenecek" | "internet_bekleniyor" | "guncelleniyor" | "basarisiz" | "eski_surumle" | "yarim_kaldi" | null;
   /** Kullanıcının yapacağı; tanınmayan değerde satır yazılmaz. */
-  eylem?: "yok" | "internet" | "seansi_bitir" | "kilidi_ac" | "yakici" | "stlink" | "yeniden_baslat" | "destek" | null;
+  eylem?: "yok" | "internet" | "seansi_bitir" | "kilidi_ac" | "yakici" | "stlink" | "yeniden_baslat" | "destek" | "kabloyu_tak" | null;
   /** "2.4" gibi; bilinmiyorsa "". */
   kartSurum?: string;
   hedefSurum?: string;

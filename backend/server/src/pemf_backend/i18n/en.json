@@ -872,7 +872,8 @@
     "komutRed": "The device board is rejecting commands — the board's firmware is incompatible with this app version; the coils will not run. Call technical support (code: FW-PAKET).",
     "operatorKimlik": "The device board could not be verified. Press the BLACK reset button on the board once (not the blue one).",
     "operatorPaket": "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).",
-    "yakmaEngeli": "The STM32 firmware is being WRITTEN (hardware update) — coils cannot be started until it finishes; EMERGENCY STOP works."
+    "yakmaEngeli": "The STM32 firmware is being WRITTEN (hardware update) — coils cannot be started until it finishes; EMERGENCY STOP works.",
+    "yarimEngeli": "The board firmware update was interrupted; coils cannot be started until it is completed. Unplug the board's USB cable and plug it back in. EMERGENCY STOP works."
   },
   "gecmis": {
     "adSilindi": "Name removed",

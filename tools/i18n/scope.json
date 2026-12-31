@@ -13024,6 +13024,20 @@
      "turler": [
       "sabit"
      ]
+    },
+    {
+     "metin": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır.",
+     "gerekce": "katalog okunamazsa yedek; metin `firmware.yarimEngeli` ile TR + EN (Y843)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "cihaz meşgul",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "donus"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -14205,6 +14219,69 @@
      "turler": [
       "sozluk?"
      ]
+    },
+    {
+     "metin": "AI Pro hazırlığı sürüyor",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "program boşta",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "{{deger1}}: yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "bu takışta denendi — sonraki takışta bakılır",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "yazma yarıda kesildi; önceki yazılım geri yazıldı",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "sozluk"
+     ]
+    },
+    {
+     "metin": "yazma penceresi içinde geri dönüş",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "kartın ST-Link'i seçilemedi (kablo / sürücü / birden çok kart)",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "ayrıntı kayıtta yok",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "bu karta {{sayi}} kez yazılamadı, bir daha denenmez: {{neden}}",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -14938,6 +15015,20 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "yedek: yarım kalan yazmadan önceki kullanılıyor ({{yedek}})",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "KARTA DOKUNULMADI: {{engel}}",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -15031,6 +15122,13 @@
     {
      "metin": "uyumsuz ({{gerekce}}) ama ne ileri ne geri uyumlu bir sürüm var — elle müdahale gerekir",
      "gerekce": "firmware sürüm uyumu kararı (servis çıktısı: günlük + destek) — geliştirici / destek içindir",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "{{gerekce}}; önerilen firmware {{onerilen}}",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
      "turler": [
       "cagri"
      ]
@@ -16826,6 +16924,13 @@
     {
      "metin": "ertelenen denetim yeniden ({{neden}})",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir (operatöre gitmez)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "yarım kalan kart yeniden konuştu",
+     "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
      "turler": [
       "cagri"
      ]

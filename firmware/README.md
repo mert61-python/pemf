@@ -1,7 +1,7 @@
 # firmware/ — Bobin-Sürücü Firmware'leri (STM32 + ESP)
 
-> **TEK kaynak: `firmware/stm32_pemf`** (`stm32_pemf_unipolar` ayna projesi 2026-09-11'de kaldırıldı). Sahadaki kart yazılımı **v2.6**;
-> kaynaktaki v2.7 yayınlanmadı ([`stm32_pemf/README.md`](stm32_pemf/README.md)).
+> **TEK kaynak: `firmware/stm32_pemf`** (`stm32_pemf_unipolar` ayna projesi 2026-09-11'de kaldırıldı). Kaynaktaki **v2.7**, 2.4.5'ten beri
+> uygulamayla gelen ve önerilen kart yazılımıdır; v2.5 / v2.6 kartlar da çalışır ([`stm32_pemf/README.md`](stm32_pemf/README.md)).
 >
 > Sürüş kipi İKİ katmanlıdır:
 > 1. **Donanım yeteneği (derleme zamanı)** — `PEMF_BOBIN_UNIPOLAR_MASKESI = 0x60`: bobin 6-7

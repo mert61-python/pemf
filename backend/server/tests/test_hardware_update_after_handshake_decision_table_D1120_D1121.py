@@ -202,7 +202,8 @@ def _kos(tmp_path: Path, bayrak, stm_var: bool, kural_var: bool) -> dict:
         kok=str(KOK),
         backend=str(KOK / "backend" / "server" / "src"),
         banner=saha_banneri(),
-        manifest=json.dumps(KURALLI if kural_var else {}),
+        # Y843: yayındaki kural yalnız revizyonu paketteki kadar yeniyse geçerlidir
+        manifest=json.dumps({**KURALLI, "revizyon": 99} if kural_var else {}),
         stm_var=stm_var,
         argv=["--host", "127.0.0.1", "--port", str(_bos_port()), "--no-headless-services"],
     )
@@ -274,7 +275,11 @@ def tetik(monkeypatch):
     import time
 
     import pemf_backend.backend_service as bs
+    from pemf_backend.update import stm_flash
 
+    monkeypatch.setattr(
+        stm_flash, "yasayan_yakici", lambda: ""
+    )  # bu bilgisayarda o an koşan bir st-flash kararı bekletmesin
     cagrilar: list = []
     kilit = threading.Lock()
     davranis = {"olcum_sure": 0.0}

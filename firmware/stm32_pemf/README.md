@@ -40,9 +40,9 @@ DOĞRULAR): `python tools/dev/stm_workspace_copy.py`.
    (`-Wall -Wextra`), **33.272 B flash / 4.472 B bss**. (Düzeltme öncesi 21.340 B idi;
    fark `_printf_float`ın ~11,5 KB'ı — aşağıya bakın.)
    Banner (OF1b, 2026-11-28'den beri; kartın 96 bit UID'i — kabin kimliği): `STM_READY: DDS v2.7 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 uid=<24 onaltılık hane>`
-   **11-12 güncel:** kaynaktaki (bu klasördeki) banner v2.7'dir, ama v2.7 tezgâhta DOĞRULANMADI (Y475; 09-12'de bir kartta yakma + geri dönüş denendi,
-   v2.6'ya dönüldü) ve SAHAYA DAĞITILMIYOR: sahadaki / önerilen kart yazılımı **DDS v2.6** (`assets/release/firmware_uyum.json`,
-   `firmware.stm32`); v2.7 karşılığı `assets/release/fw_compat_v2.7_draft.json` (YAYINLANMADI).
+   **2.4.5'ten beri (Y843)** önerilen ve uygulama paketinde gelen kart yazılımı **DDS v2.7**'dir (`assets/release/firmware_uyum.json`,
+   `onerilen` + `firmware.stm32`): v2.5 / v2.6 kart da çalışır, program boştayken v2.7'ye yeniler. Geri dönüş imajı v2.6 da pakettedir
+   (`assets/release/fw_rollback_v2.6.json`).
    (v2.6 — Y285, 2026-11-13: kayıp MLX90393 çalışırken yeniden aranır; UID basmaz.)
    (T2D-3 · 2026-10-23: `DDS v2.5` — açılışta I2C hat kurtarması)
    (v2.4 → v2.5: açılışta I2C hat kurtarması — yazılım reset'inden sonra MLX90393 kaybolmaz; protokol / paket aynı).

@@ -317,7 +317,7 @@
   "backend/ai/tests/test_ODK_focus_field_rec.py": 5.7,
   "backend/ai/tests/test_ODM_coil_offset_calibration.py": 7.0,
   "tools/build/tests/test_OF1_SOF7_SEGGER_permit_flasher_not_in_release.py": 0.8,
-  "backend/server/tests/test_OF1b_c_board_v2_7_draft_compat_entry.py": 0.3,
+  "backend/server/tests/test_OF1b_c_board_v2_7_compat_entry_and_rollback.py": 0.3,
   "firmware/tests/test_OF1b_firmware_board_UID_banner_STM_ID.py": 5.6,
   "backend/server/tests/test_OF1b_cabin_id_board_UID_id_table.py": 6.0,
   "backend/server/tests/test_OF1b_packaged_flasher_tried_first_Y321.py": 0.3,
