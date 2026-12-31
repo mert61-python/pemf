@@ -12,6 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import run_conditions
+
+run_conditions.saati_kur()  # ürün ve testler içe aktarılmadan ÖNCE; yalnız TESTKIT_CLOCK verildiyse
+
 # Import yolları (depo kökü, `backend/server/src/pemf_backend`, testkit, araç dizinleri) burada DEĞİL: pyproject `pythonpath` (C7).
 
 
@@ -224,6 +228,7 @@ def pytest_configure(config):
     from pemf_testkit import coverage_trace_repair
 
     coverage_trace_repair.kur()
+    run_conditions.kur(config)  # başka gün / karışık sıra / dolu işlemci; yalnız TESTKIT_* verildiyse
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(

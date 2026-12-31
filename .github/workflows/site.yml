@@ -21,9 +21,14 @@ on:
   pull_request:
     paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py" ]
   workflow_dispatch:
+  workflow_call:      # TS (Y846, Y847): başka gün / sıra / saat dilimi (nightly-conditions.yml)
+    inputs:
+      kosul:
+        type: string
+        default: ""
 
 concurrency:
-  group: site-${{ github.ref }}
+  group: site-${{ github.ref }}${{ inputs.kosul }}
   cancel-in-progress: true
 
 permissions:
@@ -78,6 +83,11 @@ jobs:
       # DISINDA (tsconfig.app include=src); para yolundaki tip hatasi push'ta hicbir kirmizi uretmiyordu. YUTULMAZ (|| true yok).
       - name: Tip kontrolu — odeme uclari (tsc -p api)
         run: npx tsc -p api --noEmit
+
+      - name: Koşul (gün / sıra / saat dilimi)
+        env:
+          KOSUL: ${{ inputs.kosul }}      # olağan koşuda boş; içeriğini ci_conditions.py denetledi
+        run: for k in $KOSUL; do echo "$k" >> "$GITHUB_ENV"; done
 
       # Y243 (KP-2 A5): `--coverage` → vite.config.ts `test.coverage.thresholds` UYGULANIR (@vitest/coverage-v8 devDependency).
       - name: Testler (vitest)

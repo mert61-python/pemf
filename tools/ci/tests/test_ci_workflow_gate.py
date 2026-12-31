@@ -539,6 +539,7 @@ def test_KRITIK_hicbir_is_ya_da_adim_IZINSIZ_bloklamayan_degil():
         "supabase-ping.yml",
         "tests.yml",
         "nightly.yml",  # CT2 c
+        "nightly-conditions.yml",  # TS (Y847)
         "codeql.yml",  # CT2 e
     }
     assert beklenen <= set(_is_akislari()), (

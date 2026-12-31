@@ -92,5 +92,17 @@ KOK = kok()
   doğrudan ve sınırlı turla koşturur.
 - STM sanal test: `tools/dev/stm32_simulator.py` (socket 5100).
 
+## Başka koşullarda koşturma
+Süit başka bir günde, karışık sırada, başka saat diliminde ya da dolu işlemcide de yeşil kalmalı (Y846, Y847). Koşul ortam değişkeniyle
+verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml).
+```bash
+TESTKIT_CLOCK=+366d ..\python.exe -m pytest <dosya>                    # bir yıl sonrası · "2028-02-29T10:00:00" · "-2h"
+TESTKIT_CLOCK=2027-12-31T23:59:59.7@test ..\python.exe -m pytest …    # her test gece yarısına 0,3 sn kala başlar
+TESTKIT_SEED=7 …   # dosya, sınıf ve test sırası bu tohumla karışır     TESTKIT_LOAD=8 …   # sekiz çekirdek dolu
+TZ=NYC5EDT …       # Windows yazımı (KIR-14, UTC0); arayüzde America/New_York
+```
+Arayüz (`npx jest`) ve site (`npx vitest run`) aynı `TESTKIT_CLOCK`u okur; sıra jest'te `--randomize --seed=7`, sitede `TESTKIT_SEED=7`.
+Parçalar: `run_conditions.py`, `clock_shift.py`, `js/clockShift.cjs` · kapı [`test_run_conditions.py`](../ci/tests/test_run_conditions.py).
+
 ---
 İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/README.md)
