@@ -53,24 +53,21 @@ class Lattice:
         self.mask[tuple(index.T)] = True
         if not np.array_equal(np.argwhere(self.mask), index):
             raise ValueError("hacim noktalarının sırası beklenen değil")
-
-    def _shifted(self, dense: np.ndarray, *steps: int) -> np.ndarray:
-        padded = np.pad(dense, 1)[:-1, :-1, :-1]
-        return np.roll(padded, steps, (0, 1, 2))[1:, 1:, 1:]
+        # Noktanın eksi yöndeki yedi komşusunun sırası (yoksa −1): x, y, z adımı → sıra
+        order = np.full(np.array(self.shape) + 1, -1)
+        order[1:, 1:, 1:][self.mask] = np.arange(len(points))
+        x, y, z = index.T + 1
+        self.near = {s: order[x - s[0], y - s[1], z - s[2]] for s in np.ndindex(2, 2, 2) if any(s)}
+        self.whole = np.all([place >= 0 for place in self.near.values()], 0)
 
     def residual(self, q: np.ndarray) -> np.ndarray:
         """Yedi komşu da kedinin içindeyse üç boyutlu Lorenzo kestirimi; değilse z, y, x komşularından ilk bulunan; hiçbiri yoksa 0."""
-        dense = np.zeros(self.shape, np.int64)
-        dense[self.mask] = q
-        corners = [s for s in np.ndindex(2, 2, 2) if any(s)]
-        value = {s: self._shifted(dense, *s) for s in corners}
-        there = {s: self._shifted(self.mask, *s) for s in corners}
-        guess = np.zeros(self.shape, np.int64)
+        value = np.append(q, 0)
+        guess = np.zeros(len(q), np.int64)
         for s in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
-            guess = np.where(there[s], value[s], guess)
-        whole = np.all([there[s] for s in corners], 0)
-        guess = np.where(whole, sum((1 if sum(s) % 2 else -1) * value[s] for s in corners), guess)
-        return (dense - guess)[self.mask]
+            guess = np.where(self.near[s] >= 0, value[self.near[s]], guess)
+        lorenzo = sum((1 if sum(s) % 2 else -1) * value[place] for s, place in self.near.items())
+        return q - np.where(self.whole, lorenzo, guess)
 
 
 def encode(fields: np.ndarray, surface: np.ndarray, volume: np.ndarray) -> tuple[bytes, list[list[float]], dict]:
@@ -106,7 +103,7 @@ def coil_table(cabinet: dict) -> list[dict]:
     return rows
 
 
-def pack(fields, surface, volume, cabinet: dict, extra: dict, level: int = 6) -> bytes:
+def pack(fields, surface, volume, cabinet: dict, extra: dict, level: int = 4) -> bytes:
     """Bütün dosya; `extra` başlığa eklenir."""
     raw, steps, grid = encode(fields, surface, volume)
     header = {

@@ -70,9 +70,10 @@
     "noRoomCoils": "Bu ölçüdeki kedi alt bobinlerin üstüne sığmıyor:",
     "noRoomFrame": "Bu ölçüdeki kedi kafes kirişlerinin üstüne sığmıyor:",
     "notText": "Baş ve bacaklar boyla, gövde kilo ve sırt yüksekliğiyle büyür. Yavrunun oransal büyük başı, kısa bacaklı ırk, gebelik ya da eksik bacak modelde yoktur.",
-    "own": "Kedimin ölçüsü",
+    "own": "Kendi kedim",
     "rangeHeight": "Bu boy ve kiloda sırt yüksekliği {{low}} ile {{high}} cm arasında olmalı. Yeniden ölçün ya da boş bırakın.",
     "rangeLength": "Omuz–sağrı uzunluğu {{low}} ile {{high}} cm arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
+    "rangeNoLength": "Omuz–sağrı uzunluğunu da yazın: yalnız bu ölçülerden doğrulanan aralıkta ({{low}}–{{high}} cm) bir kedi kestirilemiyor.",
     "rangeTogether": "Bu ölçüler birbirini tutmuyor. Yeniden ölçün ya da emin olmadığınızı boş bırakın.",
     "rangeWeight": "Bu boydaki kedide kilo {{low}} ile {{high}} kg arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
     "region": {

@@ -57,7 +57,7 @@ test("boş ölçü ötekilerden kestirilir ve kestirildiği bilinir", () => {
 
 test("KRİTİK: doğrulanan aralığın dışı söylenir; sınır değeri yazılınca kabul edilir", () => {
   const why = (measures: Measures) => rangeProblem(measures)?.why ?? "";
-  assert.deepEqual([why({ length: 17.9 }), why({ length: 38.1 }), why({ length: 18 }), why({ length: 38 }), why({ weight: 0.5 }), why({ length: NaN })], ["length", "length", "", "", "length", "length"]);
+  assert.deepEqual([why({ length: 17.9 }), why({ length: 38.1 }), why({ length: 18 }), why({ length: 38 }), why({ length: NaN })], ["length", "length", "", "", "length"]);
   assert.deepEqual([why({ length: 30, weight: 2.3 }), why({ length: 30, weight: 7 }), why({ length: 30, weight: NaN }), why({ length: 30, weight: 6 })], ["thin", "thick", "thin", ""]);
   const thick = rangeProblem({ length: 30, weight: 7 })!;
   assert.deepEqual([why({ length: 30, weight: thick.high }), why({ length: 30, weight: thick.low })], ["", ""]);
@@ -65,8 +65,27 @@ test("KRİTİK: doğrulanan aralığın dışı söylenir; sınır değeri yazı
   assert.equal(flat.why, "flat");
   assert.ok(flat.low > 9 && flat.high < 18 && flat.low < flat.high);
   for (const height of [flat.low + 0.03, (flat.low + flat.high) / 2, flat.high - 0.03]) assert.equal(why({ length: 26, weight: 3, height }), "", String(height));
-  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.1 }), why({ length: 26, weight: 3, height: flat.high + 0.1 }), why({ length: 26, height: NaN }), why({ length: 26, weight: 3, height: 400 }), why({})], ["flat", "flat", "flat", "flat", "impossible"]);
+  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.1 }), why({ length: 26, weight: 3, height: flat.high + 0.1 }), why({ length: 26, height: NaN }), why({ length: 26, weight: 3, height: 400 }), why({}), why({ height: NaN })], ["flat", "flat", "flat", "flat", "noLength", "noLength"]);
   assert.deepEqual(LENGTH_CM, [18, 38]);
+});
+
+test("KB-1: söylenen sınır yazılınca kabul edilir; boy yazılmadıysa sınır değil boy istenir", () => {
+  // Boy kilodan kestirilince sınır da kilo değiştikçe kayar: 3,3 kg + 19,7 cm için söylenen «1,2–3,1» yazılınca yine reddediliyordu.
+  for (const measures of [{ weight: 3.3, height: 19.7 }, { weight: 0.5 }, { height: 25 }, { weight: 9, height: 9 }] as Measures[]) assert.equal(rangeProblem(measures)?.why, "noLength", JSON.stringify(measures));
+  assert.equal(rangeProblem({ weight: 3.3, height: 14 }), null);
+  let asked = 0;
+  for (let length = 18; length <= 38; length += 2.5) for (let weight = 0.4; weight < 14; weight += 0.7) for (const height of [undefined, 8, 12, 16, 20]) {
+    const problem = rangeProblem({ length, weight, ...(height && { height }) });
+    if (!problem || problem.low >= problem.high) continue;
+    const name = problem.why === "flat" ? "height" : "weight", margin = 0.02 * (problem.high - problem.low);
+    for (const value of [problem.low + margin, (problem.low + problem.high) / 2, problem.high - margin]) {
+      const next = rangeProblem({ length, weight, ...(height && { height }), [name]: value });
+      // Kilo düzeltilince geriye en çok sırt sorusu kalabilir; o da söylenen sınırla biter.
+      assert.ok(!next || (name === "weight" && height && next.why === "flat"), `${JSON.stringify({ length, weight, height })} → ${name} ${value}: ${JSON.stringify(next)}`);
+    }
+    asked += 1;
+  }
+  assert.ok(asked > 300, String(asked));
 });
 
 test("biçim kuralı sunucununkiyle aynıdır (ortak örnek; ikizi `test_simulation_own_cat.py`)", () => {

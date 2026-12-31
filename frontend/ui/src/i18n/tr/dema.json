@@ -21,6 +21,7 @@
     "baslik": "Simülasyon: bobinlerin alanı 3B sahnede",
     "canli": "Bobinler çalışırken bu sayfa \"Canlı seans\" görünümüyle açılır: hangi bobin çalışıyor, alan kedinin neresine düşüyor.",
     "deger": "Bu değerler hesaplanır, cihaz ölçümü değildir. Seans ayarı önermez.",
+    "olcu": "\"Kedimin ölçüsü\" sayfasında boyunu ve kilosunu yazın: aynı alanı o ölçüdeki kedide görürsünüz.",
     "sahne": "Yedi bobinin oluşturduğu alan standart kedi modeli üzerinde çizilir. Sahneyi yana sürükleyerek döndürün.",
     "yer": "\"{{ad}}\" sayfası \"{{dugme}}\" menüsündedir. Devam edince açılır."
   },

@@ -55,6 +55,7 @@ it.each(["tr", "en"])("balonlar ürünün kendi adlarını söyler: menüdeki ye
   expect(text("sim.a1")).toContain(`"${i18n.t("kabuk.menu.simulasyon")}"`);
   expect(text("sim.a4")).toContain(`"${page(lang).nav.live}"`); // sekmenin ve sayfanın adı
   expect(text("sim.a3")).toContain(`"${page(lang).cabin.title}"`);
+  expect(text("sim.a6")).toContain(`"${page(lang).nav.measure}"`);
   expect(text("sim.a3")).toMatch(lang === "tr" ? /Cihaza komut gitmez/ : /No command goes to the device/);
   expect(text("sim.a5")).toMatch(lang === "tr" ? /cihaz ölçümü değildir/ : /not device measurements/);
 });

@@ -37,7 +37,8 @@ export function problemText(blocked: CatProblem): string {
     const limits = { low: format.format(Math.ceil(low * 10 - 1e-6) / 10), high: format.format(Math.floor(high * 10 + 1e-6) / 10) };
     if (why === 'length') return t('cat.rangeLength', limits);
     if (why === 'flat' && low) return t('cat.rangeHeight', limits);
-    return why === 'thin' || why === 'thick' ? t('cat.rangeWeight', limits) : t('cat.rangeTogether');
+    if (why === 'noLength') return t('cat.rangeNoLength', limits);
+    return why === 'flat' ? t('cat.rangeTogether') : t('cat.rangeWeight', limits);
   }
   const { coil, region } = blocked.place.touches!, part = REGION[region]();
   const where = coil === null ? t('cat.touchesFrame', { part }) : t('cat.touchesCoil', { part, coil: COIL_MAP.find((item) => item.studio === coil + 1)!.device });

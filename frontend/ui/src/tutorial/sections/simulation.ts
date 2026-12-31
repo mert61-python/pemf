@@ -21,6 +21,7 @@ export const SIMULATION: Bolum = {
     },
     { id: "sim.a2", ekran: "simulator", hedef: null, metin: () => i18n.t("dema.ogretici.sahne"), beklenen: "ileri" },
     { id: "sim.a3", ekran: "simulator", hedef: null, metin: () => i18n.t("dema.ogretici.ayar"), beklenen: "ileri" },
+    { id: "sim.a6", ekran: "simulator", hedef: null, metin: () => i18n.t("dema.ogretici.olcu"), beklenen: "ileri" }, // Y848
     { id: "sim.a4", ekran: "simulator", hedef: null, metin: () => i18n.t("dema.ogretici.canli"), beklenen: "ileri" },
     { id: "sim.a5", ekran: "simulator", hedef: null, metin: () => i18n.t("dema.ogretici.deger"), beklenen: "ileri" },
   ],

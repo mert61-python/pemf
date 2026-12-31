@@ -21,6 +21,7 @@
     "baslik": "Simulation: the coils' field in 3D",
     "canli": "While the coils run, the page opens in \"Live session\": the running coils and the field on the cat.",
     "deger": "These values are calculated, not device measurements. They do not suggest session settings.",
+    "olcu": "\"My cat’s size\": enter length and weight to see the same field on a cat of that size.",
     "sahne": "The field of the seven coils is drawn on a standard cat model. Drag sideways to turn the scene.",
     "yer": "The \"{{ad}}\" page is in the \"{{dugme}}\" menu. It opens when you continue."
   },

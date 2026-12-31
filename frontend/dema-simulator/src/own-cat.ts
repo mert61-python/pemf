@@ -61,20 +61,26 @@ export function fitScale(measures: Measures): Fitted | null {
   return { scale, values: { ...all, ...Object.fromEntries(given.map((name) => [name, measures[name]])) }, estimated: MEASURES.filter((name) => !given.includes(name)) };
 }
 
-export type RangeProblem = { why: 'length' | 'thin' | 'thick' | 'flat' | 'impossible'; low: number; high: number };
+/** `noLength`: boy yazılmadı ve ötekilerden kestirilen kedi aralıkta değil; kilonun ya da sırtın sınırı boyla birlikte kayacağından boy istenir. */
+export type RangeProblem = { why: 'length' | 'thin' | 'thick' | 'flat' | 'noLength'; low: number; high: number };
 
 /** Doğrulanan aralığın dışındaysa nedeni ve düzeltilecek ölçünün sınırları (boy cm, kilo kg, sırt cm); içindeyse `null`. */
 export function rangeProblem(measures: Measures): RangeProblem | null {
+  const problem = limits(measures);
+  return problem && measures.length === undefined ? { why: 'noLength', low: LENGTH_CM[0], high: LENGTH_CM[1] } : problem;
+}
+
+function limits(measures: Measures): RangeProblem | null {
   const fitted = fitScale(measures), slack = 1e-6;
   const [low, high] = LENGTH_CM;
   if (fitted && (fitted.values.length < low - slack || fitted.values.length > high + slack)) return { why: 'length', low, high };
   if (!fitted && measures.length !== undefined && !(measures.length >= low && measures.length <= high)) return { why: 'length', low, high };
-  const a = fitted ? fitted.scale[0] : (measures.length ?? STANDARD.length) / STANDARD.length;
+  const a = fitted?.scale[0] ?? (measures.length ?? STANDARD.length) / STANDARD.length;
   const kilos = THICKNESS.map((ratio) => STANDARD.weight * volume([a, a * ratio, a * ratio])) as [number, number];
   if (measures.weight !== undefined && !(measures.weight >= kilos[0] - slack && measures.weight <= kilos[1] + slack)) {
     return { why: measures.weight > kilos[1] ? 'thick' : 'thin', low: kilos[0], high: kilos[1] };
   }
-  if (!fitted) return measures.height === undefined ? { why: 'impossible', low, high } : { why: 'flat', ...heights(a, measures.weight ?? STANDARD.weight * a ** 3) };
+  if (!fitted) return { why: 'flat', ...heights(a, measures.weight ?? STANDARD.weight * a ** 3) };
   const [, b, c] = fitted.scale;
   if (b / c >= FLATNESS[0] - slack && b / c <= FLATNESS[1] + slack && [b, c].every((side) => side / a >= THICKNESS[0] - slack && side / a <= THICKNESS[1] + slack)) return null;
   return { why: 'flat', ...heights(a, fitted.values.weight) };
