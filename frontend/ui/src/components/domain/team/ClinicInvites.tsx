@@ -43,7 +43,8 @@ export function ClinicInvites({ visible }: { visible: boolean }) {
     setBusy(accept ? "accept" : "decline");
     const r = await answerInvite(invite.id, accept);
     setBusy(null);
-    if (!r.ok) emitToast(teamFailureText(t, r.code), "error");
+    // Çağıran klinikten ayrıldıysa çağrı silinmiştir; kişi için süresi dolmuş çağrıdan farkı yoktur.
+    if (!r.ok) emitToast(teamFailureText(t, r.code === "not_found" ? "invite_expired" : r.code), "error");
     else emitToast(accept ? t("ayarlar.ekip.cagri.katildiniz", { klinik: invite.clinic }) : t("ayarlar.ekip.cagri.reddedildi"), "success");
     if (!r.ok && r.code === "offline") return; // çağrı duruyor, yeniden denenir
     setInvites(await readMyInvites());

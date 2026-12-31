@@ -22,7 +22,7 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { platformConfirm } from "@/services/apiClient";
 import {
-  cancelInvite, inviteMember, readTeam, removeMember, saveMember, teamFailureText, type Team, type TeamFailure, type TeamMember, type TeamResult,
+  cancelInvite, inviteMember, readTeam, removeMember, saveMember, teamFailureText, type Team, type TeamFailure, type TeamInvite, type TeamMember, type TeamResult,
 } from "@/services/clinicTeam";
 import { emitToast } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
@@ -115,7 +115,7 @@ export function MyTeamPanel() {
           <List>
             {team.invites.map((i) => (
               <ListRow
-                key={i.id} title={i.email} longTitle subtitle={i.expires ? t("ayarlar.ekip.cagriSatiri", { rol: roleName(t, i.role), tarih: tarihMetni(i.expires) }) : roleName(t, i.role)}
+                key={i.id} title={i.email} longTitle subtitle={inviteSummary(t, i)}
                 trailing={(
                   <Button
                     variant="secondary" size="sm" label={t("ayarlar.ekip.geriAl")} accessibilityLabel={t("ayarlar.ekip.geriAlEtiketi", { eposta: i.email })} disabled={offline || busy !== null}
@@ -136,6 +136,13 @@ export function MyTeamPanel() {
 function grantSummary(t: TFunction, { modules, parts }: TeamMember): string {
   const first = modules === null ? t("ayarlar.ekip.tumModuller") : modules.length ? t("ayarlar.ekip.modulSayisi", { count: modules.length }) : t("ayarlar.ekip.modulYok");
   return parts === null ? first : `${first} · ${t("ayarlar.ekip.kisitliAnaliz")}`;
+}
+
+/** "Teknisyen · 14.01.2027 gününe kadar geçerli", altında çağıran. */
+function inviteSummary(t: TFunction, { role, expires, invitedBy }: TeamInvite): string {
+  const rol = roleName(t, role);
+  const first = expires ? t("ayarlar.ekip.cagriSatiri", { rol, tarih: tarihMetni(expires) }) : rol;
+  return invitedBy ? `${first}\n${t("ayarlar.ekip.cagiran", { ad: invitedBy })}` : first;
 }
 
 const createStyles = (d: Design) =>

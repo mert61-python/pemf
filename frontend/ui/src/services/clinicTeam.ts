@@ -13,7 +13,7 @@ export const TEAM_TIMEOUT_MS = 20_000;
 /** Veri tabanının ret kodları. */
 export const TEAM_CODES = [
   "not_signed_in", "not_allowed", "self_change", "not_found", "last_admin", "not_in_clinic_license", "unknown_role", "unknown_module", "unknown_part",
-  "unknown_permission", "already_member", "invite_expired", "platform_admin_cannot_join", "invalid_value",
+  "unknown_permission", "already_member", "invite_expired", "platform_admin_cannot_join", "invalid_value", "too_many_invites",
 ] as const;
 /** `offline`: yanıt gelmedi. `failed`: tanınmayan ret ya da sunucu hatası. */
 export type TeamFailure = (typeof TEAM_CODES)[number] | "offline" | "failed";
@@ -30,7 +30,8 @@ export interface TeamMember {
   parts: Grant;
   isMe: boolean;
 }
-export interface TeamInvite { id: string; email: string; role: string; expires: string | null }
+/** `invitedBy`: çağıranın adı ya da e-postası; bilinmiyorsa `null`. */
+export interface TeamInvite { id: string; email: string; role: string; expires: string | null; invitedBy: string | null }
 export interface Team {
   clinic: string;
   /** Kliniğin açık modülleri; herkese açık olan `seans` listede yer almaz (kişiye göre kapatılamaz). */
@@ -91,7 +92,7 @@ export async function readTeam(): Promise<TeamResult<{ team: Team }>> {
       parts: texts(parts).filter((p) => Object.hasOwn(MODULE_OF_PART, p)),
       roles: ROLE_IDS.filter((id) => sent.includes(id)),
       members: rows(members).map(readMember),
-      invites: rows(invites).map((i) => ({ id: text(i.id), email: text(i.email), role: text(i.role), expires: text(i.expires) || null })),
+      invites: rows(invites).map((i) => ({ id: text(i.id), email: text(i.email), role: text(i.role), expires: text(i.expires) || null, invitedBy: text(i.invited_by) || null })),
     },
   };
 }
@@ -139,6 +140,7 @@ export function teamFailureText(t: TFunction, code: TeamFailure): string {
     invite_expired: t("ayarlar.ekip.hata.cagriBitti"),
     platform_admin_cannot_join: t("ayarlar.ekip.hata.katilamaz"),
     invalid_value: t("ayarlar.ekip.hata.eposta"),
+    too_many_invites: t("ayarlar.ekip.hata.cokCagri"),
   };
   return sentences[code];
 }

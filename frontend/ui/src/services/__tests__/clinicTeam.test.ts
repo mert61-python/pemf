@@ -17,11 +17,11 @@ const team = async (over: Record<string, unknown> = {}): Promise<Team> => {
 };
 
 it("ekip okunur: açık modüller (herkese açık olan hariç), analizler, roller, üyeler, çağrılar", async () => {
-  const t = await team({ invites: [{ id: "i1", email: "yeni@ornek.test", role: "researcher", expires: "2027-01-14T20:51:46+03:00" }, { id: "i2", email: "b@ornek.test", role: "technician" }] });
+  const t = await team({ invites: [{ id: "i1", email: "yeni@ornek.test", role: "researcher", expires: "2027-01-14T20:51:46+03:00", invited_by: "Ayşe Yönetici" }, { id: "i2", email: "b@ornek.test", role: "technician", invited_by: null }] });
   expect(t).toMatchObject({ clinic: "Mavi Klinik", modules: ["ai-pro-kedi", "klinik-goruntu"], parts: ["landmark", "thermal"], roles: ["clinic_admin", "veterinarian", "technician", "researcher"] });
   expect(t.members[0]).toEqual({ id: "yonetici", email: "yonetici@ornek.test", name: "Ayşe Yönetici", role: "clinic_admin", modules: null, parts: null, isMe: true });
   expect(t.members[1]).toMatchObject({ isMe: false, modules: ["ai-pro-kedi", "petri-fantom"] });
-  expect(t.invites).toEqual([{ id: "i1", email: "yeni@ornek.test", role: "researcher", expires: "2027-01-14T20:51:46+03:00" }, { id: "i2", email: "b@ornek.test", role: "technician", expires: null }]);
+  expect(t.invites).toEqual([{ id: "i1", email: "yeni@ornek.test", role: "researcher", expires: "2027-01-14T20:51:46+03:00", invitedBy: "Ayşe Yönetici" }, { id: "i2", email: "b@ornek.test", role: "technician", expires: null, invitedBy: null }]);
 });
 
 it("eksik ya da tanınmayan alan listeyi bozmaz: adsız üye e-postasıyla, bilinmeyen modül / analiz / rol yok sayılır", async () => {

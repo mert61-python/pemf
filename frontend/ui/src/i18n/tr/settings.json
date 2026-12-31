@@ -88,6 +88,7 @@
     "cagir": "Ekibe çağır",
     "cagirDugme": "Çağır",
     "cagirNotu": "Uygulama e-posta göndermez, kişiye siz haber verin. Kendi hesabıyla giriş yapınca çağrıyı görür.",
+    "cagiran": "Çağıran: {{ad}}",
     "cagri": {
       "ayrilis": "Kabul ederseniz {{klinik}} kliniğinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.",
       "baslik": "{{klinik}} sizi ekibine çağırdı",
@@ -116,8 +117,9 @@
       "analizYok": "Seçilen analiz tanınmadı. Uygulamayı güncelleyip yeniden deneyin.",
       "baskaKlinikte": "Bu kişi başka bir kliniğin ekibinde. Katılabilmesi için önce oradan ayrılması gerekir.",
       "bulunamadi": "Kayıt bulunamadı, az önce başkası değiştirmiş olabilir. Liste yenilendi.",
-      "cagriBitti": "Çağrının süresi dolmuş. Klinik yöneticisinden yeniden çağırmasını isteyin.",
+      "cagriBitti": "Bu çağrı artık geçerli değil. Klinik yöneticisinden yeniden çağırmasını isteyin.",
       "cevrimdisi": "İnternete ulaşılamadı. Bağlantıyı denetleyip yeniden deneyin.",
+      "cokCagri": "Klinikte en çok 50 çağrı yanıt bekleyebilir. Önce gerekmeyenleri geri alın.",
       "eposta": "E-posta adresi geçerli değil. Denetleyip yeniden yazın.",
       "katilamaz": "Bu hesap bir kliniğe katılamaz. Kliniğe ayrı bir hesapla katılın.",
       "kendisi": "Kendi rolünüzü ve modüllerinizi değiştiremezsiniz. Bunu başka bir klinik yöneticisi yapabilir.",

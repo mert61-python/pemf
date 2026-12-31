@@ -140,11 +140,11 @@ describe("çağırma", () => {
     const u = await draw();
     fireEvent.changeText(u.getByTestId("ekip-eposta"), "  Yeni@Ornek.Test ");
     await press(u, "ekip-cagri-rol-technician");
-    server.replies.team_invite = () => { serve({ invites: [{ id: "i1", email: "yeni@ornek.test", role: "technician", expires: "2027-01-14T20:51:46+03:00" }, { id: "i2", email: "b@ornek.test", role: "researcher" }] }); return { data: { ok: true, invite: "i1", changed: true }, error: null, status: 200 }; };
+    server.replies.team_invite = () => { serve({ invites: [{ id: "i1", email: "yeni@ornek.test", role: "technician", expires: "2027-01-14T20:51:46+03:00", invited_by: "Ayşe Yönetici" }, { id: "i2", email: "b@ornek.test", role: "researcher" }] }); return { data: { ok: true, invite: "i1", changed: true }, error: null, status: 200 }; };
     await press(u, "ekip-cagir-dugme");
     expect(server.writes()).toEqual([["team_invite", { p_email: "yeni@ornek.test", p_role: "technician" }]]);
     expect(u.getByTestId("ekip-eposta").props.value).toBe("");
-    expect(u.getByText("Teknisyen · 14.01.2027 gününe kadar geçerli")).toBeTruthy();
+    expect(u.getByText("Teknisyen · 14.01.2027 gününe kadar geçerli\nÇağıran: Ayşe Yönetici")).toBeTruthy();
     expect(within(u.getByTestId("ekip-cagrilar")).getByText("Araştırmacı")).toBeTruthy();
     await press(u, "ekip-geri-al-i1");
     expect(server.writes()[1]).toEqual(["team_invite_cancel", { p_invite: "i1" }]);
@@ -161,12 +161,16 @@ describe("çağırma", () => {
     expect(u.queryByText(why)).toBeNull();
   });
 
-  it("sunucunun reddi kutunun altında yazar, adres silinmez", async () => {
-    server.replies.team_invite = () => refused("already_member");
+  it.each([
+    ["already_member", "Bu kişi başka bir kliniğin ekibinde. Katılabilmesi için önce oradan ayrılması gerekir."],
+    ["too_many_invites", "Klinikte en çok 50 çağrı yanıt bekleyebilir. Önce gerekmeyenleri geri alın."],
+    ["yarin_eklenen_kural", "İşlem tamamlanamadı. Biraz sonra yeniden deneyin."],
+  ])("sunucunun reddi (%s) kutunun altında yazar, adres silinmez", async (code, why) => {
+    server.replies.team_invite = () => refused(code);
     const u = await draw();
     fireEvent.changeText(u.getByTestId("ekip-eposta"), "a@b.co");
     await press(u, "ekip-cagir-dugme");
-    expect(u.getByText("Bu kişi başka bir kliniğin ekibinde. Katılabilmesi için önce oradan ayrılması gerekir.")).toBeTruthy();
+    expect(u.getByText(why)).toBeTruthy();
     expect(u.getByTestId("ekip-eposta").props.value).toBe("a@b.co");
   });
 });

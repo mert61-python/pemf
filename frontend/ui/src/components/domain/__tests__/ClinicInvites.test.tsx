@@ -62,16 +62,16 @@ it("ret: çağrı kalkar, haklar yenilenmez", async () => {
   expect([card(u), rights.refresh.mock.calls.length, toast.mock.calls]).toEqual([null, 0, [["Çağrı reddedildi.", "success"]]]);
 });
 
-it("süresi dolmuş çağrı: nedeni söylenir, liste yenilenir; internet yoksa kart durur", async () => {
+it.each(["invite_expired", "not_found"])("geçerliliği kalmamış çağrı (%s): nedeni söylenir, liste yenilenir; internet yoksa kart durur", async (code) => {
   const u = await draw();
   await rightsArrive();
   server.replies.invite_answer = () => NO_REPLY;
   await press(u, "klinik-cagrisi-kabul");
   expect(toast).toHaveBeenLastCalledWith("İnternete ulaşılamadı. Bağlantıyı denetleyip yeniden deneyin.", "error");
   expect([card(u) !== null, server.calls.filter(([n]) => n === "my_invites").length]).toEqual([true, 1]);
-  server.replies.invite_answer = () => { serve(); return refused("invite_expired"); };
+  server.replies.invite_answer = () => { serve(); return refused(code); };
   await press(u, "klinik-cagrisi-reddet");
-  expect(toast).toHaveBeenLastCalledWith("Çağrının süresi dolmuş. Klinik yöneticisinden yeniden çağırmasını isteyin.", "error");
+  expect(toast).toHaveBeenLastCalledWith("Bu çağrı artık geçerli değil. Klinik yöneticisinden yeniden çağırmasını isteyin.", "error");
   expect(card(u)).toBeNull();
 });
 
