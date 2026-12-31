@@ -71,7 +71,7 @@ export function createOwnFields(scene: Scene, ask: Ask, decode: (base64: string)
       const next = missing();
       clearTimeout(timer);
       if (run && run.key !== next?.key) stop();
-      if (!next || run || failed.has(next.key)) return;
+      if (!next || failed.has(next.key)) return;
       timer = setTimeout(() => {
         const still = missing();
         if (still?.key === next.key && !run) void solve(next.key, next.shape);

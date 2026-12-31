@@ -55,8 +55,7 @@ export function fitScale(measures: Measures): Fitted | null {
     else b = c = (Math.sqrt(q * q - p * r) - q) / p;
   }
   if (!(b > 0) || !(c > 0)) return null;
-  const standard = MEASURES.every((name) => ratio(name) === null || ratio(name) === 1);
-  const scale: Scale = standard ? [1, 1, 1] : [a, b, c];
+  const scale: Scale = [a, b, c]; // standart ölçüde kök tam 1 çıkar (test)
   const all = { length: STANDARD.length * scale[0], weight: STANDARD.weight * volume(scale), height: STANDARD.height * scale[1] };
   return { scale, values: { ...all, ...Object.fromEntries(given.map((name) => [name, measures[name]])) }, estimated: MEASURES.filter((name) => !given.includes(name)) };
 }

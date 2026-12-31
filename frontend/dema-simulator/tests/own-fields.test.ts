@@ -195,6 +195,9 @@ test("KRİTİK: aralık dışı ya da sığmayan kedide alan yoktur, nedeni söy
   await settled();
   assert.deepEqual([asked, scene.quantity, fields.view()], [[], "B", null]);
   assert.equal(say({ ...big, placement: "coils" }), "");
+  // Aynı kedi alt bobinlerin üstünde çözülmüş olabilir: kirişlerin üstüne sığmadığı için orada yine gösterilmez.
+  scene.ownFiles.set(scene.catKey(big), file());
+  assert.deepEqual([scene.electric, (say({ ...big, placement: "coils" }), scene.quantity), (say(big), scene.quantity), scene.electric], [false, "E", "B", false]);
   assert.match(problemText({ kind: "place", placement: "coils", place: { shift: 0, touches: { coil: null, region: "head" } } }), /^Bu ölçüdeki kedi alt bobinlerin üstüne sığmıyor: başı kafese değiyor\./);
   assert.equal(problemText({ kind: "range", problem: { why: "flat", low: 0, high: 0 } }), "Bu ölçüler birbirini tutmuyor. Yeniden ölçün ya da emin olmadığınızı boş bırakın.");
 });

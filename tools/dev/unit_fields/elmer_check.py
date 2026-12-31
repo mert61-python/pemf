@@ -186,7 +186,7 @@ def build_shaped_mesh(
         n = "xyz".index(winding["axis"])
         d = surfaces["cat"][0] - np.array(winding["center"], float)
         gap = np.hypot(np.hypot(d[:, (n + 1) % 3], d[:, (n + 2) % 3]) - cabinet["radius"], d[:, n]).min()
-        halves[k] = min(cabinet["halfHeight"], gap - 2)
+        halves[k] = min(cabinet["halfHeight"], max(gap - 2, gap / 2))
         if halves[k] < 1:
             raise SystemExit(f"kedi bobin {k} sarımının merkez hattına {gap:.1f} mm")
         surfaces[f"coil{k}"] = _torus(winding, cabinet["radius"], halves[k], min(coil, 2 * halves[k]))

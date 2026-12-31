@@ -340,7 +340,8 @@ test("KRİTİK: bobinlerin ne yaptığı bilinmiyorken sahne, tablo, sonuç cüm
 /** Kutuya yazar; `leave`: kutudan çıkılır (beklemeden uygulanır). */
 function type(name: string, value: string, leave = true): void {
   const field = el(`own-${name}`);
-  Object.assign(field, { value, validity: { badInput: value === "abc" } });
+  // Tarayıcı sayı olmayan yazıda kutunun değerini boş verir, yalnız `badInput` söyler.
+  Object.assign(field, { value: value === "abc" ? "" : value, validity: { badInput: value === "abc" } });
   field.focus();
   field.dispatchEvent({ type: "input" });
   if (leave) field.dispatchEvent({ type: "change" });
