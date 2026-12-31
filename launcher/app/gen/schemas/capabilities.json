@@ -1,1 +1,1 @@
-{}
+{"launcher-window":{"identifier":"launcher-window","description":"The launcher's own page may listen to the events the program sends it. Nothing else: no other window, no web address, no other plugin command.","local":true,"windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}}
