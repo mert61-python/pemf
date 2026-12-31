@@ -7,6 +7,7 @@ Simülasyon sekmesinin «Seçimlerine göre alan» bölümü yedi bobinin alanı
 |---|---|
 | `unit-fields.bin` | kedinin içindeki elektrik alanı: 7 bobin × 2 yerleşim, 1 A tepe ve 1 Hz başına, 5 424 yüzey + 74 807 hacim noktası (4 mm) |
 | `unit-fields.mjs` | dosyanın tek okuyucusu; manyetik alanı da hesaplar (`decodeUnitFields` → `header`, `matches`, `fields`, `magnitude`) |
+| `cat-mesh.npz` | ölçüsü yazılan kedinin hazır ağı (standart kedi, 32 716 dörtyüzlü), sahne noktalarının ağdaki yeri; yalnız sunucu okur. Aşağıda «Kendi kedinizin ölçüsü» |
 | `unit-fields.test.mjs` | fizik denetimi: `node --test unit-fields.test.mjs`; Python süitinden [`test_unit_fields_suite.py`](../../ui/tests/test_unit_fields_suite.py) |
 
 Kabin ve kedi ölçüleri Adnan Kaya'nın [PEMF / DEMA Studio](https://github.com/cellular1973-ai/pemf-dema-studio) uygulamasındandır (MIT).
@@ -24,7 +25,7 @@ Dosyanın başlığı iki ölçü dosyasının sha256'sını taşır; biri deği
 ## Varsayımlar
 
 - Kedi tek ve düzgün dokudur (0,3 S/m); organ, kemik, tüy ve hava boşluğu ayrı değildir.
-- Kedi Studio'nun standart sfenksidir. Ekranda ölçü değiştirilse de sahne standart kediyi çizer, dosya bu yüzden geçerli kalır.
+- Dosya yalnız Studio'nun standart sfenksi içindir. Ölçü yazılınca kullanılmaz, o kedi yeniden çözülür (aşağıda).
 - Alüminyum kafes modele **girmez**: çubuk birleşimleri açıkken kedideki alanı %0,5, en çok etkilenen bölgede (kulak) %1,3 azaltır
   (bobin 7, aynı ağda kafesli ve kafessiz çözüm; sınır %2). İçi kanallı profil, dolu kutu + eşdeğer iletkenlikle (1,22·10⁷ S/m) temsil edildi.
   Birleşimler iletkense kafes kapalı halka gibi davranır ve alan %15'e kadar düşebilir; bu ancak kafeste ohm ölçümüyle bilinir.
@@ -85,6 +86,40 @@ duvar payı ise bobin 1–4'te %5 içinde aynı, bobin 5–7'de %20–25 daha za
 Gerçek kabinde ve bu dosyada kutu duvarı yoktur, bu pay sonuca girmez. CST'nin ağı inceltilip yeniden çözülmedi; neden bu yüzden ayrıştırmaya
 dayanır, doğrudan bir yakınsama sınamasına değil.
 
+## Kendi kedinizin ölçüsü
+
+Sekmede ölçü yazılınca (Y848) standart kedi biçimlendirilir ve elektrik alan o kedide **yeniden çözülür**; bu klasördeki dosya ölçeklenmez.
+
+**Biçim.** Boy, yükseklik ve genişlik oranı `a`, `b`, `c`; gövdenin payı `f(x)` kedinin arkasından x = 20 mm'ye dek 1'dir, x = 170 mm'de 0'a iner:
+`x' = a·x`, `y' = taban + (a + (b − a)·f)·(y − taban)`, `z' = (a + (c − a)·f)·z`. Baş ve ön bacaklar boyla, gövde kilo ve sırtla büyür; karın hep aynı
+düzlemdedir. Kural iki yerdedir ve ortak örnekle eş tutulur: `src/own-cat.ts`, `pemf_backend/simulation/own_cat.py`.
+
+**Hangi ölçü sorulur.** Standart kedide, yedi bobin 1 A, ortalama alanın değişimi (ilk sayı kafes kirişlerinin, ikincisi alt bobinlerin üstünde):
+
+| Değişen | \|B\| | \|E\| | Karar |
+|---|---|---|---|
+| omuz–sağrı uzunluğu +%10 / −%10 (kilo aynı) | +0,9 · +4,9 / −9,1 · −4,6 | −5,9 · +1,3 / −0,9 · −2,3 | sorulur |
+| kilo +%20 / −%20 (boy aynı) | −6,2 · −4,3 / +5,9 · +5,1 | +2,7 · +3,0 / −5,4 · −4,6 | sorulur |
+| yatarken sırt yüksekliği +%10 / −%10 (boy, kilo aynı) | −0,8 · −2,3 / −2,6 · +2,2 | −6,0 · −7,9 / +4,7 · +9,2 | isteğe bağlı sorulur |
+| göğüs çevresi (boy, kilo aynı) | — | — | sorulmaz: boy ve kilo kesiti zaten belirler, geriye yalnız yassılık kalır, onu sırt yüksekliği verir |
+| kedi 2 cm önde / arkada | −11,0 · +1,8 / +16,8 · −0,8 | −8,6 · +0,5 / +10,9 · +0,6 | sorulmaz, ekranda söylenir |
+
+Boş bırakılan ölçü ötekilerden kestirilir (standart orantıyla) ve ekranda «kestirildi» yazar.
+
+**Kabindeki yer.** Kedi bobine ya da kafese değiyorsa değmeyen en yakın yere kaydırılır (kirişlerin üstünde yalnız öne, en çok 4 cm; alt bobinlerin üstünde iki
+yana) ve bu yazılır. Yer yoksa alan gösterilmez. Kuyruk esnek sayılır, denetlenmez. Kirişlerin üstüne yaklaşık 34 cm'den uzun kedi sığmaz.
+
+**Hesap.** Ağın düğümleri taşınır, iki yatış yerinin 14 alanı birlikte çözülür (eşlenik gradyan; ön koşul: köşelerde doğrudan çözüm + kenarlarda Chebyshev,
+11–14 adım). Hızlı bir çekirdekte 5,3 sn, en çok 370 MB; ayrı süreçte, düşük öncelikle. Nokta sırası ve dosya biçimi `unit-fields.bin` ile aynıdır.
+
+**Denetim.** Testler her koşuda biçimlendirilmiş bir kedide Faraday'ı ve dört kesitin net akımını denetler (`test_simulation_own_cat.py`, ikisi de %3). Beş uç
+ölçüde 5,5 kat ince ağla (178 738) bölge ortalaması farkı: bütün kedi en çok %0,3, kuyruk dışı bölge %1,3 (kulak), kuyruk %3,3.
+<!-- ELMER TABLOSU -->
+
+**Sınırlar.** Organ ve kemik ayrımı yoktur, hastada ölçülmedi. Yavrunun oransal büyük başı, kısa bacaklı ırk, gebelik ve eksik bacak temsil edilmez. Kilo hacimle
+orantılı alınır ve standart kedi hocanın verdiği adla 4 kg sayılır; modelin hacmi 4,77 litredir, yani gövde gerçek 4 kg'lık kediden biraz kalındır. Bu pay
+standart kedide de vardır, ölçülü kediye aynı oranda geçer.
+
 ## Sınırlar
 
 - **Tek noktadaki en büyük E güvenilmez:** parçaların birleştiği sivri girintilerde ağ inceldikçe %20–50 oynar. Ortalama ve yüzde 99'luk
@@ -106,9 +141,20 @@ gmsh, vtk), ürünün bağımlılıklarına girmez. Üretim ~20 dakika, 2 GB bel
 ```bash
 node scene_points.mjs <upstream> points.json
 python make_unit_fields.py --studio <upstream> --points points.json --out unit-fields.bin --report report.json
+python make_cat_mesh.py --studio <upstream> --points points.json --out cat-mesh.npz
 python elmer_check.py mesh    <vaka> --studio <upstream> --placement coils
 python elmer_check.py solve   <vaka> --studio <upstream> --placement coils --elmer <ElmerFEM> --coil 1
 python elmer_check.py compare <vaka> --studio <upstream> --placement coils --points points.json --fields report.npz --coil 1
+```
+
+Ölçülü kedi: biçim dosyası (`{"scale": [a, b, c], "shift": [kiriş, alt bobin]}`) `--shape` ile verilir, alanı `own_fields.py` üretir; `--second` aynı çözümde ikinci
+bobini sanal akımla sürer (iki alan karışmaz).
+
+```bash
+python own_fields.py  --shape bicim.json --out alan.npz
+python elmer_check.py mesh    <vaka> --studio <upstream> --placement coils --shape bicim.json
+python elmer_check.py solve   <vaka> --studio <upstream> --placement coils --shape bicim.json --elmer <ElmerFEM> --coil 1 --second 7
+python elmer_check.py compare <vaka> --studio <upstream> --placement coils --shape bicim.json --points points.json --fields alan.npz --coil 1 --second 7
 ```
 
 `<upstream>` bu klasörün yanındaki `upstream/`dır.

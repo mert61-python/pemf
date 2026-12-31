@@ -129,6 +129,15 @@ def test_vector_potential_and_field_are_one_solution_also_inside_the_winding():
     rho = 0.12 + np.array([0, 0.0074999, 0.0075001])
     br, bz, a = induced_field._winding(rho, np.zeros(3), 0.12, 0.0075)
     assert np.isfinite(a).all() and abs(a[1] / a[2] - 1) < 1e-4 and abs(bz[0]) < 1e-3 * abs(bz[1])
+    # içeride de B = rot A (kesite düzgün dağılmış akım; kenardaki alanın payı ~%5)
+    step = 1e-6
+    for dr, dz in ((0.003, 0), (-0.004, 0.002), (0, 0.005), (0.002, -0.006)):
+        at = lambda r, z: induced_field._winding(np.array([r]), np.array([z]), 0.12, 0.0075)  # noqa: E731
+        r = 0.12 + dr
+        inner_r, inner_z, _ = (v[0] for v in at(r, dz))
+        turn_z = ((r + step) * at(r + step, dz)[2][0] - (r - step) * at(r - step, dz)[2][0]) / (2 * step * r)
+        turn_r = -(at(r, dz + step)[2][0] - at(r, dz - step)[2][0]) / (2 * step)
+        assert math.hypot(turn_z - inner_z, turn_r - inner_r) < 0.1 * abs(bz[1])
     on_axis = induced_field._ring(np.array([0.0]), np.array([0.05]), 0.12)
     assert on_axis[0][0] == 0 and on_axis[2][0] == 0
     assert on_axis[1][0] == pytest.approx(induced_field.MU0 * 0.12**2 / (2 * (0.12**2 + 0.05**2) ** 1.5), rel=1e-9)

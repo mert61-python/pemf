@@ -69,7 +69,7 @@
     "movedForward": "Moved {{cm}} cm forward so that it does not touch a coil.",
     "noRoomCoils": "A cat of this size does not fit on the lower coils:",
     "noRoomFrame": "A cat of this size does not fit on the cage beams:",
-    "notText": "The head and legs scale with length, the trunk with weight and back height. A kitten’s relatively large head, short-legged breeds, pregnancy or a missing limb are not represented.",
+    "notText": "The head and legs scale with length, the trunk with weight and back height. A kitten’s relatively large head, short-legged breeds, pregnancy or a missing limb are not represented. On the cage beams, a cat lying 2 cm further forward or back also changes the average by 10–17%.",
     "own": "My own cat",
     "rangeHeight": "At this length and weight, back height must be between {{low}} and {{high}} cm. Measure again or leave it blank.",
     "rangeLength": "Shoulder–rump length must be between {{low}} and {{high}} cm. The field was verified only in this range and is not shown outside it.",
