@@ -13415,7 +13415,7 @@
      ]
     },
     {
-     "metin": "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> bobini yeniden acacak paket YAZILMADI; STOP + mandal",
+     "metin": "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> eski surus surdurulmuyor; STOP + mandal",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"

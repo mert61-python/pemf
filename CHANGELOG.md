@@ -36,6 +36,7 @@
 - Program beklenmedik biçimde kapanırsa başlatıcı en çok üç kez yeniden açar ve ne olduğunu yazar. Bobinleri çalıştırmaz, seansı sürdürmez, ACİL DURDUR kilidini açmaz.
 - İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
 - Şifre değişince ya da çıkış yapılınca, program o sırada kapansa bile, eski şifre o bilgisayarı internetsiz açmaz.
+- "Beni hatırla" açıkken çıkış yapınca, program hemen ardından kapansa bile çıkan kişinin hesabı yeniden açılmaz.
 - Güncellemelerden kalan ve artık kullanılmayan 38 yapay zekâ dosyası silinir (en çok ~0,8 GB yer açılır). Kendi eklediğiniz dosyalara dokunulmaz.
 
 **Kontrol kartı**
@@ -52,6 +53,8 @@
 - Seans başka cihazdan yürütülüyorsa hangi cihazda sürdüğü yazar.
 - Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
 - Kablo yeniden takılıp bobinlerin durduğu kesinleşince uyarı kapanır; kesinleşmeden kapanmaz.
+- Bilgisayar karta komut gönderirken uyur ya da donarsa, uyanınca bobinler hemen durdurulur ve seans kesilir; eski ayarla çalışmayı sürdürmez.
+- Seansın süresi bilgisayar uyurken dolarsa kayıt "Tamamlandı" değil, uyku nedeniyle kesildiğini ve bobinlerin gerçekten çalıştığı süreyi yazar.
 
 **Yapay zekâ**
 

@@ -137,8 +137,10 @@ fn izlenen_backendi_al(state: &AppState) -> Option<(std::process::Child, u16)> {
 }
 
 /// 2.4.5 #41: bekçinin bir turu (`shell.rs` kurulumda saniyede bir çağırır). İzlenen süreç bittiyse yeniden açar; BENİMSENEN (bizim
-/// başlatmadığımız) backend durduysa yalnız söyler: yeniden başlatmaz, öldürmez. Kurtarma sürdükçe BLOKLAR.
+/// başlatmadığımız) backend durduysa yalnız söyler: yeniden başlatmaz, öldürmez. Kurtarma sürdükçe BLOKLAR. Önce diskteki çıkış uygulanır:
+/// pencerede çıkış yapıp sunucusu çöken kişinin oturumu yeni sunucuya devredilmez.
 fn arka_uc_bekcisi_turu<O: KomutOrtami>(ortam: &O, state: &AppState, root: &std::path::Path, beklemeler: &[std::time::Duration]) {
+    diskteki_cikisi_uygula(root, &state.session);
     if state.bekci.benimsenen_durdu(backend::backend_is_definitely_gone) {
         secret_store::oturum_gunlugune_yaz(root, "arka uc durdu (bu baslatici acmamisti) -> yeniden baslatilmadi, kullaniciya soylendi");
         ortam.baslaticiyi_one_getir();
@@ -373,6 +375,13 @@ fn pencere_cikisini_uygula(root: &std::path::Path, bellek: &Mutex<Option<auth::S
     secret_store::clear(root);
     secret_store::oturum_gunlugune_yaz(root, "pencerede cikis yapildi -> 'Beni hatirla' kaydi ve launcher oturumu temizlendi");
     true
+}
+
+/// Pencerede çıkıştan sonra sunucu başlatıcı okumadan çöktüyse çıkış yalnız diskteki işarettedir: aynı çıkış oradan uygulanır.
+fn diskteki_cikisi_uygula(root: &std::path::Path, bellek: &Mutex<Option<auth::Session>>) {
+    offline_account::cikisi_uygula(root, || {
+        pencere_cikisini_uygula(root, bellek);
+    });
 }
 
 /// Çıkış yapan hesap bu bilgisayarda internetsiz açılmaz (2.4.5 #40): bellekteki ve "Beni hatırla" kaydındaki hesabın çevrimdışı açma
@@ -2067,8 +2076,9 @@ enum OturumIlkDurum {
 
 /// KP-5 B4 (A2 deseni): `auth_status` 1)–3) — bellek, "Beni hatırla" kaydı (işletim sistemi korumalı, yerel okuma — ağ YOK), tazelik.
 /// Kök / bellek / ŞİMDİ ENJEKTE (testte geçici kök). Sıra AYNEN: bellekte oturum → "fresh" · kayıt yok → çıkış · kayıt taze → belleğe
-/// al, "cached" · bayat → yenilemeye.
+/// al, "cached" · bayat → yenilemeye. Hepsinden ÖNCE diskte bekleyen çıkış uygulanır.
 fn oturum_ilk_durum(bellek: &Mutex<Option<auth::Session>>, root: &std::path::Path, simdi: i64) -> OturumIlkDurum {
+    diskteki_cikisi_uygula(root, bellek);
     // 1) Bu süreçte zaten giriş yapılmışsa (bellek) — ağa hiç çıkma.
     if let Some(s) = bellek.lock().unwrap().clone() {
         // İnternetsizken yerelde açılan hesabın (#40) jetonu yoktur: "fresh" denmez. `offline` ağın durumudur, hesabın değil → false.
@@ -2220,8 +2230,9 @@ async fn auth_login_ile<O: KomutOrtami>(
     password: String,
     remember: bool,
 ) -> Result<AuthStatus, GirisHatasi> {
-    let (e, p, o, k) = (email.trim().to_string(), password, ortam.clone(), kok.clone());
+    let (e, p, o, k, b) = (email.trim().to_string(), password, ortam.clone(), kok.clone(), state.session.clone());
     let sonuc = tauri::async_runtime::spawn_blocking(move || {
+        diskteki_cikisi_uygula(&k, &b); // önceki çıkışın işareti yeni girişi silmesin
         let sonuc = o.giris_yap(&e, &p);
         cevrimdisi_kaydini_isle(&k, &e, &p, &sonuc, auth::now_unix());
         sonuc
@@ -2276,7 +2287,7 @@ async fn auth_offline_ile<O: KomutOrtami>(
     if !tauri::async_runtime::spawn_blocking(move || offline_account::dogrula(&r, &e, &password)).await.unwrap_or(false) {
         return Ok(AuthStatus::cikis_yapildi(true));
     }
-    let acilan = state.session.lock().unwrap().get_or_insert_with(|| auth::Session::cevrimdisi(&email)).email.clone();
+    let acilan = state.session.lock().unwrap().get_or_insert_with(|| auth::Session::cevrimdisi(&offline_account::sade_adres(&email))).email.clone();
     if let Some(port) = calisan_backend_portu_ile(ortam, state, kok).await {
         ortam.oturumu_devret(state, port).await;
     }
@@ -5833,6 +5844,36 @@ Connection: close
         let _ = std::fs::remove_dir_all(&kok);
     }
 
+    /// 147O O-1 ÖNCE-KIRMIZI: Supabase adresi küçük harfe çevirip arar (Go `strings.ToLower`: `İ` → `i`), oturum `ismail@…` ile döner; internetsiz
+    /// açma kaydı YAZILAN `İsmail@…` adıyla saklanıyordu. Çıkışta kayıt silinmiyor, adresi küçük harfle yazan da internetsiz açamıyordu.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_147O_1_buyuk_I_ile_yazilan_adres_CIKISTA_silinir_ve_kucuk_harfle_ACILIR() {
+        let kok = kp5_b4_kok("147o_1");
+        let gir = || {
+            let (o, state) = (Kp6Ortam::default(), AppState::default());
+            *o.giris.lock().unwrap() = Some(Ok(auth::Session { email: "ismail@klinik.tr".into(), ..kp5_b4_oturum("g", 0) }));
+            tauri::async_runtime::block_on(auth_login_ile(&o, &state, kok.clone(), "İsmail@klinik.tr".into(), "parola".into(), false)).ok().unwrap();
+            (o, state)
+        };
+        let _ = gir();
+        let kucuk = offline_account::dogrula(&kok, "ismail@klinik.tr", "parola");
+        let (o3, state3) = (Kp6Ortam::default(), AppState::default());
+        assert_eq!(t245_40_cevrimdisi(&o3, &state3, &kok, "İsmail@klinik.tr", "parola").1, "ismail@klinik.tr", "hesap sunucudakinden başka adla açıldı");
+        assert!(kucuk, "küçük harfle yazan internetsiz açamıyor");
+        for yol in ["baslatici", "pencere", "sifre_degisti"] {
+            let (o, state) = gir();
+            match yol {
+                "baslatici" => drop(tauri::async_runtime::block_on(auth_logout_ile(&o, &state, kok.clone())).unwrap()),
+                "pencere" => assert!(pencere_cikisini_uygula(&kok, &state.session)),
+                _ => offline_account::eskiyse_sil(&kok, "ismail@klinik.tr", i64::MAX),
+            }
+            let (o2, state2) = (Kp6Ortam::default(), AppState::default());
+            assert!(!t245_40_cevrimdisi(&o2, &state2, &kok, "İsmail@klinik.tr", "parola").0, "{yol}: silinmesi gereken kayıt hesabı açıyor");
+        }
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
     /// KP-7 A2: auth komutlarının İNCE kabukları (shell.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile
     /// bağlanır; `AppHandle` bağı her yeni dış bağı TEK üretim çağrısına verir. Aranan metin shell.rs'te (bu dosyada değil — kör çapa yok).
     #[test]
@@ -6860,6 +6901,74 @@ Connection: close
         sahne("245_bekle_kaldir", &|st, kok| {
             let _ = tauri::async_runtime::block_on(uninstall_ile(&Kp6Ortam::default(), st, kok.to_path_buf()));
         });
+    }
+
+    /// KRİTİK (2.4.5, 147U/2) ÖNCE-KIRMIZI: «Beni hatırla» açıkken pencerede çıkış yapıldı, başlatıcı okumadan (~60 sn) sunucu çöktü. Çıkış
+    /// yalnız sunucunun belleğindeydi: bekçi eski oturumu yeni sunucuya geri veriyor, sonraki açılışta da çıkan kişi içeride görünüyordu.
+    /// KARŞIT: çökme tek başına, şifre değişikliğinin işareti ve okunamayan işaret kayıtlı oturumu DÜŞÜRMEZ (sahip kararı 2026-10-18).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_147U_2_cikistan_sonra_sunucu_COKERSE_cikan_kisi_ICERIDE_KALMAZ() {
+        const VET: &str = "00f720b9db758d3d6e3dcc084308f98da80b4d1fa62ebfb1011398e3d7c87bb4"; // sha256("vet@klinik.tr"), sunucu yazar
+        let _k = SAYFA_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        for (ad, isaret, kalir) in [
+            ("cikis", Some(format!(r#"{{"{VET}":200,"cikis":200}}"#)), false),
+            ("yalniz_cokme", None, true),
+            ("sifre_degisti", Some(format!(r#"{{"{VET}":200}}"#)), true),
+            ("bozuk", Some(r#"{"cikis":"#.to_string()), true),
+        ] {
+            let (st, kok, eski) = coken_backend_sahnesi(&format!("147u_{ad}"));
+            let isaret_yolu = kok.join(offline_account::SILME_ISARETI_DOSYASI);
+            let kur = || {
+                secret_store::hatirla_tercihini_yaz(&kok, true);
+                assert!(secret_store::save(&kok, &kp5_b4_oturum("cikan", 5_000)));
+                assert!(offline_account::kaydet(&kok, "vet@klinik.tr", "parola", 100));
+                if let Some(i) = &isaret {
+                    std::fs::write(&isaret_yolu, i).unwrap();
+                }
+            };
+            // 1) Başlatıcı açık: bekçi sunucuyu yeniden açar.
+            kur();
+            *st.session.lock().unwrap() = Some(kp5_b4_oturum("cikan", 5_000));
+            let o = Kp6Ortam::default();
+            o.yeniden.lock().unwrap().push_back(Some((kp6_kisa_cocuk(), eski)));
+            arka_uc_bekcisi_turu(&o, &st, &kok, &KISA_BEKLEMELER);
+            assert_eq!(*o.devirde_oturum.lock().unwrap(), vec![kalir], "{ad}: yeni sunucuya devredilen oturum");
+            assert_eq!(secret_store::load(&kok).is_some(), kalir, "{ad}: 'Beni hatırla' kaydı");
+            let _ = st.proc.lock().unwrap().take().map(|(mut c, _)| c.wait());
+            // 2) Bilgisayar / başlatıcı da kapandı: sonraki açılış, jeton taze ve internet yok.
+            for (hal, simdi) in [("taze", 1_000), ("internetsiz", 9_000)] {
+                kur();
+                let bellek = Mutex::new(None);
+                let iceride = match oturum_ilk_durum(&bellek, &kok, simdi) {
+                    OturumIlkDurum::Sonuc(d) => d.logged_in,
+                    OturumIlkDurum::Yenile(s) => oturum_yenileme_sonucu(&bellek, &kok, s, |_, _| (Err(auth::AuthError::Offline), None)).logged_in,
+                };
+                assert_eq!(iceride, kalir, "{ad}/{hal}: sonraki açılışta çıkan kişi");
+                assert_eq!(std::fs::read(secret_store::hatirla_isareti_path(&kok)).unwrap(), b"1", "{ad}: kutunun kararı değişti");
+                if !kalir {
+                    assert!(!isaret_yolu.exists() && !offline_account::dogrula(&kok, "vet@klinik.tr", "parola"), "{ad}/{hal}");
+                }
+            }
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+    }
+
+    /// 147U/2: önceki çıkışın diskteki işareti YENİ girişi silmez (giriş işareti önce uygular); internetsiz açma denemesi işareti harcamaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_147U_2_onceki_cikisin_isareti_YENI_girisi_SILMEZ() {
+        let kok = kp5_b4_kok("147u_giris");
+        let isaret = kok.join(offline_account::SILME_ISARETI_DOSYASI);
+        std::fs::write(&isaret, format!(r#"{{"cikis":{}}}"#, auth::now_unix())).unwrap();
+        assert!(!offline_account::dogrula(&kok, "vet@klinik.tr", "parola"));
+        assert!(isaret.exists(), "çıkış işareti uygulanmadan silindi");
+        let (o, state) = (Kp6Ortam::default(), AppState::default());
+        assert!(t245_40_giris(&o, &state, &kok, "parola", true).is_ok());
+        arka_uc_bekcisi_turu(&o, &state, &kok, &KISA_BEKLEMELER);
+        assert!(!isaret.exists() && state.session.lock().unwrap().is_some() && secret_store::load(&kok).is_some(), "yeni giriş silindi");
+        assert!(offline_account::dogrula(&kok, "vet@klinik.tr", "parola"));
+        let _ = std::fs::remove_dir_all(&kok);
     }
 
     /// #41: başlatıcının açmadığı (benimsenen) arka uç durursa söylenir; yeniden başlatılmaz, hiçbir süreç durdurulmaz.

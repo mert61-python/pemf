@@ -840,7 +840,7 @@ pub fn devir_cek_kisa(port: u16, timeout_s: u64, install_root: &Path) -> DevirCe
     crate::offline_account::isaretleri_uygula(install_root); // 2.4.5 #2: sunucu çöktüyse yanıt gelmez, diskteki işaret yine uygulanır
     let Some(govde) = devir_govdesi(port, timeout_s) else { return DevirCekme::Yok };
     if let Some((email, an)) = cevrimdisi_silinecek(&govde) {
-        crate::offline_account::eskiyse_sil(install_root, &email, an);
+        crate::offline_account::bildirimi_uygula(install_root, &email, an);
     }
     devir_govdesini_coz(&govde)
 }
