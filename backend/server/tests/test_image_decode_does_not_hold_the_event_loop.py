@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 import pytest
 from pemf_backend.api import ai_router as air
+from pemf_backend.common.user_errors import NoMedia
 
 import pemf_testkit
 
@@ -158,5 +159,5 @@ def test_no_async_function_writes_the_temporary_image_directly():
 
 
 def test_a_request_without_an_image_is_refused():
-    with pytest.raises(ValueError, match="Görüntü verisi bulunamadı"):
+    with pytest.raises(NoMedia, match="^image$"):
         asyncio.run(air._decode_image(None, None, label="landmark"))

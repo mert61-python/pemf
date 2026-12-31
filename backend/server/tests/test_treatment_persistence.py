@@ -272,6 +272,9 @@ def test_session_finalized_in_db_on_watchdog_and_estop(temp_app_data, monkeypatc
     sid = db.start_session("Manuel", patient_name="Minnos")
     started = time.time() - 120  # 2 dk önce başlamış
 
+    # Önceki testin yarım dakikası bu seansın satırı sayılmasın
+    with api._minute_acc_lock:
+        api._minute_acc.clear()
     # Seansın son dakikası buffer'da bekliyor olsun
     with api._sensor_sample_buffer_lock:
         api._sensor_sample_buffer.clear()

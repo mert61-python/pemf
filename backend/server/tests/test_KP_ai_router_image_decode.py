@@ -29,6 +29,7 @@ import pytest
 from fastapi import HTTPException
 from pemf_backend.ai import ai_client
 from pemf_backend.api import ai_router as air
+from pemf_backend.common.user_errors import NoMedia
 from starlette.datastructures import UploadFile
 
 MB25 = 25 * 1024 * 1024
@@ -167,8 +168,8 @@ def test_decode_kapi_ic_hatasi_ve_uzun_metin_URETILEMEZSE_kisa_katalog_metniyle_
 
 
 def test_kapili_devret_girdi_YOKSA_devretmez_ValueError():
-    """Ne dosya ne base64 → ValueError('Görüntü verisi bulunamadı.') (GPU servisine boş istek gitmez)."""
-    with pytest.raises(ValueError, match=r"^Görüntü verisi bulunamadı\.$"):
+    """Ne dosya ne base64 → `NoMedia("image")` (GPU servisine boş istek gitmez; metni sınırda yazılır)."""
+    with pytest.raises(NoMedia, match="^image$"):
         _kos(air._kapili_devret("landmark", file=None, image_base64=None))
 
 

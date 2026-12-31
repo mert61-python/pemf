@@ -382,6 +382,17 @@ def test_unknown_errors_stay_short_and_leak_nothing():
     assert (e.status_code, e.detail) == (500, "Etiket")
 
 
+@pytest.mark.parametrize("status, logged", [(422, False), (503, True)])
+def test_only_our_own_failures_reach_the_log(caplog, status, logged):
+    """4xx kullanıcının girdisidir: günlükte arıza gibi görünmez. 5xx bizimdir, görünür. İkisi de yanıta aynen geçer."""
+    from pemf_backend.api import ai_router
+
+    own = HTTPException(status_code=status, detail="neden")
+    with caplog.at_level("WARNING"):
+        assert ai_router._ai_fail("Etiket", own) is own
+    assert ("Etiket" in caplog.text) is logged
+
+
 def test_unhandled_disk_full_anywhere_gives_the_same_message(monkeypatch):
     import asyncio
     import json

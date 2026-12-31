@@ -109,6 +109,16 @@ def test_SEANS_PDF_uretici_DISK_DOLU_507_rapor_dizini_olusur(o):
     assert istenen == [([1, 2], "temp_reports", True)]
 
 
+@pytest.mark.parametrize("session_ids", ["1,x", ",", " , "])
+def test_pdf_request_without_a_usable_session_number_is_refused(o, session_ids):
+    """Seans numarası okunamayan ya da hiç olmayan PDF isteği → 400 `gecmis.hata.gecersizSessionIds`; rapor üretilmez."""
+    uretilen: list = []
+    o.pdf.append(SimpleNamespace(generate_session_report=lambda **k: uretilen.append(k)))
+    r = o.c.get("/api/history/export_pdf", params={"session_ids": session_ids})
+    assert uretilen == []
+    assert (r.status_code, r.json()["detail"]) == (400, _tr("gecmis.hata.gecersizSessionIds"))
+
+
 def test_CSV_gecersiz_kimlik_listesi_400_duz_metin(o):
     """`session_ids=1,x` → 400 `text/plain`, gövde `gecmis.hata.gecersizSessionIds`."""
     r = o.c.get("/api/history/export_csv", params={"session_ids": "1,x"})

@@ -21,6 +21,7 @@ mutasyonlar düzeltme sanılmasın (taze bobine STOP göndermek de, süren seans
 silmek de klinik olarak gerçek zararlar).
 """
 
+import numpy as np
 import pytest
 
 from pemf_testkit.topology import TUM_ESP  # faz 4: literal bobin numarasi YASAK
@@ -583,23 +584,24 @@ class _SahteCv2:
     IMWRITE_JPEG_QUALITY = 1
 
     class _Cap:
-        def __init__(self, kare):
-            self._kare = kare
+        def __init__(self):
+            self._sayac = 0
 
         def isOpened(self):  # noqa: N802  (OpenCV adı)
             return True
 
         def read(self):
-            return True, self._kare
+            """Her okumada DEĞİŞEN kare: hep aynı kareyi veren kamera donmuş sayılır ve AI Pro'yu durdurur."""
+            self._sayac += 1
+            kare = np.zeros((48, 64, 3), dtype=np.uint8)
+            kare[:, :32] = 40 + self._sayac % 200
+            return True, kare
 
         def release(self):
             return None
 
-    def __init__(self, kare="kare"):
-        self._kare = kare
-
     def VideoCapture(self, *a, **k):  # noqa: N802  (OpenCV adı)
-        return self._Cap(self._kare)
+        return self._Cap()
 
     def imencode(self, *a, **k):
         return True, bytearray(b"jpeg")
