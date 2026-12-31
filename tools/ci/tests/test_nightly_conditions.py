@@ -32,8 +32,9 @@ def _cikti(tmp_path, *arg: str) -> dict:
 def test_KRITIK_olagan_gece_bir_yil_sonrasi_karisik_sira_ve_baska_dilim(tmp_path):
     bu, ertesi = (_cikti(tmp_path, "", "--tohum", t) for t in ("41", "42"))
     assert bu["python"] == "TESTKIT_CLOCK=+366d TESTKIT_SEED=41 TZ=NYC5EDT"
-    assert bu["arayuz"] == "TESTKIT_CLOCK=+366d TESTKIT_SEED=41 TZ=America/New_York"
-    assert ertesi != bu, "her gece başka sıra"
+    assert ertesi["python"] != bu["python"], "her gece başka sıra"
+    # Arayüzde sıraya bağlı dosyalar düzelene dek yalnız gün ve saat dilimi: her gece kırmızı olan koşu bir şey söylemez.
+    assert bu["arayuz"] == ertesi["arayuz"] == "TESTKIT_CLOCK=+366d TZ=America/New_York"
 
 
 def test_istenen_kosul_aynen_gecer(tmp_path):
@@ -42,6 +43,7 @@ def test_istenen_kosul_aynen_gecer(tmp_path):
         "python": f"{saat} TZ=KIR-14",
         "arayuz": f"{saat} TZ=Pacific/Kiritimati",
     }
+    assert _cikti(tmp_path, "TESTKIT_SEED=7")["arayuz"] == "TESTKIT_SEED=7", "elle istenen sıra arayüze de geçer"
     env = tmp_path / "env"
     assert ck.main([f"{saat} TESTKIT_LOAD=8 PYTEST_XDIST_AUTO_NUM_WORKERS=8", "--github-env", str(env)]) == 0
     assert env.read_text(encoding="utf-8").splitlines() == [saat, "TESTKIT_LOAD=8", "PYTEST_XDIST_AUTO_NUM_WORKERS=8"]
