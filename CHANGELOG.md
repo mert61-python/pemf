@@ -21,6 +21,8 @@
 - Sekme baştan yapıldı: üç boyutlu kabin ve kedi, hazır örnekler, senaryo karşılaştırma, fotoğrafla ölçü. Bilgisayarda ve telefonda, Türkçe ve İngilizce.
 - Canlı seansta hangi bobinin çalıştığını ve kediye düşen alanı gösterir. Veri 3 saniye gelmezse sayfa görüntünün canlı olmadığını söyler.
 - Bobin numaraları cihazdakiyle aynı. Manyetik alanın yanında elektrik alan da seçilebilir.
+- Kedinin yüzeyi telefonda da kendi renginde çizilir; bembeyaz görünüyordu.
+- Dokunmatik ekranda dosya bırakma kutusu görünmez; dosya "Dosya aç…" düğmesiyle açılır.
 - Kendi kedinizin kesitini hesaplamak için isteğe bağlı Elmer programı (15 MB) sekmeden indirilir ve kaldırılır. Öteki her şey onsuz çalışır.
 - Gösterilenler hesaplanmış değerlerdir, cihaz ölçümü değildir; seans ayarı önermez. Sayfadan cihaza komut gitmez.
 
@@ -73,6 +75,7 @@
 - Petri sonucunda plakanın yakın görüntüsü açılır ve her kuyunun üstünde adı yazar. RNA ekranı "örnek" der.
 - Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
+- Vazgeçilen analiz, bilgisayar o an yavaşlasa da "Analiz hazır" haberi göndermez ve jeton düşürmez.
 
 **Hastalar, geçmiş ve raporlar**
 
@@ -86,6 +89,9 @@
 - Alt çubuk günlük işe göre dizildi; Geçmiş "Daha Fazla" içinde. Yapay zekâ ekranında geri tuşu analiz listesine döner.
 - Hızlı iki kez basınca ikinci basış alttaki ekrana gitmez; ACİL DURDUR ve durdurma düğmeleri bu beklemeye girmez.
 - Kalan süre ve kısa iletiler ACİL DURDUR ile üst üste binmez. Seans bitince izleme bildirimi kalkar. Listeler bilgisayar açılınca kendiliğinden yenilenir.
+- Yapay zekâ modülü sayfanın başından açılır; önceki sayfanın kaydırıldığı yerden başlıyordu.
+- Fotoğraf seçilmemişken kamera ve galeri düğmeleri kaydırmadan görünür.
+- Hasta değiştirirken seçili hastanın satırında onay işareti durur.
 - Android telefonda ACİL DURDUR ve durdurma düğmeleri, sayfa kayarken de, ekranda başka bir parmağınız ya da avucunuz dururken de ilk basışta çalışır (sanal kartla denendi).
   iPhone'da denenmedi: ilk dokunuş durdurmazsa bir kez daha basın.
 - Android uygulamayı arka planda yeniden kurunca (örneğin güncellemeden sonra) onay soruları telefonun kendi penceresiyle açılıyor, ACİL DURDUR arkada kalıyordu; artık kalmaz.
