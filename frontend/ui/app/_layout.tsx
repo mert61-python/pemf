@@ -6,6 +6,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { createSecondFingerStop } from "@/components/ui/secondFingerStop";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { MobileUpdateGate } from "@/components/domain/MobileUpdateGate";
@@ -31,6 +32,9 @@ if (isWeb && typeof document !== "undefined" && document.documentElement) {
   document.documentElement.style.setProperty("--placeholderTextColor", colors.textMuted);
 }
 
+/** Başka parmak ekrandayken ikinci parmakla durdurma; tarayıcı her parmağı kendi öğesine yollar, orada gerekmez. */
+const secondFinger = isWeb ? undefined : createSecondFingerStop();
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(isWeb ? INTER_FONTS : ({} as any));
   const [fallback, setFallback] = useState(false);
@@ -41,7 +45,7 @@ export default function RootLayout() {
   }, []);
   const ready = !isWeb || fontsLoaded || fallback;
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider {...secondFinger}>
       <ToastProvider>
         {/* YH-A4: web onay / uyarı pencereleri UYGULAMANIN İÇİNDE (tarayıcı yerlisi "127.0.0.1:8000 şunu diyor:" değil). */}
         <ApprovalDialogProvider>

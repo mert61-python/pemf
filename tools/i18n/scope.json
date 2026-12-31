@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 88
+   "dosyaSayisi": 89
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -1113,6 +1113,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "C15 (Y792) — metin yok"
+  },
+  "frontend/ui/src/components/ui/secondFingerStop.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "ikinci parmakla durdurma (yalnız günlük iletisi)"
   },
   "frontend/ui/src/components/ui/ExampleInput.tsx": {
    "yuzey": "arayuz",

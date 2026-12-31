@@ -9,7 +9,7 @@
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 
-type Durum = { fontYuklendi: boolean; inter: jest.Mock };
+type Durum = { fontYuklendi: boolean; inter: jest.Mock; kok?: Record<string, unknown> };
 function yukle(os: string, d: Durum) {
   let Kok: React.ComponentType | undefined;
   jest.isolateModules(() => {
@@ -27,7 +27,7 @@ function yukle(os: string, d: Durum) {
       return { Stack: () => <Text>YONLENDIRICI</Text> };
     });
     jest.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
-    jest.doMock("react-native-safe-area-context", () => ({ SafeAreaProvider: ({ children }: { children: unknown }) => children, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+    jest.doMock("react-native-safe-area-context", () => ({ SafeAreaProvider: ({ children, ...kok }: { children: unknown }) => { d.kok = kok; return children; }, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
     jest.doMock("@/components/domain/MobileUpdateGate", () => {
       const { Text } = jest.requireActual("react-native");
       return { MobileUpdateGate: ({ children }: { children: unknown }) => <>{<Text>KAPI</Text>}{children as React.ReactNode}</> };
@@ -67,4 +67,13 @@ it("web: yazı tipi hiç yüklenmezse 4 sn sonra yine açılır (3,999 sn'de de�
   expect(u.queryByText("YONLENDIRICI")).toBeNull();
   act(() => { jest.advanceTimersByTime(1); });
   expect(u.getByText("YONLENDIRICI")).toBeTruthy();
+});
+
+it("KRİTİK (2.4.5): ikinci parmakla durdurmanın dinleyicileri uygulamanın KÖKÜNDE; tarayıcıda yok", () => {
+  const uygulama: Durum = { fontYuklendi: true, inter: jest.fn() }, web: Durum = { fontYuklendi: true, inter: jest.fn() };
+  const Uygulama = yukle("android", uygulama), Web = yukle("web", web);
+  render(<Uygulama />);
+  render(<Web />);
+  expect(Object.keys(uygulama.kok!).sort()).toEqual(["onStartShouldSetResponderCapture", "onTouchCancel", "onTouchEnd", "onTouchStart"]);
+  expect(web.kok).toEqual({});
 });

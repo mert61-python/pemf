@@ -101,14 +101,16 @@ describe("JS yolu: alan kendini kayıyor sanıp dokunuşu kendine alır", () => 
 describe("pressStopAt: noktanın altındaki durdurma düğmesi", () => {
   const box = (left: number, top: number, w: number, h: number) => ({ current: { measure: (cb: (...n: number[]) => void) => cb(0, 0, w, h, left, top) } });
 
+  const add = (node: { current: unknown }, press: () => void) => registerStopTarget({ node, press, presses: () => 0 });
+
   it("yalnız altındaki düğmeye, bir kez basar; sökülen ve ölçülemeyen düğme sayılmaz", () => {
     const first = jest.fn(), second = jest.fn(), gone = jest.fn();
     const off = [
-      registerStopTarget({ node: { current: null }, press: gone }),
-      registerStopTarget({ node: { current: {} }, press: gone }),
-      registerStopTarget({ node: box(0, 300, 200, 48), press: first }),
-      registerStopTarget({ node: box(0, 400, 200, 48), press: second }),
-      registerStopTarget({ node: box(0, 400, 200, 48), press: gone }),
+      add({ current: null }, gone),
+      add({ current: {} }, gone),
+      add(box(0, 300, 200, 48), first),
+      add(box(0, 400, 200, 48), second),
+      add(box(0, 400, 200, 48), gone),
     ];
     pressStopAt(100, 410);
     expect([first.mock.calls.length, second.mock.calls.length, gone.mock.calls.length]).toEqual([0, 1, 0]);

@@ -16,7 +16,8 @@ const STILL_PX = 8;
 const STILL_SPEED = 0.2;
 
 interface Measurable { measure?: (cb: (x: number, y: number, w: number, h: number, pageX: number, pageY: number) => void) => void }
-export interface StopTarget { node: { readonly current: unknown }; press: () => void }
+/** `presses`: düğmeye olağan yoldan kaç kez basıldı (aynı basış ikinci kez sayılmasın). */
+export interface StopTarget { node: { readonly current: unknown }; press: () => void; presses: () => number }
 
 const targets = new Set<StopTarget>();
 
@@ -25,16 +26,20 @@ export function registerStopTarget(target: StopTarget): () => void {
   return () => { targets.delete(target); };
 }
 
-/** Noktanın (kök koordinatı) altındaki durdurma düğmesine bir kez basar. */
-export function pressStopAt(x: number, y: number): void {
-  let pressed = false;
+/** Noktanın (kök koordinatı) altındaki durdurma düğmesi. */
+export function stopAt(x: number, y: number): StopTarget | null {
+  let found: StopTarget | null = null;
   for (const target of Array.from(targets)) {
     (target.node.current as Measurable | null)?.measure?.((_x, _y, w, h, left, top) => {
-      if (pressed || x < left || x > left + w || y < top || y > top + h) return;
-      pressed = true;
-      target.press();
+      if (!found && x >= left && x <= left + w && y >= top && y <= top + h) found = target;
     });
   }
+  return found;
+}
+
+/** Noktanın altındaki durdurma düğmesine bir kez basar. */
+export function pressStopAt(x: number, y: number): void {
+  stopAt(x, y)?.press();
 }
 
 type TouchHandler = (e: GestureResponderEvent) => void;

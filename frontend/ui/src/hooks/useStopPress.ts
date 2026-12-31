@@ -7,7 +7,8 @@
  *  · `touchend`de hemen çağrılmaz: düğme «Başlat»a dönerse ardından gelen `click` ona düşerdi. Çağrılan, basıldığı andaki eylemdir.
  *  · Parmak oynadıysa yeni savurmadır, durdurmaz (yapışkan düğme savuran parmağın altına sık düşer).
  *  · Eylem çağrıldıktan sonra o basışın geç gelen `click`i yutulur; yeni bir dokunuş yutmayı kaldırır, ikinci basış kaybolmaz.
- * Android'de (C15) kayan sayfadaki ilk dokunuş düğmeye hiç varmaz: düğme kaydolur, kabuğun kaydırma alanı onu bulup basar (`coastingStopTap`).
+ * Telefon uygulamasında düğme kaydolur: Android'de kayan sayfadaki ilk dokunuş (C15, `coastingStopTap`) ve başka parmak ekrandayken ikinci parmak
+ * (`secondFingerStop`) düğmeye varmaz, onu kaydından bulup basarlar.
  */
 import { useEffect, useRef, type RefObject } from "react";
 import { Platform, type GestureResponderEvent, type View } from "react-native";
@@ -40,18 +41,26 @@ function swallowLateClick(at: Spot): void {
   document.addEventListener("touchstart", off, true);
 }
 
-/** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa Android'de dönen `ref` düğmeye takılır (yayılan özelliklerin içinde). */
+/** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa telefonda dönen `ref` düğmeye takılır (yayılan özelliklerin içinde). */
 export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true, own?: RefObject<View | null>) {
   const spare = useRef<View>(null);
   const node = own ?? spare;
   const latest = useRef(onPress);
   latest.current = onPress;
-  const rescue = Platform.OS === "android" && enabled;
-  useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)() }) : undefined), [rescue, node]);
+  const presses = useRef(0);
+  const native = Platform.OS !== "web";
+  const rescue = native && enabled;
+  useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)(), presses: () => presses.current }) : undefined), [rescue, node]);
   const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
   const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  if (rescue && !own) return { onPress, ref: spare };
-  if (Platform.OS !== "web" || !enabled) return { onPress };
+  if (rescue) {
+    const counted = (...args: A) => {
+      presses.current += 1;
+      return onPress(...args);
+    };
+    return own ? { onPress: counted } : { onPress: counted, ref: spare };
+  }
+  if (native || !enabled) return { onPress };
 
   const settle = () => {
     clearTimeout(waiting.current);

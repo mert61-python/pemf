@@ -1,5 +1,8 @@
 // Author: mertaygn, cglrgrkn
-/** C15 (Y792): Android'de durdurma düğmeleri kaydolur, kabuk kayan sayfadaki ilk dokunuşta onları bulur. Basış yolunun kendisi değişmez. */
+/**
+ * C15 (Y792): durdurma düğmeleri kaydolur, kabuk Android'de kayan sayfadaki ilk dokunuşta onları bulur. Basış yolunun kendisi değişmez.
+ * 2.4.5: iPhone'da da kaydolur, başka parmak ekrandayken ikinci parmakla basılsın diye (`secondFingerStop`).
+ */
 import React from "react";
 import { Platform, Text, TouchableOpacity, View } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
@@ -47,15 +50,25 @@ it("çağıranın kendi ref'i korunur ve düğme onunla bulunur; elle basış ay
   expect(press).toHaveBeenCalledTimes(2);
 });
 
-it("KARŞIT: durdurma olmayan ya da pasif düğme kaydolmaz (kayan sayfada hiçbir şey BAŞLAMAZ); öteki işletim sisteminde kayıt yok", () => {
+it("KARŞIT: durdurma olmayan ya da pasif düğme kaydolmaz (hiçbir şey BAŞLAMAZ); tarayıcıda kayıt yok", () => {
   const press = jest.fn();
   const views = [
     render(<Button label="Başlat" onPress={press} />), render(<Button label="Durdur" stops disabled onPress={press} />),
     render(<IconButton label="Aç" onPress={press}><Text>x</Text></IconButton>), render(<Stop onPress={press} enabled={false} />),
   ];
-  Platform.OS = "ios";
+  Platform.OS = "web";
   views.push(render(<Stop onPress={press} />));
   pressStopAt(10, 410);
   expect(press).not.toHaveBeenCalled();
   views.forEach((u) => u.unmount());
+});
+
+it("iPhone: düğme kaydolur, elle basış bir kez gelir", () => {
+  Platform.OS = "ios";
+  const press = jest.fn();
+  const u = render(<Stop onPress={press} />);
+  fireEvent.press(u.getByTestId("dur"));
+  expect(press).toHaveBeenCalledTimes(1);
+  pressStopAt(10, 410);
+  expect(press).toHaveBeenCalledTimes(2);
 });
