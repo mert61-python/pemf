@@ -1425,7 +1425,7 @@ def _shutdown(logger: logging.Logger, api_server, core: HeadlessCore, event_bus)
         logger.exception("Safe output shutdown failed")
     try:
         _kaydi_kapat = getattr(api_server, "kapanis_seans_kaydini_kapat", None)
-        if callable(_kaydi_kapat) and _kapanis_seansi:
+        if callable(_kaydi_kapat):
             _kaydi_kapat(_kapanis_seansi)
     except Exception:
         logger.exception("Kapanista seans kaydi kapatilamadi")

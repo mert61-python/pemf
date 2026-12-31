@@ -38,6 +38,7 @@ from pemf_backend.device import (
 from pemf_backend.device import sensor_recorder as _sensor_kaydedici  # yerel telemetri kaydi (CSV)
 from pemf_backend.device import stm32_id as _stm32_kimlik  # TD1: operatör metinleri (K1 / K2) tek kaynak
 from pemf_backend.session import (
+    coil_record,  # Y844: seans dışında sürülen bobinin kaydı
     coil_run_tracker,  # audit B-2.2: coil-run (treatment-DB) tracker ayrı modülde
     session_state,  # audit B-2.2 (son kademe): aktif-seans state ayrı modülde
 )
@@ -1420,6 +1421,7 @@ def _stm_red_aktif_seansi_durdur(ham: str) -> bool:
             _aktif = bool(_active_session.get("is_active"))
             _bobinler = _active_session.get("coil_ids") or list(range(1, 9))
         if not _aktif or not any(c in STM_COIL_IDS for c in _bobinler):
+            coil_record.set_reason("acil-durdurma:stm_komut_reddi")  # Y844: bobinin kendi kaydı «tamamlandı» olmasın
             return False
         logging.getLogger(__name__).error(
             "STM komut REDDI sistematik (%s) → aktif seans durduruluyor (sahte 'tamamlandi' yazilmasin).",
@@ -2208,6 +2210,7 @@ def _handle_backend_event(event) -> None:
     if event.event_type == "hardware.stm.disconnected":
         # ⚠️ Y45: çalışan bobin bilgisi canlı durum ve HC SIFIRLANMADAN önce okunur; mandal STOP'tan ÖNCE kurulur.
         _y45_mandal = _y45_mandal_kur("stm_disconnected")
+        coil_record.set_reason("acil-durdurma:stm_disconnected")  # Y844: HC sıfırlanmadan; koşuyu süre bekçisi kapatır
         update_live_stm_status(False)
         # GÜVENLİK: STM koptu → bobin durumunu sıfırla (reconnect'te eski freq/duty ile RE-FIRE
         # etmesin) + STM kullanan aktif seansı durdur (kontrolsüz bobin kalmasın).
@@ -2463,6 +2466,8 @@ def _handle_backend_event(event) -> None:
         )
         # ⚠️ Y45: bobin çalışırken (seans olsun olmasın) mandal — STOP'tan ÖNCE, HC sıfırlanmadan okunarak.
         _y45_mandal = _y45_mandal_kur("stm_watchdog_timeout")
+        _uyku = sleep_blocker.uyku_kesintisi_mi(data.get("bosluk_ms"))
+        coil_record.set_reason(f"acil-durdurma:{'stm_watchdog_uyku' if _uyku else 'stm_watchdog_timeout'}")  # Y844
         # ⚠️ D1.73 (B-1.18): firmware watchdog'u çıkışları SIFIRLADI ama HardwareController durumu "çalışıyor" kalıyordu →
         # keep-alive bir sonraki turda ESKİ duty ile bobini YENİDEN ENERJİLİYORDU (seanssız sürüşte host 1,5 sn takılınca;
         # operatöre "durdu" denirken). Durum `stop_all_coils` ile sıfırlanır (STOP da gider — Ö.4-Y8 yalnız artırır).
@@ -2863,13 +2868,22 @@ class SessionStartPayload(BaseModel):
     baslatma_turu: str = Field(default="", pattern=r"^(|toplu|bobin)$")
 
 
+class BobinKaydiAlanlari(BaseModel):
+    """Y844: seans açmadan başlatılan bobin KİME sürülüyor. Hasta boşsa (seçilmedi ya da eski arayüz) sürüş kayda yazılmaz. Durdurmada okunmaz."""
+
+    patient_id: str = ""
+    patient_name: str = ""
+    operator_name: str = ""
+    operator_email: str = ""
+
+
 # ⚠️ `duration` NEGATIF OLAMAZ (kampanya bulgusu S03, 2026-08-14). Eskiden dogrulama YOKTU:
 # `duration=-60` sessizce kabul ediliyor, `_duration_seconds_to_stm_minutes(-60)` 0 donduruyor ve
 # komut "sure verilmemis" gibi davraniyordu → bir YAZIM HATASI bobini gozetimsiz varsayilan sure
 # boyunca enerjili birakiyordu. `0` GECERLIDIR ("sure belirtme") ve reddedilmez; negatif deger
 # anlamsizdir ve 422 ile geri cevrilir. (Seans modeli zaten `Field(ge=1)` ile dogruluyordu; bobin
 # yolu bu korumadan yoksundu.)
-class CoilControlPayload(BaseModel):
+class CoilControlPayload(BobinKaydiAlanlari):
     model_config = ConfigDict(allow_inf_nan=False)  # D1.99 (S-1.6): NaN/Infinity 422
 
     freq: float = 50.0
@@ -2894,7 +2908,7 @@ class SurusKipiPayload(BaseModel):
     unipolar: list[bool]
 
 
-class BatchCoilPayload(BaseModel):
+class BatchCoilPayload(BobinKaydiAlanlari):
     model_config = ConfigDict(allow_inf_nan=False)  # D1.99 (S-1.6): NaN/Infinity 422
 
     coil_ids: list[int]  # e.g. [1,2,3]
@@ -3786,6 +3800,190 @@ _begin_coil_run = coil_run_tracker._begin_coil_run
 _finish_coil_run = coil_run_tracker._finish_coil_run
 
 
+# ── Y844: seans dışında sürülen bobinin kaydı (session/coil_record.py) ──────────────────────────────
+def _bobin_kosusunu_baslat(payload, request, coil_id, degerler: tuple, sure_s, tur: str, damga: tuple) -> None:
+    """KABUL EDİLMİŞ bobin sürüşünün koşusunu yazar. Seans sürüyorsa ona; sürmüyorsa ve hasta seçiliyse bobinin kendi kaydına. `damga`:
+    sürüşün başladığı an (duvar, monotonik). Sürüşü geri almaz; bobinin kendi kaydı kuyruğa girer, yanıt onu BEKLEMEZ. Süren bobine hastasız
+    gelen yeni değer («Parametreleri Uygula») o bobinin kaydına aittir: kayıt eski değerle sürmez."""
+    freq, duty, faz = degerler
+    kim = None if payload.patient_id or payload.patient_name.strip() else coil_record.subject_of(coil_id)
+    if _seans_suruyor() or not (kim or payload.patient_id or payload.patient_name.strip()):
+        _begin_coil_run(coil_id, freq, duty, faz, None, tur)
+    else:
+        from pemf_backend.common import off_loop_write
+        from pemf_backend.database.profile import istek_profili
+
+        def _operator() -> tuple:
+            from pemf_backend.security.auth import cozumlenmis_operator, cozumlenmis_operator_adi
+
+            e = cozumlenmis_operator(request, payload.operator_email)
+            return e, cozumlenmis_operator_adi(e, payload.operator_name)
+
+        kim = kim or coil_record.Subject(
+            payload.patient_id, payload.patient_name.strip(), istek_profili(request) or "", _operator
+        )
+        deger = {"frequency": freq, "duty": duty, "phase": faz, "duration_minutes": round(float(sure_s) / 60, 2)}
+        coil_record.expect()
+        off_loop_write.arka_planda(
+            _bobin_kaydina_yaz, kim, coil_id, deger, sure_s, tur, damga, ad=f"bobin kaydi (bobin {coil_id})"
+        )
+    # Kartın yanıtı beklenirken gelen durdurma koşuyu açık bulamamıştı: sürüş bittiyse koşu da biter.
+    if tur == "stm" and _stm_bobini_durdu_mu(coil_id):
+        _bobin_kosusunu_kapat(coil_id)
+
+
+def _bobin_kaydina_yaz(kim, coil_id, deger, sure_s, tur, damga) -> None:
+    """Kayıt kuyruğunda koşar. Yazılamazsa sürüş SÜRER, kullanıcıya söylenir."""
+    sid = None
+    try:
+        if (
+            _seans_suruyor()
+        ):  # kuyruktayken seans başladı: onun bobinine dokunulmaz, listesinde olmayan bobin ona yazılır
+            with _session_lock:
+                seansin = list(_active_session.get("coil_ids") or [])
+            if coil_id not in seansin:
+                _begin_coil_run(coil_id, deger["frequency"], deger["duty"], deger["phase"], None, tur)
+            return
+        sid = coil_record.start(kim, coil_id, deger, sure_s, tur, damga)
+    except Exception:
+        logging.getLogger(__name__).exception("bobin kaydi acilamadi (bobin %s; surus SURUYOR)", coil_id)
+    finally:
+        coil_record.arrived()
+    if sid is None:
+        _bildir(lambda d: ceviri.t("bildirim.bobinKaydaYazilamadi", dil=d, coil=coil_id), "warning")
+
+
+def _stm_bobini_durdu_mu(coil_id) -> bool:
+    durum = getattr(state.hardware, "coils_state", None)
+    durum = durum.get(coil_id) if isinstance(durum, dict) else None
+    return isinstance(durum, dict) and durum.get("is_running") is False
+
+
+def _bobin_kaydi_satiri_ac(kim, damga: tuple):
+    """Kaydın seans satırı. Seans başlatmayla aynı alanlar: hasta, sahibi, hekim (kanıtlı kimlik), profil, sürüş kipi, denetim izi."""
+    hazir, sebep = _kayit_db_hazir()
+    if not hazir:
+        logging.getLogger(__name__).error("bobin kaydi: tedavi veritabani hazir degil (%s)", sebep)
+        return None
+    db = _get_treatment_db()
+    eposta, ad = kim.operator()
+    sahip_eposta = _lookup_owner_email(kim.patient_id)
+    hasta = None
+    if kim.patient_name:
+        kart = {"name": kim.patient_name, "patient_uuid": kim.patient_id or None, "owner_email": sahip_eposta or None}
+        try:
+            hasta = db.upsert_patient(kart)
+        except Exception:
+            logging.getLogger(__name__).warning("bobin kaydi: hasta satiri yazilamadi", exc_info=True)
+    sid = db.start_session(
+        treatment_mode="Manuel",
+        operator_name=ad or None,
+        operator_email=eposta or None,
+        patient_name=kim.patient_name or None,
+        profil=kim.profile,
+    )
+    try:  # satır açıldı: bundan sonraki hata kaydı sahipsiz («sürüyor») bırakmaz
+        db.set_session_meta(sid, started_epoch=damga[0], patient_id=hasta)
+        _sahibi_seansa_yaz(db, sid, sahip_eposta, _lookup_owner(kim.patient_id, "owner"))
+        _seans_surus_kipi_yaz(db, sid)
+        db.set_session_parameter(sid, "baslatma_turu", "bobin", "")
+        iz = {"operator_name": ad, "operator_email": eposta, "patient_id": kim.patient_id, "mode": "Manuel"}
+        db.record_session_event(sid, "session_started", payload=iz, severity="info")
+        if kim.patient_id:
+            get_patient_database().touch_last_treatment(kim.patient_id)
+    except Exception:
+        logging.getLogger(__name__).warning("bobin kaydi: ek alanlar yazilamadi (kayit suruyor)", exc_info=True)
+    return sid
+
+
+def _bobin_kaydi_planini_yaz(kayit) -> None:
+    """Bobinlerin değerleri ve en geç bitecek olanın süresi; bobin eklendikçe yenilenir."""
+    db = _get_treatment_db()
+    db.set_session_parameter(kayit.sid, "bobin_ayarlari", bobin_ayarlari.json_yaz(kayit.coils.values()), "")
+    bitisler = [k.planned_end for k in kayit.open_runs.values()]
+    if None not in bitisler:
+        _planlanan_sureyi_yaz(db, kayit.sid, max(1, round((max(bitisler) - kayit.started[1]) / 60)))
+
+
+def _bobin_kaydini_kapat(kayit, sebep: str) -> None:
+    """Son bobin durdu. Sürüşü kart kestiyse bitiş ve neden kartınkidir (`_finalize_session_db` okur), yoksa son koşunun bittiği an."""
+    kesti = _kart_kestiyse(kayit.started[1])[0]
+    _finalize_session_db(
+        kayit.sid,
+        kayit.started[0],
+        reason=sebep,
+        start_mono=kayit.started[1],
+        bitis_mono=None if kesti is not None else kayit.last_end,
+        kosular=kayit.all_runs,
+    )
+
+
+#: Devralan seans / kapanış bobin kayıtlarının kapanmasını en çok bu kadar bekler (sn); süre dolarsa kapanış kuyrukta tamamlanır.
+BOBIN_KAYDI_KAPANIS_S = 5.0
+
+
+def _bobin_kayitlarini_bitir(sebep: str) -> dict:
+    """Açık bobin kayıtlarını bu nedenle kapatır (seans / AI Pro devraldı, program kapanıyor); kuyrukta açılmayı bekleyen kayıt da dahildir.
+    SENKRON: yalnız iş parçacığından. @return hâlâ SÜREN bobinler → karta giden değerleri."""
+    if not coil_record.busy():
+        return {}
+    from pemf_backend.common import off_loop_write
+
+    return (
+        off_loop_write.sirada_calistir(
+            _bobin_kayitlarini_bitir_govde, sebep, bekleme_sn=BOBIN_KAYDI_KAPANIS_S, ad="bobin kaydi kapanisi"
+        )
+        or {}
+    )
+
+
+def _bobin_kayitlarini_bitir_govde(sebep: str) -> dict:
+    coil_record.set_reason(sebep)
+    suren = {}
+    for kayit in coil_record.open_records():
+        for kosu in list(kayit.open_runs.values()):
+            if kosu.coil_id in STM_COIL_IDS and not _stm_bobini_durdu_mu(kosu.coil_id):
+                suren[kosu.coil_id] = kayit.coils[kosu.coil_id]
+            _bobin_kosusunu_kapat(kosu.coil_id)
+    return suren
+
+
+#: Süresi dolduğu hâlde koşusu açık kalan bobin (kendi zamanlayıcısı olan ESP bobini) bu kadar sonra kapatılır.
+BOBIN_KAYDI_PAYI_S = 5.0
+
+
+def _bobin_kayitlarini_denetle() -> None:
+    """Süre bekçisi her turda çağırır: sürüşü bitmiş ama koşusu açık kalmış bobinin koşusu kapanır (kablo koptu, kart kesti, eski komutla
+    durduruldu). Yalnız belleğe bakar; veritabanı işi kayıt kuyruğunda."""
+    simdi = time.monotonic()
+    biten = []
+    for run_id, kosu in coil_record.open_runs():
+        gecti = kosu.planned_end is not None and simdi > kosu.planned_end + BOBIN_KAYDI_PAYI_S
+        if gecti or (kosu.coil_id in STM_COIL_IDS and _stm_bobini_durdu_mu(kosu.coil_id)):
+            biten.append((run_id, kosu, kosu.planned_end if gecti else None))
+    if not biten:
+        return
+    from pemf_backend.common import off_loop_write
+
+    def _kapat():
+        for run_id, kosu, bitis in biten:
+            if bitis is None:
+                _bobin_kosusunu_kapat(kosu.coil_id, only_run_id=run_id)
+            else:
+                _finish_coil_run(kosu.coil_id, only_run_id=run_id, bitis_mono=bitis)
+
+    off_loop_write.arka_planda(_kapat, ad="bobin kaydi denetimi")
+
+
+def _bobin_kaydi_son_gorulme() -> None:
+    """Program sürüş ortasında ölürse süre bu izden okunur (`last_seen`)."""
+    for kayit in coil_record.open_records():
+        last_seen.tick({"is_active": True, "db_session_id": kayit.sid}, _get_treatment_db)
+
+
+coil_record.bind(_bobin_kaydi_satiri_ac, _bobin_kaydi_planini_yaz, _bobin_kaydini_kapat)
+
+
 def _bobin_suresi_doldu(bobinler) -> None:
     """D1.68 (B-1.6): HC yazılım süre kapağı bobini durdurdu → koşu kaydı da kapanır (kaydedilen = uygulanan).
 
@@ -3960,6 +4158,7 @@ async def hardware_command(payload: CommandPayload, request: Request = None):
             freq = p.get("freq", 100.0)
             if sifir_hz_durdurma_mi(freq):  # A-05: 0 Hz = STOP — tipli doğrulamaya TAKILMAZ (Ö.4-Y8); eski yol aynen
                 success = state.hardware.update_coil(coil_id, freq, 0, 0, 0, start=True)
+                _bobin_kosusunu_kapat(coil_id)
                 return {"status": "success" if success else "error", "command": cmd, "coil_id": coil_id}
             # D1.96 (B-1.33): tipli parametre (422) + kabul edilen başlatma KOŞU KAYDI açar (aktif seansta; tekil uçla aynı).
             v = _eski_komut_baslatma_parametreleri(p, 0)
@@ -3974,6 +4173,7 @@ async def hardware_command(payload: CommandPayload, request: Request = None):
             _ai_pro_plandan_cikar([coil_id])  # Y54 (STOP'tan ÖNCE; istisna atmaz)
             _ucustaki_baslatmayi_gecersiz_kil([coil_id])  # 1-C inceleme i1-F5 (STOP'tan ÖNCE; istisna atmaz)
             success = state.hardware.update_coil(coil_id, 0, 0, 0, 0, start=False)
+            _bobin_kosusunu_kapat(coil_id)
             return {"status": "success" if success else "error", "command": cmd, "coil_id": coil_id}
 
         elif cmd == "stop_all_coils":
@@ -4229,6 +4429,7 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload, request
         # yaziliyor hem istemciye "success" donuyordu. Kosu kaydi yalniz KABUL edilen start'ta;
         # STOP'ta finish HER halde calisir (acik kaydi kapatmak guvenli taraftir).
         _stm_kabul = bool(_stm_sonuc)
+        _surus_ani = (time.time(), time.monotonic())
         # TD6 · K3 (tezgâh Oturum 13): kart bu bobinin duty'sini REDDETTİYSE "success" DÖNÜLMEZ ve koşu kaydı açılmaz; operatör
         # nedeni ve eylemi görür. Yalnız START bekler (≤ 0,5 sn); STOP ASLA beklemez (Ö.4-Y8).
         _kart_red_metni = ""
@@ -4238,7 +4439,8 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload, request
                 _stm_kabul = False
         if payload.start:
             if _stm_kabul:
-                _begin_coil_run(coil_id, _uyg["freq"], _uyg["duty_yuzde"], _uyg["faz"], None, "stm")  # D1.99
+                _degerler = (_uyg["freq"], _uyg["duty_yuzde"], _uyg["faz"])  # D1.99
+                _bobin_kosusunu_baslat(payload, request, coil_id, _degerler, payload.duration, "stm", _surus_ani)
         else:
             _bobin_kosusunu_kapat(coil_id)
         _stm_yanit = {
@@ -4308,7 +4510,15 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload, request
     if payload.start:
         _esp_run_id = None
         if ok:
-            _begin_coil_run(coil_id, esp_freq, payload.duty, payload.phase, None, "esp")
+            _bobin_kosusunu_baslat(
+                payload,
+                request,
+                coil_id,
+                (esp_freq, payload.duty, payload.phase),
+                mqtt_payload["duration"],
+                "esp",
+                (time.time(), time.monotonic()),
+            )
             _esp_run_id = _active_coil_runs.get(coil_id)  # D2: bekçiye BU start'ın run'ını taşı
         # NACK gelirse bekci bu kaydi kapatir; timeout'ta kayit korunur (bkz. _start_ack_watch).
         _start_ack_izle_arka_planda(coil_id, command_id, ok, _esp_run_id)
@@ -4463,6 +4673,7 @@ async def control_batch_coils(payload: BatchCoilPayload, request: Request = None
             # [4.5]: kosu kaydi + satir durumu update_coil'in donusune bagli (tekil yolla ayni) —
             # reddedilen start batch satirinda "success" gorunmesin, gecmise "kostu" yazilmasin.
             _b_stm_kabul = bool(_b_stm_sonuc)
+            _b_surus_ani = (time.time(), time.monotonic())
             # GI2-B.3 (Y74 · TD6 · K3): kart bu bobinin duty'sini REDDETTİYSE satır tekil uçla AYNI biçimde (`error` + `kartReddetti` +
             # eylem `mesaj`ı) ve koşu kaydı açılmaz — eskiden "success" dönüp kayda "koştu" yazılıyordu. Yalnız START bekler (≤ 0,5 sn;
             # ACK erken bitirir); STOP / 0 Hz DURDURMA ASLA beklemez (Ö.4-Y8). Kıskaç YOK (Ö.4-Y9): reddi kart verir, uç yalnız okur.
@@ -4476,7 +4687,8 @@ async def control_batch_coils(payload: BatchCoilPayload, request: Request = None
             if payload.start and not _b_sifir:
                 if _b_stm_kabul:
                     _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
-                    _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
+                    _b_degerler = (_bu["freq"], _bu["duty_yuzde"], _bu["faz"])  # D1.99
+                    _bobin_kosusunu_baslat(payload, request, coil_id, _b_degerler, _b_sure_s, "stm", _b_surus_ani)
             else:
                 _bobin_kosusunu_kapat(coil_id)
             _b_durum = "invalid"
@@ -4535,7 +4747,15 @@ async def control_batch_coils(payload: BatchCoilPayload, request: Request = None
         if payload.start:
             _b_run_id = None
             if ok:
-                _begin_coil_run(coil_id, _b_esp_freq, _bd, _bph, None, "esp")
+                _bobin_kosusunu_baslat(
+                    payload,
+                    request,
+                    coil_id,
+                    (_b_esp_freq, _bd, _bph),
+                    mqtt_payload["duration"],
+                    "esp",
+                    (time.time(), time.monotonic()),
+                )
                 _b_run_id = _active_coil_runs.get(coil_id)  # D2: bekçiye BU start'ın run'ını taşı
             _start_ack_izle_arka_planda(coil_id, command_id, ok, _b_run_id)
         else:
@@ -5054,6 +5274,11 @@ async def start_session(payload: SessionStartPayload, request: Request):
             await asyncio.to_thread(_iptal_seans_satirini_kapat, sid)
             raise HTTPException(status_code=409, detail=_erken_engel)
 
+        # Y844: tek başına sürülen bobinlerin kaydı burada biter (sensör tamponu temizlenmeden, kendi ölçümleriyle). Bu seansın listesinde
+        # olmayan ve hâlâ süren bobin bundan sonra seansın kaydına yazılır; seansı durdurmak onu da durdurur (Y63).
+        _suren_bobinler = {}
+        if coil_record.busy():
+            _suren_bobinler = await asyncio.to_thread(_bobin_kayitlarini_bitir, "seans-devralma")
         # Yeni seans → önceki (kaydedilmemiş) sensör buffer'ını temizle.
         with _sensor_sample_buffer_lock:
             _sensor_sample_buffer.clear()
@@ -5082,6 +5307,9 @@ async def start_session(payload: SessionStartPayload, request: Request):
             _active_coil_runs.clear()
         with _coil_run_stats_lock:
             _coil_run_stats.clear()
+        for _cid, _v in _suren_bobinler.items():
+            if _cid not in coil_ids:
+                _begin_coil_run(_cid, _v["frequency"], _v["duty"], _v["phase"], None, "stm")
         # DENETIM P2 (hasta-verisi karismasi): _minute_acc bu temizlikte YOKTU. Tek temizleme
         # noktasi _emit_minute_averages'ti; onu ise SADECE dakika-loop'u ve /api/session/stop
         # cagiriyor. Sure-watchdog otomatik bitisi ve acil-durdurma is_active=False yaptigindan
@@ -5755,6 +5983,10 @@ def start_ai_session(
     # kalici 'active' kaliyor (KPI/history sisiyor + STM keep-alive surer ama UI 'AI' gosterir).
     # Yeni AI seansini kurduktan SONRA eski manuel seansi DUZGUN kapat (orphan onle). Hizli: coil-run
     # in-memory + ~ms DB write; AI coil komutlari start_ai_session DONDUKTEN sonra → race yok.
+    try:
+        _bobin_kayitlarini_bitir("ai-devralma")  # Y844: tek başına sürülen bobinlerin kaydı (yoksa iş yok)
+    except Exception:
+        logging.getLogger(__name__).exception("AI gecisinde bobin kaydi kapatilamadi")
     if not cont and prev.get("is_active"):
         try:
             # DENETIM 2026-08-17: burada coil-run kapatma + end_session ELLE yapiliyordu; iki eksigi
@@ -6014,6 +6246,8 @@ def _kart_kestiyse(start_mono, durdurma_mono=None) -> tuple:
 def _bobin_kosusunu_kapat(coil_id, **kosu) -> None:
     """Seansı değil TEK bobini durduran yolların koşu kapanışı: sürüşü kart kestiyse (uyku / donma / yazılamayan STOP) koşu o anda, yoksa şimdi
     biter. Koşunun KENDİ başlangıcı ölçüttür (seans bitmiş olabilir). STOP'tan SONRA çağrılır. ESP bobinini bu kart sürmez, kesmesi onu durdurmaz."""
+    if coil_record.open_records():
+        _emit_minute_averages()  # yarım dakika, koşu kapanmadan (hangi koşunun olduğu belliyken) kayda gitsin
     _basladi = coil_run_tracker.acik_kosu_baslangici(coil_id) if coil_id in STM_COIL_IDS else None
     _finish_coil_run(coil_id, bitis_mono=_kart_kestiyse(_basladi)[0], **kosu)
 
@@ -6037,8 +6271,10 @@ def _finalize_session_db(
     start_mono=None,
     bitis_mono=None,
     durdurma_mono=None,
+    kosular=None,
 ) -> int:
     """Seansi DB'de KAPAT: kismi dakika-ortalamasi + sensor buffer flush + end_session/ended_epoch.
+    `kosular` (Y844): yalnız bu koşuların ölçümleri yazılır; ötekiler tamponda kendi kaydını bekler.
 
     DENETIM P2: /api/session/stop DISINDAKI bitis yollari DB'ye HIC dokunmuyordu:
       - sure-watchdog otomatik tamamlanmasi (frontend timer bitiminde /stop CAGIRMAZ → NORMAL
@@ -6070,8 +6306,11 @@ def _finalize_session_db(
         logging.exception("finalize: dakika-ortalamasi hatasi")
     try:
         with _sensor_sample_buffer_lock:
-            pending = list(_sensor_sample_buffer)
-            _sensor_sample_buffer.clear()
+            pending, _otekiler = [], []
+            for _ornek in _sensor_sample_buffer:
+                _benim = kosular is None or _ornek.get("coil_run_id") in kosular
+                (pending if _benim else _otekiler).append(_ornek)
+            _sensor_sample_buffer[:] = _otekiler
         db = _get_treatment_db()
         if db is not None:
             if pending:
@@ -6119,7 +6358,9 @@ def _finalize_session_db(
                 elif _sebep.startswith("ai-pro-kesinti"):
                     # D2.E07 (YA-1): AI Pro döngüsü KENDİ kesildi (hedef kaybı / doz modeli hatası / kamera) → "Kesintiye Uğradı".
                     _durum = "interrupted"
-                elif _sebep.startswith("ai-devralma"):
+                elif _sebep.startswith("tekil-durdurma"):
+                    _durum = "stopped"  # Y844 · Y306: bobin süresi dolmadan durduruldu
+                elif _sebep.startswith(("ai-devralma", "seans-devralma")):
                     # D2.E06 (YA-2) · sahip kararı Y90: AI seansının DEVRALDIĞI (planlanan süresi dolmadan kapatılan) elle
                     # seans → "Kesintiye Uğradı" (D1.75 ile aynı ilke; "completed" verilmemiş süreyi tamamlanmış gösterirdi).
                     _durum = "interrupted"
@@ -6229,7 +6470,12 @@ def kapanis_seansi_pasife_al() -> dict | None:
 
 
 def kapanis_seans_kaydini_kapat(anlik) -> None:
-    """D1.75: `kapanis_seansi_pasife_al`ın görüntüsüyle DB satırını "Kesintiye Uğradı" kapatır (STOP'tan SONRA)."""
+    """D1.75: `kapanis_seansi_pasife_al`ın görüntüsüyle DB satırını "Kesintiye Uğradı" kapatır (STOP'tan SONRA). Seans yokken tek başına
+    sürülen bobinlerin kaydı da (Y844)."""
+    try:
+        _bobin_kayitlarini_bitir("kapanis")
+    except Exception:
+        logging.getLogger(__name__).exception("kapanis: bobin kaydi kapatilamadi")
     if not anlik or not anlik.get("db_session_id"):
         return
     _db_sid = anlik["db_session_id"]
@@ -6410,6 +6656,10 @@ def _session_duration_watchdog():
 
     _kesinti_turu = 0
     while True:
+        try:
+            _bobin_kayitlarini_denetle()
+        except Exception:
+            _dongu_hatasini_bildir("bobin kaydi denetimi hata")
         try:
             with _session_lock:
                 sess = dict(_active_session)
@@ -6711,12 +6961,15 @@ def _sensor_persistence_loop():
             _kesti = _kart_kestiyse(_sess.get("start_mono"))[0] is not None
             if not _kesti:
                 last_seen.tick(_sess, _get_treatment_db)
+            _bobin_kaydi_son_gorulme()
         except Exception:
             _dongu_hatasini_bildir("seans son görülme anı yazılamadı")
         try:
             with _session_lock:
                 active = bool(_active_session.get("is_active")) and not _kesti
-            if active:
+            # Y844: seans yokken yalnız kaydı açık bobinlerin ölçümü birikir.
+            _kayitli = {k.coil_id for _, k in coil_record.open_runs()}
+            if active or _kayitli:
                 _simdi_m = time.monotonic()
                 with _live_state_lock:
                     coils = [dict(_live_state["coils"][i]) for i in range(8)]
@@ -6728,6 +6981,8 @@ def _sensor_persistence_loop():
                         try:
                             cid = int(coil.get("id"))
                         except Exception:
+                            continue
+                        if not active and cid not in _kayitli:
                             continue
                         # DENETIM P2 (sahte olcum): her bobinin olcum telemetrisi YOKTUR (bugun
                         # bobin 1-5; akim Y154 ile kapali) — `update_live_coil_from_stm` yalniz
@@ -8907,6 +9162,8 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
         # ⚠️ D1.68 (B-1.6): finalize kapsamı STOP kapsamıyla EŞLEŞİR — `stop_all_coils` TÜM bobinleri durdurdu; seansın bobin
         # listesi dışındaki (seans sırasında tekil başlatılmış) bobinlerin AÇIK koşuları da kapanır. Eskiden yalnız seansın
         # bobinleri kapanıyor, ötekiler `ended_epoch=NULL` kalıcı kalıyordu. Seans yokken de (önceki seanstan kalan koşu).
+        if coil_record.set_reason(f"acil-durdurma:{reason}"):  # Y844
+            _emit_minute_averages()
         with _active_coil_runs_lock:
             _acik_kosular = list(_active_coil_runs.keys())
         _kesti = _kart_bitti_es or _kart_kestiyse(_start_mono_es, _durdurma_mono)[0]  # V-4

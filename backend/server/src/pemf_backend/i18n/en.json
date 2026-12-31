@@ -763,6 +763,7 @@
     "beklenmedikCalisiyordu": "⚠️ Coil {{coil}} was running unexpectedly — a safety stop was sent",
     "bobinAlarm": "🚨 Coil {{coil}} ALARM ({{atype}}) — the session was stopped for safety",
     "bobinBaglandi": "✅ Coil {{coil}} connected",
+    "bobinKaydaYazilamadi": "Coil {{coil}} is running, but this run could not be saved to the history. Write down its duration and settings.",
     "bobinKesildi": "⚠️ Coil {{coil}} disconnected",
     "dutyReddi": {
       "eylem": "Lower the duty to {{tavan}}% or below and start again{{secenek}}.",

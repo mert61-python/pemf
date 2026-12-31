@@ -497,6 +497,9 @@ def _kosu_kaydi_sizmaz():
     crt = sys.modules.get("pemf_backend.session.coil_run_tracker")
     if crt is None:
         return
+    kayit = sys.modules.get("pemf_backend.session.coil_record")
+    if kayit is not None:
+        kayit.reset()
     with crt._active_coil_runs_lock:
         crt._active_coil_runs.clear()
         crt._active_coil_runs.update(once[0])

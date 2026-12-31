@@ -763,6 +763,7 @@
     "beklenmedikCalisiyordu": "⚠️ Bobin {{coil}} beklenmedik şekilde çalışıyordu — güvenlik durdurması gönderildi",
     "bobinAlarm": "🚨 Bobin {{coil}} ALARM ({{atype}}) — seans güvenlik için durduruldu",
     "bobinBaglandi": "✅ Bobin {{coil}} bağlandı",
+    "bobinKaydaYazilamadi": "Bobin {{coil}} çalışıyor ama bu sürüş Geçmiş'e yazılamadı. Süresini ve değerlerini not edin.",
     "bobinKesildi": "⚠️ Bobin {{coil}} bağlantısı kesildi",
     "dutyReddi": {
       "eylem": "Duty'yi %{{tavan}} veya altına indirip yeniden başlatın{{secenek}}.",
