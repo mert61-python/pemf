@@ -3266,7 +3266,14 @@
   },
   {
    "yuzey": "sunucu",
-   "anahtar": "estop.yazimBitmedi",
+   "anahtar": "estop.yazimSuruyor",
+   "tur": "estop",
+   "kaynak": "backend/server/src/pemf_backend/device/estop_latch.py",
+   "aciklama": "mandal yazımı 2 sn'de bitmedi"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "estop.yazimSuruyorSonuc",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/device/estop_latch.py",
    "aciklama": "mandal yazımı 2 sn'de bitmedi"

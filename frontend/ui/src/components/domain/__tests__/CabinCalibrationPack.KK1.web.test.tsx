@@ -51,6 +51,10 @@ const OZET = (ek: Record<string, unknown> = {}) => ({
   ...ek,
 });
 
+/** İleti basılan düğmenin satırının hemen üstünde: pencerenin altına kaçmaz (YE-9). */
+const hemenUstunde = (u: ReturnType<typeof render>, dugme: string) =>
+  u.getByTestId("kabin-kalibrasyonu-paket-mesaj").nextElementSibling?.contains(u.getByTestId(dugme)) === true;
+
 /** Gerçek web çizimi (react-dom); öğeler tarayıcının gördüğü hâliyle okunur. */
 const cizilenler = new Set<() => void>();
 function render(ilk: React.ReactElement) {
@@ -134,6 +138,7 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(
       t("ai.kalibrasyon.paket.kaydedildi", { yol: "C:\\Users\\Public\\Desktop\\PEMF-kabin-kalibrasyonu-2026-11-27.zip" }),
     );
+    expect(hemenUstunde(u, "kabin-kalibrasyonu-disa-aktar")).toBe(true);
     expect(baglanti).toBeNull();
     mockPost.mockResolvedValueOnce({ status: "success" });
     laterPress();
@@ -223,6 +228,33 @@ describe("KK1 CabinCalibrationPack (web)", () => {
     expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(
       t("ai.kalibrasyon.paket.iceAktarildi", { yedek: "C:\\veri\\kabin_kalibrasyonu_yedek\\20261127-010203" }),
     );
+  });
+
+  it("YE-9: özet açıkken onayın reddi özetin düğmesinin, dışa aktarmanın sonucu kendi düğmesinin üstünde yazar", async () => {
+    mockYerel = true;
+    const yanit: Record<string, unknown> = { incele: { status: "success", ozet: OZET() }, "disa-aktar": { yol: "C:\\a.zip" } };
+    mockPost.mockImplementation(async (yol: string, _g: unknown, _f: unknown, o?: { onHttpError?: (s: number, d?: string) => void }) => {
+      const y = yanit[yol.split("/").pop()!];
+      if (!y) o?.onHttpError?.(409, "Başka bir içe aktarma sürüyor");
+      return y ?? null;
+    });
+    const u = render(<CabinCalibrationPack onDurum={jest.fn()} />);
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    await dosyaSec([1]);
+    laterPress();
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe("Başka bir içe aktarma sürüyor");
+    expect(hemenUstunde(u, "kabin-kalibrasyonu-paket-onayla")).toBe(true);
+    laterPress();
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-ozet")).toBeTruthy();
+    expect(hemenUstunde(u, "kabin-kalibrasyonu-disa-aktar")).toBe(true);
+    laterPress();
+    await act(async () => bas(u.getByTestId("kabin-kalibrasyonu-paket-onayla")));
+    bas(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    await dosyaSec("patlar");
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").textContent).toBe(t("ai.kalibrasyon.paket.okunamadi"));
+    expect(hemenUstunde(u, "kabin-kalibrasyonu-ice-aktar")).toBe(true);
   });
 
   it("KRİTİK kimlik FARKLI: açık onay anahtarı kapalıyken düğme PASİF ve istek GİTMEZ; açınca kimlik onayıyla gider", async () => {

@@ -71,7 +71,7 @@ def test_MT1_A1_onceki_oturum_mandali_ALARM_olarak_yuklenir_bosta_kapanis_ve_eyl
     assert d["eylem"] == "" and d["eylemler"] == {}
 
 
-def test_MT1_A1_disk_yazimi_BASARISIZSA_False_doner_FIRLATMAZ_bildirim_dosya_YOLUNU_tasir(tmp_path):
+def test_MT1_A1_disk_yazimi_BASARISIZSA_False_doner_FIRLATMAZ_yol_TEKNIK_ayrintida_ve_gunlukte(tmp_path, caplog):
     engel = tmp_path / "dosya_degil_dizin"
     engel.write_text("x", encoding="utf-8")  # üst dizinin yerinde DOSYA → mkdir / yazım başarısız
     yol = engel / "estop_mandali.json"
@@ -83,7 +83,9 @@ def test_MT1_A1_disk_yazimi_BASARISIZSA_False_doner_FIRLATMAZ_bildirim_dosya_YOL
         assert estop_latch.diske_yaz() is False
         assert bildirimler, "yazım hatası ekran bildirimine (kanca) iletilmeli"
         assert bildirimler[-1]["yazilamadi"] is True
-        assert str(yol) in bildirimler[-1]["mesaj"], "kimlikli bildirim dosya YOLUNU söyler (Y59)"
+        assert bildirimler[-1]["yol"] == str(yol) and str(yol) in caplog.text  # destek için
+        assert yol.name not in str(bildirimler[-1]["mesajlar"]), "Y849: kullanıcının okuduğu metinde dosya yolu yok"
+        assert "yol" not in estop_latch.yazim_durumu(), "auth-muaf uç yolu vermez"
         assert estop_latch.yazim_durumu()["yazilamadi"] is True
     finally:
         geri()
@@ -100,7 +102,7 @@ def test_MT1_A1_acilis_bildirimi_okunamayan_KURULU_dosyada_GERI_GELECEK_der(tmp_
         geri()
     assert bildirimler, "Y64: yazılamaz dosya AÇILIŞTA bildirilir"
     assert bildirimler[-1]["yenidenBaslatmada"] == ceviri.t("estop.sonuc.gelecek", dil="tr")
-    assert str(yol) in bildirimler[-1]["mesaj"]
+    assert bildirimler[-1]["yol"] == str(yol) and yol.name not in bildirimler[-1]["mesaj"]
 
 
 def test_MT1_A1_acilis_bildirimi_salt_okunur_KURULU_OLMAYAN_dosyada_KORUNMAYACAK_der(tmp_path):

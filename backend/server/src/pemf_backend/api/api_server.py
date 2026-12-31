@@ -9484,8 +9484,10 @@ async def estop_mandalini_sifirla(request: Request):
         await asyncio.wait_for(asyncio.wrap_future(estop_latch.diske_yaz_ayri_is_parcaciginda()), timeout=2.0)
     except Exception:  # asyncio.TimeoutError dahil (iş parçacığı açılamadı da "bitmedi")
         _yazim_bitmedi = True
-        logging.getLogger(__name__).warning("Sıfırla: mandal dosyası yazımı 2 sn'de bitmedi (arka planda sürüyor)")
         _md_bitmedi = estop_latch.yazim_durumu(yol_dahil=True, bitmedi=True)
+        logging.getLogger(__name__).warning(
+            "Sıfırla: mandal dosyası yazımı 2 sn'de bitmedi (arka planda sürüyor): %s", _md_bitmedi.get("yol")
+        )
         if _md_bitmedi.get("mesaj"):
             _bildir(lambda d: "⚠️ " + (_md_bitmedi.get("mesajlar") or {}).get(d, _md_bitmedi["mesaj"]), "error")
     _durum = estop_latch.durum()

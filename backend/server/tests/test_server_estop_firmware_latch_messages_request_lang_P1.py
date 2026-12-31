@@ -131,21 +131,28 @@ def test_mandal_yazim_durumu_mesaj_TR_bayt_bayt_mesajlar_iki_dilli(monkeypatch, 
     monkeypatch.setitem(em._yazim, "disk_kurulu", False)
     d = em.yazim_durumu(yol_dahil=True)  # mandalli: hedef AÇIK, disk kurulu DEĞİL → KORUNMAYACAK
     assert d["yazilamadi"] is True and d["yenidenBaslatmada"] == "KORUNMAYACAK"
-    assert (
-        d["mesaj"]
-        == "Kilit dosyası yazılamadı (C:\\veri\\estop_mandali.json) — yeniden başlatmada kilit KORUNMAYACAK; dosya iznini düzeltin."
-    )
+    assert d["mesaj"] == "Kilit dosyası yazılamadı — yeniden başlatmada kilit KORUNMAYACAK; dosya iznini düzeltin."
     assert d["mesajlar"]["tr"] == d["mesaj"]
     assert d["mesajlar"]["en"] == (
-        "The lock file could not be written (C:\\veri\\estop_mandali.json) — after a restart the lock will NOT be preserved; fix the file permission."
+        "The lock file could not be written — after a restart the lock will NOT be preserved; fix the file permission."
     )
-    # bitmedi
-    b = em.yazim_durumu(yol_dahil=False, bitmedi=True)
+    assert d["yol"] == "C:\\veri\\estop_mandali.json"
+    # bitmedi: bilinen hata varken neden o hatadır, yoksa yazım sürüyordur (YE-10)
+    assert em.yazim_durumu(bitmedi=True)["mesaj"] == d["mesaj"]
+    monkeypatch.setitem(em._yazim, "yazilamadi", False)
+    b = em.yazim_durumu(bitmedi=True)
+    assert b["yazilamadi"] is True and "yol" not in b
+    assert b["mesaj"] == (
+        "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor. "
+        "Bitmeden program kapanırsa yeniden başlatmada kilit KORUNMAYACAK."
+    )
+    assert "the write is still running. If the program closes" in b["mesajlar"]["en"]
+    em.sifirla("t")  # kilit ne diskte ne istekte: söylenecek sonuç yok
     assert (
-        b["mesaj"]
-        == "Kilit dosyası yazılamadı — yazım 2 sn'de bitmedi, disk yanıt vermiyor — yeniden başlatmada kilit KORUNMAYACAK; dosya iznini düzeltin."
+        em.yazim_durumu(bitmedi=True)["mesaj"]
+        == "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor."
     )
-    assert "the write did not finish in 2 s" in b["mesajlar"]["en"]
+    monkeypatch.setitem(em._yazim, "yazilamadi", True)
     # diğer sonuçlar (Türkçe veri değerleri DEĞİŞMEDİ)
     monkeypatch.setitem(em._yazim, "disk_kurulu", True)
     em.sifirla("t")  # hedef kapalı + disk kurulu → "geri gelecek"
@@ -171,8 +178,9 @@ def test_mandal_yazim_bildirimi_ekrana_iki_dilli_gider(monkeypatch, mandalli):
     em._yazim_hatasini_bildir(em.yazim_durumu(yol_dahil=True))
     n = giden[0]["data"]
     assert n["level"] == "error"
-    assert n["message"].startswith("⚠️ Kilit dosyası yazılamadı (C:\\veri\\estop_mandali.json)")
-    assert n["mesajlar"]["en"].startswith("⚠️ The lock file could not be written (C:\\veri\\estop_mandali.json)")
+    assert n["message"].startswith("⚠️ Kilit dosyası yazılamadı — ")
+    assert n["mesajlar"]["en"].startswith("⚠️ The lock file could not be written — ")
+    assert "estop_mandali" not in str(n)  # Y849: ekrana giden iletinin hiçbir alanında dosya yolu yok
 
 
 # ── firmware yakma penceresi + STM kart iletileri ─────────────────────────────────────────────────────────────────────────────────────

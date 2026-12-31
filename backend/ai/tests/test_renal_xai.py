@@ -127,9 +127,10 @@ def test_YAPISAL_renal_kilit_ve_P3():
     )
     i = src.index("def xai_histopat_isi_haritasi")
     govde = src[i : i + 3600]
-    kilit = govde.find("_XAI_KILIT")
-    explain = govde.find(".explain(")
-    assert kilit >= 0 and explain >= 0 and kilit < explain, "HiRes-CAM tek-iş kilitsiz (858MB model + hook yarışı)"
+    # Kilit altında koştuğunu davranışla ölçen: test_renal_xai_unstable_absolute_scale_D6_64 (sahte açıklayıcı kilide bakar)
+    assert "    with _XAI_KILIT:\n        cams, img_np = _XAI_MODEL.run(_cams)\n" in govde.replace("\r\n", "\n"), (
+        "HiRes-CAM tek-iş kilitsiz (858MB model + hook yarışı)"
+    )
     # Audit P3: XAI/kütüphane yolunda sys.exit OLMAMALI (CLI main()'deki meşru kullanım hariç)
     assert "sys.exit(" not in govde, "XAI gövdesinde sys.exit (Audit P3 regresyonu)"
 

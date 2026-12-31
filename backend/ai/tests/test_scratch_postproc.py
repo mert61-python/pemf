@@ -138,12 +138,22 @@ def test_YAPISAL_top_level_import_yalniz_stdlib_numpy_cv2():
         if isinstance(dugum, ast.Import):
             adlar = [a.name.split(".")[0] for a in dugum.names]
         elif isinstance(dugum, ast.ImportFrom):
-            adlar = [(dugum.module or "").split(".")[0]]
+            # modelin iş parçacığı (2.4.5 YT-16) yalnız stdlib taşır; ölçümü aşağıda
+            adlar = [] if dugum.module == "pemf_ai.model_thread" else [(dugum.module or "").split(".")[0]]
         for ad in adlar:
             assert ad in izinli, (
                 f"top-level'a ağır import girmiş: {ad!r} — celldetection/torch "
                 "fonksiyon-içi kalmalı (frozen EXE + CI güvenliği)"
             )
+
+
+def test_model_thread_top_level_imports_are_stdlib_only():
+    """Yara ve patoloji modülleri onu en üstte içe aktarır: torch oradan sızarsa bu iki modülü yüklemek de torch'u yükler."""
+    agac = ast.parse((MODUL_YOLU.parents[1] / "model_thread.py").read_text(encoding="utf-8"))
+    adlar = {a.name for d in agac.body if isinstance(d, ast.Import) for a in d.names}
+    adlar |= {d.module for d in agac.body if isinstance(d, ast.ImportFrom)}
+    kardes = {"pemf_ai"}  # `loading_gc`: yalnız gc + contextlib
+    assert {a.split(".")[0] for a in adlar} - kardes <= set(sys.stdlib_module_names), adlar
 
 
 # ── 5) scratch_analiz sözleşmesi (mock predictor — cell'siz) ─────────────────

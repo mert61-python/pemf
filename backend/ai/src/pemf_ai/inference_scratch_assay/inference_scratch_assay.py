@@ -45,6 +45,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from pemf_ai.model_thread import ModelThread  # yalniz stdlib
+
 _LOG = logging.getLogger("pemf.scratch")
 
 _DIR = Path(__file__).resolve().parent
@@ -738,6 +740,8 @@ def _en_etkili_hucreleri_ciz(rgb: np.ndarray, sira: list) -> np.ndarray:
 # ============================================================
 _KILIT = threading.Lock()          # CPN thread-safe degil + 872 MB model: TEK IS
 _PREDICTOR_CACHE: dict = {}
+#: Model burada yüklenir, koşar ve bırakılır; bellek ancak böyle işletim sistemine döner (`model_thread`).
+_MODEL = ModelThread("yara-modeli")
 
 GECERLI_SCRATCH_YONLERI = ("dikey", "yatay")
 
@@ -815,14 +819,9 @@ def scratch_analiz(image_path: str,
     if not _KILIT.acquire(timeout=_KILIT_BEKLEME_SN):
         raise ScratchMesgul(
             "Su anda baska bir yara-kapanma analizi suruyor — birazdan yeniden deneyin.")
-    try:
-        pred = _PREDICTOR_CACHE.get("cpn")
-        if pred is None:
-            from pemf_ai import loading_gc
 
-            with loading_gc.quiet():  # ACIL DURDUR yaniti yukleme sirasinda duraklamasin
-                pred = CellSegmentationPredictor()
-            _PREDICTOR_CACHE["cpn"] = pred
+    def _kos() -> dict:
+        pred = _yuklu_model()
 
         res = pred.predict(image_path, compute_closure=True, pixel_mm=pixel_mm,
                            scratch_yonu=scratch_yonu)
@@ -885,8 +884,21 @@ def scratch_analiz(image_path: str,
                              e, exc_info=True)
                 yanit["xai_error"] = "Açıklama üretilemedi"
         return yanit
+
+    try:
+        return _MODEL.run(_kos)
     finally:
         _KILIT.release()
+
+
+def _yuklu_model() -> "CellSegmentationPredictor":
+    """Model; önbellekte yoksa yüklenir. Tek-iş kilidi altında, modelin iş parçacığında."""
+    if "cpn" not in _PREDICTOR_CACHE:
+        from pemf_ai import loading_gc
+
+        with loading_gc.quiet():  # ACIL DURDUR yaniti yukleme sirasinda duraklamasin
+            _PREDICTOR_CACHE["cpn"] = CellSegmentationPredictor()
+    return _PREDICTOR_CACHE["cpn"]
 
 
 # AI1.X5: yalniz hucre tespitlerini ACIKLADIGI olculen yontemler (gercek CPN, 12a/12b, hedef = hucre skorlari toplami):
@@ -903,12 +915,7 @@ def isit() -> "str | None":
     """
     try:
         with _KILIT:
-            if "cpn" not in _PREDICTOR_CACHE:
-                from pemf_ai import loading_gc
-
-                with loading_gc.quiet():
-                    _PREDICTOR_CACHE["cpn"] = CellSegmentationPredictor()
-            return str(_PREDICTOR_CACHE["cpn"].device)
+            return _MODEL.run(lambda: str(_yuklu_model().device))
     except Exception as e:
         _LOG.info("scratch warmup atlandı (model/cell hazır değil): %s", e)
         return None
@@ -924,58 +931,13 @@ def durum() -> str:
     return "hazirlaniyor" if _KILIT.locked() else "yok"
 
 
-#: INC-B-36: bırakılan modelin belleğini işletim sistemine geri verdiren tur sayısı / bekleme / tetik boyu (float32 öğe).
-_AYIRICI_TUR = 4
-_AYIRICI_BEKLEME_SN = 1.0
-_AYIRICI_BOY = 20_000_000
-
-
-def _ayiriciyi_bosalt(torch) -> None:
-    """Bırakılan modelin belleğini işletim sistemine geri verdir (torch CPU ayırıcısı).
-
-    ÖLÇÜLDÜ (24-12, torch 2.1.2 CPU, Windows): ayırıcı (mimalloc) serbest bloğu kısa bir gecikmeden sonra, ancak SONRAKİ büyük ayırmada
-    geri verir ve her seferinde bir bölümünü — model bırakılınca süreç 3901 MB'ta kalıyor, bekle + ayır turlarıyla 1540 MB'a iniyordu.
-    Analiz / ısıtma başlarsa (tek-iş kilidi) durur: bellek zaten yeniden kullanılacak."""
-    import time
-
-    ayir = getattr(torch, "empty", None)
-    if ayir is None:
-        return
-    for _ in range(_AYIRICI_TUR):
-        time.sleep(_AYIRICI_BEKLEME_SN)
-        if _KILIT.locked():
-            return
-        ayir(_AYIRICI_BOY)
-
-
 def birak() -> bool:
-    """INC-D-20 (SHP-15 bellek kolu, K-d13 (1)): yara modelini (CPN, ~2,5 GB özel bellek) bellekten BIRAK.
+    """INC-D-20 (SHP-15 bellek kolu, K-d13 (1)): yara modelini (CPN, ~3 GB özel bellek) bellekten BIRAK.
 
     Analiz ya da ısıtma sürüyorsa (tek-iş kilidi tutuluyor) HİÇBİR ŞEY yapmaz ve False döner — kilit BEKLENMEZ (çağıran
-    boşta-bırakma zamanlayıcısı sonra yeniden dener). Model yüklü değilse False. Bırakınca önbellek boşalır, ``gc`` koşar
-    (ŞART — ölçüldü: model başvuru döngüsü taşır, yalnız sayaçla bellekten çıkmaz; ~0,2 sn, bu yüzden çağıran sürüş sürerken
-    ERTELER) ve torch zaten yüklüyse CUDA önbelleği boşaltılır, CPU ayırıcısı belleği geri verir (`_ayiriciyi_bosalt`, kilit
-    dışında). torch burada İÇE AKTARILMAZ — A9: yeni ağır içe aktarma yok.
-    Sonraki analiz / ısıtma modeli yeniden yükler (davranış bugünkü soğuk ilk analizle aynı)."""
-    if not _KILIT.acquire(blocking=False):
+    boşta-bırakma zamanlayıcısı sonra yeniden dener). Model yüklü değilse False. ``gc`` koşar (~0,2 sn, bu yüzden çağıran
+    sürüş sürerken ERTELER). Sonraki analiz / ısıtma modeli yeniden yükler (davranış bugünkü soğuk ilk analizle aynı)."""
+    if not _MODEL.release(_PREDICTOR_CACHE, "cpn", _KILIT):
         return False
-    try:
-        if _PREDICTOR_CACHE.pop("cpn", None) is None:
-            return False
-        import sys
-
-        from pemf_ai import loading_gc
-
-        loading_gc.collect()  # yuklemede dondurulan nesneler DAHIL (yoksa model bellekten cikmaz)
-        torch = sys.modules.get("torch")
-        if torch is not None:
-            try:
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
-            except Exception as e:  # bırakma bir KOLAYLIK — CUDA hatası analiz yolunu etkilemez
-                _LOG.warning("Yara modeli bırakıldı ama CUDA önbelleği boşaltılamadı: %s", e)
-        _LOG.info("Yara-kapanma modeli boşta kaldığı için bellekten bırakıldı.")
-    finally:
-        _KILIT.release()
-    _ayiriciyi_bosalt(torch)
+    _LOG.info("Yara-kapanma modeli boşta kaldığı için bellekten bırakıldı.")
     return True

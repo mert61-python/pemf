@@ -88,7 +88,7 @@ def analyze(monkeypatch):
     image = kok() / "backend" / "ai" / "tests" / "xai_data" / "wound_0H_crop_640x600.png"
     payload = base64.b64encode(image.read_bytes()).decode()
     monkeypatch.setattr(ai_router, "ai_service_enabled", lambda: False)
-    monkeypatch.setattr(ai_router, "_scratch_kullanildi", lambda: None)
+    monkeypatch.setattr(ai_router._scratch_bosta, "used", lambda: None)
 
     def run(mask, direction, lang="tr"):
         monkeypatch.setattr(m, "_PREDICTOR_CACHE", {"cpn": _Predictor(mask)})

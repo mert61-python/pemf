@@ -402,6 +402,7 @@
     "inference_scratch_assay/cell/prep.cp311-win_amd64.pyd",
     "inference_scratch_assay/inference_scratch_assay.cp311-win_amd64.pyd",
     "loading_gc.cp311-win_amd64.pyd",
+    "model_thread.cp311-win_amd64.pyd",
     "recommendation/__init__.py",
     "recommendation/config.cp311-win_amd64.pyd",
     "recommendation/hybrid_recommender.cp311-win_amd64.pyd",

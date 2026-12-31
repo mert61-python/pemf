@@ -46,6 +46,12 @@ _YOLO_MODEL: dict[str, "any"] = {}
 _YOLO_KILIT = threading.Lock()
 
 
+def release() -> None:
+    """Boşta kalan hattın üç modelini bırakır; süren tahmin kendi modelini bitene dek tutar. Sonraki çağrı yeniden yükler."""
+    _ORT_SESS.clear()
+    _YOLO_MODEL.clear()
+
+
 def _yolo_predict(onnx_path: Path, **kw):
     """Paylasilan segmentasyon modeliyle tahmin. Model o an baska bir analizde mesgulse beklenmez: bu cagri kendi kopyasiyla kosar
     (ultralytics modeli es zamanli kullanilamaz; AI Pro olcumu AI Hub analizini beklememeli)."""
@@ -54,9 +60,10 @@ def _yolo_predict(onnx_path: Path, **kw):
         return YOLO(str(onnx_path), task="segment").predict(**kw)[0]
     try:
         key = f"{onnx_path}|{kw.get('device')}"
-        if key not in _YOLO_MODEL:
-            _YOLO_MODEL[key] = YOLO(str(onnx_path), task="segment")
-        return _YOLO_MODEL[key].predict(**kw)[0]
+        model = _YOLO_MODEL.get(key)
+        if model is None:
+            model = _YOLO_MODEL[key] = YOLO(str(onnx_path), task="segment")
+        return model.predict(**kw)[0]
     finally:
         _YOLO_KILIT.release()
 
@@ -64,8 +71,8 @@ def _yolo_predict(onnx_path: Path, **kw):
 def _ort_session(onnx_path: Path, device: str | None):
     """onnxruntime InferenceSession — GPU varsa CUDA, degilse CPU."""
     key = f"{onnx_path}|{device}"
-    if key in _ORT_SESS:
-        return _ORT_SESS[key]
+    if (sess := _ORT_SESS.get(key)) is not None:  # arada bırakılmış olabilir (`release`)
+        return sess
     import onnxruntime as ort
     want_cuda = device is None or str(device).startswith(("cuda", "0", "gpu"))
     providers = []

@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 80
+   "dosyaSayisi": 81
   },
   {
    "ad": "launcher-11a-ui",
@@ -13257,6 +13257,13 @@
      "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı; fail-safe sabit katalogla AYNI; R243 D:G5-S)"
     },
     {
+     "once": "— yazım 2 sn'de bitmedi, disk yanıt vermiyor",
+     "sonra": [
+      "estop.yazimSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — YE-10 (2.4.5): süren yazıma «yazılamadı» denmez; dosya yolu da metinden çıktı (Y849)"
+    },
+    {
      "once": "Mandal dosyası yazılamadı{{yer}} — yeniden başlatmada mandal {{sonuc}}; dosya iznini düzeltin.",
      "sonra": [
       "estop.yazimYazilamadi"
@@ -16965,6 +16972,17 @@
    "not": ""
   },
   "backend/server/src/pemf_backend/ai/heavy_import.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/ai/idle_models.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
    "sira": 10,

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import math
+import threading
 
 import numpy as np
 import pytest
@@ -88,6 +89,7 @@ def _zincir(monkeypatch, tmp_path, uyumlu: bool) -> dict:
             sayac["i"] += 1
 
         def explain(self, x, class_idx=None):
+            assert irh._XAI_KILIT.locked() and threading.current_thread().name == "patoloji-aciklama"
             return cams[self.i]
 
     class _SahteClf:
