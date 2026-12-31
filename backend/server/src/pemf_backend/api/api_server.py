@@ -6252,12 +6252,28 @@ def _seans_suruyor() -> bool:
         return bool(_active_session.get("is_active"))
 
 
+#: S-U.1: kesinti görülünce kapanış kartın kesme olayına (ACİL DURDUR) bırakılır; bu kadar turda (sn) kapanmazsa süre bekçisi kapatır.
+KESINTI_DEVIR_TURU = 5
+
+
+def _kart_surusu_kesti_mi(sess: dict) -> bool:
+    """S-U.1: süre doldu ama kart sürüşü çoktan kesmişti (uyku / donma) → kesme olayı işlenir, seans o an ve nedenle kapanır; iki yol
+    aynı kaydı yarışarak yazmaz ("Tamamlandı", 65 sn). Hata → False: süre bekçisinin STOP'u ASLA atlanmaz."""
+    _bildir_kesinti = _stm_iz_yontemi("kart_kesintisi_varsa_bildir")
+    try:
+        return _bildir_kesinti is not None and _bildir_kesinti(float(sess["start_mono"])) is True
+    except Exception:
+        logging.getLogger(__name__).warning("sure bekcisi: kart kesintisi okunamadi (STOP suruyor)", exc_info=True)
+        return False
+
+
 def _session_duration_watchdog():
     """KRİTİK GÜVENLİK: seans süresi dolunca bobinleri DONANIM düzeyinde durdurur.
     Firmware keep-alive süreyi her sn tazelediğinden tek başına auto-stop OLMAZ; bu watchdog
     süre dolunca açık STOP üretir (planlanandan uzun PEMF maruziyetini önler)."""
     import time as _t
 
+    _kesinti_turu = 0
     while True:
         try:
             with _session_lock:
@@ -6270,6 +6286,8 @@ def _session_duration_watchdog():
                 if not _doldu:
                     _iki_dakika_denetle(sess)
                 _bekledi = not _doldu and _ai_pro_bekleme_doldu(sess)
+                if not (_doldu or _bekledi):
+                    _kesinti_turu = 0
                 if _doldu or _bekledi:
                     # Audit P2 (TOCTOU seal): fiziksel STOP'tan HEMEN önce seansın HÂLÂ aynı olduğunu
                     # doğrula — aksi halde operatör A'yı durdurup B'yi aynı bobinlerde başlattıysa bayat
@@ -6280,6 +6298,10 @@ def _session_duration_watchdog():
                         ) == sess.get("session_id")
                     if not _still_same:
                         continue  # seans devralındı/durduruldu → bayat watchdog turu dokunmasın
+                    if _kesinti_turu < KESINTI_DEVIR_TURU and _kart_surusu_kesti_mi(sess):
+                        _kesinti_turu += 1
+                        _t.sleep(1)
+                        continue
                     _teyitsiz = _stop_session_coils(sess.get("coil_ids", list(range(1, 9))), yetkiyi_kes=True)  # D1.81
                     _bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
                     with _session_lock:

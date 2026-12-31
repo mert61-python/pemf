@@ -86,6 +86,7 @@ class CanlilikBekcisi:
         self._olay_yayinlandi = False
         self._son_bosluk_s = 0.0
         self._surus_bitti: float | None = None
+        self._kesinti: tuple[float, float] | None = None
         self._araliklar: list[float] = []
         self._son_ozet = _saat()
 
@@ -121,6 +122,7 @@ class CanlilikBekcisi:
         self._son_bosluk_s = simdi - self._son_yazim
         # DY-3: kart en geç son RUN + ölü-adam süresinde durdu (boşluk daha kısaysa ŞİMDİ — STOP şimdi yazılıyor).
         self._surus_bitti = min(simdi, self._son_yazim + OLU_ADAM_S)
+        self._kesinti = (self._surus_bitti, self._son_bosluk_s)
 
     def yazildi(self, run: bool, sira: int, baglanti, kuyruk_azami=None) -> float | None:
         """Porta BAŞARIYLA yazıldı. Dönen: RUN'dan sonraki aralık (sn; ölçü) ya da None. P-5: RUN kartın kesme süresinden sonra bittiyse
@@ -128,6 +130,7 @@ class CanlilikBekcisi:
         with self._kilit:
             simdi = _saat()
             aralik = None
+            self._kesinti = None if run else self._kart_kesintisi(simdi)
             if self._son_run and self._son_yazim is not None and baglanti is self._son_baglanti:
                 aralik = simdi - self._son_yazim
                 if len(self._araliklar) < _OZET_AZAMI:
@@ -166,14 +169,29 @@ class CanlilikBekcisi:
                 self._kesik = True
                 self._kesik_sira = int(son_sira or 0)
                 self._atla_sayisi = 0
-                # DY-3: kartın ölü-adamı son yazımdan ölü-adam süresi sonra keser (satır donma / uykudan sonra işlenebilir).
-                self._surus_bitti = simdi if self._son_yazim is None else min(simdi, self._son_yazim + OLU_ADAM_S)
-                # SHP-21: satır uykudan / donmadan sonra işlenir → boşluk uyku ayrımı için olay yüküne gider.
-                self._son_bosluk_s = 0.0 if self._son_yazim is None else simdi - self._son_yazim
+                kesinti = self._kart_kesintisi(simdi)
+                if kesinti is None:  # S-U.1: doluysa uyanınca önce STOP yazılmıştır — ölçü yine son RUN'dan
+                    # DY-3: kartın ölü-adamı son yazımdan ölü-adam süresi sonra keser (satır donma / uykudan sonra işlenebilir).
+                    # SHP-21: satır uykudan / donmadan sonra işlenir → boşluk uyku ayrımı için olay yüküne gider.
+                    son = simdi if self._son_yazim is None else self._son_yazim
+                    kesinti = (min(simdi, son + OLU_ADAM_S), simdi - son)
+                self._kesinti = kesinti
+                self._surus_bitti, self._son_bosluk_s = kesinti
             if self._olay_yayinlandi:
                 return False
             self._olay_yayinlandi = True
             return True
+
+    def _kart_kesintisi(self, simdi: float) -> tuple[float, float] | None:
+        """`_kilit` ALTINDA: son sürüşü KART kestiyse (kestiği an, boşluk sn). STOP'la biten sürüş (duraklatma, süre sonu) kesinti değildir."""
+        if self._son_run and self._son_yazim is not None and simdi - self._son_yazim > OLU_ADAM_S:
+            return self._son_yazim + OLU_ADAM_S, simdi - self._son_yazim
+        return self._kesinti
+
+    def kart_kesintisi(self) -> tuple[float, float] | None:
+        """S-U.1: son sürüşü kart mı kesti (uyku / donma) — (kestiği an, boşluk sn); yeni RUN yazılınca unutulur."""
+        with self._kilit:
+            return self._kart_kesintisi(_saat())
 
     def kaldir(self, bayat_sira: int = 0) -> int | None:
         """INC-D-26: HC "durdu"ya çekilirken (kopuş / Sıfırla / durmuş HC'de yeni START — çağıran HC'nin durum kilidi altında) kesiği

@@ -1423,21 +1423,7 @@ class HeadlessCore:
             return
 
         if "Watchdog Timeout" in decoded:
-            # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
-            bekci = getattr(self, "_canlilik_bekcisi", None)
-            if bekci is None or bekci.kart_watchdog(
-                max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
-            ):
-                veri = {"message": decoded}
-                if bekci is not None:
-                    veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
-                    veri["bosluk_ms"] = int(round(bekci.son_bosluk_s * 1000))  # SHP-21: uyku / donma ayrımı
-                self._publish_event(
-                    "hardware.stm.watchdog_timeout",
-                    veri,
-                    priority=EventPriority.CRITICAL,
-                )
-            self._tum_bobinleri_sifirla_yayinla()
+            self._kart_kesmesini_isle({"message": decoded})
             return
 
         if "STM_EVT" in decoded:
@@ -1461,6 +1447,32 @@ class HeadlessCore:
                 {"message": decoded},
                 priority=EventPriority.HIGH,
             )
+
+    def _kart_kesmesini_isle(self, veri: dict) -> None:
+        """Kart sürüşü kesti (kendi satırı ya da süre bekçisinin gördüğü boşluk) → watchdog olayı, kesinti başına TEK kez."""
+        # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        if bekci is None or bekci.kart_watchdog(
+            max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
+        ):
+            if bekci is not None:
+                veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
+                veri["bosluk_ms"] = int(round(bekci.son_bosluk_s * 1000))  # SHP-21: uyku / donma ayrımı
+            self._publish_event(
+                "hardware.stm.watchdog_timeout",
+                veri,
+                priority=EventPriority.CRITICAL,
+            )
+        self._tum_bobinleri_sifirla_yayinla()
+
+    def kart_kesintisi_varsa_bildir(self, seans_basi: float) -> bool:
+        """S-U.1 (süre bekçisi): kart sürüşü bu seansta kestiyse (uyku / donma) kesme olayını işler. Dönen: kesinti var mı."""
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        kesinti = bekci.kart_kesintisi() if bekci is not None else None
+        if kesinti is None or kesinti[0] < seans_basi:
+            return False
+        self._kart_kesmesini_isle({"kaynak": "sure_bekcisi"})
+        return True
 
     def _canlilik_kesigini_isle(self, conn, bekci) -> bool:
         """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı (P-5: ya da yazımı geç bitti) → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
