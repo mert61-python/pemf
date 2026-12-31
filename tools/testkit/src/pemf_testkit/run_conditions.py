@@ -79,7 +79,7 @@ class Kosullar:
     """pytest eklentisi; yalnız bir koşul açıkken kaydedilir."""
 
     def __init__(self, isci: bool):
-        self._isci, self._yakicilar = isci, []
+        self._isci, self._yakicilar, self._sira = isci, [], 0
 
     def pytest_sessionstart(self):
         if not self._isci:
@@ -108,7 +108,9 @@ class Kosullar:
         if metin.endswith("@test"):
             from pemf_testkit import clock_shift
 
-            os.environ[KAYMA] = repr(saat_coz(metin, time.time() - clock_shift.kayma())[0])
+            # Art arda iki test aynı ana değil, birer gün arayla kurulur: saat yarım saniye geri gitmiş görünmez.
+            kayma = saat_coz(metin, time.time() - clock_shift.kayma())[0] - self._sira % 2 * _BIRIM_SN["d"]
+            os.environ[KAYMA], self._sira = repr(kayma), self._sira + 1
             clock_shift.kaydir(float(os.environ[KAYMA]))
 
     def pytest_report_header(self):

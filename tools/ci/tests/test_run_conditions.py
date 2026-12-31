@@ -121,6 +121,18 @@ def test_KRITIK_saat_her_yerde_ayni_kayar_gecen_sure_kaymaz(saat, tmp_path):
     assert dosya.stat().st_mtime == pytest.approx(taban - 1000, abs=0.01), "diske gerçek saat yazılır"
 
 
+def test_KRITIK_art_arda_iki_test_ayni_ana_kurulmaz(saat, monkeypatch):
+    """Aynı ana kurulsaydı saat her testte yarım saniye geri gider, süre ölçen ürün kodu testten teste yanlış görürdü."""
+    monkeypatch.setenv(run_conditions.SAAT, "+10d@test")
+    monkeypatch.setenv(run_conditions.KAYMA, "0")
+    kosullar, kaymalar = run_conditions.Kosullar(isci=True), []
+    for _ in range(3):
+        kosullar.pytest_runtest_setup(item=None)
+        kaymalar.append(clock_shift.kayma())
+        assert float(os.environ[run_conditions.KAYMA]) == kaymalar[-1], "testin açtığı node süreci aynı saati görür"
+    assert kaymalar == [10 * 86400, 9 * 86400, 10 * 86400]
+
+
 def test_saat_yazimlari():
     simdi = datetime(2027, 1, 1, 12).timestamp()
     assert run_conditions.saat_coz("+366d", simdi) == (YIL, False)
@@ -173,11 +185,14 @@ const set = require(process.argv[2]);
 const days = (d) => Math.round((d - before) / 864e5);
 const spied = Date.now; Date.now = () => 5; const mocked = Date.now(); Date.now = spied;
 console.log(JSON.stringify([days(Date.now()), days(new Date()), new Date(0).getTime(), new Date() instanceof Date, typeof Date(), mocked,
-  Date.UTC(1970, 0, 2), typeof set, Math.round(process.env.TESTKIT_CLOCK_DELTA / 86400)]));
+  Date.UTC(1970, 0, 2), typeof set, Math.round(process.env.TESTKIT_CLOCK_DELTA / 86400),
+  typeof set === "function" ? [set(), days(Date.now()), set(), days(Date.now())].filter((x) => x) : 0]));
 """
 
 
-@pytest.mark.parametrize("saat_metni,her_test", [("+366d", "object"), ("+366d@test", "function")])
+@pytest.mark.parametrize(
+    "saat_metni,her_test", [("+366d", '"object",366,0'), ("+366d@test", '"function",366,[365,366]')]
+)
 def test_KRITIK_arayuz_saati_de_kayar(saat_metni, her_test):
     node = shutil.which("node")
     assert node, "node yok: arayüz testleri de koşamaz"
@@ -189,4 +204,4 @@ def test_KRITIK_arayuz_saati_de_kayar(saat_metni, her_test):
         env=_ortam(),
         timeout=60,
     )
-    assert s.stdout.strip() == f'[366,366,0,true,"string",5,86400000,"{her_test}",366]', s.stdout + s.stderr
+    assert s.stdout.strip() == f'[366,366,0,true,"string",5,86400000,{her_test}]', s.stdout + s.stderr
