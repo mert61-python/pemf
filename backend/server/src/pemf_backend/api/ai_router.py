@@ -2129,7 +2129,7 @@ def _ai_seansi_pasife_al(neden: str, dongu_muhru=None) -> None:
         # "Elektrik Kesintisi" olmaz).
         # C2-1.4: bu pencerede kare yolu (`/frame`, mühürlü seans) bobin SÜRMÜŞ olabilir — KENDİ seansının bobinlerine STOP
         # (idempotent; satır kapanışından ÖNCE); sürüldüyse kayıt "Kesintiye Uğradı" (İptal Edildi = bobin sürülmedi).
-        _sebep = "iptal-ai-pro"
+        _sebep, _durdurma_mono = "iptal-ai-pro", time.monotonic()
         if _iptal is not None:
             try:
                 _cs = getattr(getattr(_api3.state, "hardware", None), "coils_state", None) or {}
@@ -2144,7 +2144,7 @@ def _ai_seansi_pasife_al(neden: str, dongu_muhru=None) -> None:
                 )
             except Exception:
                 logger.exception("AI Pro: başlatılamayan seansın bobinleri durdurulamadı")
-        _ai_pro_satirini_kapat(_iptal, _sebep)
+        _ai_pro_satirini_kapat(_iptal, _sebep, _durdurma_mono)
         if _baskasi_aktif:
             logger.error("AI Pro döngüsü başlatılamadı (%s) — aktif seans bu döngünün değil, ona DOKUNULMADI.", neden)
             return
@@ -3424,6 +3424,7 @@ def _ai_pro_loop(dongu_muhru=None):
     # bırakıldıktan SONRA gönderiliyordu → arada başlayan YENİ onaylı seansın bobinleri durup nesli artıyor, yeni döngü
     # "bayat" sayılıp sessizce çıkıyordu (onayı yanmış, 30/30). STM STOP yalnız kuyruğa konur — beklemez (Ö.4-Y8);
     # ESP yayınları (saniyeler) kilidin DIŞINDA kalır. Kilit sırası `_ai_loop_lock` → HC `_state_lock` (ters yön yok).
+    _durdurma_mono = time.monotonic()
     with _ai_loop_lock:
         _yeni_dongu = dongu_muhru is not None and dongu_muhru.get("dongu") != _ai_dongu_no
         if dongu_muhru is not None and not _yeni_dongu:
@@ -3483,11 +3484,14 @@ def _ai_pro_loop(dongu_muhru=None):
                 _s["is_active"] = False
             _baskasi_aktif = bool(_s.get("is_active")) and not _kendi
         # ⚠️ D2.E07 (YA-1): döngünün kendi kesintisi satırı "Kesintiye Uğradı" diye GERÇEK süreyle kapatır (STOP yukarıda gitti).
-        _ai_pro_satirini_kapat(_kesilen, "sure-doldu" if _sure_doldu else "ai-pro-kesinti")
+        _ai_pro_satirini_kapat(_kesilen, "sure-doldu" if _sure_doldu else "ai-pro-kesinti", _durdurma_mono)
         if _kesilen is not None and _sure_doldu:
             # DS2: süreyi döngü bekçiden önce doldurduysa "Seans tamamlandı" haberi buradan gider. STOP teyitsizse "tamamlandı" DENMEZ.
             if _stop_izi is not None and _api2._stm_stop_porta_yazildi_mi(*_stop_izi):
-                _api2._seans_tamamlandi_bildir(_kesilen.get("session_id"))
+                if (
+                    _api2._kart_kestiyse(_kesilen.get("start_mono"), _durdurma_mono)[0] is None
+                ):  # V-4: satır «Durduruldu»
+                    _api2._seans_tamamlandi_bildir(_kesilen.get("session_id"))
             elif _yetki_gecerli:  # yetki başka bir durdurmayla kesildiyse teyidi o durdurma bildirir
                 _api2._bildir_teyitsiz_stop(
                     list(_kesilen.get("coil_ids") or _ai_pro_bobinleri()),
@@ -4284,6 +4288,7 @@ def stop_ai_pro():
     # Uğradı") sayardı. Bobin STOP'u bundan ETKİLENMEZ (aşağıda, sırası değişmeden).
     _kapanacak = None
     _durdurma_ani, _durdurulan = time.time(), None  # A09
+    _durdurma_mono = time.monotonic()
     # GB-B3 (GI3): AI seansı YOKKEN süren ELLE (Manuel / Otomatik) seans. Aşağıdaki STOP onun bobinlerini de durdurur (Ö.4-Y8: STOP
     # AI seansına BAĞLANMAZ — bayat panel / mobil söküm / ikinci istemci); "bobin durdu, seans aktif" ayrışması olmasın diye o seans
     # da KAPANIR ("Kesintiye Uğradı"). Eskiden aktif kalıyor, süre bekçisi uygulanmamış dozu "Tamamlandı" mühürlüyordu.
@@ -4387,15 +4392,17 @@ def stop_ai_pro():
         if _elle_kapanacak is not None:
             # GB-B3: bobinleri durdurulan elle seansın satırı (yalnız hâlâ açıksa — acil durdurma mührü ezilmez) "Kesintiye Uğradı".
             # İkisi birlikte olamaz (anlık görüntü ya AI ya elle seans) → satır yine koşulardan ÖNCE, TEK kez (OYZ4).
-            _ai_pro_satirini_kapat(_elle_kapanacak, "ai-pro-elle-kesinti")
+            _ai_pro_satirini_kapat(_elle_kapanacak, "ai-pro-elle-kesinti", _durdurma_mono)
         else:
-            _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma")
+            _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma", _durdurma_mono)
+        _bas_mono = (_elle_kapanacak or _kapanacak or {}).get("start_mono")
+        _kesti = _api._kart_kestiyse(_bas_mono, _durdurma_mono)[0]  # V-4: koşular da kartın kestiği anda biter
         for _cid in range(1, 9):
             try:
                 if time.monotonic() - _bas > _api.KAPANIS_KILIT_SURESI_SN:
                     _api.coil_run_tracker.kosuyu_unut(_cid)
                     continue
-                _api._finish_coil_run(_cid)
+                _api._finish_coil_run(_cid, bitis_mono=_kesti)
             except Exception:
                 logger.debug("stop_ai_pro: bobin %s çalışma kaydı kapatılamadı", _cid, exc_info=True)
 
@@ -4410,11 +4417,11 @@ def _sabit_numune_referansini_birak() -> None:
         ai_pro_hedef.odak_ayarla(_s, None)
 
 
-def _ai_pro_satirini_kapat(seans: dict | None, sebep: str) -> None:
+def _ai_pro_satirini_kapat(seans: dict | None, sebep: str, durdurma_mono: float | None = None) -> None:
     """D2.E07 (YA-1): AI Pro seansının DB satırını `_finalize_session_db` ile kapat (kısmi dakika + sensör + bitiş damgası).
     `seans` = kapatılmadan HEMEN önce alınmış oturum anlık görüntüsü (yalnız o an aktif olan KENDİ seansı); yoksa ya da
     satır zaten kapatıldıysa (`db_finalized`) hiçbir şey yapılmaz. STOP'u asla beklemez: yalnız STOP gönderildikten sonra
-    çağrılır. `sebep` durumu belirler (`api_server._finalize_session_db`)."""
+    çağrılır. `sebep` durumu belirler, `durdurma_mono` = STOP'un verildiği an (`api_server._finalize_session_db`)."""
     if not seans or not seans.get("db_session_id") or seans.get("db_finalized"):
         return
     try:
@@ -4430,6 +4437,7 @@ def _ai_pro_satirini_kapat(seans: dict | None, sebep: str) -> None:
             seans.get("started_epoch") or seans.get("start_time"),
             reason=sebep,
             start_mono=seans.get("start_mono"),
+            durdurma_mono=durdurma_mono,
         )
     except Exception:
         logger.exception("AI Pro seans satırı kapatılamadı (%s)", sebep)

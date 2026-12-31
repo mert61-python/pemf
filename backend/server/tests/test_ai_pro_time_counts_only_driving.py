@@ -101,6 +101,21 @@ def test_a_long_measurement_at_the_end_does_not_add_driving(ns, monkeypatch, sta
     assert (record["status"], record["minutes"]) == ("completed", 2) and record["driven"] <= 120.4, record
 
 
+@pytest.mark.parametrize("offset, expected", [(-0.01, ("stopped", "uyku", 0)), (0.01, ("completed", None, 1))])
+def test_a_cut_by_the_board_before_the_loops_own_stop_is_recorded(ns, monkeypatch, offset, expected):
+    """2.4.5 V-4: kart sürüşü döngünün STOP'undan ÖNCE kestiyse (uyku) kayıt «Durduruldu (uyku)», «tamamlandı» haberi yok; STOP'tan sonraki
+    kesme olağan bitiştir."""
+    sid, told = _row(ns), []
+    cabin = sim.SimulatedCabin(ns, measure_s=0.3, end_s=400.0)
+    seal = sim.install(ns, monkeypatch, cabin, "petri", 1, minutes=1, db_session_id=sid)
+    monkeypatch.setattr(ns.hc.core, "kart_kesintisi", lambda _start: (cabin.t + offset, 62.0), raising=False)
+    monkeypatch.setattr(ns.api, "_stm_stop_porta_yazildi_mi", lambda *_a: True)
+    monkeypatch.setattr(ns.api, "_seans_tamamlandi_bildir", told.append)
+    ns.air._ai_pro_loop(seal)
+    record = _record(ns, sid)
+    assert (record["status"], record["reason"], len(told)) == expected, record
+
+
 def test_the_clock_stands_still_before_the_first_drive_and_while_paused(ns, monkeypatch):
     """Panel (`/status`), seans ucu ve canlı kart aynı süreyi verir; ilk sürüşten önce ve duraklarken değişmez."""
     sid, seen = _row(ns), {}
