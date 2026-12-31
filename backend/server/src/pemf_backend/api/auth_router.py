@@ -16,8 +16,10 @@ fonksiyonları (fonksiyon-içi import, api_server'daki gibi). `_exchange_throttl
 """
 
 import asyncio
+import hashlib
 import json
 import logging
+import os
 import re as _re
 import threading
 import time as _time
@@ -113,6 +115,33 @@ def _desktop_yaz(yeni: dict, silinecek: str) -> None:
     _desktop_session.update(yeni | bildirim)
 
 
+# 2.4.5 #2: bellekteki bildirim, başlatıcı okumadan sunucu çökerse kayboluyordu ve eski şifre internetsiz açmayı sürdürüyordu. Bu yüzden
+# başlatıcının verdiği dosyaya da yazılır; başlatıcı kaydı silince dosyayı kaldırır (Rust: `offline_account::isaretleri_uygula`).
+_SIL_DOSYASI_ENV = "PEMF_CEVRIMDISI_SIL_DOSYASI"
+_sil_dosyasi_lock = threading.Lock()
+
+
+def _sil_isareti_birak(eposta: str) -> None:
+    """Dosya `{hesabın özeti: an}` taşır (e-posta, şifre, jeton YOK). Yol yoksa (eski başlatıcı) iş yok; yazılamazsa çıkış yine olur."""
+    yol = os.environ.get(_SIL_DOSYASI_ENV, "").strip()
+    if not (yol and eposta):
+        return
+    ozet = hashlib.sha256(eposta.encode("utf-8", "replace").lower()).hexdigest()
+    with _sil_dosyasi_lock:
+        try:
+            with open(yol, encoding="utf-8") as f:
+                isaret = json.load(f)
+        except (OSError, ValueError):
+            isaret = None
+        isaret = (isaret if isinstance(isaret, dict) else {}) | {ozet: int(_time.time())}
+        try:
+            with open(yol + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(isaret, f)
+            os.replace(yol + ".tmp", yol)
+        except OSError as e:
+            logging.warning("internetsiz acilisi silme isareti diske yazilamadi (%s)", type(e).__name__)
+
+
 # Bellek hijyeni: yerel de olsa sınırsız gövde kalıcı bir bellek sızıntısı olurdu (backend
 # aylarca ayakta kalan bir servis). Supabase JWT'si ~1-2 KB → 8 KB fazlasıyla yeterli.
 _DESKTOP_MAX_FIELD = 8 * 1024
@@ -198,6 +227,7 @@ async def _set_desktop_session(request: Request):
     with _desktop_lock:
         if not (yerel and _desktop_session.get("access_token")):
             _desktop_yaz(oturum, silinecek)
+    await asyncio.to_thread(_sil_isareti_birak, silinecek)
     # Token DEĞİL, yalnız devrin GERÇEKLEŞTİĞİ loglanır (tanı için yeterli, sızıntı yok).
     logging.info("masaustu oturumu devralindi (e-posta var=%s, cevrimdisi=%s)", bool(oturum["email"]), yerel)
     return {"ok": True}
@@ -224,7 +254,9 @@ async def _clear_desktop_session(request: Request):
     if _desktop_forbidden(request):
         return _desktop_403()
     with _desktop_lock:
-        _desktop_yaz({"cikis": True}, str(_desktop_session.get("email") or ""))
+        cikan = str(_desktop_session.get("email") or "").strip()
+        _desktop_yaz({"cikis": True}, cikan)
+    await asyncio.to_thread(_sil_isareti_birak, cikan)
     return {"ok": True}
 
 
