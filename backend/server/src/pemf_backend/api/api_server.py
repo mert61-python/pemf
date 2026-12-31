@@ -29,6 +29,7 @@ from pemf_backend.api.settings_router import router as settings_router
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common import user_errors
 from pemf_backend.common.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
+from pemf_backend.common.row_id import RowId
 from pemf_backend.device import (
     estop_latch,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
     live_state,  # audit B-2.2: canlı-durum (WS/live-state) çekirdeği ayrı modülde
@@ -574,6 +575,9 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
     dil = ceviri.istekten_dil(request)
     if user_errors.disk_full(exc):  # BG88
         return JSONResponse(status_code=507, content={"detail": ceviri.t("hata.diskDolu", dil=dil), "error_id": err_id})
+    if user_errors.data_folder_not_writable(exc):
+        ileti = ceviri.t("hata.klasoreYazilamiyor", dil=dil)
+        return JSONResponse(status_code=507, content={"detail": ileti, "error_id": err_id})
     return JSONResponse(status_code=500, content={"detail": ceviri.t("hata.beklenmeyen", dil=dil), "error_id": err_id})
 
 
@@ -7552,7 +7556,7 @@ async def _ai_kaydini_oku(db, analiz_id: int) -> dict:
 
 
 @app.get("/api/ai/log/{analiz_id}")
-async def get_ai_log_kaydi(request: Request, analiz_id: int):
+async def get_ai_log_kaydi(request: Request, analiz_id: RowId):
     """TEK AI kaydı + ÖNCEKİ değerlendirmelerin metinleri (Y122 "Önceki değerlendirmeler": karar, metin, hekim, zaman).
 
     ⚠️ Y122 / Y126: metinler kaydı görebilen hekime — kimlik kuralı silme/değerlendirmeyle aynı: cihazda kayıtlı operatör VARSA kimlik
@@ -7630,7 +7634,7 @@ class AiLogDeleteAllPayload(BaseModel):
 
 
 @app.get("/api/ai/log/{analiz_id}/pdf")
-async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum: str = ""):
+async def ai_analiz_pdf(request: Request, analiz_id: RowId, kaydet: int = 0, kurum: str = ""):
     """Tek bir AI analizini PDF olarak ver — EV SAHİBİ PAYLAŞIMI (sahip isteği 2026-09-12).
 
     ⚠️ NEDEN EKLENDİ: ev sahibi profili analiz yapabiliyordu ama sonucu veterinerine

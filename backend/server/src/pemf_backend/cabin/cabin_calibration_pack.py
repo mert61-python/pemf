@@ -40,7 +40,6 @@ import logging
 import os
 import shutil
 import stat
-import tempfile
 import threading
 import time
 import zipfile
@@ -51,6 +50,7 @@ from pydantic import BaseModel, Field
 
 from pemf_backend.cabin import cabin_id as kk
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.temp_files import new_temp_file, new_temp_folder
 from pemf_backend.security.entitlement import require_research
 
 logger = logging.getLogger(__name__)
@@ -492,7 +492,7 @@ def yaz(veri_koku, dosyalar: dict[str, bytes], kimlik_kaydi: dict) -> dict:
     yazilan: list[str] = []
     try:
         for ad, veri in yeni.items():
-            fd, g = tempfile.mkstemp(dir=str(k), prefix=f".{ad}.", suffix=".ice.tmp")
+            fd, g = new_temp_file(k, prefix=f".{ad}.", suffix=".ice.tmp")
             geciciler[ad] = Path(g)
             with os.fdopen(fd, "wb") as f:
                 f.write(veri)
@@ -522,7 +522,7 @@ def incele(veri_koku, ham: bytes, bagli) -> tuple[dict, dict[str, bytes], dict]:
     """Paket → (künye, dosyalar, özet). DİSKE YAZMAZ (geçici kafes veri kökünün altında, sonunda silinir)."""
     kunye, dosyalar = paket_coz(ham)
     Path(veri_koku).mkdir(parents=True, exist_ok=True)
-    gecici = Path(tempfile.mkdtemp(prefix=".kk-ice-", dir=str(veri_koku)))
+    gecici = Path(new_temp_folder(veri_koku, prefix=".kk-ice-"))
     try:
         ozet = icerik_dogrula(dosyalar, gecici)
     finally:

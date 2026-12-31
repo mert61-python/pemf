@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.row_id import RowId
 
 router = APIRouter(tags=["session"])
 
@@ -449,7 +450,7 @@ def interrupted_session(request: Request):
 
 
 @router.post("/api/session/interrupted/{session_id}/seen")
-def interrupted_session_seen(session_id: int, payload: InterruptionSeenPayload):
+def interrupted_session_seen(session_id: RowId, payload: InterruptionSeenPayload):
     """BG79: kullanıcı satırı kapattı → bir daha söylenmez (kayıt Geçmiş'te durur)."""
     from pemf_backend.api import api_server as _api
 

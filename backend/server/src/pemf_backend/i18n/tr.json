@@ -262,6 +262,7 @@
       "dosyaBuyuk": "Dosya çok büyük (sınır {{sinir}}). Daha küçük bir dosya seçin.",
       "durumGecersiz": "status 'approved', 'rejected' veya 'corrected' olmalı.",
       "fantomAnaliz": "Fantom analiz hatası",
+      "fotografGelmedi": "Fotoğraf gelmedi ya da bozuk geldi. Fotoğrafı yeniden seçip deneyin.",
       "gecersizParametre": "Geçersiz parametre",
       "gecmiseYazilamadi": "AI analizi geçmişe kaydedilemedi (kayıt veritabanına yazılamadı — disk dolu ya da veritabanı kilitli olabilir). Sonuç ekranda duruyor; değerlendirme ve rapor için sorunu giderip analizi yeniden çalıştırın.",
       "genSutunSayisi": "Gen sütun sayısı uyuşmuyor: beklenen {{beklenen}} (eğitim/TCGA sırası), gelen {{gelen}}. 1. sütun örnek adı olmalı.",
@@ -301,6 +302,7 @@
       "scratchYonu": "scratch_yonu 'dikey' ya da 'yatay' olmalı",
       "segmentasyon": "Segmentasyon hatası",
       "sesAnaliz": "Ses analiz hatası",
+      "sesGelmedi": "Ses kaydı gelmedi ya da bozuk geldi. Ses dosyasını yeniden seçip deneyin.",
       "sesSessiz": "Kayıt sessiz ya da çok zayıf — ses alınamamış olabilir. Mikrofonu yaklaştırıp sessiz bir ortamda ~5 saniye tekrar kaydedin.",
       "termal": "Termal model hatası",
       "xaiEnFazla25": "Açıklama en fazla 25 örneklik CSV için üretilir (IG maliyeti).",
@@ -1036,6 +1038,7 @@
     "cokIstek": "Cok fazla istek, biraz bekleyin",
     "diskDolu": "Diskte yer yok, işlem kaydedilemedi. Bilgisayarda yer açıp yeniden deneyin.",
     "gecersizIstek": "Geçersiz istek verisi.",
+    "klasoreYazilamiyor": "Veri klasörüne yazılamadı, işlem kaydedilmedi. Programı kapatıp yeniden açın; sürerse klasörün yazma izni kapalı olabilir, destek ekibine yazın.",
     "sureEnAzBirDakika": "Süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı."
   },
   "jeton": {

@@ -1485,7 +1485,7 @@
       "izinBekleniyor": "Waiting for camera permission…",
       "kapali": "Camera is off",
       "konumDogrulanmadi": "{{ad}} position not verified",
-      "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
+      "koptu": "No new picture is coming from the cabin camera (it disconnected or the picture froze). The coils were stopped. Unplug the camera and plug it in again; the position is measured again when the picture returns.",
       "modelSecildi": "{{ad}} model selected",
       "sonGoruntu": "AI Pro stopped — last image, not live",
       "sonGoruntuSeanssiz": "Last image, not live",

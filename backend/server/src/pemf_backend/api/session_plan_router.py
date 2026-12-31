@@ -31,7 +31,6 @@ import logging
 import os
 import secrets
 import shutil
-import tempfile
 import threading
 import time
 import unicodedata
@@ -51,6 +50,7 @@ from pydantic import (
 )
 
 from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.common.temp_files import new_temp_file
 
 router = APIRouter(prefix="/api/seans-sablonlari", tags=["seans-sablonlari"])
 logger = logging.getLogger("SeansSablonu")
@@ -316,7 +316,7 @@ def _yaz(sablonlar: list[Sablon]) -> None:
     govde = {"surum": SURUM, "sablonlar": [s.model_dump() for s in sablonlar]}
     # INC-E-2: geçici dosya oluşturma ve temizleme de "yazılamadı" sözleşmesinde (eskiden genel 500).
     try:
-        fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
+        fd, gecici = new_temp_file(yol.parent)
     except OSError:
         raise _hata(503, "yazilamadi") from None
     try:
