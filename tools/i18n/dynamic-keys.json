@@ -624,7 +624,7 @@
    "dosya": "backend/server/src/pemf_backend/simulation/router.py",
    "ifade": "ceviri.t(f\"simulasyon.neden.{reason}\")",
    "onek": "simulasyon.neden.",
-   "degerler": ["acilamadi", "bitmedi", "cozucu", "desteklenmiyor", "disk_yeri", "dosya_bozuk", "elmer_yok", "hesap_suruyor", "hesap_yok", "internet_yok", "kaynak_yok", "olcu", "seans", "silinemedi", "sira_dolu", "sunucu", "zaman_asimi"],
+   "degerler": ["acilamadi", "ag_yok", "alan", "bicim", "bitmedi", "cozucu", "desteklenmiyor", "disk_yeri", "dosya_bozuk", "elmer_yok", "hesap_suruyor", "hesap_yok", "internet_yok", "kaynak_yok", "olcu", "seans", "silinemedi", "sira_dolu", "sunucu", "zaman_asimi"],
    "gerekce": "2.4.5 E: kedi kesiti hesabının ve Elmer paketinin neden kodları; değer kümesi sunucudaki sabit dizgiler (`PackageError`, `CatRuns`, `_error`)"
   },
   {

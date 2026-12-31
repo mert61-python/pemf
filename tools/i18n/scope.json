@@ -17679,6 +17679,28 @@
    "birlesikIstisna": [],
    "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
   },
+  "backend/server/src/pemf_backend/simulation/field_file.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — kullanıcı metni YOK (yalnız hesap; neden kodunun iletisi router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/induced_field.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — kullanıcı metni YOK (yalnız hesap; neden kodunun iletisi router.py'de katalogdan)"
+  },
   "backend/server/src/pemf_backend/simulation/job_guard.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
@@ -17704,6 +17726,17 @@
    ],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/own_cat.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — kullanıcı metni YOK (yalnız hesap; neden kodunun iletisi router.py'de katalogdan)"
   },
   "backend/server/src/pemf_backend/simulation/router.py": {
    "yuzey": "sunucu",
@@ -23428,6 +23461,28 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/cat-panel.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — metinler sayfanın sözlüğünden (`src/i18n`)"
+  },
+  "frontend/dema-simulator/src/cat-text.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — metinler sayfanın sözlüğünden (`src/i18n`)"
+  },
   "frontend/dema-simulator/src/channel.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23646,6 +23701,28 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/dema-simulator/src/own-cat.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — metinler sayfanın sözlüğünden (`src/i18n`)"
+  },
+  "frontend/dema-simulator/src/own-fields.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — metinler sayfanın sözlüğünden (`src/i18n`)"
+  },
   "frontend/dema-simulator/src/page-text.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
@@ -23675,6 +23752,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/dema-simulator/src/scene-cats.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y848): yeni dosya — metinler sayfanın sözlüğünden (`src/i18n`)"
   },
   "frontend/dema-simulator/src/scene.ts": {
    "yuzey": "dema",
