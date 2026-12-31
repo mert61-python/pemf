@@ -356,7 +356,7 @@ as $$
   select array(select public._clinic_managers(p_clinic)) = array[p_user];
 $$;
 
--- Modül, parça, rol ve izin adları.
+-- Modül, parça, rol ve izin adları; iznin yanında onu bugün taşıyan roller.
 create or replace function public._catalog()
 returns jsonb
 language sql
@@ -369,7 +369,9 @@ as $$
                       from public.modules m),
     'parts',       (select jsonb_agg(jsonb_build_object('code', p.code, 'module', p.module, 'tr', p.name_tr, 'en', p.name_en) order by p.sort) from public.module_parts p),
     'roles',       (select jsonb_agg(jsonb_build_object('code', r.code, 'tr', r.name_tr, 'en', r.name_en) order by r.sort) from public.roles r),
-    'permissions', (select jsonb_agg(jsonb_build_object('code', p.code, 'tr', p.name_tr, 'en', p.name_en) order by p.sort) from public.permissions p));
+    'permissions', (select jsonb_agg(jsonb_build_object('code', p.code, 'tr', p.name_tr, 'en', p.name_en,
+                             'roles', array(select r.code from public.role_permissions rp join public.roles r on r.code = rp.role
+                                             where rp.permission = p.code order by r.sort)) order by p.sort) from public.permissions p));
 $$;
 
 -- ── PROGRAMIN OKUDUĞU ────────────────────────────────────────────────────────
@@ -385,6 +387,7 @@ as $$
   select jsonb_build_object(
     'v',                 1,
     'lock',              s.lock_on,
+    'grace_days',        s.grace_days,
     'user_id',           me.id,
     'is_platform_admin', exists (select 1 from public.platform_admins a where a.user_id = me.id),
     'clinic',            case when c.id is not null then jsonb_build_object('id', c.id, 'name', c.name, 'active', c.active) end,
