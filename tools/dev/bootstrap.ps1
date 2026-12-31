@@ -263,7 +263,7 @@ if (Test-Path $embPy) {
 }
 
 # --- 5b. SIR TARAMASI KAPISI (pre-commit + gitleaks) ---
-# ⚠️ DENETIM 2026-08-09 (Tier 3): `.pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama
+# ⚠️ DENETIM 2026-08-09 (Tier 3): `tools/ci/pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama
 # `pre-commit install` HIC calistirilmamisti (`.git/hooks` bostu) — kapi bir kez bile acilmadi.
 # Depo PUBLIC ve gecmisinde canli sir bulunmus bir depo. Kurulum adimini bootstrap'a bagliyoruz
 # ki "yeni makinede unutuldu" diye acik kalmasin. CI'da ayrica gitleaks isi kosar (kapiyi kuran
@@ -284,10 +284,10 @@ if (Test-Path $embPy) {
         Warn "Bu klasor bir git deposu degil -> pre-commit hook'u kurulamadi."
     } else {
         Push-Location $GuiRoot
-        & $embPy -m pre_commit install *> $null
+        & $embPy -m pre_commit install -c tools/ci/pre-commit-config.yaml *> $null
         $hook = Join-Path $GuiRoot ".git\hooks\pre-commit"
         if (Test-Path $hook) { OK "pre-commit hook kurulu (gitleaks + ruff + buyuk-dosya kapisi)" }
-        else { Warn "pre-commit install basarisiz -> elle: $embPy -m pre_commit install" }
+        else { Warn "pre-commit install basarisiz -> elle: $embPy -m pre_commit install -c tools/ci/pre-commit-config.yaml" }
         Pop-Location
     }
 }

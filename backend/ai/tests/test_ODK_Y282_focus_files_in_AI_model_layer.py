@@ -51,7 +51,7 @@ def test_KRITIK_Y282_ODAK_dosyalari_DEPODA_IZLENMEZ_ve_ESKI_YERINE_GIREMEZ():
     assert "!ai_hub/odak/veri" not in gi and "!backend/ai/src/pemf_ai/focus" not in gi, (
         ".gitignore ODAK istisnası kalkmadı"
     )
-    pc = open(os.path.join(KOK, ".pre-commit-config.yaml"), encoding="utf-8").read()
+    pc = open(os.path.join(KOK, "tools/ci/pre-commit-config.yaml"), encoding="utf-8").read()
     assert "backend/ai/src/pemf_ai/focus" not in pc, "2 MB büyük dosya kuralının ODAK istisnası kalkmadı"
 
 

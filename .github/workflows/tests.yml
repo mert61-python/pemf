@@ -247,7 +247,7 @@ jobs:
           test -d frontend/dema-simulator/dist
 
       # ⚠️ D3.02 (B-10.48 · A-69): özel gitleaks kurallarını GERÇEK ikiliyle ölçen testler CI'da da koşsun. İkili
-      # `.pre-commit-config.yaml`'daki SABİT rev'den (gitleaks v8.24.0) pre-commit ile kaynaktan kurulur (hazır ikili
+      # `tools/ci/pre-commit-config.yaml`'daki SABİT rev'den (gitleaks v8.24.0) pre-commit ile kaynaktan kurulur (hazır ikili
       # indirilmez); testler onu `tools/testkit/src/pemf_testkit/gitleaks_binary.py` ile pre-commit önbelleğinde bulur. pytest adımları
       # `PEMF_GITLEAKS_ZORUNLU=1` taşır: ikili bulunamazsa bu testler ATLANMAZ, DÜŞER (eskiden CI'da hep atlanıyordu).
       # CH2 ÖNBELLEK (istem 99 c): pre-commit ortamları (kaynaktan derlenen gitleaks dahil, ~97 sn) — anahtar = yapılandırmanın özeti
@@ -257,7 +257,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit-v1-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit-v1-${{ runner.os }}-${{ hashFiles('tools/ci/pre-commit-config.yaml') }}
 
       - name: gitleaks ikilisi (pre-commit, sabit rev)
         if: env.CI_PARCA_BOS != '1'
@@ -267,7 +267,7 @@ jobs:
           # 4.15.0 → 4.16.0 YÜKSELTİYORDU — testler ürün kilidinden farklı sürümlerle koşuyordu. Kilit KISIT (-c) olarak verilir.
           # Kapı: tools/ci/tests/test_CT1e_ci_env_same_as_lock.py
           pip install "pre-commit>=4.0,<5.0" -c tools/build/myenv-requirements.txt
-          pre-commit install-hooks
+          pre-commit install-hooks -c tools/ci/pre-commit-config.yaml
 
       # CH2: Python ortamı İZİ — önbellek ıskasında kurulan ortamın `pip freeze`i önbelleğe girer; isabette AYNI olmalı ve sqlcipher
       # bağlayıcısı içe aktarılmalı (A-46 aynen). Kapı: tools/ci/tests/test_ci_split_backend_CH2.py
@@ -578,7 +578,7 @@ jobs:
     name: sır taraması (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # ⚠️ DENETİM 2026-08-09 (Tier 3): `.pre-commit-config.yaml` gitleaks hook'u TANIMLIYDU ama
+    # ⚠️ DENETİM 2026-08-09 (Tier 3): `pre-commit-config.yaml` gitleaks hook'u TANIMLIYDU ama
     # `pre-commit install` HİÇ ÇALIŞTIRILMAMIŞTI (`.git/hooks` boştu) — yani kapı bir kez bile
     # açılmamıştı. Depo PUBLIC ve geçmişinde canlı sır bulunmuş bir depo (`config/credentials/*`,
     # `esp` dalı). Hook yalnız onu kuran kişiyi korur; CI işi HERKESİ korur — commit'i kimin
@@ -587,10 +587,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: 0        # gitleaks GEÇMİŞİ de tarasın; yalnız son commit yetmez
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7  # v2.3.9
+      # Y840: gitleaks-action yoksayma listesini yalnız depo kökünde arar, yolu verilemez. Eylemin koştuğu sürümün resmî ikilisi SHA-256
+      # ile iner; ayar ve liste açık yolla verilir (tools/ci/secret_scan.py). Sürüm yükselince SURUM ile OZET birlikte değişir
+      # (dependabot bunu görmez). Kapı: tools/ci/tests/test_secret_scan_Y840.py
+      - name: Tarayıcı ikilisi (sabit sürüm + SHA-256)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SURUM: "8.24.3"
+          OZET: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tarayici.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${SURUM}/gitleaks_${SURUM}_linux_x64.tar.gz"
+          echo "$OZET  $RUNNER_TEMP/tarayici.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/tarayici.tgz" -C "$RUNNER_TEMP" gitleaks
+      - name: gitleaks (itmede yeni commit'ler, elle ve gece bütün geçmiş)
+        run: python3 tools/ci/secret_scan.py --gitleaks "$RUNNER_TEMP/gitleaks"
 
   launcher:
     name: launcher (cargo)

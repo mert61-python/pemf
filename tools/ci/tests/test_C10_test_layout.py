@@ -35,7 +35,7 @@ _TEST_ADI = re.compile(r"(^|/)(test_[^/]*|[^/]*_test)\.py$")
 TARIHLI = (
     "CHANGELOG.md",
     "docs/",
-    ".gitleaksignore",
+    "tools/ci/gitleaks/.gitleaksignore",
     "tools/ci/package_path_base.json",  # üçüncü taraf paketlerin kendi `tests/` yolları
 )
 

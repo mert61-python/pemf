@@ -109,7 +109,7 @@ def _git_sir_korumasi() -> None:
     2. tur denetimi [2.2] (2026-08-20): eski restore bu adımı KULLANICIYA bırakıyordu ve bastığı
     komut PowerShell'de ÇALIŞMAYAN bash-tarzı satır-devamlarıydı (` \\`). Adım atlanınca
     `git add -A` GERÇEK sırları PUBLIC repoya stage'liyordu — üstelik gitleaks'in varsayılan
-    kuralları bu düşük-entropili WiFi/MQTT sınıfını yakalamıyor (ölçüldü; `.gitleaks.toml`a
+    kuralları bu düşük-entropili WiFi/MQTT sınıfını yakalamıyor (ölçüldü; `tools/ci/gitleaks/.gitleaks.toml`a
     özel kurallar da eklendi, ikinci kemer). Artık araç korumayı KENDİSİ uygular:
       · dosya bu kökte İZLENMİYORSA (git yok / untracked) staging riski yoktur → sessiz geç;
       · git ÇALIŞTIRILAMAZSA ya da update-index DÜŞERSE → YÜKSEK SESLE uyar + tek satırlık,

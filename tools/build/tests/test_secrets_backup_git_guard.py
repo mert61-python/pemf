@@ -224,7 +224,7 @@ def test_KARSIT_KANIT_git_repo_degilse_sessiz_gecer(sahte_git_repo, capsys):
 
 
 def _kural_regexi(kural_id: str) -> re.Pattern:
-    metin = (KOK / ".gitleaks.toml").read_text(encoding="utf-8")
+    metin = (KOK / "tools/ci/gitleaks/.gitleaks.toml").read_text(encoding="utf-8")
     m = re.search(rf'id\s*=\s*"{re.escape(kural_id)}".*?regex\s*=\s*\'\'\'(.*?)\'\'\'', metin, re.S)
     assert m, f".gitleaks.toml içinde `{kural_id}` kuralı yok — düşük-entropili sır sınıfı KÖRDÜR (bulgu [2.2])"
     return re.compile(m.group(1))
@@ -272,7 +272,8 @@ def _gercek_gitleaks_bulgulari(kok: Path) -> list[tuple[str, str]]:
     ikili = gitleaks_binary.gerekli()
     rapor = kok.parent / f"{kok.name}_rapor.json"
     r = subprocess.run(
-        [ikili, "detect", "--no-git", "--no-banner", "--redact", "-c", str(KOK / ".gitleaks.toml"), "-s", str(kok)]
+        [ikili, "detect", "--no-git", "--no-banner", "--redact", "-c", str(KOK / "tools/ci/gitleaks/.gitleaks.toml")]
+        + ["-s", str(kok)]
         + ["--report-format", "json", "--report-path", str(rapor)],
         capture_output=True,
         text=True,

@@ -5,7 +5,7 @@
 # Stil kuralları (E501/whitespace/annotation modernizasyonu) 28k satırlık olgun
 # kodda 2200+ ihlal → BİLİNÇLİ olarak enforce EDİLMEZ; aşağıda kademeli açma yolu var.
 # mypy = lenient (kademeli tipleme; kod büyük ölçüde untyped → CI'da ZORUNLU DEĞİL).
-# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install
+# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install -c tools/ci/pre-commit-config.yaml
 # Çalıştır:  ruff check .   |   ruff format .   |   mypy backend/server/src/pemf_backend
 # ============================================================================
 
@@ -89,7 +89,7 @@ line-length = 120
 src = [".", "src", "tools/testkit/src"]
 # Vendored / üretilmiş / build çıktısı DENETLENMEZ (bizim kaynağımız değil).
 # ⚠️ TEK KAYNAK: CI `ruff check .` ile burayı okur; pre-commit'in ruff hook'u da
-# `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ .pre-commit-config.yaml'a
+# `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ tools/ci/pre-commit-config.yaml'a
 # yazmak YETMEZ — 2026-08-18'de tam bunu yaptım ve CI `lint` işi kırmızı döndü (ca280ea):
 # yerelde commit geçti, CI'da 10 hata. Yeni bir muafiyet gerekiyorsa ÖNCE buraya.
 # ⚠️ C5 (istem 91): `tools/build/` KAYNAKTIR. Çapasız "build" her derinlikte eşleşir ve ruff'ın KENDİ varsayılan `exclude` listesinde de vardır →

@@ -210,7 +210,11 @@ def test_KRITIK_CI_gitleaks_ikilisini_KURAR_ve_testleri_ZORUNLU_kosar():
     adimlar = yaml.safe_load((_KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][
         "backend-parca"
     ]["steps"]
-    kur = [i for i, a in enumerate(adimlar) if "pre-commit install-hooks" in str(a.get("run", ""))]
+    kur = [
+        i
+        for i, a in enumerate(adimlar)
+        if "pre-commit install-hooks -c tools/ci/pre-commit-config.yaml" in str(a.get("run", ""))
+    ]
     pyt = [i for i, a in enumerate(adimlar) if "tools/ci/ci_limited_token.py" in str(a.get("run", ""))]
     assert len(pyt) == 2, f"parça pytest + toplama adımı bekleniyordu: {pyt}"
     assert kur, "CI backend işinde gitleaks'i kuran `pre-commit install-hooks` adımı YOK"
@@ -220,7 +224,7 @@ def test_KRITIK_CI_gitleaks_ikilisini_KURAR_ve_testleri_ZORUNLU_kosar():
         assert str(env.get(gitleaks_binary.ZORUNLU_ORTAM)) == "1", (
             f"pytest adımı '{adimlar[i].get('name')}' {gitleaks_binary.ZORUNLU_ORTAM}=1 taşımıyor — ikili yoksa ATLAR"
         )
-    cfg = (_KOK / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    cfg = (_KOK / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8")
     assert re.search(r"repo:\s*https://github\.com/gitleaks/gitleaks\s+rev:\s*v\d+\.\d+\.\d+\s", cfg), (
         "pre-commit gitleaks rev'i SABİT sürüm (vX.Y.Z) değil — CI ikilisi kayabilir"
     )
