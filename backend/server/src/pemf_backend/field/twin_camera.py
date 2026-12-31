@@ -25,7 +25,9 @@ import logging
 import threading
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from pemf_backend.security.module_gate import access_required
 
 router = APIRouter(prefix="/api/ikiz/kamera", tags=["ikiz"])
 logger = logging.getLogger(__name__)
@@ -151,7 +153,7 @@ def ikiz_karesi(kare_bgr, zaman_mono: float, kal: dict | None) -> dict:
     }
 
 
-@router.post("/baslat")
+@router.post("/baslat", dependencies=[Depends(access_required(module="simulasyon"))])
 def ikiz_kamera_baslat(request: Request) -> dict:
     """İkiz canlı oturuma katılır / açar. AI Pro kamerayı tutuyorsa kamera açılmaz (`aiPro` — kare AI Pro'nun yuvasından): denetim
     `canli_baslat` içinde başlatma KİLİDİ ALTINDA (`KameraMesgul`) — istek girişte geçip AI Pro bu arada kamerayı alsa da açılmaz.

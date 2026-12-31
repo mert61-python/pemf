@@ -42,11 +42,7 @@ def client(monkeypatch):
 
     monkeypatch.setenv("PEMF_AI_DOMAIN_GUARD", "0")
     monkeypatch.setattr(ai_router, "_models", {})
-    api_server.app.dependency_overrides[ai_router.require_research] = lambda: None
-    try:
-        yield TestClient(api_server.app, client=("127.0.0.1", 50999), raise_server_exceptions=False)
-    finally:
-        api_server.app.dependency_overrides.pop(ai_router.require_research, None)
+    yield TestClient(api_server.app, client=("127.0.0.1", 50999), raise_server_exceptions=False)
 
 
 @pytest.fixture

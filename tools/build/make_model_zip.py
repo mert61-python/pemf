@@ -141,7 +141,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         # ⚠️ D4.27 (B-9.9): böbrek-RNA gen-katkısı açıklamasının (Integrated Gradients) PT ikizi (~1,2 MB). HİÇBİR pakette
         # yoktu: app katmanı spec'in pemf_ai süzgecinde .pt ALMAZ, `_internal/ai_models` katmanlı pakette HARİÇ → launcher
         # kurulumunda `explain=1` RNA analizi "Açıklama üretilemedi" ile düşüyordu (sahadaki 1.9.50'de canlı). RNA ucu
-        # `require_research` → yeri araştırma profili (ONNX çıkarımı app katmanında, açıklama araştırmayla). Yayınlanınca
+        # araştırma modelidir → yeri araştırma profili (ONNX çıkarımı app katmanında, açıklama araştırmayla). Yayınlanınca
         # bu ağırlığın da makine dışı ilk yedeği olur (restore_assets research.zip'ten geri getirir).
         "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt",
         # Y282 · ODK (istem 45, 12 Kasım 2026): ODAK alan tablosu + KNN modelleri (CST'den türetilmiş) AÇIK DEPODA YOK — AI model

@@ -35,6 +35,10 @@ class AmbiguousPatient(ValueError):
     """Yalnız adla istenen hasta raporu, bu adı birden çok hasta taşıdığı için hazırlanmadı."""
 
 
+class NoSessions(ValueError):
+    """Raporu istenen hastanın hiç seans kaydı yok (ya da böyle bir hasta yok; ikisi ayrılmaz)."""
+
+
 def _missing_weight(e: BaseException) -> str | None:
     """Bir model AĞIRLIĞI dosyası yerinde yoksa hatanın metni. Başka dosyanın yokluğu ya da ağırlığın bozukluğu bu DEĞİL."""
     for x in causes(e):
@@ -61,6 +65,8 @@ def as_http(e: BaseException) -> HTTPException | None:
         return HTTPException(status_code=422, detail=ceviri.t("ai.hata.dosyaBozuk"))
     if isinstance(e, AmbiguousPatient):
         return HTTPException(status_code=409, detail=ceviri.t("gecmis.hata.adBirdenCokHasta"))
+    if isinstance(e, NoSessions):
+        return HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.hastaSeansiYok"))
     if (weight := _missing_weight(e)) is not None:
         return HTTPException(status_code=503, detail=model_packages.missing_message(model_packages.module_of(weight)))
     return None

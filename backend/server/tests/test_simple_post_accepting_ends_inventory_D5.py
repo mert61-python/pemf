@@ -324,6 +324,14 @@ ENVANTER = {
         "YOK",
         "Etki yalnız `X-PEMF-Operator` jetonuyla (özel başlık → ön-uçuş); başlıksız basit POST `iptal: false` döner.",
     ),
+    "POST /api/access/refresh": _e(
+        "b_GOVDESIZ",
+        False,
+        "ETKISIZ",
+        "YOK",
+        "Etki yalnız kişinin `Authorization` belirteciyle (ön-uçuş ister): onun hakkı veri tabanından yeniden okunur; başlıksız basit "
+        "POST ağa çıkmaz, `GET /api/access/me` ile aynı yanıtı döner.",
+    ),
     # ── AI analiz (muaf, durum değiştirmez) ──
     **{
         f"POST /api/ai/{yol}": _e("c_FORM", True, "HAYIR", "DUSUK", _ANALIZ)

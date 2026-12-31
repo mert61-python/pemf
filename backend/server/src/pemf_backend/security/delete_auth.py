@@ -24,6 +24,7 @@ KURAL (sahip kararı Y92 — plandan üstün):
     Kapı: backend/server/tests/test_LE1_c3_bulk_unowned_delete_only_device_Y329.py
   * ⚠️⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek) YUKARIDAKİ Y92 / Y104 / c3 kollarının YERİNE GEÇER: cihaz DIŞINDAN yalnız
     KENDİ kayıt (tekil + toplu); başkasının ve sahipsiz kayıt YALNIZ cihazın kendi ekranından — orada kimlikli hekim TÜMÜNÜ siler.
+  * 2.4.5 (Y839): yukarıdaki 403'lerin HEPSİ artık 404. Kapı: backend/server/tests/test_record_ownership_codes.py
 Kliniğin TAMAMINI silme (`/api/patients/delete_all`) ayrı kural: A-03 · D2.11.
 """
 
@@ -42,8 +43,26 @@ def yabanci_detayi(n: int) -> str:
     return ceviri.t("silme.yabanci", count=n)
 
 
-def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
+def _yalniz_kendi(request) -> bool:
+    """Bu istek yalnız kendi kaydını mı silebilir (kayıtlı hekimli klinik + cihaz dışı)?"""
+    from pemf_backend.security.auth import cihazin_kendisinden_mi, kayitli_operator_var
+
+    return kayitli_operator_var() and not cihazin_kendisinden_mi(request)
+
+
+def yok_hatasi(request, anahtar: str) -> HTTPException:
+    """Tek kayıt silmede «kayıt yok» yanıtı. Yalnız kendi kaydını silebilen istekte, başkasının kaydıyla BAYT BAYT aynıdır: yanıt o numarada
+    bir kayıt olduğunu söylemez (2.4.5 · Y839). Cihazın kendi ekranında ve hekimsiz klinikte ucun kendi iletisi (`anahtar`)."""
+    return HTTPException(
+        status_code=404, detail=ceviri.t("silme.yokYaDaSizinDegil" if _yalniz_kendi(request) else anahtar)
+    )
+
+
+def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str, tek: bool = False) -> None:
     """`sahipler` = {kayıt kimliği: kaydın operator_email'i} (YALNIZ var olan kayıtlar). İzinsizse HTTPException atar.
+
+    Ret 404'tür (2.4.5 · Y839): 403 «kayıt var ama sizin değil» demekti. `tek`: tekil silme; ileti `yok_hatasi` ile aynı. Toplu silmede
+    ileti seçimde kaç kaydın dışarıda kaldığını söyler (kimlikli hekim kliniğin listesini zaten görür).
 
     ⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek): cihaz DIŞINDAN (telefon / LAN / tünel) kimlikli hekim YALNIZ KENDİ kaydını siler
     (tekil + toplu); BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (loopback) — orada kimlikli hekim TÜMÜNÜ
@@ -93,4 +112,6 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
                 "istenen": len(sahipler),
             },
         )
-        raise HTTPException(status_code=403, detail=yabanci_detayi(yabanci + sahipsiz))
+        if tek:
+            raise yok_hatasi(request, "silme.yokYaDaSizinDegil")
+        raise HTTPException(status_code=404, detail=yabanci_detayi(yabanci + sahipsiz))

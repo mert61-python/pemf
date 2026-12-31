@@ -286,6 +286,11 @@ def _enc(plain: str, critical: bool = False) -> str:
         return plain
 
 
+def is_sealed(stored: str) -> bool:
+    """Değer bir makineye bağlı mı saklanmış? (`_dec` öneksiz değeri düz metin sayıp olduğu gibi döner.)"""
+    return stored.startswith((_DPAPI_PREFIX, _MKEY_PREFIX))
+
+
 def _dec(stored: str) -> str:
     if stored.startswith(_DPAPI_PREFIX):
         raw = base64.b64decode(stored[len(_DPAPI_PREFIX) :])

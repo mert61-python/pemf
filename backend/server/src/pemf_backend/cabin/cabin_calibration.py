@@ -17,7 +17,7 @@ Akış (araştırma profili; masaüstü + telefon + web aynı uçları kullanır
   9. KI1 (istem 83, Y381): `POST …/isaret` — kabin İŞARETLERİNDEN (iki yeşil halka + taban klipsleri) konum: ölçü / köşe / lens
      İSTEMEZ; iyi poz bulunursa sürüm 3 dosya kendiliğinden (`cabin_marker_pos`). 1–7 ELLE kalibrasyondur (geriye uyum; normal
      ekran çağırmaz — "Elle kalibrasyon" bölümünde).
-Yetki: `/api/ai/pro/*` ile AYNI (sahibin AI Pro muafiyeti, `auth._EXEMPT_PREFIXES`) + araştırma eklentisi (`require_research`).
+Yetki: `/api/ai/pro/*` ile AYNI (sahibin AI Pro muafiyeti, `auth._EXEMPT_PREFIXES`); erişim kapısı YOK (doğruluk ayarı, seans başlatmaz).
 ⚠️ AI Pro seansı sürerken kalibrasyon / fantom / taban / sahne DEĞİŞMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
 ⚠️ Kalibrasyon kendi başına bobin SÜRMEZ; sürüş yine bayrak + onay + kare başına PEMF kapısı ister.
 """
@@ -31,14 +31,13 @@ import secrets
 import threading
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from pemf_backend.common import translate as ceviri
-from pemf_backend.security.entitlement import require_research
 
 logger = logging.getLogger(__name__)
-router = APIRouter(dependencies=[Depends(require_research)])
+router = APIRouter()
 
 #: Saklanan kalibrasyon karesinin ömrü ve en çok sayısı (konum başına: ızgara + küçük referans; ~2 MB).
 KARE_OMRU_SN = 1800.0

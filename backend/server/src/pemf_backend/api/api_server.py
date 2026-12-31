@@ -14,7 +14,7 @@ import uuid as _uuid
 from contextlib import asynccontextmanager  # audit B-2.2: on_event yerine lifespan
 from datetime import datetime
 
-from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -230,6 +230,7 @@ set_live_patient = live_state.set_live_patient
 from pemf_backend.device.stm32_protocol_limits import normalize_esp_frequency_hz  # noqa: E402
 from pemf_backend.security.auth import _EXEMPT_EXACT as _KIMLIKSIZ_DURDURMA_YOLLARI  # noqa: E402
 from pemf_backend.security.auth import SINIRSIZ_DURDURMA_YOLLARI  # noqa: E402
+from pemf_backend.security.module_gate import access_required, check_async  # noqa: E402
 from pemf_backend.session import last_seen  # noqa: E402  BG79
 from pemf_backend.session.session_field_log import seans_alan_kaydi as _seans_alan  # noqa: E402
 
@@ -1039,6 +1040,10 @@ app.include_router(seans_sablonu_router)
 from pemf_backend.simulation.router import router as simulation_router  # noqa: E402
 
 app.include_router(simulation_router)
+# Y839 (2.4.5): kişinin modül / parça / izin bilgisi; kilit kapalıyken yanıt boştur.
+from pemf_backend.api.access_router import router as access_router  # noqa: E402
+
+app.include_router(access_router)
 
 
 # (audit B-2.2) /api/update/* uçları api/update_router.py'ye taşındı (modüler ayrım).
@@ -3888,8 +3893,40 @@ def _eski_komut_baslatma_parametreleri(p: dict, varsayilan_sure_dk: int) -> dict
     return v
 
 
-@app.post("/api/hardware/command")
-async def hardware_command(payload: CommandPayload):
+def _istenen_frekanslar(payload, frekans) -> dict:
+    """Toplu istekte bobin → istenen Hz (bobinin kendi değeri, yoksa gövdeninki)."""
+    kendi = {b.coil_id: b.frequency for b in payload.bobin_parametreleri}
+    return {c: kendi.get(c, frekans) for c in payload.coil_ids or range(1, 9) if 1 <= c <= 8}
+
+
+async def _baslatma_kapisi(request: Request, frekanslar: dict, yeni_seans: bool = False) -> None:
+    """Y839: bobin süren uçların erişim kapısı; `estop_latch.baslatma_engeli`nden ve durdurma ayrımından SONRA çağrılır.
+
+    Süren seansta bobin ayarı yeni iş değildir, bütün bobinleri 0 Hz olan istek durdurmadır: ikisi de sorulmaz. Ret gelse de istekte
+    0 Hz'e alınan bobinlere STOP gider."""
+    from pemf_backend.device.hardware_controller import sifir_hz_durdurma_mi
+
+    parkta = [c for c, hz in frekanslar.items() if sifir_hz_durdurma_mi(hz)]
+    if len(parkta) == len(frekanslar) or (_active_session.get("is_active") and not yeni_seans):
+        return
+    try:
+        await check_async(request)
+    except HTTPException:
+        if not live_state.esp_etkin():
+            parkta = [c for c in parkta if c not in ESP_COIL_IDS]
+        if parkta:
+            _bildir_teyitsiz_stop(
+                await _durdurma_is_parcaciginda(_stop_session_coils, parkta, ad="park-durdur"),
+                lambda d: ceviri.t("bildirim.kaynak.sifirHz", dil=d),
+            )
+        raise
+
+
+@app.post(
+    "/api/hardware/command",
+    dependencies=[Depends(access_required(module="seans", permission="session.start", deferred=True))],
+)
+async def hardware_command(payload: CommandPayload, request: Request = None):
     """Adla verilen tek donanım komutu: `{"command": "stop_all_coils", "params": {}}`.
 
     ACİL DURDUR zincirinin 3. adımı (`frontend/ui/src/services/emergencyStop.ts`) buradan geçer; `stop_*` komutları anahtarsız ve hız
@@ -3908,6 +3945,7 @@ async def hardware_command(payload: CommandPayload):
         _engel = estop_latch.baslatma_engeli(estop_latch.niyet_nesli())  # varış damgası (i1-F2)
         if _engel:
             raise HTTPException(status_code=409, detail=_engel)
+        await _baslatma_kapisi(request, {0: (payload.params or {}).get("freq", 100.0)})
 
     try:
         cmd = payload.command.lower()
@@ -4119,8 +4157,11 @@ async def _stm_baslatma_kart_yaniti(coil_id: int, duty_yuzde: float, taban) -> s
         await asyncio.sleep(0.02)
 
 
-@app.post("/api/coil/{coil_id}/control")
-async def control_single_coil(coil_id: int, payload: CoilControlPayload):
+@app.post(
+    "/api/coil/{coil_id}/control",
+    dependencies=[Depends(access_required(module="seans", permission="session.start", deferred=True))],
+)
+async def control_single_coil(coil_id: int, payload: CoilControlPayload, request: Request = None):
     """Send a start/stop command to a coil.
 
     Duration convention:
@@ -4148,6 +4189,7 @@ async def control_single_coil(coil_id: int, payload: CoilControlPayload):
         _engel = estop_latch.baslatma_engeli(estop_latch.niyet_nesli())
         if _engel:
             raise HTTPException(status_code=409, detail=_engel)
+        await _baslatma_kapisi(request, {coil_id: payload.freq})
     _uyg: dict = {}
     if payload.start:  # D1.95: taşan girdi durum yazılmadan 422 · D1.99: kayıt GİDEN değeri yazar
         _uyg = _surus_parametrelerini_dogrula_422(
@@ -4328,8 +4370,11 @@ async def set_surus_kipi(payload: SurusKipiPayload):
     }
 
 
-@app.post("/api/coil/batch")
-async def control_batch_coils(payload: BatchCoilPayload):
+@app.post(
+    "/api/coil/batch",
+    dependencies=[Depends(access_required(module="seans", permission="session.start", deferred=True))],
+)
+async def control_batch_coils(payload: BatchCoilPayload, request: Request = None):
     """Send the same command to multiple coils at once.
 
     Duration convention:
@@ -4349,6 +4394,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
         _engel = estop_latch.baslatma_engeli(estop_latch.niyet_nesli())
         if _engel:
             raise HTTPException(status_code=409, detail=_engel)
+        await _baslatma_kapisi(request, _istenen_frekanslar(payload, payload.freq))
     _b_uyg: dict = {}
     _b_bobin_ham: dict = {}  # KT1 (Y395): bobin → (frekans, duty %, faz) isteği
     _b_bobin_uyg: dict = {}  # KT1: bobin → GİDEN (normalize) değer
@@ -4526,7 +4572,10 @@ async def _baslatma_hatasinda_kapat(benim_seans, neden: str, teyitli_ek: str) ->
     )
 
 
-@app.post("/api/session/start")
+@app.post(
+    "/api/session/start",
+    dependencies=[Depends(access_required(module="seans", permission="session.start", deferred=True))],
+)
 async def start_session(payload: SessionStartPayload, request: Request):
     """Start a new treatment session."""
     import time
@@ -4553,6 +4602,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             )
             raise HTTPException(status_code=503, detail=sifir_hz_seans_mesaji())
         raise HTTPException(status_code=409, detail=_giris_engeli)
+    await _baslatma_kapisi(request, _istenen_frekanslar(payload, payload.frequency), yeni_seans=True)
 
     # ⚠️ 2026-08-09 (Tier 1): kaydın SAHİBİNE sunucu karar verir (bkz. auth.cozumlenmis_operator).
     # Beyanı doğrudan yazmak, cihaza erişen herkesin başka bir hekim adına seans açmasına izin
@@ -7755,7 +7805,7 @@ async def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: 
     return kimlik, _beyan
 
 
-@app.post("/api/ai/log/delete")
+@app.post("/api/ai/log/delete", dependencies=[Depends(access_required(permission="record.delete"))])
 async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
     """Tek bir AI analiz kaydını sil (KVKK silme hakkı)."""
     _enforce_privileged(request)
@@ -7785,7 +7835,7 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
     return {"status": "success", "deleted": 1}
 
 
-@app.post("/api/ai/log/delete_bulk")
+@app.post("/api/ai/log/delete_bulk", dependencies=[Depends(access_required(permission="record.delete"))])
 async def delete_ai_log_bulk(payload: AiLogDeleteBulkPayload, request: Request):
     """DS-08 (K-d48): SEÇİLİ AI kayıtlarını TEK işlemde sil. Arayüz seçim kadar ayrı istek gönderiyordu; bağlantı yarıda koparsa hangi
     kaydın silindiği bilinmiyordu. Kimlik kuralı tekil silmeyle AYNI (`_ai_silme_kimligi`): yalnız kimliğin KENDİ kayıtları silinir;
@@ -7825,7 +7875,7 @@ async def delete_ai_log_bulk(payload: AiLogDeleteBulkPayload, request: Request):
     return {"status": "success", "istenen": len(istenen), "silinen": sorted(silinen), "silinemeyen": kalan}
 
 
-@app.post("/api/ai/log/delete_all")
+@app.post("/api/ai/log/delete_all", dependencies=[Depends(access_required(permission="record.delete"))])
 async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     """AI analiz geçmişini TOPLU sil — `{"confirm":"DELETE_ALL"}` ZORUNLU.
 
