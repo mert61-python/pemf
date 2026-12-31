@@ -82,6 +82,17 @@ it("telefon: asıl olmayan düğme dolu değil; kapalıysa basılmaz; ayrı eri�
   expect(onPress).not.toHaveBeenCalled();
 });
 
+it("KRİTİK (telefon): tek satırda arama kutusu daralabilir, yoksa düğmeler ekranın kenar payını aşar; sarabilen çubukta (tablet) dar kalmaz, düğme alta iner", () => {
+  const box = (width: number) => {
+    const u = draw(width);
+    const [kutu] = u.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown } }) => n.type === "View" && style(n).flexBasis === 200);
+    const min = style(kutu).minWidth;
+    u.unmount();
+    return min;
+  };
+  expect([box(328), box(TOOLBAR_COMPACT)]).toEqual([96, 160]);
+});
+
 it("arama kutusu: adı, yer tutucusu ve yazılanı iletir", () => {
   setWindow(1280);
   const u = draw(1000);

@@ -4,7 +4,9 @@
  * SÖZLEŞME: metnin TAMAMI yazılır (satır sınırı yok), kalma süresi uzunluğa göre artar; kısa ileti eskisi gibi 3 sn. Yeni ileti süreyi baştan sayar.
  */
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, render } from "@testing-library/react-native";
+import { CircleX } from "lucide-react-native";
 import { TOST_ASGARI_MS, TOST_AZAMI_MS, ToastProvider, tostSuresi, useToast } from "@/components/ui/ToastProvider";
 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -28,6 +30,7 @@ it("KRİTİK: uzun uyarı 3 sn'de kaybolmaz, okunacak süre kalır; satır sın�
   const u = kur();
   act(() => { goster(UZUN, "error"); });
   expect(u.getByText(UZUN).props.numberOfLines).toBeUndefined();
+  expect(StyleSheet.flatten(u.UNSAFE_getByType(CircleX).parent!.props.style).flexShrink).toBe(0); // simge ezilmez
   ileri(TOST_ASGARI_MS + 1000);
   expect(u.queryByText(UZUN)).not.toBeNull();
   ileri(tostSuresi(UZUN) - TOST_ASGARI_MS - 1000 - 1);

@@ -6,7 +6,6 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
-import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { SessionHistoryRow } from "@/components/domain/SessionHistoryRow";

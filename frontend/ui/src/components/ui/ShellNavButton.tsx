@@ -9,6 +9,9 @@ import type { LockedItem } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
+/** Menünün yeri sabittir: telefonun yazısı 2 katına çıkınca «Seans» bile sığmıyordu. Adın tamamını ekran okuyucu söyler. */
+const NARROW_MAX_ZOOM = 1.3;
+
 export interface ShellNavButtonProps {
   /** Ekran okuyucuya giden TAM ad. */
   label: string;
@@ -64,6 +67,7 @@ export function ShellNavButton({ label, text = label, icon, active, place, expan
         numberOfLines={shrinks ? 1 : 2}
         adjustsFontSizeToFit={shrinks}
         minimumFontScale={0.7}
+        maxFontSizeMultiplier={side ? undefined : NARROW_MAX_ZOOM}
       >
         {text}
       </Text>

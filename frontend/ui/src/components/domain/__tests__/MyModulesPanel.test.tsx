@@ -1,12 +1,14 @@
 // Author: mertaygn, cglrgrkn
 /** «Modüllerim»: her modülün durumu, bitiş günü ve nedeni; bilgi geç gelince, internetsizken ve okunamayınca ne yazdığı (2.4.5 · Y839). */
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { MyModulesPanel } from "@/components/domain/MyModulesPanel";
 import { AccessContext, type AccessContextValue } from "@/context/AccessContext";
 import { readAccess } from "@/services/accessInfo";
 import { accessBody, lockOf } from "@/services/__tests__/accessBody";
 import { tarihSaatMetni } from "@/utils/dateFormat";
+import { setWindow } from "./windowSize";
 
 let mockPhone = false;
 jest.mock("@/hooks/useDesign", () => {
@@ -107,6 +109,18 @@ it("KARŞIT: tek modülün nedeni satırında yazar, üstte ortak neden yok", ()
   const u = draw({ locks: { yara: lockOf("module_not_licensed", "clinic_not_licensed") } });
   expect(!!u.queryByTestId("moduller-ortak-neden")).toBe(false);
   expect(row(u, "yara")[1]).toMatch(/kliniğinizde yok/);
+});
+
+it("KRİTİK (yazı büyütülmüş telefon): rozet alt satıra iner, modülün adı ortadan bölünmez; normal yazıda yan yana durur", () => {
+  const drops = (fontScale: number) => {
+    setWindow(360, 740, fontScale);
+    const u = draw({});
+    interface Node { type: unknown; props: { style?: unknown }; findAll: (f: (n: Node) => boolean) => Node[] }
+    const wraps = (u.getByTestId("modul-petri-fantom") as unknown as Node).findAll((n) => n.type === "View" && (StyleSheet.flatten(n.props.style as never) as { flexWrap?: string } | undefined)?.flexWrap === "wrap");
+    u.unmount();
+    return wraps.length > 0;
+  };
+  expect([drops(1), drops(1.3), drops(2)]).toEqual([false, false, true]);
 });
 
 it("rolü olmayan kayıtta rol satırı yazılmaz; telefonda başlık üst çubuktadır", () => {

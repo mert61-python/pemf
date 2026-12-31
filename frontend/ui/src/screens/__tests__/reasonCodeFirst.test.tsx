@@ -68,6 +68,14 @@ describe.each(CASES)("%s", (_n, detail, code, broken) => {
   });
 });
 
+it("hekim listesi: gövdesiz 503 (sunucu daha açılıyor) kimlik veritabanı arızası sayılmaz", async () => {
+  mockGet.mockImplementation(async (_p: string, fallback: unknown, o: Opts) => { refuse(o, 503); return fallback; });
+  const Probe = () => <Text testID="p">{String(useOperator().kimlikDbOkunamiyor)}</Text>;
+  const u = render(<OperatorProvider><Probe /></OperatorProvider>);
+  await settle();
+  expect(u.getByTestId("p").props.children).toBe("false");
+});
+
 it.each<[string, string, string, string | null, boolean]>([
   ["kod var, cümle değişmiş", "/vision/thermal", "Bu kare termal değil, yeniden çekin.", "thermal_mismatch", true],
   ["kod yok (2.4.4)", "/vision/thermal", "Bu görüntü termal kamera görüntüsüne benzemiyor.", null, true],
