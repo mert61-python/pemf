@@ -226,10 +226,10 @@
     "testNotu": "Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   "surum": {
-    "n1": "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
-    "n2": "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
-    "n3": "Telefon karekodla eşleşir; seans bitince hangi ekranda olursanız olun haber çıkar; olmaz bir süreyle seans başlamaz.",
-    "n4": "Bu güncelleme bir kez büyük iner (bilgisayarda 1,8–2,2 GB); sonraki sürümler küçük olur. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin."
+    "n1": "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
+    "n2": "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. İnternet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
+    "n3": "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık; telefonun alt çubuğu günlük işe göre dizildi.",
+    "n4": "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Yapay zekâ ile ön değerlendirme ve analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

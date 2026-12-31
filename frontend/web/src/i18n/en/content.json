@@ -226,10 +226,10 @@
     "testNotu": "No credits are deducted during the test phase, so analyses currently work offline too."
   },
   "surum": {
-    "n1": "New look: the cabin drawing is in the middle of the screen and AI results appear next to the photo; the launcher is renewed too.",
-    "n2": "AI Pro for cats is on: the coils do not run until the vet approves, and they stop when the cat leaves the cabin. Tested with a simulated board; not yet tested with a real board or a real animal.",
-    "n3": "The phone pairs by QR code; when a session ends you are told on whichever screen you are; a session does not start with an invalid duration.",
-    "n4": "This update is a large download once (1.8–2.2 GB on the computer); later versions will be small. Your records stay in place. If you come from 2.4.2 or older, check the patient cards you edited before."
+    "n1": "The Simulation tab is completely new: the cabin and the cat are three-dimensional, with the running coil shown during a session. The values are calculated, not device measurements, and do not suggest session settings.",
+    "n2": "Password change and account deletion are now in the program and on your account page on this site. Without internet the program opens without a second sign-in.",
+    "n3": "The session card shows the patient's name and the target area; AI Pro for petri dishes is on for every computer; the phone's bottom bar follows your daily work.",
+    "n4": "About 0.4 GB to download on the computer; 1.8–2.2 GB once if you come from 2.4.3 or older. Your records stay in place."
   },
   "uyari": {
     "tibbi": "PEMF Vet is clinical support software designed to be used under the supervision of a veterinarian. AI preliminary assessment and analysis outputs are for information only; they do not replace the veterinarian’s medical diagnosis, decisions and treatment. Autonomous session (AI Pro) features are used under the veterinarian’s responsibility."

@@ -244,10 +244,10 @@ const ALTIN: Record<string, unknown> = {
  "PATCH": {
   "date": "30 Ara 2026",
   "notes": [
-   "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
-   "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
-   "Telefon karekodla eşleşir; seans bitince hangi ekranda olursanız olun haber çıkar; olmaz bir süreyle seans başlamaz.",
-   "Bu güncelleme bir kez büyük iner (bilgisayarda 1,8–2,2 GB); sonraki sürümler küçük olur. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin."
+   "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
+   "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. İnternet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
+   "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık; telefonun alt çubuğu günlük işe göre dizildi.",
+   "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır."
   ]
  },
  "COMPARE": [
