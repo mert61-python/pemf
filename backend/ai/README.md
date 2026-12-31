@@ -8,4 +8,4 @@
 
 İçe aktarma kökü `backend/ai/src` (`import pemf_ai.focus.field`). Testler: `tools/dev/test.ps1 -Alan ai`.
 
-İlgili: [proje geneli](../../README.md) · [backend/server](../server/README.md)
+İlgili: [proje geneli](../../.github/README.md) · [backend/server](../server/README.md)

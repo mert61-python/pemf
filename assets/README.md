@@ -11,4 +11,4 @@ Ağırlıklar yeni klonda / worktree'de YOKTUR: `tools/dev/setup.ps1 -ModelKayna
 yollar (`_internal/ai_models` …) bu düzenden bağımsızdır (`tools/build/package_contract.py`).
 
 ---
-İlgili: [docs/BUILD.md](../docs/BUILD.md) · [pemf_ai/](../backend/ai/src/pemf_ai/README.md) · [proje geneli](../README.md)
+İlgili: [docs/BUILD.md](../docs/BUILD.md) · [pemf_ai/](../backend/ai/src/pemf_ai/README.md) · [proje geneli](../.github/README.md)

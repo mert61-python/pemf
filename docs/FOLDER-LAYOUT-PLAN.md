@@ -58,6 +58,12 @@ Türkçe kalır. Paketin içindeki ve kullanıcının diskindeki adlar çevrilme
 | Derleme · yayın · CI · geliştirici aracı | `tools/build/` · `tools/release/` · `tools/ci/` · `tools/dev/` ([README](../tools/README.md)) |
 | Test | ölçtüğü kodun yanındaki `tests/` ([kural](../tools/testkit/README.md)); arayüz birim testleri kaynağın yanında `__tests__/` |
 | Testlerin ortak parçası | `tools/testkit/src/pemf_testkit/` |
+| Belge | `docs/`; bir klasörü anlatıyorsa o klasörün `README.md`'si |
+| Ayar dosyası | onu okuyan aracın yanı: CI ve commit kancası `tools/ci/`, sır taraması `tools/ci/gitleaks/`, Python kilidi `tools/python/lock/`, kurulum profili `infra/deploy/` |
+
+**Depo köküne dosya konmaz.** Kökte yalnız `.gitignore`, `.gitattributes`, `pyproject.toml` ve `conftest.py` durur: Git ve pytest onları
+başka yerde aramaz. Fazlasını ve eski kök yolunu okuyan kodu [`test_repo_root_stays_empty_Y840.py`](../tools/ci/tests/test_repo_root_stays_empty_Y840.py)
+durdurur.
 
 ## Kaynak yolu ≠ paket yolu
 
@@ -93,11 +99,17 @@ Eski dala, eski belgeye ya da `git log`'a bakarken:
 | `release_assets/` · `pemf-app-packages/` · `pemf_gui/resources/` | `assets/models/` · `assets/release/` · `assets/brand/` |
 | `deploy/` · `supabase/` · `docker/` | `infra/` altında aynı adla |
 | Türkçe dosya ve klasör adları (`stm_yak.py`, `pemf_ai/odak/` …) | İngilizce (`stm_flash_cli.py`, `pemf_ai/focus/`); bir dosyanın eski adı: `git log --follow --name-status -- <yol>` |
+| kökteki `versions.json` · `VERSION` · `frontend_version.json` | `tools/version/` altında aynı adla (2.4.5) |
+| kökteki `setup.ps1` · `test.ps1` | `tools/dev/` |
+| kökteki `README.md` · `CLAUDE.md` · `CHANGELOG.md` · `.env.example` | `.github/README.md` (CI belgesi `.github/workflows/README.md` oldu) · `.claude/CLAUDE.md` · `docs/CHANGELOG.md` · `infra/deploy/.env.example` |
+| kökteki `.gitleaks.toml` · `.gitleaksignore` · `.pre-commit-config.yaml` | `tools/ci/gitleaks/` (ikisi aynı adla) · `tools/ci/pre-commit-config.yaml` |
+| `tools/python/requirements-{lock,test,dev,build}.txt` | `tools/python/lock/{runtime,test,dev,build}.txt` |
 | kökteki tek `tests/` klasörü | on `tests/` klasörü, liste `pyproject.toml` `testpaths` |
 
 Eski bir dal birleştirilirken onun eklediği dosya eski yerinde kalabilir, git bunu çakışma saymaz. Yakalayan kapılar:
 [`test_C10_test_layout.py`](../tools/ci/tests/test_C10_test_layout.py) (testler) ·
 [`test_moved_dir_not_in_live_code.py`](../tools/ci/tests/test_moved_dir_not_in_live_code.py) (kodda eski ad) ·
+[`test_repo_root_stays_empty_Y840.py`](../tools/ci/tests/test_repo_root_stays_empty_Y840.py) (kökte dosya, eski kök yolu) ·
 [`test_C12_english_names_gate.py`](../tools/ci/tests/test_C12_english_names_gate.py) (Türkçe ad).
 
 ---

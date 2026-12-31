@@ -61,4 +61,4 @@ npm test / lint / typecheck # jest · eslint · tsc
 - **Web değişikliği** yalnız burada export edilir; `npm run export:web` yeniden koşmadıkça backend eski `frontend/ui/dist`'i sunar.
 
 ---
-İlgili: [proje geneli](../../README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../docs/BUILD.md)
+İlgili: [proje geneli](../../.github/README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../docs/BUILD.md)

@@ -33,7 +33,7 @@ KOK = Path(kaynak_kokunu_bul(__file__))
 
 ARCH = KOK / "docs" / "ARCHITECTURE.md"
 CTRL = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "README.md"
-KOK_README = KOK / "README.md"
+KOK_README = KOK / ".github/README.md"
 ENT = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "entitlement.py"
 LIM = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "stm32_protocol_limits.py"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
@@ -87,7 +87,7 @@ def test_sabitler_pinli_ve_kodla_ayni():
     [
         ("docs/ARCHITECTURE.md", lambda: _oku(ARCH)),
         ("backend/server/src/pemf_backend/device/README.md", lambda: _oku(CTRL)),
-        ("README.md", lambda: _oku(KOK_README)),
+        (".github/README.md", lambda: _oku(KOK_README)),
         ("entitlement.py docstring", _entitlement_docstring),
         ("stm32_protocol_limits.py yorumları", lambda: _yorumlar(LIM)),
     ],

@@ -4,7 +4,7 @@ Backend'in **HTTP/WebSocket katmanı**. `api_server.app` = ana FastAPI uygulamas
 (kök) bunu ayağa kaldırır ve `HeadlessCore` + `HardwareController`'ı içine enjekte eder. Modül-import'u
 yan-etkisizdir; arka-plan thread'ler **lifespan startup**'ta başlar.
 
-> Mimarinin tamamı: [`../docs/ARCHITECTURE.md`](../../../../../docs/ARCHITECTURE.md). Giriş noktası: [`../README.md`](../../../../../README.md).
+> Mimarinin tamamı: [`../docs/ARCHITECTURE.md`](../../../../../docs/ARCHITECTURE.md). Giriş noktası: [`.github/README.md`](../../../../../.github/README.md).
 
 ## İstek akışı
 ```
@@ -51,4 +51,4 @@ Sensör telemetri: MQTT (_on_mqtt_message_api) → live_state → tampon → tre
 - `entitlement.py` ve `token.py` **fail-open / ticari kapı**, güvenlik-limitlerinden **bağımsız** (bilinçli) — süren seansı / acil-durdurmayı / kontrolü ASLA kapılamaz.
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [mimari](../../../../../docs/ARCHITECTURE.md) · [controllers/](../device/README.md) · [database/](../database/README.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md) · [controllers/](../device/README.md) · [database/](../database/README.md)

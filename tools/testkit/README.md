@@ -34,7 +34,7 @@ adda kalır. Kapı: `tools/ci/english_names_gate.py`.
 # CI: parçalara bölünmüş (tools/ci/ci_part.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...
 ```
 Dal push'larında (main / master / production-hardening / feature/** / fix/** / duzeltme/**) ve her PR'da CI çalıştırır
-([`.github/`](../../.github/README.md) `tests.yml`).
+([`.github/`](../../.github/workflows/README.md) `tests.yml`).
 
 ## Yazma kuralları (kapı: [`test_C7_testkit_root_isolation.py`](../ci/tests/test_C7_testkit_root_isolation.py))
 - Depo kökü `from pemf_testkit import kok` → `kok()` (dosya derinliğinden DEĞİL: dosya taşınınca kök kayar, kapı boş kümeyle yeşil kalır).
@@ -93,4 +93,4 @@ KOK = kok()
 - STM sanal test: `tools/dev/stm32_simulator.py` (socket 5100).
 
 ---
-İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/README.md)
+İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/workflows/README.md)

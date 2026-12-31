@@ -1,6 +1,6 @@
 # docs/ — Doküman İndeksi
 
-PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klasörün kendi `README.md`'sine bak — indeks: [`../README.md`](../README.md).)
+PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klasörün kendi `README.md`'sine bak — indeks: [`../.github/README.md`](../.github/README.md).)
 
 ## Belgeler
 | Dosya | İçerik | Kime |
@@ -60,10 +60,10 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | [`PEMF_SYSTEM_REPORT.md`](PEMF_SYSTEM_REPORT.md) | ⚠️ **TARİHÇE** — kapsamlı tam sistem raporu (tarihi belgenin kendisinde); o günün topolojisini anlatır (ESP32-S3 ×8 bobin, PyQt6 GUI). Başındaki bant bugünü söyler; güncel mimari [`ARCHITECTURE.md`](ARCHITECTURE.md) | Yönetici/genel |
 
 ## Nereden başlamalı
-1. **Kod tabanını tanı:** [`../README.md`](../README.md) dizin haritası → alt-klasör README'leri.
+1. **Kod tabanını tanı:** [`../.github/README.md`](../.github/README.md) dizin haritası → alt-klasör README'leri.
 2. **Nasıl çalışıyor:** [`ARCHITECTURE.md`](ARCHITECTURE.md).
 3. **Nasıl derlenir/yayınlanır:** [`BUILD.md`](BUILD.md).
 4. **Sahada nasıl işletilir:** [`RUNBOOK.md`](RUNBOOK.md).
 
 ---
-İlgili: [proje geneli](../README.md) · [build rehberi](BUILD.md)
+İlgili: [proje geneli](../.github/README.md) · [build rehberi](BUILD.md)

@@ -55,7 +55,7 @@ def test_243_note_says_which_phone_and_where_it_is_not_shown(field, box, profile
 
 
 def test_readme_describes_the_branches_without_a_commit_that_goes_stale():
-    readme = _read("README.md")
+    readme = _read(".github/README.md")
     section = readme[readme.index("## Depo düzeni") :].split("\n---\n", 1)[0]
     assert "`production-hardening`" in section and "`duzeltme/dalga-2`" in section
     assert not re.findall(r"`[0-9a-f]{7,40}`", section)

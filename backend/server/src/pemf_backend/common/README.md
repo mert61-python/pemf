@@ -27,4 +27,4 @@ Backend'in her yerinden kullanılan bağımsız yardımcılar: yollar, ayar birl
 - `loop_safety.py` = **döngü-ölümü koruması**; daemon döngülerinin hata dallarını buradan geçir, çıplak `logging.exception` ile değiştirme.
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [controllers/](../device/README.md) · [database/](../database/README.md) · [firmware/](../../../../../firmware/README.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [controllers/](../device/README.md) · [database/](../database/README.md) · [firmware/](../../../../../firmware/README.md)

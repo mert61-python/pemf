@@ -37,7 +37,7 @@ CANLI_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 
 #: Monoliti GÜNCEL ürün gibi anlatabilecek belgeler (plan D4.32 dosya listesi + 4B-2.3: istemcinin ne indirdiğini anlatan launcher README).
 BELGELER = (
-    "README.md",
+    ".github/README.md",
     "docs/BUILD.md",
     "tools/build/README.md",
     "assets/release/README.md",
