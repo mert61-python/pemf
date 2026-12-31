@@ -84,6 +84,7 @@
       "neck": "its neck",
       "torso": "its trunk"
     },
+    "shownBoth": "Shown: A {{a}}, B {{b}}.",
     "shownOwn": "Shown: your cat’s size ({{length}}, {{weight}}, back {{height}}).",
     "shownStandard": "Shown: standard cat (30 cm, about 4 kg).",
     "standard": "Standard cat",

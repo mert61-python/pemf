@@ -14,8 +14,9 @@ export function catName(measures: Measures | undefined): string {
   return fitted ? `${amount('length', fitted.values.length)}, ${amount('weight', fitted.values.weight)}` : t('cat.standard');
 }
 
-/** Sahnedeki kedinin tam adı; kestirilen ölçü öyle yazılır. */
-export function catLine(measures: Measures | undefined): string {
+/** Sahnedeki kedinin tam adı; kestirilen ölçü öyle yazılır. `pinned`: karşılaştırmada saklanan yanın kedisi (yoksa karşılaştırma da yok). */
+export function catLine(measures: Measures | undefined, pinned?: { cat?: Measures }): string {
+  if (pinned && (measures || pinned.cat)) return t('cat.shownBoth', { a: catName(pinned.cat), b: catName(measures) });
   const fitted = measures && fitScale(measures);
   if (!fitted) return t('cat.shownStandard');
   const told = (name: Measure): string => {

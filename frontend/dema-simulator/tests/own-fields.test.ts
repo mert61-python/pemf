@@ -208,7 +208,8 @@ test("hangi kediye bakıldığı: standart, ölçülü, kestirilen ölçü; kar�
   const scene = open();
   scene.shown(standard, own, cabinet, body);
   assert.deepEqual([scene.sideTitle(0, "coils", "Konum 2 · 7 bobin, 1 A", own.cat), scene.sideTitle(1, "coils", "Konum 2 · 7 bobin, 1 A", undefined)],
-    ["A · Sakladığınız ayar\n26 cm, 3 kg · Alt bobinlerin üstünde · 7 bobin, 1 A", "B · Şimdiki ayar\nStandart kedi · Alt bobinlerin üstünde · 7 bobin, 1 A"]);
+    ["A · Sakladığınız ayar · 26 cm, 3 kg\nAlt bobinlerin üstünde · 7 bobin, 1 A", "B · Şimdiki ayar · Standart kedi\nAlt bobinlerin üstünde · 7 bobin, 1 A"]);
+  assert.deepEqual([catLine(undefined, own), catLine(own.cat, standard), catLine(undefined, standard)], ["Gösterilen: A 26 cm, 3 kg, B Standart kedi.", "Gösterilen: A Standart kedi, B 26 cm, 3 kg.", "Gösterilen: standart kedi (30 cm, yaklaşık 4 kg)."]);
 });
 
 test("canlı seansta seçili kedi kullanılır; tarayıcıda (uygulama yokken) ölçülü kedinin |E|'si kapalıdır, nedeni yazılır", () => {

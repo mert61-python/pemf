@@ -414,6 +414,18 @@ test("KRİTİK: aralık dışı ya da sığmayan ölçüde sayı ve sahne kalmaz
   for (const id of ["cat-problem", "own-length", "cabin-place", "scene-unpin", "cabin-undo", "live-status"]) assert.ok(!hidden.some((selector) => el(id).closest(selector)), `${id} görünür kalır`);
 });
 
+test("karşılaştırmada iki yanın kedisi de yazar; saklanan yan ölçülüyken uyarısı durur", async () => {
+  views.go("cabin");
+  compare = { placement: "coils", lower: "ring", coils: coils(), cat: { length: 26, weight: 3 } };
+  draw();
+  await settled();
+  assert.equal(shownCat(), "Gösterilen: A 26 cm, 3 kg, B Standart kedi. Ölçünüze göre biçimlendirilmiş model: organ ve kemik ayrımı yok, hastanızda ölçülmedi.");
+  compare = { placement: "frame", lower: "ring", coils: coils() };
+  draw();
+  await settled();
+  assert.equal(shownCat(), "Gösterilen: standart kedi (30 cm, yaklaşık 4 kg).");
+});
+
 test("kedinin yeri değiştiyse söylenir; dışarıdan gelen seçim (kayıt, geri al) kutulara yazılır", async () => {
   views.go("cabin");
   scene.cat = { length: 34, weight: 7, height: 17 };

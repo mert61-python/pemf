@@ -134,7 +134,7 @@ export function createScene() {
     sideTitle(index: number, placement: Placement, detail: string, cat?: Measures): string {
       const place = placement === 'frame' ? t('cabin.placeFrame') : t('cabin.placeCoils');
       const own = scene.drawing.some((item) => cats.key(item.cat)), who = own ? [catName(cat)] : [];
-      return [index ? t('cabin.sideB') : t('cabin.sideA'), [...who, place, ...detail.split(' · ').slice(1)].join(' · ')].join('\n');
+      return [[index ? t('cabin.sideB') : t('cabin.sideA'), ...who].join(' · '), [place, ...detail.split(' · ').slice(1)].join(' · ')].join('\n');
     },
     unit: (): string => (scene.quantity === 'E' ? 'mV/m' : 'mT'),
   };

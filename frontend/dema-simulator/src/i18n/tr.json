@@ -84,6 +84,7 @@
       "neck": "boynu",
       "torso": "gövdesi"
     },
+    "shownBoth": "Gösterilen: A {{a}}, B {{b}}.",
     "shownOwn": "Gösterilen: kedinizin ölçüsü ({{length}}, {{weight}}, sırt {{height}}).",
     "shownStandard": "Gösterilen: standart kedi (30 cm, yaklaşık 4 kg).",
     "standard": "Standart kedi",

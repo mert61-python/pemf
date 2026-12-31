@@ -73,7 +73,9 @@ export function installCatPanel(scene: Scene): CatPanel {
     if (problem.textContent !== blocked) problem.textContent = blocked;
     const placement = el<HTMLSelectElement>('cat-placement').value === 'frame' ? 'frame' : 'coils', { shift } = scene.cats.place(scene.cat, placement);
     const moved = Math.abs(shift) < 5 ? '' : (shift > 0 ? t('cat.movedForward', { cm: centimetres.format(shift / 10) }) : t('cat.movedBack', { cm: centimetres.format(-shift / 10) }));
-    const text = blocked ? '' : scene.cat ? [catLine(scene.cat), t('cat.model'), moved].filter(Boolean).join(' ') : [catLine(undefined), own ? t('cat.waiting') : ''].filter(Boolean).join(' ');
+    // Karşılaştırmada satır iki yanı da anlatır; saklanan yan ölçülüyse uyarısı şimdiki yan standartken de durur.
+    const pinned = scene.live ? undefined : scene.drawing[1], measured = scene.cat ?? pinned?.cat;
+    const text = blocked ? '' : [catLine(scene.cat, pinned), measured ? t('cat.model') : '', scene.cat ? moved : own ? t('cat.waiting') : ''].filter(Boolean).join(' ');
     if (line.textContent !== text) line.textContent = text;
   }
   return {
