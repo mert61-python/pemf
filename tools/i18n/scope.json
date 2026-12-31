@@ -21259,6 +21259,17 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
+  "frontend/web/src/i18n/adminResources.ts": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "muaf",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
+  },
   "frontend/web/src/i18n/resources.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
