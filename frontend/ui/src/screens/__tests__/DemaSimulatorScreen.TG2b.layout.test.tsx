@@ -15,22 +15,26 @@ jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 
 import React from "react";
 import { act, render } from "@testing-library/react-native";
-import { Dimensions, StyleSheet } from "react-native";
+import { Dimensions, Platform, StyleSheet } from "react-native";
 import { DemaSimulatorScreen } from "@/screens/DemaSimulatorScreen";
 
-it("çerçeve: dar içerikte tek sütun boyu, içerik genişleyince alçalır, yüksek pencerede büyür", () => {
+it.each([["web", 0], ["android", 120]] as const)("çerçeve (%s): dar içerikte tek sütun boyu, içerik genişleyince alçalır, yüksek pencerede büyür; boyunu bildirmeyen 2.4.4 sayfasına telefonda %i px pay", (os, room) => {
+  const oldOS = Platform.OS;
+  (Platform as { OS: string }).OS = os;
+  mockSize = "sahteTelefon";
   const old = Dimensions.get("window");
   const resize = (height: number) => act(() => Dimensions.set({ window: { width: 1280, height, scale: 1, fontScale: 1 } }));
   resize(600);
   const u = render(<DemaSimulatorScreen />);
   const height = () => StyleSheet.flatten(u.getByTestId("simulasyon-cerceve").props.style).height;
-  expect(height()).toBe(940);
+  expect(height()).toBe(940 + room);
   mockSize = "sahteMasaustu";
   u.rerender(<DemaSimulatorScreen />);
-  expect(height()).toBe(520);
+  expect(height()).toBe(520 + room);
   resize(1000);
-  expect(height()).toBe(780);
+  expect(height()).toBe(780 + room);
   act(() => Dimensions.set({ window: old }));
+  (Platform as { OS: string }).OS = oldOS;
 });
 
 it("sayfa yüklenince uygulama üstüne başlık, etiket ya da düğme çizmez", () => {

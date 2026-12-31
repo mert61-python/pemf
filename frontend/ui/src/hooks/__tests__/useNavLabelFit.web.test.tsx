@@ -87,5 +87,6 @@ it("telefon uygulamasında ölçüm yapılmaz (yazıyı sistem küçültür)", a
   (Platform as { OS: string }).OS = "android";
   await measure(320, 336);
   (Platform as { OS: string }).OS = os;
+  await s.ciz(<Bar />); // o arada tutulan bir oran olsaydı burada görünürdü
   expect(font("Ana Ekran")).toBe(full);
 });
