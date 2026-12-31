@@ -33,6 +33,7 @@ logger = logging.getLogger("ai_router")
 # (A9) modul-duzeyi `import threading` KALDIRILDI: _model_lock artik pemf_backend.ai.heavy_import._KILIT.
 import time
 
+from pemf_backend.ai.idle_models import IdleModel, make_room
 from pemf_backend.ai.model_downloader import ModelButunlukHatasi, download_model_sync, modul_yani_yolu
 from pemf_backend.ai.sound_quality import guvenilir_mi as ses_guvenilir_mi
 from pemf_backend.ai.sound_quality import normalize_entropi as ses_normalize_entropi
@@ -237,8 +238,12 @@ def _get_or_load_model(key: str, loader_fn):
     Model daha önce yüklendiyse direk döner.
     Yükleme sırasında kilidi tutar, hata olursa cache'i temizler.
     """
+    if key in _bosta_modeller:
+        _bosta_modeller[key].used()
     if key in _models:
         return _models[key]
+    if key in _bosta_modeller:
+        _yer_ac(_bosta_modeller[key])
     with _model_lock:
         # Double-check after acquiring lock
         if key in _models:
@@ -6281,6 +6286,8 @@ async def analyze_histopath(
                 try:
                     from pemf_ai.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
 
+                    if not _patoloji_aciklama_yuklu():
+                        await asyncio.to_thread(_yer_ac, _patoloji_aciklama_bosta)
                     _x = await asyncio.to_thread(_irh.xai_histopat_isi_haritasi, tmp.name)
                     _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
                     _xai_alanlari["xai_disagreement_base64"] = _x["xai_disagreement_base64"]
@@ -6290,6 +6297,7 @@ async def analyze_histopath(
                 except Exception as xe:
                     logger.warning("Histopat XAI üretilemedi (analiz etkilenmedi): %s", xe, exc_info=True)
                     _xai_alanlari["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")
+                _patoloji_aciklama_bosta.used()
         finally:
             try:
                 os.unlink(tmp.name)
@@ -6385,6 +6393,8 @@ async def analyze_scratch(
 
             # K-b49 (DOG-1): beklemeden ÖNCEKİ durum da saklanır — ısıtma 5 sn'lik kilit beklemesi dolarken bitmiş olabilir.
             hazirlaniyordu = _ipd.durum() == "hazirlaniyor"
+            if not _scratch_yuklu():
+                await asyncio.to_thread(_yer_ac, _scratch_bosta)
             try:
                 sonuc = await asyncio.to_thread(
                     _ipd.scratch_analiz,
@@ -6424,7 +6434,7 @@ async def analyze_scratch(
                 os.unlink(tmp.name)
             except Exception:
                 pass
-            _scratch_kullanildi()
+            _scratch_bosta.used()
         if sonuc.get("yon_supheli"):
             sonuc["closure_uyari"] = ceviri.t("ai.scratch.yonSupheli")
         if sonuc.get("uyari"):
@@ -6432,30 +6442,6 @@ async def analyze_scratch(
         return {"status": "success", **sonuc}
     except Exception as e:
         raise _ai_fail(lambda d: ceviri.t("ai.hata.yaraKapanma", dil=d), e)
-
-
-#: INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): yara modeli (CPN, ~2,5 GB özel bellek) son kullanımdan bu kadar sonra bellekten
-#: bırakılır (`inference_scratch_assay.birak`). Kullanım = ısıtma isteği ya da gömülü yolda analiz; her kullanım saati yeniler.
-SCRATCH_BOSTA_BIRAK_SN = 15 * 60
-_scratch_bosta = {"son": 0.0, "zamanlayici": None}
-_scratch_bosta_kilit = _ai_threading.Lock()
-
-
-def _scratch_kullanildi() -> None:
-    """Son kullanım saatini yenile + boşta-bırakma zamanlayıcısını (tek, daemon) kur."""
-    with _scratch_bosta_kilit:
-        _scratch_bosta["son"] = time.monotonic()
-        if _scratch_bosta["zamanlayici"] is None:
-            _scratch_bosta_zamanla(SCRATCH_BOSTA_BIRAK_SN)
-
-
-def _scratch_bosta_zamanla(sn: float) -> None:
-    """(kilit altında çağrılır) `sn` saniye sonra `_scratch_bosta_denetle`."""
-    z = _ai_threading.Timer(sn, _scratch_bosta_denetle)
-    z.daemon = True
-    z.name = "scratch-bosta-birak"
-    _scratch_bosta["zamanlayici"] = z
-    z.start()
 
 
 def _donanim_suruluyor() -> bool:
@@ -6471,26 +6457,70 @@ def _donanim_suruluyor() -> bool:
         return any(c.get("running") for c in _api._live_state["coils"].values())
 
 
-def _scratch_bosta_denetle() -> None:
-    """Zamanlayıcı: boşta süre dolduysa modeli bırak; dolmadıysa (arada kullanıldı), analiz ya da SÜRÜŞ sürüyorsa yeniden kur.
+def _scratch_yuklu() -> bool:
+    _ipd = sys.modules.get("pemf_ai.inference_scratch_assay.inference_scratch_assay")  # hiç kullanılmadıysa yüklenmez
+    return _ipd is not None and _ipd.durum() != "yok"
 
-    INC-B-36 (GUV-1): bırakma ağırdır (gc + GB'larca boşaltma, GIL altında) → bobin sürülürken yapılmaz ve `_scratch_bosta_kilit`
-    TUTULMADAN çağrılır (olay döngüsü aynı kilidi `_scratch_kullanildi`de alır; ACİL DURDUR ucu o döngüde koşar)."""
+
+def _scratch_birak() -> bool:
     from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
-    with _scratch_bosta_kilit:
-        _scratch_bosta["zamanlayici"] = None
-        kalan = SCRATCH_BOSTA_BIRAK_SN - (time.monotonic() - _scratch_bosta["son"])
-        if kalan > 0:
-            _scratch_bosta_zamanla(kalan)
-            return
-    if _ipd.durum() == "yok":
-        return
-    if _donanim_suruluyor() or not _ipd.birak():
-        # Bobin sürülüyor ya da analiz / ısıtma sürüyor (tek-iş kilidi) → sonra yeniden dene; kullanım bitince saat zaten yenilenir.
-        with _scratch_bosta_kilit:
-            if _scratch_bosta["zamanlayici"] is None:
-                _scratch_bosta_zamanla(60.0)
+    return _ipd.birak()
+
+
+def _onbellekten_birak(key: str) -> bool:
+    """`_models[key]` bırakılır; model yükleniyorsa beklenmez → False. Süren analiz modeli kendi tutar, bitince bellekten çıkar."""
+    if not _model_lock.acquire(blocking=False):
+        return False
+    try:
+        vardi = _models.pop(key, None) is not None
+    finally:
+        _model_lock.release()
+    if vardi:
+        from pemf_ai import loading_gc
+
+        if key == "cat_organ":  # hattın üç modeli kendi modülünde durur
+            from pemf_ai.inference_cat_organ.lib import runners
+
+            runners.release()
+        loading_gc.collect()
+        logger.info("Model boşta kaldığı için bellekten bırakıldı: %s", key)
+    return vardi
+
+
+def _patoloji_aciklama_yuklu() -> bool:
+    _irh = sys.modules.get("pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc")
+    return _irh is not None and "kmc" in _irh._XAI_PT_CACHE
+
+
+def _patoloji_aciklama_birak() -> bool:
+    from pemf_ai.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
+
+    return _irh.xai_birak()
+
+
+#: Boşta kalınca bırakılan modeller (`ai/idle_models`). Ölçülen özel bellek: yara ~3 GB (kullanım = ısıtma isteği ya da gömülü analiz),
+#: patoloji 1,5 GB, patoloji açıklaması 3,3 GB, petri ve kedi organ 0,5'er GB. Ötekiler 0,1–0,3 GB: yüklü kalır, ilk analiz beklemez.
+_scratch_bosta = IdleModel("scratch", _scratch_yuklu, _scratch_birak, _donanim_suruluyor)
+_patoloji_aciklama_bosta = IdleModel(
+    "patoloji-aciklama", _patoloji_aciklama_yuklu, _patoloji_aciklama_birak, _donanim_suruluyor
+)
+_bosta_modeller = {
+    ad: IdleModel(ad, lambda ad=ad: ad in _models, lambda ad=ad: _onbellekten_birak(ad), _donanim_suruluyor)
+    for ad in ("histopath", "em_petri_cv", "cat_organ")
+}
+
+
+def _yer_ac(yuklenecek: IdleModel) -> None:
+    """Büyük model yüklenmeden önce, bellek azsa ötekilere yer açtırır. En büyükten başlar."""
+    make_room((_patoloji_aciklama_bosta, _scratch_bosta, *_bosta_modeller.values()), yuklenecek)
+
+
+def _scratch_isit() -> None:
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
+
+    _yer_ac(_scratch_bosta)
+    _ipd.isit()
 
 
 class ScratchIsitIstegi(BaseModel):
@@ -6501,7 +6531,7 @@ class ScratchIsitIstegi(BaseModel):
 async def scratch_isit(_istek: ScratchIsitIstegi):
     """INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): Yara Kapanma modülü AÇILINCA modeli arka planda ısıt (idempotent).
 
-    Model açılışta değil modül açılınca belleğe girer; son kullanımdan `SCRATCH_BOSTA_BIRAK_SN` sonra bırakılır.
+    Model açılışta değil modül açılınca belleğe girer; son kullanımdan `idle_models.IDLE_S` sonra bırakılır.
     Yanıt `durum`: "hazir" (yüklü) · "hazirlaniyor" (yükleniyor ya da ilk analiz yükleyecek — arayüz o analizde "Model hazırlanıyor…" der) ·
     "kurulu_degil" (cell paketi yok) · "mikroservis" (GPU servisi kendi ısıtır). Isıtma ayrı daemon iş parçacığında
     (`isit` → A9 içe aktarma kilidi + tek-iş kilidi); varsayılan yürütücü (E-stop'un to_thread'i) İŞGAL EDİLMEZ.
@@ -6514,13 +6544,13 @@ async def scratch_isit(_istek: ScratchIsitIstegi):
         return {"status": "success", "durum": "kurulu_degil"}
     from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
-    _scratch_kullanildi()
+    _scratch_bosta.used()
     durum = _ipd.durum()
     if durum == "yok":
         # INC-D-75 (10): ilk yükleme sürerken ACİL DURDUR'un STOP'u 281 ms'ye dek gecikti (ölçü; yüksüz ≤ 31 ms) → bobin sürülürken yalnız
         # modül açıldı diye yüklenmez.
         if not _donanim_suruluyor():
-            _ai_threading.Thread(target=_ipd.isit, daemon=True, name="scratch-isit").start()
+            _ai_threading.Thread(target=_scratch_isit, daemon=True, name="scratch-isit").start()
         durum = "hazirlaniyor"
     return {"status": "success", "durum": durum}
 

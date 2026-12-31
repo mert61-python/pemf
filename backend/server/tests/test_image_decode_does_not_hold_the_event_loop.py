@@ -114,7 +114,7 @@ def test_wound_analysis_writes_its_temporary_image_off_the_loop_thread(monkeypat
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(air, "_decode_image", _decode)
     monkeypatch.setattr(air, "_gecici_gorsel_yaz", lambda p, i: seen.setdefault("write", threading.get_ident()))
-    monkeypatch.setattr(air, "_scratch_kullanildi", lambda: None)
+    monkeypatch.setattr(air._scratch_bosta, "used", lambda: None)
     monkeypatch.setattr(ipd, "scratch_analiz", lambda *a, **k: {"ok": 1})
     r, loop = _run(
         lambda: air.analyze_scratch(
