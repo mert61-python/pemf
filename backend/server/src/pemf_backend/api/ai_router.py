@@ -339,6 +339,7 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
         _imgdom.check(img, label)
     except _ImgDomainMismatch as _dm:
         _kod = GORUNTU_KARANLIK if isinstance(_dm, _imgdom.GoruntuKaranlik) else GORUNTU_TURU  # 2.4.5 #20
+        _kod = TERMAL_UYUMSUZ if isinstance(_dm, _imgdom.TermalUyumsuz) else _kod
         raise _nedenli_ret(422, _kod, ai_gate_text.alan_ret_metni(_dm)) from None
     except HTTPException:
         raise
@@ -1597,6 +1598,8 @@ NEDEN_BASLIGI = "X-PEMF-Neden"
 HEDEF_UYMUYOR = "hedef_uymuyor"
 #: #20: fotoğraf analizi uçlarının 422'si — fotoğraf karanlık / modülün beklediği türde değil
 GORUNTU_KARANLIK, GORUNTU_TURU = "goruntu_karanlik", "goruntu_turu"
+#: Termal ekrana termal olmayan görüntü. Cümle değişmez: sahadaki eski telefon uygulaması canlı kipte onu metninden tanır.
+TERMAL_UYUMSUZ = "thermal_mismatch"
 
 
 def _nedenli_ret(status: int, kod: str, metin: str) -> HTTPException:

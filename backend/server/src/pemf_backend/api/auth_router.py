@@ -612,9 +612,10 @@ async def _operators_list():
     try:
         veri = await asyncio.to_thread(get_auth_db().list_operators, True)
     except Exception:
-        from pemf_backend.security.auth import kimlik_db_okunamiyor_metni
+        from pemf_backend.security.auth import KIMLIK_DB_BASLIGI, kimlik_db_okunamiyor_metni
 
-        raise HTTPException(status_code=503, detail=kimlik_db_okunamiyor_metni()) from None  # Y113: arıza + çare
+        # Y113: arıza + çare
+        raise HTTPException(status_code=503, detail=kimlik_db_okunamiyor_metni(), headers=KIMLIK_DB_BASLIGI) from None
     return {"ok": True, "data": veri}
 
 

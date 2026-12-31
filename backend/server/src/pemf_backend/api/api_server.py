@@ -7473,7 +7473,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
         cozumlenmis_operator,
         kayitli_operator_var,
         kimlik_is_parcaciginda,
-        kimliksiz_detayi,
+        kimliksiz_ret,
     )
 
     def _hekim_karari() -> tuple:
@@ -7507,10 +7507,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
             detail=_iz_detay,
         )
         # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Hekim seçin" DEMEZ).
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("ai.kimlik.degerlendirme")),
-        )
+        raise kimliksiz_ret(ceviri.t("ai.kimlik.degerlendirme"))
     ok = await asyncio.to_thread(db.set_ai_review, int(payload.analysis_id), payload.status, payload.note, _inceleyen)
     if not ok:
         raise HTTPException(status_code=404, detail=ceviri.t("ai.hata.analizYok"))
@@ -7604,17 +7601,14 @@ async def get_ai_log_kaydi(request: Request, analiz_id: int):
         cozumlenmis_operator,
         kayitli_operator_var,
         kimlik_is_parcaciginda,
-        kimliksiz_detayi,
+        kimliksiz_ret,
     )
 
     def _kimlik_tamam() -> bool:
         return (not kayitli_operator_var()) or bool(cozumlenmis_operator(request))
 
     if not await kimlik_is_parcaciginda(_kimlik_tamam):
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("ai.kimlik.oncekiDegerlendirmeler")),
-        )
+        raise kimliksiz_ret(ceviri.t("ai.kimlik.oncekiDegerlendirmeler"))
     db = _get_treatment_db()
     if db is None:
         raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitDbAcilamadi"))
@@ -7777,7 +7771,7 @@ async def _silme_kimligi_karari(request: Request, ham_beyan: str) -> tuple:
 async def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -> tuple:
     """Tekil ve SEÇİLİ AI kaydı silmenin ORTAK kimlik kuralı → `(kimlik, beyan)`; kimlik yoksa izli 428 / 400."""
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import kimliksiz_detayi
+    from pemf_backend.security.auth import kimliksiz_ret
     from pemf_backend.security.delete_auth import kimliksiz_detay
 
     # ⚠️ D2.20 (B-3.38 · A-10 · Y83): kapsam OTURUM KİMLİĞİNDEN (jeton; kayıtlı operatör yoksa — Kural 2 — beyan), gövdedeki
@@ -7800,7 +7794,7 @@ async def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: 
             detail={"kanitsiz_beyan": _ham_beyan[:200]} if (_kayitli and _ham_beyan) else None,
         )
         if _kayitli:
-            raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))  # Y113
+            raise kimliksiz_ret(kimliksiz_detay())  # Y113
         raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.silmeKapsamiKendi"))
     return kimlik, _beyan
 
@@ -7889,7 +7883,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     if db is None:
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import kimliksiz_detayi
+    from pemf_backend.security.auth import kimliksiz_ret
     from pemf_backend.security.delete_auth import kimliksiz_detay
 
     # ⚠️ D2.20 (B-3.38 · A-10 · A-56): "kendi" kapsamı OTURUM KİMLİĞİNDEN (jeton; kayıtlı operatör yoksa — Kural 2 — beyan)
@@ -7911,7 +7905,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
             outcome="reddedildi",
             detail={"kanitsiz_beyan": beyan[:200]} if beyan else None,
         )
-        raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))  # Y113
+        raise kimliksiz_ret(kimliksiz_detay())  # Y113
     op = None if tum_klinik else (kimlik or None)
     # ⚠️ Y112 (S-B2.4): "Tüm Klinik" TAMAMI yalnız CİHAZIN KENDİ ekranından (loopback; tünel/ters-proxy sayılmaz — A-03 ile
     # aynı) ve kimlikli hekimle. Cihaz DIŞINDAN (LAN cihaz token'ı, tünel) "Tüm Klinik" = kimliğin kayıtları + SAHİPSİZ
@@ -8134,14 +8128,11 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
         cozumlenmis_operator,
         kayitli_operator_var,
         kimlik_is_parcaciginda,
-        kimliksiz_detayi,
+        kimliksiz_ret,
     )
 
     if await kimlik_is_parcaciginda(lambda: kayitli_operator_var() and not cozumlenmis_operator(request)):
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("yedek.kimlik.disaAktar")),
-        )
+        raise kimliksiz_ret(ceviri.t("yedek.kimlik.disaAktar"))
     # D2.E02: yarım içe aktarılmış durum yedek diye verilmez. Kimlik kararı döngüyü bırakır → denetim ondan SONRA (arada başlayan geri
     # yükleme görülsün); uç bunu kimlikten önce de sorar.
     if _VERI_TASIMA_KILIDI.locked():
@@ -8421,7 +8412,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
             cozumlenmis_operator,
             kayitli_operator_var,
             kimlik_is_parcaciginda,
-            kimliksiz_detayi,
+            kimliksiz_ret,
         )
 
         if not cihazin_kendisinden_mi(request):
@@ -8443,10 +8434,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
                 outcome="reddedildi",
                 detail={"neden": "kimliksiz"},
             )
-            raise HTTPException(
-                status_code=428,
-                detail=kimliksiz_detayi(ceviri.t("yedek.kimlik.geriYukleme")),
-            )
+            raise kimliksiz_ret(ceviri.t("yedek.kimlik.geriYukleme"))
     if dolu and payload.confirm != "REPLACE_ALL":
         # ⚠️ Y12 (sahip · B-3.21): metin GERÇEĞİ söyler — hasta kartları (patients.db) SİLİNMEZ; yedekte olmayan hastanın kartı kalır
         # ama bu cihazdaki tedavi geçmişi (tedavi DB'sinin tamamı) yedektekiyle değişir. Eskiden "hasta kayıtları SİLER" diyordu.

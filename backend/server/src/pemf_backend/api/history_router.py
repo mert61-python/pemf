@@ -343,13 +343,10 @@ def export_csv(
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
     # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_no_id_list_needs_id_in_registered_clinic_OA37.py
     if not session_ids.strip() and request is not None:
-        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
         if kayitli_operator_var() and not cozumlenmis_operator(request):
-            raise HTTPException(
-                status_code=428,
-                detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.disaAktar")),
-            )
+            raise kimliksiz_ret(ceviri.t("gecmis.kimlik.disaAktar"))
     try:
         # DENETIM P3: session_ids SQL'e HIC girmiyordu → birkac seans istense bile 10.000 satir
         # 11 LEFT JOIN ile belleğe cekilip Python'da filtreleniyordu. Filtre artik SQL'de.
@@ -660,14 +657,11 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
     # Kapı: backend/server/tests/test_session_note_needs_id_Y107.py
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):  # beyan YOK → yalnız jeton
         _iz.kimlikli_yaz(request, "history.notes", scope=f"id={payload.session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.notDuzenle")),
-        )
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.notDuzenle"))
     try:
         yazildi = db.update_session_notes(payload.session_id, payload.notes)
     except Exception as e:
@@ -702,11 +696,11 @@ def _epoch_to_hms(epoch):
 def _sensor_konumu_kimlik(request: Request, session_id: int):
     """Y107 deseni: kayıtlı operatörlü klinikte seans kaydını değiştiren uç KİMLİK ister (kimliksiz → 428, iz `reddedildi`)."""
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):
         _iz.kimlikli_yaz(request, "history.sensorKonumu", scope=f"id={session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(status_code=428, detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.sensorKonumu")))
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.sensorKonumu"))
 
 
 def _sensor_konumu_girdi(db, session_id: int, govde: SensorKonumuGovde):
