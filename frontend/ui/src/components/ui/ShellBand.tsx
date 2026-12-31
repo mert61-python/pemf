@@ -10,6 +10,6 @@ export function ShellBand({ onLayout, ...props }: NoticeProps) {
   return <View style={s.band} onLayout={onLayout}><Notice {...props} /></View>;
 }
 
+// Üst boşluk kabın İÇİNDE: ölçülen yükseklik şeridin kapladığı yerin tamamıdır (✕ ile kapanınca o kadar yer boş kalır, `useHeldSpace`).
 const createStyles = (d: Design) =>
-  // Üst boşluk kabın İÇİNDE: ölçülen yükseklik şeridin kapladığı yerin tamamıdır (✕ ile kapanınca o kadar yer boş kalır, `useHeldSpace`).
   StyleSheet.create({ band: { paddingTop: d.space.md, marginHorizontal: d.layout.edge } });
