@@ -20,9 +20,12 @@ use crate::secret_store;
 /// Kurulum kökünde; kaldırmada `hooks.nsi` siler, profil paketi yazamaz (`extract::PROFILE_FORBIDDEN_TOP`).
 pub const CEVRIMDISI_HESAP_DOSYASI: &str = "auth_offline.bin";
 
-/// Sunucunun bıraktığı silme işareti: `{hesabın özeti: bildirimin anı}` (e-posta / şifre / jeton YOK). Yolu sunucuya
-/// `install::ENV_CEVRIMDISI_SIL` ile verilir, burada okununca kaldırılır.
+/// Sunucunun bıraktığı silme işareti: `{hesabın özeti: bildirimin anı}` (e-posta / şifre / jeton YOK) + pencerede çıkışta `"cikis": an`. Yolu
+/// sunucuya `install::ENV_CEVRIMDISI_SIL` ile verilir, burada okununca kaldırılır.
 pub const SILME_ISARETI_DOSYASI: &str = "auth_offline_revoked.json";
+
+/// İşarette «pencerede çıkış yapıldı» anahtarı (sunucudaki eşi `auth_router._sil_isareti_birak`).
+const CIKIS: &str = "cikis";
 
 /// PBKDF2 tur sayısı (OWASP önerisi). Kayıtta da durur: ileride artarsa eski kayıt kendi turuyla doğrulanır.
 const TUR: u64 = 600_000;
@@ -118,7 +121,7 @@ pub fn eskiyse_sil(install_root: &Path, email: &str, an: i64) {
 
 /// Sunucunun diske bıraktığı silme işaretini uygula, sonra kaldır; kalan geçerli kayıtları döner. Hem 60 sn'lik oturum döngüsünde hem
 /// yerelde açmadan ÖNCE koşar: bildirimden hemen sonra sunucu da bilgisayar da kapansa eski şifre açmaz. Kayıt diskten silinemezse
-/// işaret kalır (sonraki okumada yeniden denenir), hesap yine açılmaz.
+/// işaret kalır (sonraki okumada yeniden denenir), hesap yine açılmaz. Çıkış da yazılıysa işareti yalnız `cikisi_uygula` harcar.
 pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
     let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
     let mut v = oku(install_root);
@@ -127,10 +130,22 @@ pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
     let anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
     let once = v.len();
     v.retain(|k| !anlar.get(&ozet_adi(&k.email)).is_some_and(|an| k.an <= *an));
-    if v.len() == once || yaz(install_root, &v) {
+    if !anlar.contains_key(CIKIS) && (v.len() == once || yaz(install_root, &v)) {
         let _ = std::fs::remove_file(&isaret);
     }
     v
+}
+
+/// Pencerede çıkış diskteki işarette yazılıysa onu işaretten düşürür, SONRA `kapat`ı çağırır. Çıkış yazılı değilse, işaret yoksa ya da
+/// okunamıyorsa hiçbir şey yapılmaz: çökme ve bozuk dosya oturumu düşürmez. Düşürülemeyen işaret de uygulanmaz (her okumada yeni girişi silerdi).
+pub fn cikisi_uygula(install_root: &Path, kapat: impl FnOnce()) {
+    let isaret = install_root.join(SILME_ISARETI_DOSYASI);
+    let Ok(ham) = std::fs::read(&isaret) else { return };
+    let mut anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
+    if anlar.remove(CIKIS).is_some() && std::fs::write(&isaret, serde_json::json!(anlar).to_string()).is_ok() {
+        kapat();
+        isaretleri_uygula(install_root);
+    }
 }
 
 /// Hesabın işaretteki adı (sunucudaki eşi `auth_router._sil_isareti_birak`).
@@ -234,6 +249,39 @@ mod tests {
         eskiyse_sil(r, "b@k.tr", 100);
         assert!(!yol(r).exists(), "son hesap gidince dosya kaldı");
         sil(r, "b@k.tr"); // kayıt yokken de güvenli
+    }
+
+    /// 147U/2: diskteki çıkış yalnız bir kez uygulanır. İşaret yok / bozuk / yalnız şifre değişikliği / yazılamıyor → oturuma dokunulmaz.
+    #[test]
+    fn KRITIK_147U_2_cikis_isareti_BIR_KEZ_uygulanir_belirsizlikte_UYGULANMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let isaret = r.join(SILME_ISARETI_DOSYASI);
+        let vet = ozet_adi("vet@klinik.com");
+        let uygula = || {
+            let mut kez = 0;
+            cikisi_uygula(r, || kez += 1);
+            kez
+        };
+        assert_eq!(uygula(), 0, "işaret yokken çıkış uygulandı");
+        for icerik in ["bozuk".to_string(), r#"{"cikis":"#.into(), "[]".into(), format!("{{\"{vet}\":100}}")] {
+            std::fs::write(&isaret, &icerik).unwrap();
+            assert_eq!(uygula(), 0, "{icerik}");
+            assert_eq!(std::fs::read_to_string(&isaret).unwrap(), icerik, "çıkış yazmayan işarete dokunuldu");
+        }
+        assert!(kaydet(r, "vet@klinik.com", "A-1", 100));
+        std::fs::write(&isaret, format!("{{\"{vet}\":100,\"cikis\":100}}")).unwrap();
+        assert!(!dogrula(r, "vet@klinik.com", "A-1") && isaret.exists(), "çıkış uygulanmadan işaret harcandı");
+        let salt_okunur = |acik: bool| {
+            let mut p = std::fs::metadata(&isaret).unwrap().permissions();
+            p.set_readonly(acik);
+            std::fs::set_permissions(&isaret, p).unwrap();
+        };
+        salt_okunur(true);
+        assert_eq!(uygula(), 0, "düşürülemeyen işaret her okumada yeni girişi silerdi");
+        salt_okunur(false);
+        assert_eq!((uygula(), uygula()), (1, 0));
+        assert!(!isaret.exists() && oku(r).is_empty());
     }
 
     /// 2.4.5 #2 ÖNCE-KIRMIZI: sunucu bildirimden sonra çökse de diskteki işaret hesabı kapatır (döngü beklenmeden, açma anında) ve kalkar.

@@ -328,7 +328,7 @@ mosquitto'yu yeniden başlatır) yardımcı süreçler kapatılır. Sebep: backe
       `PEMFVetClient.exe` · `runtime\` (backend) · `ai_models\` (profil katmanı) ·
       `cache\` · `installed_packages.json` · `installed_profiles.json` · `install_id.txt` ·
       `auth_session.bin` · `auth_offline.bin` (2.4.5: çevrimdışı açma kaydı, şifre içermez) ·
-      `auth_offline_revoked.json` (sunucunun o kaydı silme işareti; başlatıcı uygulayınca kalkar, çoğu zaman yoktur).
+      `auth_offline_revoked.json` (sunucunun o kaydı silme işareti, pencerede çıkışı da yazar; başlatıcı uygulayınca kalkar, çoğu zaman yoktur).
       ⚠️ **Yükseltmede DOKUNULMAYACAKLAR:** `installed_packages.json` (dokunulursa paketler
       yeniden indirilir — bellek `pemf-yerel-test-kurulumu-yayinsiz`), `install_id.txt`,
       `auth_session.bin` (oturum düşer), `auth_offline.bin` (hesap internetsiz açılmaz).

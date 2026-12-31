@@ -121,8 +121,9 @@ _SIL_DOSYASI_ENV = "PEMF_CEVRIMDISI_SIL_DOSYASI"
 _sil_dosyasi_lock = threading.Lock()
 
 
-def _sil_isareti_birak(eposta: str) -> None:
-    """Dosya `{hesabın özeti: an}` taşır (e-posta, şifre, jeton YOK). Yol yoksa (eski başlatıcı) iş yok; yazılamazsa çıkış yine olur."""
+def _sil_isareti_birak(eposta: str, cikis: bool = False) -> None:
+    """Dosya `{hesabın özeti: an}` taşır (e-posta, şifre, jeton YOK); çıkışta ayrıca `"cikis": an` — başlatıcı «Beni hatırla» kaydını yalnız
+    onu görünce siler (şifre değişikliği silmez). Yol yoksa (eski başlatıcı) iş yok; yazılamazsa çıkış yine olur."""
     yol = os.environ.get(_SIL_DOSYASI_ENV, "").strip()
     if not (yol and eposta):
         return
@@ -133,7 +134,8 @@ def _sil_isareti_birak(eposta: str) -> None:
                 isaret = json.load(f)
         except (OSError, ValueError):
             isaret = None
-        isaret = (isaret if isinstance(isaret, dict) else {}) | {ozet: int(_time.time())}
+        yeni = dict.fromkeys([ozet, "cikis"] if cikis else [ozet], int(_time.time()))
+        isaret = (isaret if isinstance(isaret, dict) else {}) | yeni
         try:
             with open(yol + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(isaret, f)
@@ -249,14 +251,15 @@ async def _clear_desktop_session(request: Request):
     ⚠️ 2026-10-18 (auth_session.bin kaybı, sahip kararı): çıkış İŞARETİ bırakılır — sonraki GET `{"cikis": true}` döner
     (jeton YOK). Launcher'ın çekme döngüsü bunu görüp kendi "Beni hatırla" kaydını HEMEN siler; eskiden boş devri `{}`
     "oturum yok" sayıp yok sayıyor, ölü jeton diskte kalıyor ve sonraki açılışta kayıt SESSİZCE siliniyordu. Yeni devir
-    (POST) sözlüğü baştan kurar → işaret kalkar. Backend yeniden başlarsa işaret de gider (`{}` ≠ çıkış).
+    (POST) sözlüğü baştan kurar → işaret kalkar. Backend yeniden başlarsa bellekteki işaret gider (`{}` ≠ çıkış), diskteki kalır
+    (`_sil_isareti_birak`): sunucu başlatıcı okumadan çökse de çıkan kişi içeride kalmaz.
     2.4.5 #40: çıkış yapan hesap internetsiz de açılmasın diye adı `cevrimdisi_sil` ile bırakılır (yeni devir onu düşürmez)."""
     if _desktop_forbidden(request):
         return _desktop_403()
     with _desktop_lock:
         cikan = str(_desktop_session.get("email") or "").strip()
         _desktop_yaz({"cikis": True}, cikan)
-    await asyncio.to_thread(_sil_isareti_birak, cikan)
+    await asyncio.to_thread(_sil_isareti_birak, cikan, True)
     return {"ok": True}
 
 
