@@ -5286,7 +5286,6 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 "Seans başlatma İPTAL: enerjilemeden önce durdurma algılandı (bobinler açılmadı)."
             )
             await asyncio.to_thread(_iptal_seans_satirini_kapat, sid)
-            _suren_bobinleri_yeniden_kaydet(_suren_bobinler)
             return {"status": "cancelled", "message": ceviri.t("seans.mesaj.baslatmaDurduruldu")}
         if _erken_engel:
             logging.getLogger(__name__).warning(
