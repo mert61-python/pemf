@@ -25,7 +25,7 @@ ETIKET = {
     ("kart_zaman_asimi", "en"): "Emergency Stopped (board safety timeout)",
     ("kart_koptu", "tr"): "Acil Durduruldu (kart bağlantısı koptu)",
     ("kart_koptu", "en"): "Emergency Stopped (board connection lost)",
-    ("operator_acil", "tr"): "Acil Durduruldu (operatör)",
+    ("operator_acil", "tr"): "Acil Durduruldu (kullanıcı)",
     ("operator_acil", "en"): "Emergency Stopped (operator)",
 }
 

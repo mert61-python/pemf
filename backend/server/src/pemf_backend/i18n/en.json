@@ -938,6 +938,7 @@
     },
     "hata": {
       "adBirdenCokHasta": "The report was not created: more than one patient has this name, so their sessions would be mixed. On the History screen, select only the sessions of the patient you want and create the report there.",
+      "hastaninSeansiYok": "This patient has no recorded sessions. The report can be created after the first session.",
       "aiKaydiSecilmedi": "No records were selected to delete.",
       "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "csvKaydedilemedi": "Could not write the file to the Reports folder. Check that the disk has free space and try again.",
@@ -972,6 +973,14 @@
       "bulunamadi": "Session or position entry not found — refresh the list and try again.",
       "gecersiz": "Invalid sensor position: left, front and height must be numbers between 0 and 100 cm (choose \"Free\" if the position is unknown); the note may be at most 200 characters.",
       "zamanDisi": "The position's start time must be within the session's start–end range."
+    },
+    "tepki": {
+      "endiseli": "Anxious",
+      "hareketEtti": "Moved around",
+      "rahatsizlik": "Discomfort",
+      "sakinlesti": "Calmed",
+      "tepkiYok": "No reaction",
+      "uyudu": "Slept"
     }
   },
   "guncelleme": {
@@ -1038,6 +1047,7 @@
     "cokIstek": "Too many requests, please wait a moment",
     "diskDolu": "The disk is full, so nothing was saved. Free up space on the computer and try again.",
     "gecersizIstek": "The request data is invalid.",
+    "istekOkunamadi": "The request could not be read. Update your app and try again.",
     "klasoreYazilamiyor": "Could not write to the data folder, so nothing was saved. Close and reopen the program; if this continues, the folder may be write-protected. Contact support.",
     "sureEnAzBirDakika": "The duration must be a whole number of at least 1 minute. The session did not start."
   },

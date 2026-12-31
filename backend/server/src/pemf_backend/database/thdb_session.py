@@ -753,7 +753,7 @@ class SeansKarisimi:
                 kimlikler.append(int(x))
             except (TypeError, ValueError):
                 continue
-        kimlikler = sorted({k for k in kimlikler if k <= MAX_ROW_ID})  # daha büyüğü hiçbir kayda ait olamaz
+        kimlikler = sorted({k for k in kimlikler if abs(k) <= MAX_ROW_ID})  # daha büyüğü hiçbir kayda ait olamaz
         if not kimlikler:
             return {}
         yer = ",".join("?" for _ in kimlikler)

@@ -41,6 +41,10 @@ class NoMedia(ValueError):
         self.kind = kind
 
 
+class NoSessions(ValueError):
+    """Hasta raporu istendi ama bu hastanın kayıtlı seansı yok."""
+
+
 class AmbiguousPatient(ValueError):
     """Yalnız adla istenen hasta raporu, bu adı birden çok hasta taşıdığı için hazırlanmadı."""
 
@@ -88,6 +92,8 @@ def as_http(e: BaseException) -> HTTPException | None:
         return HTTPException(status_code=413, detail=ceviri.t("ai.hata.dosyaBuyuk", sinir=e.limit))
     if isinstance(e, DamagedFile):
         return HTTPException(status_code=422, detail=ceviri.t("ai.hata.dosyaBozuk"))
+    if isinstance(e, NoSessions):
+        return HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.hastaninSeansiYok"))
     if isinstance(e, AmbiguousPatient):
         return HTTPException(status_code=409, detail=ceviri.t("gecmis.hata.adBirdenCokHasta"))
     if (weight := _missing_weight(e)) is not None:

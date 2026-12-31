@@ -74,8 +74,8 @@ def test_temp_file_is_open_new_and_named_as_asked(tmp_path):
     paths = []
     for _ in range(3):
         fd, path = new_temp_file(tmp_path, prefix=".a-", suffix=".x")
-        with os.fdopen(fd, "wb") as f:
-            f.write(b"a\nb")
+        os.write(fd, b"a\nb")  # `fdopen` satır sonunu kendisi korur; ham yazıda bayrak korur
+        os.close(fd)
         assert Path(path).read_bytes() == b"a\nb", "satır sonu değişti"
         paths.append(path)
     assert len(set(paths)) == 3 and all(Path(p).name.startswith(".a-") and p.endswith(".x") for p in paths)

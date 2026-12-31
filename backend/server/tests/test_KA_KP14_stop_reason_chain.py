@@ -16,7 +16,10 @@ import pytest
 from pemf_testkit import cross as capraz
 from pemf_testkit.csv_rows import csv_rows
 
-ZINCIR = {"tr": "Durduruldu (plaka kaydı → operatör durdurdu)", "en": "Stopped (plate moved → stopped by the operator)"}
+ZINCIR = {
+    "tr": "Durduruldu (plaka kaydı → kullanıcı durdurdu)",
+    "en": "Stopped (plate moved → stopped by the operator)",
+}
 YALIN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}
 
 

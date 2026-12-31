@@ -51,7 +51,7 @@ except ImportError:
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.removed_value import is_removed, name_text, note_text
 from pemf_backend.common.turkish_text import arama_katla
-from pemf_backend.common.user_errors import AmbiguousPatient
+from pemf_backend.common.user_errors import AmbiguousPatient, NoSessions
 from pemf_backend.database import patient_identity
 from pemf_backend.database import profile as profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
@@ -673,6 +673,8 @@ class PDFReportGenerator:
             self._add_patient_treatment_history(story, patient_sessions)
             self._add_footer(story, arastirma=arastirma)
             return self._build_pdf(story, output_path, "Hasta raporu")
+        except (NoSessions, AmbiguousPatient):
+            raise  # arıza değil: ucun yanıtı nedenini yazar
         except Exception as e:
             self.logger.error(f"Hasta raporu oluşturma hatası: {e}")
             raise
@@ -794,7 +796,7 @@ class PDFReportGenerator:
             or arama_katla((s.get('patient_name') or '') + ' ' + (s.get('patient_surname') or '')) == _hedef
         ]
         if not patient_sessions:
-            raise ValueError(f"'{patient_name}' adlı hasta için seans bulunamadı")
+            raise NoSessions(f"'{patient_name}' adlı hasta için seans bulunamadı")
         if not patient_uuid:
             owners = {s["patient_uuid"] for s in patient_sessions if s.get("patient_uuid")}
             if len(owners | patient_identity.registered_with_name(patient_name)) > 1:

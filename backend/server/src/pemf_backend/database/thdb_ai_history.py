@@ -24,6 +24,8 @@ import json
 from datetime import datetime
 from typing import Dict, List, Optional
 
+from pemf_backend.common.row_id import MAX_ROW_ID
+
 
 class AiGecmisiKarisimi:
     # ---- AI Analiz Geçmişi (profesyonel detaylı kayıt; SQLCipher-şifreli → KVKK-güvenli) ----
@@ -208,6 +210,8 @@ class AiGecmisiKarisimi:
         with self._get_connection() as conn:
             try:
                 for kimlik in analysis_ids:
+                    if abs(int(kimlik)) > MAX_ROW_ID:  # hiçbir kayda ait olamaz
+                        continue
                     imlec = conn.execute(
                         "DELETE FROM ai_analyses WHERE id = ? AND LOWER(operator_email) = ?", (int(kimlik), sahip)
                     )

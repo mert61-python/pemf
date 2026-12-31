@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager  # audit B-2.2: on_event yerine lifes
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -29,7 +30,7 @@ from pemf_backend.api.settings_router import router as settings_router
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common import user_errors
 from pemf_backend.common.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
-from pemf_backend.common.row_id import RowId
+from pemf_backend.common.row_id import BodyRowId, QueryNumber, RowId
 from pemf_backend.device import (
     estop_latch,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
     live_state,  # audit B-2.2: canlı-durum (WS/live-state) çekirdeği ayrı modülde
@@ -592,6 +593,18 @@ async def _validation_exception_handler(request: Request, exc: RequestValidation
     else:
         detail = ceviri.t("hata.gecersizIstek", dil=dil)
     return JSONResponse(status_code=422, content={"detail": detail, "errors": errors})
+
+
+#: FastAPI'nin, gövdesini hiç okuyamadığı istekteki sabit iletisi (UTF-8 olmayan metin).
+_UNREADABLE_BODY = "There was an error parsing the body"
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """YT-15: çatının İngilizce iletisi isteği yapanın dilinde; uçların kendi hataları aynen."""
+    if exc.detail == _UNREADABLE_BODY:
+        exc = HTTPException(exc.status_code, ceviri.t("hata.istekOkunamadi", dil=ceviri.istekten_dil(request)))
+    return await http_exception_handler(request, exc)
 
 
 #: CSP'de «hiçbir kaynak».
@@ -7404,7 +7417,7 @@ async def log_ai_result(payload: AiLogPayload, request: Request):
 
 
 class AiReviewPayload(BaseModel):
-    analysis_id: int
+    analysis_id: BodyRowId
     status: str = ""  # approved | rejected | corrected
     note: str = ""  # red gerekçesi ya da hekimin düzeltilmiş teşhisi
     reviewed_by: str = ""  # karar veren hekimin e-postası
@@ -7494,7 +7507,7 @@ async def get_ai_log(
     limit: int = 50,
     module_id: str = "",
     patient_name: str = "",
-    before_id: int = 0,
+    before_id: QueryNumber = 0,
     patient_id: str = "",
 ):
     """AI analiz geçmişini döndürür (yeni önce). Filtre: modül / hasta / keyset-pagination.
@@ -7602,7 +7615,7 @@ def _enforce_privileged(request: Request) -> None:
 class AiLogDeletePayload(BaseModel):
     """Tekil silme. `operator_email` doluysa yalnız O KİŞİYE ait kayıt silinebilir."""
 
-    id: int
+    id: BodyRowId
     operator_email: str = ""
 
 

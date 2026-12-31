@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from pemf_backend.common import translate as ceviri
-from pemf_backend.common.row_id import RowId
+from pemf_backend.common.row_id import BodyRowId, RowId
 
 router = APIRouter(tags=["session"])
 
@@ -36,7 +36,7 @@ class SessionNotesPayload(BaseModel):
     operator_email: str = ""  # klinik-içi sahiplik (eski alan; D1.78'den beri yeni satır AÇILMAZ)
     #: D1.66 (B-1.2): notun yazılacağı seansın DB kimliği (`/api/session/start` yanıtı `session.db_session_id`).
     #: Eski istemci (APK 2.3.34) göndermez → geriye uyum dalı (`_not_hedefi`).
-    session_id: int | None = None
+    session_id: BodyRowId | None = None
 
 
 @router.get("/api/session/active")
