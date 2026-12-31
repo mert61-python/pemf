@@ -164,10 +164,10 @@ def remove_patient(patient_id: str, request: Request):
     db = get_patient_database()
     # ⚠️ D2.72 (Y92): kayıtlı operatörlü cihazda yalnız KENDİ kaydı, kimlik jetondan (bkz. security/delete_auth.py).
     # Kapı: backend/server/tests/test_delete_owner_from_token_D272_Y92.py.
-    from pemf_backend.security.delete_auth import sahiplik_kapisi
+    from pemf_backend.security.delete_auth import sahiplik_kapisi, yok_hatasi
 
     sahipler = db.operator_sahipleri([patient_id])
-    sahiplik_kapisi(request, sahipler, olay="patient.delete", scope=f"id={patient_id}")
+    sahiplik_kapisi(request, sahipler, olay="patient.delete", scope=f"id={patient_id}", tek=True)
     # Denetim izi (2026-08-09, Tier 3): hasta kaydı silmek geri dönüşsüzdür ve KVKK "unutulma
     # hakkı"nın karşılığıdır — talebin yerine getirildiğinin kanıtı da gerekir. Hasta ADI
     # YAZILMAZ; iz, sildiği verinin ikinci bir kopyası olamaz.
@@ -179,7 +179,7 @@ def remove_patient(patient_id: str, request: Request):
     # Kapı: backend/server/tests/test_patient_delete_missing_404_Y108.py
     if str(patient_id) not in sahipler:
         _iz.kimlikli_yaz(request, "patient.delete", scope=f"id={patient_id}", item_count=0, outcome="bulunamadi")
-        raise HTTPException(status_code=404, detail=ceviri.t("hasta.hata.bulunamadi"))
+        raise yok_hatasi(request, "hasta.hata.bulunamadi")
     success = db.delete_patient(patient_id)
     _iz.kimlikli_yaz(
         request,
@@ -231,7 +231,7 @@ def remove_patients_bulk(request: Request, payload: BulkDeletePayload):
     db = get_patient_database()
     if not db:
         raise HTTPException(status_code=500, detail="Patient DB not initialized")
-    # ⚠️ D2.72 (B-6.26 · Y92 · Y104): seçimde BAŞKA (kayıtlı) hekimin kaydı varsa HİÇBİRİ silinmez (403); sahipsiz silinir; kimliksiz 428.
+    # ⚠️ D2.72 (B-6.26 · Y92 · Y104): seçimde BAŞKA (kayıtlı) hekimin kaydı varsa HİÇBİRİ silinmez (404); kimliksiz 428.
     # Eskiden yalnız onay dizesine bakılıyordu — "Tüm Klinik → Tümünü Seç → Sil" kliniğin kayıtlarını siliyordu
     # (araştırma profili kendisine kapatılan "Tümünü Sil"i böyle dolanıyordu). Kural 2: operatörsüz klinik kısıtsız.
     from pemf_backend.security.delete_auth import sahiplik_kapisi

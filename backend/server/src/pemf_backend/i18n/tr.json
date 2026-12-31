@@ -938,6 +938,7 @@
       "diskKritikOnek": "Disk boş alanı kritik",
       "gecersizSessionIds": "Geçersiz session_ids",
       "geriYukleme": "Seans geçmişi okunurken bu cihazda geri yükleme yapıldı ya da sürüyor — tutarsız dosya OLUŞTURULMADI. Geri yükleme bitince dışa aktarmayı yeniden başlatın.",
+      "hastaSeansiYok": "Bu hastanın seans kaydı bulunamadı; rapor hazırlanmadı.",
       "islemBasarisiz": "İşlem başarısız",
       "kayitYokYetkisiz": "Kayıt bulunamadı veya silme yetkiniz yok.",
       "seansSuruyor": "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",
@@ -1362,7 +1363,8 @@
   "silme": {
     "kimliksiz": "Hekim seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
     "yabanci_one": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
-    "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
+    "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
+    "yokYaDaSizinDegil": "Kayıt bulunamadı ya da size ait değil (zaten silinmiş olabilir; listeyi yenileyin). Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz; başka hekimin kaydını ve sahipsiz kaydı cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
   },
   "simulasyon": {
     "neden": {

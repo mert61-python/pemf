@@ -938,6 +938,7 @@
       "diskKritikOnek": "Free disk space is critical",
       "gecersizSessionIds": "Invalid session_ids",
       "geriYukleme": "A restore was performed on this device while the session history was being read, or one is in progress — no inconsistent file was CREATED. Restart the export once the restore has finished.",
+      "hastaSeansiYok": "No session records were found for this patient, so no report was prepared.",
       "islemBasarisiz": "The operation failed",
       "kayitYokYetkisiz": "Record not found or you are not allowed to delete it.",
       "seansSuruyor": "The session is running — the record of an ongoing session cannot be deleted; stop the session first.",
@@ -1362,7 +1363,8 @@
   "silme": {
     "kimliksiz": "Select a veterinarian — to delete, first choose which veterinarian you are from the top bar.",
     "yabanci_one": "From outside the device you can only delete your own records — {{count}} record in the selection belongs to another veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
-    "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted."
+    "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted.",
+    "yokYaDaSizinDegil": "Record not found or not yours (it may already have been deleted; refresh the list). From outside the device you can only delete your own records; delete another veterinarian's record or an unowned one from the device's own screen. Nothing was deleted."
   },
   "simulasyon": {
     "neden": {

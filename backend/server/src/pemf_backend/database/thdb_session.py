@@ -1060,9 +1060,9 @@ class SeansKarisimi:
             self.logger.error(f"update_session_finalized_extras hatasi: {e}")
             raise
 
-    def update_session_notes(self, session_id: int, notes: str):
+    def update_session_notes(self, session_id: int, notes: str) -> bool:
         """
-        Tedavi seansının notlarını güncelle
+        Tedavi seansının notlarını güncelle. Seans yoksa False (hiçbir şey yazılmaz).
 
         Args:
             session_id: Güncellenecek seans ID'si
@@ -1082,7 +1082,8 @@ class SeansKarisimi:
                 )  # Audit P3: end_session ile AYNI `_redact_pii` kuralı (maske yalnız PEMF_MASK_HISTORY_PII=1 + şifresiz DB)
 
                 conn.commit()
-                self.logger.info(f"Seans notları güncellendi: ID {session_id}")
+                self.logger.info(f"Seans notları güncellendi: ID {session_id} ({cursor.rowcount} kayıt)")
+                return cursor.rowcount > 0
 
         except _DB_ERROR as e:
             self.logger.error(f"Seans notları güncelleme hatası: {e}")

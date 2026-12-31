@@ -557,14 +557,14 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     Kapı: backend/server/tests/test_session_delete_trail_404_D243.py.
     """
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.delete_auth import sahiplik_kapisi
+    from pemf_backend.security.delete_auth import sahiplik_kapisi, yok_hatasi
 
     scope = f"id={session_id}"
     sahipler = db.seans_sahipleri([session_id])
-    sahiplik_kapisi(request, sahipler, olay="history.delete", scope=scope)
+    sahiplik_kapisi(request, sahipler, olay="history.delete", scope=scope, tek=True)
     if not sahipler:
         _iz.kimlikli_yaz(request, "history.delete", scope=scope, item_count=0, outcome="bulunamadi")
-        raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
+        raise yok_hatasi(request, "gecmis.hata.seansYok")
     _suren_seans_reddi(request, [session_id], "history.delete", scope)
     # ⚠️ D2.17 (B-3.27): "bu hastanın acil durdurma kaydını ve dozunu kim sildi" — bağlı kayıtların SAYILARI silmeden
     # ÖNCE alınır ve ize girer (içerik değil). Özet okunamazsa silme KISITLANMAZ; iz bunu söyler.
@@ -669,10 +669,13 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
             detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.notDuzenle")),
         )
     try:
-        db.update_session_notes(payload.session_id, payload.notes)
+        yazildi = db.update_session_notes(payload.session_id, payload.notes)
     except Exception as e:
         logger.error(f"Error updating notes for session {payload.session_id}: {e}")
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+    if not yazildi:  # olmayan seansa «kaydedildi» denmez
+        _iz.kimlikli_yaz(request, "history.notes", scope=f"id={payload.session_id}", item_count=0, outcome="bulunamadi")
+        raise HTTPException(status_code=404, detail=ceviri.t("seans.hata.kayitYok"))
     # ⚠️ D2.43 (B-2.10): tıbbi kaydın değişmesi izlenir — kim, hangi seans. İÇERİK YAZILMAZ: not METNİ ize girmez
     # (denetim izi verinin ikinci kopyası olamaz), yalnız notun var olup olmadığı.
     _iz.kimlikli_yaz(
