@@ -14,7 +14,7 @@ import i18n from "i18next";
 import { FIRMA } from "@/config/company";
 import { forgetOfflineSignIn } from "@/services/desktopSession";
 import { AuthRetryableFetchError, isAuthRetryableFetchError } from "@supabase/supabase-js";
-import { createVerifierClient, isWrongCredentials, mapError, supabaseAuth, trimPw } from "@/services/supabaseAuth";
+import { createVerifierClient, isWrongCredentials, mapError, supabaseAuth, tryPasswordForms } from "@/services/supabaseAuth";
 
 /** Supabase istemcisinin kendi zaman aşımı yoktur; yarı açık ağda düğme sonsuza dek dönmesin. */
 export const ACCOUNT_REQUEST_TIMEOUT_MS = 20_000;
@@ -47,17 +47,18 @@ function failureText(error: Failure, fallback: string): string {
 /** `field`: hata hangi kutunun altına yazılır; yoksa düğmenin üstüne. */
 export type PasswordChange = { ok: true } | { ok: false; field?: "current" | "next"; error: string };
 
-export async function changePassword(email: string, currentPassword: string, newPassword: string): Promise<PasswordChange> {
-  const current = trimPw(currentPassword);
-  const next = trimPw(newPassword);
+/** Yeni şifre yazıldığı gibi kaydedilir: baştaki / sondaki boşluğu form reddeder (`authApi.hasEdgeSpace`), burada sessizce kesilmez. */
+export async function changePassword(email: string, currentPassword: string, next: string): Promise<PasswordChange> {
   const verifier = createVerifierClient();
   const tryPassword = (password: string) => attempt(() => verifier.auth.signInWithPassword({ email, password }));
+  let current = currentPassword;
   const save = () => attempt(() => supabaseAuth.auth.updateUser({ password: next, current_password: current }));
   // Başlatıcının internetsiz açma kaydı eski şifreyle kalmasın (#40).
   const changed = (): PasswordChange => { void forgetOfflineSignIn(email); return { ok: true }; };
   let keepSession = false;
   try {
-    const signIn = await tryPassword(current);
+    const { result: signIn, accepted } = await tryPasswordForms(currentPassword, tryPassword);
+    current = accepted;
     if (signIn.error) {
       return isWrongCredentials(signIn.error.message ?? "")
         ? { ok: false, field: "current", error: i18n.t("hesap.sifre.hata.mevcutHatali") }
@@ -124,7 +125,7 @@ export async function deleteAccount(email: string, password: string, mayProceed:
   const verifier = createVerifierClient();
   let deleted = false;
   try {
-    const signIn = await attempt(() => verifier.auth.signInWithPassword({ email, password: trimPw(password) }));
+    const { result: signIn } = await tryPasswordForms(password, (p) => attempt(() => verifier.auth.signInWithPassword({ email, password: p })));
     if (signIn.error) {
       return isWrongCredentials(signIn.error.message ?? "")
         ? { deleted: false, onPassword: true, error: i18n.t("hesap.sil.hata.sifreHatali") }

@@ -31,6 +31,12 @@ it.each<[Partial<KartGuncelleme>, string, string]>([
   expect(shown(plan)).toEqual([tone, text]);
 });
 
+it.each([null, INCOMPATIBLE, { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" }])("KRİTİK #Z4: yazma asılı kaldıysa kilidin nasıl açılacağı yazar (kart kimliği %j)", (compat) => {
+  expect(shown({ durum: "basarisiz", eylem: "yeniden_baslat" }, compat)).toEqual([
+    "sari", "Kart yazılımı güncellenemedi. Bilgisayar yeniden başlatılana dek seans başlatılamaz; sorun sürerse teknik desteği arayın.",
+  ]);
+});
+
 it("KRİTİK: söylenecek bir şey yoksa bant yok (uyumlu, durum yok, tanınmayan durum)", () => {
   for (const durum of ["uyumlu", null, undefined, "yeni-durum"] as KartGuncelleme["durum"][]) expect(shown({ durum, eylem: "internet" })).toBeNull();
 });

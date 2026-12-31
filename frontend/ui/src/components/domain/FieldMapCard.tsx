@@ -41,7 +41,7 @@ import { stmBobiniMi } from "@/services/coilVisibility";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -156,6 +156,7 @@ function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | n
   const s = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
   const [width, setWidth] = useState(contentWidth);
+  const { scale } = useDesign();
   const [katman, setKatman] = useState<Katman | "sensor">("taban");
   const [secili, setSecili] = useState<{ satir: number; sutun: number } | null>(null);
   const [genislik, setGenislik] = useState(0);
@@ -181,7 +182,7 @@ function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | n
   const kesitY = harita.kok[1] + iy * harita.adim;
   const sec: KesitHucresi | null = secili ? satirlar[secili.satir]?.[secili.sutun] ?? null : null;
   const en = veri.enYuksek;
-  const columns = width >= TWO_COLUMN_MIN;
+  const columns = width >= TWO_COLUMN_MIN * scale;
   return (
     <View style={[s.body, columns && s.columns]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       <View style={[s.map, columns && s.half]}>

@@ -52,6 +52,8 @@ export interface DesignInput {
 }
 
 export interface Design extends DesignInput {
+  /** Çok geniş ekranın büyütme katı (1 ya da `LARGE_SCALE`): kabın enine bakan eşik yazıyla birlikte büyür. */
+  scale: number;
   type: TypeScale;
   /** Boşluk basamağı 4 · 8 · 12 · 16 · 24 · 32. */
   space: { xs: number; sm: number; md: number; lg: number; xl: number; xxl: number };
@@ -69,6 +71,7 @@ export function getDesign({ phone, owner, large }: DesignInput): Design {
     phone,
     owner,
     large,
+    scale: k,
     type: {
       small: px(base.small),
       body: px(base.body),

@@ -69,6 +69,7 @@ def _kayit(anahtar: int, an: float) -> dict:
             _kayitlar.pop(next(iter(_kayitlar)))
         k = {
             "toplam_s": 0.0,
+            "kesikten_sonra_s": 0.0,  # #Z3: toplamın, kart bobinleri kestikten sonraki payı
             "enerji_basi": None,  # bobinler sürülüyorsa son sürüş döneminin başı
             "bos_basi": an,  # sürülmüyorsa ne zamandır (bekleme tavanı)
             "son_durma": None,  # son STOP'un anı
@@ -91,10 +92,12 @@ def _donem_s(k: dict, an: float) -> float:
     return max(0.0, an - k["enerji_basi"])
 
 
-def _durdur(k: dict, an: float) -> None:
+def _durdur(k: dict, an: float, kesti: float | None = None) -> None:
     k["son_durma"] = an
     if k["enerji_basi"] is not None:
         k["toplam_s"] += _donem_s(k, an)
+        if kesti is not None:
+            k["kesikten_sonra_s"] += _donem_s(k, an) - _donem_s(k, min(an, kesti))
         k["enerji_basi"] = None
         k["bos_basi"] = an
 
@@ -128,12 +131,14 @@ def surdu(db_sid, an: float | None = None) -> None:
             k["enerji_basi"] = an
 
 
-def bobinler_durdu(an: float | None = None) -> None:
-    """BG60: STM bobinlerine STOP gitti (hangi yoldan olursa) → sürüş süresi durur. Neden / durum yazmaz, kayıt AÇMAZ; yinelenebilir."""
+def bobinler_durdu(an: float | None = None, kesti: float | None = None) -> None:
+    """BG60: STM bobinlerine STOP gitti (hangi yoldan olursa) → sürüş süresi durur. Neden / durum yazmaz, kayıt AÇMAZ; yinelenebilir.
+    `kesti` (2.4.5 #Z3): kart bobinleri STOP'tan önce kendisi kestiyse o an. Aradaki süre KAYITTAN düşer; süre sınırına sayılmayı sürdürür
+    (düşseydi süresi dolan seans "daha süre var" diye bitmezdi)."""
     an = time.monotonic() if an is None else an
     with _kilit:
         for k in _kayitlar.values():
-            _durdur(k, an)
+            _durdur(k, an, kesti)
 
 
 def yokla(an: float | None = None) -> None:
@@ -218,7 +223,7 @@ def kapanis_duzeltmesi(db_sid, durum: str, an: float | None = None) -> dict | No
         k = _kayitlar.pop(a, None)
     if k is None:
         return None
-    surus_s = k["toplam_s"] + _donem_s(k, an)
+    surus_s = k["toplam_s"] - k["kesikten_sonra_s"] + _donem_s(k, an)
     kod = str(durum or "").lower()
     duzelt = kod in _DUZELTILEN_DURUMLAR
     durmus = (

@@ -208,7 +208,7 @@ describe("GA FieldMapCard", () => {
 
   it("harita ile değerler kabın ÖLÇÜLEN enine göre yan yana ya da alt alta durur (tasarım s. 26)", () => {
     mockCtx.alanHaritasi = harita();
-    const u = render(<FieldMapCard />);
+    let u = render(<FieldMapCard />);
     ac(u);
     const direction = (width: number) => {
       fireEvent(u.getByText(t("kontrol.alanHaritasi.yon.arka")), "layout", { nativeEvent: { layout: { width, height: 10, x: 0, y: 0 } } });
@@ -217,5 +217,13 @@ describe("GA FieldMapCard", () => {
       return null;
     };
     expect([direction(900), direction(420), direction(560)]).toEqual(["row", "column", "row"]);
+    // #Z13: 2560 px'lik ekranda yazı 1,35 kat büyür, eşik de.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- useWindowDimensions tembel getter: yalnız modül nesnesinde casuslanır
+    const size = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 2560, height: 1440, scale: 1, fontScale: 1 });
+    u.unmount();
+    u = render(<FieldMapCard />);
+    ac(u);
+    expect([direction(592), direction(756)]).toEqual(["column", "row"]);
+    size.mockRestore();
   });
 });

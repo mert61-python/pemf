@@ -77,6 +77,32 @@ def test_KRITIK_baslatici_okumadan_gelen_ikinci_hesap_birinciyi_DUSURMEZ_bozuk_i
     assert set(json.loads((kok / "isaret.json").read_text(encoding="utf-8"))) == {_ozet("c@k.tr")}
 
 
+@pytest.mark.parametrize("islem", ["okuma", "yazma"])
+def test_KRITIK_Z4_baslatici_isareti_OKURKEN_gelen_bildirim_bekler_iki_hesap_da_KALIR(c, kok, monkeypatch, islem):
+    """2.4.5 #Z4: başlatıcı okurken dosyayı kapalı tutar (kaybolan bildirim olmasın diye). Sunucu bekleyip yeniden dener; okunamayan işareti
+    «yok» sayıp üstüne yazmaz."""
+    from pemf_backend.api import auth_router
+
+    c.post(UC, json={**JETONLU, "cevrimdisi_sil": "a@k.tr"})
+    kapali = [PermissionError(13, "kapali")] * 3
+
+    def _once_kapali(gercek, kosul):
+        def _cagir(*a, **k):
+            if kapali and kosul(a):
+                raise kapali.pop()
+            return gercek(*a, **k)
+
+        return _cagir
+
+    if islem == "okuma":
+        monkeypatch.setattr(auth_router, "open", _once_kapali(open, lambda a: len(a) == 1), raising=False)
+    else:
+        monkeypatch.setattr(auth_router.os, "replace", _once_kapali(auth_router.os.replace, lambda _a: True))
+    c.post(UC, json={**JETONLU, "cevrimdisi_sil": "b@k.tr"})
+    assert not kapali, "aparat: dosya hiç kapalı görülmedi"
+    assert set(json.loads((kok / "isaret.json").read_text(encoding="utf-8"))) == {_ozet("a@k.tr"), _ozet("b@k.tr")}
+
+
 def test_KARSIT_yol_verilmemisse_ya_da_YAZILAMIYORSA_cikis_yine_OLUR_gunluk_hesabi_soylemez(
     c, kok, monkeypatch, caplog
 ):

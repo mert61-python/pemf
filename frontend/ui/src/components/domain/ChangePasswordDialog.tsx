@@ -17,8 +17,7 @@ import { TextField } from "@/components/ui/TextField";
 import { useToast } from "@/components/ui/ToastProvider";
 import { closeAfterTapGuard } from "@/hooks/useTapGuard";
 import { changePassword } from "@/services/accountSecurity";
-import { isPasswordValid } from "@/services/authApi";
-import { trimPw } from "@/services/supabaseAuth";
+import { hasEdgeSpace, isPasswordValid } from "@/services/authApi";
 import { useAcikForm } from "@/tutorial/openForm";
 
 type Field = "current" | "next" | "repeat";
@@ -41,7 +40,8 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
     if (sending.current) return;
     const missing: Partial<Record<Field, string>> = {};
     if (!values.current) missing.current = t("hesap.sifre.hata.mevcutYaz");
-    if (!isPasswordValid(values.next)) missing.next = t("giris.hata.sifreKurallari");
+    if (hasEdgeSpace(values.next)) missing.next = t("giris.hata.sifreBosluk");
+    else if (!isPasswordValid(values.next)) missing.next = t("giris.hata.sifreKurallari");
     else if (values.next === values.current) missing.next = t("hesap.sifre.hata.ayniSifre");
     if (!values.repeat) missing.repeat = t("giris.hata.sifreTekrarYaz");
     else if (values.repeat !== values.next) missing.repeat = t("giris.hata.sifrelerEslesmiyor");
@@ -68,8 +68,7 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
       label={label}
       icon={<Lock />}
       value={values[name]}
-      // Giriş ekranıyla AYNI kural: başa / sona sızan boşluk atılır, görülen ile gönderilen aynı olur.
-      onChangeText={(v) => { setValues((o) => ({ ...o, [name]: trimPw(v) })); setErrors({}); setFailure(""); }}
+      onChangeText={(v) => { setValues((o) => ({ ...o, [name]: v })); setErrors({}); setFailure(""); }}
       error={errors[name]}
       editable={!saving}
       secureTextEntry={!visible}

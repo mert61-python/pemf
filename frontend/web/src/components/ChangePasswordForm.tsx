@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { changePassword } from '../lib/accountSecurity'
-import { SIFRE_KURALI, sifreGecerliMi } from '../lib/authErrors'
+import { newPasswordProblem, SIFRE_KURALI } from '../lib/authErrors'
 import PasswordInput from './PasswordInput'
 
 type Field = 'current' | 'next' | 'repeat'
@@ -25,7 +25,8 @@ export default function ChangePasswordForm({ email }: { email: string }) {
     if (sending.current) return
     const missing: Partial<Record<Field, string>> = {}
     if (!values.current) missing.current = t('hesap.sifre.hata.mevcutYaz')
-    if (!sifreGecerliMi(values.next)) missing.next = t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama })
+    const problem = newPasswordProblem(values.next)
+    if (problem) missing.next = problem
     else if (values.next === values.current) missing.next = t('hesap.hata.sifreAyni')
     if (values.repeat !== values.next) missing.repeat = t('hesap.hata.sifrelerEslesmiyor')
     setErrors(missing)
@@ -49,8 +50,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
     <PasswordInput
       testId={`sifre-${name}`} label={label} value={values[name]} error={errors[name]} visible={visible} disabled={busy}
       autoComplete={name === 'current' ? 'current-password' : 'new-password'}
-      // Program giriş ekranı baştaki / sondaki boşluğu atar: yeni şifrede boşluk kalırsa program o şifreyi hiç kabul etmezdi.
-      onChange={(v) => { setValues((o) => ({ ...o, [name]: name === 'current' ? v : v.trim() })); setErrors({}); setFailure(''); setDone(false) }}
+      onChange={(v) => { setValues((o) => ({ ...o, [name]: v })); setErrors({}); setFailure(''); setDone(false) }}
     />
   )
 

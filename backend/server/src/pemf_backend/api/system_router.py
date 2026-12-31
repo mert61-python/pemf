@@ -817,6 +817,7 @@ def get_kpi_summary(request: Request = None):
     bildirmeyen eski istemci bugünkü gibi tüm seansları görür. Bobin kullanımı da aynı seans kümesiyle süzülür."""
     from pemf_backend.api import api_server as _api
     from pemf_backend.database.profile import istek_profili, sqlite_islevleri
+    from pemf_backend.database.thdb_session import ORTALAMA_SURE_SQL, ortalama_dakika
 
     _p = istek_profili(request) if request is not None else None  # doğrudan çağrı (iç okuyucu / test): süzgeç YOK
     _ks, _kp = ("pemf_seans_profil(profil, treatment_mode) = ?", (_p,)) if _p else ("1 = 1", ())
@@ -870,11 +871,10 @@ def get_kpi_summary(request: Request = None):
             stopped = int(cur.fetchone()[0] or 0)
 
             cur.execute(
-                f"SELECT AVG(duration_minutes) FROM treatment_sessions WHERE duration_minutes IS NOT NULL AND {_ks}",
+                f"SELECT {ORTALAMA_SURE_SQL} FROM treatment_sessions WHERE duration_minutes IS NOT NULL AND {_ks}",
                 _kp,
             )
-            _avg = cur.fetchone()[0]
-            avg_dur = round(float(_avg), 1) if _avg is not None else 0.0
+            avg_dur = ortalama_dakika(cur.fetchone()[0])
 
             modes = {}
             for _r in cur.execute(

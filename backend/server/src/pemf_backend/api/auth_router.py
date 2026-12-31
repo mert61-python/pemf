@@ -121,6 +121,21 @@ _SIL_DOSYASI_ENV = "PEMF_CEVRIMDISI_SIL_DOSYASI"
 _sil_dosyasi_lock = threading.Lock()
 
 
+_SIL_DENEME = 20
+
+
+def _isarete_ekle(yol: str, yeni: dict) -> None:
+    """Dosyadaki işarete `yeni`yi ekler (atomik). Okunamayan / yazılamayan dosyada OSError; yok ya da bozuksa baştan yazılır."""
+    try:
+        with open(yol, encoding="utf-8") as f:
+            isaret = json.load(f)
+    except (FileNotFoundError, ValueError):
+        isaret = None
+    with open(yol + ".tmp", "w", encoding="utf-8") as f:
+        json.dump((isaret if isinstance(isaret, dict) else {}) | yeni, f)
+    os.replace(yol + ".tmp", yol)
+
+
 def _sil_isareti_birak(eposta: str, cikis: bool = False) -> None:
     """Dosya `{hesabın özeti: an}` taşır (e-posta, şifre, jeton YOK); çıkışta ayrıca `"cikis": an` — başlatıcı «Beni hatırla» kaydını yalnız
     onu görünce siler (şifre değişikliği silmez). Yol yoksa (eski başlatıcı) iş yok; yazılamazsa çıkış yine olur."""
@@ -128,20 +143,18 @@ def _sil_isareti_birak(eposta: str, cikis: bool = False) -> None:
     if not (yol and eposta):
         return
     ozet = hashlib.sha256(eposta.encode("utf-8", "replace").lower()).hexdigest()
+    yeni = dict.fromkeys([ozet, "cikis"] if cikis else [ozet], int(_time.time()))
     with _sil_dosyasi_lock:
-        try:
-            with open(yol, encoding="utf-8") as f:
-                isaret = json.load(f)
-        except (OSError, ValueError):
-            isaret = None
-        yeni = dict.fromkeys([ozet, "cikis"] if cikis else [ozet], int(_time.time()))
-        isaret = (isaret if isinstance(isaret, dict) else {}) | yeni
-        try:
-            with open(yol + ".tmp", "w", encoding="utf-8") as f:
-                json.dump(isaret, f)
-            os.replace(yol + ".tmp", yol)
-        except OSError as e:
-            logging.warning("internetsiz acilisi silme isareti diske yazilamadi (%s)", type(e).__name__)
+        # #Z4: başlatıcı işareti okuyup silerken dosyayı kapalı tutar (birkaç ms) → iki bildirimden biri kaybolmasın diye beklenir.
+        for kalan in range(_SIL_DENEME, 0, -1):
+            try:
+                _isarete_ekle(yol, yeni)
+                return
+            except OSError as e:
+                if kalan == 1:
+                    logging.warning("internetsiz acilisi silme isareti diske yazilamadi (%s)", type(e).__name__)
+                else:
+                    _time.sleep(0.05)
 
 
 # Bellek hijyeni: yerel de olsa sınırsız gövde kalıcı bir bellek sızıntısı olurdu (backend

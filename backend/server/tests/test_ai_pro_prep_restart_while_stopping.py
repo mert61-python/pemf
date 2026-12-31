@@ -9,8 +9,10 @@ GERÇEK: uçlar, döngü, iş parçacıkları. SAHTE: kamera, konum bulma, model
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
+import traceback
 
 import numpy as np
 import pytest
@@ -100,7 +102,14 @@ def o(monkeypatch):
     ortam.yukleme.izin.set()
     ortam.olcum.izin.set()
     air._ai_hazirlik_durdur_ic()
-    assert _bekle(lambda: Kamera.acik == 0), "test bitince kamera açık kaldı"
+    if not _bekle(
+        lambda: Kamera.acik == 0
+    ):  # yük altında bir kez görüldü, yinelenemedi: bir daha olursa nerede beklediği yazılsın
+        t = air._ai_hazirlik_thread
+        yigin = sys._current_frames().get(t.ident) if t else None
+        pytest.fail(
+            f"test bitince kamera açık kaldı ({Kamera.acik}): {''.join(traceback.format_stack(yigin)) if yigin else t}"
+        )
 
 
 def test_KRITIK_olcum_surerken_durdurulup_yeniden_baslatilan_hazirlik_TEK_kamera_acar(o):

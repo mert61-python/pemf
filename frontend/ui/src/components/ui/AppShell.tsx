@@ -9,6 +9,7 @@ import { useBackKey } from "@/hooks/useBackKey";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
+import { backendBuMakinede } from "@/services/backendPlace";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/pairingState";
@@ -148,6 +149,8 @@ const profilListesi = (t: TFunction) => [
 ];
 
 const SCROLL_THROTTLE_MS = 100;
+/** «Bağlan»a basınca düğmenin beklemede göründüğü süre (yanıt gelirse şerit zaten kalkar). */
+export const RETRY_BUSY_MS = 3000;
 /** Zil rozeti: yazı en çok bu kadar büyür; bir rakamın eni yazı boyunun katı. */
 const BADGE_MAX_ZOOM = 1.1;
 const BADGE_CHAR_WIDTH = 0.65;
@@ -201,6 +204,14 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     return birak;
   }, []);
   useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
+  // Cihazın kendi ekranında (tarayıcı + yerel sunucu) kod ya da Wi-Fi ile çözülecek bir şey yoktur: «Bağlan» doğrudan yeniden dener.
+  const onDeviceScreen = Platform.OS === "web" && backendBuMakinede();
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (!retrying) return;
+    const id = setTimeout(() => setRetrying(false), RETRY_BUSY_MS);
+    return () => clearTimeout(id);
+  }, [retrying]);
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   const signOut = useSignOut();
@@ -624,8 +635,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         )}
         {connectionQuality === "offline" && !eslesmemis && (
           <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : t("kabuk.baglanti.gercekDegil")} action={
-            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.secenekleriAc")}
-              onPress={() => setRehberAcik(true)} testID="conn-banner" />
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={onDeviceScreen ? t("kabuk.baglanti.yenile") : t("kabuk.baglanti.secenekleriAc")}
+              loading={retrying} onPress={() => { if (!onDeviceScreen) return setRehberAcik(true); setRetrying(true); reconnect(); }} testID="conn-banner" />
           } />
         )}
         <DevicePairingGuide

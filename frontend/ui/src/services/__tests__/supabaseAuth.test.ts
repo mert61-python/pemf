@@ -6,8 +6,8 @@
  * sorulduğunda `Mert…` → HTTP 200, `Mert… ` (sonda boşluk) → HTTP 400 çıktı. E-posta trim
  * ediliyordu ama ŞİFRE edilmiyordu. Mobil klavye / pano / şifre yöneticisi şifrenin sonuna
  * sıklıkla boşluk ekler; alanda görünür fark olmadığı için kullanıcı "E-posta veya şifre hatalı"
- * mesajını çözemiyor. Kayıt ve giriş AYNI kuralı uygulamak ZORUNDA — aksi halde boşlukla
- * kaydolan hesap boşluksuz giremez (kalıcı kilitlenme).
+ * mesajını çözemiyor. 2.4.5 #Z1: kesmek de yetmiyordu — eski sitede boşlukla biten şifre koyan kişi
+ * programa hiç giremiyordu. Şifre önce YAZILDIĞI GİBİ, reddedilirse boşluksuz denenir.
  */
 // NOT: jest.mock fabrikaları import'ların ÜSTÜNE hoist edilir → fabrika, dışarıdaki bir `const`
 // henüz BAŞLATILMADAN çalışır ve mock `undefined` olur (çağrı sayısı 0 görünür). Bu yüzden sahte
@@ -41,30 +41,46 @@ beforeEach(() => {
   mockAuth.signUp.mockResolvedValue({ data: { session: null }, error: null });
 });
 
-describe("şifre boşluk kırpma (sessiz giriş hatası)", () => {
-  it("KRİTİK: sondaki boşluk giriş öncesi ATILIR", async () => {
-    await signInUser("op@klinik.com", "Sifre1234 ");
-    expect(mockAuth.signInWithPassword).toHaveBeenCalledWith({
-      email: "op@klinik.com",
-      password: "Sifre1234",
-    });
+describe("şifrenin başındaki / sondaki boşluk (sessiz giriş hatası)", () => {
+  /** Sunucu yalnız `correct`i kabul eder. */
+  const serverAccepts = (correct: string) => mockAuth.signInWithPassword.mockImplementation(async (a: { password: string }) =>
+    (a.password === correct ? { error: null } : { error: { message: "Invalid login credentials" } }) as never);
+  const tried = () => mockAuth.signInWithPassword.mock.calls.map(([a]) => a.password);
+
+  it.each([
+    ["KRİTİK #Z1: şifrenin KENDİSİ boşlukla bitiyor (eski site kaydı)", "Sifre1234 ", "Sifre1234 ", ["Sifre1234 "]],
+    ["boşluğu klavye / pano sona ekledi", "Sifre1234", "Sifre1234 ", ["Sifre1234 ", "Sifre1234"]],
+    ["boşluk başta", "Sifre1234", "  Sifre1234", ["  Sifre1234", "Sifre1234"]],
+    ["İÇ boşluğa dokunulmaz", "iki kelime", " iki kelime\n", [" iki kelime\n", "iki kelime"]],
+    ["boşluk yok", "Sifre1234", "Sifre1234", ["Sifre1234"]],
+  ])("giriş olur: %s", async (_ad, correct, typed, attempts) => {
+    serverAccepts(correct);
+    expect(await signInUser("op@klinik.com", typed)).toEqual({ ok: true });
+    expect(tried()).toEqual(attempts);
   });
 
-  it("baştaki boşluk da atılır", async () => {
-    await signInUser("op@klinik.com", "  Sifre1234");
-    expect(mockAuth.signInWithPassword.mock.calls[0][0].password).toBe("Sifre1234");
+  it.each([
+    ["iki hâli de yanlış", "Yanlis1 ", ["Yanlis1 ", "Yanlis1"]],
+    ["boşluksuz yanlış şifre ikinci kez gönderilmez", "Yanlis1", ["Yanlis1"]],
+    ["yalnız boşluk", "  ", ["  "]],
+  ])("giriş olmaz: %s", async (_ad, typed, attempts) => {
+    serverAccepts("Sifre1234");
+    expect((await signInUser("op@klinik.com", typed)).wrongCredentials).toBe(true);
+    expect(tried()).toEqual(attempts);
   });
 
-  it("İÇ boşluğa DOKUNULMAZ (gerçek parola karakteri olabilir)", async () => {
-    await signInUser("op@klinik.com", " iki kelime ");
-    expect(mockAuth.signInWithPassword.mock.calls[0][0].password).toBe("iki kelime");
+  it("yazım hatası dışındaki hatada (ağ, hız sınırı) ikinci istek gitmez", async () => {
+    for (const message of ["Failed to fetch", "Request rate limit reached", undefined]) {
+      mockAuth.signInWithPassword.mockClear();
+      mockAuth.signInWithPassword.mockResolvedValue({ error: { message } } as never);
+      expect((await signInUser("op@klinik.com", "Sifre1234 ")).ok).toBe(false);
+      expect(tried()).toEqual(["Sifre1234 "]);
+    }
   });
 
-  it("KRİTİK: kayıt ve giriş AYNI kuralı uygular (kilitlenme olmasın)", async () => {
-    await signUpUser("yeni@klinik.com", "Sifre1234 \n");
-    await signInUser("yeni@klinik.com", " Sifre1234");
-    expect(mockAuth.signUp.mock.calls[0][0].password).toBe("Sifre1234");
-    expect(mockAuth.signInWithPassword.mock.calls[0][0].password).toBe("Sifre1234");
+  it("kayıtta şifre sessizce kesilmez: kullanıcının gördüğü gider (boşluğu form reddeder)", async () => {
+    await signUpUser("yeni@klinik.com", "Sifre1234 ");
+    expect(mockAuth.signUp.mock.calls[0][0].password).toBe("Sifre1234 ");
   });
 
   it("e-posta da trim edilir (mevcut davranış korunuyor)", async () => {

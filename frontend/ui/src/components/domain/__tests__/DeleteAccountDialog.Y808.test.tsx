@@ -11,7 +11,6 @@ jest.mock("@/services/accountSecurity", () => ({
 }));
 const mockForget = jest.fn(async (_e: string) => undefined);
 jest.mock("@/services/desktopSession", () => ({ forgetOfflineSignIn: (e: string) => mockForget(e) }));
-jest.mock("@/services/supabaseAuth", () => ({ trimPw: (v: string) => v.trim() }));
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
@@ -112,7 +111,7 @@ it("çift basış ikinci istek göndermez; silinirken pencere kapanmaz", async (
   await type(" Sifre123 ");
   await act(async () => { fireEvent.press(screen.getByTestId("hesap-sil-onayla")); laterPress(); fireEvent.press(screen.getByTestId("hesap-sil-onayla")); });
   expect(mockDelete).toHaveBeenCalledTimes(1);
-  expect(mockDelete.mock.calls[0].slice(0, 2)).toEqual(["a@b.co", "Sifre123"]);
+  expect(mockDelete.mock.calls[0].slice(0, 2)).toEqual(["a@b.co", " Sifre123 "]); // #Z1: yazıldığı gibi; boşluksuzunu servis dener
   expect(isDisabled("hesap-sil-iptal")).toBe(true);
   await backKey();
   expect(onClose).not.toHaveBeenCalled();
