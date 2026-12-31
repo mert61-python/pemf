@@ -5,11 +5,11 @@
  * Python unified_control_window.py'nin React karşılığı.
  * Sekmeler: Otomatik Mod | Manuel Mod | AI Pro
  */
-import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactElement } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import {
-  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, History, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
+  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, History, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
 } from "lucide-react-native";
 import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
@@ -49,7 +49,7 @@ import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRecord, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
 import { CoilTable } from "@/components/domain/CoilTable";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
-import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
+import { apiPost, platformAlert } from "@/services/apiClient";
 import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/stopConfirm";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { useAppNav, type OneriSatiri, type OtomatikAlan, type OtomatikDoz } from "@/context/AppNavContext";
