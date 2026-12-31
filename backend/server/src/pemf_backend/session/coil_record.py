@@ -70,13 +70,10 @@ _records: dict[int, Record] = {}
 _expected = 0
 
 
-def _no_row(*_a):
-    return None
-
-
-_open_row: Callable = _no_row
-_save_plan: Callable = _no_row
-_close_row: Callable = _no_row
+#: `api_server` içe aktarılırken bağlar (`bind`).
+_open_row: Callable
+_save_plan: Callable
+_close_row: Callable
 
 
 def bind(open_row: Callable, save_plan: Callable, close_row: Callable) -> None:

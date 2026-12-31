@@ -334,9 +334,9 @@ def test_eszamanli_ilk_yuklemede_yukleyici_TEK_kez_ikinci_cagri_ayni_nesneyi_ali
     birak = threading.Event()
 
     class _Izleyen(dict):
-        def __contains__(self, k):
-            sonuc = dict.__contains__(self, k)
-            if threading.current_thread().name == "kp-ikinci" and not sonuc:
+        def get(self, k, yoksa=None):
+            sonuc = dict.get(self, k, yoksa)
+            if threading.current_thread().name == "kp-ikinci" and sonuc is None:
                 ikinci_denetledi.set()
             return sonuc
 

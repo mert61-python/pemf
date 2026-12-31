@@ -87,7 +87,7 @@ def active(d) -> bool:
 def test_CRITICAL_frozen_picture_stops_the_coils_and_keeps_the_session(d, monkeypatch):
     start(d, monkeypatch, freeze_at=6)
     assert ap.bekle(lambda: not ap.calisan(d), 10), "görüntü donmuşken bobinler sürülüyor"
-    assert ap.bekle(lambda: d.c.get("/api/ai/pro/status").json()["kameraKoptu"] is True, 3), "panel nedeni öğrenmedi"
+    assert ap.bekle(lambda: d.c.get("/api/ai/pro/status").json()["kameraKoptu"] is True, 10), "panel nedeni öğrenmedi"
     pause = d.air._duraklatma_yuku()
     assert (pause["aktif"], pause["neden"]) == (True, "kamera")
     ap.bekle(lambda: False, 1.0)

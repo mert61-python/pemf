@@ -37,6 +37,7 @@ def acilis(monkeypatch):
     monkeypatch.setattr(ipd, "durum", lambda: "yok")
     monkeypatch.setattr(api_server, "_torch_isit", lambda: None)
     monkeypatch.setattr(ai_router, "ai_service_enabled", lambda: False)
+    monkeypatch.setattr(ai_router, "_yer_ac", lambda _m: None)  # makinenin o anki boş belleği ölçüye karışmasın
     monkeypatch.setattr(ai_router._scratch_bosta, "used", lambda: None)  # 15 dk'lık zamanlayıcı testte kurulmaz
     import importlib.util as iu
 

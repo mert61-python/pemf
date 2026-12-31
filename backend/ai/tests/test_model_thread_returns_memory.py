@@ -6,6 +6,7 @@ import contextvars
 import subprocess
 import sys
 import threading
+import time
 import types
 import weakref
 
@@ -43,7 +44,12 @@ def test_every_job_runs_in_the_same_thread_with_the_callers_context():
     assert len(set(seen)) == 1 and seen[0][0] != threading.get_ident() and seen[0][1:] == (True, "en")
 
 
-def test_first_jobs_that_arrive_together_open_one_thread():
+def test_first_jobs_that_arrive_together_open_one_thread(monkeypatch):
+    def _slow(**kw):
+        time.sleep(0.05)
+        return threading.Thread(**kw)
+
+    monkeypatch.setattr(model_thread, "threading", types.SimpleNamespace(**{**vars(threading), "Thread": _slow}))
     t, gate, seen = ModelThread("model"), threading.Barrier(6), []
 
     def ask():
@@ -116,6 +122,37 @@ def test_new_analysis_stops_the_waiting_rounds(monkeypatch):
     fake = types.SimpleNamespace(empty=order.append)
     model_thread.return_memory(fake, stop=lambda: len(order) >= 3)
     assert order == [1.0, 20_000_000, 1.0]
+
+
+def test_wound_model_is_loaded_warmed_and_run_in_its_own_thread(monkeypatch, tmp_path):
+    """Yükleme ya da analiz istek iş parçacığında koşarsa bırakma belleği geri verdiremez."""
+    import cv2
+    import numpy as np
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as wound
+
+    where = []
+
+    class _Predictor:
+        device = "cpu"
+
+        def __init__(self):
+            where.append(("yükle", threading.current_thread().name, wound._KILIT.locked()))
+
+        def predict(self, *_a, **_k):
+            where.append(("koş", threading.current_thread().name, wound._KILIT.locked()))
+            zeros = ("coverage_ratio", "cell_area_mean", "cell_area_median", "score_mean", "score_min")
+            return {"n_cells": 0, "image_shape": [64, 64], **dict.fromkeys(zeros, 0)}
+
+    monkeypatch.setattr(wound, "_PREDICTOR_CACHE", {})
+    monkeypatch.setattr(wound, "CellSegmentationPredictor", _Predictor)
+    picture = tmp_path / "a.png"
+    cv2.imwrite(str(picture), np.zeros((64, 64, 3), np.uint8))
+    assert wound.scratch_analiz(str(picture))["n_cells"] == 0
+    wound._PREDICTOR_CACHE.clear()
+    assert wound.isit() == "cpu" and wound.scratch_analiz(str(picture))["device"] == "cpu"
+    own = "yara-modeli"
+    assert where == [("yükle", own, True), ("koş", own, True), ("yükle", own, True), ("koş", own, True)]
+    assert not wound._KILIT.locked()
 
 
 _REAL = """
