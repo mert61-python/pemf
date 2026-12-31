@@ -2287,7 +2287,7 @@ async fn auth_offline_ile<O: KomutOrtami>(
     if !tauri::async_runtime::spawn_blocking(move || offline_account::dogrula(&r, &e, &password)).await.unwrap_or(false) {
         return Ok(AuthStatus::cikis_yapildi(true));
     }
-    let acilan = state.session.lock().unwrap().get_or_insert_with(|| auth::Session::cevrimdisi(&email)).email.clone();
+    let acilan = state.session.lock().unwrap().get_or_insert_with(|| auth::Session::cevrimdisi(&offline_account::sade_adres(&email))).email.clone();
     if let Some(port) = calisan_backend_portu_ile(ortam, state, kok).await {
         ortam.oturumu_devret(state, port).await;
     }
@@ -5842,6 +5842,39 @@ Connection: close
             assert_eq!(acilir(), kalir, "{sifre}");
         }
         let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// 147O O-1 ÖNCE-KIRMIZI: Supabase adresi küçük harfe çevirip arar (Go `strings.ToLower`: `İ` → `i`), oturum `ismail@…` ile döner; internetsiz
+    /// açma kaydı YAZILAN `İsmail@…` adıyla saklanıyordu. Çıkışta kayıt silinmiyor, adresi küçük harfle yazan da internetsiz açamıyordu.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_147O_1_buyuk_I_ile_yazilan_adres_CIKISTA_silinir_ve_kucuk_harfle_ACILIR() {
+        let kok = kp5_b4_kok("147o_1");
+        let gir = || {
+            let (o, state) = (Kp6Ortam::default(), AppState::default());
+            *o.giris.lock().unwrap() = Some(Ok(auth::Session { email: "ismail@klinik.tr".into(), ..kp5_b4_oturum("g", 0) }));
+            tauri::async_runtime::block_on(auth_login_ile(&o, &state, kok.clone(), "İsmail@klinik.tr".into(), "parola".into(), false)).ok().unwrap();
+            (o, state)
+        };
+        let _ = gir();
+        let kucuk = offline_account::dogrula(&kok, "ismail@klinik.tr", "parola");
+        let (o3, state3) = (Kp6Ortam::default(), AppState::default());
+        assert_eq!(t245_40_cevrimdisi(&o3, &state3, &kok, "İsmail@klinik.tr", "parola").1, "ismail@klinik.tr", "hesap sunucudakinden başka adla açıldı");
+        let mut kalan = Vec::new();
+        for yol in ["baslatici", "pencere", "sifre_degisti"] {
+            let (o, state) = gir();
+            match yol {
+                "baslatici" => drop(tauri::async_runtime::block_on(auth_logout_ile(&o, &state, kok.clone())).unwrap()),
+                "pencere" => assert!(pencere_cikisini_uygula(&kok, &state.session)),
+                _ => offline_account::eskiyse_sil(&kok, "ismail@klinik.tr", i64::MAX),
+            }
+            let (o2, state2) = (Kp6Ortam::default(), AppState::default());
+            if t245_40_cevrimdisi(&o2, &state2, &kok, "İsmail@klinik.tr", "parola").0 {
+                kalan.push(yol);
+            }
+        }
+        let _ = std::fs::remove_dir_all(&kok);
+        assert!(kucuk && kalan.is_empty(), "küçük harfle açılır={kucuk} · silinmesi gerekirken açılan={kalan:?}");
     }
 
     /// KP-7 A2: auth komutlarının İNCE kabukları (shell.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile

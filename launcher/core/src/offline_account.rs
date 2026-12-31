@@ -48,8 +48,19 @@ pub struct Kayit {
 
 impl Kayit {
     fn hesap_mi(&self, email: &str) -> bool {
-        self.email.eq_ignore_ascii_case(email.trim())
+        self.email == sade_adres(email)
     }
+
+    /// Kayıt `an`daki bildirimden eski mi? Anı şu saatten İLERİDE olan kayıt da eskidir: saat ileriyken yazılmış, sonra saat düzeltilmiş.
+    fn eski_mi(&self, an: i64) -> bool {
+        self.an <= an || self.an > crate::auth::now_unix()
+    }
+}
+
+/// Adresin sunucudaki hâli: kırpılmış, harf harf küçültülmüş (sunucu Go `strings.ToLower`). Türkçe klavyeyle yazılan `İsmail@…` sunucudan
+/// `ismail@…` diye döner; kayıt yazılan adla dursa çıkış ve şifre değişikliği onu bulamazdı.
+pub fn sade_adres(email: &str) -> String {
+    email.trim().chars().filter_map(|c| c.to_lowercase().next()).collect()
 }
 
 pub fn yol(install_root: &Path) -> PathBuf {
@@ -91,7 +102,7 @@ pub fn kaydet(install_root: &Path, email: &str, sifre: &str, simdi: i64) -> bool
     let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
     let mut v = oku(install_root);
     v.retain(|k| !k.hesap_mi(email));
-    v.push(Kayit { email: email.trim().to_string(), tuz, ozet, tur: TUR, an: simdi });
+    v.push(Kayit { email: sade_adres(email), tuz, ozet, tur: TUR, an: simdi });
     v.sort_by_key(|k| std::cmp::Reverse(k.an));
     v.truncate(AZAMI_HESAP);
     yaz(install_root, &v)
@@ -113,7 +124,7 @@ pub fn eskiyse_sil(install_root: &Path, email: &str, an: i64) {
     let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
     let mut v = oku(install_root);
     let once = v.len();
-    v.retain(|k| !(k.hesap_mi(email) && k.an <= an));
+    v.retain(|k| !(k.hesap_mi(email) && k.eski_mi(an)));
     if v.len() != once {
         yaz(install_root, &v);
     }
@@ -129,7 +140,7 @@ pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
     let Ok(ham) = std::fs::read(&isaret) else { return v };
     let anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
     let once = v.len();
-    v.retain(|k| !anlar.get(&ozet_adi(&k.email)).is_some_and(|an| k.an <= *an));
+    v.retain(|k| !anlar.get(&ozet_adi(&k.email)).is_some_and(|an| k.eski_mi(*an)));
     if !anlar.contains_key(CIKIS) && (v.len() == once || yaz(install_root, &v)) {
         let _ = std::fs::remove_file(&isaret);
     }
@@ -233,6 +244,21 @@ mod tests {
         kaydet(r, "vet@klinik.com", "Yeni-2", 102);
         assert!(!dogrula(r, "vet@klinik.com", "Gizli-1") && dogrula(r, "vet@klinik.com", "Yeni-2"));
         assert_eq!(oku(r).len(), 2, "aynı hesap iki kez yazıldı");
+    }
+
+    /// 147O O-3 ÖNCE-KIRMIZI: bilgisayarın saati ileriyken giriş yapılmış, saat düzeltildikten sonra şifre değişmiş. İşaretin anı kayıttan küçük
+    /// kalıyordu: kayıt silinmiyor, işaret kaldırılıyor, eski şifre internetsiz açmayı sürdürüyordu. Sunucunun yanıtıyla gelen bildirim de aynı.
+    #[test]
+    fn KRITIK_147O_3_saat_GERI_alindiktan_sonra_sifre_degisince_eski_sifre_ACMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let simdi = crate::auth::now_unix();
+        assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi + 86_400) && dogrula(r, "vet@k.tr", "Eski-1"));
+        std::fs::write(r.join(SILME_ISARETI_DOSYASI), format!(r#"{{"{}":{simdi}}}"#, ozet_adi("vet@k.tr"))).unwrap();
+        assert!(!dogrula(r, "vet@k.tr", "Eski-1"), "saat geri alınmışken değişen şifrenin eskisi internetsiz açıyor");
+        assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi + 86_400));
+        eskiyse_sil(r, "vet@k.tr", simdi);
+        assert!(oku(r).is_empty(), "yanıtla gelen bildirim kaydı silmedi");
     }
 
     /// 2.4.5 #40: çıkış yalnız o hesabı kapatır, son kayıt gidince dosya kalmaz; pencerede şifre değiştikten SONRAKİ giriş korunur.
