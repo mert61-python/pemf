@@ -84,7 +84,7 @@ def test_KRITIK_Y64_salt_okunur_KURULU_dosya_ACILISTA_bildirilir_geri_gelecek(tm
         assert s["durum"].get("aktif") is True, f"aparat: diskteki mandal yüklenmedi: {s['durum']}"
         b = _mandal_bildirimi(s)
         assert b, f"açılışta mandal dosyası YAZILAMAZ görünüyor ama ekran bildirimi YOK: {s['bildirimler']}"
-        assert str(dosya) in b[0] and "geri gelecek" in b[0] and "dosya iznini düzeltin" in b[0], b[0]
+        assert _DOSYA not in b[0] and "geri gelecek" in b[0] and "dosya iznini düzeltin" in b[0], b[0]
         assert _iz(dosya) == once, "açılış yoklaması mandal dosyasına YAZDI (Y64: dosyaya yazılmaz)"
     finally:
         os.chmod(dosya, stat.S_IREAD | stat.S_IWRITE)
@@ -98,7 +98,7 @@ def test_KRITIK_Y64_dosyanin_yerinde_DIZIN_ACILISTA_bildirilir_geri_gelecek(tmp_
     assert s["durum"].get("aktif") is True, f"aparat: okunamayan dosya mandalı kurmadı (Y56): {s['durum']}"
     b = _mandal_bildirimi(s)
     assert b, f"mandal dosyasının yerinde dizin var ama açılışta bildirim YOK: {s['bildirimler']}"
-    assert str(veri / _DOSYA) in b[0] and "geri gelecek" in b[0], b[0]
+    assert _DOSYA not in b[0] and "geri gelecek" in b[0], b[0]
 
 
 def test_KRITIK_Y64_salt_okunur_BOS_mandal_ACILISTA_bildirilir_KORUNMAYACAK(tmp_path):
@@ -114,7 +114,7 @@ def test_KRITIK_Y64_salt_okunur_BOS_mandal_ACILISTA_bildirilir_KORUNMAYACAK(tmp_
         assert s["durum"].get("aktif") is False, f"aparat: kurulu olmayan mandal kuruldu: {s['durum']}"
         b = _mandal_bildirimi(s)
         assert b, f"salt-okunur mandal dosyası açılışta bildirilmedi: {s['bildirimler']}"
-        assert str(dosya) in b[0] and "KORUNMAYACAK" in b[0], b[0]
+        assert _DOSYA not in b[0] and "KORUNMAYACAK" in b[0], b[0]
         assert _iz(dosya) == once, "açılış yoklaması mandal dosyasına YAZDI (Y64: dosyaya yazılmaz)"
     finally:
         os.chmod(dosya, stat.S_IREAD | stat.S_IWRITE)

@@ -866,8 +866,9 @@
       "korunmayacak": "KORUNMAYACAK",
       "kuruluGelecek": "kurulu gelecek (dosya güncellenemedi)"
     },
-    "yazimBitmedi": " — yazım 2 sn'de bitmedi, disk yanıt vermiyor",
-    "yazimYazilamadi": "Kilit dosyası yazılamadı{{yer}} — yeniden başlatmada kilit {{sonuc}}; dosya iznini düzeltin."
+    "yazimSuruyor": "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor.",
+    "yazimSuruyorSonuc": "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor. Bitmeden program kapanırsa yeniden başlatmada kilit {{sonuc}}.",
+    "yazimYazilamadi": "Kilit dosyası yazılamadı — yeniden başlatmada kilit {{sonuc}}; dosya iznini düzeltin."
   },
   "firmware": {
     "estopKartRed": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",

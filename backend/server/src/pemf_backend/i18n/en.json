@@ -866,8 +866,9 @@
       "korunmayacak": "will NOT be preserved",
       "kuruluGelecek": "will come back set (the file could not be updated)"
     },
-    "yazimBitmedi": " — the write did not finish in 2 s, the disk is not responding",
-    "yazimYazilamadi": "The lock file could not be written{{yer}} — after a restart the lock {{sonuc}}; fix the file permission."
+    "yazimSuruyor": "The lock file is not written yet: the disk is slow to respond and the write is still running.",
+    "yazimSuruyorSonuc": "The lock file is not written yet: the disk is slow to respond and the write is still running. If the program closes before it finishes, after a restart the lock {{sonuc}}.",
+    "yazimYazilamadi": "The lock file could not be written — after a restart the lock {{sonuc}}; fix the file permission."
   },
   "firmware": {
     "estopKartRed": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
