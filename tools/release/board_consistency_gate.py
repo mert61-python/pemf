@@ -3,14 +3,16 @@
 """KART TUTARLILIK KAPISI (istem 64 OF1 f · Y322 · Y80 · Y321) — yayın ön denetim listesinin (`tools/ci/ci_contract.json` `on_denetim`)
 kart maddesi. Çağıran: `tools/release/layered_release_prep.ps1` (CT2 CI kapısından SONRA, manifest yazılmadan ÖNCE). Ağ YOK.
 
-NEDEN (Y322, sahip): kart YALNIZ uygulamayla uyumsuzsa yazılır; yeni kart sürümünü sahaya vermek = `firmware-uyum` kuralının en düşük kart
-sürümünü yükseltmek. Kural yükseltilip ikili / `firmware.stm32` girdisi unutulursa sahadaki HER makine "ileri gidilemez" görür ve launcher
+NEDEN (Y322, sahip): kart uygulamayla uyumsuzsa ZORUNLU yazılır (`firmwareMin`); yeni kart sürümü sahaya `onerilen` ile verilir (Y843: tutmazsa
+kart eski yazılımıyla çalışır), en düşük sürüm yalnız eskisi artık çalışmıyorsa yükseltilir. Kural yükseltilip ikili / `firmware.stm32` girdisi unutulursa sahadaki HER makine "ileri gidilemez" görür ve launcher
 istemciyi GERİ ALIR (Y16). Bu kapı o yayını DURDURUR:
   1. uyum varlığı (`<paket dizini>/firmware_uyum.json` — canlı `firmware-uyum` varlığının depodaki kaynağı) okunur ve biçimi doğrulanır;
   2. kuralın YAYINLANAN (en yeni) istemci için istediği EN DÜŞÜK kart sürümü ≤ `firmware.stm32.version` (ve varsa en yüksek ≥); girdi yoksa
      ama kural istemciye uyuyorsa DURUR (ileri gidilecek ikili yok);
   3. ikili yerelde varsa (`<paket dizini>/firmware-uyum/<url adı>`): sha256 + boyut girdiyle aynı ve ikilinin banner dizesi `DDS v<sürüm>`
      (Y80 yayın kapısı: ikili hedef sürümü söylemezse her açılış yeniden yakardı — H-1.1);
+  3b. Y843: `onerilen` varsa `firmware.stm32.version` ile AYNI, kuralın içinde ve `revizyon` pozitif tam sayı (revizyonsuz kural en eskidir:
+     paketteki öneri onu ezer, yayın etkisiz kalır); geri dönüş kuralında (`geri`) üst sınır da `onerilen`; uygulama paketine giren imajlar (`<paket dizini>/firmware-images/`) da denetlenir;
   4. yakıcı ↔ yeniden dağıtım izni (S-OF.7): izin kayıtlıysa base-deps paketteki yakıcıyı (STM32CubeProgrammer, sabit liste) BİREBİR taşır
      (Y321); izin YOKSA (SEGGER `JLink_x64.dll` yazılı izinsiz dağıtılamaz) deps yakıcıyı HİÇ taşımaz — iç test derlemesi yayınlanamaz.
 Çıkış 0 = geçti · 1 = DUR (her bulgu eylemle yazılır) · 2 = kullanım. Kapı: tools/build/tests/test_OF1f_board_consistency_gate_Y322.py
@@ -32,6 +34,8 @@ DEPS_ADI = "base-deps.zip"
 #: canlı uyum varlığının yeri (`backend/server/src/pemf_backend/update/firmware_manager.UYUM_URL` ile aynı depo + etiket; kapı ikisini eşler)
 DEPO = "mert61-python/pemf-update"
 ETIKET = "firmware-uyum"
+#: uygulama paketine gömülen imajların klasörü (`firmware_manager.PAKET_IMAJ_DIZINI`)
+PAKET_IMAJLARI = "firmware-images"
 
 
 def _surum(s: str) -> tuple[int, ...] | None:
@@ -94,11 +98,40 @@ def denetle(
                     f"kart ikilisi {fw.get('version')} kuralın üst sınırının ({'.'.join(map(str, min(ustler)))}) ÜSTÜNDE"
                 )
             bilgi.append(f"kural: istemci {istemci} ↔ kart ≥ {enaz} · yayındaki kart ikilisi {fw.get('version')}")
-    if fw:
-        bulgu += _girdi_bulgulari(fw, paket_dizini)
+    bulgu += _oneri_bulgulari(veri, fw)
+    for girdi in (fw, fw.get("previousStable")):
+        if isinstance(girdi, dict) and girdi:
+            bulgu += _girdi_bulgulari(girdi, paket_dizini)
     deps = Path(deps_yolu or (Path(paket_dizini) / DEPS_ADI))
     y_bulgu, y_bilgi = _yakici_bulgulari(deps)
     return bulgu + y_bulgu, bilgi + y_bilgi
+
+
+def _oneri_bulgulari(veri: dict, fw: dict) -> list[str]:
+    """Y843: önerilen kart yazılımı (`onerilen`) ile kuralın geri kalanı tutuyor mu."""
+    onerilen = veri.get("onerilen")
+    if onerilen is None:
+        return []
+    bulgu = []
+    if onerilen != fw.get("version"):
+        bulgu.append(
+            f"`onerilen` {onerilen!r} ile `firmware.stm32.version` {fw.get('version')!r} AYNI değil — hiçbir kart önerilene yazılmaz: "
+            "ikisini de yayınlanan ikilinin sürümü yapın"
+        )
+    r = veri.get("revizyon")
+    if not isinstance(r, int) or isinstance(r, bool) or r <= 0:
+        bulgu.append(
+            f"`revizyon` pozitif tam sayı değil ({r!r}) — kural en ESKİ sayılır ve uygulama paketindeki kural onu ezer: bir önceki yayındakinden "
+            "büyük bir sayı yazın"
+        )
+    if "geri" in veri:
+        ustler = {str(k.get("firmwareMax", "")) for k in veri.get("uyumluluk") or [] if isinstance(k, dict)}
+        if veri["geri"] is not True or ustler != {onerilen}:
+            bulgu.append(
+                f"`geri` {veri['geri']!r} · `firmwareMax` {sorted(ustler)} — geri dönüş kuralında `geri` true ve her kuralın üst sınırı "
+                f"`onerilen` ({onerilen}) olmalı: 2.4.4 ve öncesi yalnız üst sınıra bakarak döner"
+            )
+    return bulgu
 
 
 def _girdi_bulgulari(fw: dict, paket_dizini: Path) -> list[str]:
@@ -117,9 +150,16 @@ def _girdi_bulgulari(fw: dict, paket_dizini: Path) -> list[str]:
             f"`firmware.stm32.url` kaynak pininin dışında (https://github.com{beklenen_yol}<ad> olmalı): {fw.get('url')!r}"
         )
         return bulgu
-    ikili = Path(paket_dizini) / ETIKET / u.path.rsplit("/", 1)[-1]
-    if not ikili.is_file():
-        return bulgu  # ikili bu yayında yüklenmiyor — sha / banner yayın gününde ikiliyle birlikte denetlenir (bilgi `main`de)
+    ad = u.path.rsplit("/", 1)[-1]
+    # Bu yayında yüklenecek ikili (`firmware-uyum/`) ve uygulama paketine giren (`firmware-images/`); olmayan yayın gününde denetlenir.
+    for ikili in (Path(paket_dizini) / ETIKET / ad, Path(paket_dizini) / PAKET_IMAJLARI / ad):
+        if ikili.is_file():
+            bulgu += _ikili_bulgulari(fw, sha, ikili)
+    return bulgu
+
+
+def _ikili_bulgulari(fw: dict, sha: str, ikili: Path) -> list[str]:
+    bulgu = []
     govde = ikili.read_bytes()
     if hashlib.sha256(govde).hexdigest() != sha:
         bulgu.append(f"{ikili.name}: sha256 girdiyle AYNI değil — yanlış ikili yüklenirdi")

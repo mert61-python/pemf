@@ -1,12 +1,21 @@
 {
-  "_aciklama": "PEMF kart yazılımı uyum varlığı (Y17 / Y75; biçim docs/stm32-remote-update-plan.md Faz 4 · firmware_manager.manifest_oku). Yayın 2026-11-25 (istem 59 YG1 madde 3); 2.4.0'da (istem 77 YC1, Y375) kural ve girdi AYNEN. Kural: istemci 1.9.51 ve üstü, kart yazılımı DDS v2.5 ve üstüyle çalışır (v2.5 / v2.6 protokolü aynı: proto=3 pkt=121). Önerilen kart yazılımı DDS v2.6 (Y309: -O2, tezgâhta 25-11 doğrulandı). Otomatik yakma 2.4.0'dan itibaren kurulu üründe varsayılan AÇIK (Y321; kapatma PEMF_FW_AUTO_UPDATE=0): yalnız kurala uymayan (< 2.5) kart v2.6'ya yazılır; v2.5 / v2.6 kartlara dokunulmaz, v2.7 bu yayında dağıtılmaz (Y375).",
+  "_aciklama": "PEMF kart yazılımı uyum varlığı (Y17 / Y843; okuyan firmware_manager, biçim docs/stm32-remote-update-plan.md Faz 4). `uyumluluk`: istemci 1.9.51 ve üstü, kart yazılımı DDS v2.5 ve üstüyle çalışır; uymayan (< 2.5) kart yazılmadan bobin sürülmez. `onerilen` (2.4.5'ten beri okunur): kart uyumlu ama bundan eskiyse program boştayken yazar; yazma tutmazsa kart eski yazılımıyla çalışmayı sürdürür. `revizyon` yalnız ARTAR: uygulama paketindeki, yayındaki ve daha önce yayından okunan kuraldan büyük olanı geçerlidir (revizyonsuz kural en eskidir). `previousStable`: pakette de duran geri dönüş imajı (herkesi geri döndüren kural: fw_rollback_v2.6.json). Kapatma: PEMF_FW_AUTO_UPDATE=0.",
+  "revizyon": 2,
+  "onerilen": "2.7",
   "firmware": {
     "stm32": {
-      "version": "2.6",
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.6.bin",
-      "sha256": "af85ec8c4abac4126f441534147c3179df574cb71a40f4374b20d5b51d7fc237",
-      "size": 36920,
-      "yakmaAdresi": "0x08000000"
+      "version": "2.7",
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.7.bin",
+      "sha256": "a4e8dfef076a588ea1f6d4a2889ce494fece907ea8f11bca2f0b70a7b18cef9e",
+      "size": 37016,
+      "yakmaAdresi": "0x08000000",
+      "previousStable": {
+        "version": "2.6",
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.6.bin",
+        "sha256": "af85ec8c4abac4126f441534147c3179df574cb71a40f4374b20d5b51d7fc237",
+        "size": 36920,
+        "yakmaAdresi": "0x08000000"
+      }
     }
   },
   "uyumluluk": [

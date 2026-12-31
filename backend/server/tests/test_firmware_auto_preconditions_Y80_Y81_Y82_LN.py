@@ -230,9 +230,11 @@ def test_KRITIK_Y82_acilista_yarim_kayit_ve_kart_HEDEFI_bildirmiyor_YEDEKTEN_ger
     )
     assert not (ortam.kok / "yarim_yakma.json").exists(), "geri dönüş doğrulandı ama 'yarım yakma' kaydı silinmedi"
     assert (d.get("yarimYakma") or {}).get("sonuc") == "geri_donuldu", f"durum geri dönüşü söylemiyor: {d}"
-    assert len([n for n in ortam.kart.yazilan[oncesi:] if n != Path(kayit["yedek"]).name]) == 0, (
-        f"kurtarmadan sonra aynı SHA yeniden yakıldı (Y80 — yarım kalan deneme de BİR deneme): {ortam.kart.yazilan}"
+    assert ortam.kart.yazilan[oncesi:] == ["pemf_fw.bin", Path(kayit["yedek"]).name], (
+        f"yarım kart önce aynı yazılımla (Y843), kart hedefi bildirmeyince yedekle — BİRER kez — yazılmalı: {ortam.kart.yazilan}"
     )
+    _ac(ortam)
+    assert len(ortam.kart.yazilan) == oncesi + 2, "kurtarmadan sonra aynı SHA yeniden yakıldı (Y80)"
 
 
 def test_KARSIT_Y82_kart_HEDEFI_bildiriyorsa_geri_DONULMEZ_kayit_silinir(ortam):

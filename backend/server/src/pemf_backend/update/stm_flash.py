@@ -377,10 +377,10 @@ def stlink_sec(cli: Path, istenen_sn: str | None = None) -> tuple[str | None, st
     liste alınamadı / prob yok → None. Karar SN üzerinden; COM portu ile prob eşleşmesi tezgâhta ölçülür (TEZGÂH-2). Dönen SN listedeki
     biçimiyle AYNEN (st-flash `--serial` eşleşmesi bayt bayt); karşılaştırma büyük / küçük harf duyarsız."""
     if stflash_mi(cli):
-        rc, cikti = _kos(Path(str(cli)).with_name("st-info.exe"), ["--probe"])
+        rc, cikti = _karta(Path(str(cli)).with_name("st-info.exe"), ["--probe"])
         desen = _STINFO_SERIAL
     else:
-        rc, cikti = _kos(cli, ["-l", "st-link"])
+        rc, cikti = _karta(cli, ["-l", "st-link"])
         desen = _STLINK_SN
     if rc != 0:
         return None, f"ST-Link listesi alınamadı (yakıcı çıkış {rc}): {_neden(cli, rc, cikti)}{cikti[-300:]}"
@@ -492,6 +492,19 @@ def seans_ve_bobin_kontrolu(backend: str) -> tuple[bool, str]:
 
 #: `_kos` istisnayı buraya çevirir. Yakıcının kendi kodlarıyla çakışmayacak kadar yüksek.
 KOSUM_ISTISNASI = 90
+#: Y843 · KF-1: komut karta GÖNDERİLMEDİ (seans / bobin / kilit) — `_karta`.
+KOSUM_ENGELLENDI = 91
+
+
+def _karta(cli: Path, argumanlar: list[str], **secenek) -> tuple[int, str]:
+    """ST-Link'e giden HER komutun (numara sorma dahil) TEK kapısı: cihaz meşgulse karta dokunulmaz (`firmware_flash_window.komut_engeli`).
+    Komut sürerken pencere açıktır → "boş mu" sorusu ile komut arasında seans başlayamaz."""
+    from pemf_backend.device import firmware_flash_window as pencere
+
+    with pencere.komut_penceresi() as engel:
+        if engel:
+            return KOSUM_ENGELLENDI, f"KARTA DOKUNULMADI: {engel}"
+        return _kos(cli, argumanlar, **secenek)
 
 
 def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int, str]:
@@ -530,7 +543,7 @@ def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int,
 def yedek_al(cli: Path, hedef: Path, boyut: int) -> tuple[bool, str]:
     """Karttaki MEVCUT firmware'i oku. ⚠️ Alınamazsa YAKILMAZ."""
     hedef.parent.mkdir(parents=True, exist_ok=True)
-    rc, cikti = _kos(cli, _komut(cli, "oku", hedef, boyut))
+    rc, cikti = _karta(cli, _komut(cli, "oku", hedef, boyut))
     if rc != 0 or not hedef.is_file() or hedef.stat().st_size == 0:
         return False, _neden(cli, rc, cikti) + cikti[-600:]
     return True, str(hedef)
@@ -538,7 +551,7 @@ def yedek_al(cli: Path, hedef: Path, boyut: int) -> tuple[bool, str]:
 
 def yak(cli: Path, ikili: Path) -> tuple[bool, str]:
     """Yaz + yakıcının kendi doğrulaması + reset. st-flash'ta başarı = çıkış 0 VE `STFLASH_YAZILDI` satırı (OF1c; sürüm sabit)."""
-    rc, cikti = _kos(cli, _komut(cli, "yaz", ikili), timeout=600.0)
+    rc, cikti = _karta(cli, _komut(cli, "yaz", ikili), timeout=600.0)
     tamam = rc == 0 and (not stflash_mi(cli) or STFLASH_YAZILDI in cikti)
     return tamam, ("" if tamam else _neden(cli, rc, cikti, yazma=True)) + cikti[-1200:]
 
@@ -549,7 +562,7 @@ def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
     aynıydı). Okuma `yedek_al` ile AYNI komut biçimi (`-c port=SWD -r <adr> <boy> <dosya>`, tezgâhta doğrulandı)."""
     hedef.parent.mkdir(parents=True, exist_ok=True)
     boyut = ikili.stat().st_size
-    rc, cikti = _kos(cli, _komut(cli, "oku", hedef, boyut))
+    rc, cikti = _karta(cli, _komut(cli, "oku", hedef, boyut))
     if rc != 0 or not hedef.is_file():
         return False, "geri okuma YAPILAMADI: " + _neden(cli, rc, cikti) + cikti[-300:]
     okunan = hedef.read_bytes()[:boyut]
@@ -563,7 +576,7 @@ def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
 def baslat(cli: Path) -> tuple[bool, str]:
     """TD1-e: geri okumadan SONRA kartı yeniden başlat (`-c port=SWD -rst` — tezgâhta kullanılan komut): SWD bağlantısı çekirdeği
     durdurmuş olabilir; kart açılış satırlarını basar, doğrulama o satırlarla yapılır."""
-    rc, cikti = _kos(cli, _komut(cli, "baslat"))
+    rc, cikti = _karta(cli, _komut(cli, "baslat"))
     return rc == 0, ("" if rc == 0 else _neden(cli, rc, cikti)) + cikti[-300:]
 
 
@@ -628,6 +641,7 @@ def yakma_akisi(
     kuru: bool = False,
     yakma_oncesi: Callable[[Path], None] | None = None,
     stlink_sn: str | None = None,
+    mevcut_yedek: Path | None = None,
 ) -> Sonuc:
     """Tam akış. Yan etkiler YALNIZ burada; karar mantığı yukarıdaki parçalarda.
 
@@ -637,6 +651,8 @@ def yakma_akisi(
     port açılıp dinlenir (CLI; port açılamazsa PORT_MESGUL).
     `yakma_oncesi` (LN L1 · Y82): verilirse yedek alındıktan SONRA, karta ilk yazımdan hemen ÖNCE yedeğin yoluyla çağrılır (backend'in
     "yarım yakma" kaydı); istisna fırlatırsa YAKILMAZ (`YARIM_KAYIT_YAZILAMADI`).
+    `mevcut_yedek` (Y843): yarıda kesilen yazmanın ÖNCESİNDE alınmış yedek — verilirse karttan yeni yedek ALINMAZ (karttaki yarım
+    yazılmış bellek geri dönülecek yazılım değildir); geri dönüş onunla yapılır.
     `stlink_sn` (T-b): yakılacak kartın ST-Link'i; verilmezse yalnız TEK prob takılıyken onun SN'i (`stlink_sec`) — aksi hâlde
     karta dokunmadan `STLINK_SECILEMEDI`."""
     adimlar: list[str] = []
@@ -674,9 +690,13 @@ def yakma_akisi(
         return Sonuc(TAMAM, "KURU KOŞUM — kontroller geçti, yakma yapılmadı", sha256=ozet, adimlar=adimlar)
 
     kok = Path(yedek_dizin or (ikili.parent / "firmware_yedek"))
-    yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
-    tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
-    adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
+    if mevcut_yedek is not None:
+        yedek, tamam, bilgi = Path(mevcut_yedek), True, ""
+        adimlar.append(f"yedek: yarım kalan yazmadan önceki kullanılıyor ({yedek})")
+    else:
+        yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
+        tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
+        adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
     if not tamam:
         return Sonuc(
             YEDEK_ALINAMADI,
