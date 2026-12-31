@@ -113,8 +113,6 @@ def forget(email: str) -> None:
 
     Bellekteki hak program kapanana dek kalır, yalnız e-posta bağı kopar: aynı hesapla bağlı telefon işin ortasında kilitlenmez, internetsiz
     giriş ise onu artık bulamaz. Kayıt yoksa hiçbir şey yapmaz."""
-    if not email.strip():
-        return
     mail = token.kimlik_ozeti(email.strip().lower())
     with _lock:
         _forgotten[mail] = _forgotten.get(mail, 0) + 1
