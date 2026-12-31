@@ -8060,6 +8060,10 @@
      "turler": [
       "sablon-parcasi"
      ]
+    },
+    {
+     "metin": "Operatör",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
     }
    ],
    "birlesikIstisna": [],
@@ -10457,7 +10461,16 @@
    "durum": "tamam",
    "metin": 25,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
+    },
+    {
+     "metin": "Operatör bulunamadı.",
+     "gerekce": "TR DEĞİŞTİ — YE-4 (2.4.5): kişi iletilerinde «operatör» denmez"
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -12752,6 +12765,7 @@
      "metin": "'{{patient_name}}' adlı hasta için seans bulunamadı",
      "gerekce": "iç istisna iletisi — uç günlüğe yazıp genel 500 `gecmis.hata.islemBasarisiz` döner; kullanıcıya gitmez",
      "turler": [
+      "cagri",
       "istisna"
      ]
     },

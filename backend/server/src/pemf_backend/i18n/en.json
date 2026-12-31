@@ -946,7 +946,7 @@
       "diskKritikOnek": "Free disk space is critical",
       "gecersizSessionIds": "Invalid session_ids",
       "geriYukleme": "A restore was performed on this device while the session history was being read, or one is in progress — no inconsistent file was CREATED. Restart the export once the restore has finished.",
-      "hastaninSeansiYok": "This patient has no recorded sessions. The report can be created after the first session.",
+      "hastaSeansiYok": "No session records were found for this patient, so no report was prepared.",
       "islemBasarisiz": "The operation failed",
       "kayitYokYetkisiz": "Record not found or you are not allowed to delete it.",
       "seansSuruyor": "The session is running — the record of an ongoing session cannot be deleted; stop the session first.",

@@ -15,7 +15,6 @@ from contextlib import asynccontextmanager  # audit B-2.2: on_event yerine lifes
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -598,6 +597,8 @@ async def _validation_exception_handler(request: Request, exc: RequestValidation
 @app.exception_handler(StarletteHTTPException)
 async def _http_exception_handler(request: Request, exc: StarletteHTTPException):
     """YT-15: gövdesi UTF-8 olmayan istekte çatının İngilizce iletisi yerine isteği yapanın dilinde neden; uçların kendi hataları aynen."""
+    from fastapi.exception_handlers import http_exception_handler
+
     if isinstance(exc.__cause__, UnicodeDecodeError):
         exc = HTTPException(exc.status_code, ceviri.t("hata.istekOkunamadi", dil=ceviri.istekten_dil(request)))
     return await http_exception_handler(request, exc)

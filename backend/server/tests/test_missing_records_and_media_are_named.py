@@ -103,8 +103,8 @@ def test_COUNTER_a_bulk_delete_with_one_impossible_number_deletes_the_real_ones(
 
 
 NO_SESSIONS = {
-    "tr": "Bu hastanın kayıtlı seansı yok. Rapor, ilk seanstan sonra hazırlanır.",
-    "en": "This patient has no recorded sessions. The report can be created after the first session.",
+    "tr": "Bu hastanın seans kaydı bulunamadı; rapor hazırlanmadı.",
+    "en": "No session records were found for this patient, so no report was prepared.",
 }
 
 

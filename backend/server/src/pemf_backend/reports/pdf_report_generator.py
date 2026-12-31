@@ -770,7 +770,7 @@ class PDFReportGenerator:
         return output_path
 
     def _get_patient_sessions(self, patient_name: str, start_date, end_date, patient_uuid: str = None):
-        """Hastanın seansları (opsiyonel tarih aralığı): kimlik verildiyse kimliğe, yoksa tam ada göre; hiç yoksa ValueError. Ad birden
+        """Hastanın seansları (opsiyonel tarih aralığı): kimlik verildiyse kimliğe, yoksa tam ada göre; hiç yoksa `NoSessions`. Ad birden
         çok hastanınsa `AmbiguousPatient`: iki hayvanın seansları tek raporda birleşmez."""
         patient = patient_identity.session_filter(self.db, patient_uuid) if patient_uuid else {}
         sessions = self.db.get_session_history(
@@ -796,7 +796,7 @@ class PDFReportGenerator:
             or arama_katla((s.get('patient_name') or '') + ' ' + (s.get('patient_surname') or '')) == _hedef
         ]
         if not patient_sessions:
-            raise NoSessions(patient_name)
+            raise NoSessions(f"'{patient_name}' adlı hasta için seans bulunamadı")
         if not patient_uuid:
             owners = {s["patient_uuid"] for s in patient_sessions if s.get("patient_uuid")}
             if len(owners | patient_identity.registered_with_name(patient_name)) > 1:

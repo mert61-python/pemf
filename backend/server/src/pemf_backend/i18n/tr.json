@@ -946,7 +946,7 @@
       "diskKritikOnek": "Disk boş alanı kritik",
       "gecersizSessionIds": "Geçersiz session_ids",
       "geriYukleme": "Seans geçmişi okunurken bu cihazda geri yükleme yapıldı ya da sürüyor — tutarsız dosya OLUŞTURULMADI. Geri yükleme bitince dışa aktarmayı yeniden başlatın.",
-      "hastaninSeansiYok": "Bu hastanın kayıtlı seansı yok. Rapor, ilk seanstan sonra hazırlanır.",
+      "hastaSeansiYok": "Bu hastanın seans kaydı bulunamadı; rapor hazırlanmadı.",
       "islemBasarisiz": "İşlem başarısız",
       "kayitYokYetkisiz": "Kayıt bulunamadı veya silme yetkiniz yok.",
       "seansSuruyor": "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",
