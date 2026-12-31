@@ -19,8 +19,8 @@ import com.facebook.react.jstasks.HeadlessJsTaskContext
  * SEANS İZLEME ÖN PLAN HİZMETİ (DA-30 · BLD-12 · sahip kararı Y771) — isteğe bağlı, varsayılan KAPALI, yalnız seans sürerken.
  *
  * NEDEN: uygulama arkaya geçince React Native JavaScript zamanlayıcılarını durdurur (`JavaTimerManager.onHostPause`) → bağlantı koparsa
- * yeniden bağlanılmaz, haber gelmez. Etkin bir "headless" görev varken zamanlayıcılar durmaz; ön plan hizmeti sürecin öldürülmesini ve ağın
- * kesilmesini önler. Hizmet bobinlere KOMUT GÖNDERMEZ; bildirimleri uygulamanın kendi JavaScript'i gösterir.
+ * yeniden bağlanılmaz, haber gelmez. Etkin bir "headless" görev varken zamanlayıcılar durmaz (Android çizim karesini kesince onları `FrameClock`
+ * yürütür); ön plan hizmeti sürecin öldürülmesini ve ağın kesilmesini önler. Hizmet bobinlere KOMUT GÖNDERMEZ; bildirimleri uygulamanın kendi JavaScript'i gösterir.
  *
  * BİTİŞ: hizmeti JavaScript bitirir ([finish] → `onHeadlessJsTaskFinish` → `stopSelfResult`). JavaScript yanıt vermezse son sınır
  * [BACKSTOP_MS]: görev bitmiş sayılır, uyanık tutma kilidi bırakılır (pil).
