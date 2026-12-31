@@ -234,6 +234,13 @@ def db_acilis_metni(tur: str, ad: str, hata: str = "", dil: str | None = None) -
     return ceviri.t("sistem.db.acilamadi", dil=dil, ad=adi, hata=hata)
 
 
+def _kesinti_verisi(bekci) -> dict:
+    """Olay yükü: DY-3 kayıt süresi kartın sürdüğü ana dek · SHP-21 uyku / donma ayrımı. `kart_kesintisi`nden okunur: kopuş ya da STOP kesiği
+    bu sırada kaldırsa da an kaybolmaz (`surus_bitti_mono` boşalır, kayıt uykuyu da sürüş sayardı)."""
+    bitti, bosluk = bekci.kart_kesintisi() or (None, bekci.son_bosluk_s)
+    return {"surus_bitti_mono": bitti, "bosluk_ms": int(round(bosluk * 1000))}
+
+
 class HeadlessCore:
     """Qt-free backend core for STM32 communication and shared services."""
 
@@ -1456,8 +1463,7 @@ class HeadlessCore:
             max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
         ):
             if bekci is not None:
-                veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
-                veri["bosluk_ms"] = int(round(bekci.son_bosluk_s * 1000))  # SHP-21: uyku / donma ayrımı
+                veri |= _kesinti_verisi(bekci)
             self._publish_event(
                 "hardware.stm.watchdog_timeout",
                 veri,
@@ -1507,7 +1513,7 @@ class HeadlessCore:
         if bekci.olay_yayinlanacak_mi():
             self._publish_event(
                 "hardware.stm.watchdog_timeout",
-                {"kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms, "surus_bitti_mono": bekci.surus_bitti_mono},
+                {"kaynak": "uygulama_canlilik"} | _kesinti_verisi(bekci),
                 priority=EventPriority.CRITICAL,
             )
             self._tum_bobinleri_sifirla_yayinla()

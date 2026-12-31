@@ -41,7 +41,7 @@ def duzen(ortam, monkeypatch):  # noqa: F811
     eb.subscribe("hardware.stm.watchdog_timeout", lambda e: olaylar.append(e.data), "test.su1")
     hat = object()
     d = types.SimpleNamespace(
-        api=api, db=db, hw=hw, core=core, bekci=bekci, olaylar=olaylar, bildirimler=bildirimler, sira=0
+        api=api, db=db, hw=hw, core=core, bekci=bekci, olaylar=olaylar, bildirimler=bildirimler, sira=0, hat=hat
     )
 
     def yaz(run, once=0.0):
@@ -149,6 +149,23 @@ def test_KRITIK_V1_uyaninca_USB_de_dusmusse_kayit_yine_KARTIN_kestigi_an_ve_UYKU
     assert satir["durdurma_nedeni"] == "uyku"
     assert sure == pytest.approx(4.5, abs=0.5), "kayıt kartın sürdüğü ana dek değil"
     assert "kesinti_uyku" not in d.api._active_session, "uyku işareti sonraki seansa sızar"
+
+
+@pytest.mark.parametrize("kim", ["gonderici", "kart"])
+def test_KRITIK_V1_kopus_kesigi_kaldirirken_yayinlanan_olay_KESTIGI_ANI_kaybetmez(duzen, monkeypatch, kim):
+    """Kum havuzu: uyanışta ölü hatta STOP yazılırken okuyucu kopuşu gördü ve kesiği kaldırdı → olay anı boş, kayıt uyku dahil 22 sn yazdı."""
+    d = duzen
+    d.yaz(True, once=UYKU_SN)
+    if kim == "gonderici":
+        assert d.bekci.karar(True, d.sira + 1, d.hat) == "kes"
+        d.core._canlilik_kesigini_isle(types.SimpleNamespace(write=lambda _b: d.bekci.kaldir()), d.bekci)
+    else:
+        gercek = d.bekci.kart_watchdog
+        monkeypatch.setattr(d.bekci, "kart_watchdog", lambda s: (gercek(s), d.bekci.kaldir())[0])
+        d.adimlar["kart"]()
+    satir, sure = d.kapanis()
+    assert satir["durdurma_nedeni"] == "uyku"
+    assert sure == pytest.approx(4.5, abs=0.5), "kayıt kartın sürdüğü ana dek değil"
 
 
 @pytest.mark.parametrize("once, beklenen_sn", [(0.6, 65.0), (4.0, 62.5)])
