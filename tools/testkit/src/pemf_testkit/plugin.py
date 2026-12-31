@@ -638,6 +638,11 @@ def _ai_pro_son_gorulme_sizmaz():
     m = sys.modules.get("pemf_backend.api.ai_router")
     if m is not None:
         m._dogrulama_sifirla()
+    # Hedef sağlayıcıları (fantom, petri) süreçte tektir; önceki testin hedef adlarını, ızgarasını ve örneğe yazılmış sahte işlevi taşırdı.
+    hedef = sys.modules.get("pemf_backend.ai.ai_pro_target")
+    for saglayici in hedef.SAGLAYICILAR.values() if hedef is not None else ():
+        vars(saglayici).clear()
+        vars(saglayici).update(vars(type(saglayici)()))
 
 
 # ⚠️ O-A2.4 (2-B incelemesi → 2-B2) — CİHAZ OPERATÖR KAYDI testler arası SIZMAZ. `pemf_backend.security.auth_db.get_auth_db()` süreç-

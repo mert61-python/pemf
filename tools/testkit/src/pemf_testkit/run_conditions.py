@@ -5,7 +5,7 @@
     TESTKIT_CLOCK   "+366d" / "-2h" / "2028-02-29T10:00:00" (koşu o anda başlar) · sonuna "@test": HER test o anda başlar
                     ("2027-12-31T23:59:59.7@test" → gövdenin ortasında gece yarısı olur)
     TESTKIT_SEED    tam sayı: dosyaların, sınıfların ve testlerin sırası bu tohumla karışır (aynı tohum = aynı sıra)
-    TESTKIT_LOAD    tam sayı: koşu boyunca bu kadar süreç bir çekirdeği doldurur
+    TESTKIT_LOAD    tam sayı: koşu boyunca bu kadar süreç bir çekirdeği doldurur · YALNIZ GitHub'da (paylaşılan bilgisayarı kilitler)
     TZ              Windows'ta POSIX yazımı: "UTC0", "NYC5EDT", "KIR-14" (C kitaplığı okur); arayüzde "America/New_York"
 
 Kırmızı koşunun sonunda aynı koşulu yineleyen satır yazılır. Arayüz eşi: `tools/testkit/js/clockShift.cjs`.
@@ -57,7 +57,8 @@ def saati_kur() -> None:
 
 
 def karistir(testler: list, tohum: int) -> list:
-    """Dosyalar, dosyadaki sınıflar, sınıftaki testler ayrı ayrı karışır: bir dosyanın testleri bitişik kalır (modül fikstürü bir kez kurulur)."""
+    """Dosyalar, dosyadaki sınıflar, sınıftaki testler ayrı ayrı karışır: bir dosyanın testleri bitişik kalır (modül fikstürü bir kez kurulur).
+    `dosya_sirasi` işaretli dosya kendi içinde karışmaz: bir testi, öncekinin iz bırakmadığını ölçer."""
     zar, agac = random.Random(tohum), {}
     for t in testler:
         dosya, _, kalan = t.nodeid.partition("::")
@@ -65,32 +66,44 @@ def karistir(testler: list, tohum: int) -> list:
         agac.setdefault(dosya, {}).setdefault(sinif, []).append(t)
     sonuc = []
     for dosya in zar.sample(sorted(agac), len(agac)):
+        if any(t.get_closest_marker("dosya_sirasi") for sinif in agac[dosya].values() for t in sinif):
+            sonuc += [t for t in testler if t.nodeid.partition("::")[0] == dosya]
+            continue
         for sinif in zar.sample(sorted(agac[dosya]), len(agac[dosya])):
             sonuc += zar.sample(agac[dosya][sinif], len(agac[dosya][sinif]))
     return sonuc
 
 
-def acik_kosullar() -> str:
-    """Koşuyu yineleyen ortam satırı; koşul yoksa boş."""
-    return " ".join(f"{ad}={os.environ[ad]}" for ad in (SAAT, TOHUM, YUK, "TZ") if os.environ.get(ad))
-
-
 class Kosullar:
-    """pytest eklentisi; yalnız bir koşul açıkken kaydedilir."""
+    """pytest eklentisi; yalnız bir koşul açıkken kaydedilir. Sıra ve yük yalnız bu koşunundur: ortamdan alınır, xdist işçilerine xdist'le
+    geçer; testin açtığı iç pytest kendi yazdığı sırayla koşar. Saat ise testin alt süreçleriyle paylaşılır."""
 
-    def __init__(self, isci: bool):
-        self._isci, self._yakicilar, self._sira = isci, [], 0
+    def __init__(self, isci_girdisi: dict | None = None):
+        self._isci, self._yakicilar, self._no = isci_girdisi is not None, [], 0
+        self._saat = os.environ.get(SAAT, "")
+        self._kayma = float(os.environ.get(KAYMA) or 0)
+        self._tohum = (isci_girdisi or {}).get(TOHUM) or os.environ.pop(TOHUM, "")
+        self._yuk = os.environ.pop(YUK, "")
+        if self._yuk and os.environ.get("GITHUB_ACTIONS") != "true":
+            raise pytest.UsageError(
+                f"{YUK} yalnız GitHub'da açılır: bu bilgisayarda bütün çekirdekleri doldurup öteki işleri durdurur."
+            )
+        acik = {SAAT: self._saat, TOHUM: self._tohum, YUK: self._yuk, "TZ": os.environ.get("TZ")}
+        self.ortam = " ".join(f"{ad}={deger}" for ad, deger in acik.items() if deger)
+
+    @pytest.hookimpl(optionalhook=True)
+    def pytest_configure_node(self, node):
+        node.workerinput[TOHUM] = self._tohum
 
     def pytest_sessionstart(self):
-        if not self._isci:
-            for _ in range(int(os.environ.get(YUK) or 0)):
-                self._yakicilar.append(
-                    subprocess.Popen(
-                        [sys.executable, "-I", "-c", _YAKICI],
-                        stdin=subprocess.PIPE,  # koşu ölürse boru kapanır, yakıcı kendiliğinden çıkar
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    )
+        for _ in range(0 if self._isci else int(self._yuk or 0)):
+            self._yakicilar.append(
+                subprocess.Popen(
+                    [sys.executable, "-I", "-c", _YAKICI],
+                    stdin=subprocess.PIPE,  # koşu ölürse boru kapanır, yakıcı kendiliğinden çıkar
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
+            )
 
     def pytest_unconfigure(self):
         for y in self._yakicilar:
@@ -99,28 +112,34 @@ class Kosullar:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, items):
-        if os.environ.get(TOHUM):
-            items[:] = karistir(items, int(os.environ[TOHUM]))
+        if self._tohum:
+            items[:] = karistir(items, int(self._tohum))
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_runtest_setup(self, item):
-        metin = os.environ.get(SAAT, "")
-        if metin.endswith("@test"):
-            from pemf_testkit import clock_shift
+        if not self._saat:
+            return
+        from pemf_testkit import clock_shift
 
+        kayma = self._kayma
+        if item.get_closest_marker("gercek_saat"):
+            kayma = 0.0
+        elif self._saat.endswith("@test"):
             # Art arda iki test aynı ana değil, birer gün arayla kurulur: saat yarım saniye geri gitmiş görünmez.
-            kayma = saat_coz(metin, time.time() - clock_shift.kayma())[0] - self._sira % 2 * _BIRIM_SN["d"]
-            os.environ[KAYMA], self._sira = repr(kayma), self._sira + 1
-            clock_shift.kaydir(float(os.environ[KAYMA]))
+            kayma = saat_coz(self._saat, time.time() - clock_shift.kayma())[0] - self._no % 2 * _BIRIM_SN["d"]
+            self._no += 1
+        os.environ[KAYMA] = repr(kayma)
+        clock_shift.kaydir(kayma)
 
     def pytest_report_header(self):
-        return f"KOŞULLAR: {acik_kosullar()}"
+        return f"KOŞULLAR: {self.ortam}"
 
     def pytest_terminal_summary(self, terminalreporter):
         if terminalreporter.stats.get("failed") or terminalreporter.stats.get("error"):
-            terminalreporter.write_line(f"Yinelemek için ortam: {acik_kosullar()}")
+            terminalreporter.write_line(f"Yinelemek için ortam: {self.ortam}")
 
 
 def kur(config) -> None:
-    if any(os.environ.get(ad) for ad in (SAAT, TOHUM, YUK)):
-        config.pluginmanager.register(Kosullar(hasattr(config, "workerinput")), "testkit-kosullar")
+    girdi = getattr(config, "workerinput", None)
+    if any(os.environ.get(ad) for ad in (SAAT, TOHUM, YUK)) or (girdi or {}).get(TOHUM):
+        config.pluginmanager.register(Kosullar(girdi), "testkit-kosullar")

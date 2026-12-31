@@ -18,8 +18,16 @@ import pytest
 from pemf_testkit import clock_shift, cocuk_yollari, kok, run_conditions
 
 KOK = kok()
+pytestmark = pytest.mark.gercek_saat  # iç koşular ve node, saati bu testin verdiği koşuldan alır
 YIL = 366 * 86400
-_KOSUL_ADLARI = (run_conditions.SAAT, run_conditions.KAYMA, run_conditions.TOHUM, run_conditions.YUK, "TZ")
+_KOSUL_ADLARI = (
+    run_conditions.SAAT,
+    run_conditions.KAYMA,
+    run_conditions.TOHUM,
+    run_conditions.YUK,
+    "TZ",
+    "NODE_OPTIONS",
+)
 _CONFTEST = f"""
 import sys
 sys.path[:0] = {cocuk_yollari()!r}
@@ -28,7 +36,10 @@ run_conditions.saati_kur()
 def pytest_configure(config):
     run_conditions.kur(config)
 """
-_ORNEK = f"""
+
+
+def _ornek() -> str:
+    return f"""
 import sys, time
 from datetime import date, datetime
 GORULEN = []
@@ -43,6 +54,16 @@ def test_sira_2(): assert GORULEN == [1]
 """
 
 
+class _Test:
+    """Toplanan testin düzeneğin baktığı iki yüzü."""
+
+    def __init__(self, nodeid="test_a.py::test_1", *isaretler: str):
+        self.nodeid, self._isaretler = nodeid, isaretler
+
+    def get_closest_marker(self, ad):
+        return ad if ad in self._isaretler else None
+
+
 def _ortam(**kosul: str) -> dict:
     return {**{k: v for k, v in os.environ.items() if k not in _KOSUL_ADLARI}, **kosul}
 
@@ -50,7 +71,7 @@ def _ortam(**kosul: str) -> dict:
 def _kos(tmp_path, **kosul: str) -> tuple[set[str], str]:
     """(düşen örnek testler, çıktı)."""
     (tmp_path / "conftest.py").write_text(_CONFTEST, encoding="utf-8")
-    (tmp_path / "test_ornek.py").write_text(_ORNEK, encoding="utf-8")
+    (tmp_path / "test_ornek.py").write_text(_ornek(), encoding="utf-8")
     s = subprocess.run(
         [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "-rf", "-p", "no:cacheprovider", "-p", "no:xdist"]
         + [f"--confcutdir={tmp_path}", f"--rootdir={tmp_path}", str(tmp_path)],
@@ -125,12 +146,21 @@ def test_KRITIK_art_arda_iki_test_ayni_ana_kurulmaz(saat, monkeypatch):
     """Aynı ana kurulsaydı saat her testte yarım saniye geri gider, süre ölçen ürün kodu testten teste yanlış görürdü."""
     monkeypatch.setenv(run_conditions.SAAT, "+10d@test")
     monkeypatch.setenv(run_conditions.KAYMA, "0")
-    kosullar, kaymalar = run_conditions.Kosullar(isci=True), []
+    kosullar, kaymalar = run_conditions.Kosullar({}), []
     for _ in range(3):
-        kosullar.pytest_runtest_setup(item=None)
+        kosullar.pytest_runtest_setup(_Test())
         kaymalar.append(clock_shift.kayma())
         assert float(os.environ[run_conditions.KAYMA]) == kaymalar[-1], "testin açtığı node süreci aynı saati görür"
     assert kaymalar == [10 * 86400, 9 * 86400, 10 * 86400]
+
+
+def test_KRITIK_gercek_saat_isaretli_testte_saat_kaymaz_sonrakinde_yine_kayar(saat, monkeypatch):
+    monkeypatch.setenv(run_conditions.SAAT, "+10d")
+    monkeypatch.setenv(run_conditions.KAYMA, "864000.0")
+    kosullar = run_conditions.Kosullar({})
+    for isaretler, beklenen in (((), 864000), (("gercek_saat",), 0), ((), 864000)):
+        kosullar.pytest_runtest_setup(_Test("test_a.py::test_1", *isaretler))
+        assert clock_shift.kayma() == float(os.environ[run_conditions.KAYMA]) == beklenen
 
 
 def test_saat_yazimlari():
@@ -144,24 +174,48 @@ def test_saat_yazimlari():
 
 
 def test_KRITIK_karisik_sira_tohumla_yinelenir_dosyayi_bolmez():
-    testler = [
-        SimpleNamespace(nodeid=f"test_{d}.py::{s}test_{i}") for d in "abcd" for s in ("", "TestX::") for i in range(4)
-    ]
+    testler = [_Test(f"test_{d}.py::{s}test_{i}") for d in "abcd" for s in ("", "TestX::") for i in range(4)]
     adlar = [t.nodeid for t in testler]
     bir, iki = ([t.nodeid for t in run_conditions.karistir(testler, tohum)] for tohum in (1, 2))
     assert bir == [t.nodeid for t in run_conditions.karistir(testler, 1)]
     assert sorted(bir) == sorted(adlar) and bir != adlar and bir != iki
     dosyalar = [a.split("::")[0] for a in bir]
     assert sum(a != b for a, b in zip(dosyalar, dosyalar[1:])) == 3, "dosyanın testleri bitişik kalmalı"
+    sirali = [_Test(f"test_z.py::test_{i}", *(["dosya_sirasi"] if i == 5 else [])) for i in range(6)]
+    karisik = [t.nodeid for t in run_conditions.karistir(testler + sirali, 1)]
+    assert [a for a in karisik if a.startswith("test_z")] == [t.nodeid for t in sirali]
+
+
+def test_KRITIK_tohum_iscilere_gecer_testin_actigi_ic_pytest_e_gecmez(monkeypatch):
+    monkeypatch.setenv(run_conditions.TOHUM, "7")
+    ana, dugum = run_conditions.Kosullar(), SimpleNamespace(workerinput={})
+    ana.pytest_configure_node(dugum)
+    assert run_conditions.TOHUM not in os.environ, "iç pytest kendi yazdığı sırayla koşmalı"
+    isci = run_conditions.Kosullar(dugum.workerinput)
+    testler = [_Test(f"test_a.py::test_{i}") for i in range(9)]
+    for eklenti in (ana, isci):
+        sira = list(testler)
+        eklenti.pytest_collection_modifyitems(sira)
+        assert sira == run_conditions.karistir(testler, 7) != testler
+    assert "TESTKIT_SEED=7" in ana.ortam
+
+
+def test_KRITIK_yuk_yerel_makinede_acilmaz(monkeypatch):
+    """01.01.2027: yerelde açılan yük, sekiz oturumun paylaştığı makine donarken koşuyordu."""
+    monkeypatch.setenv(run_conditions.YUK, "20")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    with pytest.raises(pytest.UsageError, match="yalnız GitHub"):
+        run_conditions.Kosullar()
 
 
 def test_KRITIK_yuk_kosu_boyunca_surer_sonra_kapanir(monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv(run_conditions.YUK, "1")
-    isci, ana = run_conditions.Kosullar(isci=True), run_conditions.Kosullar(isci=False)
+    ana, isci = run_conditions.Kosullar(), run_conditions.Kosullar({})
     try:
         isci.pytest_sessionstart()
         ana.pytest_sessionstart()
-        assert not isci._yakicilar, "xdist işçileri ayrıca yük açmaz"
+        assert not isci._yakicilar and run_conditions.YUK not in os.environ, "işçi ya da iç pytest ayrıca yük açmaz"
         (yakici,) = ana._yakicilar
         assert yakici.poll() is None
     finally:
@@ -170,8 +224,9 @@ def test_KRITIK_yuk_kosu_boyunca_surer_sonra_kapanir(monkeypatch):
 
 
 def test_KRITIK_yuk_sureci_kosu_olurse_kendisi_de_cikar(monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv(run_conditions.YUK, "1")
-    ana = run_conditions.Kosullar(isci=False)
+    ana = run_conditions.Kosullar()
     ana.pytest_sessionstart()
     ana._yakicilar[0].stdin.close()  # ana süreç ölünce borunun ucu kapanır
     assert ana._yakicilar[0].wait(60) == 0

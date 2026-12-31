@@ -15,6 +15,9 @@ KAPI (dosya içi SIRA — pytest dosyayı yukarıdan aşağı koşar): 1. kol d�
 
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.dosya_sirasi
 _BASTA: dict = {}
 
 
@@ -51,3 +54,19 @@ def test_2_next_test_starts_without_a_sighting():
     from pemf_backend.api import ai_router as air
 
     assert air._gorulmeyeli_s() is None, "önceki testin görülme anı sızdı"
+
+
+# ── Y847: hedef sağlayıcıları süreçte tektir; önceki testin hedef adı sonrakinin "Tümör T1"ini "Tümör 1" yapıyordu (karışık sıra buldu) ────
+def test_1_target_names_and_a_fake_method_are_left_on_the_provider():
+    from pemf_backend.ai import ai_pro_target
+
+    saglayici = ai_pro_target.saglayici_al("fantom")
+    saglayici._kimlikler.append({"id": 1, "ad": "Tümör 1", "px": (0, 0), "organ_id": 0})
+    saglayici.yukle = lambda: None  # örneğe yazılan sahte, sınıfa yazılan sahteyi gölgeler
+
+
+def test_2_next_test_gets_a_fresh_provider():
+    from pemf_backend.ai import ai_pro_target
+
+    saglayici = ai_pro_target.saglayici_al("fantom")
+    assert saglayici._kimlikler == [] and "yukle" not in vars(saglayici)
