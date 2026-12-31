@@ -284,7 +284,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
   useEffect(() => { if (pickerElsewhere) setAcik(false); }, [pickerElsewhere]);
-  const secici = acik && !pickerElsewhere ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
+  const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
   const cardTaps = useTapGuard();

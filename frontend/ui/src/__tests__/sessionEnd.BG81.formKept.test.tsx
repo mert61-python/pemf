@@ -56,7 +56,10 @@ jest.mock("react", () => {
 });
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
-jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: () => null }));
+let mockAddFromHome: () => void = () => {};
+jest.mock("@/screens/DashboardScreen", () => ({
+  DashboardScreen: () => { mockAddFromHome = require("@/hooks/useOpenNewRecord").useOpenNewRecord(true); return null; },
+}));
 jest.mock("@/screens/AiHubScreen", () => ({ AiHubScreen: () => null }));
 jest.mock("@/hooks/useSessionEndNotice", () => ({ useSessionEndNotice: () => {} }));
 jest.mock("@/hooks/useNoticeTap", () => ({ useNoticeTap: () => {} }));
@@ -260,6 +263,19 @@ describe("YE-1: menüden başka bölüme geçince", () => {
     await act(async () => void fireEvent.press(u.getByText("Yeni Hasta Kayıt"))); // açıldı, hiçbir şey yazılmadı
     expect(kutu(u)).toBe("");
     await go("dashboard");
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
+
+  it("KRİTİK: başka ekrandan «Hasta ekle» → kaydedince o ekrana dönülür; kaydedilen form Hastalar'da yeniden açılmaz", async () => {
+    mockPost.mockResolvedValue({ status: "success", id: "h2" });
+    const u = await kur();
+    await gir(u);
+    await act(async () => { mockAddFromHome(); });
+    act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.adEtiketi")), "Boncuk"));
+    await bas(u, "hasta-tur-kedi");
+    await act(async () => void fireEvent.press(u.getByText(T("ayarlar.kaydet"))));
+    expect([mockPost.mock.calls.length, mockRota]).toEqual([1, "dashboard"]);
     await go("patients");
     expect(kutu(u)).toBeUndefined();
   });

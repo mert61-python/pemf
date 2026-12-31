@@ -234,7 +234,7 @@ describe("YE-5: hayvan listesi bir kez çizilir", () => {
     await bas(u.getByLabelText(T(choose)));
     expect(lists(u)).toBe(1);
     await bas(module(u));
-    expect(lists(u)).toBe(1);
+    expect([lists(u), u.queryAllByLabelText(T(choose)).length]).toEqual([1, 0]);
     await bas(u.getAllByLabelText(T("ortak.kapat"))[0]);
     expect([lists(u), gate()]).toEqual([0, before]); // kapının eski listesi kendiliğinden geri açılmaz
   });

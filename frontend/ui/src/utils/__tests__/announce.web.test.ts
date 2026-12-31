@@ -30,7 +30,7 @@ it("aynı metin ikinci kez de söylenir (bölge boşalıp yeniden dolar); bölge
 
 it("KRİTİK: söylenen metin sayfada kalmaz (önceki hastanın adı okuyucuya yeniden okunmasın); yeni duyuru eskisinin süresiyle silinmez", () => {
   announce("Pamuk için seans başladı");
-  jest.advanceTimersByTime(ANNOUNCE_KEEP_MS);
+  jest.advanceTimersByTime(ANNOUNCE_KEEP_MS - 1000);
   announce("Boncuk için seans başladı");
   jest.advanceTimersByTime(ANNOUNCE_DELAY_MS + ANNOUNCE_KEEP_MS - 1);
   expect(regions()[0].textContent).toBe("Boncuk için seans başladı");
