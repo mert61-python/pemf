@@ -9,7 +9,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import type { LucideIcon } from "lucide-react-native";
+import { Lock, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
@@ -17,6 +17,7 @@ import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -80,6 +81,8 @@ export interface MenuItemProps {
   selected?: boolean;
   /** Kapalı satır: nedeni adının yanında yazar, dokunuş almaz. */
   disabled?: boolean;
+  /** Bu hesapta kapalı: gri + sağda kilit; basınca nedeni söylenir. */
+  locked?: LockedItem | null;
   trailing?: ReactNode;
   accessibilityLabel?: string;
   /** Yalnız `false` olunca seçili / seçili değil bilgisi okunmaz (rota ya da seçenek olmayan satır). */
@@ -88,22 +91,23 @@ export interface MenuItemProps {
   testID?: string;
 }
 
-export function MenuItem({ label, icon: Icon, onPress, selected = false, disabled, trailing, accessibilityLabel, selectable = false, current, testID }: MenuItemProps) {
+export function MenuItem({ label, icon: Icon, onPress, selected = false, disabled, locked, trailing, accessibilityLabel, selectable = false, current, testID }: MenuItemProps) {
   const s = useDesignStyles(createStyles);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={locked ? locked.explain : onPress}
       disabled={disabled}
       style={[s.item, selected && s.itemSelected]}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={locked ? locked.named(accessibilityLabel ?? label) : accessibilityLabel ?? label}
+      accessibilityHint={locked?.text}
       accessibilityState={selectable ? { selected } : disabled === undefined ? undefined : { disabled }}
       aria-current={current ? "page" : undefined}
       testID={testID}
     >
       <Icon size={s.itemIcon.width} color={selected ? colors.accent : colors.textSecondary} />
-      <Text style={[s.itemLabel, selected && s.itemLabelSelected, disabled && s.itemLabelDisabled]}>{label}</Text>
-      {trailing}
+      <Text style={[s.itemLabel, selected && s.itemLabelSelected, (disabled || locked) && s.itemLabelDisabled]}>{label}</Text>
+      {locked ? <Lock size={s.itemIcon.width} color={colors.textTertiary} /> : trailing}
     </Pressable>
   );
 }

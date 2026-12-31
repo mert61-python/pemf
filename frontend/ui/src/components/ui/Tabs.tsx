@@ -1,8 +1,10 @@
 // Author: mertaygn, cglrgrkn
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Lock } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -16,6 +18,8 @@ export interface TabItem<K extends string> {
   /** Sesli okumada etiketten farklı ad; verilmezse etiket. */
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** Bu hesapta kapalı: gri + kilit simgesi; basınca sekme açılmaz, nedeni söylenir. */
+  locked?: LockedItem | null;
   testID?: string;
 }
 
@@ -51,22 +55,24 @@ export function Tabs<K extends string>({ items, value, onChange, label: barLabel
   }, [keepFocus]);
   return (
     <View style={s.bar} accessibilityRole="tablist" accessibilityLabel={barLabel} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={testID}>
-      {items.map(({ key, label, shortLabel, icon, disabled, accessibilityLabel = label, testID: id }) => {
+      {items.map(({ key, label, shortLabel, icon, disabled, locked, accessibilityLabel = label, testID: id }) => {
         const selected = key === value;
+        const symbol = locked ? <Lock /> : icon;
         return (
           <Pressable
             key={key}
             ref={selected ? selectedTab : undefined}
             style={[s.tab, stacked && (oneRow ? s.stacked : s.stackedHalf), selected && s.tabSelected]}
-            onPress={() => onChange(key)}
+            onPress={locked ? locked.explain : () => onChange(key)}
             disabled={disabled}
             accessibilityRole="tab"
-            accessibilityLabel={accessibilityLabel}
+            accessibilityLabel={locked ? locked.named(accessibilityLabel) : accessibilityLabel}
+            accessibilityHint={locked?.text}
             accessibilityState={{ selected, disabled: !!disabled }}
             testID={id}
           >
-            {icon ? tintIcon(icon, selected ? colors.accent : colors.textSecondary, s.icon.width) : null}
-            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(short && shortLabel) || label}</Text>
+            {symbol ? tintIcon(symbol, locked ? colors.textTertiary : selected ? colors.accent : colors.textSecondary, s.icon.width) : null}
+            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, (disabled || locked) && s.labelDisabled]}>{(short && shortLabel) || label}</Text>
           </Pressable>
         );
       })}

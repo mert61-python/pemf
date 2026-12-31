@@ -14,7 +14,7 @@
  */
 import { Children, Fragment, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Check, ChevronDown, ChevronRight } from "lucide-react-native";
+import { Check, ChevronDown, ChevronRight, Lock } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -62,6 +62,8 @@ export interface ListRowProps {
   expanded?: boolean;
   /** Şimdi açılamaz: soluklaşmaz, yazısı ikincil renge döner. Nedeni listenin üstünde yazar. */
   disabled?: boolean;
+  /** Bu hesapta kapalı satır: ad ikincil renkte, okun yerinde kilit. Basınca ne olacağını `onPress` belirler. */
+  locked?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -69,14 +71,14 @@ export interface ListRowProps {
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, longTitle, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, onPress, accessibilityLabel, accessibilityHint, testID,
+  title, subtitle, icon, leading, meta, trailing, longTitle, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, locked, onPress, accessibilityLabel, accessibilityHint, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
-  const Chevron = expanded ? ChevronDown : ChevronRight;
+  const Chevron = locked ? Lock : expanded ? ChevronDown : ChevronRight;
   const state = checked !== undefined ? { checked } : expanded !== undefined ? { expanded } : { selected };
   const text = (
     <View style={[s.text, longTitle ? s.fromContent : s.fill]}>
-      <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
+      <Text style={[s.title, (locked || (disabled && !selected)) && s.titleDisabled]}>{title}</Text>
       {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
     </View>
   );
@@ -89,7 +91,7 @@ export function ListRow({
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
       {longTitle ? <View style={[s.fromContent, s.wrap]}>{text}{meta}</View> : <>{text}{meta}</>}
-      {chevron ? <Chevron color={colors.textTertiary} size={s.slotIcon.width} /> : null}
+      {chevron || locked ? <Chevron color={colors.textTertiary} size={s.slotIcon.width} /> : null}
     </>
   );
   return (

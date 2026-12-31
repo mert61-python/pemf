@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 89
+   "dosyaSayisi": 90
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 172
+   "dosyaSayisi": 174
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -914,6 +914,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/components/ui/ModuleRequired.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/context/AudienceContext.tsx": {
    "yuzey": "arayuz",
@@ -7917,6 +7928,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/lockReason.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/PositionSlices.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
@@ -9206,6 +9228,17 @@
    "birlesikIstisna": [],
    "not": "2.4.5 #4 — metin yok"
   },
+  "frontend/ui/src/hooks/useLock.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/hooks/useForegroundReconnect.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9870,7 +9903,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "Bearer {{bearer}}",
+     "metin": "Bearer {{_authBearer}}",
      "gerekce": "HTTP başlığı (Bearer jetonu) — metin değil",
      "turler": [
       "nesne"

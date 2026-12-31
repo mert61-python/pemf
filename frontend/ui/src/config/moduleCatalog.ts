@@ -62,3 +62,37 @@ export type PermissionId = (typeof PERMISSION_IDS)[number];
 
 export const ROLE_IDS = ["clinic_admin", "veterinarian", "technician", "researcher"] as const;
 export type RoleId = (typeof ROLE_IDS)[number];
+
+/** Parçanın ekrandaki adı: Yapay Zekâ sayfasındaki kartın adıyla aynı. Tanınmayan parça → `null`. */
+export function partName(t: TFunction, id: string): string | null {
+  const names: Record<string, string> = {
+    landmark: t("ai.modul.yuzAgrisi.ad"),
+    disease: t("ai.modul.hastalik.ad"),
+    cat_sound: t("ai.modul.kediSesi.ad"),
+    thermal: t("ai.modul.termal.ad"),
+    reticulocytes: t("ai.modul.retikulosit.ad"),
+    cat_organ: t("ai.modul.kediOrgan.ad"),
+    segmentation: t("ai.modul.segmentasyon.ad"),
+    em_petri: t("ai.modul.petriKuyu.ad"),
+    em_fantom: t("ai.modul.fantomTumor.ad"),
+    kidney_ct: t("ai.modul.bobrekCt.ad"),
+    histopath: t("ai.modul.bobrekPatoloji.ad"),
+    kidney_rna: t("ai.modul.bobrekRna.ad"),
+    kidney_disease: t("ai.modul.bobrekHastaligi.ad"),
+    cell_scratch: t("ai.modul.yaraKapanma.ad"),
+    [PART_OF_AI_PRO.petri]: t("module.part.aiProPetri"),
+    [PART_OF_AI_PRO.fantom]: t("module.part.aiProPhantom"),
+  };
+  return Object.hasOwn(names, id) ? names[id] : null;
+}
+
+/** Rolün ekrandaki adı; tanınmayan (sonradan eklenen) rol kendi koduyla görünür. */
+export function roleName(t: TFunction, code: string): string {
+  const names: Record<RoleId, string> = {
+    clinic_admin: t("module.role.clinicAdmin"),
+    veterinarian: t("module.role.veterinarian"),
+    technician: t("module.role.technician"),
+    researcher: t("module.role.researcher"),
+  };
+  return Object.hasOwn(names, code) ? names[code as RoleId] : code;
+}

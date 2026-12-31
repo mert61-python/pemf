@@ -292,14 +292,17 @@ function _istekBasliklari(opts?: ApiOpts): Record<string, string> {
 // Supabase erişim JWT'si — backend bunu Supabase'e iletip tier'ı DOĞRULAR (spoof-proof). Device
 // auth X-API-Key kullandığından Authorization serbest. Bayatsa backend fail-open (tedavi bloklanmaz).
 let _authBearer: string | null = null;
-export function setAuthBearer(token: string | null): void {
-  _authBearer = token || null;
-}
-/** 2.4.5: modül kilidi AÇIKKEN yedek kimlik (`AccessProvider`). `_authBearer` abonelik okumasından sonra, internetsiz girişte ise hiç kurulmaz;
- *  kimliksiz istek «giriş yapılmamış» sayılıp yanlış kapanırdı. Kilit kapalıyken `null` → başlıklar değişmez. */
+let _accountBearer: string | null = null;
 let _fallbackBearer: string | null = null;
+export function setAuthBearer(token: string | null): void {
+  _accountBearer = token || null;
+  _authBearer = _accountBearer ?? _fallbackBearer;
+}
+/** 2.4.5: modül kilidi AÇIKKEN yedek kimlik (`AccessProvider`). Asıl belirteç abonelik okumasından sonra, internetsiz girişte ise hiç kurulmaz;
+ *  kimliksiz istek «giriş yapılmamış» sayılıp yanlış kapanırdı. Kilit kapalıyken `null` → başlıklar değişmez. */
 export function setFallbackBearer(token: string | null): void {
   _fallbackBearer = token || null;
+  _authBearer = _accountBearer ?? _fallbackBearer;
 }
 
 /**
@@ -342,14 +345,13 @@ export function isSafeBackendBase(baseUrl: string): boolean {
 
 /** Backend auth (PEMF_REQUIRE_AUTH=1) açıksa X-API-Key + entitlement + Supabase-Bearer gönder. Token boşsa geriye uyumlu. */
 export function authHeaders(): Record<string, string> {
-  const bearer = _authBearer ?? _fallbackBearer;
-  const bearerSafe = bearer && isSafeBackendBase(serviceConfig.apiBaseUrl);
+  const bearerSafe = _authBearer && isSafeBackendBase(serviceConfig.apiBaseUrl);
   return {
     ...(serviceConfig.apiToken ? { "X-API-Key": serviceConfig.apiToken } : {}),
     ..._entitlementHeaders,
     // Supabase Bearer'ı YALNIZ güvenli tabana ekle: aksi halde poisoned/sahte host kurbanın
     // ~1sa RLS-kapsamlı JWT'sini ele geçirir (public-plaintext http'de de sızmasın).
-    ...(bearerSafe ? { Authorization: `Bearer ${bearer}` } : {}),
+    ...(bearerSafe ? { Authorization: `Bearer ${_authBearer}` } : {}),
     // Operatör jetonu da aynı kapıdan geçer (bkz. setOperatorToken).
     ...(_operatorToken && isSafeBackendBase(serviceConfig.apiBaseUrl)
       ? { "X-PEMF-Operator": _operatorToken } : {}),
