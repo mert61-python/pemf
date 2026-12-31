@@ -2,9 +2,9 @@
 /** Analiz seçimi (tasarım s. 41, 95; telefon s. 141, 152): geniş ekranda kart ızgarası, telefonda tek panelde liste satırları. Ad hiçbir ende kesilmez. */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronRight, Lock, type LucideIcon } from "lucide-react-native";
-import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
+import type { LockedItem } from "@/hooks/useLock";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
@@ -17,23 +17,27 @@ export interface ModuleItem<K extends string> {
   desc: string;
   icon: LucideIcon;
   accessibilityLabel?: string;
-  /** Kilitliyse kilide basınca ne olacağı. */
-  lock?: { label: string; accessibilityLabel: string; onPress: () => void };
+  /** Bu hesapta kapalı: gri + kilit simgesi. `opens` ise eski sonuçlar için yine açılır, değilse basınca nedeni söylenir. */
+  locked?: LockedItem | null;
+  opens?: boolean;
 }
 
 export function ModuleList<K extends string>({ items, columns, hint, onOpen, testID }: { items: ModuleItem<K>[]; columns: 1 | 3 | 4; hint: string; onOpen: (id: K) => void; testID?: string }) {
   const s = useDesignStyles(createStyles);
   const { phone, space } = useDesign();
   const { contentWidth } = useResponsive();
-  const lockButton = (lock: ModuleItem<K>["lock"]) =>
-    lock ? <Button variant="secondary" size="sm" label={lock.label} accessibilityLabel={lock.accessibilityLabel} icon={<Lock />} onPress={lock.onPress} /> : undefined;
+  const press = ({ id, locked, opens }: ModuleItem<K>) => (locked && !opens ? locked.explain() : onOpen(id));
+  const nameOf = ({ label, accessibilityLabel = label, locked }: ModuleItem<K>) => (locked ? locked.named(accessibilityLabel) : accessibilityLabel);
 
   if (phone) {
     return (
       <Panel flush testID={testID}>
         <List>
-          {items.map(({ id, label, desc, icon: Icon, accessibilityLabel, lock }) => (
-            <ListRow key={id} title={label} subtitle={desc} icon={<Icon />} chevron onPress={() => onOpen(id)} accessibilityLabel={accessibilityLabel ?? label} trailing={lockButton(lock)} />
+          {items.map((item) => (
+            <ListRow
+              key={item.id} title={item.label} subtitle={item.desc} icon={<item.icon />} chevron locked={!!item.locked} onPress={() => press(item)}
+              accessibilityLabel={nameOf(item)} accessibilityHint={item.locked?.text}
+            />
           ))}
         </List>
       </Panel>
@@ -43,18 +47,17 @@ export function ModuleList<K extends string>({ items, columns, hint, onOpen, tes
   const perRow = Math.max(1, Math.min(columns, Math.floor((contentWidth + space.lg) / (CARD_MIN + space.lg))));
   return (
     <View style={s.grid} testID={testID}>
-      {items.map(({ id, label, desc, icon: Icon, accessibilityLabel, lock }) => (
-        <View key={id} style={[s.cell, { width: `${100 / perRow}%` }]}>
+      {items.map((item) => (
+        <View key={item.id} style={[s.cell, { width: `${100 / perRow}%` }]}>
           <View style={s.card}>
-            <Pressable style={s.cardMain} onPress={() => onOpen(id)} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityHint={hint}>
-              <View style={s.slot}><Icon color={colors.textSecondary} size={s.icon.width} /></View>
+            <Pressable style={s.cardMain} onPress={() => press(item)} accessibilityRole="button" accessibilityLabel={nameOf(item)} accessibilityHint={item.locked?.text ?? hint}>
+              <View style={s.slot}><item.icon color={colors.textSecondary} size={s.icon.width} /></View>
               <View style={s.text}>
-                <Text style={s.title}>{label}</Text>
-                <Text style={s.desc}>{desc}</Text>
+                <Text style={[s.title, item.locked && s.titleLocked]}>{item.label}</Text>
+                <Text style={s.desc}>{item.desc}</Text>
               </View>
-              <ChevronRight color={colors.textTertiary} size={s.icon.width} />
+              {item.locked ? <Lock color={colors.textTertiary} size={s.icon.width} /> : <ChevronRight color={colors.textTertiary} size={s.icon.width} />}
             </Pressable>
-            {lockButton(lock)}
           </View>
         </View>
       ))}
@@ -87,5 +90,6 @@ const createStyles = (d: Design) =>
     icon: { width: d.control.icon + 3 },
     text: { flex: 1, minWidth: 0, gap: d.space.xs },
     title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    titleLocked: { color: colors.textSecondary },
     desc: { color: colors.textSecondary, fontSize: d.type.body - 1 },
   });

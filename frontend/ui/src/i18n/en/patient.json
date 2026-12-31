@@ -249,8 +249,7 @@
     "silindiSayi_other": "{{count}} samples deleted.",
     "silinemedi": "The sample could not be deleted.",
     "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "zatenSilinmis": "This sample has already been deleted — the list was refreshed."
+    "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone.{{not}}"
   },
   "silSahip": {
     "baslik": "Delete animal",
@@ -262,11 +261,7 @@
     "silindiSayi_other": "{{count}} animals deleted.",
     "silinemedi": "The animal could not be deleted.",
     "topluGovde_one": "{{count}} animal record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "topluGovde_other": "{{count}} animal records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "zatenSilinmis": "This animal has already been deleted — the list was refreshed."
-  },
-  "silme": {
-    "zatenSilinmis": "This patient has already been deleted — the list was refreshed."
+    "topluGovde_other": "{{count}} animal records will be PERMANENTLY deleted. This cannot be undone.{{not}}"
   },
   "sozluk": {
     "arastirma": {

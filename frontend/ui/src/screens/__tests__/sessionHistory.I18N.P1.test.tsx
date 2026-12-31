@@ -40,7 +40,7 @@ import i18n from "i18next";
 import React from "react";
 
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentHistoryScreen";
+import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { platformConfirm } from "@/services/apiClient";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
@@ -140,7 +140,6 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getAllByLabelText(/^Seans detayını aç/).length).toBe(3);
     expect(u.getAllByLabelText("Seans raporunu PDF olarak al").length).toBe(3);
     expect(u.getByLabelText("Seç: toplu seçim kipini aç veya kapat")).toBeTruthy();
-    expect(zatenSilinmisSeans()).toBe("Bu seans zaten silinmiş — liste yenilendi.");
   });
 
   it("EN: liste, durum rozetleri, satır özeti, düğmeler; Türkçe harf KALMADI", async () => {
@@ -177,7 +176,6 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getAllByLabelText(/^Open session details/).length).toBe(3);
     expect(u.getAllByLabelText("Get the session report as a PDF").length).toBe(3);
     expect(u.getByLabelText("Select: toggle multi-select mode")).toBeTruthy();
-    expect(zatenSilinmisSeans()).toBe("This session has already been deleted — the list was refreshed.");
   });
 
   it("VERİ: dışa aktarım dosya adları / URL EN iken de TR ile aynı", async () => {

@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { StyleSheet, Text, View, Platform } from "react-native";
 import {
   Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, KeyRound, Languages, Link2, LogOut, PawPrint, Pencil,
-  RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, UserX, Wifi, Wrench,
+  LayoutGrid, RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, UsersRound, UserX, Wifi, Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
@@ -58,9 +58,12 @@ import {
   VERI_TASIMA_ZAMAN_ASIMI_MS,
 } from "@/services/dataMove";
 import { useTranslation } from "react-i18next";
+import { MyModulesPanel, useModuleCount } from "@/components/domain/MyModulesPanel";
+import { MyTeamPanel } from "@/components/domain/team/MyTeamPanel";
 import { DevModulesCard } from "@/components/domain/DevModulesCard";
 import { TwinCameraCard } from "@/components/domain/TwinCameraCard";
 import { SettingsSections } from "@/components/domain/SettingsSections";
+import { useAccess } from "@/context/AccessContext";
 import { useScrollTo } from "@/context/ScrollToContext";
 import { useSubPage } from "@/context/SubPageContext";
 import type { Olculebilir } from "@/utils/visibleArea";
@@ -74,6 +77,7 @@ import { expoBildirimModulu, izinDurumu, type IzinDurumu } from "@/services/noti
 import { bildirimSatirlari } from "@/services/deviceNotice";
 import type { UserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock, type LockedItem } from "@/hooks/useLock";
 import { usePageVisible } from "@/hooks/usePageVisible";
 import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
@@ -194,6 +198,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const maskeUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.maskeBekleyen", maskeSayisi) : t("ayarlar.saklama.maskeBekleyen", maskeSayisi);
   const anonimSayisi = { count: retention?.anonymization?.pending ?? 0, gun: retention?.anonymization?.days ?? 0 };
   const anonimUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.anonimBekleyen", anonimSayisi) : t("ayarlar.saklama.anonimBekleyen", anonimSayisi);
+  const silmeKilidi = useLock()({ permission: "record.delete" }); // geri dönüşsüz maskeleme de kayıt silmedir
   const maskelemeyiOnayla = async () => {
     if (!(await platformConfirm(t("ayarlar.saklama.maskeSoru"), maskeUyarisi, t("ayarlar.saklama.maskeBaslat"), { tehlikeli: true }))) return;
     await retentionKaydet({ acknowledge: true, acknowledge_days: maskeSayisi.gun });
@@ -666,7 +671,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // INC-E-35: ev sahibinde bağlantı ("Telefonlar") yalnız cihazın kendi ekranında — kod + Eşleşmiş cihazlar başka hiçbir yerde yok.
   // SHP-22 (D:G6a2): "Bildirimler" yalnız bildirim gösterebilen kurulumda (Android uygulaması) ve bu profil bir bildirim alıyorsa.
   const bildirimVar = expoBildirimModulu() !== null && bildirimSatirlari(profilKipi).length > 0;
-  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: bildirimVar, cihazEkrani });
+  const access = useAccess();
+  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: bildirimVar, cihazEkrani, moduller: access.on, ekip: access.view?.permissions.includes("team.manage") });
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   // Telefonda seçim yoksa liste (`null`); bilgisayarda yandaki bölümler (dil, hakkında) sekme değildir.
   const secilebilir = bolumler.filter((b): b is Exclude<AyarBolumu, "hayvanlarim"> => b !== "hayvanlarim" && (d.phone || !yandaMi(b)));
@@ -697,6 +703,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
     hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
+    moduller: t("ayarlar.bolum.moduller"), ekip: t("ayarlar.bolum.ekip"),
   } as const;
   const bolumEtiketi = (b: AyarBolumu): string =>
     b === "hesap" ? (isResearcher ? t("ayarlar.bolum.hesapKurum") : isExpert ? t("ayarlar.bolum.hesapKlinik") : t("ayarlar.bolum.hesabim"))
@@ -722,6 +729,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const kayitliAd = prof.full_name || [prof.first_name, prof.last_name].filter(Boolean).join(" ");
   const degerler: Partial<Record<AyarBolumu, string>> = {
     hesap: kayitliAd || session?.email || undefined,
+    moduller: useModuleCount(),
+    ekip: access.view?.clinic?.name,
     baglanti: deviceStateText(t, cihazDurumu),
     bildirimler: izin === null ? undefined : izin === "verildi" ? t("ayarlar.deger.acik") : izin === "sorulmadi" ? t("bildirim.izin.dugme") : t("ayarlar.deger.kapali"),
     dil: i18n.language === "en" ? t("ayarlar.dil.secenekEn") : t("ayarlar.dil.secenekTr"),
@@ -979,9 +988,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   );
 
   /** Saklama kararı: uyarı + onayı veren düğme (yanlışlıkla verilmesin diye ayrıca sorulur). */
-  const karar = (title: string | undefined, text: string, label: string, accessibilityLabel: string, onPress: () => void) => (
+  const karar = (title: string | undefined, text: string, label: string, accessibilityLabel: string, onPress: () => void, locked: LockedItem | null = null) => (
     <Notice tone="warn" title={title} text={text} action={
-      <Button variant="secondary" label={label} accessibilityLabel={accessibilityLabel} loading={retMesgul} disabled={retMesgul} onPress={onPress} />
+      <Button variant="secondary" label={label} accessibilityLabel={accessibilityLabel} loading={retMesgul} disabled={retMesgul} onPress={onPress} locked={locked} />
     } />
   );
 
@@ -1047,12 +1056,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           {/* D2.55 · A-09: süre ya da maskeleme kapsamı değişince önceki onay geçersiz — neden yeniden sorulduğu söylenir. */}
           {retention.pending === null ? <Notice tone="warn" text={t("ayarlar.saklama.bekleyenOkunamadi")} /> : retention.pending > 0
             ? karar(!retention.approvalStale ? undefined : retention.approvedDays ? t("ayarlar.saklama.oncekiOnaySure", { gun: retention.approvedDays }) : t("ayarlar.saklama.oncekiOnayEski"),
-              maskeUyarisi, t("ayarlar.saklama.maskeOnay"), t("ayarlar.saklama.maskeOnayEtiketi"), () => void maskelemeyiOnayla())
+              maskeUyarisi, t("ayarlar.saklama.maskeOnay"), t("ayarlar.saklama.maskeOnayEtiketi"), () => void maskelemeyiOnayla(), silmeKilidi)
             : null}
           {/* D2.54 · A-06: anonimleştirme operatör ONAYINA bağlı — sessiz ve geri dönüşsüz işlem yok. Bekleyen sayı gösterilir. */}
           {retention.anonymization && !retention.anonymization.acknowledged ? (
             retention.anonymization.pending === null ? <Notice tone="warn" text={t("ayarlar.saklama.anonimOkunamadi")} /> : retention.anonymization.pending > 0
-              ? karar(undefined, anonimUyarisi, t("ayarlar.saklama.anonimOnay"), t("ayarlar.saklama.anonimOnayEtiketi"), () => void anonimlestirmeyiOnayla())
+              ? karar(undefined, anonimUyarisi, t("ayarlar.saklama.anonimOnay"), t("ayarlar.saklama.anonimOnayEtiketi"), () => void anonimlestirmeyiOnayla(), silmeKilidi)
               : null
           ) : retention.anonymization?.acknowledged ? (
             // S-F2-1.1 (2-F incelemesi · Y123 · A-06): onay süresiz değil — operatör son turu görür ve onayı GERİ ALABİLİR.
@@ -1141,6 +1150,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
   const ICERIK: Record<Exclude<AyarBolumu, "hayvanlarim">, () => ReactNode> = {
     hesap: hesapBolumu,
+    moduller: () => <MyModulesPanel />,
+    ekip: () => <MyTeamPanel />,
     baglanti: baglantiBolumu,
     bildirimler: () => (
       <>
@@ -1189,7 +1200,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 }
 
 const SIMGE: Record<AyarBolumu, ReactNode> = {
-  hesap: <UserCog />, baglanti: <Link2 />, hayvanlarim: <PawPrint />, bildirimler: <Bell />, dil: <Languages />, yedek: <Archive />, hakkinda: <Info />, servis: <Wrench />,
+  hesap: <UserCog />, moduller: <LayoutGrid />, ekip: <UsersRound />, baglanti: <Link2 />, hayvanlarim: <PawPrint />, bildirimler: <Bell />, dil: <Languages />, yedek: <Archive />, hakkinda: <Info />, servis: <Wrench />,
 };
 /** Bilgisayarda dil ve hakkında ayrı bölüm değildir, hep sağ sütunda durur (tasarım s. 63–64). */
 const yandaMi = (b: AyarBolumu): b is "dil" | "hakkinda" => b === "dil" || b === "hakkinda";

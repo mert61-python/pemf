@@ -25,8 +25,6 @@ jest.mock("@/context/EntitlementContext", () => ({
   useEntitlement: () => ({ research: false, realtime: false }),
   EntitlementProvider: ({ children }: { children: unknown }) => children,
 }));
-// Abonelik penceresi (UpgradeModal) yerel safe-area modülünü ister (jest-expo YEREL çözer) — kapının konusu değil.
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),

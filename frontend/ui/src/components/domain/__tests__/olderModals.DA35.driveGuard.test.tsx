@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * DA-35 (K-d53; Y221 "ACİL DURDUR her zaman görünür") — telefonda RN penceresi kabuğun ACİL DURDUR'unu örter; hekim penceresi, kurtarma kodu,
- * tam ekran görsel ve plan bilgisi sürüşe hiç bakmıyordu. SÖZLEŞME (native): açıkken sürüş başlarsa KAPANIR, nedeni söylenir, sürüş bitince
+ * tam ekran görsel sürüşe hiç bakmıyordu. SÖZLEŞME (native): açıkken sürüş başlarsa KAPANIR, nedeni söylenir, sürüş bitince
  * kendiliğinden açılmaz; sürüşte hiç çizilmez. Web: açık kalır (kabuğun düğmesi her pencerenin üstünde).
  */
 const mockApiGet = jest.fn(async (yol: string) => (yol === "/system/recovery-code" ? { kod: "ABCDE-FGHIJ" } : null));
@@ -14,7 +14,6 @@ jest.mock("@/services/modules", () => ({ useModulSuruyor: () => false }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 const mockOp = { operators: [{ email: "a@x.com", display_name: "Dr. A" }], active: null, multiUser: true, lock: jest.fn(), kimlikDbOkunamiyor: false, refresh: jest.fn(async () => undefined) };
 jest.mock("@/context/OperatorContext", () => ({ AUTO_LOCK_MS: 600000, useOperatorOptional: () => mockOp }));
-jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ tier: "free" }) }));
 /** Her çizimde pencereye verilen `visible` — sürüşte BİR an bile açılmaz (kapatma etkisi sonradan gelir). */
 const mockGorunur: boolean[] = [];
 jest.mock("react-native/Libraries/Modal/Modal", () => {
@@ -36,7 +35,6 @@ import i18n from "i18next";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { RecoveryCodeModal } from "@/components/domain/RecoveryCodeModal";
 import { ImageStage } from "@/components/ui/ImageStage";
-import { UpgradeModal } from "@/components/UpgradeModal";
 
 const T = (k: string) => i18n.t(k as never) as unknown as string;
 const BOSTA = { stm: "online", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
@@ -46,10 +44,6 @@ const Kurtarma = () => {
   const [kip, setKip] = useState<"goster" | null>("goster");
   return <RecoveryCodeModal kip={kip} onKapat={() => setKip(null)} onDogrulandi={jest.fn()} />;
 };
-const Plan = () => {
-  const [acik, setAcik] = useState(true);
-  return <UpgradeModal visible={acik} onClose={() => setAcik(false)} />;
-};
 const SAYFALAR = [{ k: "01", ad: "Girdi", uri: "file:///foto.jpg", image_w: 800, image_h: 600 }];
 const Sahne = () => <ImageStage sayfalar={SAYFALAR} tavanY={300} />;
 /** [ad, bileşen, pencereyi açan düğme (kendi durumlu pencereler), pencere ekranda mı]. */
@@ -57,7 +51,6 @@ const PENCERELER: [string, () => React.JSX.Element | null, ((u: Cizim) => Parame
   ["hekim penceresi", () => <OperatorSwitcher />, (u) => u.getByTestId("operator-cipi"), (u) => u.queryByText("Dr. A") !== null],
   ["kurtarma kodu", Kurtarma, null, (u) => u.queryByText("ABCDE-FGHIJ") !== null],
   ["tam ekran görsel", Sahne, (u) => u.getByTestId("gorsel-sahne-tam-ekran"), (u) => u.queryByTestId("gorsel-sahne-tam-ekran-kap") !== null],
-  ["plan bilgisi", Plan, null, (u) => u.queryByText(T("kabuk.planModal.anladim")) !== null],
 ];
 const asilOS = Platform.OS;
 const platform = (os: string) => Object.defineProperty(Platform, "OS", { configurable: true, get: () => os });

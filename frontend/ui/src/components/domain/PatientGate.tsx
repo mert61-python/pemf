@@ -34,6 +34,7 @@ import { useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useMarkOnClose, useTapGuard } from "@/hooks/useTapGuard";
+import { useLock } from "@/hooks/useLock";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { apiGet } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
@@ -92,6 +93,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const s = useDesignStyles(createStyles);
   const { setSelectedPatient, selectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   const { isExpert, isResearcher } = useUserMode();
   const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
@@ -213,7 +215,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
           {liste !== "okunamadi" && waiting ? <ActivityIndicator color={colors.accent} testID="hasta-secici-kalan" /> : null}
           {incomplete ? <Notice tone="warn" text={t("hasta.kapi.kalaniOkunamadi")} action={retry} testID="hasta-secici-eksik" /> : null}
           <View style={s.actions}>
-            <Button variant="link" icon={<Plus />} label={S.ekle} onPress={hastalaraGit}
+            <Button variant="link" icon={<Plus />} label={S.ekle} onPress={hastalaraGit} locked={yazmaKilidi}
               accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
           </View>
         </>
@@ -242,6 +244,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const s = useDesignStyles(createStyles);
   const { selectedPatient, setSelectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
@@ -302,7 +305,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     const kisa = soft && d.phone && !yalnizEkle && !karsilama;
     const pickerBelow = soft && pickerInContent && !seansSuruyor;
     const ekle = (
-      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={d.phone && !yalnizEkle ? t("hasta.kapi.ekleKisa") : S.ekle} onPress={hastalaraGit} testID="kapi-ekle"
+      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={d.phone && !yalnizEkle ? t("hasta.kapi.ekleKisa") : S.ekle} onPress={hastalaraGit} locked={yazmaKilidi} testID="kapi-ekle"
         accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
     );
     const kart = (

@@ -22,6 +22,8 @@
     "silmeHatasi": "An error occurred while deleting the record on the server.",
     "sunucuHatasi": "Server Error",
     "sunucuIletisim": "A problem occurred while communicating with the server.",
+    "ucYok": "The version on the device does not know this operation. Update the app on the computer and try again.",
+    "yapilamadi": "Operation not completed",
     "yenidenDene": "Try again",
     "zamanAsimiBaslik": "The operation timed out",
     "zamanAsimiGovde": "The server did not respond in time. Try again — the first analysis may take a long time because of model loading."

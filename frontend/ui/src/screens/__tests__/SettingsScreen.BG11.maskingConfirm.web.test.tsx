@@ -30,7 +30,9 @@ import React from "react";
 import i18n from "i18next";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import { give, Rights } from "@/context/__tests__/accessRig";
 import { serviceConfig } from "@/services/config";
+import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorRig";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { bilgisayarPenceresi } from "./settingsRig";
@@ -114,4 +116,27 @@ it("araştırma profilinde soru örnekleri de sayar", async () => {
   await s.testIdTikla("onay-penceresi-vazgec");
   await s.tikla(ANONIM);
   expect(soru()).toMatch(/^3 hasta \/ örnek kaydı 1825 gündür/);
+});
+
+it("KRİTİK (Y839): maskeleme ve anonimleştirme kayıt silmedir: silme rolü olmayanda soru bile açılmaz, neden söylenir; yetkilide sorar", async () => {
+  const toast = jest.fn();
+  setToastHandler(toast);
+  await s.ciz(<Rights start={{ role: "technician" }}><ApprovalDialogProvider><SettingsScreen baslangicBolumu="yedek" /></ApprovalDialogProvider></Rights>);
+  await s.bosalt(10);
+  await s.tikla(`${MASKE}, kilitli`);
+  durum = { ...durum, acknowledged: true, pending: 0 };
+  expect([soru(), gonderilen, toast.mock.calls.length]).toEqual([null, [], 1]);
+  expect(toast.mock.calls[0][0]).toMatch(/^Klinikteki rolünüz bu işlemi kapsamıyor/);
+  await s.sok();
+  s = new Sahne();
+  await s.ciz(<Rights start={{ role: "technician" }}><ApprovalDialogProvider><SettingsScreen baslangicBolumu="yedek" /></ApprovalDialogProvider></Rights>);
+  await s.bosalt(10);
+  laterPress();
+  await s.tikla(`${ANONIM}, kilitli`);
+  expect([soru(), gonderilen, toast.mock.calls.length]).toEqual([null, [], 2]);
+  give({ role: "clinic_admin" });
+  laterPress();
+  await s.tikla(ANONIM);
+  expect(soru()).toMatch(/GERİ ALINAMAZ/);
+  setToastHandler(null);
 });

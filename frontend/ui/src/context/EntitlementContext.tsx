@@ -153,7 +153,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
       setDogrulanamadi(false);
       setDogrulamaNedeni(null);
       setEntitlement(eff);
-      setEntitlementHeaders(eff.tier, [...eff.addons]); // apiClient AI isteklerinde X-PEMF-Tier/Addons yollasın
+      setEntitlementHeaders(eff.tier); // apiClient AI isteklerinde X-PEMF-Tier yollasın
     } else if (!bilinenRef.current) {
       setDogrulanamadi(true); // Y58: yer tutucu hak GÖSTERİLMEZ, başlık YOLLANMAZ
       setDogrulamaNedeni(e.bilinmiyor);

@@ -22,6 +22,7 @@ import i18n from "i18next";
 import { Segmented } from "@/components/ai/OptionControls";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { authHeaders } from "@/services/apiClient";
+import { receiveApiError } from "@/services/apiErrors";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { serviceConfig } from "@/services/config";
@@ -95,7 +96,7 @@ async function kabinIstegi(yol: string, yontem: "GET" | "POST"): Promise<any> {
     throw new KabinKamerasiHatasi(i18n.t("ai.kabinKamerasi.hata"), 0);
   }
   const j = await r.json().catch(() => null);
-  if (!r.ok) throw new KabinKamerasiHatasi(aiDetayCumlesi(j?.detail, i18n.t("ai.kabinKamerasi.hata")), r.status);
+  if (!r.ok) throw new KabinKamerasiHatasi(aiDetayCumlesi(receiveApiError(r, j).text, i18n.t("ai.kabinKamerasi.hata")), r.status);
   return j;
 }
 

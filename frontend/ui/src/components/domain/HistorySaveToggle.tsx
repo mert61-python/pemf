@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check, Lock } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/context/AuthContext";
@@ -16,6 +16,7 @@ import { useOperatorOptional } from "@/context/OperatorContext";
 import { kayitBagi, kaydiUnut, kaydiYenidenYaz, type AnalizKaydiBagi, type KayitKimligi, type KayitSozu } from "@/services/analysisRecord";
 import { apiPost } from "@/services/apiClient";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
@@ -30,6 +31,7 @@ export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?:
   const [biten, setBiten] = useState<{ soz: KayitSozu; kimlik: KayitKimligi } | null>(null);
   const [siliniyor, setSiliniyor] = useState<AnalizKaydiBagi | null>(null);
   const [, yenidenCiz] = useState(0);
+  const deleteLock = useLock()({ permission: "record.delete" });
   // Kayıt sonuçtan SONRA biter (kilitli veritabanında ~40 sn): yazılamadığı anlaşılınca satır kalkar.
   useEffect(() => { void soz?.then((kimlik) => setBiten({ soz, kimlik })); }, [soz]);
   // Silme sürerken yeni sonuç geldiyse biten silme YENİ kaydın bildirimi sanılmaz.
@@ -38,6 +40,8 @@ export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?:
 
   if (!bag || (soz && biten?.soz === soz && biten.kimlik === null)) return null;
   const mesgul = siliniyor === bag;
+  const locked = soz ? deleteLock : null; // işareti kaldırmak kaydı siler; yeniden koymak yalnız yazar
+  const ad = t("ai.kayit.gecmiseKaydet");
 
   const degistir = async () => {
     if (!bag.soz) {
@@ -58,16 +62,18 @@ export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?:
     <View testID="gecmise-kaydet">
       <TouchableOpacity
         style={styles.satir}
-        onPress={() => void degistir()}
+        onPress={locked ? locked.explain : () => void degistir()}
         disabled={mesgul}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: !!soz, busy: mesgul, disabled: mesgul }}
         aria-checked={!!soz} // tarayıcıya `accessibilityState` ulaşmaz
         aria-busy={mesgul}
-        accessibilityLabel={t("ai.kayit.gecmiseKaydet")}
+        accessibilityLabel={locked ? locked.named(ad) : ad}
+        accessibilityHint={locked?.text}
       >
-        <View style={[styles.kutu, soz ? styles.kutuDolu : null, mesgul && styles.mesgul]}>{soz ? <Check color={colors.onAccent} size={styles.im.width} strokeWidth={3} /> : null}</View>
-        <Text style={styles.yazi}>{t("ai.kayit.gecmiseKaydet")}</Text>
+        <View style={[styles.kutu, soz ? styles.kutuDolu : null, (mesgul || locked) && styles.mesgul]}>{soz ? <Check color={colors.onAccent} size={styles.im.width} strokeWidth={3} /> : null}</View>
+        <Text style={styles.yazi}>{ad}</Text>
+        {locked ? <Lock color={colors.textTertiary} size={styles.im.width} /> : null}
       </TouchableOpacity>
       {soz ? null : <Text style={styles.not} accessibilityLiveRegion="polite">{t("ai.kayit.kaydedilmedi")}</Text>}
     </View>

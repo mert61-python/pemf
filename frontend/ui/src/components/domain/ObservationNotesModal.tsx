@@ -19,6 +19,7 @@ import { closeAfterTapGuard } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiPost, platformAlert } from "@/services/apiClient";
+import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { kimlikDbArizaMi, personTerm } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
@@ -76,6 +77,7 @@ export function ObservationNotesModal({
   // bardaki operatör çipine ULAŞILAMAZ; bu yüzden 428'de not KORUNUR ve operatör PENCERENİN İÇİNDE seçilir (sonraki "Kaydet"
   // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.asksOperator.web.test.tsx
   const [kimlikIstemi, setKimlikIstemi] = useState("");
+  const [kimlikDbArizasi, setKimlikDbArizasi] = useState(false);
 
   const toggle = (r: string) =>
     setSelected((p) => {
@@ -138,6 +140,7 @@ export function ObservationNotesModal({
     // `silent: true` → apiClient'ın kendi pop-up'ı bastırılır; tek ve doğru mesajı biz veririz.
     let sunucuDurumu: number | null = null;
     let sunucuGerekce: string | undefined;
+    let sunucuKodu: string | null = null;
     const res = await apiPost<{ status?: string } | null>(
       "/session/notes",
       {
@@ -157,7 +160,7 @@ export function ObservationNotesModal({
         // kilit tutulabiliyor; not isteği o pencerede beklemek zorunda. Ölçüldü: uç düz-metin
         // DB'de 0,08–0,28 sn, ama şifreli DB + eşzamanlı flush altında daha uzun sürebilir.
         timeoutMs: 30000,
-        onHttpError: (status, detail) => { sunucuDurumu = status; sunucuGerekce = detail; },
+        onHttpError: (status, detail, _govde, error) => { sunucuDurumu = status; sunucuGerekce = detail; sunucuKodu = error.code; },
       }
     );
     if (!res || res.status === "error") {
@@ -166,6 +169,7 @@ export function ObservationNotesModal({
       if (sunucuDurumu === 428) {
         // Y116: kimlik gerekli → not DURUR, operatör pencerenin içinde seçilir (aşağıda). Kimlik DB'si okunamıyorsa (Y113)
         // seçici gösterilmez — iletinin kendisi arızayı ve çareyi söyler.
+        setKimlikDbArizasi(sunucuKodu === IDENTITY_DB_CODE);
         setKimlikIstemi(sunucuGerekce || t("hasta.gozlem.kimlikIstemi", { secin: personTerm().select, tekil: personTerm().one }));
       } else if (sunucuDurumu !== null) {
         // Sunucu YANIT VERDİ ve reddetti → gerekçesini göster; not GİTMEDİ, modal açık kalır.
@@ -228,7 +232,7 @@ export function ObservationNotesModal({
           {/* ⚠️ C2-2.2 (Ö.4-Y8): seçicinin PIN penceresi AYRI portaldır; pencere ACİL DURDUR için gizlenince (bobin
               çalışıyor) RN-web dış pencerenin çocuklarını ancak kayma animasyonu bitince söker — o arada PIN penceresi
               ACİL DURDUR'u örtüyordu. Seçici yalnız pencere GÖRÜNÜRKEN çizilir; istem ve not durur. */}
-          {kimlikDbArizaMi(kimlikIstemi) || !visible ? null : <View style={s.switcher}><OperatorSwitcher /></View>}
+          {kimlikDbArizasi || kimlikDbArizaMi(kimlikIstemi) || !visible ? null : <View style={s.switcher}><OperatorSwitcher /></View>}
         </Notice>
       ) : null}
     </ScrollableModalCard>

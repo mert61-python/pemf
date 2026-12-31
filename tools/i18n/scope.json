@@ -153,7 +153,7 @@
    "kritik": false,
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
-   "metin": 111,
+   "metin": 100,
    "dosyaSayisi": 89
   },
   {
@@ -172,7 +172,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 170
+   "dosyaSayisi": 178
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -465,17 +465,6 @@
    "sira": 1,
    "durum": "tamam",
    "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/components/UpgradeModal.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 11,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -915,6 +904,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/ModuleRequired.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/context/AudienceContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1324,6 +1324,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/context/AccessContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
   },
   "frontend/ui/src/i18n/flag.ts": {
    "yuzey": "arayuz",
@@ -3147,6 +3158,13 @@
      "gerekce": "TG2e (istem 144, yeni tasarım s. 14, 16): son analiz listeden kalktı; hasta sayfasında, seansların altında (`components/domain/PatientPage.tsx`, `hasta.sayfa.sonAnaliz`)",
      "turler": [
       "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Bu hasta zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
      ]
     }
    ],
@@ -5271,6 +5289,34 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "— araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": " — araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "Araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Eklenti",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -5315,13 +5361,6 @@
       "ai.scratch.karsilastirmaSatiri"
      ],
      "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Eklenti",
-     "sonra": [
-      "ai.hub.eklenti"
-     ],
-     "gerekce": "UX-049 (istem 136B G5-AI): belirsiz 'Eklenti' rozeti '🔒 Kilitli' oldu (kurulu değil / kilitli olduğunu söyler) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
      "once": "Ateş (semptom)",
@@ -7532,6 +7571,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/MyModulesPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/aipro/TargetPicker.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
@@ -7939,6 +7989,28 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/dayMath.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/utils/lockReason.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/components/domain/PositionSlices.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
@@ -8217,6 +8289,13 @@
      "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "Bu seans zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
      ]
     }
    ],
@@ -9228,6 +9307,28 @@
    "birlesikIstisna": [],
    "not": "2.4.5 #4 — metin yok"
   },
+  "frontend/ui/src/hooks/useOpenRoute.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/hooks/useLock.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/hooks/useForegroundReconnect.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9328,17 +9429,6 @@
    "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
   },
   "frontend/ui/src/hooks/useKeyboard.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/hooks/useModuleLockEnforced.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -10201,6 +10291,47 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/services/apiErrors.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Not Found",
+     "gerekce": "web çerçevesinin kendi 404 sözü (protokol sabiti): kullanıcıya gösterilmez, yalnız «bu uç yok» ayrımı için karşılaştırılır",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/services/clinicTeam.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/services/accessInfo.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
   },
   "frontend/ui/src/types/domain.ts": {
    "yuzey": "arayuz",
@@ -24201,6 +24332,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ai/AnalysisLock.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/utils/painWording.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
@@ -24321,6 +24463,72 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y832 öğretici hedefi — ad kritikMetin'den, sabit metin yok"
+  },
+  "frontend/ui/src/components/domain/team/ClinicInvites.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/GrantChoice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/InviteForm.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/MemberEditor.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/MyTeamPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/components/domain/team/RoleChips.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   }
  }
 }

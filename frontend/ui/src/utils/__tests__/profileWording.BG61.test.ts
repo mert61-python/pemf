@@ -23,7 +23,7 @@ it.each(DURUMLAR)("silme sözleri: %s (%s)", async (_ad, dil, profil, kendi, ote
   await i18n.changeLanguage(dil);
   const w = deletionWording(profil);
   expect(w.question("Zeytin (Ayşe)")).toMatch(dil === "tr" ? /^Zeytin \(Ayşe\) adlı .* KALICI olarak silinecek\. Bu işlem geri alınamaz\.$/ : /record of Zeytin \(Ayşe\) will be PERMANENTLY deleted\. This cannot be undone\.$/); // BG12
-  const hepsi = [w.title, w.question("Zeytin"), w.done, w.failed, w.alreadyDeleted, w.selectedTitle, w.selectedQuestion(1, " NOT"), w.selectedQuestion(3, " NOT"), w.doneCount(1), w.doneCount(3), w.donePartly(1, 3)];
+  const hepsi = [w.title, w.question("Zeytin"), w.done, w.failed, w.selectedTitle, w.selectedQuestion(1, " NOT"), w.selectedQuestion(3, " NOT"), w.doneCount(1), w.doneCount(3), w.donePartly(1, 3)];
   expect(hepsi.filter((m) => !kendi.test(m) || oteki.test(m) || /\{\{|hasta\.sil/.test(m))).toEqual([]);
   expect(new Set(hepsi).size).toBe(hepsi.length - (w.done === w.doneCount(1) ? 1 : 0));
   expect(w.selectedQuestion(3, " NOT")).toMatch(dil === "tr" ? /^3 .*KALICI olarak silinecek.*geri alınamaz\. NOT$/ : /^3 .*PERMANENTLY deleted.*cannot be undone\. NOT$/);
