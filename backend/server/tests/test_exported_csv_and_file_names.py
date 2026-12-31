@@ -16,7 +16,15 @@ from urllib.parse import quote
 
 import pytest
 
-DAY = datetime.now().strftime("%Y-%m-%d")
+DAY = "2026-03-05"
+
+
+class _Clock(datetime):
+    """Saat SABİT: gün dosya yüklenirken okunursa gece yarısını aşan koşuda beklenen tarih dünde kalır (GitHub, UTC 00:00)."""
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fromisoformat(f"{DAY}T10:20:30").replace(tzinfo=tz)
 
 
 def _rows(text: str, delimiter: str) -> list:
@@ -27,9 +35,13 @@ def _rows(text: str, delimiter: str) -> list:
 def app(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     from pemf_backend.api import api_server, history_router
+    from pemf_backend.common import export_format
+    from pemf_backend.database import thdb_session
     from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
     from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
+    monkeypatch.setattr(export_format, "datetime", _Clock)
+    monkeypatch.setattr(thdb_session, "datetime", _Clock)
     monkeypatch.setattr(history_router, "_app_data_dir", tmp_path)
     home = tmp_path / "gecmis"
     home.mkdir()
@@ -50,7 +62,7 @@ def _session(db, name="Boncuk", profile="veterinarian", notes="", coils=((1, 7.8
     sid = db.start_session(treatment_mode="Manuel", patient_name=name, profil=profile)
     assert sid
     db.set_session_meta(sid, frequency_hz=7.8)
-    now = datetime.now().timestamp()
+    now = _Clock.now().timestamp()
     for coil, hz, duty in coils:
         run = db.start_coil_run(
             sid, coil, frequency_hz=hz, duty_percent=duty, phase=0, intensity_mt=1.5, hw_type="stm", started_epoch=now
@@ -231,10 +243,11 @@ def test_report_is_given_even_if_its_name_cannot_be_read(app, monkeypatch):
     assert f'"PEMF_Rapor_{DAY}.pdf"' in r.headers["content-disposition"]
 
 
-def test_file_name_parts():
+def test_file_name_parts(monkeypatch):
     from pemf_backend.common import export_format as ef
     from pemf_backend.common import translate as ceviri
 
+    monkeypatch.setattr(ef, "datetime", _Clock)
     token = ceviri.istek_dili_var.set("tr")
     try:
         assert ef.file_name("rapor", "pdf", names=["../..\\C:*Ali  Can 🐶"], day="2026-12-28 10:00") == (
