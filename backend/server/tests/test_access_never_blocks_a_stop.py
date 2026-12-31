@@ -210,3 +210,14 @@ def test_latch_speaks_before_the_lock_in_ai_pro(ai_pro, monkeypatch):
     asked = lock(monkeypatch, _BLOCKED)
     estop_latch.mandalla("test")
     assert ap.onayli_baslat(ai_pro)[1].status_code == 409 and asked == []
+
+
+def test_starting_a_session_writes_its_patient_row_without_the_patient_permission(ortam, monkeypatch):  # noqa: F811
+    """Seansın hastası geçmişte bir satır açar; bu, hasta kaydı yazma izni istemez (izin yalnız Hastalar ekranınındır)."""
+    lock(monkeypatch, person(permissions=["session.start"]))
+    r = ortam.c.post("/api/patients", json={"name": "Pamuk"})
+    assert (r.status_code, r.headers["X-PEMF-Neden"]) == (403, "forbidden")
+    assert ortam.c.post("/api/session/start", json=_govde(_COILS)).status_code == 200
+    with ortam.db._get_connection() as conn:
+        assert [tuple(row) for row in conn.execute("SELECT name FROM patients")] == [("Pamuk",)]
+    assert ortam.db.get_session_history()[0]["patient_name"] == "Pamuk"
