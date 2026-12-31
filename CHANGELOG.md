@@ -27,6 +27,8 @@
 **Hesap**
 
 - Şifre değiştirme programda (Ayarlar) ve sitede. Önce şimdiki şifre sorulur; öteki cihazlarda oturum kapanır.
+- Şifre her yerde yazıldığı gibi denenir, olmazsa başındaki ve sonundaki boşluk atılarak bir kez daha. Şifresi boşlukla biten eski hesaplar da programa girer.
+  Yeni şifre boşlukla başlayamaz ve bitemez; nedeni yazar.
 - Hesap silme aynı yerlerde. Neyin silinip neyin kalacağı önce yazılır; hasta ve seans kayıtları cihazda kalır. Süren abonelik varsa hesap silinmez.
 - Yanlış PIN yazılınca PIN'in hatalı olduğu yazar. Kişi seçme yazıları bölüme göre: "Hekim seçin", "Araştırmacı seçin", "Kişi seçin".
 - Kayıt formunda üç yasal metnin bağlantısı var. Profil ekranındaki çıkış da önce sorar. Süresi geçmiş şifre bağlantısında ne yapılacağı hemen yazar.

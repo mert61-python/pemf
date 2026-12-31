@@ -385,6 +385,28 @@ pub fn login_budgeted(email: &str, password: &str) -> Result<Session, AuthError>
     with_budget(move || login(&e, &p))
 }
 
+/// Şifrenin baştaki ve sondaki boşluksuz hâli; yazılandan farklı ve dolu değilse `None`. `\u{feff}`: panodan gelen görünmez im (JavaScript'in
+/// `trim`i de atar, Rust'ınki atmaz).
+fn bosluksuz(sifre: &str) -> Option<&str> {
+    let sade = sifre.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    (sade != sifre && !sade.is_empty()).then_some(sade)
+}
+
+/// Şifre önce YAZILDIĞI GİBİ, sunucu reddederse boşluksuz hâliyle denenir (2.4.5 #Z1; programın `supabaseAuth.ts:tryPasswordForms` kuralı): eski
+/// sitede boşlukla biten şifre koyulabiliyordu, pano ise doğru şifreye boşluk ekliyor. Dönen ikinci değer: kabul edilen hâl (yoksa yazılan).
+pub fn iki_bicimle_gir(sifre: &str, gir: impl Fn(&str) -> Result<Session, AuthError>) -> (Result<Session, AuthError>, &str) {
+    let ilk = gir(sifre);
+    let (Err(AuthError::BadCredentials), Some(sade)) = (&ilk, bosluksuz(sifre)) else { return (ilk, sifre) };
+    let sonuc = gir(sade);
+    let kabul = if sonuc.is_ok() { sade } else { sifre };
+    (sonuc, kabul)
+}
+
+/// `iki_bicimle_gir`in ağsız eşi: iki hâlden biri tutuyor mu (internetsiz açma kaydı).
+pub fn iki_bicimden_biri(sifre: &str, tutar: impl Fn(&str) -> bool) -> bool {
+    tutar(sifre) || bosluksuz(sifre).is_some_and(tutar)
+}
+
 /// `refresh` + duvar saati bütçesi — AÇILIŞ yolunda çalışır, bloklamamalı.
 pub fn refresh_budgeted(refresh_token: &str, bilinen_eposta: &str) -> Result<Session, AuthError> {
     let (r, e) = (refresh_token.to_string(), bilinen_eposta.to_string());

@@ -43,7 +43,18 @@ beforeEach(() => {
   verifier = () => made[1];
 });
 
-const change = () => changePassword("a@b.co", "Eski1234", " Yeni1234 ");
+const change = () => changePassword("a@b.co", "Eski1234", "Yeni1234");
+
+it("#Z1: yazıldığı gibi reddedilen mevcut şifre boşluksuz denenir; kabul edilen hâl gönderilir, yeni şifre kesilmez", async () => {
+  signIn.mockResolvedValueOnce({ data: { session: null }, error: wrong() });
+  expect(await changePassword("a@b.co", " Eski1234", "Yeni 1234 ")).toEqual({ ok: true });
+  expect(signIn.mock.calls.map(([a]) => a.password)).toEqual([" Eski1234", "Eski1234"]);
+  expect(main.auth.updateUser).toHaveBeenCalledWith({ password: "Yeni 1234 ", current_password: "Eski1234" });
+  signIn.mockClear();
+  expect(await changePassword("a@b.co", "Eski1234 ", "Yeni1234")).toEqual({ ok: true }); // şifrenin kendisi boşlukla bitiyor
+  expect(signIn).toHaveBeenCalledTimes(1);
+  expect(main.auth.updateUser).toHaveBeenLastCalledWith({ password: "Yeni1234", current_password: "Eski1234 " });
+});
 
 it("mevcut şifre tek kullanımlık istemcide sınanır, yenisini açık oturum yazar, sınama oturumu kapanır", async () => {
   expect(await change()).toEqual({ ok: true });

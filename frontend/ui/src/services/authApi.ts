@@ -54,6 +54,8 @@ export function isPasswordValid(pw: string): boolean {
   const c = passwordChecks(pw);
   return c.length && c.upper && c.lower && c.digit;
 }
+/** YENİ şifre boşlukla başlayamaz ve bitemez: kutuda görünmez, kişi sonra kendi şifresini yazamazdı (site ve sıfırlama sayfasıyla aynı). */
+export const hasEdgeSpace = (pw: string): boolean => pw !== pw.trim();
 export function isEmailValid(email: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((email || "").trim());
 }

@@ -60,6 +60,12 @@ it.each([
   expect(deletionStateText(state)).toBe(text(key));
 });
 
+it("#Z1: silme şifresi önce yazıldığı gibi, olmazsa boşluksuz sınanır", async () => {
+  signIn.mockResolvedValueOnce({ data: { session: null }, error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+  expect(await remove()).toEqual({ deleted: true });
+  expect(signIn.mock.calls.map(([a]) => a.password)).toEqual([" Sifre123 ", "Sifre123"]);
+});
+
 describe("silinebilir mi", () => {
   it.each([
     ["engel yok", answer({ block: "", credits: 12 }), { state: "ready", credits: 12 }],
@@ -89,7 +95,7 @@ describe("silme", () => {
     rpc.mockImplementation(async (name: string) => { order.push(name); return answer({ status: "deleted" }); });
     expect(await remove()).toEqual({ deleted: true });
     expect(order).toEqual(["sifre", "onay", "delete_my_account"]);
-    expect(signIn).toHaveBeenCalledWith({ email: "a@b.co", password: "Sifre123" });
+    expect(signIn).toHaveBeenCalledWith({ email: "a@b.co", password: " Sifre123 " });
     expect(main.rpc).not.toHaveBeenCalled();
     expect(verifier().auth.signOut).not.toHaveBeenCalled(); // oturum hesapla birlikte gitti
   });

@@ -108,10 +108,13 @@ pub fn kaydet(install_root: &Path, email: &str, sifre: &str, simdi: i64) -> bool
     yaz(install_root, &v)
 }
 
-/// Bu e-posta + şifre bu bilgisayarda daha önce sunucuyla doğrulandı mı? Yalnız yerel dosya okunur, ağa çıkılmaz.
+/// Bu e-posta + şifre bu bilgisayarda daha önce sunucuyla doğrulandı mı? Yalnız yerel dosya okunur, ağa çıkılmaz. Kayıt sunucunun kabul
+/// ettiği şifreyi tutar; yazılan, girişteki gibi önce aynen sonra boşluksuz denenir (#Z1).
 pub fn dogrula(install_root: &Path, email: &str, sifre: &str) -> bool {
     let Some(k) = isaretleri_uygula(install_root).into_iter().find(|k| k.hesap_mi(email)) else { return false };
-    turet(sifre, &k.tuz, k.tur).is_some_and(|o| o.iter().zip(&k.ozet).fold(0u8, |fark, (a, b)| fark | (a ^ b)) == 0)
+    crate::auth::iki_bicimden_biri(sifre, |s| {
+        turet(s, &k.tuz, k.tur).is_some_and(|o| o.iter().zip(&k.ozet).fold(0u8, |fark, (a, b)| fark | (a ^ b)) == 0)
+    })
 }
 
 /// Hesabın kaydını sil (çıkış, iptal edilen oturum, eskiyen şifre).
@@ -259,6 +262,24 @@ mod tests {
         kaydet(r, "vet@klinik.com", "Yeni-2", 102);
         assert!(!dogrula(r, "vet@klinik.com", "Gizli-1") && dogrula(r, "vet@klinik.com", "Yeni-2"));
         assert_eq!(oku(r).len(), 2, "aynı hesap iki kez yazıldı");
+    }
+
+    /// 2.4.5 #Z1: internetsiz açma da girişteki kuralla — yazıldığı gibi, olmazsa boşluksuz. İç boşluk ve eksik boşluk uydurulmaz.
+    #[test]
+    fn KRITIK_245_Z1_internetsiz_acma_sifreyi_YAZILDIGI_gibi_sonra_BOSLUKSUZ_dener() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        for (kayitli, yazilan, acar) in [
+            ("Gizli 1", " Gizli 1\t", true),
+            ("Gizli 1", "\u{feff}Gizli 1", true),
+            ("Gizli 1 ", "Gizli 1 ", true),
+            ("Gizli 1 ", "Gizli 1", false),
+            ("Gizli 1", "Gizli1", false),
+            ("Gizli 1", "  ", false),
+        ] {
+            assert!(kaydet(r, "vet@k.tr", kayitli, 100));
+            assert_eq!(dogrula(r, "vet@k.tr", yazilan), acar, "kayıtlı {kayitli:?} · yazılan {yazilan:?}");
+        }
     }
 
     /// 147O O-3 ÖNCE-KIRMIZI: bilgisayarın saati ileriyken giriş yapılmış, saat düzeltildikten sonra şifre değişmiş. İşaretin anı kayıttan küçük

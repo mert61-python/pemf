@@ -9,6 +9,7 @@
 import { AuthRetryableFetchError, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { COMPANY } from '../config'
 import i18n from '../i18n'
+import { tryPasswordForms, wrongPassword } from './authErrors'
 import { createVerifierClient, supabase } from './supabase'
 
 /** Supabase istemcisinin kendi zaman aşımı yoktur; yarı açık ağda düğme sonsuza dek beklemesin. */
@@ -31,8 +32,6 @@ async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>)
   }
 }
 
-const wrongPassword = (error: Failure) => error?.code === 'invalid_credentials' || /invalid login|invalid credentials/i.test(error?.message ?? '')
-
 function failureText(error: Failure, fallback = i18n.t('hesap.sifre.hata.degismedi')): string {
   if (isAuthRetryableFetchError(error)) return i18n.t('hesap.hata.sunucuyaUlasilamadi')
   if (error?.status === 429) return i18n.t('hesap.hata.cokFazlaDeneme')
@@ -42,13 +41,15 @@ function failureText(error: Failure, fallback = i18n.t('hesap.sifre.hata.degisme
 /** `field`: hata hangi kutunun altına yazılır; yoksa düğmenin üstüne. */
 export type PasswordChange = { ok: true } | { ok: false; field?: 'current' | 'next'; error: string }
 
-export async function changePassword(email: string, current: string, next: string): Promise<PasswordChange> {
+export async function changePassword(email: string, currentPassword: string, next: string): Promise<PasswordChange> {
   const verifier = createVerifierClient()
   const tryPassword = (password: string) => attempt(() => verifier.auth.signInWithPassword({ email, password }))
+  let current = currentPassword
   const save = () => attempt(() => supabase.auth.updateUser({ password: next, current_password: current }))
   let keepSession = false
   try {
-    const signIn = await tryPassword(current)
+    const { result: signIn, accepted } = await tryPasswordForms(currentPassword, tryPassword)
+    current = accepted
     if (signIn.error) {
       return wrongPassword(signIn.error)
         ? { ok: false, field: 'current', error: i18n.t('hesap.sifre.hata.mevcutHatali') }
@@ -113,7 +114,7 @@ export async function deleteAccount(email: string, password: string): Promise<Ac
   const verifier = createVerifierClient()
   let deleted = false
   try {
-    const signIn = await attempt(() => verifier.auth.signInWithPassword({ email, password }))
+    const { result: signIn } = await tryPasswordForms(password, (p) => attempt(() => verifier.auth.signInWithPassword({ email, password: p })))
     if (signIn.error) {
       return wrongPassword(signIn.error)
         ? { deleted: false, onPassword: true, error: i18n.t('hesap.sil.hata.sifreHatali') }

@@ -17,7 +17,7 @@ jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect:
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => jest.fn(async () => true) }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/accountSecurity", () => ({ changePassword: jest.fn(), readDeletionInfo: jest.fn(async () => ({ state: "ready", credits: 0 })) }));
-jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn(), trimPw: (v: string) => v }));
+jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));

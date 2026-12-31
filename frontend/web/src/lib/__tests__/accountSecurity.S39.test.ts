@@ -57,6 +57,13 @@ it('mevcut şifre tek kullanımlık istemcide sınanır, yenisini açık oturum 
   expect(verifier().auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
 })
 
+it('#Z1: yazıldığı gibi reddedilen mevcut şifre boşluksuz denenir; kabul edilen hâl gönderilir', async () => {
+  signIn.mockResolvedValueOnce({ data: { session: null }, error: wrong() })
+  expect(await change()).toEqual({ ok: true })
+  expect(signIn.mock.calls.map(([a]) => a.password)).toEqual([' Eski1234', 'Eski1234'])
+  expect(main.auth.updateUser).toHaveBeenCalledWith({ password: 'Yeni1234', current_password: 'Eski1234' })
+})
+
 it('sınama istemcisi hiçbir yere yazmaz: kalıcı değil, yenilemez, anahtarı açık oturumunkinden ayrı', async () => {
   await change()
   expect(verifier().options.auth).toEqual({ persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'pemf-sifre-denetimi' })

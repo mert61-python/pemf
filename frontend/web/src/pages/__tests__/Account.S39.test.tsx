@@ -96,8 +96,7 @@ describe('form', () => {
     state.change = vi.fn(() => new Promise((r) => { finish = r }))
     await c.isaretleKutu(tek(c.agac, (d) => d.props.type === 'checkbox', 'göster'), true)
     expect(box('current').props.type).toBe('text')
-    // Program girişte boşluğu atar: yeni şifreye sızan boşluk kabul edilseydi o şifreyle programa girilemezdi. Mevcut şifre aynen gider.
-    await fill(' Eski1234', ' Yeni1234 ', 'Yeni1234 ')
+    await fill(' Eski1234', 'Yeni1234', 'Yeni1234') // mevcut şifre aynen gider
     await c.gonder(form())
     await c.gonder(form())
     expect(state.change).toHaveBeenCalledTimes(1)
@@ -110,6 +109,13 @@ describe('form', () => {
     expect([box('current'), box('next'), box('repeat')].map((d) => [d.props.value, d.props.type])).toEqual([['', 'password'], ['', 'password'], ['', 'password']])
     await c.yaz(box('current'), 'x')
     expect(hepsi(c.agac, (d) => d.props.role === 'status')).toEqual([])
+  })
+  it.each([' Yeni1234', 'Yeni1234 '])('#Z1: boşlukla başlayan / biten yeni şifre (%j) sessizce kesilmez: nedeni yazar, gidilmez', async (next) => {
+    await fill('Eski1234', next, next)
+    await c.gonder(form())
+    expect(errorOf('next')).toBe(t('hesap.hata.sifreBosluk'))
+    expect(box('next').props.value).toBe(next)
+    expect(state.change).not.toHaveBeenCalled()
   })
   it('mevcut şifre yanlış: o kutunun altında, yazılanlar durur, yeniden denenir', async () => {
     state.change = vi.fn(async () => ({ ok: false, field: 'current', error: 'YANLIŞ' }))

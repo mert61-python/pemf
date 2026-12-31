@@ -413,6 +413,8 @@ const sb = vi.hoisted(() => {
     iptal: 0,
     cagri: [] as [string, unknown][],
     girisHata: null as null | { message: string },
+    /** Doluysa yalnız bu şifre kabul edilir. */
+    dogruSifre: '',
     kayitSonuc: { data: { session: null as unknown }, error: null as null | { message: string } },
     sifirlaHata: null as null | { message: string },
   }
@@ -437,6 +439,7 @@ const sb = vi.hoisted(() => {
     },
     signInWithPassword: async (a: unknown) => {
       d.cagri.push(['signInWithPassword', a])
+      if (d.dogruSifre) return { data: {}, error: (a as { password: string }).password === d.dogruSifre ? null : { message: 'Invalid login credentials' } }
       return { data: {}, error: d.girisHata }
     },
     signUp: async (a: unknown) => {
@@ -491,6 +494,7 @@ beforeEach(() => {
   sb.d.iptal = 0
   sb.d.cagri = []
   sb.d.girisHata = null
+  sb.d.dogruSifre = ''
   sb.d.kayitSonuc = { data: { session: null }, error: null }
   sb.d.sifirlaHata = null
   son = null
@@ -578,6 +582,20 @@ describe('AuthProvider — işlemler', () => {
     const b = await hazirla()
     await expect(b.signIn('vet@ornek.test', 'Gizli123')).resolves.toEqual({ error: undefined })
     expect(sb.d.cagri).toContainEqual(['signInWithPassword', { email: 'vet@ornek.test', password: 'Gizli123' }])
+  })
+
+  // #Z1: eski sitede boşlukla biten şifre koyulabiliyordu; klavye / pano ise doğru şifreye boşluk ekliyor. İkisi de girebilmeli.
+  it.each([
+    ['şifrenin kendisi boşlukla bitiyor', 'Gizli123 ', 'Gizli123 ', ['Gizli123 '], true],
+    ['boşluk yapıştırmadan geldi', 'Gizli123', ' Gizli123 ', [' Gizli123 ', 'Gizli123'], true],
+    ['iki hâli de yanlış', 'Baska1', 'Gizli123 ', ['Gizli123 ', 'Gizli123'], false],
+    ['boşluk yok, yanlış: ikinci deneme yok', 'Baska1', 'Gizli123', ['Gizli123'], false],
+    ['yalnız boşluk: ikinci deneme yok', 'Baska1', '  ', ['  '], false],
+  ])('signIn şifreyi önce yazıldığı gibi, olmazsa boşluksuz dener: %s', async (_ad, dogru, yazilan, denenen, girer) => {
+    sb.d.dogruSifre = dogru
+    const b = await hazirla()
+    expect(!(await b.signIn('vet@ornek.test', yazilan)).error).toBe(girer)
+    expect(sb.d.cagri.filter(([ad]) => ad === 'signInWithPassword').map(([, a]) => (a as { password: string }).password)).toEqual(denenen)
   })
 
   it('signIn hata → HAM İngilizce mesaj DEĞİL, ürünün Türkçe karşılığı', async () => {

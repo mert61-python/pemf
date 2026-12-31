@@ -67,11 +67,20 @@ it.each([
   expect(mockChange).not.toHaveBeenCalled();
 });
 
-it("başa / sona sızan boşluk atılır (giriş ekranıyla aynı kural)", async () => {
+it("#Z1: mevcut şifre yazıldığı gibi gider; boşlukla başlayan / biten yeni şifre sessizce kesilmez, nedeni yazar", async () => {
   await open();
-  await act(async () => { fill(" Eski1234 ", "Yeni1234 ", " Yeni1234"); });
+  for (const next of [" Yeni1234", "Yeni1234 "]) {
+    await act(async () => { fill(" Eski1234 ", next, next); });
+    laterPress();
+    await submit();
+    expect(screen.getByText(t("giris.hata.sifreBosluk"))).toBeTruthy();
+    expect(screen.getByTestId("sifre-next").props.value).toBe(next);
+  }
+  expect(mockChange).not.toHaveBeenCalled();
+  await act(async () => { fill(" Eski1234 ", "Yeni1234", "Yeni1234"); });
+  laterPress();
   await submit();
-  expect(mockChange).toHaveBeenCalledWith("a@b.co", "Eski1234", "Yeni1234");
+  expect(mockChange).toHaveBeenCalledWith("a@b.co", " Eski1234 ", "Yeni1234");
 });
 
 it("değişti: bildirim çıkar; pencere çift basışın ikincisi altına düşmesin diye 0,5 sn sonra kapanır", async () => {

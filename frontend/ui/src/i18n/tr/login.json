@@ -32,6 +32,7 @@
     "kayitBasarisiz": "Kayıt başarısız.",
     "kayitTamamlanamadi": "Kayıt tamamlanamadı. Bu adresi zaten kullanıyorsanız giriş yapmayı ya da şifrenizi sıfırlamayı deneyin.",
     "oturumYok": "Bu işlem için internete bağlanın, çıkış yapıp yeniden giriş yapın.",
+    "sifreBosluk": "Şifre boşlukla başlayamaz ve bitemez. Baştaki ve sondaki boşluğu silin.",
     "sifreEnAz6": "Şifre en az 8 karakter olmalı.",
     "sifreGir": "Şifrenizi girin.",
     "sifreKurallari": "Şifre kurallarını karşılamıyor.",

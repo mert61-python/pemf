@@ -41,6 +41,12 @@ beforeEach(() => {
   next.rpc = vi.fn().mockResolvedValue(answer({ status: 'deleted' }))
 })
 
+it('#Z1: silme şifresi önce yazıldığı gibi, olmazsa boşluksuz sınanır', async () => {
+  next.signIn.mockResolvedValueOnce({ data: { session: null }, error: new AuthApiError('Invalid login credentials', 400, 'invalid_credentials') })
+  expect(await remove()).toEqual({ deleted: true })
+  expect(next.signIn.mock.calls.map(([a]) => a.password)).toEqual([' Sifre123', 'Sifre123'])
+})
+
 describe('silinebilir mi', () => {
   it.each([
     ['engel yok', answer({ block: '', credits: 12 }), { state: 'ready', credits: 12 }],

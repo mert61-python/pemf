@@ -39,11 +39,29 @@ export function sifreGecerliMi(pw: string): boolean {
 
 /**
  * Yeni belirlenen şifrenin (kayıt, sıfırlama) neden kabul edilmediği; uygunsa `null`.
- * Program girişte baştaki ve sondaki boşluğu atar: burada kabul edilirse kişi programa hiç giremezdi.
+ * Baştaki / sondaki boşluk kutuda görünmez: kabul edilirse kişi kendi şifresini sonradan yazamazdı (programla aynı kural).
  */
 export function newPasswordProblem(pw: string): string | null {
   if (pw !== pw.trim()) return i18n.t('hesap.hata.sifreBosluk')
   return sifreGecerliMi(pw) ? null : i18n.t('hesap.hata.sifreZayif', { aciklama: SIFRE_KURALI.aciklama })
+}
+
+export const wrongPassword = (error?: { code?: string; message?: string } | null): boolean =>
+  error?.code === 'invalid_credentials' || /invalid login|invalid credentials/i.test(error?.message ?? '')
+
+/**
+ * VAR OLAN ŞİFRE (giriş, şifre değiştirme, hesap silme) önce YAZILDIĞI GİBİ denenir, sunucu reddederse baştaki ve sondaki boşluksuz hâliyle
+ * (2.4.5 #Z1; programdaki `supabaseAuth.ts` ile aynı kural). `accepted`: sunucunun kabul ettiği hâl (kabul etmediyse yazılan).
+ */
+export async function tryPasswordForms<R extends { error?: { code?: string; message?: string } | null }>(
+  typed: string,
+  attempt: (password: string) => Promise<R>,
+): Promise<{ result: R; accepted: string }> {
+  const first = await attempt(typed)
+  const trimmed = typed.trim()
+  if (!wrongPassword(first.error) || !trimmed || trimmed === typed) return { result: first, accepted: typed }
+  const second = await attempt(trimmed)
+  return { result: second, accepted: second.error ? typed : trimmed }
 }
 
 /**
