@@ -399,9 +399,9 @@ async function parseJsonSafe<T>(response: Response, fallback: T): Promise<T> {
 /** Durumu bir erişim / jeton / eşleşme reddi olabilir → gövdesi okunur. */
 const olasiRet = (durum: number): boolean => durum === 401 || durum === 402 || durum === 403;
 
-/** 2.4.5: istek modül / rol kilidine takıldı → hak bilgisi yeniden okunur. Deponun kendi isteği hariç (ret → istek → ret olmasın). */
-function erisimReddiniBildir(path: string, durum: number, govde: unknown): void {
-  if (!path.startsWith("/access/") && readRefusal(durum, (govde as { detail?: unknown } | null | undefined)?.detail)) noteRefusal();
+/** 2.4.5: istek modül / rol kilidine takıldı → hak bilgisi yeniden okunur. */
+function erisimReddiniBildir(durum: number, govde: unknown): void {
+  if (readRefusal(durum, (govde as { detail?: unknown } | null | undefined)?.detail)) noteRefusal();
 }
 
 export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Promise<T> {
@@ -450,7 +450,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
           }
         }
         opts?.onHttpError?.(response.status, detail, govdeHam);
-        erisimReddiniBildir(path, response.status, govdeHam);
+        erisimReddiniBildir(response.status, govdeHam);
         if (eslesmemisYanitMi(response.status, govdeHam)) {
           eslesmemisRetKaydet(retAnahtari, { durum: response.status, detail, govde: govdeHam }); // TE-14 (i)
           eslesmeGerekli(); // rehber açılır / şerit kalır — genel "Sunucu hatası" kutusu GÖSTERİLMEZ (ne yapılacağını rehber söyler)
@@ -508,7 +508,7 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
       console.error(`API DELETE Hatası [${response.status}]: ${url}`);
       if (opts?.onHttpError || olasiRet(response.status)) { // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
         const govde = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-        erisimReddiniBildir(path, response.status, govde);
+        erisimReddiniBildir(response.status, govde);
         opts?.onHttpError?.(response.status, typeof govde?.detail === "string" && govde.detail.trim() ? govde.detail.trim() : undefined, govde);
       }
       if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.silmeHatasi"));
@@ -575,7 +575,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       } catch {
         /* JSON değil ya da boş gövde → detail yok */
       }
-      erisimReddiniBildir(path, response.status, govdeHam);
+      erisimReddiniBildir(response.status, govdeHam);
       opts?.onHttpError?.(response.status, detail, govdeHam);   // çağıran koda göre farklı davranabilsin (bkz. ApiOpts)
       // LE1 (Y329): eşleştirilmemiş cihaz reddi → rehber (genel hata kutusu yok). ACİL DURDUR bu yola girmez (backend'de muaf).
       if (eslesmemisYanitMi(response.status, govdeHam)) {

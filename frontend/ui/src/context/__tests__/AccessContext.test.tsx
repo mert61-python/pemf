@@ -8,7 +8,7 @@ import { AppState, Text, type AppStateStatus } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { ACCESS_REFUSAL_GAP_MS, ACCESS_RENEW_MS, ACCESS_TTL_MS, AccessProvider, useAccess, type AccessContextValue } from "@/context/AccessContext";
 import { useModule } from "@/hooks/useModule";
-import { apiGet, apiPost, authHeaders, setAuthBearer } from "@/services/apiClient";
+import { apiDelete, apiGet, apiPost, authHeaders, setAuthBearer } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { accessBody, lockOf } from "@/services/__tests__/accessBody";
 
@@ -140,8 +140,9 @@ describe("kilit açıkken", () => {
     await pass(ACCESS_TTL_MS - 1);
     await front();
     expect(paths()).toEqual(START);
-    act(() => publishAppState("background"));
     await pass(2);
+    act(() => publishAppState("background"));
+    await settle();
     expect(paths()).toEqual(START);
     act(() => publishAppState("active"));
     await settle();
@@ -158,6 +159,17 @@ describe("kilit açıkken", () => {
     await open();
     await pass(ACCESS_RENEW_MS);
     expect(paths()).toEqual([...START, "POST /access/refresh"]);
+  });
+  it("iki yenilemenin yanıtı ters sırayla gelirse yeni olan kalır", async () => {
+    const ui = await open();
+    const late: ((v: unknown) => void)[] = [];
+    answer = () => new Promise((r) => late.push(r));
+    act(() => { void access.refresh(); void access.refresh(); });
+    late[1](accessBody());
+    await settle();
+    late[0](accessBody({ locks: YARA }));
+    await settle();
+    expect(ui.getByText("açık")).toBeTruthy();
   });
   it("«Bilgiyi yenile» yeni hakkı hemen getirir", async () => {
     const ui = await open();
@@ -265,6 +277,7 @@ describe("sunucunun reddi", () => {
   it.each([
     ["GET", () => apiGet("/is", null, { silent: true })],
     ["POST", () => apiPost("/is", {}, null, { silent: true })],
+    ["DELETE", () => apiDelete("/is", null, { silent: true })],
   ])("%s reddi bilgiyi tazeler: açık görünen modül kapanır; art arda ret tek yenileme", async (_m, send) => {
     serve({});
     const ui = await open();
@@ -286,6 +299,15 @@ describe("sunucunun reddi", () => {
     expect(paths()).toEqual(["POST /is", "POST /access/refresh"]);
     expect(calls[1].auth).toBe("Bearer jeton-a");
     expect([access.on, !!ui.queryByText("kilitli")]).toEqual([true, true]);
+  });
+  it("ret geldi ama kilit o arada kapandıysa hiçbir şey kilitlenmez, başlık eski hâlinde", async () => {
+    mockLive = { snapshot: {} };
+    answer = (path) => (path.startsWith("/access/") ? { lock: "off" } : refused);
+    await open();
+    await act(async () => { await apiPost("/is", {}, null, { silent: true }); });
+    await settle();
+    expect(access.on).toBe(false);
+    expect(authHeaders().Authorization).toBeUndefined();
   });
   it("kodsuz 401 / 402 ve deponun kendi reddi yenileme başlatmaz", async () => {
     await open();
