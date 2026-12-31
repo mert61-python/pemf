@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import threading
 import time
 import types
 
@@ -257,7 +258,11 @@ def test_KRITIK_SU1_kesme_olayi_seansi_kapatamazsa_sure_bekcisi_DURDURUR(duzen, 
     class _Bitti(BaseException):
         pass
 
-    def _uyu(_sn):
+    ana, gercek_uyku = threading.get_ident(), time.sleep
+
+    def _uyu(sn):
+        if threading.get_ident() != ana:  # başka iş parçacıkları gerçekten uyur; fırlatan yama onları öldürürdü
+            return gercek_uyku(sn)
         turlar.append(len(d.stoplar))
         if len(d.stoplar) == 2 or len(turlar) > 30:
             raise _Bitti
