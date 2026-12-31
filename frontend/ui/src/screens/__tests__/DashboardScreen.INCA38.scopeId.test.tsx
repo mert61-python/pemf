@@ -60,6 +60,7 @@ import i18n from "i18next";
 import React from "react";
 import { apiGet } from "@/services/apiClient";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { pinDay } from "./pinnedDay";
 
 const mockGet = apiGet as jest.Mock;
 const BEN = "hekim.a@klinik.test";
@@ -81,6 +82,7 @@ const ANALIZLER = [
   { id: 2, module_label: "Fantom", patient_name: "Fantom B", created_at: "2026-12-21T21:00:00", operator_email: BEN },
 ];
 let yanitlar: Record<string, unknown>;
+pinDay(new Date(2026, 11, 28, 9));
 const yolAnahtari = (p: string) => p.split("?")[0];
 
 beforeEach(() => {
