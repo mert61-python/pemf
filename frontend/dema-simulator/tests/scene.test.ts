@@ -6,7 +6,7 @@ import { combine, statistics, torusFields, unitFields } from "../src/field-sourc
 import { electricProblem, sourceText } from "../src/field-panel";
 import coilMap from "../src/coil-map.json";
 import { createScene, type Points, type Scenario, scene, type UnitFields } from "../src/scene";
-import { loadUnitFields } from "../src/unit-fields";
+import { flat, loadUnitFields, packed, unpack } from "../src/unit-fields";
 import * as formula from "../upstream/web/coil-field.mjs";
 
 const load = (name: string) => JSON.parse(readFileSync(`upstream/model/${name}`, "utf8"));
@@ -93,18 +93,31 @@ test("okunamayan ya da noktaları tutmayan dosyada |E| kapalı kalır", async ()
   assert.equal(other.electric, false);
 });
 
+test("dosya açılırken «kurulumda yok» denmez; açılamazsa denir", async () => {
+  const slow = createScene();
+  let fail = (_: Error) => {};
+  const warn = console.warn;
+  console.warn = () => {};
+  const loading = loadUnitFields(slow, "http://x/", true, () => new Promise((_, reject) => { fail = reject; }));
+  assert.equal(electricProblem(slow), "Elektrik alan hazırlanıyor…");
+  fail(new Error("bozuk"));
+  await loading;
+  console.warn = warn;
+  assert.equal(electricProblem(slow), "Elektrik alan için yedi bobinin alan dosyası gerekir. Bu kurulumda yok.");
+});
+
 test("|E| yalnız alan dosyasıyla; torus seçiliyken |B|, nedeni yazılır", () => {
   const picked = createScene();
   picked.wanted = "E";
   picked.shown(user, null);
-  assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["B", "mT", "|E| için yedi bobinin alan dosyası gerekir. Bu kurulumda yok."]);
+  assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["B", "mT", "Elektrik alan için yedi bobinin alan dosyası gerekir. Bu kurulumda yok."]);
   picked.setFile(pretend());
   picked.remember(surface);
   picked.remember(volume);
   picked.shown(user, null);
   assert.deepEqual([picked.quantity, picked.unit(), electricProblem(picked)], ["E", "mV/m", ""]);
   picked.shown(user, { ...user, lower: "spft" });
-  assert.deepEqual([picked.electric, picked.quantity, electricProblem(picked)], [false, "B", "Alt bobinler SP-FT-180 iken |E| gösterilemez."]);
+  assert.deepEqual([picked.electric, picked.quantity, electricProblem(picked)], [false, "B", "Alt bobinler SP-FT-180 iken elektrik alan gösterilemez."]);
   picked.shown({ ...user, placement: "frame", lower: "spft" }, null); // Konum 1'de torus yok
   assert.equal(picked.electric, true);
 });
@@ -181,4 +194,27 @@ test("farklı frekanslar faz toplamıyla değil kareler toplamıyla birleşir; a
   near(combine(fields, pair(180, 60)), alone[0].map((value, i) => Math.hypot(value, alone[1][i])));
   near(combine(fields, pair(0, 60)), combine(fields, pair(180, 60)));
   near(combine(fields, pair(180, 50)), formula.combine(fields, tuned(pair(180, 50))));
+});
+
+test("karşılaştırma başlığı kedinin yerini düğmelerdeki sözle yazar", () => {
+  const { sideTitle } = createScene();
+  assert.equal(sideTitle(0, "coils", "Konum 2 · 7 bobin, 1 A"), "A · Sakladığınız ayar\nAlt bobinlerin üstünde · 7 bobin, 1 A");
+  assert.equal(sideTitle(1, "frame", "Konum 1 · SP-FT-180 · bobinler kapalı"), "B · Şimdiki ayar\nKafes kirişlerinin üstünde · SP-FT-180 · bobinler kapalı");
+});
+
+test("işçide açılan |E| dosyası çözücünün kendisiyle aynı büyüklüğü verir; başka noktalara uygulanmaz", async () => {
+  const { decodeUnitFields } = await import("../unit-fields/unit-fields.mjs" as string), bytes = readFileSync("unit-fields/unit-fields.bin");
+  const decoded = await decodeUnitFields(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)), cat = JSON.parse(readFileSync("upstream/model/cat-sphinx.json", "utf8"));
+  const inner = formula.bodyGrid(cat).points, skin: Points = Array.from({ length: decoded.header.points.surface }, () => [0, 0, 0]);
+  assert.equal(unpack(decoded, [flat(skin), flat(inner)]).fits, false, "yüzey noktaları tutmuyor");
+  assert.equal(unpack(decoded, [flat(inner)]).fits, false, "yüzey hiç gönderilmedi");
+  const same = { ...decoded, matches: (a: Points, b: Points) => a.length === skin.length && b.length === inner.length && b.every((point, i) => point.join() === inner[i].join()) };
+  const file = packed(structuredClone(unpack(same, [flat(skin), flat(inner)])), [skin, inner]);
+  assert.deepEqual([file.matches(skin, inner), file.matches([...skin], inner), file.matches(skin, [...inner])], [true, false, false]);
+  const seven = [1, 0.7, 1.2, 0, 1, 2, 0.4].map((current, i) => ({ on: i !== 4, current, phase: 40 * i, swing: 9 }));
+  for (const placement of ["coils", "frame"] as const) for (const where of ["surface", "volume"] as const) {
+    const request = { placement, where, quantity: "E" as const, frequency: 78, coils: seven }, mine = file.magnitude(request), theirs = decoded.magnitude(request);
+    assert.equal(mine.length, theirs.length);
+    assert.ok(mine.every((value: number, i: number) => Math.abs(value - theirs[i]) <= 1e-12 * theirs[i]), `${placement} ${where}`);
+  }
 });

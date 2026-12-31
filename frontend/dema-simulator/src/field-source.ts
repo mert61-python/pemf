@@ -9,7 +9,8 @@ import * as formula from '../upstream/web/coil-field.mjs';
 import { COIL_MAP, type SceneCoil } from './live';
 import { type Placement, type Points, scene } from './scene';
 
-export const { bodyGrid, cabinetToCat, torusRings } = formula;
+export { bodyGrid } from './body-grid';
+export const { cabinetToCat, torusRings } = formula;
 
 const origin = new WeakMap<object, { placement: Placement; count: number }>();
 const OFF: SceneCoil = { on: false, current: 0, phase: 0 };
@@ -51,7 +52,7 @@ export function combine(fields: Float32Array[], settings: SceneCoil[]): Float64A
 /** |E|'nin tek noktadaki en büyüğü sivri girintilerde hesap ağına göre %20–50 oynar: yerine noktaların %99'unun altında kaldığı değer verilir. */
 export function statistics(values: Float64Array, regions: string[], region: string): { mean: number; max: number } {
   const all = formula.statistics(values, regions, region);
-  if (scene.quantity === 'B') return all;
+  if (scene.quantity === 'B') return scene.read(region, all);
   const sorted = values.filter((_, i) => !region || regions[i] === region).sort();
-  return { ...all, max: sorted[Math.floor(0.99 * (sorted.length - 1))] ?? 0 };
+  return scene.read(region, { ...all, max: sorted[Math.floor(0.99 * (sorted.length - 1))] ?? 0 });
 }

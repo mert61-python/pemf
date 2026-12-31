@@ -1,9 +1,9 @@
-/** Telefonda sayfa kendisi kaymaz ve geri tuşunu uygulamadan alır: bölüm gösterme, dosya seçici, oyun sahnesi, geri. */
+/** Uygulamanın içinde sayfa kendisi kaymaz (bilgisayarda çerçeve, telefonda WebView) ve geri tuşunu uygulamadan alır: bölüm gösterme, dosya seçici, oyun sahnesi, geri. */
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { installBack } from "../src/back";
 import type { Channel, Message } from "../src/channel";
-import { installPhone } from "../src/phone";
+import { installFrame } from "../src/frame";
 
 class FakeElement extends EventTarget {
   hidden = false;
@@ -57,7 +57,7 @@ beforeEach(() => {
 
 test("KRİTİK: bir bölümü göstermek sayfayı kendi içinde kaydırmaz, yerini uygulamaya söyler; sayfa boyu ondan önce bildirilir", () => {
   open(ANDROID);
-  installPhone(channel);
+  installFrame(channel);
   const title = element("photo-title");
   title.top = 900.4;
   title.scrollIntoView();
@@ -67,25 +67,25 @@ test("KRİTİK: bir bölümü göstermek sayfayı kendi içinde kaydırmaz, yeri
 
 test("KRİTİK: yazı alanına girilince (Android) alanın yeri söylenir; düğmede ve iPhone'da söylenmez", () => {
   open(ANDROID);
-  installPhone(channel);
+  installFrame(channel);
   for (const [kind, top] of [["text", 700], ["number", 800], ["checkbox", 10], ["range", 20], ["", 30]] as const) focus(Object.assign(new FakeElement(kind, kind), { top }));
   assert.deepEqual(shown().map(([, , yer]) => yer), [700, 800]);
   open(IPHONE);
-  installPhone(channel);
+  installFrame(channel);
   focus(new FakeElement("ad", "text"));
   assert.deepEqual(shown(), []);
 });
 
 test("yazı alanı adıyla birlikte gösterilir: ad üstte de altta da olsa ikisi görünür", () => {
   open(ANDROID);
-  installPhone(channel);
+  installFrame(channel);
   for (const name of [660, 760]) focus(Object.assign(new FakeElement("ad", "text"), { top: 700, labels: [Object.assign(new FakeElement("etiket"), { top: name })] }));
   assert.deepEqual(shown().map(([, , yer, boy]) => [yer, boy]), [[660, 88], [700, 108]]);
 });
 
 test("oyun başlayınca kedi gösterilir, durdurulunca sayfa oynamaz", () => {
   open(ANDROID);
-  installPhone(channel);
+  installFrame(channel);
   const stage = element("play-stage");
   stage.top = 300;
   stage.dataset.state = "idle";
@@ -105,34 +105,49 @@ test("dosya seçici: Android'de belge türleri (kamera çıkmaz), iPhone'da süz
   const accepts = (userAgent: string) => {
     const files = inputs();
     open(userAgent, files);
-    installPhone(channel);
+    installFrame(channel);
     return files.map((input) => input.getAttribute("accept"));
   };
   assert.deepEqual(accepts(ANDROID), ["image/jpeg,image/png", "application/*,text/*"]);
   assert.deepEqual(accepts(IPHONE), ["image/jpeg,image/png", null]);
 });
 
-test("KRİTİK: geri tuşu önce kayıt penceresini, sonra voksel bölümünü kapatır, sonra ana sayfaya döner; ana sayfada tuş uygulamanındır", () => {
+test("bilgisayarda çerçeve de boyunu bildirir ve bölümü uygulamaya söyler; telefona özgü işler yapılmaz", () => {
+  const input = new FakeElement("dosya", "file");
+  input.setAttribute("accept", ".json,application/json");
+  open(ANDROID, [input]);
+  installFrame({ ...channel, native: false } as unknown as Channel);
+  assert.deepEqual(sent, [{ tur: "pemf.studio.sayfa", yukseklik: 1500 }]);
+  assert.equal(input.getAttribute("accept"), ".json,application/json");
+  Object.assign(element("cat-field-map"), { top: 640 }).scrollIntoView();
+  assert.deepEqual(shown(), [["pemf.studio.sayfa", 1500, 640, 48]]);
+  focus(Object.assign(new FakeElement("ad", "text"), { top: 700 }));
+  assert.equal(shown().length, 1, "yazı alanını tarayıcı kendisi gösterir");
+  const down = (type: string, clientX: number) => page.dispatchEvent(Object.assign(new Event(type), { clientX, clientY: 0, pageY: 0 }));
+  Object.defineProperty(Event.prototype, "target", { configurable: true, get: () => element("cat-scene") });
+  down("pointerdown", 0);
+  down("pointermove", 90);
+  assert.deepEqual(sent.filter((message) => message.tur === "pemf.studio.dokunus"), []);
+});
+
+test("KRİTİK: geri tuşu önce kayıt penceresini kapatır, sonra bir önceki sayfaya döner; başlangıçta tuş uygulamanındır", () => {
   open(ANDROID);
-  const [home, cat, voxels, dialog] = ["home-page", "cat-page", "cat-voxels", "save-dialog"].map(element);
-  [cat.hidden, voxels.hidden] = [true, true];
-  installBack(channel);
+  const [home, dialog] = ["home-page", "save-dialog"].map(element);
+  let returned = 0;
+  installBack(channel, () => { returned += 1; });
   const changed = () => observers.forEach((seen) => seen());
   const told = () => sent.filter((message) => message.tur === "pemf.studio.konum").map((message) => message.ic);
   const back = () => listeners["pemf.studio.geri"]();
   changed();
   assert.deepEqual(told(), []);
-  [home.hidden, cat.hidden, voxels.hidden, dialog.open] = [true, false, false, true];
+  [home.hidden, dialog.open] = [true, true];
   changed();
   assert.deepEqual(told(), [true]);
   back();
-  assert.deepEqual([dialog.open, clicked], [false, []]);
+  assert.deepEqual([dialog.open, returned], [false, 0]);
   back();
-  assert.deepEqual(clicked, ["cat-voxel-toggle"]);
-  voxels.hidden = true;
-  back();
-  assert.deepEqual(clicked, ["cat-voxel-toggle", "nav-home"]);
-  [home.hidden, cat.hidden, voxels.hidden] = [false, true, false]; // voksel bölümü açık kalsa da ana sayfadayken geri tuşu uygulamanındır
+  assert.equal(returned, 1);
+  home.hidden = false;
   changed();
   assert.deepEqual(told(), [true, false]);
 });

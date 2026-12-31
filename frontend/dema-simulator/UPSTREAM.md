@@ -26,8 +26,10 @@ Kaynak deponun Python sunucusu, Elmer betikleri ve masaüstü başlatıcısı al
 
 - `tools/patches.ts`: hocanın dosyasında değişen HER yer. Yama aradığı metni tam bir kez bulamazsa derleme durur.
 - `src/i18n/upstream.json`: hocanın ekran metinleri iki dilde. Sözlükte olmayan metin derlemeyi durdurur.
+- `tools/theme.ts`: hocanın renklerinin programdaki karşılığı. Karşılığı olmayan renk derlemeyi durdurur.
 - `src/links.json`: sayfada kalan dış adresler. Uygulama yalnız bu adresleri açar; sayfayla uyuşmazsa derleme durur.
-- `src/`: bizim eklerimiz (uygulama kanalı, canlı seans, Elmer, alan kaynağı, telefon düzeni).
+- `src/`: bizim eklerimiz (uygulama kanalı, canlı seans, Elmer, alan kaynağı) ve sayfa düzeni. Başlangıç sayfası (`src/home.ts`) hocanın tanıtım
+  bölümünün yerine geçer; öteki sayfalarda öğeler hocanındır, yalnız yerleri değişir (`src/layout.ts`). Kullanılan kimlikler `EXPECTED_IDS`'tedir.
 
 ## Yeni sürüm nasıl alınır
 
@@ -40,6 +42,8 @@ Kaynak deponun Python sunucusu, Elmer betikleri ve masaüstü başlatıcısı al
    - «Yama tutmadı»: `tools/patches.ts` içindeki yamayı yeni metne göre yazın ya da artık gerekmiyorsa silin.
    - «Çevirisi olmayan metin»: `src/i18n/upstream.json` → `texts` altına İngilizcesini ekleyin. Ekrana yazılmayan teknik adsa `neutral`
      listesine koyun.
+   - «Programda karşılığı olmayan renk»: `tools/theme.ts` → `COLOURS` altına karşılığını, resim ya da veri rengiyse `KEPT` altına kendisini yazın.
+   - «Uyarlama katmanının beklediği satır yok: index.html — id=…»: öğenin yeni kimliğini `src/`'de ve `EXPECTED_IDS`'te değiştirin.
    - «Dış bağlantı listesi uyuşmuyor»: bilimsel kaynak ya da lisans bağlantısıysa `src/links.json`'a ve uygulamadaki eşine ekleyin; ileti,
      paylaşım ya da depo bağlantısıysa yamayla kaldırın.
-6. `npm run lint` ve `npm test` koşun, sonra sayfaya bilgisayarda ve telefonda bakın.
+6. `npm run lint` ve `npm test` koşun (`tests/layout.test.ts` hocanın sayfasına eklenen yeni düğme hiçbir sayfaya konmadıysa durur), sonra sayfaya bilgisayarda ve telefonda bakın.

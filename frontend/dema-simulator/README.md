@@ -14,12 +14,28 @@ bilgisi almaz, internete bağlanmaz. Dizin CANLI — silinmez (D5.36 kapısı:
 |---|---|
 | `upstream/` | hocanın dosyaları, DEĞİŞTİRİLMEZ (`SHA256SUMS` ile denetlenir) — kaynak, sürüm ve yenileme: [`UPSTREAM.md`](UPSTREAM.md) |
 | `tools/patches.ts` | hocanın dosyasında değişen her yer; tutmayan yama derlemeyi durdurur |
-| `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + `src/` → `dist/` |
-| `src/` | uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, telefon düzeni, iki dilin metinleri |
+| `tools/theme.ts` | hocanın renkleri → programın renkleri; karşılığı olmayan renk derlemeyi durdurur |
+| `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + renkler + `src/` → `dist/` |
+| `src/` | sayfaların düzeni (aşağıda), uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, yazı tipi, iki dilin metinleri |
 | `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin, yönü ve ölçüm kazancı (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py), kayıtlı tezgâh ölçümleriyle [`test_studio_gain_bench.py`](../ui/tests/test_studio_gain_bench.py)) |
 | `src/drive-curve.json` | AI Pro'nun kabinde ölçülmüş doluluk → tepe akım eğrisi (canlı seans) |
-| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülünden gelir |
+| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu; ayrı iş parçacığında açılır, `src/unit-fields-worker.ts`); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülünden gelir |
 | `tests/` | `npm test` (hocanın testleri de koşar) |
+
+## Sayfalar
+
+Hocanın öğeleri ve hesapları durur, yerleri bizimdir (Y845): `src/layout.ts` onları sayfalara dağıtır, `src/views.ts` geçişi yönetir.
+
+| Sayfa | Ne yapar | Kod |
+|---|---|---|
+| Başlangıç | sekmenin ne işe yaradığı, en sık üç iş, kayıtlı çalışmalar, hazır örnekler | `src/home.ts` |
+| Canlı seans | cihazın o anki bobin ayarı sahnede; seans sürerken sayfa bununla açılır | `src/live-panel.ts` |
+| Kabinde dene | bobin düğmeleri, yatış yeri, sonuç cümlesi, «önce / şimdi», geri alma, iki ayarın karşılaştırması; akım ve faz kapalı «İleri ayarlar»da | `src/cabin.ts`, `src/cabin-model.ts` |
+| Kedimin ölçüsü | ölçü → Elmer hesabı → harita (tek bobin) | `src/layout.ts`, `src/elmer-panel.ts`, `src/map-state.ts` |
+| Omurga kesitleri | doku kesitleri ve BT dosyası | `src/slice-frame.ts` |
+| Kedi oyunu | hocanın oyunu ve bulmacası | — |
+
+Sayfa kendi içinde kaymaz: boyunu bildirir, uygulamanın tek sayfası kayar (`src/frame.ts`). Bu yüzden stilde `vh` kullanılmaz.
 
 ## Değerler nereden gelir
 
@@ -44,7 +60,7 @@ ayrılığı KIRMIZI gösterir. Örnek kartlarındaki mT sayıları `src/i18n/up
 ## Uygulamayla konuşma
 
 Ekran sayfaya bir kez bir kanal portu verir (`pemf.ikiz.kanal`); bütün iletiler o porttan geçer. Sayfa → uygulama iletileri adı belli birkaç
-iştir (Elmer durumu / indirme / hesap, dosya kaydetme, bilimsel kaynağı açma, son çalışmaları saklama, telefonda sayfa boyu, gösterilecek bölüm ve geri tuşu); uygulama her
+iştir (Elmer durumu / indirme / hesap, dosya kaydetme, bilimsel kaynağı açma, son çalışmaları saklama, sayfa boyu, gösterilecek bölüm ve geri tuşu); uygulama her
 birini kendi tarafında denetler (`frontend/ui/src/services/studioBridge.ts`). Uygulama → sayfa: bobinlerin o anki ayarı (`pemf.ikiz.durum`)
 ve sensör okuması (`pemf.ikiz.sensor`), isteklerin yanıtı (`pemf.studio.yanit`), geri tuşu (`pemf.studio.geri`). Cihaza komut taşıyan ileti YOKTUR.
 
