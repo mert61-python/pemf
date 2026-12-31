@@ -46,8 +46,7 @@ import sys
 import threading
 import time
 import urllib.error
-from pathlib import Path, PurePosixPath
-from urllib.parse import urlparse
+from pathlib import Path
 
 from pemf_backend.update import update_manager as um
 from pemf_backend.update import version_compat as su
@@ -80,6 +79,10 @@ _durum: dict = {
     # LN L1 · Y82 (yalnız-ek): açılışta bulunan "yarım yakma" kaydının akıbeti — None (kayıt yok) ya da
     # {"sonuc": "tamamlanmis" | "geri_donuldu" | "elle" | "basarisiz", "ayrinti": "…"}.
     "yarimYakma": None,
+    # Y843 (yalnız-ek): önerilen kart yazılımının akıbeti {"hedef", "durum": OD_*, "neden"} (öneri yok / kart zaten güncel → None) ve karar
+    # veren kural {"kaynak": "ag" | "kayitli" | "paket", "revizyon"}. Destek paketi de bunu taşır.
+    "onerilen": None,
+    "kural": None,
     # OF1 d · Y321 (yalnız-ek): otomatik kart yazımı neden açık / kapalı — None (denetim yok) ya da `otomatik_yakma()` nedeni.
     "otomatikYakma": None,
 }
@@ -88,15 +91,17 @@ _durum: dict = {
 # EKRANDAKİ KART DURUMU — Y809 (2.4.5): `live_state` `kartGuncelleme` (WS `kart_guncelleme`); metin arayüz kataloğunda
 # ══════════════════════════════════════════════════════════════════════════════
 #: `durum`: kart denetiminin son hâli (kart yok / karar verilemedi → None). İzin listesi `live_state.KART_DURUMLARI`.
-KD_UYUMLU, KD_GUNCELLENECEK, KD_INTERNET, KD_GUNCELLENIYOR, KD_BASARISIZ = (
+KD_UYUMLU, KD_GUNCELLENECEK, KD_INTERNET, KD_GUNCELLENIYOR, KD_BASARISIZ, KD_ESKI_SURUMLE, KD_YARIM = (
     "uyumlu",
     "guncellenecek",
     "internet_bekleniyor",
     "guncelleniyor",
     "basarisiz",
+    "eski_surumle",
+    "yarim_kaldi",
 )
 #: `eylem`: operatörün yapacağı iş. İzin listesi `live_state.KART_EYLEMLERI`.
-EY_YOK, EY_INTERNET, EY_SEANS, EY_KILIT, EY_YAKICI, EY_STLINK, EY_YENIDEN, EY_DESTEK = (
+EY_YOK, EY_INTERNET, EY_SEANS, EY_KILIT, EY_YAKICI, EY_STLINK, EY_YENIDEN, EY_DESTEK, EY_KABLO = (
     "yok",
     "internet",
     "seansi_bitir",
@@ -105,19 +110,35 @@ EY_YOK, EY_INTERNET, EY_SEANS, EY_KILIT, EY_YAKICI, EY_STLINK, EY_YENIDEN, EY_DE
     "stlink",
     "yeniden_baslat",
     "destek",
+    "kabloyu_tak",
 )
+#: `durum()["onerilen"]["durum"]` — önerilen yazılımın akıbeti (Y843).
+OD_OLCULDU, OD_BOSTA, OD_YAZILAMIYOR, OD_DENENDI, OD_BIRAKILDI, OD_YAZILDI, OD_TUTMADI = (
+    "olculdu",
+    "bosta_bekliyor",
+    "yazilamiyor",
+    "denendi",
+    "birakildi",
+    "yazildi",
+    "tutmadi",
+)
+#: Y843: aynı kart + aynı imaj en çok bu kadar yazılır (ikincisi sonraki takışta / açılışta ya da yarım kalan yazmanın onarımı).
+YAZMA_HAKKI = 2
 #: `bekleme_nedeni()`: ertelenen denetim neyi bekliyor (`backend_service._donanim_guncellemesi_kur` yeniden dener).
 #: MESGUL: seans / bobin / kilit bitince · INTERNET: internet gelince + aralıklı · AG_KURALI: paketteki kuralla karar verildi, internet
-#: gelince bir kez daha bakılır (yayındaki kural daha yeni olabilir).
-BK_YOK, BK_MESGUL, BK_INTERNET, BK_AG_KURALI = "", "mesgul", "internet", "ag_kurali"
+#: gelince bir kez daha bakılır (yayındaki kural daha yeni olabilir) · BOSTA: önerilen yazılım programın bir süre boş kalmasını bekliyor.
+BK_YOK, BK_MESGUL, BK_INTERNET, BK_AG_KURALI, BK_BOSTA = "", "mesgul", "internet", "ag_kurali", "bosta"
 
 _kart_kilidi = threading.Lock()
-_kart: dict = {"durum": None, "eylem": EY_YOK, "ag_okundu": True}
+_kart: dict = {"durum": None, "eylem": EY_YOK, "ag_okundu": True, "bekler": BK_YOK}
 #: Kalıcı kaydı OLMAYAN denemeler ({"sha256", "kart"}): `son_yakma.json` yazılamadı ya da karta yazılamadan duruldu (yedek alınamadı) →
 #: kart her takılışta yeniden denenmez. Yalnız bellekte: uygulama yeniden açılınca bir kez daha denenir.
 _surec_denemeleri: list[dict] = []
 #: Yarım yakma kurtarması bu süreçte denenen kartlar (ST-Link seri no; okunamadıysa ""): başarısız kurtarma her bağlantıda yinelenmez.
 _surec_kurtarmalari: set[str] = set()
+#: Y843: önerilen imaj (SHA) bu TAKIŞTA denendi → ekranda kalan satırın eylemi (None: satır yok). Kart çıkarılınca boşalır: ikinci deneme
+#: sonraki takışta. Anahtar kart değil imajdır — takılı kart değişmeden seri numarası sorulmaz (sorgu kartı yeniden başlatır).
+_takista_denenen: dict[str, str | None] = {}
 
 
 def _kart_durumu_yaz(
@@ -128,17 +149,25 @@ def _kart_durumu_yaz(
     hedef: str = "",
     kod: str | None = None,
     ayrinti: str = "",
+    bekler: str = BK_YOK,
 ) -> None:
-    """Kart denetiminin sonucunu ekrana (canlı durum) ve yeniden denemeye (`bekleme_nedeni`) yazar — TEK yer."""
+    """Kart denetiminin sonucunu ekrana (canlı durum) ve yeniden denemeye (`bekleme_nedeni`) yazar — TEK yer. `bekler`: ekranda bir eylem
+    görünmeden beklenen neden (önerilen yazılım: kart çalışıyor, kullanıcıdan bir şey istenmez)."""
     with _kart_kilidi:
-        _kart.update(durum=durum, eylem=eylem)
+        _kart.update(durum=durum, eylem=eylem, bekler=bekler)
     _kart_guncelleme_bildir(kod, ayrinti, durum=durum, eylem=eylem, kartSurum=kart, hedefSurum=hedef)
 
 
 def kart_ayrildi() -> None:
     """Kart çıkarıldı: ekranda takılı olmayan kartın durumu KALMAZ, beklenen yeniden deneme düşer (yeni kart kendi denetimini başlatır).
-    Yakma penceresi açıkken dokunulmaz — kart yazılırken yeniden başlar ve bağlantı bir an kopar."""
-    if not _yakiliyor_mu():
+    Yakma penceresi açıkken dokunulmaz — kart yazılırken yeniden başlar ve bağlantı bir an kopar.
+    Y843: yazımı yarıda kesilen kart «bağlı değil»e dönmez; ekran nedenini ve kabloyu takmayı söylemeyi sürdürür."""
+    if _yakiliyor_mu():
+        return
+    _takista_denenen.clear()
+    if yarim_kart_var():
+        _yarim_ekrani()
+    else:
         _kart_durumu_yaz(None)
 
 
@@ -190,6 +219,8 @@ def bekleme_nedeni() -> str:
     """Son denetim neyi bekliyor (`BK_*`); beklenen bir şey yoksa ""."""
     with _kart_kilidi:
         d = dict(_kart)
+    if d.get("bekler"):
+        return d["bekler"]
     if d["eylem"] in (EY_SEANS, EY_KILIT):
         return BK_MESGUL
     if d["eylem"] == EY_INTERNET:
@@ -285,6 +316,9 @@ DENEME_TUT = 50
 YARIM_YAKMA_DOSYASI = "yarim_yakma.json"
 #: Y809: yarım kalan kart çıkarılıp başka kart yakılırsa eski kayıt EZİLMEZ, kartının seri numarasıyla kenara alınır.
 YARIM_YAKMA_AYRIK = "yarim_yakma_{}.json"
+#: Y843: ağdan okunan EN YENİ revizyonlu kural. İnternetsiz açılışta paketteki eski kural onun yerine geçip kartı geri çevirmesin
+#: (yayından 2.6'ya döndürülen kart, internet kesilince yeniden 2.7'ye yazılırdı).
+SON_KURAL_DOSYASI = "son_kural.json"
 #: Y80: ilk yakmanın yedeğinin ADI (asıl saha firmware'i) — tutma sınırıyla budanmaz.
 ILK_YEDEK_DOSYASI = "ilk_yedek.txt"
 
@@ -422,59 +456,58 @@ def paket_kurali() -> dict | None:
     return veri
 
 
-def _revizyon(varlik: dict) -> int | None:
-    r = varlik.get("revizyon")
-    return r if isinstance(r, int) and not isinstance(r, bool) else None
+def _revizyon(varlik: dict | None) -> int:
+    """Kuralın revizyonu; yok ya da tam sayı değilse 0 (2.4.4 ve öncesinin yayını revizyonsuzdur → paketteki daha yenidir)."""
+    r = (varlik or {}).get("revizyon")
+    return r if isinstance(r, int) and not isinstance(r, bool) else 0
 
 
 def _etkin_kural() -> tuple[dict | None, bool]:
-    """(uyum varlığı, ağdan okundu mu). Ağdaki varlık okunabildiyse ÖNE GEÇER (yayın geri çekilebilir / düzeltilebilir); okunamadıysa ya da
-    yayınlanmamışsa (404) paketteki kullanılır. İkisi de `revizyon` (tam sayı) taşıyor ve paketteki daha yeniyse paket kazanır: uygulama
-    yayındaki varlıktan önce güncellenmiş olabilir."""
+    """(uyum varlığı, ağ okundu mu). Yayındaki, daha önce yayından okunup saklanan ve paketteki kuraldan `revizyon`u EN BÜYÜK olan geçerlidir;
+    eşitlikte sıra budur (yayın düzeltilebilir). Böylece uygulama yayınlanmadan yalnız kart yazılımı yayınlanabilir ya da herkes önceki kart
+    yazılımına döndürülebilir (Y843); eski (revizyonsuz) yayın ise paketteki yeni öneriyi ezmez."""
     ag = manifest_oku()
-    paket = paket_kurali()
-    if paket is None:
-        return ag, ag is not None
-    if not ag:
-        return paket, ag is not None
-    a, p = _revizyon(ag), _revizyon(paket)
-    if a is not None and p is not None and a < p:
-        logger.info("yayındaki kart kuralı (revizyon %s) paketteki kuraldan (%s) eski — paketteki kullanılıyor", a, p)
-        return paket, True
-    return ag, True
+    kok = _yedek_dizini()
+    kayitli = _kayit_oku(kok, SON_KURAL_DOSYASI)
+    adaylar = [("ag", ag), ("kayitli", kayitli if _revizyon(kayitli) else None), ("paket", paket_kurali())]
+    kaynak, secilen = max(((k, v) for k, v in adaylar if v), key=lambda kv: _revizyon(kv[1]), default=("", ag))
+    if ag and kaynak == "ag" and _revizyon(ag) and ag != kayitli:
+        try:
+            _kayit_yaz(kok, SON_KURAL_DOSYASI, ag)
+        except OSError as e:
+            logger.warning("yayındaki kart kuralı saklanamadı (%s) — internetsiz açılışta paketteki kullanılır", e)
+    if ag and kaynak != "ag":
+        logger.info(
+            "yayındaki kart kuralı (revizyon %s) %s kuraldan (%s) eski — o kullanılıyor",
+            _revizyon(ag),
+            kaynak,
+            _revizyon(secilen),
+        )
+    _durum_yaz(kural={"kaynak": kaynak, "revizyon": _revizyon(secilen)} if kaynak else None)
+    return secilen, ag is not None
 
 
 def _paketten_al(sha: str) -> Path | None:
-    """İstenen imaj (SHA) uygulama paketindeyse ÖZEL geçici dizine doğrulanmış kopyası; değilse None (indirilir). Kopyanın özeti tutmazsa
-    silinir ve kullanılmaz — bozuk paket imajı karta gitmez."""
-    paket = paket_kurali()
-    girdi = _stm32_girdisi(paket) if paket is not None else {}
-    if not sha or str(girdi.get("sha256", "")).strip().lower() != sha:
-        return None
-    ad = PurePosixPath(urlparse(str(girdi.get("url", ""))).path).name
-    kaynak = _paket_dizini() / PAKET_IMAJ_DIZINI / ad
-    if not ad or not kaynak.is_file() or kaynak.stat().st_size > _MAX_FIRMWARE_BYTES:
-        logger.warning(
-            "paketteki kart yazılımı imajı yok ya da boyutu tavanın üstünde (%s) — indirilecek", ad or "adsız"
-        )
+    """İstenen imaj (SHA) uygulama paketindeyse ÖZEL geçici dizine doğrulanmış kopyası; değilse None (indirilir). Pakette kuralın önerdiği
+    imajın yanında geri dönüş imajı da durur (Y843) → ada değil özete bakılır. Kopyanın özeti tutmazsa silinir ve kullanılmaz."""
+    dizin = _paket_dizini()
+    if dizin is None or not sha:
         return None
     from pemf_backend.update.stm_flash import sha256 as _ozet
 
     hedef = um._private_temp_path("pemf_fw.bin")
     try:
-        shutil.copyfile(kaynak, hedef)
-        bulunan = _ozet(hedef)
+        for kaynak in sorted((dizin / PAKET_IMAJ_DIZINI).glob("*.bin")):
+            if kaynak.stat().st_size <= _MAX_FIRMWARE_BYTES:
+                shutil.copyfile(kaynak, hedef)
+                if _ozet(hedef) == sha:
+                    return hedef
     except OSError as e:
         logger.warning("paketteki kart yazılımı imajı kopyalanamadı (%s) — indirilecek", type(e).__name__)
-        _gecici_sil(hedef)
-        return None
-    if bulunan != sha:
-        logger.error(
-            "paketteki kart yazılımı imajının SHA256'sı tutmadı (beklenen %s, bulunan %s) — KULLANILMAZ", sha, bulunan
-        )
-        _gecici_sil(hedef)
-        return None
-    return hedef
+    else:
+        logger.warning("istenen kart yazılımı (SHA256 %s) pakette yok ya da bozuk — indirilecek", sha)
+    _gecici_sil(hedef)
+    return None
 
 
 def _stm32_girdisi(manifest: dict) -> dict:
@@ -639,6 +672,15 @@ def guvenlik_engeli() -> tuple[str, str]:
     return "", "seans yok, bobin sürülmüyor (süreç içi)"
 
 
+def onerilen_engeli() -> str:
+    """Y843: önerilen yazılım yalnız program BOŞTAYKEN yazılır — `guvenlik_engeli` + süren AI Pro hazırlığı. Engel yoksa ""."""
+    guvenli, neden = _surec_ici_guvenlik_kontrolu()
+    if not guvenli:
+        return neden
+    hazirlik = getattr(sys.modules.get("pemf_backend.api.ai_router"), "_ai_hazirlik_thread", None)
+    return "AI Pro hazırlığı sürüyor" if hazirlik is not None and hazirlik.is_alive() else ""
+
+
 def _surec_ici_guvenlik_kontrolu() -> tuple[bool, str]:
     """`stm_flash` akışlarının beklediği biçim: (yakılabilir mi, neden)."""
     eylem, neden = guvenlik_engeli()
@@ -678,7 +720,9 @@ def _denetle(
     # LN L1 · Y82: önceki süreçte YARIDA KALAN yakma (kayıt duruyor) — ağdan ÖNCE, planlamadan ÖNCE ele alınır.
     # OF1 d · Y321: `otomatikYakma` = bayrağın NEDENİ (açık değer / kurulu ürün varsayılanı) — `uygula`'yı çağıran (`backend_service`) verir.
     yarim = _yarim_yakmayi_ele_al(firmware_surum, stm_bagli, uygula, banner_kaynagi)
-    _durum_yaz(yarimYakma=yarim, otomatikYakma=otomatik_yakma()[1])
+    # Kart az önce yeniden yazıldıysa karar YENİ sürümle verilir (çağıranın okuduğu sürüm onarımdan öncekidir).
+    firmware_surum = (yarim or {}).pop("surum", "") or firmware_surum
+    _durum_yaz(yarimYakma=yarim, otomatikYakma=otomatik_yakma()[1], onerilen=None)
     client = um.get_current_version()
     manifest, ag_okundu = _etkin_kural()
     with _kart_kilidi:
@@ -725,6 +769,7 @@ def _denetle(
         onceki_client="",
         internet=True,
         stm_bagli=stm_bagli,
+        onerilen=str(manifest.get("onerilen", "")),
     )
     # Y80 (sahip): bu SHA bu cihazda bir kez OTOMATİK denendiyse (kayıt `son_yakma.json`) bir daha yakılmaz — "ileri" yol kapalı.
     y80_kaydi = _ayni_sha_denendi_mi(girdi) if (plan.eylem == su.FIRMWARE_GUNCELLE and uygula) else None
@@ -764,6 +809,8 @@ def _denetle(
         istemciGeriAlinmali=istemci_geri,
         yedekOlcum=bool(yedek_olcum),
     )
+    if plan.eylem == su.FIRMWARE_ONERILEN and (yarim or {}).get("sonuc") not in ("elle", "basarisiz"):
+        return _onerileni_uygula(girdi, plan, uygula, banner_kaynagi, firmware_surum, kart_degisti)
     if not uygula or plan.eylem != su.FIRMWARE_GUNCELLE:
         logger.info("donanım güncellemesi: %s — %s", plan.eylem, gerekce)
         _yazilmayan_kartin_durumu(uyum, stm_bagli, yarim, firmware_surum, plan.hedef_surum)
@@ -811,6 +858,52 @@ def _denetle(
     return _firmware_uygula(girdi, plan, banner_kaynagi, kart_surum=firmware_surum, kontrol=_kontrol)
 
 
+def _onerileni_uygula(girdi: dict, plan: su.Plan, uygula: bool, banner_kaynagi, kart: str, kart_degisti) -> dict:
+    """Y843: kart UYUMLU ama önerilen yazılımdan eski → boştayken yazılır. Hangi nedenle yazılamazsa yazılamasın kart eski yazılımıyla
+    çalışır: ekran bir şey istemez, `istemciGeriAlinmali` verilmez, seans kapanmaz.
+
+    ⚠️ Kartın seri numarasını sormak onu yeniden BAŞLATIR (`st-info --probe`, 02-12'de ölçüldü) → soru da yazma da yalnız yakma penceresi
+    içinde, boşta olduğu orada bir kez daha görüldükten sonra (`_firmware_uygula`); süren seansın kartına dokunulmaz."""
+    sha = str(girdi.get("sha256", "")).strip().lower()
+
+    def _kontrol() -> tuple[bool, str]:
+        if kart_degisti is not None and kart_degisti():
+            return False, "karar verilirken kart çıkarıldı ya da değişti — bu karar ESKİ kartındır, yakılmaz"
+        engel = onerilen_engeli()
+        return not engel, engel or "program boşta"
+
+    if not uygula:
+        return _onerilen_yaz(plan, kart, OD_OLCULDU, f"{_uygulanmama_nedeni()}: yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ")
+    if sha in _takista_denenen:
+        eylem = _takista_denenen[sha]
+        return _onerilen_yaz(plan, kart, OD_DENENDI, "bu takışta denendi — sonraki takışta bakılır", eylem)
+    bosta, neden = _kontrol()
+    if not bosta:
+        return _onerilen_yaz(plan, kart, OD_BOSTA, neden, bekler=BK_BOSTA)
+    from pemf_backend.update import stm_flash as sy
+
+    if sy.programmer_cli() is None:
+        return _onerilen_yaz(plan, kart, OD_YAZILAMIYOR, sy.YAKICI_YOK_METNI)
+    return _firmware_uygula(girdi, plan, banner_kaynagi, kart_surum=kart, kontrol=_kontrol)
+
+
+def _onerilen_yaz(
+    plan: su.Plan, kart: str, akibet: str, neden: str, eylem: str | None = None, *, bekler: str = BK_YOK
+) -> dict:
+    """Önerilen yazılımın akıbeti: ekran (`eylem` verilmişse küçük satır, yoksa «uyumlu» — bant yok) + `durum()` (destek paketi)."""
+    logger.info("önerilen kart yazılımı %s: %s — %s", plan.hedef_surum, akibet, neden)
+    satir = eylem is not None
+    _kart_durumu_yaz(
+        KD_ESKI_SURUMLE if satir else KD_UYUMLU,
+        eylem or EY_YOK,
+        kart=kart,
+        hedef=plan.hedef_surum if satir else "",
+        ayrinti=neden if satir else "",
+        bekler=bekler,
+    )
+    return _durum_yaz(uygulandi=False, onerilen={"hedef": plan.hedef_surum, "durum": akibet, "neden": neden})
+
+
 def _mesgul_yaz(neden: str, kart: str, hedef: str) -> dict:
     """Karta şu an yazılamıyor (seans / bobin / kilit): ekran ne yapılacağını söyler; engel kalkınca denetim kendiliğinden yeniden koşar."""
     from pemf_backend.update.stm_flash import DONANIM_MESGUL
@@ -822,7 +915,9 @@ def _mesgul_yaz(neden: str, kart: str, hedef: str) -> dict:
 
 def _yazilmayan_kartin_durumu(uyum: bool | None, stm_bagli: bool, yarim: dict | None, kart: str, hedef: str) -> None:
     """Bu denetimde karta yazma denenmedi → ekrandaki durum. Yarım kalmış ve kurtarılamamış kart «uyumlu» GÖRÜNMEZ."""
-    if not stm_bagli and yarim is not None and _yetim["beklendi"]:
+    if not stm_bagli and yarim is not None and yarim_kart_var():
+        _yarim_ekrani()
+    elif not stm_bagli and yarim is not None and _yetim["beklendi"]:
         # Önceki sunucudan kalan yakıcı bitti ama kart geri gelmedi: yazma tutmadı. «Bağlı değil» deyip kablo aratmaz.
         _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK)
     elif not stm_bagli:
@@ -867,6 +962,19 @@ def _kart_kimligi() -> str:
     return (sn or "").strip().upper()
 
 
+def _deneme_sayisi(kart: str, sha: str) -> int:
+    """Y843: bu imaj bu karta kaç kez yazılmaya çalışıldı (kalıcı kayıt + bu süreçte yazılamadan duranlar)."""
+    ayni = [
+        d
+        for d in [*_denemeler(_kayit_oku(_yedek_dizini(), SON_YAKMA_DOSYASI)), *_surec_denemeleri]
+        if str(d.get("sha256", "")).strip().lower() == sha and d.get("kart") in (kart, None, "")
+    ]
+    yazilan = max(
+        (d["sayi"] if isinstance(d.get("sayi"), int) else 1 for d in ayni if not d.get("yazilmadi")), default=0
+    )
+    return yazilan + sum(1 for d in ayni if d.get("yazilmadi"))
+
+
 def _denemeler(kayit: dict | None) -> list[dict]:
     """`son_yakma.json`'daki denemeler; listesiz eski kayıt tek (kartı bilinmeyen) denemedir."""
     if not kayit or kayit.get("bozuk"):
@@ -901,7 +1009,7 @@ def _ayni_sha_denendi_mi(girdi: dict) -> dict | None:
     return next((d for d in ayni if not kart or d["kart"] == kart), None)
 
 
-def _yarim_kaydi_bul(kok: Path | None, stm_bagli: bool) -> tuple[str, dict | None]:
+def _yarim_kaydi_bul(kok: Path | None, stm_bagli: bool, *, kart: str = "") -> tuple[str, dict | None]:
     """(dosya adı, kayıt) — takılı karta ait yarım yakma kaydı. Kayıt BAŞKA kartınsa o karta uygulanmaz: yanlış yedek yazılırdı."""
     kayit = _kayit_oku(kok, YARIM_YAKMA_DOSYASI)
     ayrik = sorted(Path(kok).glob(YARIM_YAKMA_AYRIK.format("*"))) if kok is not None else []
@@ -912,7 +1020,7 @@ def _yarim_kaydi_bul(kok: Path | None, stm_bagli: bool) -> tuple[str, dict | Non
     sahibi = str((kayit or {}).get("kart") or "")
     if not sahibi and (kayit or not ayrik):
         return YARIM_YAKMA_DOSYASI, kayit
-    kart = _kart_kimligi()
+    kart = kart or _kart_kimligi()
     if kayit and (not kart or kart == sahibi):
         return YARIM_YAKMA_DOSYASI, kayit
     ad = YARIM_YAKMA_AYRIK.format(kart)
@@ -926,12 +1034,111 @@ def _yarim_kaydi_ayir(kok: Path | None, kart: str) -> None:
         os.replace(Path(kok) / YARIM_YAKMA_DOSYASI, Path(kok) / YARIM_YAKMA_AYRIK.format(sahibi))
 
 
+def yarim_kart_var() -> bool:
+    """Y843: yazımı yarıda kesilmiş ve programın KENDİSİNİN onaracağı bir kart kaydı duruyor mu (otomatik yazım kapalıysa onarılmaz)."""
+    return otomatik_yakma()[0] and _yarim_kaydi_var()
+
+
+def _yarim_kaydi_var() -> bool:
+    kok = _yedek_dizini()
+    if kok is None:
+        return False
+    return (kok / YARIM_YAKMA_DOSYASI).is_file() or any(kok.glob(YARIM_YAKMA_AYRIK.format("*")))
+
+
+def _yarim_ekrani() -> None:
+    """Yazımı yarıda kesilen kart: bobinler neden kapalı, ne yapılacak (kilidi açmak / kabloyu takmak). Onarım bu süreçte tutmadıysa destek."""
+    kayit = _kayit_oku(_yedek_dizini(), YARIM_YAKMA_DOSYASI) or {}
+    hedef, engel = str(kayit.get("hedef", "")), guvenlik_engeli()[0]
+    if str(kayit.get("kart") or "") in _surec_kurtarmalari:
+        _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK, hedef=hedef)
+    elif engel:
+        _kart_durumu_yaz(KD_GUNCELLENECEK, engel, hedef=hedef)
+    else:
+        _kart_durumu_yaz(KD_YARIM, EY_KABLO, hedef=hedef)
+
+
+def yarim_karti_onar(banner_kaynagi) -> bool:
+    """Y843: yazımı yarıda kesilen kart KONUŞMAZ (açılış satırı yok → bağlantı olayı da yok); ST-Link'i takılıysa burada onarılır. Çağıran
+    (`backend_service._donanim_guncellemesi_kur`) kart bağlı DEĞİLKEN aralıkla sorar. True: karta yazıldı ve kart konuştu.
+
+    2.4.4'ün kaydı kartının seri numarasını taşımaz: konuşmayan kart ondan başkası olabilir, ama ona yazılacak olan bütünlüğü doğrulanmış
+    aynı ürün yazılımıdır → takılı karta uygulanır."""
+    if not _surec_ici_guvenlik_kontrolu()[0]:
+        _yarim_ekrani()
+        return False
+    kart = _kart_kimligi()
+    if not kart:
+        return False
+    kok = _yedek_dizini()
+    dosya, kayit = _yarim_kaydi_bul(kok, True, kart=kart)
+    if not kayit or kayit.get("bozuk") or kart in _surec_kurtarmalari:
+        return False
+    if not kayit.get("kart"):
+        _kayit_yaz(kok, dosya, {**kayit, "kart": kart, "sayi": 1})
+    sonuc = _yarim_yakmayi_ele_al("", True, True, banner_kaynagi) or {}
+    surum = sonuc.pop("surum", "")
+    _durum_yaz(yarimYakma=sonuc)
+    if sonuc.get("sonuc") == "basarisiz":
+        _yarim_ekrani()
+        return False
+    _kart_durumu_yaz(KD_UYUMLU, kart=surum)  # kart yeniden bağlanınca kendi denetimi koşar
+    return True
+
+
+def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, banner_kaynagi) -> tuple:
+    """Y843: yarıda KESİLEN yazma yazılımın bozuk olduğunu göstermez → önce aynı yazılım bir kez daha yazılır, kart yeni yazılımla çalışır.
+
+    (sonuç, None): bitti ya da karta dokunulamadı · (None, yakma sonucu): tutmadı ama yakma akışı eski yazılıma kendisi döndü · (None, None):
+    hak bitti / imaj yok / tutmadı → çağıran yedekten döner. `sayi` taşımayan (2.4.4 ve öncesi) kayıtta yalnız yedek."""
+    from pemf_backend.device import firmware_flash_window as pencere
+    from pemf_backend.update import stm_flash as sy
+
+    sayi, hedef, sha = kayit.get("sayi"), str(kayit.get("hedef", "")), str(kayit.get("sha256", "")).lower()
+    if not isinstance(sayi, int) or sayi >= YAZMA_HAKKI:
+        return None, None
+    yol, hata = _ikili_al(kayit)
+    if yol is None:
+        logger.warning("yarım kalan yazma yinelenemiyor (%s) — yedekten geri dönülecek", hata)
+        return None, None
+    try:
+        with pencere.ac():
+            if _surec_ici_guvenlik_kontrolu()[0]:
+                _kart_durumu_yaz(KD_GUNCELLENIYOR, hedef=hedef)
+            sonuc = sy.yakma_akisi(
+                yol,
+                beklenen_sha256=sha,
+                guvenlik_kontrolu=_surec_ici_guvenlik_kontrolu,
+                banner_kaynagi=banner_kaynagi,
+                yedek_dizin=kok,
+                yakma_oncesi=lambda _yedek: _kayit_yaz(kok, dosya, {**kayit, "sayi": sayi + 1, "zaman": _zaman()}),
+                stlink_sn=kart or None,
+                mevcut_yedek=Path(str(kayit.get("yedek", ""))),
+            )
+    finally:
+        _gecici_sil(yol)
+    for adim in sonuc.adimlar:
+        logger.info("yarım kalan yazmanın yinelenmesi: %s", adim)
+    bildirilen = _banner_surumu(sonuc.banner)
+    if sonuc.kod == sy.TAMAM and _ayni_surum(bildirilen, hedef):
+        _kayit_sil(kok, dosya)
+        logger.warning("yarım kalan yazma yinelendi: kart %s bildiriyor", bildirilen)
+        return {"sonuc": "tamamlandi", "ayrinti": sonuc.ozet, "surum": bildirilen}, None
+    if sonuc.kod in sy.YAZMADAN_ONCE_KODLARI:
+        return {"sonuc": "basarisiz", "ayrinti": f"[{sonuc.kod}] {sonuc.ozet}"}, None
+    logger.error("yarım kalan yazma yinelenince de tutmadı [%s]: %s", sonuc.kod, sonuc.ozet)
+    if sonuc.kod in (sy.UYUMSUZ_GERI_DONULDU, sy.GERI_OKUMA_TUTMADI, sy.DOGRULANAMADI_GERI_DONULDU):
+        return None, sy.Sonuc(sy.TAMAM, sonuc.ozet)
+    return None, None
+
+
 def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, banner_kaynagi) -> dict | None:
-    """LN L1 · Y82 (sahip): `yarim_yakma.json` duruyorsa önceki süreç yakma sırasında öldü (launcher kill / elektrik).
+    """LN L1 · Y82 (sahip): `yarim_yakma.json` duruyorsa önceki süreç yakma sırasında öldü (launcher kill / elektrik) ya da kablo çekildi.
 
     * Kart bağlı ve HEDEF sürümü bildiriyor → yakma tamamlanmış; kayıt silinir (`tamamlanmis`).
-    * Kart bağlı, hedefi bildirmiyor ve otomatik yakma AÇIK → yedekten eski firmware'e GERİ DÖNÜLÜR (`geri_donuldu` / `basarisiz`);
-      deneme Y80 kaydına da işlenir (aynı SHA bir daha otomatik yakılmaz).
+    * Kart bağlı, hedefi bildirmiyor ve otomatik yakma AÇIK → aynı yazılım BİR kez daha yazılır (`tamamlandi`, Y843); o da tutmazsa
+      yedekten eski firmware'e GERİ DÖNÜLÜR (`geri_donuldu` / `basarisiz`); deneme Y80 kaydına da işlenir (aynı SHA bir daha otomatik
+      yakılmaz).
     * Otomatik yakma KAPALI (Y1 — kill-switch) ya da STM bağlı değil (Y76 — "asla yakmaz") → karta DOKUNULMAZ, kayıt KALIR (`elle`);
       ayrıntı yedeğin yolunu söyler (ST-Link ile elle kurtarma)."""
     kok = _yedek_dizini()
@@ -964,26 +1171,33 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
             "sonuc": "basarisiz",
             "ayrinti": f"kurtarma bu açılışta denendi ve doğrulanamadı — uygulamayı yeniden açın ya da ST-Link ile ELLE kurtarın: yedek {yedek}",
         }
+    yeniden, sonuc = _hedefi_yeniden_yaz(kayit, kok, dosya, kart, banner_kaynagi)
+    if yeniden is not None:
+        return yeniden
 
     from pemf_backend.device import firmware_flash_window as pencere
     from pemf_backend.update import stm_flash as sy
 
-    with pencere.ac():
-        if _surec_ici_guvenlik_kontrolu()[0]:
-            _kart_durumu_yaz(KD_GUNCELLENIYOR, kart=firmware_surum, hedef=hedef)
-        sonuc = sy.yedekten_geri_don(
-            Path(yedek),
-            guvenlik_kontrolu=_surec_ici_guvenlik_kontrolu,
-            banner_kaynagi=banner_kaynagi,
-            kok=kok,
-            stlink_sn=kart or None,
-        )
+    if sonuc is None:
+        with pencere.ac():
+            if _surec_ici_guvenlik_kontrolu()[0]:
+                _kart_durumu_yaz(KD_GUNCELLENIYOR, kart=firmware_surum, hedef=hedef)
+            sonuc = sy.yedekten_geri_don(
+                Path(yedek),
+                guvenlik_kontrolu=_surec_ici_guvenlik_kontrolu,
+                banner_kaynagi=banner_kaynagi,
+                kok=kok,
+                stlink_sn=kart or None,
+            )
     for adim in sonuc.adimlar:
         logger.info("firmware kurtarma: %s", adim)
     if sonuc.kod not in sy.YAZMADAN_ONCE_KODLARI:
         _surec_kurtarmalari.add(kart)
     if sonuc.kod == sy.TAMAM:
+        sayi = (_kayit_oku(kok, dosya) or kayit).get("sayi")
+        sayi = sayi if isinstance(sayi, int) else 1
         _kayit_sil(kok, dosya)
+        _takista_denenen[str(kayit.get("sha256", "")).lower()] = EY_YOK if sayi < YAZMA_HAKKI else EY_DESTEK
         try:
             _deneme_kaydet(
                 kok,
@@ -994,12 +1208,14 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
                     "zaman": kayit.get("zaman") or _zaman(),
                     "kod": "yarim_kaldi_geri_donuldu",
                     "kart": kart,
+                    "sayi": sayi,
+                    "neden": "yazma yarıda kesildi; önceki yazılım geri yazıldı",
                 },
             )
         except OSError as e:
             logger.warning("Y80 kaydı yazılamadı (kurtarma sonrası): %s", e)
         logger.warning("yarım kalan yakma: önceki firmware geri yazıldı ve doğrulandı (%s)", sonuc.ozet)
-        return {"sonuc": "geri_donuldu", "ayrinti": sonuc.ozet}
+        return {"sonuc": "geri_donuldu", "ayrinti": sonuc.ozet, "surum": _banner_surumu(sonuc.banner)}
     logger.error("yarım kalan yakma kurtarılamadı [%s]: %s", sonuc.kod, sonuc.ozet)
     return {"sonuc": "basarisiz", "ayrinti": f"[{sonuc.kod}] {sonuc.ozet}"}
 
@@ -1009,7 +1225,11 @@ def _zaman_kaydi(kayit: dict) -> str:
 
 
 def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_surum: str = "", kontrol=None) -> dict:
-    """İmajı al, yak, doğrula. `kontrol`: yakma penceresi içindeki ön kontrol (varsayılan `_surec_ici_guvenlik_kontrolu`)."""
+    """İmajı al, yak, doğrula. `kontrol`: yakma penceresi içindeki ön kontrol (varsayılan `_surec_ici_guvenlik_kontrolu`).
+
+    Y843: plan `FIRMWARE_ONERILEN` ise kart zaten çalışıyordur → tutmayan yazma hemen yedekten geri alınır, sonuç ekranda en çok küçük bir
+    satırdır (`_onerilen_sonucu`)."""
+    onerilen = plan.eylem == su.FIRMWARE_ONERILEN
 
     def _ekran(durum_: str, eylem: str = EY_YOK, **k) -> None:
         _kart_durumu_yaz(durum_, eylem, hedef=plan.hedef_surum, **{"kart": kart_surum, **k})
@@ -1018,6 +1238,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
     if yol is None:
         logger.warning("firmware alınamadı: %s", hata)
         ag_hatasi = hata.startswith(INDIRME_HATASI)
+        if onerilen:
+            return _onerilen_yaz(plan, kart_surum, OD_YAZILAMIYOR, hata, bekler=BK_INTERNET if ag_hatasi else BK_YOK)
         _ekran(KD_INTERNET if ag_hatasi else KD_BASARISIZ, EY_INTERNET if ag_hatasi else EY_DESTEK)
         return _durum_yaz(uygulandi=False, hata=hata)
 
@@ -1025,6 +1247,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
     from pemf_backend.update.stm_flash import (
         DOGRULANAMADI_GERI_DONULDU,
         DONANIM_MESGUL,
+        GERI_DONUS_BASARISIZ,
         GERI_OKUMA_TUTMADI,
         STLINK_SECILEMEDI,
         TAMAM,
@@ -1032,6 +1255,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
         YAKICI_YOK,
         YAZMADAN_ONCE_KODLARI,
         yakma_akisi,
+        yedekten_geri_don,
     )
 
     # D1.108 + D1.111: ön kontrol SÜREÇ İÇİ — HTTP değil (bkz. `_surec_ici_guvenlik_kontrolu`).
@@ -1042,7 +1266,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
     yedek_kok = _yedek_dizini()
     sha = str(girdi.get("sha256", "")).strip().lower()
     # Y809: kayıtlar KART başına; aynı seri no yakma akışına da verilir → seçimle yazma arasında kart değişirse karta dokunulmadan durur.
-    kart_sn = _kart_kimligi()
+    # Y843: önerilen yolda kart çalışıyor olabilir; numarasını sormak onu yeniden başlatır → pencere içinde, boşta olduğu görülünce sorulur.
+    kart_sn = "" if onerilen else _kart_kimligi()
 
     def _yarim_kaydi_yaz(yedek: Path) -> None:
         # Y82: karta ilk yazımdan hemen ÖNCE; yazılamazsa `yakma_akisi` YAKMAZ (YARIM_KAYIT_YAZILAMADI).
@@ -1052,16 +1277,26 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
             YARIM_YAKMA_DOSYASI,
             {
                 "sha256": sha,
+                "url": str(girdi.get("url", "")),
                 "hedef": plan.hedef_surum,
                 "yedek": str(yedek),
                 "zaman": _zaman(),
                 "ikili": Path(yol).name,
                 "kart": kart_sn,
+                "sayi": 1 + (_deneme_sayisi(kart_sn, sha) if onerilen else 0),
             },
         )
 
     try:
         with pencere.ac():
+            if onerilen:
+                bosta, neden = kontrol()
+                if not bosta:
+                    return _onerilen_yaz(plan, kart_surum, OD_BOSTA, neden, bekler=BK_BOSTA)
+                kart_sn = _kart_kimligi()
+                engel = _onerilen_yazilmaz(plan, kart_surum, kart_sn, sha)
+                if engel is not None:
+                    return engel
             _ekran(KD_GUNCELLENIYOR)
             sonuc = yakma_akisi(
                 yol,
@@ -1072,6 +1307,18 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                 yakma_oncesi=_yarim_kaydi_yaz,
                 stlink_sn=kart_sn or None,
             )
+            if onerilen and _onerilen_tutmadi_mi(sonuc, plan.hedef_surum):
+                geri = yedekten_geri_don(
+                    Path(sonuc.yedek),
+                    # Yarım yazılmış kart bobin süremez; o sırada basılan ACİL DURDUR kilidi onu yarım BIRAKMAZ (pencere seansı kapatıyor).
+                    guvenlik_kontrolu=lambda: (True, "yazma penceresi içinde geri dönüş"),
+                    banner_kaynagi=banner_kaynagi,
+                    kok=yedek_kok,
+                    stlink_sn=kart_sn or None,
+                )
+                sonuc.adimlar += geri.adimlar
+                sonuc.ozet += f" — {geri.ozet}"
+                sonuc.kod = DOGRULANAMADI_GERI_DONULDU if geri.kod == TAMAM else GERI_DONUS_BASARISIZ
     finally:
         _gecici_sil(yol)
     # Y82: "yarım yakma" kaydı YALNIZ kart DOĞRULANMIŞ bir hâlde bırakıldıysa silinir ("doğrulamadan SONRA"): yeni firmware doğrulandı
@@ -1110,6 +1357,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                     "zaman": _zaman(),
                     "kod": sonuc.kod,
                     "kart": kart_sn,
+                    "sayi": 1 + (_deneme_sayisi(kart_sn, sha) if onerilen else 0),
+                    "neden": f"[{sonuc.kod}] {sonuc.ozet}"[:600],
                 },
             )
         except OSError as e:
@@ -1117,6 +1366,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                 "Y80 kaydı (son_yakma.json) YAZILAMADI — aynı ikili sonraki açılışta yeniden denenebilir: %s", e
             )
 
+    if onerilen and not hedefe_ulasti:
+        return _onerilen_sonucu(sonuc, plan, kart_surum, kart_sn, sha)
     if sonuc.kod == TAMAM:
         # ⚠️ H-1.1 (1-H incelemesi): "uygulandı" ve `firmwareSurum` ÖLÇÜLENİ söyler — kartın yakmadan SONRA kendi bastığı
         # banner'ın sürümü. Eskiden planın HEDEF sürümü yazılıyordu: yakılan ikilinin banner'ı hedefi söylemese de (main.c'deki
@@ -1128,6 +1379,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
             # S-OF2.2 (OF2 tezgâhı, Y376): `uyum` karar anındaki ölçümdü (false) — kart artık hedefi bildiriyor ve plan hedefi YALNIZ
             # kuralla uyumluysa seçer (`plan_yap`: FIRMWARE_GUNCELLE ⇔ client × yeni firmware uyumlu) → true. Başarısız / yarım
             # yakmada (aşağıdaki dallar) DEĞİŞMEZ.
+            if onerilen:
+                _durum_yaz(onerilen={"hedef": plan.hedef_surum, "durum": OD_YAZILDI, "neden": sonuc.ozet})
             return _durum_yaz(uygulandi=True, hata="", firmwareSurum=kart, uyum=True)
         hata = (
             f"yakıldı ama kart hedef sürümü bildirmedi: kart {kart or '(sürüm ayrıştırılamadı)'}, hedef "
@@ -1157,6 +1410,49 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
     _ekran(KD_BASARISIZ, EY_DESTEK)
     logger.warning("donanım güncellemesi BAŞARISIZ (kod %s): %s", sonuc.kod, sonuc.ozet)
     return _durum_yaz(uygulandi=False, hata=f"[{sonuc.kod}] {sonuc.ozet}")
+
+
+def _onerilen_yazilmaz(plan: su.Plan, kart: str, kart_sn: str, sha: str) -> dict | None:
+    """Y843: takılı kartın numarası öğrenildi — önerilen yazılım ona yazılmayacaksa sonucu, yazılacaksa None."""
+    if not kart_sn:
+        return _onerilen_yaz(
+            plan, kart, OD_YAZILAMIYOR, "kartın ST-Link'i seçilemedi (kablo / sürücü / birden çok kart)"
+        )
+    sayi = _deneme_sayisi(kart_sn, sha)
+    if sayi < YAZMA_HAKKI:
+        return None
+    _takista_denenen[sha] = None  # bu takışta bir daha sorulmaz (soru kartı yeniden başlatır); satır da çıkmaz
+    son = [d for d in _denemeler(_kayit_oku(_yedek_dizini(), SON_YAKMA_DOSYASI)) if d.get("kart") == kart_sn]
+    neden = (son[-1].get("neden") if son else "") or "ayrıntı kayıtta yok"
+    return _onerilen_yaz(plan, kart, OD_BIRAKILDI, f"bu karta {sayi} kez yazılamadı, bir daha denenmez: {neden}")
+
+
+def _onerilen_tutmadi_mi(sonuc, hedef: str) -> bool:
+    """Karta yazıldı ama yakma akışı kendisi geri DÖNMEDİ: yakıcı hatası ya da kart yeni yazılımla başka sürüm bildiriyor."""
+    from pemf_backend.update.stm_flash import TAMAM, YAKMA_HATASI
+
+    return sonuc.kod == YAKMA_HATASI or (sonuc.kod == TAMAM and not _ayni_surum(_banner_surumu(sonuc.banner), hedef))
+
+
+def _onerilen_sonucu(sonuc, plan: su.Plan, kart: str, kart_sn: str, sha: str) -> dict:
+    """Y843: önerilen yazılım yazılamadı → ekran ve destek nedeni. Kart eski yazılımıyla çalışıyor; yalnız yazma YARIDA kaldıysa kapalıdır."""
+    from pemf_backend.update.stm_flash import DONANIM_MESGUL, STLINK_SECILEMEDI, YAKICI_YOK, YAZMADAN_ONCE_KODLARI
+
+    neden = f"[{sonuc.kod}] {sonuc.ozet}"
+    if sonuc.kod == DONANIM_MESGUL:
+        return _onerilen_yaz(plan, kart, OD_BOSTA, neden, bekler=BK_BOSTA)
+    if sonuc.kod in (STLINK_SECILEMEDI, YAKICI_YOK):
+        return _onerilen_yaz(plan, kart, OD_YAZILAMIYOR, neden)
+    if sonuc.kod in YAZMADAN_ONCE_KODLARI:
+        _surec_denemeleri.append({"sha256": sha, "kart": kart_sn, "yazilmadi": neden})
+    elif _yarim_kaydi_var():
+        logger.error("önerilen kart yazılımı YARIDA kaldı: %s", neden)
+        _yarim_ekrani()
+        return _durum_yaz(
+            uygulandi=False, hata=neden, onerilen={"hedef": plan.hedef_surum, "durum": OD_TUTMADI, "neden": neden}
+        )
+    _takista_denenen[sha] = EY_YOK if _deneme_sayisi(kart_sn, sha) < YAZMA_HAKKI else EY_DESTEK
+    return _onerilen_yaz(plan, kart, OD_TUTMADI, neden, _takista_denenen[sha])
 
 
 def _banner_surumu(banner: str) -> str:

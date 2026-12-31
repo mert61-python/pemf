@@ -202,7 +202,8 @@ def _kos(tmp_path: Path, bayrak, stm_var: bool, kural_var: bool) -> dict:
         kok=str(KOK),
         backend=str(KOK / "backend" / "server" / "src"),
         banner=saha_banneri(),
-        manifest=json.dumps(KURALLI if kural_var else {}),
+        # Y843: yayındaki kural yalnız revizyonu paketteki kadar yeniyse geçerlidir
+        manifest=json.dumps({**KURALLI, "revizyon": 99} if kural_var else {}),
         stm_var=stm_var,
         argv=["--host", "127.0.0.1", "--port", str(_bos_port()), "--no-headless-services"],
     )

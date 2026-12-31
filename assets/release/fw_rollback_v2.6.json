@@ -1,0 +1,21 @@
+{
+  "_aciklama": "GERİ DÖNÜŞ KURALI — YAYINLANMADI (Y843). DDS v2.7 sahada sorun çıkarırsa bu içerik yayındaki `firmware-uyum/firmware_uyum.json`ın yerine yüklenir: v2.7 kartlar kendiliğinden v2.6'ya yazılır, v2.5 / v2.6 kartlara dokunulmaz. İmaj uygulama paketindedir (indirme gerekmez). `revizyon` o gün yayında duran kuralınkinden BÜYÜK olmalıdır; küçük ya da eşitse uygulama paketteki v2.7 önerisi geçerli kalır.",
+  "revizyon": 3,
+  "firmware": {
+    "stm32": {
+      "version": "2.6",
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.6.bin",
+      "sha256": "af85ec8c4abac4126f441534147c3179df574cb71a40f4374b20d5b51d7fc237",
+      "size": 36920,
+      "yakmaAdresi": "0x08000000"
+    }
+  },
+  "uyumluluk": [
+    {
+      "clientMin": "1.9.51",
+      "clientMax": "",
+      "firmwareMin": "2.5",
+      "firmwareMax": "2.6"
+    }
+  ]
+}

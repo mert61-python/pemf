@@ -64,16 +64,21 @@
     "destekAyrintisiEtiketi": "Teknik ayrıntıyı göster (destek için)",
     "durum": {
       "basarisiz": "Kart yazılımı güncellenemedi.",
+      "eskiSurumle": "Kart yazılımının yeni sürümü yüklenemedi. Kart önceki yazılımıyla çalışıyor; seans başlatabilirsiniz.",
       "guncellenecek": "Kart yazılımı güncellenecek{{surum}}.",
       "guncelleniyor": "Kart yazılımı güncelleniyor. Bitene dek USB kablosunu çıkarmayın; seans bu sırada başlatılamaz.",
-      "internetBekleniyor": "Kart yazılımı güncellenecek, internet bekleniyor."
+      "internetBekleniyor": "Kart yazılımı güncellenecek, internet bekleniyor.",
+      "yarimKaldi": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobinler çalışmaz."
     },
     "eylem": {
       "destek": "Teknik desteği arayın.",
+      "gerekmez": "Bir şey yapmanız gerekmez.",
       "internet": "Bilgisayarı internete bağlayın.",
+      "kabloyuTak": "Kartın USB kablosunu çıkarıp yeniden takın; güncelleme kendiliğinden tamamlanır.",
       "kilidiAc": "Önce ACİL DURDUR kilidini açın.",
       "seansiBitir": "Seans bitince kendiliğinden yapılır.",
       "yenidenBaslat": "Bilgisayar yeniden başlatılana dek seans başlatılamaz; sorun sürerse teknik desteği arayın.",
+      "yenidenDenenir": "Program bir dahaki açılışta kendiliğinden yeniden dener.",
       "yok": "Kendiliğinden yapılır, bir şey yapmanız gerekmez."
     },
     "k1Yedek": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",

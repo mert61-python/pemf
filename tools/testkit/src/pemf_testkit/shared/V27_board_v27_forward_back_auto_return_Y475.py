@@ -34,12 +34,12 @@ GERCEK = {
 
 
 def _varliklar(gercek: bool = False) -> dict[str, dict]:
-    """İLERİ / GERİ uzak uyum varlıkları — depodaki iki kaynaktan türetilir (DENETIM\\ZINCIR\\V27\\araclar\\taslak_uret.py ile aynı kural).
+    """İLERİ / GERİ uzak uyum varlıkları — depodaki kaynaktan türetilir (DENETIM\\ZINCIR\\V27\\araclar\\taslak_uret.py ile aynı kural).
     `gercek=False`: girdinin sha / boyutu sahte ikilinin (indirme zinciri SHA'yı doğrular)."""
     canli = json.loads((PAKET / "firmware_uyum.json").read_text(encoding="utf-8"))
-    taslak = json.loads((PAKET / "fw_compat_v2.7_draft.json").read_text(encoding="utf-8"))
     kural = canli["uyumluluk"][0]
-    girdiler = {"2.6": copy.deepcopy(canli["firmware"]["stm32"]), "2.7": copy.deepcopy(taslak["firmware"]["stm32"])}
+    yeni = copy.deepcopy(canli["firmware"]["stm32"])
+    girdiler = {"2.6": yeni.pop("previousStable"), "2.7": yeni}
     if not gercek:
         for s, g in girdiler.items():
             g.update(sha256=hashlib.sha256(IKILI[s]).hexdigest(), size=len(IKILI[s]))

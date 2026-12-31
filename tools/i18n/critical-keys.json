@@ -956,6 +956,41 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.eskiSurumle",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "önerilen kart yazılımı tutmadı, kart eskisiyle çalışıyor (Y843)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.yarimKaldi",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı yarıda kesildi, bobinler kapalı (Y843)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.yenidenDenenir",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "önerilen kart yazılımı sonraki takışta / açılışta yeniden denenir (Y843)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.gerekmez",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "önerilen kart yazılımının denemeleri bitti (Y843)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.kabloyuTak",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "yarım kalan kart yazılımı için yapılacak iş (Y843)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.stmUyum.stlinkYok",
    "tur": "firmware",
    "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",

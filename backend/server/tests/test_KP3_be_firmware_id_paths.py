@@ -48,7 +48,7 @@ def test_yarim_yakma_geri_donus_dogrulandi_y80_yazilamasa_da(monkeypatch, tmp_pa
     monkeypatch.setattr(fm, "_kayit_yaz", _y80_yazilamaz)
     with caplog.at_level(logging.WARNING, logger=fm.logger.name):
         d = fm._yarim_yakmayi_ele_al("2.3", True, True, None)
-    assert d == {"sonuc": "geri_donuldu", "ayrinti": "geri yazıldı ve doğrulandı"}
+    assert d == {"sonuc": "geri_donuldu", "ayrinti": "geri yazıldı ve doğrulandı", "surum": ""}
     assert fm._kayit_oku(tmp_path, fm.YARIM_YAKMA_DOSYASI) is None, "doğrulanmış geri dönüşten sonra yarım kayıt kaldı"
     assert any("Y80 kaydı yazılamadı (kurtarma sonrası)" in r.getMessage() for r in caplog.records)
 

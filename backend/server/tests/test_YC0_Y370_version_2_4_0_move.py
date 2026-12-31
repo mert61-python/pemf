@@ -41,14 +41,14 @@ def test_KRITIK_surum_uyumu_demeti_2_4_0_ESKIDEN_buyuk(eski):
     assert su._karsilastir(su.surum_demeti(YENI), su.surum_demeti(eski)) == 1, eski
 
 
-@pytest.mark.parametrize("dosya", ["firmware_uyum.json", "fw_compat_v2.7_draft.json"])
-def test_KRITIK_kart_uyum_kurali_2_4_0_istemciyi_KAPSAR(dosya):
+@pytest.mark.parametrize(("dosya", "kart"), [("firmware_uyum.json", "2.7"), ("fw_rollback_v2.6.json", "2.6")])
+def test_KRITIK_kart_uyum_kurali_2_4_0_istemciyi_KAPSAR(dosya, kart):
     from pemf_backend.update import version_compat as su
 
     kurallar = json.loads((KOK / "assets" / "release" / dosya).read_text(encoding="utf-8"))["uyumluluk"]
-    uyumlu, neden = su.uyumlu_mu(YENI, "2.7", kurallar)
+    uyumlu, neden = su.uyumlu_mu(YENI, kart, kurallar)
     assert uyumlu is True, (dosya, neden)
-    eski_uyumlu, _ = su.uyumlu_mu("1.9.53", "2.7", kurallar)
+    eski_uyumlu, _ = su.uyumlu_mu("1.9.53", kart, kurallar)
     assert eski_uyumlu is True, "aynı kural sahadaki 1.9.53'ü de kapsamalı (karşıt kanıt)"
 
 

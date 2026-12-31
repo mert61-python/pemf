@@ -34,6 +34,8 @@ KURAL BİÇİMİ (manifest'ten gelir)
       ...
     ]
 
+    "onerilen": "2.7"      (2.4.5, Y843) kart UYUMLU ama bundan eskiyse, program boştayken yazılır
+
 Boş/eksik sınır = **sınırsız o yönde**. Bir çift, kurallardan EN AZ BİRİNE uyuyorsa uyumludur.
 ⚠️ Liste boşsa karar `None`'dır — "kural yok" **"her şey uyumlu" DEMEK DEĞİLDİR**. Aksi hâlde
 bozuk/eksik bir manifest sessizce "hepsi uyumlu" der ve koruma kendiliğinden kalkardı.
@@ -120,6 +122,9 @@ def uyumlu_mu(client: str, firmware: str, kurallar: list[dict]) -> tuple[bool | 
 #: Eylem adları — çağıran taraf bunlara göre dallanır. Dize sabitleri TEK YERDE.
 EYLEM_YOK = "yok"
 FIRMWARE_GUNCELLE = "firmware_guncelle"
+#: Y843 (2.4.5): kart uyumlu ama önerilen yazılımdan eski → boştayken yazılır. Tutmazsa kart eski yazılımıyla ÇALIŞMAYA DEVAM EDER:
+#: bu eylem hiçbir yerde "uyumsuz" sayılmaz (bobin kapanmaz, istemci geri alınmaz).
+FIRMWARE_ONERILEN = "firmware_onerilen"
 CLIENT_GERI_AL = "client_geri_al"
 BEKLE = "bekle"
 
@@ -131,6 +136,12 @@ class Plan:
     gerekce: str
 
 
+def onerilenden_eski_mi(firmware: str, onerilen: str) -> bool:
+    """Kartın sürümü önerilenden KESİN eski mi (biri okunamıyorsa False: bilinmeyene dayanarak karta yazılmaz)."""
+    kart, hedef = surum_demeti(firmware), surum_demeti(onerilen)
+    return kart is not None and hedef is not None and _karsilastir(kart, hedef) < 0
+
+
 def plan_yap(
     client: str,
     firmware: str,
@@ -140,11 +151,13 @@ def plan_yap(
     onceki_client: str = "",
     internet: bool = True,
     stm_bagli: bool = True,
+    onerilen: str = "",
 ) -> Plan:
     """Uyumsuzluğu gidermenin EN AZ RİSKLİ yolunu seç.
 
     SIRA — ölçülebilir gerekçelerle:
       1. Zaten uyumluysa → hiçbir şey. (En sık durum; gereksiz yakma RİSKTİR.)
+         Y843: kural bir yazılım ÖNERİYORSA, kart ondan eskiyse ve önerilen istemciyle uyumluysa → `FIRMWARE_ONERILEN`.
       2. Karar `None` → hiçbir şey. Bilinmeyene dayanarak firmware yakılmaz.
       3. STM bağlı değil ya da internet yok → **BEKLE**. Sessizce geçilmez; durum
          `/api/health`te görünür (fail-quiet ≠ fail-silent: kullanıcıyı rahatsız etmeyiz
@@ -162,6 +175,9 @@ def plan_yap(
     """
     uyum, gerekce = uyumlu_mu(client, firmware, kurallar)
     if uyum is True:
+        if stm_bagli and onerilen == yeni_firmware and onerilenden_eski_mi(firmware, onerilen):
+            if uyumlu_mu(client, onerilen, kurallar)[0] is True:
+                return Plan(FIRMWARE_ONERILEN, onerilen, f"{gerekce}; önerilen firmware {onerilen} daha yeni")
         return Plan(EYLEM_YOK, "", gerekce)
     if uyum is None:
         return Plan(EYLEM_YOK, "", f"karar verilemedi → dokunulmuyor ({gerekce})")

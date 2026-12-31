@@ -8,6 +8,7 @@ let mockSnapshot: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnapshot }) }));
 
 import { fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { StmCompatBand, stmUyumBandiMetni } from "@/components/domain/StmCompatBand";
 import type { KartGuncelleme } from "@/types/domain";
@@ -29,6 +30,47 @@ it.each<[Partial<KartGuncelleme>, string, string]>([
   [{ durum: "basarisiz", eylem: "yeni-eylem" as never }, "sari", "Kart yazılımı güncellenemedi."],
 ])("KRİTİK: %j → %s bant", (plan, tone, text) => {
   expect(shown(plan)).toEqual([tone, text]);
+});
+
+const YARIM = "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobinler çalışmaz. Kartın USB kablosunu çıkarıp yeniden takın; güncelleme kendiliğinden tamamlanır.";
+const ESKIYLE = "Kart yazılımının yeni sürümü yüklenemedi. Kart önceki yazılımıyla çalışıyor; seans başlatabilirsiniz.";
+
+it.each([null, { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" }])("KRİTİK (Y843): yazma yarıda kesildiyse bobinlerin neden kapalı olduğu ve kablo yazar, «SİYAH düğme» yazmaz (kart kimliği %j)", (compat) => {
+  expect(shown({ durum: "yarim_kaldi", eylem: "kabloyu_tak", hedefSurum: "2.7" }, compat)).toEqual(["sari", YARIM]);
+});
+
+it.each<[KartGuncelleme["eylem"], string]>([
+  ["yok", "Program bir dahaki açılışta kendiliğinden yeniden dener."],
+  ["destek", "Bir şey yapmanız gerekmez."],
+])("KRİTİK (Y843): önerilen kart yazılımı yüklenemezse (eylem %s) uyarı bandı değil küçük satır çıkar, seansın başlatılabildiğini söyler", (eylem, next) => {
+  mockSnapshot = { stm: "online", stmUyum: { uyumlu: true, kod: null }, kartGuncelleme: kg({ durum: "eski_surumle", eylem, kartSurum: "2.6", hedefSurum: "2.7", ayrinti: "[7] ham neden" }) };
+  const u = render(<StmCompatBand />);
+  expect(u.getByTestId("stm-uyum-satiri").props.children).toBe(`${ESKIYLE} ${next}`);
+  expect(u.queryByTestId("stm-uyum-bandi")).toBeNull();
+  // GEÇ GELEN VERİ: sonraki denemede yazılınca satır kalkar
+  mockSnapshot = { ...mockSnapshot, kartGuncelleme: kg({ durum: "guncelleniyor", eylem: "yok" }) };
+  u.rerender(<StmCompatBand />);
+  expect(u.queryByTestId("stm-uyum-satiri")).toBeNull();
+  expect(u.queryByTestId("stm-uyum-bandi")).not.toBeNull();
+  mockSnapshot = { ...mockSnapshot, kartGuncelleme: kg({ durum: "uyumlu", eylem: "yok" }) };
+  u.rerender(<StmCompatBand />);
+  expect(u.toJSON()).toBeNull();
+});
+
+it("KRİTİK (Y843): uyumsuz ya da doğrulanamayan kartta «seans başlatabilirsiniz» yazılmaz", () => {
+  expect(shown({ durum: "eski_surumle", eylem: "yok" }, INCOMPATIBLE)).toEqual(["kirmizi", expect.stringContaining("(kod: FW-PAKET)")]);
+  expect(shown({ durum: "eski_surumle", eylem: "yok" }, { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" })).toEqual(["sari", expect.stringContaining("SİYAH")]);
+});
+
+it("KRİTİK (Y843) EN: iki yeni durum İngilizcede de tam yazar", async () => {
+  await i18n.changeLanguage("en");
+  try {
+    expect(shown({ durum: "eski_surumle", eylem: "yok" })).toEqual(["satir", "The new board firmware could not be installed. The board is running its previous firmware; you can start a session. The app tries again on its own the next time it opens."]);
+    expect(shown({ durum: "eski_surumle", eylem: "destek" })?.[1]).toMatch(/You do not need to do anything\.$/);
+    expect(shown({ durum: "yarim_kaldi", eylem: "kabloyu_tak" })).toEqual(["sari", "The board firmware update was interrupted; the coils will not run until it is completed. Unplug the board's USB cable and plug it back in; the update completes on its own."]);
+  } finally {
+    await i18n.changeLanguage("tr");
+  }
 });
 
 it.each([null, INCOMPATIBLE, { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" }])("KRİTİK #Z4: yazma asılı kaldıysa kilidin nasıl açılacağı yazar (kart kimliği %j)", (compat) => {

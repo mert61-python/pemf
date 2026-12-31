@@ -628,6 +628,7 @@ def yakma_akisi(
     kuru: bool = False,
     yakma_oncesi: Callable[[Path], None] | None = None,
     stlink_sn: str | None = None,
+    mevcut_yedek: Path | None = None,
 ) -> Sonuc:
     """Tam akış. Yan etkiler YALNIZ burada; karar mantığı yukarıdaki parçalarda.
 
@@ -637,6 +638,8 @@ def yakma_akisi(
     port açılıp dinlenir (CLI; port açılamazsa PORT_MESGUL).
     `yakma_oncesi` (LN L1 · Y82): verilirse yedek alındıktan SONRA, karta ilk yazımdan hemen ÖNCE yedeğin yoluyla çağrılır (backend'in
     "yarım yakma" kaydı); istisna fırlatırsa YAKILMAZ (`YARIM_KAYIT_YAZILAMADI`).
+    `mevcut_yedek` (Y843): yarıda kesilen yazmanın ÖNCESİNDE alınmış yedek — verilirse karttan yeni yedek ALINMAZ (karttaki yarım
+    yazılmış bellek geri dönülecek yazılım değildir); geri dönüş onunla yapılır.
     `stlink_sn` (T-b): yakılacak kartın ST-Link'i; verilmezse yalnız TEK prob takılıyken onun SN'i (`stlink_sec`) — aksi hâlde
     karta dokunmadan `STLINK_SECILEMEDI`."""
     adimlar: list[str] = []
@@ -674,9 +677,13 @@ def yakma_akisi(
         return Sonuc(TAMAM, "KURU KOŞUM — kontroller geçti, yakma yapılmadı", sha256=ozet, adimlar=adimlar)
 
     kok = Path(yedek_dizin or (ikili.parent / "firmware_yedek"))
-    yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
-    tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
-    adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
+    if mevcut_yedek is not None:
+        yedek, tamam, bilgi = Path(mevcut_yedek), True, ""
+        adimlar.append(f"yedek: yarım kalan yazmadan önceki kullanılıyor ({yedek})")
+    else:
+        yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
+        tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
+        adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
     if not tamam:
         return Sonuc(
             YEDEK_ALINAMADI,

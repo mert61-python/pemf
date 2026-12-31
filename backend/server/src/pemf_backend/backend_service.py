@@ -6,6 +6,7 @@ import os
 import signal
 import sys
 import threading
+import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -962,6 +963,12 @@ DONANIM_BANNER_BEKLEME_S = 3.0
 DONANIM_TEKRAR_YOKLAMA_S = 5.0
 #: İnternet bekleyen denetim, "internet geldi" haberi hiç gelmese de bu aralıkla yeniden denenir (yayına ulaşılamıyor olabilir).
 DONANIM_INTERNET_YEDEK_S = 600.0
+#: Y843: seans / bobin / hazırlık bittikten sonra önerilen kart yazılımı için programın kesintisiz boş kalacağı süre (sn) — hekim arka arkaya
+#: seans başlatırken araya ~25 sn'lik yazma girmesin.
+DONANIM_BOSTA_S = 60.0
+#: Y843: yazımı yarıda kesilen (konuşmayan) kartın yoklama aralığı ve yazıldıktan sonra yeniden bağlanması için en az beklenecek süre (sn).
+DONANIM_YARIM_YOKLAMA_S = 3.0
+DONANIM_ONARIM_BEKLEME_S = 30.0
 
 
 def _internet_var() -> bool:
@@ -989,9 +996,8 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
         bobin sürüşü bitince, ACİL DURDUR kilidi açılınca. Kart çıkarılınca bekleyen deneme düşer.
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
     `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`; yeniden deneme:
-    `backend/server/tests/test_board_check_offline_and_every_connection_Y809.py`."""
-    import time
-
+    `backend/server/tests/test_board_check_offline_and_every_connection_Y809.py`; önerilen yazılım ve yarım kalan kart:
+    `backend/server/tests/test_board_recommended_firmware_Y843.py`."""
     from pemf_backend.update import firmware_manager as fm
 
     bus = event_bus or get_event_bus()
@@ -1032,6 +1038,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
 
     def _bekle_ve_yinele() -> None:
         internet_vardi, baslangic = _internet_var(), time.monotonic()
+        bostan_beri = None  # Y843: önerilen yazılım, seans bittiği an DEĞİL program bir süre boş kalınca yazılır
         while True:
             with kilit:  # "beklenen kalmadı" kararı ile işaret AYNI kilitte: arada verilen yeni bekleme kaybolmaz
                 neden = fm.bekleme_nedeni()
@@ -1039,12 +1046,15 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
                     hal["bekliyor"] = False
                     return
             internet = _internet_var()
-            hazir = (
-                not fm.guvenlik_engeli()[0]
-                if neden == fm.BK_MESGUL
-                else (internet and not internet_vardi)
-                or (neden == fm.BK_INTERNET and time.monotonic() - baslangic >= DONANIM_INTERNET_YEDEK_S)
-            )
+            if neden == fm.BK_MESGUL:
+                hazir = not fm.guvenlik_engeli()[0]
+            elif neden == fm.BK_BOSTA:
+                bostan_beri = None if fm.onerilen_engeli() else bostan_beri or time.monotonic()
+                hazir = bostan_beri is not None and time.monotonic() - bostan_beri >= DONANIM_BOSTA_S
+            else:
+                hazir = (internet and not internet_vardi) or (
+                    neden == fm.BK_INTERNET and time.monotonic() - baslangic >= DONANIM_INTERNET_YEDEK_S
+                )
             if hazir:
                 break
             internet_vardi = internet
@@ -1062,6 +1072,16 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
         with kilit:
             hal["baglanti"] += 1
         fm.kart_ayrildi()
+
+    def _yarim_nobeti() -> None:
+        """Y843: yazımı yarıda kesilen kart konuşmaz → bağlantı olayı gelmez. Kaydı duruyorsa ve kart bağlı değilse aralıkla onarılır."""
+        while True:
+            time.sleep(DONANIM_YARIM_YOKLAMA_S)
+            if getattr(core, "stm_is_connected", False) or not fm.yarim_kart_var():
+                continue
+            with karar_kilidi:
+                if not getattr(core, "stm_is_connected", False):
+                    _yarim_karti_onar_safe(core, logger)
 
     try:
         yakiciyi_bekle = fm.yetim_yakiciyi_karsila()
@@ -1096,6 +1116,30 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
     if getattr(core, "stm_is_connected", False):
         _karar("STM zaten bağlı (el sıkışma kurulumdan önce)")
     threading.Thread(target=_yedek, name="donanim-guncellemesi-yedek", daemon=True).start()
+    if fm.otomatik_yakma()[0]:
+        threading.Thread(target=_yarim_nobeti, name="donanim-guncellemesi-yarim-kart", daemon=True).start()
+
+
+def _yarim_karti_onar_safe(core, logger: logging.Logger) -> None:
+    """Y843: konuşmayan (yazımı yarıda kesilmiş) kartın onarımı. Nöbet döngüsü hiçbir hatada ÖLMEZ."""
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update.stm_flash import BannerKaynagi
+
+    def _bekle(isaret: int, sure: float) -> str | None:
+        # Kart yazılınca çekirdek ona YENİDEN bağlanır: el sıkışma açılış satırını kaçırdıysa kimlik yanıtı (`STM_ID`) aynı kanıttır.
+        son = time.monotonic() + max(sure, DONANIM_ONARIM_BEKLEME_S)
+        while time.monotonic() < son:
+            satir = core.stm_banner_bekle(isaret, 0.5)
+            kimlik = next((k for k in _bu_baglantinin_kimligi(core) if k is not None), None)
+            if satir or (kimlik is not None and getattr(core, "stm_is_connected", False)):
+                return satir or kimlik.ham
+        return None
+
+    try:
+        if fm.yarim_karti_onar(BannerKaynagi(isaret=core.stm_banner_isareti, bekle=_bekle)):
+            logger.info("Donanım güncellemesi: yazımı yarıda kesilen kart onarıldı")
+    except Exception:  # noqa: BLE001 — bir sonraki yoklamada yeniden denenir
+        logger.warning("Donanım güncellemesi: yazımı yarıda kesilen kart onarılamadı", exc_info=True)
 
 
 #: S-OF2.1: açılış kararının kart sürümü KAYNAĞI (günlükte kod olarak yazılır — `_karar_surumu`).
