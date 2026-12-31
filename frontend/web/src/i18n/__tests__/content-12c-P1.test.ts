@@ -246,7 +246,7 @@ const ALTIN: Record<string, unknown> = {
   "notes": [
    "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
    "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. İnternet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
-   "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık; telefonun alt çubuğu günlük işe göre dizildi.",
+   "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
    "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır."
   ]
  },

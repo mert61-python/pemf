@@ -21,7 +21,7 @@ KOK = kok()
 from tools.i18n import common as ortak  # noqa: E402
 
 #: AI Pro'nun uzun uzun anlatıldığı yerler: her biri neyin DENENMEDİĞİNİ de söyler.
-ANLATIMLAR = ("icerik.sss.aiPro.a", "icerik.surum.n2", "ozellikler.bolum.aiPro.metin")
+ANLATIMLAR = ("icerik.sss.aiPro.a", "icerik.surum.n3", "ozellikler.bolum.aiPro.metin")
 DENENMEDI = {
     "tr": "gerçek kart ve gerçek hayvanla henüz denenmedi",
     "en": re.compile(r"not yet (?:been )?tested with a real board or a real animal"),
