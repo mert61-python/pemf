@@ -38,6 +38,7 @@ import i18n from "i18next";
 import { PatientScreen, turIrk } from "@/screens/PatientScreen";
 import { ARASTIRMA, HASTA, SAHIP, VET, ata, stil, type Dugum, type Hasta, type Kip } from "./patientScreenRig";
 import { openPatient } from "./patientSheet";
+import { setWindow } from "../../components/domain/__tests__/windowSize";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -94,6 +95,7 @@ describe("SHP-12 d · SHP-13 f · UX-058 — hasta kartı", () => {
   });
 
   it("KRİTİK SHP-13 f: hastanın sayfasında başlık SARAR — ad bloğu tabanlı (flex: 1 değil), düğmeler sığmazsa alt satıra iner; listede ad KESİLMEZ", async () => {
+    setWindow(750, 1334); // yazı 1×; büyütülmüş yazıda ad satırın bütününü alır (PatientPage.DA50.titleWidth)
     const u = await ekran([HASTA("h1", "Boncuk Prenses")]);
     expect(u.getByText("Boncuk Prenses").props.numberOfLines).toBeUndefined();
     await openPatient(u, "Boncuk Prenses");

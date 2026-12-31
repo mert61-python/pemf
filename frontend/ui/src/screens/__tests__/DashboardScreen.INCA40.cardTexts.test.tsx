@@ -53,6 +53,7 @@ import i18n from "i18next";
 import React from "react";
 import { apiGet } from "@/services/apiClient";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { pinDay } from "./pinnedDay";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
@@ -81,6 +82,7 @@ const ANALIZLER = [{ id: 3, module_label: "Petri", patient_name: "Petri 24-1", c
 /** Yol → yanıt; `ertele` verilirse o yol elle çözülene dek bekler (geç gelen veri). */
 let yanitlar: Record<string, unknown>;
 const bekleyen: Record<string, (v: unknown) => void> = {};
+pinDay(new Date(2026, 11, 28, 9));
 const yolAnahtari = (p: string) => p.split("?")[0];
 let ertele: Set<string>;
 
