@@ -23,14 +23,10 @@ import types
 
 import pemf_backend.headless_core as hcm
 
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
+
 _STM_OK = b"-> STM_OK: CRC=0x0000\n"
-
-
-def _bekle(kosul, sure=8.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
 
 
 def test_KRITIK_O11_kopuk_baglantinin_ESKI_okuyucusu_STM_OK_ile_BAGLI_yapamaz(monkeypatch):
@@ -120,7 +116,7 @@ def test_KRITIK_O11_kopuk_baglantinin_ESKI_okuyucusu_STM_OK_ile_BAGLI_yapamaz(mo
     finally:
         eski_uyan.set()
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
     assert len(d.acilan) == 1, f"aparat: kablo cekikken yeniden baglanildi {d.acilan}"
     assert True not in sonra, (
         f"kablo ÇIKIKKEN eski okuyucunun STM_OK'u STM'i yeniden 'BAĞLI' yaptı {sonra} — arayüz bağlı gösterir, START kabul edilir"

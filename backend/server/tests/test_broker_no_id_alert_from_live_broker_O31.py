@@ -21,6 +21,7 @@ import time
 import pytest
 
 from pemf_testkit.shared.broker_no_id_alert_from_live_broker_O31 import _SahteBroker
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 class _SahteIstemci:
@@ -56,7 +57,7 @@ def kos(monkeypatch, tmp_path, caplog):
         monkeypatch.setattr(api_server, "_YEREL_BROKER", ("127.0.0.1", b.port), raising=False)
         with caplog.at_level(logging.WARNING):
             api_server._start_mqtt_for_api()
-            son = time.monotonic() + 5.0
+            son = time.monotonic() + DUZENEK_SN
             while time.monotonic() < son and any(t.name == "BrokerKimlikSondasi" for t in threading.enumerate()):
                 time.sleep(0.05)
             time.sleep(0.2)

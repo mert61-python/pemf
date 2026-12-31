@@ -22,6 +22,7 @@ import contextlib
 import queue
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _KOK = kok()
 
@@ -58,7 +59,7 @@ def gercek_hc(stm_cevrimici: bool = True):
             _ls._live_state["stm"] = "online"
     hc = HardwareController(_KayitciCore())
     hc._keep_alive_stop.set()
-    hc._keep_alive_thread.join(timeout=2)
+    hc._keep_alive_thread.join(timeout=DUZENEK_SN)
     hc.stop_all_cagri = 0
     _orj = hc.stop_all_coils
 

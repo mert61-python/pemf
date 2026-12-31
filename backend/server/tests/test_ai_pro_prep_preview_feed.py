@@ -18,6 +18,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 
 class _FakeCap:
     def __init__(self, *a):
@@ -59,15 +61,6 @@ def env(monkeypatch):
     air._ai_hazirlik_durdur_ic()
     air._ai_organ_cache.clear()
     air._ai_organ_cache.update(snap)
-
-
-def _bekle(pred, timeout=3.0):
-    t0 = time.time()
-    while time.time() - t0 < timeout:
-        if pred():
-            return True
-        time.sleep(0.05)
-    return False
 
 
 def test_KRITIK_hazirlik_onizlemesi_ai_vision_KARE_yayinlar(env, monkeypatch):

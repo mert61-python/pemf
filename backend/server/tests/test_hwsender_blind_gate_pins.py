@@ -22,6 +22,7 @@ from pemf_testkit.shared.hwsender_revival_no_stale_RUN import (
     _duty,
     _stop_mu,
 )
+from pemf_testkit.time_limit import DUZENEK_SN, bekle
 
 
 def test_KRITIK_i5F6_yazim_izi_bobin_6_ve_7_RUN_STOP_SAYILMAZ(tmp_path):
@@ -51,10 +52,11 @@ def test_KRITIK_i5F7_kapanista_gonderici_CANLANDIRILMAZ_port_ACILMAZ(tmp_path):
     with _aparat(tmp_path / "m4") as (core, hc, d, api):
         t = core._hw_sender_thread
         core._hw_sender_stop.set()
-        t.join(3)
+        t.join(DUZENEK_SN)
         assert not t.is_alive()
         n = len(d.acilan)
         ok = hc.stop_all_coils()
+        bekle(lambda: not _calisan_gondericiler(core))
         time.sleep(0.3)
         assert not _calisan_gondericiler(core), "kapanışta HWSender yeniden başlatıldı"
         assert len(d.acilan) == n, f"kapanışta seri port YENİDEN AÇILDI ({n}->{len(d.acilan)})"

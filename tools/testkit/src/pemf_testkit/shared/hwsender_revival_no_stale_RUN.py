@@ -17,15 +17,9 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.005)
-    return kosul()
 
 
 def _duty(paket: bytes):
@@ -152,7 +146,7 @@ def _aparat(kok: Path, *, olay: bool = False, gecikme: float = 0.0, seans: bool 
             core = hcm.HeadlessCore(kok, start_headless_services=False, event_bus=bus)
             hc = HardwareController(core)
             hc._keep_alive_stop.set()  # paketler yalniz olcum cagrilarindan (ve elle _tick) gelsin
-            hc._keep_alive_thread.join(timeout=2)
+            hc._keep_alive_thread.join(timeout=DUZENEK_SN)
             mp.setattr(api.state, "hardware", hc)
             if not olay:
                 with ls._live_state_lock:
@@ -182,14 +176,14 @@ def _aparat(kok: Path, *, olay: bool = False, gecikme: float = 0.0, seans: bool 
                 core._hw_sender_stop.set()
                 for t in list(threading.enumerate()):
                     if getattr(t, "_target", None) == core._hw_sender_worker:
-                        t.join(timeout=3)
+                        t.join(timeout=DUZENEK_SN)
             for c in d.acilan:
                 c.close()
             if hc is not None:
                 hc.stop()
             for t in list(threading.enumerate()):
                 if t.name.startswith("estop-"):
-                    t.join(timeout=5)
+                    t.join(timeout=DUZENEK_SN)
             with api._session_lock:
                 api._active_session.clear()
                 api._active_session.update(eski_seans)
@@ -204,7 +198,7 @@ def _aparat(kok: Path, *, olay: bool = False, gecikme: float = 0.0, seans: bool 
 def _surulen_bobin(hc, d, coil_id: int = 1) -> None:
     once = len(d.yazilan)
     assert hc.update_coil(coil_id, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan[once:]), DUZENEK_SN), "aparat: RUN yazilmadi"
+    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan[once:])), "aparat: RUN yazilmadi"
 
 
 def _gondericiyi_oldur(core) -> None:
@@ -222,7 +216,7 @@ def _gondericiyi_oldur(core) -> None:
 
     q.get = _olumcul_get
     t = core._hw_sender_thread
-    assert _bekle(lambda: not t.is_alive(), DUZENEK_SN), "aparat: gonderici olmedi"
+    assert _bekle(lambda: not t.is_alive()), "aparat: gonderici olmedi"
 
 
 def _durdurma_zamanini_kaydet(hc, d) -> None:

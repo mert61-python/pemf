@@ -24,6 +24,7 @@ import numpy as np
 import pytest
 
 from pemf_testkit import live_field_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 @pytest.fixture(scope="module")
@@ -322,7 +323,7 @@ def test_KRITIK_GA_A2_DONGU_yalniz_ABONE_varken_bitince_HESABI_KAPATIR():
     s.abone(ws1, True)
     s.abone(ws1, True)  # ikinci kez eklenmez
     assert s.abone_sayisi() == 1 and s._is is not None and s._is.name == "canli-alan"
-    assert olay.wait(5)
+    assert olay.wait(DUZENEK_SN)
     s.abone(ws2, True)
     t0 = time.monotonic()
     while len(gelen) < 6 and time.monotonic() - t0 < 10:
@@ -336,12 +337,12 @@ def test_KRITIK_GA_A2_DONGU_yalniz_ABONE_varken_bitince_HESABI_KAPATIR():
     s.abone(object(), False)  # abone olmayanı çıkarmak zararsız
     is_ = s._is
     if is_ is not None:
-        is_.join(5)
+        is_.join(DUZENEK_SN)
     assert s.abone_sayisi() == 0 and s._is is None
     assert say["kapat"] == 1  # son abone gidince alt süreç kapandı
     olay.clear()
     s.abone(ws1, True)  # yeniden abone → yeni iş parçacığı
-    assert olay.wait(5)
+    assert olay.wait(DUZENEK_SN)
     s.abone(ws1, False)
 
 
@@ -358,8 +359,8 @@ def test_KRITIK_GA_A2_DONGU_hesap_istisnasi_HATA_durumu_kapatsiz_hesap():
     s = CanliAlan(lambda: {1: {"freq": 100.0, "duty": 0.5, "phase": 0.0}}, gonder, hesap=lambda b: 1 / 0, aralik_s=0.01)
     ws = object()
     s.abone(ws, True)
-    assert olay.wait(5)
+    assert olay.wait(DUZENEK_SN)
     s.abone(ws, False)
     if s._is is not None:
-        s._is.join(5)
+        s._is.join(DUZENEK_SN)
     assert gelen[0]["data"]["durum"] == "hata" and gelen[0]["data"]["modelTahmini"] is True

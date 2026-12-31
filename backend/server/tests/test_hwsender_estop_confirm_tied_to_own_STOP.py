@@ -28,6 +28,7 @@ from pemf_testkit.shared.hwsender_revival_no_stale_RUN import (
     _stop_mu,
     _surulen_bobin,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 
 DENEME = 30
 
@@ -40,7 +41,7 @@ def test_KRITIK_estop_teyidi_ONCEKI_STOPu_saymaz_son_paket_RUN_iken_stmStopped_Y
             _surulen_bobin(hc, d, coil_id=2)
             d.kapi = threading.Event()
             assert hc.update_coil(2, 100.0, 40.0, 0.0, 1, start=True) is True  # RUN_a: gonderici yazarken TUTULUR
-            assert d.kapida.wait(3), "aparat: gonderici yazimda tutulamadi"
+            assert d.kapida.wait(DUZENEK_SN), "aparat: gonderici yazimda tutulamadi"
             if onceki_stop:
                 assert hc.stop_all_coils() is True  # STOP_x (tum duty 0): kuyrukta bekler
             assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True  # RUN_y: kuyrukta bekler

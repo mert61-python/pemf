@@ -35,6 +35,7 @@ from pemf_testkit.shared.KT1b_two_starts_per_coil_time_Y402 import (
     _seans_kimligi,
     ortam,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 
 # ── KRİTİK: 3 bobin 1 / 2 / 3 dk → her biri KENDİ anında durur, ötekiler sürer ───────────────────────────────────────────
 
@@ -87,12 +88,12 @@ def test_KRITIK_suresi_dolan_bobinin_kosu_kaydi_O_ANDA_kapanir_otekiler_acik(ort
     b1, b2 = _BOBINLER[:2]
     r = o.c.post("/api/session/start", json=_govde([b1, b2], _satirlar({b1: 1, b2: 3}), baslatma_turu="bobin"))
     assert r.status_code == 200, r.text[:300]
-    t_son = time.monotonic() + 3
+    t_son = time.monotonic() + DUZENEK_SN
     while time.monotonic() < t_son and len(o.api._active_coil_runs) < 2:
         time.sleep(0.02)
     o.saat[0] += 61
     o.hc._tick()
-    t_son = time.monotonic() + 3
+    t_son = time.monotonic() + DUZENEK_SN
     while time.monotonic() < t_son and b1 in o.api._active_coil_runs:
         time.sleep(0.02)
     assert b1 not in o.api._active_coil_runs, "bobin 1 süresi doldu ama koşu kaydı açık (kayıt = uygulanan değil)"
@@ -309,7 +310,7 @@ def test_seans_ESP_kolu_bobin_suresini_saniye_tasir(ortam, monkeypatch):
     satir = {"coil_id": 8, "frequency": 50, "duty": 30, "phase": 0, "duration_minutes": 7}
     r = o.c.post("/api/session/start", json=_govde([1, 8], _satirlar({1: 9}) + [satir], baslatma_turu="bobin"))
     assert r.status_code == 200, r.text[:300]
-    t_son = time.monotonic() + 3
+    t_son = time.monotonic() + DUZENEK_SN
     while time.monotonic() < t_son and not any(c == 8 for c, _p in o.yayinlar):
         time.sleep(0.02)
     # ESP bobini EN UZUN değil (7 < 9): seansın süresi (9) değil, KENDİ süresi (7 dk = 420 sn) gitmeli

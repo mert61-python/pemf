@@ -31,6 +31,7 @@ from pemf_testkit.shared.TD1_STM_reader_joins_half_line_SGI_3_1 import (
     cekirdek,  # noqa: F401  (gerçek okuyucu aparatı)
 )
 from pemf_testkit.shared.Y285_backend_MLX_guard_alerts_user import TELE_B, yalin  # noqa: F401  (aparat)
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _KOK_HATA = "KP6 SIMULE ARIZA"
 
@@ -105,7 +106,7 @@ def test_okuyucu_MLX_tiklamasi_PATLASA_da_SURER_baglanti_KOPMUS_sayilmaz(cekirde
     with caplog.at_level(logging.DEBUG, logger=core.logger.name):
         for beklenen in (1, 2):  # tıklama patladıktan SONRA da satırlar işlenir
             kart.q.put((TELE_B + "\r\n").encode())
-            bitis = time.monotonic() + 5.0
+            bitis = time.monotonic() + DUZENEK_SN
             while time.monotonic() < bitis and (_telemetri() < beklenen or len(sayac) < 2 * beklenen):
                 time.sleep(0.02)
             assert _telemetri() >= beklenen, f"tıklama hatasından sonra satır işlenmedi ({_telemetri()} < {beklenen})"

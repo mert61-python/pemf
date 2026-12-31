@@ -17,6 +17,8 @@ from types import SimpleNamespace
 import pemf_backend.event_bus as eb
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture
 def bus():
@@ -165,7 +167,7 @@ def test_esZamansiz_abone_DONGUSUZ_yayinda_yurutucude_kendi_dongusuyle_calisir(b
     bus.subscribe("a", al, "al")
     with caplog.at_level(logging.WARNING, logger="event_bus"):
         bus.publish("a", 1)
-    assert bitti.wait(5), "döngü yokken eşzamansız abone hiç çalışmadı"
+    assert bitti.wait(DUZENEK_SN), "döngü yokken eşzamansız abone hiç çalışmadı"
     assert any("No event loop available" in r.getMessage() for r in caplog.records)
 
 
@@ -175,7 +177,7 @@ def test_publish_async_dongu_YOKKEN_ates_et_unut(bus):
     c = bus.publish_async("a", 1)
     with pytest.raises(StopIteration) as s:
         c.send(None)  # döngü olmadan sür: get_running_loop RuntimeError → yürütücüye at, True dön
-    assert s.value.value is True and gelen.wait(5)
+    assert s.value.value is True and gelen.wait(DUZENEK_SN)
 
 
 def test_esZamansiz_cagri_kollari_olu_iptal_ve_yurutucu_hatasi(bus, monkeypatch, caplog):

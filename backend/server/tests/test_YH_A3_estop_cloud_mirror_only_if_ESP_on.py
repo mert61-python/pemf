@@ -17,6 +17,8 @@ import threading
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.fixture
 def api(monkeypatch):
@@ -59,7 +61,7 @@ def api(monkeypatch):
 
     def _ayna_bitsin():
         for t in ayna_parcaciklari:
-            t.join(5)
+            t.join(DUZENEK_SN)
 
     return _api, {
         "olaylar": olaylar,

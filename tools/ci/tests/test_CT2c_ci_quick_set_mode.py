@@ -235,7 +235,7 @@ def _concurrency_group(ref: str, sha: str) -> str:
     github = {"workflow": "critical-path-tests", "event_name": "push", "ref": f"refs/heads/{ref}", "sha": sha}
 
     def value(m):
-        ifade = re.sub(r"github\.(\w+)", lambda g: repr(github[g[1]]), m[1])
+        ifade = re.sub(r"github\.(\w+)", lambda g: repr(github[g[1]]), m[1]).replace("inputs.kosul", "''")  # itmede boş
         return str(eval(ifade.replace("&&", " and ").replace("||", " or "), {"__builtins__": {}}))
 
     return re.sub(r"\$\{\{(.+?)\}\}", value, _tests_yml()["concurrency"]["group"])

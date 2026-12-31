@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import TUM_STM
 
 
@@ -237,7 +238,7 @@ def test_KRITIK_MT1_A2_bostaki_acil_durdur_BITMIS_seansin_kaydina_DOKUNMAZ(ortam
         o.api._active_session.update(is_active=aktif, db_session_id=123, coil_ids=[1], started_epoch=1.0)
     r = o.c.post("/api/hardware/emergency_stop")
     assert r.status_code == 200, r.text
-    son = time.monotonic() + 3.0
+    son = time.monotonic() + DUZENEK_SN
     while aktif and time.monotonic() < son and not kapanan:
         time.sleep(0.02)
     if aktif:
@@ -268,7 +269,7 @@ def test_MT1_A2_ESP_STOP_IKI_konuya_emergency_ile_gider_onay_YALNIZ_yayin_gidinc
     stop = [(k, y) for k, y in yayinlar if y.get("command") == "stop"]
     assert {k for k, _ in stop} == {"pemf/coil/8/control", "pemf/esp32_8/command"}, stop
     assert all(y["emergency"] is True for _, y in stop), stop
-    son = time.monotonic() + 2.0
+    son = time.monotonic() + DUZENEK_SN
     while puback == "yeni" and not izlenen and time.monotonic() < son:
         time.sleep(0.01)
     sonuc = {s["coilId"]: s["mqtt"] for s in r.json()["mqttResults"]}

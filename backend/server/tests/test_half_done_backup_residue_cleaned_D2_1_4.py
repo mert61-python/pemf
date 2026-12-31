@@ -21,8 +21,6 @@ import time
 from datetime import datetime as _dt
 from pathlib import Path
 
-ESKI = time.time() - 3 * 3600
-
 
 def _isci(app: Path, db):
     from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
@@ -83,13 +81,14 @@ def test_KRITIK_olen_surecin_yarim_YEDEK_ARTIKLARI_yerel_ve_makine_disinda_temiz
             nas: "pemf_patients_20261009_020000.db.kopya.tmp",
         }
         yabanci = {bdir: "notlar.txt.yazim.tmp", nas: "pemf_treatment_history_00_elle.db.kopya.tmp"}
+        eski = time.time() - 3 * 3600
         for d, adlar in olu.items():
             for a in adlar:
                 (d / a).write_bytes(yarim)
-                os.utime(d / a, (ESKI, ESKI))
+                os.utime(d / a, (eski, eski))
             (d / taze[d]).write_bytes(yarim)  # süren yazım / paylaşılan hedefte komşunun kopyası: mtime ŞİMDİ
             (d / yabanci[d]).write_bytes(b"kullanici")
-            os.utime(d / yabanci[d], (ESKI, ESKI))
+            os.utime(d / yabanci[d], (eski, eski))
         with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
             _tur(monkeypatch, _isci(temp_app_data, db), _dt(2026, 10, 9, 3, 0, 0))
         kalan = [a for d, adlar in olu.items() for a in adlar if (d / a).exists()]

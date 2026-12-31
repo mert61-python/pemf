@@ -229,6 +229,9 @@ def test_DT_akis9_seanssiz_kart_REDDI_mandal_KURMAZ_bildirim_SIFIRLA_demez_bobin
     yanit_uyar(o.c.post("/api" + s["istek"]["yol"], json=s["istek"]["govde"]), s["yanit"], s["istek"]["yol"])
     assert bekle(lambda: o.kart.yanitlar("-> STM_NACK", t0), 3.0), "kart %60 duty paketini reddetmedi (NACK yok)"
     assert bekle(lambda: any("kabul edilmedi" in m for m in _bildirimler(o, n0)), 3.0), _bildirimler(o, n0)
+    bekle(
+        lambda: (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"]
+    )
     time.sleep(0.8)
     assert (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"], (
         "seanssız kart reddi mandal KURDU (Y74 kapsamı dışı)"
@@ -267,6 +270,9 @@ def test_DT_akis9_seanssiz_UYGULA_kart_REDDI_mandal_KURMAZ_yanit_NEDENI_tasir_re
         f"/coil/batch GERÇEK yanıtı sözleşmeden farklı (arayüz uyarısını bu yanıttan kurar): {r.status_code} {r.text[:600]}"
     )
     assert bekle(lambda: o.kart.yanitlar("-> STM_NACK", t0), 3.0), "kart %60 duty paketini reddetmedi (NACK yok)"
+    bekle(
+        lambda: (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"]
+    )
     time.sleep(0.8)  # en az bir keep-alive turu daha
     assert (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"], (
         "seanssız kart reddi mandal KURDU (Y74 kapsamı dışı)"

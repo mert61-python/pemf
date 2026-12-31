@@ -18,6 +18,7 @@ from __future__ import annotations
 import queue
 import threading
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import TUM_STM
 
 _B = sorted(TUM_STM)
@@ -73,7 +74,7 @@ def test_BI2_B1_tek_paket_blok_sonu_RUN_paketi_ACIL_DURDUR_STOPunun_ARKASINA_gir
             for b in _B:
                 assert hc.update_coil(b, 100, 25, 0, duration=3) is True
         assert q.tetiklendi, "aparat: blok sonu RUN paketi görülmedi"
-        q.t.join(5)
+        q.t.join(DUZENEK_SN)
         assert not any(hc.coils_state[b]["is_running"] for b in _B), "aparat: ACİL DURDUR durumu durdurmadı"
         assert q.sira()[-1] == "STOP", (
             f"kuyruk sırası {q.sira()}: ACİL DURDUR STOP'undan SONRA blok sonu RUN paketi karta gidiyor — bobinler E-stop'tan "
@@ -90,7 +91,7 @@ def test_BI2_B1_KARSIT_tek_paket_DISI_update_coil_ayni_yarista_STOP_SONDA_kalir(
         q = _YarisKuyrugu(lambda: hc.stop_all_coils(), _herhangi_run)
         hc.core._hw_send_queue = q
         assert hc.update_coil(_B[0], 100, 25, 0, duration=3) is True
-        q.t.join(5)
+        q.t.join(DUZENEK_SN)
         assert q.estop_beklemeden_bitti is False, "karşıt: E-stop kilitli göndermeyi beklemeliydi"
         assert q.sira()[-1] == "STOP"
 
@@ -104,7 +105,7 @@ def test_BI2_B1_tek_bobinli_blokta_da_RUN_once_STOP_sonra_ve_sayac_iner():
         with hc.tek_paket():
             assert hc.update_coil(_B[0], 100, 25, 0, duration=3) is True
             assert q.paketler == [], "blok içindeki START ertelenmeliydi (KT1)"
-        q.t.join(5)
+        q.t.join(DUZENEK_SN)
         assert hc._tek_paket_suruyor == 0
         assert q.sira() == ["RUN", "STOP"]
 
@@ -145,7 +146,7 @@ def test_BI2_B1_UC_DUZEYI_session_start_blok_sonunda_ACIL_DURDUR_ucu_STOP_SONDA(
                 "patient_name": "Pamuk", "baslatma_turu": "toplu",
             })  # fmt: skip
             assert q.tetiklendi, "aparat: tam RUN paketi görülmedi"
-            q.t.join(5)
+            q.t.join(DUZENEK_SN)
             assert q.sira()[-1] == "STOP", (
                 f"kuyruk sırası {q.sira()}: ACİL DURDUR ucu STOP'unu verip döndükten SONRA (beklemeden bitti="
                 f"{q.estop_beklemeden_bitti}) seans blok sonu RUN paketi karta gidiyor — bobinler E-stop'tan sonra yeniden "

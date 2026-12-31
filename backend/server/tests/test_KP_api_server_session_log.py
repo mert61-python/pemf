@@ -23,6 +23,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import STM_BOBIN, TUM_STM
 
 
@@ -62,7 +63,7 @@ def ortam(monkeypatch):
         yield SimpleNamespace(a=a, yayin=yayin, bildirim=bildirim, engelli=engelli, acilamayan=acilamayan)
     finally:
         for t in [t for t in threading.enumerate() if t.name == "kvkk-vacuum"]:
-            t.join(5)
+            t.join(DUZENEK_SN)
         with a._session_lock:
             a._active_session.clear()
             a._active_session.update(seans_once)
@@ -152,7 +153,7 @@ class _BozukDurum:
 
 def _vakum_bekle():
     for t in [t for t in threading.enumerate() if t.name == "kvkk-vacuum"]:
-        t.join(5)
+        t.join(DUZENEK_SN)
 
 
 def test_STOP_STM_istisnasi_TEYITSIZ_409_ve_yan_hatalar_yutulur(ortam, monkeypatch, caplog):
@@ -410,7 +411,7 @@ def test_SURE_KAPAGI_kosu_kapatma_ve_is_parcacigi_hatasi(ortam, monkeypatch, cap
     caplog.set_level(logging.WARNING)
     a._bobin_suresi_doldu([STM_BOBIN])
     for t in [t for t in threading.enumerate() if t.name == "sure-kapagi-kayit"]:
-        t.join(5)
+        t.join(DUZENEK_SN)
     assert f"sure kapagi: kosu kaydi kapatilamadi (bobin {STM_BOBIN})" in _log(caplog)
     ortam.engelli.append("sure-kapagi-kayit")
     a._bobin_suresi_doldu([STM_BOBIN])

@@ -7,6 +7,7 @@ _ai_pro_loop no-op'lanır → kamera/donanım gerekmez."""
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 
 
@@ -220,7 +221,7 @@ def test_target_lost_stops_coils_after_streak(client, monkeypatch):
             break
         __import__("time").sleep(0.1)
     air._ai_loop_active = False
-    t.join(timeout=5)
+    t.join(timeout=DUZENEK_SN)
 
     with air._ai_cache_lock:
         air._ai_organ_cache.clear()

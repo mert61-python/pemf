@@ -19,6 +19,8 @@ import time
 import httpx
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 GEC = 3.0
 
 
@@ -76,7 +78,7 @@ def test_KRITIK_asili_surucu_sorgusu_TEK_ucusta_ortak_havuzu_TUKETMEZ_E2310(monk
 
     def _asili(kok):
         cagri.append(kok)
-        birak.wait(5)
+        birak.wait(DUZENEK_SN)
         return 3  # DRIVE_FIXED
 
     monkeypatch.setattr(path_utils, "_surucu_turu", _asili)

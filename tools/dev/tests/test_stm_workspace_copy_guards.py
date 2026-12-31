@@ -48,9 +48,21 @@ def _betik():
     return m
 
 
+#: Betiğin ve testlerin günü aynı ve sabittir: koşu gece yarısını aşınca betik yarının klasörünü açıyor, test bugünkünü arıyordu (Y846).
+GUN = _dt.date(2026, 9, 30)
+
+
+def _gunu_sabitle(m, monkeypatch, saat: tuple[int, int, int] | None = None) -> None:
+    now = _dt.datetime.now if saat is None else lambda: _dt.datetime.combine(GUN, _dt.time(*saat))
+    monkeypatch.setattr(
+        m, "_dt", SimpleNamespace(date=SimpleNamespace(today=lambda: GUN), datetime=SimpleNamespace(now=now))
+    )
+
+
 @pytest.fixture()
-def betik():
+def betik(monkeypatch):
     m = _betik()
+    _gunu_sabitle(m, monkeypatch)
     # ⚠️ ATLAMA DEĞİL (Ö.7): proje dizinleri betiğin KENDİ listesinden; izli dizin yoksa bu bir
     # ad değişikliği/taşıma regresyonudur — kapı sessizce "s" olmamalı.
     eksik = [p for p in m.PROJELER if not (KOK / "firmware" / p).is_dir()]
@@ -88,13 +100,12 @@ def silinenler(monkeypatch, tmp_path) -> list[str]:
 
 def _sabit_saat(betik, monkeypatch, saat: tuple[int, int, int] = (12, 0, 0)) -> str:
     """Yedek adındaki `HHMMSS` damgasını sabitle → aynı saniyede çakışma ve `_2`, `_3` yolu sınanır."""
-    gercek = _dt.datetime(2026, 9, 30, *saat)
-    monkeypatch.setattr(betik, "_dt", SimpleNamespace(date=_dt.date, datetime=SimpleNamespace(now=lambda: gercek)))
-    return gercek.strftime("%H%M%S")
+    _gunu_sabitle(betik, monkeypatch, saat)
+    return _dt.time(*saat).strftime("%H%M%S")
 
 
 def _hedef(kok: Path) -> Path:
-    return kok / f"PEMF_STM32_workspace_{_dt.date.today().isoformat()}"
+    return kok / f"PEMF_STM32_workspace_{GUN.isoformat()}"
 
 
 def _sahip_calismasi(kok: Path) -> Path:
@@ -257,7 +268,7 @@ def test_KRITIK_DUNKU_workspace_ve_ESKI_yedekler_YASA_TARIHE_gore_BUDANMAZ(betik
     tarihine göre "7 günden eski workspace'leri temizle" yine YEŞİLDİ. Artık mtime ~10 yıl ve ad tarihi 2020-01-01
     olan bir workspace + yedeği de var (oluşturma zamanı — st_ctime/birthtime — kolu kurulmadı: 'Açık kalan')."""
     hedef = _sahip_calismasi(tmp_path)
-    dun = (_dt.date.today() - _dt.timedelta(days=1)).isoformat()
+    dun = (GUN - _dt.timedelta(days=1)).isoformat()
     eski_ts = _dt.datetime.now().timestamp() - 3650 * 86400
     korunacak = {
         tmp_path / f"PEMF_STM32_workspace_{dun}" / "sahip_notu.txt": b"dunku-sahip-notu",

@@ -15,6 +15,7 @@ import pytest
 
 from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit.loop_one_turn import bir_tur_kos
+from pemf_testkit.time_limit import DUZENEK_SN
 
 START = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
 
@@ -131,7 +132,7 @@ def test_two_groups_at_the_same_moment_never_leave_the_card_with_another_end(o, 
     monkeypatch.setattr(live_state, "sure_degisti", slow)
     first = threading.Thread(target=_change, args=(o,), kwargs={"duration_minutes": 5, "coil_ids": [1]})
     first.start()
-    assert first_here.wait(5)
+    assert first_here.wait(DUZENEK_SN)
 
     def later():
         _change(o, duration_minutes=12, coil_ids=[2])

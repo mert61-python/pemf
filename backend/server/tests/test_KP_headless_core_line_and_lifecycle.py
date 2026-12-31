@@ -31,6 +31,7 @@ from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 from pemf_backend.event_bus import EventPriority
 
 from pemf_testkit.shared.KP_headless_core_line_and_lifecycle import GUNLUK, _cekirdek, _Veriyolu, bus, c
+from pemf_testkit.time_limit import DUZENEK_SN
 
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
@@ -97,7 +98,7 @@ def test_gonderici_OLUYKEN_STOP_teyidi_BEKLEMEDEN_false(c):
         assert c._hw_stop_yazilabilir_mi() is True
     finally:
         canli.set()
-        t.join(timeout=2)
+        t.join(timeout=DUZENEK_SN)
 
 
 class _SiraliCanlilik:
@@ -455,7 +456,7 @@ def _donguyu_kostur(c, sure=5.0):
     bitti = not t.is_alive()
     if not bitti:
         c._db_yeniden_dur.set()
-        t.join(timeout=2)
+        t.join(timeout=DUZENEK_SN)
     return bitti
 
 
@@ -555,7 +556,7 @@ def test_quit_SIRASI_durdurma_isaretleri_hizmet_hatalari_YUTULUR_TAKILI_DB_uyari
         assert not gonderici.is_alive(), "quit HWSender'ı durdurmadan join etti"
     finally:
         c._hw_sender_stop.set()
-        gonderici.join(timeout=2)
+        gonderici.join(timeout=DUZENEK_SN)
     assert bus.turler() == ["system.core.stopping", "hardware.stm.disconnected", "system.core.stopped"]
     assert bus.kayit[0][3] == "headless_core" and c.stm_is_connected is False
     assert c._db_yeniden_dur.is_set() and db_is.join_sureleri == [10.0]
@@ -583,6 +584,6 @@ def test_quit_HIZMETSIZ_ve_DB_is_parcacigi_BITERSE_uyari_yok_kopuk_olayi_yok(c, 
             c.quit()
     finally:
         c._hw_sender_stop.set()
-        gonderici.join(timeout=2)
+        gonderici.join(timeout=DUZENEK_SN)
     assert bus.turler() == ["system.core.stopping", "system.core.stopped"]
     assert db_is.join_sureleri == [10.0] and _mesajlar(caplog) == []

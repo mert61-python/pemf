@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import STM_BOBIN
 
 
@@ -44,7 +45,7 @@ def ortam(monkeypatch):
         yield SimpleNamespace(a=a, yayin=yayin, ef=ef)
     finally:
         for t in [t for t in threading.enumerate() if t.name == "kvkk-vacuum"]:
-            t.join(5)
+            t.join(DUZENEK_SN)
         with seans_kilidi:
             a._active_session.clear()
             a._active_session.update(seans_once)

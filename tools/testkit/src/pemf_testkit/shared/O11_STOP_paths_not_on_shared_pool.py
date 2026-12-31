@@ -12,12 +12,8 @@ import types
 
 import pytest
 
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 def _stop_mu(paket: bytes) -> bool:
@@ -96,7 +92,7 @@ def aparat(monkeypatch, tmp_path):
         _ls._live_state["stm"] = "online"
     hc = HardwareController(core)
     hc._keep_alive_stop.set()  # paketler yalnız test edilen çağrılardan gelsin
-    hc._keep_alive_thread.join(timeout=2)
+    hc._keep_alive_thread.join(timeout=DUZENEK_SN)
 
     def _yayin(topic, payload):
         d.yayin.append((time.perf_counter(), topic, dict(payload)))
@@ -122,7 +118,7 @@ def aparat(monkeypatch, tmp_path):
         yield o
     finally:
         core._hw_sender_stop.set()
-        core._hw_sender_thread.join(timeout=3)
+        core._hw_sender_thread.join(timeout=DUZENEK_SN)
         for c in d.acilan:
             c.close()
         hc.stop()
@@ -139,7 +135,7 @@ def _bobin1_sur(o) -> None:
     o.mandal.sifirla("test")
     t = time.perf_counter()
     assert o.hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True, "aparat: bobin 1 surulemedi"
-    assert _bekle(lambda: any(ts >= t and not _stop_mu(b) for ts, b in list(o.d.yazilan)), 3.0), (
+    assert _bekle(lambda: any(ts >= t and not _stop_mu(b) for ts, b in list(o.d.yazilan))), (
         "aparat: surus paketi porta yazilmadi"
     )
 

@@ -30,8 +30,8 @@ from pemf_testkit import kok
 KOK = kok()
 GIRIS = KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
 DEGISKEN = "OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS"
-#: Değişkenden önce izin verilen içe aktarmalar (stdlib — hiçbiri cv2 / numpy yüklemez). Kapı sabiti test İÇİNDE (mutant kaynaktan okunmaz).
-_ONCE_IZINLI = {"__future__", "argparse", "logging", "logging.handlers", "os", "signal", "sys", "threading", "pathlib"}
+#: Değişkenden önce yalnız standart kitaplık: cv2 / numpy yüklemez. Elle yazılı liste, ürün `time` içe aktarınca yalancı kırmızı verdi.
+_ONCE_IZINLI = sys.stdlib_module_names
 
 
 def _setdefault_mi(d: ast.stmt) -> bool:
@@ -59,7 +59,7 @@ def test_KRITIK_giris_noktasi_degiskeni_HER_ucuncu_taraf_ice_aktarmadan_ONCE_set
             continue  # modül açıklaması
         else:
             pytest.fail(f"değişkenden ÖNCE başka deyim koşuyor: {ast.unparse(d)[:160]}")
-        disarida = [a for a in adlar if a not in _ONCE_IZINLI]
+        disarida = [a for a in adlar if a.split(".")[0] not in _ONCE_IZINLI]
         assert not disarida, f"değişken kurulmadan ÖNCE stdlib DIŞI içe aktarma (cv2'yi yükleyebilir): {disarida}"
     else:
         pytest.fail(f"giriş noktasında `os.environ.setdefault({DEGISKEN!r}, '0')` YOK")

@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 OKUMA_SN = 6.5  # busy_timeout (5 sn) üstü
 
 
@@ -48,7 +50,7 @@ class _Okuyucu:
 
     def __enter__(self):
         self.th.start()
-        assert self.hazir.wait(5), "aparat: okuyucu açılamadı"
+        assert self.hazir.wait(DUZENEK_SN), "aparat: okuyucu açılamadı"
         return self
 
     def __exit__(self, *a):

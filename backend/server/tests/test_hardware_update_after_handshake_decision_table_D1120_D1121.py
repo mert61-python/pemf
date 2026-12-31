@@ -28,6 +28,7 @@ import pytest
 from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 from pemf_testkit.shared.firmware_version_banner_compat_asset_D1120 import KAYNAK_SURUM, KURALLI, saha_banneri
+from pemf_testkit.time_limit import bekle as _bekle
 
 KOK = kok()
 
@@ -295,14 +296,6 @@ def tetik(monkeypatch):
     return bs, cagrilar, davranis
 
 
-def _bekle(kosul, sure=3.0):
-    import time
-
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.02)
-
-
 def test_KRITIK_ilk_karar_EL_SIKISMADAN_once_verilmez_yeniden_baglanma_YENI_karar_uretir(tetik, monkeypatch):
     """Y809 (2.4.5): "süreç başına BİR karar" kuralı kalktı — program açıkken takılan başka kart da denetlenir. Ard arda gelen bağlantıların
     birleşmesi ve yan yana koşmaması: test_board_check_offline_and_every_connection_Y809.py."""
@@ -357,6 +350,7 @@ def test_KRITIK_gercek_karar_VERILDIYSE_yedek_KOSMAZ(tetik, monkeypatch):
     bus = _Bus()
     bs._donanim_guncellemesi_kur(_Cekirdek(), logging.getLogger("d1121"), bus)
     bus.geri["hardware.stm.connected"](object())
+    _bekle(lambda: [c["olcum"] for c in cagrilar] == [False])
     time.sleep(0.6)
     assert [c["olcum"] for c in cagrilar] == [False], f"gerçek karardan sonra yedek ölçüm koştu: {cagrilar}"
 

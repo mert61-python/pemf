@@ -28,6 +28,8 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 LAN = ("192.168.137.60", 52601)
 LAN2 = ("192.168.137.61", 52602)
 YEREL = ("127.0.0.1", 52603)
@@ -233,7 +235,9 @@ def test_KRITIK_TE8_bulut_kaydi_YENI_kodu_tasir_ve_HEMEN_yeniden_yayinlanir(o, m
     monkeypatch.setattr(tunnel_manager, "get_tunnel_url", lambda: "https://te8.trycloudflare.com")
     kod = _ekran_kodu(o)
     assert o.c(TUNEL_SOKET).post(TAKAS, json={"code": kod}, headers=TUNEL).status_code == 200
-    assert yayinlandi.wait(5), "tüketimden sonra bulut kaydı HEMEN yeniden yayınlanmadı (60 sn kalp atışı beklenir)"
+    assert yayinlandi.wait(DUZENEK_SN), (
+        "tüketimden sonra bulut kaydı HEMEN yeniden yayınlanmadı (60 sn kalp atışı beklenir)"
+    )
     yuk = [p for ad, p in cagri if ad == "upsert_device"]
     assert yuk and yuk[-1]["p_pairing_code"] == _ekran_kodu(o) != kod, yuk
 

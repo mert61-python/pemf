@@ -75,6 +75,11 @@ on:
       parca_sayisi:
         type: string
         default: "6"
+      # TS (Y846, Y847): süit başka bir günde, karışık sırada, başka saat diliminde koşar (nightly-conditions.yml).
+      # Kapı: tools/ci/tests/test_nightly_conditions.py
+      kosul:
+        type: string
+        default: ""
 
 # DENETİM 2026-08-04 (P3): `permissions:` bloğu YOKTU → iş akışı deponun VARSAYILAN
 # GITHUB_TOKEN yetkisini alıyordu (çoğu depoda contents: write). Bu iş akışlarının hiçbiri
@@ -89,7 +94,7 @@ permissions:
 # `cancel-in-progress: false` yetmez: GitHub grupta tek bekleyen koşu tutar, üçüncü itme ikincisini iptal ederdi.
 # Kapı: tools/ci/tests/test_CT2c_ci_quick_set_mode.py
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/duzeltme/dalga-2' && github.sha || 'tek' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/duzeltme/dalga-2' && github.sha || 'tek' }}${{ inputs.kosul }}
   cancel-in-progress: true
 
 jobs:
@@ -377,6 +382,14 @@ jobs:
       # YS1i (3bec8be9 koşusu): koşucu (runneradmin) YÜKSELTİLMİŞ → ürünün kilidi Administrators'a tam yetki verdiği için ACL /
       # ikinci-hesap benzetimleri ölçülemedi (24 kırmızı + 3 hata, kapsam %99,98). Süit, ürünün ve geliştiricinin koştuğu gibi
       # UAC-SÜZGEÇLİ belirteçle koşar (tools/ci/ci_limited_token.py: Administrators yalnız-ret, bütünlük orta). `shell: bash`:
+      # Kurulum ve indirme gerçek saatle biter; koşul yalnız testleri etkiler. Olağan koşuda boştur, hiçbir şey yazmaz.
+      - name: Koşul (gün / sıra / saat dilimi)
+        if: runner.os == 'Windows' && matrix.parca != 0 && env.CI_PARCA_BOS != '1'
+        shell: bash
+        env:
+          KOSUL: ${{ inputs.kosul }}
+        run: python tools/ci/ci_conditions.py "$KOSUL" --github-env "$GITHUB_ENV"
+
       # pwsh 7 açılışta PSModulePath'e kendi yollarını ekleyip alt powershell.exe 5.1'e sızdırıyordu → Get-Acl yüklenemiyordu (5).
       # ⚠️ Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c) — R241 birleşiminde CH2 parçalı düzene TAŞINDI: parça
       # adımı ve birleştirme işindeki `coverage report` kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0` / `--fail-under=0`;

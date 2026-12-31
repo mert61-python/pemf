@@ -20,6 +20,7 @@ import types
 from pathlib import Path
 
 from pemf_testkit import PLUGIN_YOLU, kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _KOK = kok()
 AD = "ai-pro-dongu"
@@ -55,7 +56,7 @@ def test_KRITIK_gozcu_YASAYAN_donguyu_bulur_DURDURUR_ve_BEKLER():
         )
     finally:
         durum._ai_loop_active = False
-        t.join(5)
+        t.join(DUZENEK_SN)
 
 
 def test_KRITIK_aparat_geri_DONGUNUN_kapanisini_BEKLER(monkeypatch, tmp_path):
@@ -84,7 +85,7 @@ def test_KARSIT_gozcu_dongu_YOKKEN_ve_BASKA_adli_is_parcaciginda_SUSAR():
         assert durum._ai_loop_active is True and t.is_alive(), "gözcü BAŞKA iş parçacığına dokundu"
     finally:
         dur.set()
-        t.join(5)
+        t.join(DUZENEK_SN)
 
 
 def test_KRITIK_gozcu_BAYRAK_inmis_ama_is_parcacigi_YASIYORKEN_de_bulur():
@@ -99,4 +100,4 @@ def test_KRITIK_gozcu_BAYRAK_inmis_ama_is_parcacigi_YASIYORKEN_de_bulur():
         assert "YAŞIYORDU (1; beklemeden sonra 0)" in sorun, sorun
         assert bitti.is_set(), "gözcü kapanışı BEKLEMEDİ"
     finally:
-        t.join(5)
+        t.join(DUZENEK_SN)

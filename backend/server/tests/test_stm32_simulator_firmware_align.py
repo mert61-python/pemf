@@ -41,6 +41,7 @@ import pytest
 import tools.dev.stm32_simulator as sim
 from pemf_testkit import kok
 from pemf_testkit.c_strip import c_soy
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 BASLIK = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_drive.h"
@@ -104,7 +105,7 @@ def hw():
         _ls._live_state["stm"] = "online"
     c = HardwareController(_SahteCore())
     c._keep_alive_stop.set()
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         yield c
     finally:

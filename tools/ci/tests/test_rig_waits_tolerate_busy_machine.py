@@ -8,11 +8,14 @@ düştü. Düzeneğin ön koşulu ürünün süresini ölçmez: beklenen olay ge
 from __future__ import annotations
 
 import subprocess
+import sys
+import time
 import types
 
 import pytest
 
 from pemf_testkit import firmware_host_rig as fw
+from pemf_testkit import time_limit
 from pemf_testkit.shared import hwsender_dead_STOP_confirm_no_lie as dead
 from pemf_testkit.shared import hwsender_revival_no_stale_RUN as revival
 
@@ -33,8 +36,7 @@ class _Clock:
 @pytest.fixture
 def clock(monkeypatch):
     c = _Clock()
-    monkeypatch.setattr(revival, "time", c)
-    monkeypatch.setattr(dead, "time", c)
+    monkeypatch.setattr(time_limit, "time", c)
     return c
 
 
@@ -93,3 +95,36 @@ def test_KARSIT_finished_firmware_process_runs_once(monkeypatch, tmp_path):
     asked = _runs(monkeypatch, "ok")
     fw.kos(tmp_path / "isr.exe", "harita")
     assert asked == [60]
+
+
+def test_KRITIK_shortest_attempt_ignores_a_stalled_machine_not_a_slow_product():
+    attempts = iter([0.4, 0.03, 9.9])
+    assert time_limit.en_kisa(lambda: next(attempts), 0.05) == 0.03
+    assert next(attempts) == 9.9, "sınırın altına inince durmalı"
+    calls = []
+    assert time_limit.en_kisa(lambda: calls.append(1) or 0.2, 0.05) == 0.2 and len(calls) == 5, (
+        "ürünün gecikmesi her denemede kalır"
+    )
+
+
+def test_KRITIK_compiler_is_not_waited_for_after_it_finished(tmp_path):
+    """vcvars64.bat ve cl.exe arka planda süreç bırakır; çıktı borusunu devralan süreç yaşadıkça derleme bitmemiş sayılıyordu."""
+    child = "import time; time.sleep(60)"
+    compiler = (
+        f"import subprocess, sys; print('built', flush=True); subprocess.Popen([sys.executable, '-c', {child!r}])"
+    )
+    started = time.monotonic()
+    r = fw.derleyici_kos([sys.executable, "-X", "utf8", "-c", compiler], tmp_path)
+    assert time.monotonic() - started < 50, "geride kalan süreç beklendi"
+    assert (r.returncode, r.stdout.strip()) == (0, "built")
+
+
+def test_KRITIK_shared_wait_returns_when_the_event_happens_and_only_then(clock):
+    assert time_limit.bekle(lambda: clock.now >= 12.0) is True
+    assert 12.0 <= clock.now < 12.1, "olay görülür görülmez dönmeli"
+    assert time_limit.bekle(lambda: False, 0.5) is False
+    assert 12.5 <= clock.now < 12.6, "kısa sınır 'bu olmamalı' beklemesidir"
+    basla = clock.now
+    assert time_limit.bekle(lambda: clock.now >= basla) is True and clock.now == basla, (
+        "koşul zaten doğruysa hiç uyumaz"
+    )

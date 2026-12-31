@@ -19,6 +19,8 @@ import threading
 import numpy as np
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _SahteCv2:
     CAP_PROP_FRAME_WIDTH = 3
@@ -162,7 +164,7 @@ def test_canli_okuyucu_OKUMA_hatasinda_durur_BIRAKMA_hatasi_is_parcacigini_dusur
     with caplog.at_level(logging.WARNING, logger=kk.__name__):
         assert kk.canli_baslat(cv) == {"indeks": 1, "acik": True}
         d = kk._canli
-        d["is"].join(timeout=5.0)
+        d["is"].join(timeout=DUZENEK_SN)
     assert not d["is"].is_alive(), "okuyucu iş parçacığı okuma hatasında durmadı"
     assert yakalanmamis == [], f"okuyucu yakalanmamış istisnayla düştü: {yakalanmamis}"
     assert d["dur"].is_set() and not kk.canli_acik()

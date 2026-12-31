@@ -21,6 +21,7 @@ import queue
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.time_limit import DUZENEK_SN
 
 KOK = kok()
 
@@ -63,7 +64,7 @@ def hc():
         _ls._live_state["stm"] = "online"
     c = HardwareController(_SahteCore())
     c._keep_alive_stop.set()  # _tick'i test sürer (arka plan yarışı yok)
-    c._keep_alive_thread.join(timeout=2)
+    c._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         yield c
     finally:

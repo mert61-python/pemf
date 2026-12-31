@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Toolhelp32 / QueryFullProcessImageNameW yalnız Windows")
 def test_KRITIK_surec_yollari_GERCEK_Windows_APIsiyle_kendi_surecini_YOLUYLA_bulur():
@@ -226,7 +228,7 @@ def test_KRITIK_onarim_YALNIZ_acilista_izleme_dongusu_yeniden_baslatmaz(ortam):
     )
     sup.start()
     try:
-        son = time.monotonic() + 4.0
+        son = time.monotonic() + DUZENEK_SN
         while time.monotonic() < son and not d["popen"]:
             time.sleep(0.05)
         assert (bd / "conf.d" / "pemf_kimlik.conf").is_file(), "aparat: açılış onarımı olmadı"

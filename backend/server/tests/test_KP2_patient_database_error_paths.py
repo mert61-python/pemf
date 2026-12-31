@@ -29,6 +29,8 @@ import pytest
 from pemf_backend.database import patient_database as pdb
 from pemf_backend.database import sqlcipher_util as su
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 YER_TUTUCU = "[okunamayan kayıt]"
 
 
@@ -206,7 +208,7 @@ def test_isci_is_parcaciginda_kapatma_hatasi_YUTULUR_sonuc_doner(duz_db, monkeyp
 
     t = threading.Thread(target=_is)
     t.start()
-    t.join(5)
+    t.join(DUZENEK_SN)
     assert not t.is_alive()
     assert sonuc == {"sayi": 2, "kalan": None}
     assert len(sarmallar) == 1 and sarmallar[0].kapat == 1

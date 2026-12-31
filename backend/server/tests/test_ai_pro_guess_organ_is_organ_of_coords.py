@@ -29,6 +29,7 @@ import numpy as np
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 def _koord(oid: int):
@@ -100,7 +101,7 @@ def test_KRITIK_frame_tahmine_KOORDINATIN_organi_gider(o, yazici):
     assert r.status_code == 200, r.text[:200]
     o.lok.bekle = threading.Event()
     t, kutu = ap.kare_arka_planda(o)
-    assert o.lok.girdi.wait(5), "aparat: /frame lokalizasyona girmedi"
+    assert o.lok.girdi.wait(DUZENEK_SN), "aparat: /frame lokalizasyona girmedi"
     _organ_degistir(o, yazici, 5)
     o.lok.bekle.set()
     t.join(10)
@@ -127,7 +128,7 @@ def test_KARSIT_frame_organ_degisimi_SONRAKI_karede_yeni_organi_surer(o):
     assert r.status_code == 200, r.text[:200]
     o.lok.bekle = threading.Event()
     t, _kutu = ap.kare_arka_planda(o)
-    assert o.lok.girdi.wait(5)
+    assert o.lok.girdi.wait(DUZENEK_SN)
     o.air._ai_organ_id = 5
     o.lok.bekle.set()
     t.join(10)
@@ -151,7 +152,7 @@ def test_KRITIK_frame_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(o):
     assert r.status_code == 200, r.text[:200]
     o.lok.bekle = threading.Event()
     t, _kutu = ap.kare_arka_planda(o)
-    assert o.lok.girdi.wait(5)
+    assert o.lok.girdi.wait(DUZENEK_SN)
     assert o.c.post("/api/ai/pro/calibrate", json={}).status_code == 200
     o.lok.bekle.set()
     t.join(10)
@@ -197,7 +198,7 @@ def test_KRITIK_DONGU_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(monke
             ns.hc = hc
             _pid, r = ap.onayli_baslat(ns, organ=2)
             assert r.status_code == 200, r.text[:200]
-            assert lok.girdi.wait(5), "aparat: döngü lokalizasyona girmedi"
+            assert lok.girdi.wait(DUZENEK_SN), "aparat: döngü lokalizasyona girmedi"
             assert ns.c.post("/api/ai/pro/calibrate", json={}).status_code == 200
             lok.bekle.set()
             yeniden = ap.bekle(lambda: len(lok.cagrilar) >= 2, 3.5)
@@ -229,10 +230,10 @@ def test_KRITIK_DONGU_tahmine_KOORDINATIN_organi_gider(monkeypatch, tmp_path, ya
             ns.hc = hc
             _pid, r = ap.onayli_baslat(ns, organ=2)
             assert r.status_code == 200, r.text[:200]
-            assert lok.girdi.wait(5), "aparat: döngü lokalizasyona girmedi"
+            assert lok.girdi.wait(DUZENEK_SN), "aparat: döngü lokalizasyona girmedi"
             _organ_degistir(ns, yazici, 5)
             lok.bekle.set()
-            assert tah.ilk.wait(5), "aparat: döngü tahmine geçmedi"
+            assert tah.ilk.wait(DUZENEK_SN), "aparat: döngü tahmine geçmedi"
             ns.c.post("/api/ai/pro/stop")
             ap.bekle(lambda: not ns.air._ai_loop_active, 5)
             time.sleep(0.2)

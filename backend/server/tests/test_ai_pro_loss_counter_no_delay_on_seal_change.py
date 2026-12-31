@@ -18,6 +18,7 @@ import threading
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 N_PIN = 3
 
@@ -60,7 +61,7 @@ def test_KRITIK_i7F2_MUHUR_GECISI_eski_seansin_ucustaki_karesi_YENI_seansin_kayi
     durum["blok"] = threading.Event()
     engel = durum["blok"]
     t, kutu = ap.kare_arka_planda(o)
-    assert durum["icerde"].wait(5), "aparat: A lokalizasyona girmedi"
+    assert durum["icerde"].wait(DUZENEK_SN), "aparat: A lokalizasyona girmedi"
     assert o.c.post("/api/ai/pro/stop").status_code == 200
     _pid2, r2 = ap.onayli_baslat(o)
     assert r2.status_code == 200 and r2.json().get("message") != "Already running", r2.text[:200]

@@ -103,6 +103,7 @@ def test_agac_ozeti_git_BASLATILAMAZSA_None(depo, monkeypatch):
     assert m._agac_ozeti(depo) is None
 
 
+@pytest.mark.gercek_saat  # damgayı pwsh yazar
 def test_KRITIK_GERCEK_suit_agaci_damgaya_yazar_python_ozetiyle_BAYT_BAYT_ayni(depo):
     (depo / "izlenen.txt").write_text("once\n", encoding="utf-8")
     _git(depo, "add", "izlenen.txt")

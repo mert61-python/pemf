@@ -38,6 +38,7 @@ def _kayitli_conftest():
     return c
 
 
+@pytest.mark.dosya_sirasi
 @pytest.mark.operator_sizintisi_beklenir
 def test_OA24_1_kol_operatoru_KAYITLI_birakir():
     from pemf_backend.security import auth, operator_tokens

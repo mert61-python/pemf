@@ -29,6 +29,7 @@ from fastapi.testclient import TestClient
 
 from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.script_subprocess import kostur, yalitik_ortam
+from pemf_testkit.time_limit import bekle as _bekle
 from pemf_testkit.topology import ESP_BOBIN, TUM_STM
 
 KOK = kok()
@@ -64,15 +65,6 @@ def _yeniden_baslat(veri: Path, tmp_path: Path) -> dict:
     sonuc = json.loads(satir[-1][len("SONUC=") :])
     assert sonuc["ag"] == [], f"cocuk surec aga cikmaya calisti: {sonuc['ag']}"
     return sonuc
-
-
-def _bekle(kosul, sure=3.0) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return kosul()
 
 
 @pytest.fixture
@@ -228,6 +220,7 @@ def test_KRITIK_salt_okunur_dosya_yazamaz_ama_acil_durdur_ve_mandal_SURER(ortam)
     os.chmod(o.dosya, stat.S_IREAD)
     try:
         sonuc = o.api._emergency_stop_all("manual")
+        _bekle(lambda: any(t == "stop" for t, _n in o.olaylar))
         time.sleep(0.3)
         assert any(t == "stop" for t, _n in o.olaylar)
         assert o.mandal.mandalli_mi() is True

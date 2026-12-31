@@ -15,13 +15,7 @@ import pytest
 
 from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _gondericiyi_oldur as _gondericiyi_oldur
 from pemf_testkit.time_limit import DUZENEK_SN
-
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
+from pemf_testkit.time_limit import bekle as _bekle
 
 
 def _ack_satiri(paket: bytes) -> str:
@@ -140,7 +134,7 @@ def aparat(monkeypatch, tmp_path, request):
         _ls._live_state["stm"] = "online"
     hc = HardwareController(core)
     hc._keep_alive_stop.set()  # paketler yalnız test edilen çağrılardan gelsin
-    hc._keep_alive_thread.join(timeout=2)
+    hc._keep_alive_thread.join(timeout=DUZENEK_SN)
     try:
         d.baglandi = _bekle(lambda: bool(d.acilan) and core.stm_is_connected)
         if not ayar.get("ilk_baglanti_patlat"):
@@ -148,7 +142,7 @@ def aparat(monkeypatch, tmp_path, request):
         yield core, hc, d
     finally:
         core._hw_sender_stop.set()
-        core._hw_sender_thread.join(timeout=3)
+        core._hw_sender_thread.join(timeout=DUZENEK_SN)
         for c in d.acilan:
             c.close()
         hc.stop()
@@ -160,6 +154,4 @@ def _surulen_bobin(hc, d, coil_id: int = 1) -> None:
     """Senaryo: STOP'tan ÖNCE bobin GERÇEKTEN sürülür ve porta duty>0 paket yazılır (yoksa 'son paket duty 0'
     her pakette zaten doğrudur)."""
     assert hc.update_coil(coil_id, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan), DUZENEK_SN), (
-        "aparat: surus paketi porta yazilmadi"
-    )
+    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan)), "aparat: surus paketi porta yazilmadi"

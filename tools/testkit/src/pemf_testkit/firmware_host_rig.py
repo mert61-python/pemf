@@ -95,6 +95,24 @@ _BSRR = re.compile(r"([A-Za-z_][\w\.\[\]]*)->BSRR\s*=\s*([^;]+);")
 _NOP = '__asm volatile("nop");'
 
 
+def derleyici_kos(komut: list[str], dizin: Path, sinir_sn: float = 300) -> subprocess.CompletedProcess:
+    """Derleme komutunu koşar; `stdout` derleyicinin bütün çıktısıdır. Çıktı boruya değil dosyaya yazılır: vcvars64.bat arka planda
+    PowerShell, cl.exe `vctip.exe` bırakır; boruyu devralan süreç yaşadıkça `subprocess.run` derleme bittiği hâlde bekliyordu (dolu
+    makinede 300 sn, dört dosya, 83 test). vcvars'ın kullanım ölçümü ayrıca kapatılır."""
+    gunluk = dizin / "derleyici.log"
+    with gunluk.open("wb") as cikis:
+        r = subprocess.run(
+            komut,
+            cwd=str(dizin),
+            stdin=subprocess.DEVNULL,
+            stdout=cikis,
+            stderr=subprocess.STDOUT,
+            timeout=sinir_sn,
+            env={**os.environ, "VSCMD_SKIP_SENDTELEMETRY": "1"},
+        )
+    return subprocess.CompletedProcess(komut, r.returncode, gunluk.read_text(encoding="utf-8", errors="replace"), "")
+
+
 def donustur(kaynak: str) -> tuple[str, int, int]:
     """(dönüştürülmüş metin, BSRR yazımı sayısı, NOP sayısı)."""
     nop = kaynak.count(_NOP)
@@ -124,13 +142,11 @@ def derle(kaynak: str, dizin: Path) -> Path:
             f"tu.c /Fe:{exe.name} /Fo:tu.obj\r\n",
             encoding="ascii",
         )
-        r = subprocess.run(
-            ["cmd", "/c", str(dizin / "derle.bat")], cwd=str(dizin), capture_output=True, text=True, timeout=300
-        )
+        r = derleyici_kos(["cmd", "/c", str(dizin / "derle.bat")], dizin)
     else:
         # CT1 g (istem 66 · Y326): `PEMF_FW_KAPSAM=1` → gcov ölçümü (`tools/ci/firmware_cov.py` .gcda'ları okur). Yalnız gcc kolu.
         kapsam = ["--coverage"] if os.environ.get("PEMF_FW_KAPSAM") == "1" else []
-        r = subprocess.run(
+        r = derleyici_kos(
             [
                 arac,
                 "-std=c11",
@@ -145,14 +161,9 @@ def derle(kaynak: str, dizin: Path) -> Path:
                 exe.name,
                 "-lm",
             ],
-            cwd=str(dizin),
-            capture_output=True,
-            text=True,
-            timeout=300,
+            dizin,
         )
-    assert r.returncode == 0 and exe.is_file(), (
-        f"derleme başarısız ({tur}):\n{(r.stdout or '')[-2500:]}\n{(r.stderr or '')[-1500:]}"
-    )
+    assert r.returncode == 0 and exe.is_file(), f"derleme başarısız ({tur}):\n{r.stdout[-4000:]}"
     return exe
 
 

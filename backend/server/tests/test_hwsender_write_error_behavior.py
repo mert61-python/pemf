@@ -25,6 +25,9 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import bekle as _bekle
+
 
 class _KayitciKuyruk(queue.Queue):
     def __init__(self):
@@ -34,13 +37,6 @@ class _KayitciKuyruk(queue.Queue):
     def put_nowait(self, item):
         self.konan.append(item)
         return super().put_nowait(item)
-
-
-def _bekle(kosul, sure=5.0):
-    son = time.monotonic() + sure
-    while time.monotonic() < son and not kosul():
-        time.sleep(0.01)
-    return kosul()
 
 
 @pytest.fixture
@@ -130,7 +126,7 @@ def aparat(monkeypatch):
         yield core, d, t
     finally:
         core._hw_sender_stop.set()
-        t.join(timeout=3)
+        t.join(timeout=DUZENEK_SN)
 
 
 def _paket(ad: bytes):
@@ -186,6 +182,7 @@ def test_KRITIK_ESKI_yazim_hatasi_YENI_baglantiyi_DUSURMEZ(aparat):
     stm_once = len(d.stm)
     core._hw_send_queue.put(_paket(b"P_RUN"))
     assert _bekle(lambda: a in d.kapanan), "eski bağlantı (kendi kaynağı) kapatılmadı"
+    _bekle(lambda: baglanti.aktif() is b_conn)
     time.sleep(0.1)
     assert baglanti.aktif() is b_conn, "ESKİ yazım hatası YENİ bağlantıyı düşürdü — kablo takılıyken hazıra dönmez"
     assert b_conn.is_open and b_conn not in d.kapanan, "yeni bağlantı kapatıldı"

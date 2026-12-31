@@ -43,6 +43,8 @@ import pytest
 from pemf_backend.common import translate as ceviri
 from pemf_backend.update import update_manager as um
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 URL = "https://github.com/mert61-python/pemf-update/releases/download/exe-v999.0.0/PEMF_Setup.exe"
 ONCEKI_URL = "https://github.com/mert61-python/pemf-update/releases/download/exe-v1.0.0/PEMF_Setup.exe"
 GOVDE = b"MZ-KP-sahte-installer"
@@ -553,7 +555,7 @@ def test_denetleyici_CANLIYKEN_ikinci_kez_BASLAMAZ(monkeypatch):
         assert threading.active_count() == sayi
     finally:
         dur.set()
-        canli.join(5)
+        canli.join(DUZENEK_SN)
 
 
 class _SahteOlay:

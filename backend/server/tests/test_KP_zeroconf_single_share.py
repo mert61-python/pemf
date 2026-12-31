@@ -19,6 +19,8 @@ import pemf_backend.network.zeroconf_singleton as zs
 import pytest
 import zeroconf
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 class _Zc:
     """Sahte Zeroconf: kurulum argümanını ve kapatmayı kaydeder; istenirse açık arayüzle kurulumda / kapatmada patlar."""
@@ -144,7 +146,7 @@ def test_KRITIK_genislemede_yeniden_baglanir_yayincilar_KILIT_DISINDA_yeniden_ka
     t = threading.Thread(target=lambda: sonuc.append(zs.ensure_interfaces_current()), daemon=True)
     with caplog.at_level(logging.WARNING, logger=zs.logger.name):
         t.start()
-        t.join(5)
+        t.join(DUZENEK_SN)
     assert not t.is_alive(), "geri çağrı kilit içinde çalıştı → kilitlenme"
     assert sonuc == [True] and eski.kapandi
     assert zs._zc.interfaces == ["192.168.1.43", "10.0.0.7"] and zs._bound_ips == ["192.168.1.43", "10.0.0.7"]

@@ -18,6 +18,8 @@ import threading
 import pytest
 from pemf_backend import backend_service as bs
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 #: Eski paket biçimli kart (uyumsuz) ve bugünkü kart (uyumlu).
 _UYUMSUZ = "-> STM_READY: DDS v2.3 (6-ch KARMA uni=0x60 + HW_SYNC@PB1)"
 
@@ -60,7 +62,7 @@ def ortam(monkeypatch, tmp_path):
     if hw is not None and getattr(hw, "core", None) is core:
         hw.stop()
         if getattr(hw, "_keep_alive_thread", None) is not None:
-            hw._keep_alive_thread.join(timeout=3)
+            hw._keep_alive_thread.join(timeout=DUZENEK_SN)
 
 
 def _ekran(o) -> tuple:
@@ -129,7 +131,7 @@ def test_KRITIK_okuma_surerken_verilen_yeni_karar_ESKISIYLE_ezilmez(ortam, monke
 
     monkeypatch.setattr(o.ls, "stm_uyum_yaz", _araya_gir)
     bs._wire_api_server(o.core)
-    isler[0].join(timeout=5)
+    isler[0].join(timeout=DUZENEK_SN)
     assert o.ls._live_state["stmUyum"]["surum"] == "DDS v2.7" == o.core.stm_uyum_surum
 
 

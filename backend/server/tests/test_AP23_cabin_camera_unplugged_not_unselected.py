@@ -16,6 +16,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.time_limit import bekle as _bekle
+
 PUSAT = {
     "ad": "FHD Camera",
     "vidpid": "VID_1BCF&PID_28C4",
@@ -105,15 +107,6 @@ def ortam(monkeypatch, tmp_path):
         apis._active_session.clear()
         apis._active_session.update(oturum)
     kk.canli_durdur()
-
-
-def _bekle(kosul, sn=5.0):
-    son = time.time() + sn
-    while time.time() < son:
-        if kosul():
-            return True
-        time.sleep(0.03)
-    return False
 
 
 def test_KRITIK_secili_kamera_TAKILI_DEGILKEN_hazirlik_hatasi_KIMLIGI_istek_dilinde_soyler(ortam):
