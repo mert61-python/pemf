@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { LockReason } from "@/components/ui/LockReason";
 import { MODULE_IDS, moduleName, partName } from "@/config/moduleCatalog";
 import { useDesignStyles } from "@/hooks/useDesign";
-import type { Team, TeamMember } from "@/services/clinicTeam";
+import { sameRights, type Team, type TeamMember } from "@/services/clinicTeam";
 import type { Design } from "@/theme/design";
+import { useAcikForm } from "@/tutorial/openForm";
 
 const empty = (draft: GrantDraft): boolean => draft.kind === "custom" && draft.picked.length === 0;
 
@@ -30,6 +31,8 @@ export function MemberEditor({ team, member, disabled, busy, onSave, onRemove, o
   const [role, setRole] = useState(member.role);
   const [modules, setModules] = useState(() => draftOf(member.modules));
   const [parts, setParts] = useState(() => draftOf(member.parts));
+  const next = { role, modules: grantOf(modules), parts: grantOf(parts) };
+  useAcikForm(!sameRights(next, member)); // kaydedilmemiş değişiklik sorulmadan silinmez
   const off = disabled || busy !== null;
   const incomplete = empty(modules) || empty(parts);
   const moduleNameOf = (code: string) => { const id = MODULE_IDS.find((m) => m === code); return id ? moduleName(t, id) : null; };
@@ -47,7 +50,7 @@ export function MemberEditor({ team, member, disabled, busy, onSave, onRemove, o
         <Button variant="secondary" label={t("ortak.vazgec")} disabled={busy !== null} onPress={onCancel} testID="ekip-vazgec" />
         <Button
           icon={<Check />} label={t("ayarlar.ekip.kaydet")} loading={busy === "save"} disabled={off || incomplete}
-          onPress={() => onSave({ role, modules: grantOf(modules), parts: grantOf(parts) })} testID="ekip-kaydet"
+          onPress={() => onSave(next)} testID="ekip-kaydet"
         />
       </View>
     </View>
