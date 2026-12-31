@@ -45,7 +45,7 @@ def _yayindaki_242_manifesti() -> dict:
 
 
 def _surumler() -> dict[str, str]:
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
     return {"app": v["backend"], "launcher": v["launcher"]}
 
 

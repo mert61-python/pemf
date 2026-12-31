@@ -4,11 +4,11 @@ Tüm build zinciri **`guii` içinde tek yerde**: kaynaklar + scriptler + build �
 `guii` klasörünü taşırsan/zip'lersen her şey birlikte gelir. (Tek istisna: APK için geçici kısa-dizin
 scratch — aşağıda "MAX_PATH" bölümü.)
 
-> **TEK KAYNAK `versions.json`** — güncel sürümler için **oraya** bakın; bu belgeye sürüm yazmayın.
+> **TEK KAYNAK `tools/version/versions.json`** — güncel sürümler için **oraya** bakın; bu belgeye sürüm yazmayın.
 > (Buraya elle yazılan anlık görüntü 2026-08-06'da donmuştu: `1.9.5 / 2.3.3 / 1.9.9` yazarken gerçek
 > sürümler `1.9.16 / 2.3.17 / 1.9.31`ti. Belge okuyanı yanılttığı için kaldırıldı.)
 > Sürüm değiştirmek için `versions.json`u düzenleyip `.\tools\build\sync_versions.ps1` çalıştırın;
-> hedef dosyaları (`VERSION`, `frontend/ui/app.json`, `launcher/app/tauri.conf.json`) o yazar — build
+> hedef dosyaları (`tools/version/VERSION`, `frontend/ui/app.json`, `launcher/app/tauri.conf.json`) o yazar — build
 > scriptleri de başlarken otomatik çağırır.
 
 **Depo yerleşimi (2026-08-18, tek depo):** mobil/web istemci `frontend/ui/`, ödeme sitesi `frontend/web/`
@@ -328,7 +328,7 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
 .\tools\build\build_installer.ps1                # device (varsayılan)
 .\tools\build\build_installer.ps1 -Mode server   # server profili
 ```
-- PyInstaller (onedir) + Inno Setup (`tools\build\PEMF_Backend_Setup.iss`). Sürümü `VERSION`'dan senkronlar.
+- PyInstaller (onedir) + Inno Setup (`tools\build\PEMF_Backend_Setup.iss`). Sürümü `tools\version\VERSION`'dan senkronlar.
 - İnternetsiz tam kurulum (backend + web + ai_models gömülü). Launcher'ın aksine indirme yapmaz.
 
 ---
@@ -481,11 +481,10 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber asset
 
 ```
 guii\
-├─ VERSION                     # app/backend sürümü — versions.json tarafından yazılır (değer için oraya bak)
-├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
 ├─ docs\BUILD.md               # bu dosya
-├─ setup.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
 ├─ pyproject.toml              # Python yapılandırması (test kökleri, import yolları, lint, tip, kapsam)
+├─ tools\version\versions.json # ⭐ TÜM sürümlerin TEK KAYNAĞI; yanındaki VERSION (app/backend) ve frontend_version.json ondan yazılır
+├─ tools\dev\setup.ps1 · test.ps1 # geliştirici ortamını kurar · bütün testleri koşar
 ├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
 ├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)

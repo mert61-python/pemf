@@ -134,7 +134,8 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
     for zorunlu in (
         "infra/deploy",
         "backend/server/config/pemf_config.json",
-        "frontend_version.json",
+        "tools/version/frontend_version.json",
+        "tools/version/version",
         "backend/ai/src/pemf_ai/__init__.py",
         "backend/server/bin/mosquitto",
     ):

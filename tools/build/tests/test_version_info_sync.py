@@ -39,7 +39,7 @@ def _powershell():
 
 def test_KRITIK_version_info_versions_json_ile_AYNI():
     """EXE'ye gömülen dosya-sürümü tek kaynakla (versions.json.backend) eşit olmalı."""
-    beklenen = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["backend"]
+    beklenen = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["backend"]
     vi = (KOK / "docs" / "version_info.txt").read_text(encoding="utf-8", errors="replace")
 
     m = re.search(r"filevers=\((\d+), (\d+), (\d+), 0\)", vi)

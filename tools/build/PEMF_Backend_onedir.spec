@@ -57,7 +57,7 @@ _uretilen_eksik = _ps.uretilen_eksikler(project_path)
 if _uretilen_eksik:
     print(f"[UYARI] C0: URETILEN girdi yok -> bu derleme YAYINLANAMAZ (paket yol tabani KIRMIZI verir): {_uretilen_eksik}")
 
-version_file = os.path.join(project_path, 'VERSION')
+version_file = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.SURUM_DOSYASI])
 app_version = open(version_file, encoding='utf-8').read().strip() if os.path.exists(version_file) else '0.0.0'
 
 print("=" * 80)
@@ -278,10 +278,10 @@ if os.path.exists(frontend_dir):
 # düşüyordu ve bu değer exe kanalının latest.json'ıyla (1.9.x) KARŞILAŞTIRILIYORDU. İki dosya da
 # bundle edilir; okuma sırası backend/server/src/pemf_backend/update/update_manager.py::_version_paths()'te VERSION önceliklidir.
 # C0: ikisi de zorunlu (başlatıcı `install::kurulu_surum` → `_internal/VERSION`).
-ver_txt = os.path.join(project_path, _ps.PY.SURUM_DOSYASI)
+ver_txt = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.SURUM_DOSYASI])
 datas.append((ver_txt, '.'))
 
-ver_json = os.path.join(project_path, _ps.PY.FRONTEND_SURUM_DOSYASI)
+ver_json = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.FRONTEND_SURUM_DOSYASI])
 datas.append((ver_json, '.'))
 
 # I18N-0 (Y157): sunucu çeviri katalogları — `common/translate.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA

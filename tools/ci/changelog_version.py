@@ -49,7 +49,7 @@ def main() -> int:
         print("HATA: CHANGELOG.md yok")
         return 1
     metin = ch.read_text(encoding="utf-8")
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
     eksik = _eksik_kanallar(metin, v)
     if eksik:
         print(

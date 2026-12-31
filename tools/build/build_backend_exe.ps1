@@ -203,7 +203,7 @@ if ($SkipWeb) {
 
     # C6: eski aynaya yazılan `version.json` KALKTI (okuyanı yoktu; pakete girmiyordu — frontend\ui\dist'e yazılsaydı base-app'e
     # yeni bir dosya olarak GİRERDİ).
-    $VersionFile = Join-Path $GuiRoot "VERSION"
+    $VersionFile = Join-Path $GuiRoot "tools\version\VERSION"
     $AppVersion = if (Test-Path $VersionFile) { (Get-Content -Path $VersionFile -Raw).Trim() } else { "0.0.0" }
     Info "Web export tamamlandı ve doğrulandı → frontend\ui\dist (sürüm $AppVersion)."
 }

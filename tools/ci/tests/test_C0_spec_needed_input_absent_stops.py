@@ -83,8 +83,8 @@ def tam(tmp_path_factory):
         "backend/server/bin/mosquitto",
         "backend/server/bin/nssm",
         "backend/ai/src/pemf_ai",
-        "VERSION",
-        "frontend_version.json",
+        "tools/version/VERSION",
+        "tools/version/frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
     ],
 )

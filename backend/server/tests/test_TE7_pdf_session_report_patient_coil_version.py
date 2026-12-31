@@ -42,7 +42,7 @@ def _bobin_tablosu(story):
 
 
 def _surum() -> str:
-    return (KOK / "VERSION").read_text(encoding="utf-8").strip()
+    return (KOK / "tools" / "version" / "VERSION").read_text(encoding="utf-8").strip()
 
 
 # ── 1 · hasta kaydındaki yaş / tür / ırk PDF'te; boş alan TEK biçim ─────────────────────────────────────────────────────────

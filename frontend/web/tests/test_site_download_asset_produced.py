@@ -34,7 +34,7 @@ _KOK = kok()
 
 
 def _surumler() -> dict:
-    return json.loads((_KOK / "versions.json").read_text(encoding="utf-8"))
+    return json.loads((_KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
 
 
 def _site_apk_adi() -> str:

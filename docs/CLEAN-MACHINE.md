@@ -163,4 +163,4 @@ artık her zaman %100).
 
 ---
 
-*Referanslar: build derinliği [`BUILD.md`](BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*
+*Referanslar: build derinliği [`BUILD.md`](BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../tools/version/versions.json).*

@@ -109,7 +109,7 @@ if (Test-Path $SyncScript) {
     Write-Warn "sync_versions.ps1 yok; VERSION dosyasi oldugu gibi kullanilacak."
 }
 
-$VersionFile = Join-Path $ProjectRoot "VERSION"
+$VersionFile = Join-Path $ProjectRoot "tools\version\VERSION"
 if (-not (Test-Path $VersionFile)) {
     Write-Fail "VERSION dosyasi bulunamadi: $VersionFile"
 }

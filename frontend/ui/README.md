@@ -55,7 +55,7 @@ npm test / lint / typecheck # jest · eslint · tsc
 
 ## ⚠️ Dikkat
 
-- **Sürüm:** `frontend/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — kök [`../../versions.json`](../../versions.json) tek-kaynağından `tools/build/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
+- **Sürüm:** `frontend/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — [`tools/version/versions.json`](../../tools/version/versions.json) tek-kaynağından `tools/build/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
 - **`gradlew clean` YAPMA** → `react-native-async-storage` codegen bozulur. `build_apk.ps1` zaten clean yapmaz.
 - **APK MAX_PATH:** guii derin bir yolda → ninja/CMake ANSI-260 sınırını aşar. `build_apk.ps1` kaynağı kısa köke (`C:\pb`) aynalayıp orada derleyerek çözer (`LongPathsEnabled` tek başına yetmez).
 - **Web değişikliği** yalnız burada export edilir; `npm run export:web` yeniden koşmadıkça backend eski `frontend/ui/dist`'i sunar.

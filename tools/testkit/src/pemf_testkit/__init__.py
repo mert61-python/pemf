@@ -20,8 +20,8 @@ from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 
-# Üçü BİRLİKTE deponun köküdür. Tek işaret yetmez: `pyproject.toml` / `versions.json` testlerin kurduğu geçici ağaçlarda da bulunur.
-ISARETLER = ("pyproject.toml", "versions.json", "tools/testkit/src/pemf_testkit/__init__.py")
+# Üçü BİRLİKTE deponun köküdür. Tek işaret yetmez: `pyproject.toml` / `tools/version/versions.json` testlerin kurduğu geçici ağaçlarda da bulunur.
+ISARETLER = ("pyproject.toml", "tools/version/versions.json", "tools/testkit/src/pemf_testkit/__init__.py")
 
 # `import pemf_testkit` için yola eklenecek dizin (alt süreç kurucuları kullanır; gömülü Python PYTHONPATH'i yok sayar).
 TESTKIT_YOLU = Path(__file__).resolve().parents[1]

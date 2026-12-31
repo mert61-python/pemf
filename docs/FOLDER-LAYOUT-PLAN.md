@@ -6,7 +6,7 @@
 > **KALAN:** yok. Son iki madde (kullanılmayan `web_static/` + `templates/`, simülatörün Türkçe harfli paket adı) 2.4.4'te kapandı.
 
 Dört ürün (sunucu, arayüz, site, başlatıcı) ve kart yazılımı **tek depodadır**: CI yalnız kök `.github/`'dan koşar, sürümler tek
-`versions.json`'dan dağılır. Depo ürünlere bölünmez; ürünler depo içinde klasörle ayrılır.
+`tools/version/versions.json`'dan dağılır. Depo ürünlere bölünmez; ürünler depo içinde klasörle ayrılır.
 
 ---
 
@@ -29,14 +29,16 @@ guii/
 │  ├─ release/       yayın, manifest, yayın öncesi tam süit, çevrimdışı paket
 │  ├─ ci/            CI kapıları ve defterleri · tests/
 │  ├─ i18n/          iki dillilik · tests/
-│  ├─ dev/           geliştirici ve tezgâh araçları · tests/
+│  ├─ dev/           geliştirici ve tezgâh araçları; ortam kurulumu setup.ps1, bütün testler test.ps1 · tests/
+│  ├─ version/       sürüm numaralarının tek kaynağı versions.json; VERSION ve frontend_version.json ondan yazılır
 │  ├─ python/        gömülü Python sürümü ve kilitli paket listeleri · pins/ (elle yazılan sürüm listeleri)
 │  └─ testkit/       testlerin ortak paketi (pemf_testkit)
 ├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
 ├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)
 ├─ docs/             belgeler, derleme rehberi (BUILD.md) · licenses/ (lisans envanteri ve metinleri)
-├─ .github/
-└─ setup.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · CLAUDE.md · CHANGELOG.md
+├─ .github/          deponun tanıtımı README.md (GitHub ana sayfası) · workflows/ (CI) · dependabot.yml
+├─ .claude/          yapay zekâ oturumlarının okuduğu kurallar (CLAUDE.md)
+└─ .gitignore · .gitattributes · pyproject.toml · conftest.py
 ```
 
 Üretilen ve git'te izlenmeyen klasörler: `PEMF_BUILD/` (derleme), `frontend/ui/dist`, `frontend/web/dist`, `launcher/target`.
@@ -72,6 +74,7 @@ Kurulu üründeki yerler kaynak düzeninden bağımsızdır ve tek tabloda durur
 | `backend/ai/src/pemf_ai` | `pemf_ai` (derlenmiş `.pyd`; 2.4.x'e kadar `ai_hub`) |
 | `assets/models/ai_models` | `ai_models` |
 | `infra/deploy` | `deploy` |
+| `tools/version/VERSION` · `tools/version/frontend_version.json` | `VERSION` · `frontend_version.json` |
 | `assets/release` | `board_firmware` (yalnız kart uyum kuralı ve kuralın önerdiği kart yazılımı imajı) |
 
 `ai_hub` adı **model verisinde** yaşamaya devam eder (`ai_hub/<modül>/<ağırlık>`): değişseydi klinikler ~2,5 GB modeli yeniden indirirdi.

@@ -174,7 +174,7 @@ Copy-Item $apk $dest -Force
 # APK, aynı gün EXE). Kopya artık DERLEMENİN parçası: elle atlanacak bir adım kalmıyor.
 # Sürüm versions.json'dan okunur (tek kaynak; APK'nın kendi manifestiyle aynı olduğu
 # `frontend/web/tests/test_site_download_asset_produced.py` tarafından ayrıca doğrulanır).
-$surumler = Get-Content (Join-Path $GuiRoot "versions.json") -Raw | ConvertFrom-Json
+$surumler = Get-Content (Join-Path $GuiRoot "tools\version\versions.json") -Raw | ConvertFrom-Json
 $mobilSurum = $surumler.mobile.name
 if (-not $mobilSurum) { Die "versions.json icinde mobile.name yok — surumlu kopya uretilemez" }
 $destSurumlu = Join-Path $destDir "PEMF_Vet_Mobil-$mobilSurum.apk"

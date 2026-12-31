@@ -97,7 +97,7 @@ def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu
     (tmp_path / paket_ici).mkdir(parents=True)  # eski kök ayna diskte dursa da SUNULMAZ
     assert path_utils.packaged_resource_path(paket_ici) == tmp_path / kaynakta
     assert path_utils.packaged_resource_path(ust, alt) == tmp_path / kaynakta, "iki parçalı çağrı da çevrilmeli"
-    assert path_utils.packaged_resource_path("VERSION") == tmp_path / "VERSION"
+    assert path_utils.packaged_resource_path("VERSION") == tmp_path / "tools/version/VERSION"
     assert (
         path_utils.packaged_resource_path("frontend", "digital-twin", "dist")
         == tmp_path / "frontend" / "digital-twin" / "dist"

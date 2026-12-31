@@ -19,7 +19,7 @@
 # gerekir.
 #
 # ⚠️ SÜRÜM BURAYA YAZILMAZ. `version = "1.9.50"` yazmak, sürümü DÖRDÜNCÜ bir yere
-# koymak olurdu: versions.json (tek kaynak) → VERSION → CHANGELOG → pyproject.
+# koymak olurdu: tools/version/versions.json (tek kaynak) → VERSION → CHANGELOG → pyproject.
 # Bu depo tam bu tuzağa README'de ÜÇ kez düştü. Zincir tek yönlü kalır:
 #     versions.json  --sync_versions.ps1-->  VERSION  --dynamic-->  pyproject
 #
@@ -40,7 +40,7 @@ requires-python = ">=3.11,<3.12"
 dynamic = ["version"]
 
 [tool.setuptools.dynamic]
-version = { file = "VERSION" }
+version = { file = "tools/version/VERSION" }
 
 [tool.setuptools]
 # ⚠️ ELLE liste — otomatik keşif bu ağaçta çalışmaz (yukarıdaki nota bakın).

@@ -40,7 +40,7 @@ def _notlar() -> dict:
 
 
 def _surumler() -> dict:
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
     return {"launcher": v["launcher"], "app": v["backend"]}
 
 
@@ -123,7 +123,7 @@ def test_KRITIK_R4D6_GUNCEL_surumun_baslatici_alintilari_katalogda_BIREBIR(dil):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_DS18_GUNCEL_notlarin_BUTUN_alintilari_ekranda_VAR_ve_en_az_biri_olculdu(dil):
     alan = "notes" if dil == "tr" else "notes_en"
-    telefon = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
+    telefon = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
     metin = "\n".join([*_guncel_notlar(dil), _notlar()["mobile"][telefon][alan]])
     sayi, eksik = olmayan_alintilar(metin, _ekran_metinleri(dil), BILESIK_ALINTILAR)
     assert sayi, f"{dil}: güncel notlarda hiç alıntı ölçülmedi — kapı boş kümede yeşil kalırdı"

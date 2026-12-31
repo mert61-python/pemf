@@ -34,7 +34,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 _README = KOK / "README.md"
-_SURUMLER = KOK / "versions.json"
+_SURUMLER = KOK / "tools" / "version" / "versions.json"
 
 #: Satiri TARIHSEL ilan eden isaretler. Biri varsa o satirdaki eski surumler serbesttir.
 # ⚠️ ASCII yazımları da ŞART: depo Türkçe karakterli ve karaktersiz yazımı karışık
