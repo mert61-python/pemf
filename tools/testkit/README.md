@@ -30,7 +30,7 @@ adda kalır. Kapı: `tools/ci/english_names_gate.py`.
 ## Çalıştırma
 ```bash
 ..\python.exe -m pytest -q -rfEs                      # süitin tamamı (guii kökünden, gömülü build Python'ıyla; çıplak `pytest` PATH'te YOK)
-..\python.exe -m pytest backend/server/tests -q       # tek alan  (ya da .\test.ps1 -Alan backend)
+..\python.exe -m pytest backend/server/tests -q       # tek alan  (ya da .\tools\dev\test.ps1 -Alan backend)
 # CI: parçalara bölünmüş (tools/ci/ci_part.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...
 ```
 Dal push'larında (main / master / production-hardening / feature/** / fix/** / duzeltme/**) ve her PR'da CI çalıştırır

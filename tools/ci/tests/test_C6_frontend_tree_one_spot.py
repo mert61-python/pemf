@@ -67,7 +67,7 @@ def test_npm_projesi_listeleri_AYNI_uc_agac():
         tanim.loader.exec_module(modul)
         return modul
 
-    kur = (KOK / "setup.ps1").read_text(encoding="utf-8-sig")
+    kur = (KOK / "tools/dev/setup.ps1").read_text(encoding="utf-8-sig")
     denetim = (KOK / ".github/workflows/security.yml").read_text(encoding="utf-8")
     listeler = {
         "setup.ps1 npm": {y.replace("\\", "/") for y in re.findall(r"@\{ Yol = '([^']+)'; Ek", kur)},

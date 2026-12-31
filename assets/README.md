@@ -7,7 +7,7 @@
 | `models/` | AI ağırlıklarının tek kaynağı (`ai_models/`, ~3,9 GB) + bütünlük listesi `ai_models_sha256.json` | yalnız küçük dosyalar + liste |
 | [`release/`](release/README.md) | Yayın hazırlığı: `manifest.json`, `firmware_uyum.json`, paket zip'leri, APK, kurucu EXE | yalnız JSON + README + uyum kuralının önerdiği kart yazılımı imajı |
 
-Ağırlıklar yeni klonda / worktree'de YOKTUR: `setup.ps1 -ModelKaynagi <dizin>` ya da `tools/release/restore_assets.ps1` getirir. Pakete giren
+Ağırlıklar yeni klonda / worktree'de YOKTUR: `tools/dev/setup.ps1 -ModelKaynagi <dizin>` ya da `tools/release/restore_assets.ps1` getirir. Pakete giren
 yollar (`_internal/ai_models` …) bu düzenden bağımsızdır (`tools/build/package_contract.py`).
 
 ---

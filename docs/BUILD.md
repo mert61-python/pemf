@@ -45,10 +45,10 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 
 | Betik | Ne kurar |
 |---|---|
-| `setup.ps1` (depo kökü) | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
+| `tools/dev/setup.ps1` | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
 | `tools/dev/bootstrap.ps1` | Derleyiciler ve araçlar: Node, Git, gh, JDK, Inno, Rust, MSVC, Android |
 
-Kurulumdan sonra `.\test.ps1 -Tam` CI ile aynı bayraklarla bütün testleri koşar.
+Kurulumdan sonra `.\tools\dev\test.ps1 -Tam` CI ile aynı bayraklarla bütün testleri koşar.
 
 ### 0a. Araç zinciri — `tools/dev/bootstrap.ps1`
 
@@ -95,7 +95,7 @@ ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 git clone https://github.com/mert61-python/pemf.git guii
 cd guii
 .\tools\dev\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
-.\setup.ps1 -ModelAtla                     # Python + kilitli paketler + npm + git kancaları
+.\tools\dev\setup.ps1 -ModelAtla           # Python + kilitli paketler + npm + git kancaları
 .\tools\release\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
 .\tools\build\build_backend_exe.ps1  # artık derlenebilir
 ```

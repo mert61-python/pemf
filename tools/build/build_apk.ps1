@@ -32,7 +32,7 @@ if (-not (Test-Path (Join-Path $Pf "android\gradlew.bat"))) { Die "frontend/ui\a
 
 # Gömülü değer kapısının yorumlayıcısı (adım 3b) — uzun derlemeden ÖNCE aranır. build_backend_exe.ps1 ile aynı sıra: PEMF_PYTHON > KÖK\python.exe
 $PY = @($env:PEMF_PYTHON, (Join-Path (Split-Path -Parent $GuiRoot) "python.exe")) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $PY) { Die "Python bulunamadı (APK'nın gömülü değer kapısı için gerekli). EYLEM: PEMF_PYTHON verin ya da depo kökünden .\setup.ps1." }
+if (-not $PY) { Die "Python bulunamadı (APK'nın gömülü değer kapısı için gerekli). EYLEM: PEMF_PYTHON verin ya da depo kökünden .\tools\dev\setup.ps1." }
 
 # TEK KAYNAK: versions.json -> frontend/ui\app.json (version, versionCode, buildNumber).
 # Aynalamadan ÖNCE çalışmalı, yoksa C:\pb'ye eski sürüm kopyalanır.

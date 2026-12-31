@@ -65,7 +65,7 @@ def test_node_ve_arm_surumu_sozlesmeden():
     assert f"/{CI['ci_arm_gcc']}/" in (WF / "tests.yml").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("ad", ["setup.ps1", "test.ps1", "tools/release/offline_package.ps1"])
+@pytest.mark.parametrize("ad", ["tools/dev/setup.ps1", "tools/dev/test.ps1", "tools/release/offline_package.ps1"])
 def test_PS51_uyumu_BOM_ve_PS7_isleci_yok(ad):
     b = (KOK / ad).read_bytes()
     assert b[:3] == b"\xef\xbb\xbf", f"{ad} BOM'suz — Windows PowerShell 5.1 Türkçe karakterleri ANSI okur"
@@ -77,24 +77,24 @@ def test_PS51_uyumu_BOM_ve_PS7_isleci_yok(ad):
 
 # ---------------------------------------------------------------- test.ps1
 def test_test_ps1_kuru_CI_komutlari():
-    r = _ps(KOK / "test.ps1", "-Kuru")
+    r = _ps(KOK / "tools/dev/test.ps1", "-Kuru")
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     o = r.stdout
     assert "-m pytest " + " ".join(CI["pytest_bayraklari"]) + " --junitxml=pytest-junit.xml" in o
     assert "(launcher) cargo " + " ".join(CI["cargo_test"]) in o
     assert o.count("npm test -- --coverage") == 2
-    r = _ps(KOK / "test.ps1", "-Kuru", "-Alan", "launcher")
+    r = _ps(KOK / "tools/dev/test.ps1", "-Kuru", "-Alan", "launcher")
     assert "cargo test" in r.stdout and "npm test" not in r.stdout
     assert re.findall(r"-m pytest (\S+) ", r.stdout) == [r"launcher\tests"], "alan kendi test kökünü koşar"
-    r = _ps(KOK / "test.ps1", "-Kuru", "-Hizli")
+    r = _ps(KOK / "tools/dev/test.ps1", "-Kuru", "-Hizli")
     assert "ci_quick_set.py kip --olay push" in r.stdout and "@" in r.stdout
-    r = _ps(KOK / "test.ps1", "-Kuru", "-Alan", "firmware")
+    r = _ps(KOK / "tools/dev/test.ps1", "-Kuru", "-Alan", "firmware")
     assert "firmware-testleri" in r.stdout and "cargo" not in r.stdout and r"pytest firmware\tests " in r.stdout
 
 
 # ---------------------------------------------------------------- setup.ps1
 def test_kur_ps1_kilitsha8_PowerShell_ile_Python_AYNI():
-    r = _ps(KOK / "setup.ps1", "-KilitSha8Yaz")
+    r = _ps(KOK / "tools/dev/setup.ps1", "-KilitSha8Yaz")
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == _kilit_hashle().kilitsha8(KOK)
 
 
@@ -113,7 +113,7 @@ def test_kur_ps1_SHA_tutmayan_python_zipi_KURULMAZ(tmp_path):
     sha8 = _kilit_hashle().kilitsha8(KOK)
     paket = _paket(tmp_path / "paket", sha8, b"PK\x05\x06" + b"\0" * 18)  # geçerli ama YANLIŞ zip
     kok = tmp_path / "kok"
-    r = _ps(KOK / "setup.ps1", "-Kok", str(kok), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython")
+    r = _ps(KOK / "tools/dev/setup.ps1", "-Kok", str(kok), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython")
     assert r.returncode == 1, r.stdout[-1500:]
     assert "TUTMADI" in r.stdout and "EYLEM" in r.stdout
     assert not (kok / "python.exe").exists() and not (kok / f"{PYXY}._pth").exists()
@@ -129,25 +129,29 @@ def test_kur_ps1_parcalardan_acar_sonra_SHA_denetler(tmp_path):
             if p.is_file():
                 z.write(p, p.relative_to(ham).as_posix())
     kok = tmp_path / "kok"
-    r = _ps(KOK / "setup.ps1", "-Kok", str(kok), "-Kaynak", str(kaynak), "-Cevrimdisi", "-YalnizPython")
+    r = _ps(KOK / "tools/dev/setup.ps1", "-Kok", str(kok), "-Kaynak", str(kaynak), "-Cevrimdisi", "-YalnizPython")
     assert r.returncode == 1 and "TUTMADI" in r.stdout
     assert (kok / ".kur-paket" / sha8 / "paket.json").is_file(), "parçalar KÖK\\.kur-paket\\<kilitsha8>'e açılmalı"
 
 
 def test_kur_ps1_BAYAT_paket_ve_kaynaksiz_cevrimdisi_KIRMIZI(tmp_path):
     paket = _paket(tmp_path / "paket", "00000000", b"x")
-    r = _ps(KOK / "setup.ps1", "-Kok", str(tmp_path / "k1"), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython")
+    r = _ps(
+        KOK / "tools/dev/setup.ps1", "-Kok", str(tmp_path / "k1"), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython"
+    )
     # Yalnız "BAYAT" yetmez: pytest geçici dizini test adını taşır (…_BAYAT_…) ve setup.ps1 KÖK yolunu basar → mutant 23/24 sağ kalmıştı.
     assert r.returncode == 1 and "BAYAT: paket kilitsha8=00000000" in r.stdout, r.stdout[-1200:]
-    r = _ps(KOK / "setup.ps1", "-Kok", str(tmp_path / "k2"), "-Cevrimdisi", "-YalnizPython")
+    r = _ps(KOK / "tools/dev/setup.ps1", "-Kok", str(tmp_path / "k2"), "-Cevrimdisi", "-YalnizPython")
     assert r.returncode == 1 and "-Kaynak" in r.stdout
-    r = _ps(KOK / "setup.ps1", "-Kok", str(tmp_path / "k3"), "-Kaynak", str(tmp_path / "bos"), "-YalnizPython")
+    r = _ps(
+        KOK / "tools/dev/setup.ps1", "-Kok", str(tmp_path / "k3"), "-Kaynak", str(tmp_path / "bos"), "-YalnizPython"
+    )
     assert r.returncode == 1 and "paketi yok" in r.stdout
     assert not any((tmp_path / d).exists() for d in ("k1/python.exe", "k2/python.exe", "k3/python.exe"))
 
 
 def test_kur_ps1_npm_BAG_korumasi_bag_denetimi_npm_cidan_ONCE():
-    s = (KOK / "setup.ps1").read_bytes()[3:].decode("utf-8")
+    s = (KOK / "tools/dev/setup.ps1").read_bytes()[3:].decode("utf-8")
     govde = s[
         s.index("function NpmKur") : s.index(
             "# ---------------------------------------------------------------- 5. cargo"
@@ -161,7 +165,7 @@ def test_kur_ps1_npm_BAG_korumasi_bag_denetimi_npm_cidan_ONCE():
 
 def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     depo = tmp_path / "kok" / "guii"
-    for g in ("setup.ps1", "tools/python/lock_hash.py", "tools/python/python-version.json", "tools/ci/ci_contract.json",
+    for g in ("tools/dev/setup.ps1", "tools/python/lock_hash.py", "tools/python/python-version.json", "tools/ci/ci_contract.json",
               "tools/build/myenv-requirements.txt", "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt",
               *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")]):  # fmt: skip
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
@@ -173,7 +177,7 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     subprocess.run(["cmd", "/c", "mklink", "/J", str(bag), str(hedef)], check=True, capture_output=True)
     try:
         once = sorted(str(p) for p in tmp_path.rglob("*"))
-        r = _ps(depo / "setup.ps1", "-SadeceDogrula", "-Kok", str(Path(sys.executable).parent), "-ModelAtla")
+        r = _ps(depo / "tools/dev/setup.ps1", "-SadeceDogrula", "-Kok", str(Path(sys.executable).parent), "-ModelAtla")
         assert "node_modules frontend\\ui: bağ (junction)" in r.stdout, r.stdout[-1500:]
         assert "[TAMAM] Python sürümü" in r.stdout and "[TAMAM] kilit kuralları" in r.stdout
         assert sorted(str(p) for p in tmp_path.rglob("*")) == once, "-SadeceDogrula diske YAZMAMALI"
@@ -183,6 +187,7 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
 
 _SPYDER = r"C:\sahte\spyder-6\Lib;C:\sahte\spyder-6\DLLs"
 _DLL_ERROR = "ImportError: DLL load failed while importing _ssl"
+_HOOK_CONFIG = "tools/ci/pre-commit-config.yaml"
 
 
 def _hook_step(tmp_path, *, install=0, run=0, output="Passed", registry=(), offline=False):
@@ -200,11 +205,11 @@ def _hook_step(tmp_path, *, install=0, run=0, output="Passed", registry=(), offl
     betik = tmp_path / "dene.ps1"
     betik.write_text(
         "$ErrorActionPreference='Stop'; Set-StrictMode -Version 2; [Console]::OutputEncoding=[Text.Encoding]::UTF8\n"
-        f"$a=[Management.Automation.Language.Parser]::ParseFile('{KOK / 'setup.ps1'}',[ref]$null,[ref]$null)\n"
+        f"$a=[Management.Automation.Language.Parser]::ParseFile('{KOK / 'tools/dev/setup.ps1'}',[ref]$null,[ref]$null)\n"
         "foreach($f in $a.FindAll({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst]},$false)){. ([scriptblock]::Create($f.Extent.Text))}\n"
         "$Surum=[pscustomobject]@{python='3.11.9'}; $null = KayittakiPythonYollari\n"
         f"function KayittakiPythonYollari {{ return @({regs}) }}\n"
-        f"$Sonuc=New-Object System.Collections.ArrayList; $Depo='{tmp_path / 'depo'}'; $Py='{fake}'; $Cevrimdisi=${str(offline).lower()}\n"
+        f"$Sonuc=New-Object System.Collections.ArrayList; $Depo='{tmp_path / 'depo'}'; $Py='{fake}'; $KancaAyari='{_HOOK_CONFIG}'; $Cevrimdisi=${str(offline).lower()}\n"
         "GitKur; $s=@($Sonuc | Where-Object { $_.Ad -eq 'pre-commit' }); 'SATIR|' + $s.Count + '|' + $s[0].Durum + '|' + $s[0].Ayrinti\n",
         encoding="utf-8-sig",
     )
@@ -219,7 +224,12 @@ def _hook_step(tmp_path, *, install=0, run=0, output="Passed", registry=(), offl
 def test_CRITICAL_setup_tries_the_hook_after_installing_it(tmp_path):
     durum, ayrinti, komutlar = _hook_step(tmp_path)
     assert (durum, "çalışıyor" in ayrinti) == ("TAMAM", True)
-    assert komutlar[:2] == ["-I -m pre_commit install", "-I -m pre_commit run --files README.md"]
+    assert komutlar[:2] == [
+        f"-I -m pre_commit install -c {_HOOK_CONFIG}",
+        f"-I -m pre_commit run -c {_HOOK_CONFIG} --files pyproject.toml",
+    ]
+    betik = (KOK / "tools/dev/setup.ps1").read_text(encoding="utf-8-sig")
+    assert f"$KancaAyari = '{_HOOK_CONFIG}'" in betik and (KOK / _HOOK_CONFIG).is_file()
 
 
 def test_CRITICAL_setup_names_the_registry_python_that_breaks_the_hook(tmp_path):
@@ -241,14 +251,14 @@ def test_setup_does_not_try_a_hook_that_was_not_installed(tmp_path):
 def test_bootstrap_python_yoksa_EYLEM_ve_cikis_1():
     s = (KOK / "tools" / "dev" / "bootstrap.ps1").read_bytes()[3:].decode("utf-8")
     assert "$script:PythonEksik = $true" in s and s.rstrip().endswith("if ($script:PythonEksik) { exit 1 }")
-    assert "Err \"Embedded python yok ($embPy). EYLEM: depo kokunden .\\setup.ps1" in s
+    assert "Err \"Embedded python yok ($embPy). EYLEM: depo kokunden .\\tools\\dev\\setup.ps1" in s
 
 
 def test_kur_ps1_kilitsha8_CRLF_klonda_da_AYNI(tmp_path):
     """autocrlf=true klonunda kilit dosyaları CRLF olur — paket adı (kilitsha8) yine aynı çıkmalı (yoksa paket BAYAT sanılır)."""
     depo = tmp_path / "guii"
     for g in (
-        "setup.ps1",
+        "tools/dev/setup.ps1",
         "tools/python/python-version.json",
         "tools/ci/ci_contract.json",
         *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
@@ -259,7 +269,7 @@ def test_kur_ps1_kilitsha8_CRLF_klonda_da_AYNI(tmp_path):
         crlf = g.endswith((".txt", "package-lock.json", ".lock"))
         (depo / g).write_bytes(b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") if crlf else b)
     assert b"\r\n" in (depo / "tools/python/requirements-lock.txt").read_bytes()
-    r = _ps(depo / "setup.ps1", "-KilitSha8Yaz")
+    r = _ps(depo / "tools/dev/setup.ps1", "-KilitSha8Yaz")
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == _kilit_hashle().kilitsha8(
         KOK
     ) == _kilit_hashle().kilitsha8(depo)
@@ -269,7 +279,7 @@ def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
     """Sahte depo python-version.json'u 3.11.99 der; geçici KÖK'te gerçek ürün yorumlayıcısının KOPYASI var → KIRMIZI, hiçbir şey kurulmaz."""
     depo = tmp_path / "kok" / "guii"
     for g in (
-        "setup.ps1",
+        "tools/dev/setup.ps1",
         "tools/ci/ci_contract.json",
         *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
     ):
@@ -285,6 +295,6 @@ def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
             shutil.copyfile(kaynak / ad, kok / ad)
     (kok / f"{PYXY}._pth").write_text(f"{PYXY}.zip\n.\n", encoding="ascii")
     once = sorted(str(p) for p in kok.rglob("*"))
-    r = _ps(depo / "setup.ps1", "-YalnizPython")
+    r = _ps(depo / "tools/dev/setup.ps1", "-YalnizPython")
     assert r.returncode == 1 and "ÜSTÜNE YAZMAZ" in r.stdout.upper().replace("USTUNE", "ÜSTÜNE"), r.stdout[-1200:]
     assert sorted(str(p) for p in kok.rglob("*")) == once, "farklı sürüm Python varken hiçbir dosya yazılmamalı"

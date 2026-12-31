@@ -178,7 +178,10 @@ def test_7_9_build_backend_exe_olu_myenv_yok_PEMF_PYTHON_ve_EYLEM():
     blok = s[s.index("# --- 1. Yorumlayıcı seç") : s.index("Info \"Yorumlayıcı: $PY\"")]
     assert "myenv" not in blok.split("\n", 2)[2], "ölü myenv adayı geri geldi"
     assert "if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }" in blok
-    assert '$cands += (Join-Path $EmbRoot "python.exe")' in blok and "EYLEM: depo kökünden .\\setup.ps1" in blok
+    assert (
+        '$cands += (Join-Path $EmbRoot "python.exe")' in blok
+        and "EYLEM: depo kökünden .\\tools\\dev\\setup.ps1" in blok
+    )
 
 
 def test_11_build_installer_olu_aday_ve_PATH_python_yok():

@@ -10,7 +10,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `dev/` | geliştirici / tezgâh araçları, simülatör, e2e |
 | `version/` | sürüm numaralarının tek kaynağı `versions.json`; `VERSION` ile `frontend_version.json`u ondan `build/sync_versions.ps1` yazar |
 | [`i18n/`](i18n/RULES.md) | çok dillilik kayıtları ve üreticileri |
-| [`python/`](../docs/BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `setup.ps1`) |
+| [`python/`](../docs/BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `dev/setup.ps1`) |
 | [`testkit/`](testkit/README.md) | testlerin ortak aygıtı `pemf_testkit` — pytest eklentisi (yalıtım), aparatlar, paylaşılan parçalar; ürüne girmez |
 
 ## Ürüne giren iki araç

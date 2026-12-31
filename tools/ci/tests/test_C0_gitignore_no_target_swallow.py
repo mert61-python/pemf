@@ -74,8 +74,9 @@ ORNEKLER = [
     "assets/models/ai_models/ai_hub/inference_human_kidney_rna/ornek.onnx",
     "assets/models/ai_models/ai_hub/inference_human_kidney_rna/ornek.pkl",
     "docs/licenses/GPL-3.0.txt",
-    "setup.ps1",
-    "test.ps1",
+    "tools/dev/setup.ps1",
+    "tools/dev/test.ps1",
+    "tools/version/versions.json",
 ]
 
 #: Hedef ağacın klasör adları (PLAN-C §a) — kök `.gitignore`'da bunlara uyan ÇAPASIZ kural olmamalı.
