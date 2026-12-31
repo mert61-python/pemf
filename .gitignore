@@ -363,7 +363,7 @@ firmware-junit.xml
 ci_parca.txt
 ci_parca_dosyalar.txt
 pytest-junit-parca*.xml
-kapsam-parca*.dat
+kapsam-parca*.dat*
 toplama.json
 parcalar/
 ci-kip.txt

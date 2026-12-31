@@ -164,7 +164,7 @@ def test_the_live_preview_frame_carries_the_stage(monkeypatch, tmp_path):
     monkeypatch.setattr(air, "_hazirlik_isaret_denetimi", lambda *a: False)
     monkeypatch.setattr(air, "_kalite_karari", lambda f: None)
     monkeypatch.setattr(air, "_localize_organ", lambda f, i: (False, 0.0, 0.0, 0.0, 0.0, None, True))
-    monkeypatch.setattr(air.ai_pro_hedef.SAGLAYICILAR["kedi"], "yukle", lambda: None, raising=False)
+    monkeypatch.setattr(type(air.ai_pro_hedef.SAGLAYICILAR["kedi"]), "yukle", lambda self: None)
     monkeypatch.setattr(air, "_ai_hedef_modeli", "kedi")
     monkeypatch.setattr(air, "_ai_relocalize", True)
     monkeypatch.setattr(air, "_ai_hazirlik_active", True)

@@ -222,7 +222,7 @@ def test_CRITICAL_a_measurement_begun_for_the_previous_patient_is_dropped(o, mon
     monkeypatch.setattr(air.cabin_camera, "kamera_ac", lambda cv: (camera, 0))
     monkeypatch.setattr(air.cabin_camera, "KararlilikIzci", lambda **k: types.SimpleNamespace(kare=lambda f: True))
     monkeypatch.setattr(air, "_hazirlik_isaret_denetimi", lambda *a: False)
-    monkeypatch.setattr(air.ai_pro_hedef.SAGLAYICILAR["kedi"], "yukle", lambda: None, raising=False)
+    monkeypatch.setattr(type(air.ai_pro_hedef.SAGLAYICILAR["kedi"]), "yukle", lambda self: None)
     inside, release, calls = threading.Event(), threading.Event(), []
 
     def localize(frame, oid, quality, **k):
