@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 77
+   "dosyaSayisi": 78
   },
   {
    "ad": "launcher-11a-ui",
@@ -16873,6 +16873,17 @@
    "not": ""
   },
   "backend/server/src/pemf_backend/ai/heavy_import.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/ai/idle_models.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
    "sira": 10,
