@@ -153,8 +153,8 @@
    "kritik": false,
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
-   "metin": 111,
-   "dosyaSayisi": 90
+   "metin": 100,
+   "dosyaSayisi": 89
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 174
+   "dosyaSayisi": 175
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -465,17 +465,6 @@
    "sira": 1,
    "durum": "tamam",
    "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/components/UpgradeModal.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 11,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -5260,6 +5249,34 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "— araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": " — araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "Araştırma eklentisi gerekli",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Eklenti",
+     "gerekce": "TR KALDIRILDI — Y839 (2.4.5): eski eklenti kilidi söküldü; kapalı modülün nedeni tek yerden (module.lock) yazılır",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -5304,13 +5321,6 @@
       "ai.scratch.karsilastirmaSatiri"
      ],
      "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Eklenti",
-     "sonra": [
-      "ai.hub.eklenti"
-     ],
-     "gerekce": "UX-049 (istem 136B G5-AI): belirsiz 'Eklenti' rozeti '🔒 Kilitli' oldu (kurulu değil / kilitli olduğunu söyler) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
      "once": "Ateş (semptom)",
@@ -9228,6 +9238,17 @@
    "birlesikIstisna": [],
    "not": "2.4.5 #4 — metin yok"
   },
+  "frontend/ui/src/hooks/useOpenRoute.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
   "frontend/ui/src/hooks/useLock.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9339,17 +9360,6 @@
    "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
   },
   "frontend/ui/src/hooks/useKeyboard.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/hooks/useModuleLockEnforced.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -24004,6 +24014,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/components/ai/AnalysisLock.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/utils/painWording.ts": {
    "yuzey": "arayuz",

@@ -50,6 +50,7 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { splitBySearch } from "@/utils/searchTier";
+import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
@@ -698,6 +699,8 @@ export function PatientScreen() {
 
   const secimiAc = () => { setAcikHasta(null); secim.secimModunuDegistir(); };
   const formuAc = () => setIsAdding(true);
+  const lockOf = useLock();
+  const yazmaKilidi = lockOf({ permission: "patient.write" });
   const kucuk = contentWidth < TOOLBAR_COMPACT;
   const yanTelefon = useLandscapeList();
   /** Kayıt hiç yok: araç satırında ekleme düğmesi durmaz, boş ekranın tek düğmesi odur (UX-079, s. 167). */
@@ -838,7 +841,7 @@ export function PatientScreen() {
                   eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
                   SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
               {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
-                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} />
+                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} locked={lockOf({ permission: "record.delete" })} />
               )}
             </SelectBar>
           ) : (
@@ -869,7 +872,7 @@ export function PatientScreen() {
               actions={
                 <>
                   {listeDolu ? <ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={secimiAc} disabled={isAdding} /> : null}
-                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} />}
+                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} />}
                 </>
               }
             />
@@ -896,7 +899,7 @@ export function PatientScreen() {
                 icon={<PawPrint />}
                 title={!myEmail ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor) : search ? t("hasta.liste.aramaBos") : SK.bosListe}
                 text={kayitYok && !search ? (evSahibi ? t("hasta.liste.bosIpucuSahip") : arastirmaProfili ? t("hasta.liste.bosIpucuArastirma") : t("hasta.liste.bosIpucu")) : undefined}
-                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} /> : undefined}
+                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} /> : undefined}
               />
             ) : yarilar ? (
               <View style={s.halves} testID="hasta-iki-sutun">
@@ -922,7 +925,7 @@ export function PatientScreen() {
                 block
               />
             )}
-            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} block /> : null}
+            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} locked={yazmaKilidi} block /> : null}
           </View>
           {suzulmus ? null : sayac}
           {arastirmaProfili && listeDolu ? <Notice icon={<Lightbulb />} text={t("hasta.liste.ornekIpucu")} /> : null}

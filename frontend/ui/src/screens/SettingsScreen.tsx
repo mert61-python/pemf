@@ -74,6 +74,7 @@ import { expoBildirimModulu, izinDurumu, type IzinDurumu } from "@/services/noti
 import { bildirimSatirlari } from "@/services/deviceNotice";
 import type { UserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock, type LockedItem } from "@/hooks/useLock";
 import { usePageVisible } from "@/hooks/usePageVisible";
 import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
@@ -194,6 +195,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const maskeUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.maskeBekleyen", maskeSayisi) : t("ayarlar.saklama.maskeBekleyen", maskeSayisi);
   const anonimSayisi = { count: retention?.anonymization?.pending ?? 0, gun: retention?.anonymization?.days ?? 0 };
   const anonimUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.anonimBekleyen", anonimSayisi) : t("ayarlar.saklama.anonimBekleyen", anonimSayisi);
+  const silmeKilidi = useLock()({ permission: "record.delete" }); // geri dönüşsüz maskeleme de kayıt silmedir
   const maskelemeyiOnayla = async () => {
     if (!(await platformConfirm(t("ayarlar.saklama.maskeSoru"), maskeUyarisi, t("ayarlar.saklama.maskeBaslat"), { tehlikeli: true }))) return;
     await retentionKaydet({ acknowledge: true, acknowledge_days: maskeSayisi.gun });
@@ -979,9 +981,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   );
 
   /** Saklama kararı: uyarı + onayı veren düğme (yanlışlıkla verilmesin diye ayrıca sorulur). */
-  const karar = (title: string | undefined, text: string, label: string, accessibilityLabel: string, onPress: () => void) => (
+  const karar = (title: string | undefined, text: string, label: string, accessibilityLabel: string, onPress: () => void, locked: LockedItem | null = null) => (
     <Notice tone="warn" title={title} text={text} action={
-      <Button variant="secondary" label={label} accessibilityLabel={accessibilityLabel} loading={retMesgul} disabled={retMesgul} onPress={onPress} />
+      <Button variant="secondary" label={label} accessibilityLabel={accessibilityLabel} loading={retMesgul} disabled={retMesgul} onPress={onPress} locked={locked} />
     } />
   );
 
@@ -1047,12 +1049,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           {/* D2.55 · A-09: süre ya da maskeleme kapsamı değişince önceki onay geçersiz — neden yeniden sorulduğu söylenir. */}
           {retention.pending === null ? <Notice tone="warn" text={t("ayarlar.saklama.bekleyenOkunamadi")} /> : retention.pending > 0
             ? karar(!retention.approvalStale ? undefined : retention.approvedDays ? t("ayarlar.saklama.oncekiOnaySure", { gun: retention.approvedDays }) : t("ayarlar.saklama.oncekiOnayEski"),
-              maskeUyarisi, t("ayarlar.saklama.maskeOnay"), t("ayarlar.saklama.maskeOnayEtiketi"), () => void maskelemeyiOnayla())
+              maskeUyarisi, t("ayarlar.saklama.maskeOnay"), t("ayarlar.saklama.maskeOnayEtiketi"), () => void maskelemeyiOnayla(), silmeKilidi)
             : null}
           {/* D2.54 · A-06: anonimleştirme operatör ONAYINA bağlı — sessiz ve geri dönüşsüz işlem yok. Bekleyen sayı gösterilir. */}
           {retention.anonymization && !retention.anonymization.acknowledged ? (
             retention.anonymization.pending === null ? <Notice tone="warn" text={t("ayarlar.saklama.anonimOkunamadi")} /> : retention.anonymization.pending > 0
-              ? karar(undefined, anonimUyarisi, t("ayarlar.saklama.anonimOnay"), t("ayarlar.saklama.anonimOnayEtiketi"), () => void anonimlestirmeyiOnayla())
+              ? karar(undefined, anonimUyarisi, t("ayarlar.saklama.anonimOnay"), t("ayarlar.saklama.anonimOnayEtiketi"), () => void anonimlestirmeyiOnayla(), silmeKilidi)
               : null
           ) : retention.anonymization?.acknowledged ? (
             // S-F2-1.1 (2-F incelemesi · Y123 · A-06): onay süresiz değil — operatör son turu görür ve onayı GERİ ALABİLİR.

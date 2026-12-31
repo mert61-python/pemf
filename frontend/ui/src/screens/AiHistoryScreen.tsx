@@ -27,6 +27,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
+import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -220,6 +221,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ? t("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni })
     : isResearcher ? t("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }) : t("ai.gecmis.gecmisiSilGovde", { kapsamMetni });
 
+  const silmeKilidi = useLock()({ permission: "record.delete" });
   const tumunuSil = useCallback(async () => {
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
@@ -633,6 +635,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
               icon={<Trash2 />}
               variant="dangerOutline"
               onPress={() => void tumunuSil()}
+              locked={silmeKilidi}
               testID="ai-gecmisi-sil"
             />
           </View>

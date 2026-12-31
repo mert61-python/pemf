@@ -9,14 +9,12 @@
  *  3) Petri / Fantom canlı (telefon kamerası): geçersiz gelişmiş ayarla canlı DURUR ve istek GİTMEZ (elle analizle aynı form
  *     kaynağı); ağ hatası durum satırında; kamera çevrilebilir.
  *  4) FGS 6/10 "şiddetli" yorumu; tanınmayan (alan taşımayan) başarılı yanıtta yorum UYDURULMAZ, kayıt özeti "Analiz tamamlandı".
- *  5) Gerçek-zamanlı rozeti: Pro'da dokununca planı açıklar, Pro+'ta sessiz. Araştırma eklentisi rozeti plan penceresini açar /
- *     kapatır.
- * GERÇEK: AiHubScreen (+ modülleri), apiClient, korunanFetch, utils/liveFrame, tokenFunds, UpgradeModal.
+ *  5) Gerçek-zamanlı rozeti: Pro'da dokununca planı açıklar, Pro+'ta sessiz.
+ * GERÇEK: AiHubScreen (+ modülleri), apiClient, korunanFetch, utils/liveFrame, tokenFunds.
  * SAHTE (en alt kat): fetch, kamera (kare yakalama + izin), görüntü seçici / küçültücü, sahte saat; bağlamlar sabit girdi; bildirim
  * kanalı (useToast) gözlemci.
  */
 let mockKip: "veterinarian" | "researcher" | null = "veterinarian";
-let mockArastirma = true;
 let mockGercekZamanli = true;
 let mockHastaNo = 44000;
 let mockHastaVar = true;
@@ -32,7 +30,7 @@ jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEm
 // UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsAutonomous.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
 jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/context/EntitlementContext", () => ({
-  useEntitlement: () => ({ research: mockArastirma, realtime: mockGercekZamanli, tier: "pro" }),
+  useEntitlement: () => ({ realtime: mockGercekZamanli, tier: "pro" }),
 }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: () => undefined, setAiProModeli: () => undefined,
@@ -100,7 +98,6 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockHastaNo += 1;
   mockKip = "veterinarian";
-  mockArastirma = true;
   mockGercekZamanli = true;
   mockFacing = undefined;
   mockHastaVar = true;
@@ -108,7 +105,7 @@ beforeEach(() => {
   mockKameraHazir = true;
   mockToast.mockClear();
   mockFoto.mockReset().mockResolvedValue({ uri: "file:///kare.jpg" });
-  rotalar = { "/system/info": [basari({ moduleLockEnforced: true })] }; // DS-11: kilidi uygulayan sunucu
+  rotalar = {};
   fetchSahte = jest.fn(async (url: unknown, init?: { signal?: AbortSignal }) => {
     const kuyruk = rotalar[yolu(url)];
     const y: Yanit = kuyruk && kuyruk.length ? (kuyruk.length > 1 ? kuyruk.shift()! : kuyruk[0]) : basari({});
@@ -405,19 +402,6 @@ describe("Plan rozetleri", () => {
     const u = await modulAc(T("ai.modul.yuzAgrisi.ad"));
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gorsel.gercekZamanliEtiket"))); });
     expect(mockToast).not.toHaveBeenCalled();
-  });
-
-  it("KRİTİK: eklentisiz araştırmacıda 'eklenti' rozeti ARAŞTIRMA plan penceresini açar; Kapat kapatır", async () => {
-    mockKip = "researcher";
-    mockArastirma = false;
-    const u = render(<AiHubScreen />);
-    await bosalt(5);
-    expect(u.queryByTestId("upgrade-modal")).toBeNull();
-    await act(async () => { fireEvent.press(u.getAllByLabelText(T("ai.hub.eklentiGerekli"))[0]); });
-    expect(u.getByTestId("upgrade-modal")).toBeTruthy();
-    expect(u.getByText(T("kabuk.planModal.arastirma.aciklama"))).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByLabelText(T("ortak.kapat"))); });
-    expect(u.queryByTestId("upgrade-modal")).toBeNull();
   });
 });
 

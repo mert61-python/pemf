@@ -31,6 +31,8 @@ import { RouteKey } from "@/types/domain";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAuth } from "@/context/AuthContext";
 import { canAccess, varsayilanRota } from "@/config/access";
+import { MODULE_OF_ROUTE } from "@/config/moduleCatalog";
+import { useLock } from "@/hooks/useLock";
 import { useLiveData } from "@/context/LiveDataContext";
 import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
@@ -308,6 +310,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   }, [showToast, t]);
 
   const navItems = allNavItems.filter(item => canAccess(userMode, item.key));
+  // Y839: kapalı modülün satırı gizlenmez; gri + kilit durur, basınca nedeni söylenir.
+  const lockOf = useLock();
+  const routeLock = (key: RouteKey) => {
+    const module = MODULE_OF_ROUTE[key];
+    return module ? lockOf({ module }) : null;
+  };
   const [showMore, setShowMore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   // UX-072: kenar çubuğu / ray = ANA öğeler + açılır "Daha fazla"; etkin ekran "Daha fazla"nın içindeyse grup AÇIK çizilir (nerede olduğu görünsün).
@@ -529,6 +537,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
                 nested
+                locked={routeLock(item.key)}
                 onPress={() => onRouteChange(item.key)}
                 testID={`menu-${item.key}`}
               />
@@ -762,6 +771,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               selected={activeRoute === item.key}
               selectable
               current={activeRoute === item.key}
+              locked={routeLock(item.key)}
               onPress={() => { openRoute(item.key); setShowMore(false); }}
               testID={`menu-${item.key}`}
             />

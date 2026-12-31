@@ -33,6 +33,7 @@ import { TourRecommend } from "@/tutorial/TourRecommend";
 import { bolumleriKaydet } from "@/tutorial/sections";
 import { LeaveGuard } from "@/hooks/useBackKey";
 import { useNoticeTap } from "@/hooks/useNoticeTap";
+import { useOpenRoute } from "@/hooks/useOpenRoute";
 import { forgetDeviceData, onDeviceDataForgotten } from "@/services/deviceData";
 import { clearReportCache } from "@/services/reportCache";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
@@ -149,6 +150,7 @@ function MainRouter() {
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
   const goTo = useCallback((route: RouteKey) => { markScreenChange(); setActiveRoute(route); }, []);
+  const openRoute = useOpenRoute(activeRoute, setActiveRoute);
   // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
   // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
   const [istekNesli, setIstekNesli] = useState(0);
@@ -171,7 +173,7 @@ function MainRouter() {
   // Sabit bıraksaydık pet_owner erişemediği bir rotaya düşer ve BOŞ EKRAN görürdü.
   const acilis = varsayilanRota(userMode);
   const effectiveRoute =
-    activeRoute && canAccess(userMode, activeRoute) ? activeRoute : acilis;
+    openRoute && canAccess(userMode, openRoute) ? openRoute : acilis;
 
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (

@@ -128,3 +128,17 @@ it("Kaydet / İptal / X; klavyede son kutu kaydeder; kaydedilirken Kaydet kapal�
   fireEvent.press(v.getByText("Kaydet"));
   expect(onSubmit).toHaveBeenCalledTimes(2);
 });
+
+it("klavyenin «ileri» tuşu: sonraki kutu çizili değilse (hazır seçenekli alan) ne kaydeder ne hata verir; çiziliyse oraya geçer", () => {
+  const u = render(<Form />);
+  const input = (label: string) => u.UNSAFE_getAllByType(TextInput).find((n: { props: { accessibilityLabel?: string } }) => n.props.accessibilityLabel === label)!;
+  const { focus } = input("Yaş").instance as { focus: jest.Mock };
+  focus.mockClear();
+  fireEvent(input("Yaş"), "submitEditing");
+  expect(focus).toHaveBeenCalledTimes(1);
+  u.unmount();
+  const only = render(<PatientForm title="Yeni" fields={[FIELDS[0], FIELDS[1]]} values={EMPTY} errors={{}} onChange={jest.fn()} ageUnit="yil" onAgeUnit={jest.fn()}
+    otherOpen={null} onOther={jest.fn()} inputs={{ current: {} }} saving={false} submitLabel="Kaydet" onSubmit={onSubmit} onCancel={onCancel} />);
+  fireEvent(only.getByPlaceholderText("örn. Mia"), "submitEditing");
+  expect(onSubmit).not.toHaveBeenCalled();
+});

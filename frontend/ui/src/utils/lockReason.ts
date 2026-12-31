@@ -5,7 +5,8 @@
  * parça. Metin ne yapılacağını söyler; fiyat ve satış sözü yazmaz.
  */
 import type { TFunction } from "i18next";
-import { MODULE_OF_PART, moduleName, partName, roleName, type ModuleId, type PermissionId } from "@/config/moduleCatalog";
+import type { HedefModeli } from "@/components/domain/aiProProfiles";
+import { MODULE_OF_AI_PRO, MODULE_OF_PART, PART_OF_AI_PRO, moduleName, partName, roleName, type ModuleId, type PermissionId } from "@/config/moduleCatalog";
 import type { AccessInfo, AccessRefusal } from "@/services/accessInfo";
 import { tarihMetni } from "@/utils/dateFormat";
 
@@ -15,6 +16,9 @@ export interface LockAsk {
   part?: string | null;
   permission?: PermissionId;
 }
+
+/** AI Pro hedefinin sorusu: petri ve fantom kendi parçasını, kedi modülün bütününü sorar. */
+export const aiProAsk = (model: HedefModeli): LockAsk => ({ module: MODULE_OF_AI_PRO[model], part: PART_OF_AI_PRO[model] });
 
 /** Bu öğe kapalı mı, neden? `view` yoksa (kilit kapalı, bilgi gelmedi, tanıtım) → `null` = açık. */
 export function lockReason(ask: LockAsk, view: AccessInfo | null): AccessRefusal | null {

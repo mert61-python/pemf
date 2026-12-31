@@ -18,8 +18,9 @@ export interface TabItem<K extends string> {
   /** Sesli okumada etiketten farklı ad; verilmezse etiket. */
   accessibilityLabel?: string;
   disabled?: boolean;
-  /** Bu hesapta kapalı: gri + kilit simgesi; basınca sekme açılmaz, nedeni söylenir. */
+  /** Bu hesapta kapalı: gri + kilit simgesi; basınca sekme açılmaz, nedeni söylenir. `opens` ise (eski sonuçlar, süren iş) yine açılır. */
   locked?: LockedItem | null;
+  opens?: boolean;
   testID?: string;
 }
 
@@ -55,7 +56,7 @@ export function Tabs<K extends string>({ items, value, onChange, label: barLabel
   }, [keepFocus]);
   return (
     <View style={s.bar} accessibilityRole="tablist" accessibilityLabel={barLabel} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={testID}>
-      {items.map(({ key, label, shortLabel, icon, disabled, locked, accessibilityLabel = label, testID: id }) => {
+      {items.map(({ key, label, shortLabel, icon, disabled, locked, opens, accessibilityLabel = label, testID: id }) => {
         const selected = key === value;
         const symbol = locked ? <Lock /> : icon;
         return (
@@ -63,7 +64,7 @@ export function Tabs<K extends string>({ items, value, onChange, label: barLabel
             key={key}
             ref={selected ? selectedTab : undefined}
             style={[s.tab, stacked && (oneRow ? s.stacked : s.stackedHalf), selected && s.tabSelected]}
-            onPress={locked ? locked.explain : () => onChange(key)}
+            onPress={locked && !opens ? locked.explain : () => onChange(key)}
             disabled={disabled}
             accessibilityRole="tab"
             accessibilityLabel={locked ? locked.named(accessibilityLabel) : accessibilityLabel}

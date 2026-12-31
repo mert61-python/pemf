@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/Badge";
 import { type HedefModeli, modelProfili } from "@/components/domain/aiProProfiles";
 import { useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -34,6 +35,7 @@ export function ModelChoiceCards({
   kilitli = false,
   kilitNedeni = "",
   kurulum = {},
+  locks,
   arastirmaAcik = null,
   fantomAcik = null,
   compact = false,
@@ -47,6 +49,8 @@ export function ModelChoiceCards({
   kilitNedeni?: string;
   /** null = envanter henüz okunmadı (BG73). */
   kurulum?: Partial<Record<HedefModeli, KurulumDurumu>> | null;
+  /** Bu hesapta kapalı hedefler: gri + kilit, basınca seçilmez, nedeni söylenir. */
+  locks?: Partial<Record<HedefModeli, LockedItem | null>>;
   /** `arastirmaAiProAcik`: null = bilinmiyor (eski sunucu / durum okunamadı). */
   arastirmaAcik?: boolean | null;
   /** `arastirmaAiProFantomAcik` (FK1b · Y422: yeni backend hep true): null = bilinmiyor (eski sunucu) → `arastirmaAcik`. */
@@ -106,23 +110,25 @@ export function ModelChoiceCards({
           // BG73: yanıt gelmeden "okunamadı" denmez — null = henüz okunuyor
           const durum = kurulum ? (kurulum[m] ?? "bilinmiyor") : "okunuyor";
           const eksik = durum === "eksik";
+          const locked = locks?.[m];
+          const name = `${baslik}: ${aciklama}`;
           return (
             <Pressable
               key={m}
-              style={[s.card, secim && s.cardSelected, eksik && s.cardOff]}
-              onPress={() => (kilitli ? setNedenGorunur(true) : onSec(m))}
-              disabled={eksik}
+              style={[s.card, secim && s.cardSelected, (eksik || locked) && s.cardOff]}
+              onPress={() => (kilitli ? setNedenGorunur(true) : locked ? locked.explain() : onSec(m))}
+              disabled={eksik && !locked}
               accessibilityRole="button"
-              accessibilityLabel={`${baslik}: ${aciklama}`}
+              accessibilityLabel={locked ? locked.named(name) : name}
               // UX-092: kilitli kart dokunulabilir (nedeni gösterir) — RN `disabled` erişilebilirlik durumunu ezer; ekran okuyucu kilidi
               // ipucundan duyar (görünür neden dokununca).
-              accessibilityHint={kilitli && kilitNedeni ? kilitNedeni : undefined}
-              accessibilityState={{ selected: secim, disabled: eksik }}
+              accessibilityHint={kilitli && kilitNedeni ? kilitNedeni : locked?.text}
+              accessibilityState={{ selected: secim, disabled: eksik && !locked }}
             >
               <View style={s.titleRow}>
-                <Icon color={secim ? colors.accent : colors.textSecondary} size={s.icon.width} />
-                <Text style={[s.title, eksik && s.titleOff]}>{baslik}</Text>
-                {kilitli ? <Lock color={colors.textTertiary} size={s.icon.width} /> : null}
+                <Icon color={locked ? colors.textTertiary : secim ? colors.accent : colors.textSecondary} size={s.icon.width} />
+                <Text style={[s.title, (eksik || locked) && s.titleOff]}>{baslik}</Text>
+                {kilitli || locked ? <Lock color={colors.textTertiary} size={s.icon.width} /> : null}
               </View>
               <Text style={s.description}>{aciklama}</Text>
               <View style={s.badges}>

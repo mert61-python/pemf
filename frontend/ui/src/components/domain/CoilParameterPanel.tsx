@@ -13,6 +13,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import { screenJustChanged, withinTapGuard } from "@/hooks/useTapGuard";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
@@ -460,6 +461,7 @@ export function CoilParameterPanel({
   /* ⚠️ ETİKET DURUMA GÖRE (sahip isteği 2026-09-11): bobin ÇALIŞIRKEN bu düğme güncellemedir, bobin yeniden başlamaz → "Uygula".
      DURDURMA ASLA KİLİTLENMEZ (D1.82 · Y47): telemetri kaybında bobin "çalışmıyor" görünse de, kendi START isteği uçuştayken de basılır;
      durdurma komutu idempotenttir. Boştayken küçük simge, çalışırken adıyla. */
+  const seansKilidi = useLock()({ module: "seans", permission: "session.start" });
   const dugmeler = (
     <View style={[s.actions, !running && s.actionsIdle]}>
       {usesBulkValues ? null : (
@@ -471,6 +473,7 @@ export function CoilParameterPanel({
           accessibilityHint={disabled ? kilitNedeni : latchReason}
           onPress={() => void sendCommand(true)}
           disabled={isDisabled || loading || latchReason !== undefined}
+          locked={running ? null : seansKilidi}
         />
       )}
       {running ? (

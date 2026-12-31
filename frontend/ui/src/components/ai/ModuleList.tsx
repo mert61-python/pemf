@@ -2,7 +2,6 @@
 /** Analiz seçimi (tasarım s. 41, 95; telefon s. 141, 152): geniş ekranda kart ızgarası, telefonda tek panelde liste satırları. Ad hiçbir ende kesilmez. */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronRight, Lock, type LucideIcon } from "lucide-react-native";
-import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import type { LockedItem } from "@/hooks/useLock";
@@ -18,8 +17,6 @@ export interface ModuleItem<K extends string> {
   desc: string;
   icon: LucideIcon;
   accessibilityLabel?: string;
-  /** Kilitliyse kilide basınca ne olacağı. */
-  lock?: { label: string; accessibilityLabel: string; onPress: () => void };
   /** Bu hesapta kapalı: gri + kilit simgesi. `opens` ise eski sonuçlar için yine açılır, değilse basınca nedeni söylenir. */
   locked?: LockedItem | null;
   opens?: boolean;
@@ -29,9 +26,6 @@ export function ModuleList<K extends string>({ items, columns, hint, onOpen, tes
   const s = useDesignStyles(createStyles);
   const { phone, space } = useDesign();
   const { contentWidth } = useResponsive();
-  const lockButton = (lock: ModuleItem<K>["lock"]) =>
-    lock ? <Button variant="secondary" size="sm" label={lock.label} accessibilityLabel={lock.accessibilityLabel} icon={<Lock />} onPress={lock.onPress} /> : undefined;
-
   const press = ({ id, locked, opens }: ModuleItem<K>) => (locked && !opens ? locked.explain() : onOpen(id));
   const nameOf = ({ label, accessibilityLabel = label, locked }: ModuleItem<K>) => (locked ? locked.named(accessibilityLabel) : accessibilityLabel);
 
@@ -42,7 +36,7 @@ export function ModuleList<K extends string>({ items, columns, hint, onOpen, tes
           {items.map((item) => (
             <ListRow
               key={item.id} title={item.label} subtitle={item.desc} icon={<item.icon />} chevron locked={!!item.locked} onPress={() => press(item)}
-              accessibilityLabel={nameOf(item)} accessibilityHint={item.locked?.text} trailing={lockButton(item.lock)}
+              accessibilityLabel={nameOf(item)} accessibilityHint={item.locked?.text}
             />
           ))}
         </List>
@@ -64,7 +58,6 @@ export function ModuleList<K extends string>({ items, columns, hint, onOpen, tes
               </View>
               {item.locked ? <Lock color={colors.textTertiary} size={s.icon.width} /> : <ChevronRight color={colors.textTertiary} size={s.icon.width} />}
             </Pressable>
-            {lockButton(item.lock)}
           </View>
         </View>
       ))}

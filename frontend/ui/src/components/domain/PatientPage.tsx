@@ -27,6 +27,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { seansDurumTonu } from "@/utils/sessionTone";
@@ -161,6 +162,7 @@ export function PatientPage({
   const seansAdi = (x: any): string =>
     [seansTarihi(x), seansDurumTonu(x.session_status) === "iyi" ? "" : statusEtiketi(x.session_status, x.durdurma_nedeni, x.kapanis_nedeni)].filter(Boolean).join(" · ");
 
+  const lockOf = useLock();
   const baslik = (
     <View style={s.header}>
       <View style={s.identity}>
@@ -171,10 +173,10 @@ export function PatientPage({
         </View>
       </View>
       <View style={s.headerActions}>
-        <IconButton label={t("hasta.liste.duzenleEtiketi", { name: ad })} onPress={onDuzenle} testID="hasta-sayfasi-duzenle">
+        <IconButton label={t("hasta.liste.duzenleEtiketi", { name: ad })} onPress={onDuzenle} locked={lockOf({ permission: "patient.write" })} testID="hasta-sayfasi-duzenle">
           <Pencil color={colors.text} size={s.actionIcon.width} />
         </IconButton>
-        <IconButton label={t("hasta.liste.silEtiketi", { name: ad })} onPress={onSil} testID="hasta-sayfasi-sil">
+        <IconButton label={t("hasta.liste.silEtiketi", { name: ad })} onPress={onSil} locked={lockOf({ permission: "record.delete" })} testID="hasta-sayfasi-sil">
           <Trash2 color={colors.text} size={s.actionIcon.width} />
         </IconButton>
         <CloseButton onPress={onClose} testID="hasta-sayfasi-kapat" />

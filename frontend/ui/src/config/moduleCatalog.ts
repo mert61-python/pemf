@@ -6,6 +6,7 @@
  */
 import type { TFunction } from "i18next";
 import type { HedefModeli } from "@/components/domain/aiProProfiles";
+import type { RouteKey } from "@/types/domain";
 
 export const MODULE_IDS = ["seans", "ai-pro-kedi", "on-degerlendirme", "klinik-goruntu", "petri-fantom", "bobrek", "yara", "simulasyon"] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -42,6 +43,9 @@ export const MODULE_OF_ANALYSIS: Readonly<Record<string, ModuleId>> = {
   kidney_disease: "bobrek",
   cell_scratch: "yara",
 };
+
+/** Bütünü tek modül olan ekran → modülü. Öteki ekranların içinde ayrı ayrı kilitlenen öğeler vardır, kendileri hep açılır. */
+export const MODULE_OF_ROUTE: Readonly<Partial<Record<RouteKey, ModuleId>>> = { simulator: "simulasyon" };
 
 /** AI Pro hedef modeli → modül. */
 export const MODULE_OF_AI_PRO: Readonly<Record<HedefModeli, ModuleId>> = { kedi: "ai-pro-kedi", petri: "petri-fantom", fantom: "petri-fantom" };

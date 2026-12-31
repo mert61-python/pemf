@@ -238,8 +238,8 @@ export function aiHataMesaji(e: unknown, varsayilan = i18n.t("ortak.hata.agSunuc
 // Entitlement (abonelik tier/eklenti) header'ları — EntitlementContext günceller; backend
 // tier-enforcement (PEMF_TIER_ENFORCED) AÇIKKEN kullanılır. Kapalıyken backend yok sayar (zararsız).
 let _entitlementHeaders: Record<string, string> = {};
-export function setEntitlementHeaders(tier: string | null, addons: string[] = []): void {
-  _entitlementHeaders = tier ? { "X-PEMF-Tier": tier, "X-PEMF-Addons": addons.join(",") } : {};
+export function setEntitlementHeaders(tier: string | null): void {
+  _entitlementHeaders = tier ? { "X-PEMF-Tier": tier } : {};
 }
 
 /**

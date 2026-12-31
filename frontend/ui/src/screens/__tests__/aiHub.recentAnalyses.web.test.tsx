@@ -42,7 +42,6 @@ jest.mock("@/hooks/useResponsive", () => {
   const gercek = jest.requireActual("@/hooks/useResponsive");
   return { ...gercek, useResponsive: () => ({ ...gercek.useResponsive(), isCompact: false, width: 1440, height: 900, contentWidth: 1100, shellKind: "sidebar" }) };
 });
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),
