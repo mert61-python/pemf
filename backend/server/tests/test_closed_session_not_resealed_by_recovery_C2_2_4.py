@@ -29,6 +29,8 @@ BEKLENEN = {
     "iptal:surus-oncesi-durdurma": "cancelled",
     "ai-pro-kesinti": "interrupted",
     "ai-devralma": "interrupted",
+    "seans-devralma": "interrupted",  # 2.4.5 Y844: tek başına sürülen bobinin kaydını seans devraldı
+    "tekil-durdurma": "stopped",  # 2.4.5 Y844: bobin süresi dolmadan durduruldu
     "ai-pro-elle-kesinti": "interrupted",  # GI3 GB-B3: AI Pro durdurma ucu AI seansı yokken süren elle seansı durdurdu
     "kapanis": "interrupted",
     "ai-pro-durdurma": "stopped",  # ODD B-4 (ODK-B 18-11): operatörün elle durdurması — eskiden "completed"
@@ -42,19 +44,23 @@ def _onekler():
     fn = next(n for n in ast.walk(agac) if isinstance(n, ast.FunctionDef) and n.name == "_finalize_session_db")
     return sorted(
         {
-            n.test.args[0].value
+            onek
             for n in ast.walk(fn)
             if isinstance(n, ast.If)
             and isinstance(n.test, ast.Call)
             and getattr(n.test.func, "attr", "") == "startswith"
             and getattr(n.test.func.value, "id", "") == "_sebep"
+            for deger in [ast.literal_eval(n.test.args[0])]  # tek önek ya da önek demeti
+            for onek in ([deger] if isinstance(deger, str) else deger)
         }
     )
 
 
 def test_KRITIK_onek_tablosunun_HER_onekinin_kurtarma_kolu_VAR():
     onekler = _onekler()
-    assert len(onekler) >= 6, f"araç: önek tablosu okunamadı ({onekler})"
+    assert len(onekler) >= 6 and {"ai-devralma", "seans-devralma"} <= set(onekler), (
+        f"araç: önek tablosu okunamadı ({onekler})"
+    )
     kolsuz = [o for o in onekler if not any(s.startswith(o) for s in BEKLENEN)]
     assert not kolsuz, f"kurtarma kolu OLMAYAN sebep öneki: {kolsuz} — BEKLENEN'e ekleyin"
 

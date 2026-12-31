@@ -468,18 +468,22 @@ def test_shutdown_HER_adim_PATLASA_da_hepsi_denenir_ve_loglanir(kapanis, monkeyp
     assert h.metinler(logging.INFO)[-1] == "PEMF backend service stopped"
 
 
-def test_shutdown_seans_PASIFE_ALINAMAZSA_kayit_kapatilmaz_STOP_yine_verilir(kapanis, kayitli_thread):
-    """Seans pasife alma istisna atarsa → ERROR; seans kaydı kapatma ÇAĞRILMAZ (anlık yok), STM STOP yine verilir."""
+def test_shutdown_seans_PASIFE_ALINAMAZSA_seans_kaydi_kapatilmaz_STOP_yine_verilir(kapanis, kayitli_thread):
+    """Seans pasife alma istisna atarsa → ERROR; seansın görüntüsü olmadığı için yalnız tek başına sürülen bobinlerin kaydı kapanır (Y844),
+    o da STOP'tan sonra."""
+    gelen = []
 
     def _patla():
         raise RuntimeError("seans kilidi")
 
     api = _sahte_api(
-        kapanis.sira, kapanis_seansi_pasife_al=_patla, kapanis_seans_kaydini_kapat=kapanis.adim("kayit_kapat")
+        kapanis.sira,
+        kapanis_seansi_pasife_al=_patla,
+        kapanis_seans_kaydini_kapat=lambda anlik: gelen.append((anlik, list(kapanis.sira))),
     )
     lg, h = _gunlukcu("kapanis_pasif")
     bs._shutdown(lg, api, kapanis.cekirdek, kapanis.veriyolu)
-    assert "kayit_kapat" not in kapanis.sira and kapanis.sira[0] == "stop_all"
+    assert gelen == [(None, ["stop_all"])]
     assert h.metinler(logging.ERROR) == ["Kapanista aktif seans pasife alinamadi (durdurma SURUYOR)"]
 
 
