@@ -3,6 +3,8 @@
 /* Dokunmatik ekranda tuvaller sayfa kaydırmayı kilitlemez; döndürülen iki sahne yatay sürüklemeyi alır. */
 canvas { touch-action: auto; }
 #cat-scene, #plot { touch-action: pan-y; }
+/* Parmakla pencereye dosya bırakılamaz; dosya «Dosya aç…» düğmesiyle açılır. */
+@media (pointer: coarse) { .drop-hint { display: none; } }
 
 #studio-notice { margin: 0; padding: 8px 16px; text-align: center; font-size: .87rem; color: #ffd9a8; background: #2b2417; border-bottom: 1px solid #55441f; }
 #studio-credit { padding: 14px 16px 18px; text-align: center; color: var(--muted); font-size: .8rem; }

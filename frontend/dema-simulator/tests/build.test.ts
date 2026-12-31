@@ -1,6 +1,6 @@
 /** Derleme kapısı: hocanın dosyaları değişmemiş, yamalar tutuyor, her ekran metni sözlükte, ürüne girmeyecek bağlantı kalmamış. */
 import assert from "node:assert/strict";
-import { appendFileSync, cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -124,6 +124,13 @@ test("3B kedi telefonda bembeyaz çizilmez: yüzey dikmesi 16 bitlik parça göl
     near(shaded, normal.map((part) => part / size));
   }
   assert.deepEqual(shadedNormal([0, 0, 0]), [0, 0, 0]); // kafes çizgileri: parça gölgelendiricisi sıfırı kendisi karşılar
+});
+
+test("«dosyayı bu pencereye bırakabilirsiniz» kutusu yalnız dokunmatik ekranda gizlenir; metin sayfada durur", () => {
+  const css = readFileSync("src/studio.css", "utf8"), coarse = /@media \(pointer: coarse\) \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g;
+  assert.match([...css.matchAll(coarse)].map(([, rules]) => rules).join(""), /\.drop-hint \{ display: none; \}/);
+  assert.doesNotMatch(css.replace(coarse, ""), /drop-hint/);
+  assert.match(text("index.html"), /<p class="drop-hint">Bir <code>\.pemf\.json<\/code> dosyasını/);
 });
 
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
