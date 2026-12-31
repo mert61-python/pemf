@@ -190,6 +190,24 @@ def _cell_import():
         ) from e
 
 
+def _zero_subnormal_weights(model) -> int:
+    """`model`in olağan aralığın altındaki (|w| < 1,18e-38) ağırlıklarını sıfırlar → kaç tane olduğu.
+
+    ÖLÇÜLDÜ (31-12): CPN'in 228 milyon ağırlığının %43'ü böyle; öteki modellerde yok. Intel işlemci bu sayılarla işlemi yavaş yoldan
+    yapar: aynı evrişim Xeon 6973P-C'de 1,27 yerine 119,8 sn, sıfırlanınca 1,22 sn (AMD'de 1x1 evrişim ~%50 yavaş). Sonuca etkisi
+    en çok 6e-8: iki deneme görüntüsünde hücre sayısı ve kapanma birebir aynı."""
+    import torch
+
+    found = 0
+    with torch.no_grad():
+        for tensor in (*model.parameters(), *model.buffers()):
+            if tensor.is_floating_point():
+                subnormal = (tensor != 0) & (tensor.abs() < torch.finfo(tensor.dtype).tiny)
+                found += int(subnormal.sum())
+                tensor.masked_fill_(subnormal, 0)
+    return found
+
+
 # ============================================================
 # PREDICTOR
 # ============================================================
@@ -238,6 +256,7 @@ class CellSegmentationPredictor:
                 nms_thresh=nms_thresh,
                 samples=samples,
             )
+        _zero_subnormal_weights(self.cpn.model)
         # tile parametrelerini sabitle
         self.cpn.tile_size = TILE_SIZE
         self.cpn.overlap = OVERLAP

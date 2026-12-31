@@ -14,7 +14,7 @@
 > **2.4.2 ya da daha eski bir sürümden geçiyorsanız:** daha önce düzenlediğiniz hasta kartlarını kontrol edin, silinmiş bilgi olabilir (ayrıntı 2.4.3 bölümünde);
 > cihaz Wi-Fi'sinin parolası da bir kez değişir.
 >
-> **Henüz denenmeyenler:** bu sürüm testlerde ve sanal kartla denendi; gerçek kart, kabin bilgisayarı ve gerçek telefonla denenmedi. Seans boyunca cihazın başından ayrılmayın.
+> **Henüz denenmeyenler:** bu sürüm testlerde, sanal kartla ve bir Android telefonda denendi; gerçek kart ve kabin bilgisayarıyla denenmedi. Seans boyunca cihazın başından ayrılmayın.
 
 **Simülasyon sekmesi (PEMF / DEMA Studio)**
 
@@ -79,6 +79,7 @@
 - Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
 - Vazgeçilen analiz, bilgisayar o an yavaşlasa da "Analiz hazır" haberi göndermez ve jeton düşürmez.
+- Yara kapanma analizi Intel işlemcili bilgisayarlarda kat kat yavaş sürebiliyordu; düzeltildi, sonuçlar aynı.
 
 **Hastalar, geçmiş ve raporlar**
 

@@ -81,6 +81,7 @@ def _analizler():
         yol = GIRDI / ad
         assert yol.exists(), f"test girdisi eksik: {yol}"
         cikti[ad] = m.scratch_analiz(str(yol), scratch_yonu="dikey", pixel_mm=0.0016)
+    cikti["kalan_asiri_kucuk_agirlik"] = m._zero_subnormal_weights(m._PREDICTOR_CACHE["cpn"].cpn.model)
     return cikti
 
 
@@ -105,6 +106,11 @@ def test_KRITIK_gercek_model_referans_TOLERANSLI(sonuclar):
         assert abs(mg - ref["mean_gap_um"]) <= ref["mean_gap_um"] * 0.05, (
             f"{ad}: ort. gap {mg}µm — referans {ref['mean_gap_um']}µm ±%5 dışında"
         )
+
+
+def test_loaded_model_has_no_subnormal_weight_left(sonuclar):
+    """Dosyada 99 milyon tane var; biri bile kalırsa Intel işlemcide analiz kat kat yavaşlar."""
+    assert sonuclar["kalan_asiri_kucuk_agirlik"] == 0
 
 
 def test_KRITIK_gercek_model_24h_daha_kapali(sonuclar):
