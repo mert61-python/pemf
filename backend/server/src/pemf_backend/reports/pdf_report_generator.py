@@ -952,7 +952,7 @@ class PDFReportGenerator:
             saniye=_seans_saniyesi(details),
         )
 
-        session_table = _tablo(rows, colWidths=[4 * cm, 6 * cm])
+        session_table = _tablo(self._uzunlari_sar(rows, 9, 6 * cm), colWidths=[4 * cm, 6 * cm])
         session_table.setStyle(
             TableStyle(
                 [
@@ -1441,7 +1441,9 @@ class PDFReportGenerator:
         ilk_sutun = max(
             [3 * cm] + [pdfmetrics.stringWidth(s[0], kalin, 11) + self._HUCRE_DOLGUSU for s in patient_info]
         )
-        patient_table = _tablo(patient_info, colWidths=[ilk_sutun, 7 * cm])
+        # Izgarasız tablo ortadadır: sağdaki boşluk sayfanın kenar boşluğuna kadar yazı taşır, ötesi kesiliyordu.
+        sagda = (17 * cm - ilk_sutun - 7 * cm) / 2
+        patient_table = _tablo(self._uzunlari_sar(patient_info, 11, 7 * cm + sagda), colWidths=[ilk_sutun, 7 * cm])
         patient_table.setStyle(
             TableStyle(
                 [
@@ -1456,6 +1458,18 @@ class PDFReportGenerator:
 
         story.append(patient_table)
         story.append(Spacer(1, 20))
+
+    def _uzunlari_sar(self, satirlar, punto: int, en: float) -> list:
+        """İki sütunlu bilgi tablosunda `en`e sığmayan değer alt satıra iner (uzun hasta adı hücreden taşıp sayfa kenarında kesiliyordu)."""
+        yazi = getattr(self, 'unicode_font', 'Helvetica')
+        stil = ParagraphStyle('BilgiDegeri', fontName=yazi, fontSize=punto, leading=punto * 1.2)
+        return [
+            [etiket, Paragraph(_esc(deger), stil)]
+            if isinstance(deger, str)
+            and pdfmetrics.stringWidth(_basilabilir(deger), yazi, punto) + self._HUCRE_DOLGUSU > en
+            else [etiket, deger]
+            for etiket, deger in satirlar
+        ]
 
     def _add_patient_statistics(self, story, sessions, kitle: str = profil.VETERINER):
         """Hasta istatistiklerini ekle (INC-E-36: araştırma kaydında başlık "ÖRNEK İSTATİSTİKLERİ"; BG43: hayvan sahibinde "HAYVANIN …")."""
