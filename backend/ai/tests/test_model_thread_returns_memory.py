@@ -6,6 +6,7 @@ import contextvars
 import subprocess
 import sys
 import threading
+import time
 import types
 import weakref
 
@@ -43,7 +44,12 @@ def test_every_job_runs_in_the_same_thread_with_the_callers_context():
     assert len(set(seen)) == 1 and seen[0][0] != threading.get_ident() and seen[0][1:] == (True, "en")
 
 
-def test_first_jobs_that_arrive_together_open_one_thread():
+def test_first_jobs_that_arrive_together_open_one_thread(monkeypatch):
+    def _slow(**kw):
+        time.sleep(0.05)
+        return threading.Thread(**kw)
+
+    monkeypatch.setattr(model_thread, "threading", types.SimpleNamespace(**{**vars(threading), "Thread": _slow}))
     t, gate, seen = ModelThread("model"), threading.Barrier(6), []
 
     def ask():
