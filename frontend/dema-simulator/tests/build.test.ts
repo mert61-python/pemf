@@ -12,6 +12,7 @@ import { createScene } from "../src/scene";
 import { applyPatches, EXPECTED, EXPECTED_IDS, PATCHES } from "../tools/patches";
 import { assemble, checkLinks, checkSums, untranslated } from "../tools/studio-plugin";
 import { scanHtml, scanScript, translateScript } from "../tools/texts";
+import { same } from "./same";
 
 const root = process.cwd();
 const files = assemble(root);
@@ -185,5 +186,5 @@ test("KRİTİK: kayıt dosyası kedinin ölçüsünü taşır; bozuk ölçülü 
 test("sahne: her kedinin alanı ve gövdesi kendi anahtarıyla saklanır; sunucunun okuyacağı ağ pakettedir", () => {
   const scene = text("cat-scene.mjs");
   for (const line of ["scenes[slot].torus === torus && scenes[slot].own === own) return", "(own && `|${own}`)", "scenarioFields({ placement, cat: scenario.cat })", "studioScene.cat = next.cat"]) assert.ok(scene.includes(line), line);
-  assert.deepEqual([files.get("unit-fields/cat-mesh.npz")], [readFileSync(path.join(root, "unit-fields/cat-mesh.npz"))]);
+  same(files.get("unit-fields/cat-mesh.npz"), readFileSync(path.join(root, "unit-fields/cat-mesh.npz")), "cat-mesh.npz");
 });

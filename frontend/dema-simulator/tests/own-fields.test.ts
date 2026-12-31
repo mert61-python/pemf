@@ -13,6 +13,7 @@ import { createScene, type Points, type Scenario, type Scene, scene as shared, t
 import { openOwnFields } from "../src/unit-fields";
 import * as formula from "../upstream/web/coil-field.mjs";
 import { catSurface } from "./cat-surface";
+import { same } from "./same";
 
 const load = (name: string) => JSON.parse(readFileSync(`upstream/model/${name}`, "utf8"));
 const cabinet = load("cabinet.json"), cat = load("cat-sphinx.json"), body = catSurface(cat), volume: Points = formula.bodyGrid(cat).points.slice(0, 300);
@@ -20,7 +21,6 @@ const coils = Array.from({ length: 7 }, () => ({ on: true, current: 1, phase: 0 
 const standard: Scenario = { placement: "coils", lower: "ring", coils }, own: Scenario = { ...standard, cat: { length: 26, weight: 3 } }, long: Scenario = { ...standard, cat: { length: 34, weight: 7 } };
 const file = (matches = true): UnitFields => ({ header: { conductivity: 0.3, points: { surface: body.points.length, volume: volume.length } }, matches: () => matches, magnitude: () => new Float64Array(3) });
 const settled = async (turns = 12) => { for (let i = 0; i < turns; i++) await new Promise((resolve) => setTimeout(resolve, 1)); };
-const flatten = (points: Points) => points.flat();
 
 function open(): Scene {
   const scene = createScene();
@@ -50,26 +50,26 @@ const QUICK = { settle: 1, poll: 1 };
 test("standart kedide hocanın noktaları olduğu gibi kalır; ölçülü kedide biçim ve kabindeki yer uygulanır", () => {
   const scene = open();
   scene.shown(long, standard, cabinet, body);
-  assert.equal(scene.catPoints(standard, body.points), body.points);
-  assert.equal(scene.catPoints({ ...standard, cat: { length: 30, weight: 4 } }, body.points), body.points, "standart ölçü yazılmış kedi standarttır");
-  assert.equal(scene.catNormals(standard, body), body.normals);
+  assert.ok(scene.catPoints(standard, body.points) === body.points);
+  assert.ok(scene.catPoints({ ...standard, cat: { length: 30, weight: 4 } }, body.points) === body.points, "standart ölçü yazılmış kedi standarttır");
+  assert.ok(scene.catNormals(standard, body) === body.normals);
   const { scale } = fitScale(long.cat!)!, lying = scene.catPoints(long, body.points), standing = scene.catPoints({ ...long, placement: "frame" }, body.points);
-  assert.deepEqual(lying, reshape(body.points, scale));
-  assert.equal(scene.catPoints(long, body.points), lying, "bir kez hesaplanır");
+  same(lying, reshape(body.points, scale));
+  assert.ok(scene.catPoints(long, body.points) === lying, "bir kez hesaplanır");
   const shift = standing[0][0] - lying[0][0];
   assert.ok(shift > 10, "kirişlerin üstünde öne alınır");
   assert.deepEqual(scene.cats.shape(long.cat), { scale, shift: [Math.round(shift), 0] });
-  assert.notDeepEqual(scene.catNormals(long, body), body.normals);
+  assert.ok(scene.catNormals(long, body).some((normal, i) => normal.some((value, k) => value !== body.normals[i][k])));
   assert.deepEqual([scene.catKey(standard), scene.catKey(long) !== scene.catKey(own), scene.cats.shape(undefined)], ["", true, null]);
   scene.cat = long.cat;
-  assert.deepEqual(flatten(scene.outline(body.points.slice(0, 48))), flatten(lying.slice(0, 48)));
+  same(scene.outline(body.points.slice(0, 48)), lying.slice(0, 48));
 });
 
 test("|B| ölçülü kedinin kendi noktalarında hesaplanır, |E| kendi dosyasından okunur", () => {
   shared.remember(body.points);
   shared.shown(own, null, cabinet, body);
   const moved = shared.catPoints(own, body.points), fields = unitFields(cabinet, "coils", moved), direct = formula.unitFields(cabinet, "coils", reshape(body.points, fitScale(own.cat!)!.scale));
-  fields.forEach((field, k) => assert.deepEqual(field, direct[k]));
+  fields.forEach((field, k) => same(field, direct[k], `bobin ${k}`));
   const asked: string[] = [], named = (name: string): UnitFields => ({ ...file(), magnitude: () => (asked.push(name), new Float64Array(3)) });
   shared.setFile(named("standart"));
   shared.ownFiles.set(shared.catKey(own), named("ölçülü"));
