@@ -17,9 +17,9 @@ on:
     # tam bu oldu: kapi ubuntu-24.04'te tarayiciyi acamiyordu ve kirmizi ancak ALAKASIZ bir
     # site degisikligiyle ortaya cikti). Bir isin CALISTIRDIGI her dosya tetikleyicisindedir.
     # GI3 · GB-C3: vitest esigi tools/ci/cov_baseline.json + tools/ci/diff_cov.py de (ci_contract.json `yollar` ile AYNI).
-    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py" ]
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py", "docs/CHANGELOG.md", "backend/server/src/pemf_backend/device/live_state.py" ]
   pull_request:
-    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py" ]
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py", "docs/CHANGELOG.md", "backend/server/src/pemf_backend/device/live_state.py" ]
   workflow_dispatch:
 
 concurrency:

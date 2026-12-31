@@ -372,3 +372,35 @@ def test_exemptions_are_still_needed():
         bulunan = [satirlar[i - 1] for i, _ in eski_yollar(rel, metin)]
         gereksiz = [p for p in parcalar if not any(p in s for s in bulunan)]
         assert not gereksiz, f"{rel}: muafiyet artık gerekmiyor: {gereksiz}"
+
+
+def test_claude_folder_shares_only_its_rule_file():
+    """`.claude/` artık izlenen klasör: kişisel ayar ve çalışma ağaçları herkese açık depoya eklenemez (KO-2)."""
+
+    def yutulur(yol: str) -> bool:
+        # core.excludesFile boş: kişinin kendi genel ayarı değil, deponun kuralı ölçülür
+        r = subprocess.run(["git", "-c", "core.excludesFile=", "check-ignore", "-q", "--no-index", yol], cwd=KOK)
+        assert r.returncode in (0, 1), f"git check-ignore koşmadı: {r.returncode}"
+        return r.returncode == 0
+
+    assert yutulur(".claude/settings.local.json") and yutulur(".claude/worktrees/x/a.py")
+    assert not yutulur(".claude/CLAUDE.md")
+
+
+def test_site_workflow_runs_when_a_file_its_tests_read_changes():
+    """Site testlerinin uygulama klasörü DIŞINDAN okuduğu her dosya iş akışının iki yol süzgecinde de durur (KO-1)."""
+    kaynak = KOK / "frontend/web/src"
+    okunan = set()
+    for p in [*kaynak.rglob("*.ts"), *kaynak.rglob("*.tsx")]:
+        for m in re.finditer(r"""from ['"]((?:\.\./)+[^'"]+)\?raw['"]""", p.read_text(encoding="utf-8")):
+            yol = posixpath.normpath(posixpath.join(p.parent.relative_to(KOK).as_posix(), m[1]))
+            if not yol.startswith("frontend/web/"):
+                okunan.add(yol)
+    assert "docs/CHANGELOG.md" in okunan, "tarama kör: sürüm geçmişini okuyan site testi bulunamadı"
+    suzgecler = re.findall(
+        r"(?m)^\s+paths: \[(.*)\]\s*$", (KOK / ".github/workflows/site.yml").read_text(encoding="utf-8")
+    )
+    assert len(suzgecler) == 2, "itme ve çekme isteği süzgeci bekleniyordu"
+    for s in suzgecler:
+        eksik = okunan - set(re.findall(r'"([^"]+)"', s))
+        assert not eksik, f"site.yml süzgecinde yok: {sorted(eksik)}"
