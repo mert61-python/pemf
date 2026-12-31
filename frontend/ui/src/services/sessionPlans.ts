@@ -9,7 +9,7 @@
 import { authHeaders } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { korunanFetch } from "@/services/plainHttpGate";
-import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/pairingState";
+import { receiveApiError } from "@/services/apiErrors";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { readNumber, sessionMinutes } from "@/utils/driveInputs";
 
@@ -79,7 +79,7 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
     });
     const veri: unknown = await yanit.json().catch(() => null);
     if (yanit.ok && valid((veri as T | null)?.[alan])) return { tamam: true, veri: veri as T };
-    if (eslesmemisYanitMi(yanit.status, veri)) eslesmeGerekli(); // LE1: eşleştirilmemiş telefon → rehber
+    receiveApiError(yanit, veri); // LE1: eşleştirilmemiş telefon → rehber
     return { tamam: false, hata: hataKodu(yanit.status, veri) };
   } catch {
     return { tamam: false, hata: "baglanti" }; // ağ yok / zaman aşımı / şifresiz genel adres (kapı kendi uyarısını verir)

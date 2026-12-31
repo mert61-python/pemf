@@ -7,7 +7,8 @@
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
 let mockPatient = 61000;
 const mockGo = jest.fn();
-jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+const mockShow = jest.fn();
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockShow }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, hasAiHub: mockMode !== "pet_owner" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => null }));
@@ -31,11 +32,12 @@ jest.mock("expo-image-picker", () => ({
 jest.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, manipulateAsync: jest.fn(async (uri: string) => ({ uri, base64: "QUJD" })) }));
 
 import React from "react";
-import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
+import { act, fireEvent, render, within, type RenderResult } from "@testing-library/react-native";
 import i18n from "i18next";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { give, Rights } from "@/context/__tests__/accessRig";
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { onRefusal } from "@/services/accessInfo";
 import { lockOf } from "@/services/__tests__/accessBody";
 import { setToastHandler } from "@/services/toastBridge";
 
@@ -127,6 +129,45 @@ it.each([["segmentasyon", "/ai/vision/segmentation"], ["kediOrgan", "/ai/vision/
   expect(toast).not.toHaveBeenCalled();
   await press(u, `${T("ai.gorsel.canliKamera")}, kilitli`);
   expect([toast.mock.calls.length, u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))]).toEqual([1, null]);
+});
+
+it.each<[string, Mode, string, string]>([
+  ["segmentasyon", "veterinarian", "/ai/vision/segmentation", "klinik-goruntu"], ["kediOrgan", "veterinarian", "/ai/vision/cat_organ", "klinik-goruntu"], ["petriKuyu", "researcher", "/ai/vision/em_petri", "petri-fantom"],
+])("KRİTİK (%s): canlı kareye erişim reddi gelirse döngü durur, neden BİR kez söylenir, yeni kare gitmez", async (key, mode, path, module) => {
+  mockMode = mode;
+  reply = (p) => (p === path ? [402, { detail: { code: "module_not_licensed", reason: "clinic_not_licensed", module } }] : [200, {}]);
+  const heard = jest.fn();
+  const stop = onRefusal(heard);
+  const u = await draw();
+  await open(u, T(`ai.modul.${key}.ad`));
+  await press(u, T("ai.gorsel.canliKamera"));
+  for (let i = 0; i < 4; i++) { await act(async () => { jest.advanceTimersByTime(1100); }); await flush(); }
+  expect(requests).toEqual([path]);
+  expect([...toast.mock.calls, ...mockShow.mock.calls].map((c) => c[0])).toEqual([expect.stringMatching(/kliniğinizde yok/)]);
+  expect(u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))).toBeNull();
+  expect(heard).toHaveBeenCalledTimes(1);
+  stop();
+});
+
+it("KARŞIT: canlı karede başka ret (422) döngüyü durdurmaz", async () => {
+  reply = (p) => (p === "/ai/vision/segmentation" ? [422, { detail: "Görüntü çok karanlık." }] : [200, {}]);
+  const u = await draw();
+  await open(u, T("ai.modul.segmentasyon.ad"));
+  await press(u, T("ai.gorsel.canliKamera"));
+  for (let i = 0; i < 3; i++) { await act(async () => { jest.advanceTimersByTime(1100); }); await flush(); }
+  expect(requests.length).toBeGreaterThan(1);
+  expect(u.getByLabelText(T("ai.gorsel.canliyiDurdur"))).toBeTruthy();
+});
+
+it("KRİTİK: sunucunun erişim reddi hata kutusunda kilitli düğmenin cümlesiyle yazar; genel öneri eklenmez", async () => {
+  reply = (p) => (p === "/ai/vision/thermal" ? [403, { detail: { code: "forbidden", permission: "analysis.run", message: "sunucunun kısa metni" } }] : [200, {}]);
+  const u = await draw();
+  await press(u, THERMAL);
+  await press(u, T("ai.ortak.galeridenSec"));
+  await press(u, `${THERMAL} — ${T("ai.fgs.analiziBaslat")}`);
+  const box = within(u.getByTestId("analiz-hata-kutusu"));
+  expect(box.getByText("Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden rolünüzü değiştirmesini isteyin.")).toBeTruthy();
+  expect(box.queryByText(T("ai.hataKutusu.neYapmali"))).toBeNull();
 });
 
 it("başarısız analizin [Tekrar dene] düğmesi de kilitlenir; hata kutusu kapatılabilir", async () => {

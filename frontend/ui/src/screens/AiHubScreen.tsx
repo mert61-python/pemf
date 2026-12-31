@@ -70,9 +70,10 @@ import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
 import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } from "@/services/apiClient";
-import { ANALYSIS_JOB, analysisErrorNoted, startJob } from "@/services/toastBridge";
+import { ANALYSIS_JOB, analysisErrorNoted, emitToast, startJob } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
+import { receiveApiError, REASON_HEADER, type ApiError } from "@/services/apiErrors";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
 import {
   CANLI_ASGARI_ARALIK_MS,
@@ -661,10 +662,12 @@ function VeterinerAra() {
 type AnalizHatasi = { hata: string; nedenli?: boolean; bildirildi?: boolean };
 /** Nedeni söyleyen yanıtlar: tablo dosyası uymuyor · dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
 const NEDENI_SOYLENEN = [400, 413, 415, 422, 429, 503, 507];
-/** Sunucunun reddi → hata. Ayrıntısı teknikse ya da yoksa çağıranın genel cümlesi yazılır ve öneri satırı kalır. */
-const sunucuHatasi = (durum: number, detay: unknown, varsayilan: string): AnalizHatasi => {
-  const neden = aiDetayCumlesi(detay, "");
-  return neden ? { hata: neden, nedenli: NEDENI_SOYLENEN.includes(durum) } : { hata: varsayilan };
+/** Sunucunun reddi → hata. Ayrıntısı teknikse ya da yoksa çağıranın genel cümlesi yazılır ve öneri satırı kalır. Erişim reddinin cümlesi ne
+ *  yapılacağını kendisi söyler. */
+const sunucuHatasi = ({ kind, status, text }: ApiError, varsayilan: string): AnalizHatasi => {
+  if (text && (kind === "access" || kind === "noRoute")) return { hata: text, nedenli: true };
+  const neden = aiDetayCumlesi(text, "");
+  return neden ? { hata: neden, nedenli: NEDENI_SOYLENEN.includes(status) } : { hata: varsayilan };
 };
 
 /** Sunucu yanıt vermedi (`apiPost`: zaman aşımı · ağ) ya da başarısız dedi. */
@@ -674,11 +677,17 @@ const yanitsizHata = (hata: string): AnalizHatasi => ({ hata, bildirildi: analys
 type EvYaniti = AnalizHatasi | { hata?: undefined; veri: AiResult; kayit: KayitSozu };
 
 /** BG41: sunucunun görüntü türü reddi ("Bu modül … bekliyor; … gri tonlamalı tıbbi görüntü (CT / röntgen …)") ev sahibine uzman dili —
- *  ne yapacağını söyleyen tek cümle. Sözleşme: sunucu kataloğunda `ai.alan.uyusmuyor` bu sözcüklerle başlar (kapı: aiHub.BG39_BG47). */
-const GORUNTU_TURU_REDDI = /^(Bu modül|This module)\b/;
-const evFotografHatasi = (durum: number, detay: unknown): AnalizHatasi =>
-  typeof detay === "string" && GORUNTU_TURU_REDDI.test(detay.trim()) ? { hata: i18n.t("ai.hayvanSahibi.renkliFotograf"), nedenli: true }
-    : sunucuHatasi(durum, detay, i18n.t("ai.hata.teshisSirasinda"));
+ *  ne yapacağını söyleyen tek cümle. Ret, sunucunun koduyla tanınır (`X-PEMF-Neden`). */
+const GORUNTU_TURU_KODU = "goruntu_turu";
+const evFotografHatasi = (error: ApiError): AnalizHatasi =>
+  error.code === GORUNTU_TURU_KODU ? { hata: i18n.t("ai.hayvanSahibi.renkliFotograf"), nedenli: true } : sunucuHatasi(error, i18n.t("ai.hata.teshisSirasinda"));
+
+/** Canlı karede erişim reddi geldiyse cümlesi (başka yanıtta `null`): aynı ret her saniye yinelenmesin, döngü durur ve nedeni söylenir. */
+function canliErisimReddi(response: Response, data: unknown): string | null {
+  if (response.ok) return null;
+  const { kind, text } = receiveApiError(response, data);
+  return kind === "access" ? text : null;
+}
 
 /** Fotoğrafı değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalysisFlight`): bileşen kapansa da biter. `sinyal` = kullanıcı bıraktı. */
 async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
@@ -733,7 +742,7 @@ async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, siny
     }
     const data = await response.json();
     if (sinyal.aborted) return { veri: data, kayit: null }; // INC-B-29: bırakılan değerlendirme ne ekrana (uçuş bırakıldı) ne kayda gider
-    if (!response.ok || data.status !== "success") return evFotografHatasi(response.status, data?.detail);
+    if (!response.ok || data.status !== "success") return evFotografHatasi(receiveApiError(response, data));
     // AI Geçmişi'ne kaydet (ev sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu). ⚠️ D2.69 (B-6.29): seçili hastanın
     // ADIYLA. UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin").
     return {
@@ -765,7 +774,7 @@ async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: strin
     clearTimeout(to);
     const data = await response.json();
     if (sinyal.aborted) return { veri: data, kayit: null };
-    if (!response.ok || data.status !== "success") return sunucuHatasi(response.status, data?.detail, i18n.t("ai.hata.analizSirasinda"));
+    if (!response.ok || data.status !== "success") return sunucuHatasi(receiveApiError(response, data), i18n.t("ai.hata.analizSirasinda"));
     // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ (Geçmiş'te / hayvan kartında uyarısız "Kavga %56" kalıyordu)
     const kayit = data.guvenilir === false ? null
       : logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
@@ -1861,7 +1870,7 @@ function DiseaseModule() {
         // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
       }, { status: "error" }, {
-        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { ret = sunucuHatasi(durum, detay, genel); },
+        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (_durum, _detay, _govde, error) => { ret = sunucuHatasi(error, genel); },
       });
       if (res.status !== "success") return ret ?? yanitsizHata(genel);
       // UX-015 · GK6 YENİ-A8: yazılmayan ölçüm (yerine ortalama gider) ve SEÇİLMEYEN belirti "etkileyen" sayılmaz; kayıt ve PDF de bu listeden.
@@ -2164,7 +2173,7 @@ async function analizGonder(yol: string, formData: FormData, kabul: readonly str
     method: "POST", body: formData, headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
   }).finally(() => clearTimeout(to));
   const data = await response.json();
-  if (!response.ok || !kabul.includes(data.status)) return sunucuHatasi(response.status, data?.detail, i18n.t("ai.hata.analizSirasinda"));
+  if (!response.ok || !kabul.includes(data.status)) return sunucuHatasi(receiveApiError(response, data), i18n.t("ai.hata.analizSirasinda"));
   return { veri: data };
 }
 
@@ -2361,6 +2370,13 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
               });
               const data = await r.json().catch(() => ({}));
               if (!mountedRef.current || bitti) return;
+              const erisimReddi = canliErisimReddi(r, data);
+              if (erisimReddi) {
+                bitti = true;
+                setIsLive(false);
+                emitToast(erisimReddi, "error");
+                return;
+              }
               const kareDurumu = canliKareDurumu(endpoint, r.ok, r.status, data);
               setCanliDurum(kareDurumu);
               oturum.kareBildir(kareDurumu, bas);
@@ -2955,6 +2971,12 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
             });
             const data = await r.json().catch(() => ({}));
             if (!mountedRef.current || bitti) return;
+            const erisimReddi = canliErisimReddi(r, data);
+            if (erisimReddi) {
+              bitti = true;
+              durdur(erisimReddi);
+              return;
+            }
             const d = canliKareDurumu(endpoint, r.ok, r.status, data);
             setDurum(d);
             oturum.kareBildir(d, bas);
@@ -3851,7 +3873,7 @@ function KidneyDiseaseModule() {
       let ret: AnalizHatasi | null = null;
       // Sunum-katmanı XAI (2026-08-26): SHAP top-özellikler — hata/eski-backend'de alan gelmez, satır gizlenir (backend zarif düşüşü).
       const res = await apiPost<any>("/ai/disease/kidney", { ...payload, explain: true }, null, {
-        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { ret = sunucuHatasi(durum, detay, genel); },
+        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (_durum, _detay, _govde, error) => { ret = sunucuHatasi(error, genel); },
       });
       if (res?.status !== "success") return ret ?? yanitsizHata(genel);
       const veri = { ...res, xai: girilenEtkenler(res.xai, Object.keys(payload)) }; // YENİ-A8: girilmeyen değer (yerine ortalama gider) etken sayılmaz
@@ -4425,7 +4447,7 @@ async function yarayiDegerlendir(g: { dosya: YaraDosyasi; yon: string; pmm: stri
     let r = await gonder();
     // K-b49: model belleğe girerken gelen analiz 429 + `X-PEMF-Neden: model_hazirlaniyor` alır (jeton düşmez) → kullanıcı düğmeye
     // yeniden basmaz; ekran bekler ve kendisi yineler. Süre dolarsa sunucunun iletisi gösterilir.
-    while (r.status === 429 && r.headers.get("X-PEMF-Neden") === "model_hazirlaniyor"
+    while (r.status === 429 && r.headers.get(REASON_HEADER) === "model_hazirlaniyor"
       && Date.now() - ilkGonderim < SCRATCH_HAZIRLIK_AZAMI_MS) {
       hazirlaniyor();
       await new Promise((c) => setTimeout(c, SCRATCH_HAZIRLIK_BEKLEME_MS));
@@ -4434,7 +4456,8 @@ async function yarayiDegerlendir(g: { dosya: YaraDosyasi; yon: string; pmm: stri
     }
     const data = await r.json();
     if (sinyal.aborted || !r.ok || data.status !== "success") {
-      return sunucuHatasi(r.status, data?.detail || data?.error, i18n.t("ai.hata.analizSirasinda"));
+      const error = receiveApiError(r, data);
+      return sunucuHatasi({ ...error, text: error.text ?? data?.error ?? null }, i18n.t("ai.hata.analizSirasinda"));
     }
     // B4 (2026-09-03): ısı haritası bu analizde İSTENDİ mi → istenip gelmeyeni sessiz bırakmamak için.
     const veri = { ...data, _xai_istendi: g.xaiAc };
@@ -4735,6 +4758,13 @@ function CatOrganModule() {
               const data = await r.json().catch(() => ({}));
               // B1: "Canlıyı Durdur" sonrası geç gelen kare sonucu boş statik ekrana düşmesin.
               if (bitti || !isLiveRef.current) return;
+              const erisimReddi = canliErisimReddi(r, data);
+              if (erisimReddi) {
+                bitti = true;
+                setIsLive(false);
+                emitToast(erisimReddi, "error");
+                return;
+              }
               const kareDurumu = canliKareDurumu("/vision/cat_organ", r.ok, r.status, data);
               setCanliDurum(kareDurumu);
               oturum.kareBildir(kareDurumu, bas);

@@ -446,17 +446,17 @@ export function PatientScreen() {
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
     if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
-    // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
-    // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
-    const hata = { durum: 0, detay: "" };
+    // ⚠️ Y108 (S-B.5): 404 → bilgi + liste yenilenir (seans kartıyla aynı — D2.43). Sunucu «kayıt yok» ile «size ait değil»i ayırmaz, cümle
+    // onundur. Diğer hatalarda sunucunun gerekçesi (428 kimlik, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
+    const hata = { yok: false, detay: "" };
     const res = await apiPost<{ status: string }>(`/patients/${id}/delete`, {}, { status: "error" },
-      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
+      { silent: true, onHttpError: (_durum, detay, _govde, error) => { hata.yok = error.kind === "notFound"; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
       showToast(deletion.done, "success");
       dropDeleted([id]);
       loadPatients();
-    } else if (hata.durum === 404) {
-      showToast(deletion.alreadyDeleted, "info"); // Y108: sunucu 404 (başka cihazda / sekmede silinmiş) → bilgi; liste yenilenir
+    } else if (hata.yok) {
+      showToast(hata.detay, "info"); // Y108: başka cihazda / sekmede silinmiş olabilir → bilgi; liste yenilenir
       dropDeleted([id]);
       loadPatients();
     } else {

@@ -91,7 +91,7 @@
     "cagiran": "Invited by: {{ad}}",
     "cagri": {
       "ayrilis": "If you accept, you leave {{klinik}} and your modules become those of the new clinic.",
-      "baslik": "{{klinik}} invited you to its team",
+      "geldi": "{{klinik}} invited you to its team",
       "kabul": "Accept",
       "katildiniz": "You joined the team of {{klinik}}.",
       "reddedildi": "The invitation was declined.",

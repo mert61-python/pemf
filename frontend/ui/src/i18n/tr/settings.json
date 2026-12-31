@@ -91,7 +91,7 @@
     "cagiran": "Çağıran: {{ad}}",
     "cagri": {
       "ayrilis": "Kabul ederseniz {{klinik}} kliniğinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.",
-      "baslik": "{{klinik}} sizi ekibine çağırdı",
+      "geldi": "{{klinik}} sizi ekibine çağırdı",
       "kabul": "Kabul et",
       "katildiniz": "{{klinik}} ekibine katıldınız.",
       "reddedildi": "Çağrı reddedildi.",

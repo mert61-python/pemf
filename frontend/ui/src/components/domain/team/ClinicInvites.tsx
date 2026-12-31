@@ -51,7 +51,7 @@ export function ClinicInvites({ visible }: { visible: boolean }) {
     if (accept) await refresh();
   };
   return (
-    <LaunchNotice icon={<UsersRound />} title={t("ayarlar.ekip.cagri.baslik", { klinik: invite.clinic })} testID="klinik-cagrisi">
+    <LaunchNotice icon={<UsersRound />} title={t("ayarlar.ekip.cagri.geldi", { klinik: invite.clinic })} testID="klinik-cagrisi">
       <Text style={s.text}>{t("ayarlar.ekip.cagri.rol", { rol: roleName(t, invite.role) })}</Text>
       {invite.leaves ? <Text style={s.text} testID="klinik-cagrisi-ayrilis">{t("ayarlar.ekip.cagri.ayrilis", { klinik: invite.leaves })}</Text> : null}
       <View style={s.actions}>

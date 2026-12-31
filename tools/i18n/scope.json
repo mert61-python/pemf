@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 177
+   "dosyaSayisi": 178
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -3158,6 +3158,13 @@
      "gerekce": "TG2e (istem 144, yeni tasarım s. 14, 16): son analiz listeden kalktı; hasta sayfasında, seansların altında (`components/domain/PatientPage.tsx`, `hasta.sayfa.sonAnaliz`)",
      "turler": [
       "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Bu hasta zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
      ]
     }
    ],
@@ -8250,6 +8257,13 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Bu seans zaten silinmiş — liste yenilendi.",
+     "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
+     "turler": [
+      "sabit"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -10244,6 +10258,25 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/services/apiErrors.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Not Found",
+     "gerekce": "web çerçevesinin kendi 404 sözü (protokol sabiti): kullanıcıya gösterilmez, yalnız «bu uç yok» ayrımı için karşılaştırılır",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "frontend/ui/src/services/clinicTeam.ts": {
    "yuzey": "arayuz",

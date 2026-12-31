@@ -11,7 +11,6 @@ export interface DeletionWording {
   question: (name: string) => string;
   done: string;
   failed: string;
-  alreadyDeleted: string;
   selectedTitle: string;
   selectedQuestion: (count: number, note: string) => string;
   doneCount: (count: number) => string;
@@ -22,7 +21,7 @@ export function deletionWording({ petOwner, researcher }: { petOwner: boolean; r
   if (researcher) {
     return {
       title: i18n.t("hasta.silArastirma.baslik"), question: (ad) => i18n.t("hasta.silArastirma.govde", { ad }), done: i18n.t("hasta.silArastirma.silindi"),
-      failed: i18n.t("hasta.silArastirma.silinemedi"), alreadyDeleted: i18n.t("hasta.silArastirma.zatenSilinmis"),
+      failed: i18n.t("hasta.silArastirma.silinemedi"),
       selectedTitle: i18n.t("hasta.silArastirma.seciliBaslik"),
       selectedQuestion: (count, not) => i18n.t("hasta.silArastirma.topluGovde", { count, not }),
       doneCount: (count) => i18n.t("hasta.silArastirma.silindiSayi", { count }),
@@ -32,7 +31,7 @@ export function deletionWording({ petOwner, researcher }: { petOwner: boolean; r
   if (petOwner) {
     return {
       title: i18n.t("hasta.silSahip.baslik"), question: (ad) => i18n.t("hasta.silSahip.govde", { ad }), done: i18n.t("hasta.silSahip.silindi"),
-      failed: i18n.t("hasta.silSahip.silinemedi"), alreadyDeleted: i18n.t("hasta.silSahip.zatenSilinmis"),
+      failed: i18n.t("hasta.silSahip.silinemedi"),
       selectedTitle: i18n.t("hasta.silSahip.seciliBaslik"),
       selectedQuestion: (count, not) => i18n.t("hasta.silSahip.topluGovde", { count, not }),
       doneCount: (count) => i18n.t("hasta.silSahip.silindiSayi", { count }),
@@ -41,7 +40,7 @@ export function deletionWording({ petOwner, researcher }: { petOwner: boolean; r
   }
   return {
     title: i18n.t("hasta.sil.baslik"), question: (ad) => i18n.t("hasta.sil.govde", { ad }), done: i18n.t("hasta.sil.silindi"),
-    failed: i18n.t("hasta.sil.silinemedi"), alreadyDeleted: i18n.t("hasta.silme.zatenSilinmis"),
+    failed: i18n.t("hasta.sil.silinemedi"),
     selectedTitle: i18n.t("hasta.sil.seciliBaslik"),
     selectedQuestion: (count, not) => i18n.t("hasta.sil.topluGovde", { count, not }),
     doneCount: (count) => i18n.t("hasta.sil.silindiSayi", { count }),

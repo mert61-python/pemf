@@ -9,8 +9,9 @@ import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/plainHttpGate";
 import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tourGateway";
 import { durdurmaOnaylandi } from "@/services/stopConfirm";
-import { noteRefusal, readRefusal } from "@/services/accessInfo";
-import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/pairingState";
+import { noteRefusal } from "@/services/accessInfo";
+import { classifyApiError, readApiError, type ApiError } from "@/services/apiErrors";
+import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet } from "@/services/pairingState";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
   GuvensizBaglantiHatasi,
@@ -70,6 +71,15 @@ function showError(title: string, message: string, job?: string) {
   else if (job) noteJobError(job, metin);
 }
 
+/** Sunucunun reddi. Erişim reddi ve 404 bir arıza değildir: "Sunucu Hatası" diye başlamaz, cümlesi tek başına yazar. Öteki retlerde sunucunun
+ *  gerekçesi yalnız `apiPost`ta yazar (`withReason`); okuma ve silmede genel cümle. */
+function showApiError(error: ApiError, generic: string, { withReason = false, job }: { withReason?: boolean; job?: string } = {}): void {
+  const plain = error.kind === "access" || error.kind === "notFound" || error.kind === "noRoute";
+  if (!plain || !error.text) return showError(i18n.t("ortak.hata.sunucuHatasi"), (withReason && error.text) || generic, job);
+  if (!emitToast(error.text, "error")) platformAlert(i18n.t("ortak.hata.yapilamadi"), error.text);
+  else if (job) noteJobError(job, error.text);
+}
+
 /** Jeton 402'sinin ret sebebi (backend `security/token.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
  *  yetersiz · borc_tavani · cevrimdisi · kimlik_yok. */
 export const JETON_SEBEP_BASLIGI = "X-PEMF-Jeton-Sebep";
@@ -103,7 +113,7 @@ export interface ApiOpts {
    *  veteriner hasta masadayken sebebi ANLAYAMIYORDU. Argüman EKLEMELİ: mevcut çağıranlar
    *  (tek parametreli lambda'lar) etkilenmez.
    */
-  onHttpError?: (status: number, detail?: string, govde?: unknown) => void;
+  onHttpError?: (status: number, detail: string | undefined, govde: unknown, error: ApiError) => void;
   /** TE-14 (d) (tezgâh 15-12 `kt_2_0hz_park`): HTTP ret gerekçesini ÇAĞIRAN gösterir (yalnız `apiPost`) — genel "Sunucu Hatası: …"
    *  tostu ÇIKMAZ. 0 Hz seans reddi hem bu tostta hem Kontrol'ün "Hata" penceresinde (aynı metin, iki yer) görünüyordu ve kullanıcı
    *  girdisi sorunu "Sunucu Hatası" diye başlıyordu. Gerekçe `onHttpError` ile alınır; 402 (jeton), eşleşmemiş ret, zaman aşımı ve
@@ -152,7 +162,7 @@ export interface ApiOpts {
 function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
   if (!tanitimGecidiAcik()) return fallback;
   const neden = i18n.t("ogretici.gecit.yapilmaz");
-  opts?.onHttpError?.(409, neden);
+  opts?.onHttpError?.(409, neden, undefined, classifyApiError(409, { detail: neden }));
   if (!opts?.silent && !opts?.gerekceyiCagiranGosterir) emitToast(neden, "info");
   return fallback;
 }
@@ -398,12 +408,21 @@ async function parseJsonSafe<T>(response: Response, fallback: T): Promise<T> {
   }
 }
 
-/** Durumu bir erişim / jeton / eşleşme reddi olabilir → gövdesi okunur. */
-const olasiRet = (durum: number): boolean => durum === 401 || durum === 402 || durum === 403;
-
-/** 2.4.5: istek modül / rol kilidine takıldı → hak bilgisi yeniden okunur. */
-function erisimReddiniBildir(durum: number, govde: unknown): void {
-  if (readRefusal(durum, (govde as { detail?: unknown } | null | undefined)?.detail)) noteRefusal();
+/** Gövdeyi okur (JSON değilse yok sayılır; hata yolunda ikinci bir hata asıl hatayı gizlerdi), sınıflar, çağırana verir. İstek modül ya da rol
+ *  kilidine takıldıysa hak bilgisi yeniden okunur. */
+async function receiveError(response: Response, opts?: ApiOpts, always = false): Promise<{ error: ApiError; body: unknown }> {
+  let body: unknown;
+  if (always || opts?.onHttpError || response.status < 500) {
+    try {
+      body = await response.json();
+    } catch {
+      /* JSON değil ya da boş gövde */
+    }
+  }
+  const error = readApiError(response, body);
+  if (error.kind === "access") noteRefusal();
+  opts?.onHttpError?.(response.status, error.text ?? undefined, body, error);
+  return { error, body };
 }
 
 export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Promise<T> {
@@ -424,7 +443,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
   const retAnahtari = `${url}|${serviceConfig.apiToken}`;
   const sonRet = eslesmemisSonRet(retAnahtari);
   if (sonRet) {
-    opts?.onHttpError?.(sonRet.durum, sonRet.detail, sonRet.govde);
+    opts?.onHttpError?.(sonRet.durum, sonRet.detail, sonRet.govde, classifyApiError(sonRet.durum, sonRet.govde));
     return fallback;
   }
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -438,27 +457,14 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
         console.error(`API GET Hatası [${response.status}]: ${url}`);
         // Y113: apiPost ile AYNI sözleşme — durum kodu ve sunucunun gerekçesi (`detail`) çağırana verilir (ör. `/operators`
         // 503 "Cihazın kimlik veritabanı okunamıyor — …" ile hazır-değil 503'ünü ayırmak için). Gövde okunamazsa akış bozulmaz.
-        // LE1 (Y329): gövde 401 / 403'te de okunur — "eşleştirilmemiş cihaz" reddi eşleştirme rehberini açar.
-        const govdeGerekli = !!opts?.onHttpError || olasiRet(response.status);
-        let detail: string | undefined;
-        let govdeHam: unknown;
-        if (govdeGerekli) {
-          try {
-            govdeHam = await response.json();
-            const govde = govdeHam as { detail?: unknown };
-            if (typeof govde?.detail === "string" && govde.detail.trim()) detail = govde.detail.trim();
-          } catch {
-            /* JSON değil ya da boş gövde → detail yok */
-          }
-        }
-        opts?.onHttpError?.(response.status, detail, govdeHam);
-        erisimReddiniBildir(response.status, govdeHam);
-        if (eslesmemisYanitMi(response.status, govdeHam)) {
-          eslesmemisRetKaydet(retAnahtari, { durum: response.status, detail, govde: govdeHam }); // TE-14 (i)
+        // LE1 (Y329): "eşleştirilmemiş cihaz" reddi eşleştirme rehberini açar.
+        const { error, body } = await receiveError(response, opts);
+        if (error.kind === "unpaired") {
+          eslesmemisRetKaydet(retAnahtari, { durum: response.status, detail: error.text ?? undefined, govde: body }); // TE-14 (i)
           eslesmeGerekli(); // rehber açılır / şerit kalır — genel "Sunucu hatası" kutusu GÖSTERİLMEZ (ne yapılacağını rehber söyler)
           return fallback;
         }
-        if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.sunucuIletisim"));
+        if (!opts?.silent) showApiError(error, i18n.t("ortak.hata.sunucuIletisim"));
         return fallback;
       }
       const veri = await parseJsonSafe(response, fallback);
@@ -508,12 +514,8 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API DELETE Hatası [${response.status}]: ${url}`);
-      if (opts?.onHttpError || olasiRet(response.status)) { // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
-        const govde = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-        erisimReddiniBildir(response.status, govde);
-        opts?.onHttpError?.(response.status, typeof govde?.detail === "string" && govde.detail.trim() ? govde.detail.trim() : undefined, govde);
-      }
-      if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.silmeHatasi"));
+      const { error } = await receiveError(response, opts); // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
+      if (!opts?.silent) showApiError(error, i18n.t("ortak.hata.silmeHatasi"));
       return fallback;
     }
     const veri = await parseJsonSafe(response, fallback);
@@ -562,25 +564,13 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API POST Hatası [${response.status}]: ${url}`);
-      // Sunucunun gerekçesi (FastAPI `detail`). Gövde okunamazsa akış BOZULMAZ — hata yolunda
-      // ikinci bir hata üretmek, asıl hatayı gizlerdi.
-      let detail: string | undefined;
       // ⚠️ GÖVDE de taşınır (2026-08-22): bazı hata yanıtları YAPISAL bilgi içerir ve o bilgi
       // güvenlikle ilgilidir. Somut olay: `/session/stop` donanım STOP'u doğrulanamayan bobin
       // varsa 409 döner ve `hardware_stop_unconfirmed` listesini gövdede taşır. Yalnız `detail`
       // dizesini geçirmek, çağıranı o listeyi metinden AYRIŞTIRMAYA zorlardı.
-      let govdeHam: unknown;
-      try {
-        govdeHam = await response.json();
-        const govde = govdeHam as { detail?: unknown };
-        if (typeof govde?.detail === "string" && govde.detail.trim()) detail = govde.detail.trim();
-      } catch {
-        /* JSON değil ya da boş gövde → detail yok */
-      }
-      erisimReddiniBildir(response.status, govdeHam);
-      opts?.onHttpError?.(response.status, detail, govdeHam);   // çağıran koda göre farklı davranabilsin (bkz. ApiOpts)
+      const { error } = await receiveError(response, opts, true); // çağıran koda göre farklı davranabilsin (bkz. ApiOpts)
       // LE1 (Y329): eşleştirilmemiş cihaz reddi → rehber (genel hata kutusu yok). ACİL DURDUR bu yola girmez (backend'de muaf).
-      if (eslesmemisYanitMi(response.status, govdeHam)) {
+      if (error.kind === "unpaired") {
         eslesmeGerekli();
         return fallback;
       }
@@ -588,7 +578,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       // Hatası" kutusuna KARIŞTIRILMAZ. Karışırsa kullanıcı "cihaz bozuldu" sanır; oysa durum
       // "jeton bitti, tedavi çalışıyor" ve kapının `detail` mesajı bunu zaten Türkçe söylüyor.
       // Bayrak (PEMF_JETON_ENFORCED) kapalıyken bu dal HİÇ tetiklenmez — bugünkü canlı davranış.
-      if (response.status === 402) {
+      if (error.kind === "credit") {
         let sebep: string | null = null;
         try {
           sebep = response.headers?.get?.(JETON_SEBEP_BASLIGI) ?? null;
@@ -598,7 +588,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
         if (!opts?.silent) {
           hataGoster(
             jetonRedBasligi(sebep),
-            detail ||
+            error.text ||
               (sebep === "cevrimdisi"
                 ? i18n.t("ortak.hata.aiInternetGerekir")
                 : i18n.t("ortak.hata.jetonYetersiz")),
@@ -609,7 +599,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       // Gerekçe varsa ONU göster: "veritabanı açılamadı, seans başlatılamaz" ile "bir hata oluştu"
       // arasındaki fark, veterinerin sorunu çözebilmesi ile çözememesi arasındaki farktır.
       if (!opts?.silent && !opts?.gerekceyiCagiranGosterir) {
-        hataGoster(i18n.t("ortak.hata.sunucuHatasi"), detail || i18n.t("ortak.hata.gondermeHatasi"));
+        showApiError(error, i18n.t("ortak.hata.gondermeHatasi"), { withReason: true, job: opts?.job });
       }
       return fallback;
     }
