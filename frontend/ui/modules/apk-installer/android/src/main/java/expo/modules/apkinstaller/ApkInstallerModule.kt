@@ -22,8 +22,8 @@ import java.security.MessageDigest
  * niyeti uretir; Android paket yukleyicisi ACTION_SEND'i DEGIL, ACTION_VIEW/INSTALL_PACKAGE'i
  * karsilar. Bu yuzden secicide yalniz WhatsApp/Telegram/Drive gibi paylasim hedefleri cikiyordu.
  * `Linking.openURL` de ise yaramaz: RN ACTION_VIEW'a FLAG_GRANT_READ_URI_PERMISSION EKLEMEZ,
- * yukleyici content:// adresini okuyamaz. `expo-intent-launcher`in SDK 56 icin KARARLI surumu
- * yok (yalnizca canary) -> tibbi cihaz APK'sina canary native modul konmaz.
+ * yukleyici content:// adresini okuyamaz. `expo-intent-launcher`in o gun KARARLI surumu
+ * yoktu (yalnizca canary) -> tibbi cihaz APK'sina canary native modul konmadi; bu modul onun yerini tutuyor.
  *
  * Kalan dogru yol: dogru bayraklarla ACTION_VIEW'i kendimiz kurmak. Modul dis bagimlilik
  * icermez, uygulamanin kendi kaynagindadir ve tek is yapar.

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * C15 (Y792) · HASTA GÜVENLİĞİ, yalnız Android: sayfa savrulup kendi kendine kayarken durdurma düğmesine yapılan İLK dokunuş durdurur.
- * React Native 0.85.3'te o dokunuş düğmeye varmıyor, iki yoldan biriyle alanda kalıyor:
+ * React Native 0.85.3'te ve 0.86.3'te (iki kaynakta da aynı kod) o dokunuş düğmeye varmıyor, iki yoldan biriyle alanda kalıyor:
  *  · Android: `ReactScrollView.onInterceptTouchEvent` parmak iner inmez dokunuşu keser. Düğmeye `touchStart`, aynı anda `touchCancel` gelir; parmağın
  *    kalktığını yalnız alanın `onScrollEndDrag`'ı bildirir.
  *  · JS: `ScrollView` kendini hâlâ kayıyor sanır (bitiş bildirimi geç gelir) ve dokunuşu kendine alır (`onResponderGrant`).

@@ -3,8 +3,8 @@
  * DA-30 (BLD-12, Y771) — seans izleme hizmetinin JavaScript yüzü (Android). Hizmet, uygulama arkadayken React Native zamanlayıcılarının ve
  * canlı bağlantının sürmesini sağlar; kendisi iş yapmaz. Başlatan / bitiren kural: `src/hooks/useSessionWatch.ts`.
  *
- * Hizmet açıkken bir "headless" görev sürer; görev bitince `finish` hizmeti kapatır (React Native 0.85'in yeni mimarisi sözün çözüldüğünü yerel
- * tarafa bildirmez). Durdurma isteği görev başlamadan gelirse görev başlar başlamaz biter; o ana dek `finish` gönderilmez.
+ * Hizmet açıkken bir "headless" görev sürer; görev bitince `finish` hizmeti kapatır. React Native bunu 0.85'te yerel tarafa hiç bildirmiyordu, 0.86'dan
+ * beri o da bildirir: ilk gelen kapatır, ikincisi bitmiş göreve düşer ve bir şey yapmaz. Durdurma isteği görev başlamadan gelirse görev başlar başlamaz biter; o ana dek `finish` gönderilmez.
  * `requireOptionalNativeModule`: modül yoksa (web, iOS, eski APK) `null` → hiçbir işlev fırlatmaz.
  */
 import { requireOptionalNativeModule } from "expo-modules-core";

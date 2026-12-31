@@ -623,8 +623,8 @@ export type KurulumSonucu =
  * varsayımı YANLIŞTI.
  *
  * Çözüm: `modules/apk-installer` — uygulamanın KENDİ yerel modülü, doğru bayraklarla ACTION_VIEW
- * kurar (FileProvider + FLAG_GRANT_READ_URI_PERMISSION). Dış bağımlılık yok; `expo-intent-launcher`
- * hâlâ SDK 56 için yalnız canary ve tıbbi cihaz APK'sına canary native modül konmaz.
+ * kurar (FileProvider + FLAG_GRANT_READ_URI_PERMISSION). Dış bağımlılık yok (o gün `expo-intent-launcher`
+ * yalnız canary idi ve tıbbi cihaz APK'sına canary native modül konmaz).
  *
  * ⚠️ PAYLAŞIM YEDEĞİ DURUYOR: yerel modül herhangi bir nedenle kaydolmazsa özellik SESSİZCE
  * ölmesin diye. Yedek "kötü ama hiç yoktan iyi" bir yoldur; sonuç `"paylasim"` olarak DÖNER ki

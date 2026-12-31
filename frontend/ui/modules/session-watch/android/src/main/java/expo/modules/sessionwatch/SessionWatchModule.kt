@@ -8,8 +8,8 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * Seans izleme hizmetini başlatır; `finish` JavaScript görevinin bittiğini hizmete bildirir (React Native 0.85'in yeni mimarisinde bunu yapan
- * modül kayıtlı değil). `stopService` BİLEREK yok: hizmet `startForeground` çağırmadan yetişirse Android uygulamayı öldürür (saha çökmesi
+ * Seans izleme hizmetini başlatır; `finish` JavaScript görevinin bittiğini hizmete bildirir (React Native bunu 0.86'dan beri kendisi de
+ * bildirir; ilk gelen kapatır). `stopService` BİLEREK yok: hizmet `startForeground` çağırmadan yetişirse Android uygulamayı öldürür (saha çökmesi
  * 2026-08-29, bkz. DownloadService); `finish` yalnız ön plana geçmiş hizmeti kapatır.
  */
 class SessionWatchModule : Module() {

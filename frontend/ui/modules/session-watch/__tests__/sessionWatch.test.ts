@@ -1,8 +1,8 @@
 /**
  * DA-30 · modules/session-watch — yerel modülün JS yüzü:
  *  - modül yoksa (web / iOS / eski APK) hiçbir işlev atmaz, görev kaydedilmez;
- *  - "çalışıyor" yalnız görev GERÇEKTEN başlayınca duyurulur; durdurunca görevin sözü çözülür VE yerel `finish` çağrılır: React Native 0.85'in
- *    yeni mimarisinde sözün çözüldüğü yerel tarafa ulaşmaz, «Seans izleniyor» bildirimi 4 saat kalıyordu (2.4.5 #10);
+ *  - "çalışıyor" yalnız görev GERÇEKTEN başlayınca duyurulur; durdurunca görevin sözü çözülür VE yerel `finish` çağrılır: React Native 0.85'te
+ *    sözün çözüldüğü yerel tarafa ulaşmaz, «Seans izleniyor» bildirimi 4 saat kalıyordu (2.4.5 #10; 0.86 kendisi de bildirir);
  *  - durdurma görev başlamadan gelirse görev başlar başlamaz biter (yerel tarafa erken "durdur" gitmez — uygulama ölürdü).
  * SAHTE: expo-modules-core + react-native (platform sınırı; modül YÜKLENİRKEN okur → izole yüklenir, bkz. KP3-apk-installer-wrapper).
  */

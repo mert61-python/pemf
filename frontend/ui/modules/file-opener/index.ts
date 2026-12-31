@@ -3,7 +3,7 @@
  * DA-48 — bir dosyayı telefonun kendi görüntüleyicisinde açan yerel modülün JavaScript yüzü (Android).
  *
  * Neden yerel modül: `Linking.openURL` okuma iznini (`FLAG_GRANT_READ_URI_PERMISSION`) vermez, görüntüleyici `content://` adresini
- * okuyamaz; `expo-intent-launcher`ın SDK 56 için kararlı sürümü yoktur (bkz. `ApkInstallerModule.kt`).
+ * okuyamaz; `expo-intent-launcher` yerine kendi modülümüz (neden: `ApkInstallerModule.kt`).
  * `requireOptionalNativeModule`: modül yoksa (web, iOS, eski APK) `null` → çağıran yalnız paylaşımı sunar.
  */
 import { requireOptionalNativeModule } from "expo-modules-core";

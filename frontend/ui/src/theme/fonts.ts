@@ -72,7 +72,7 @@ export function injectFont(type: any, props: any): any {
 let _applied = false;
 
 /**
- * Tüm Text/TextInput'a global Inter uygular. RN 0.85'te Text bir FUNCTION component (forwardRef `.render` yok),
+ * Tüm Text/TextInput'a global Inter uygular. RN 0.85'ten beri Text bir FUNCTION component (forwardRef `.render` yok),
  * bu yüzden otomatik JSX runtime'ı (`react/jsx-runtime` jsx/jsxs) sararız — her JSX çağrısını yakalar.
  * Ayrıca forwardRef bileşenleri için `.render` patch'i de dener (varsa). DEFANSİF: hata → sistem fontuna düşer.
  */

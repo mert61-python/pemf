@@ -45,66 +45,6 @@
  "npm": {
   "frontend/ui": [
    {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-27p8-2357-5qqv"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-3px3-54cx-rmw9"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-4w3w-2rp5-g8jm"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-6gmq-8vp8-gcm6"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-6h8r-xr42-gp59"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-6mj3-qw4j-hgrw"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-8344-3jmq-59r6"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-93r5-fhx6-vmg9"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-965w-775f-mr7g"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-c7q8-3ch8-vqpv"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-g53g-w8rj-fmg7"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-vr34-hp96-76pp"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-w2rr-34g9-rvrj"
-   },
-   {
-    "paket": "@xmldom/xmldom",
-    "tavsiye": "GHSA-x4fp-j954-r2f4"
-   },
-   {
-    "paket": "baseline-browser-mapping",
-    "tavsiye": "GHSA-w5vr-8v7q-w6rv"
-   },
-   {
     "paket": "brace-expansion",
     "tavsiye": "GHSA-3jxr-9vmj-r5cp"
    },
@@ -129,18 +69,6 @@
     "tavsiye": "GHSA-rgw5-rvv9-x895"
    },
    {
-    "paket": "browserslist",
-    "tavsiye": "GHSA-73wf-gq98-2v4g"
-   },
-   {
-    "paket": "browserslist",
-    "tavsiye": "GHSA-c83g-rgw3-j3cx"
-   },
-   {
-    "paket": "compression",
-    "tavsiye": "GHSA-vc2v-76pw-4v95"
-   },
-   {
     "paket": "decode-uri-component",
     "tavsiye": "GHSA-qr28-fpjm-wq7f"
    },
@@ -149,44 +77,12 @@
     "tavsiye": "GHSA-vcc3-ghjq-m6fr"
    },
    {
-    "paket": "image-size",
-    "tavsiye": "GHSA-5p2g-fcmc-qvqq"
-   },
-   {
-    "paket": "image-size",
-    "tavsiye": "GHSA-w3rx-r6r6-pgpr"
-   },
-   {
-    "paket": "nanoid",
-    "tavsiye": "GHSA-28wg-ghj8-5hjv"
-   },
-   {
-    "paket": "nanoid",
-    "tavsiye": "GHSA-2v37-7h3g-55p8"
-   },
-   {
-    "paket": "postcss",
-    "tavsiye": "GHSA-fxqj-rqcc-2cmp"
-   },
-   {
-    "paket": "postcss",
-    "tavsiye": "GHSA-r28c-9q8g-f849"
-   },
-   {
     "paket": "shell-quote",
     "tavsiye": "GHSA-395f-4hp3-45gv"
    },
    {
     "paket": "shell-quote",
     "tavsiye": "GHSA-pqg4-j6r4-53mv"
-   },
-   {
-    "paket": "source-map-js",
-    "tavsiye": "GHSA-68fv-2mgg-jv7q"
-   },
-   {
-    "paket": "uuid",
-    "tavsiye": "GHSA-w5hq-g745-h8pq"
    },
    {
     "paket": "zod",

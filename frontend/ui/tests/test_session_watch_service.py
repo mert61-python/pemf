@@ -7,7 +7,8 @@ Kotlin bu depoda koşulmaz (derleme Android aracıyla): kapı kaynağın SIRASIN
   2. Tür (`connectedDevice`) bildirilip izni ya da ağ izni istenmezse `startForeground` SecurityException atar — aynı çökme.
   3. Hizmet kendiliğinden dirilir ya da hiç bitmezse telefonun pili boşalır.
   4. Görevin bittiği yerel tarafa ulaşmazsa bildirim seanstan sonra da kalır (2.4.5 #10): React Native'in «görev bitti» modülü
-     (`HeadlessJsTaskSupport`) yeni mimarinin paketinde kayıtlı değil → bitişi kendi modülümüz bildirir.
+     (`HeadlessJsTaskSupport`) 0.85'te yeni mimarinin paketinde kayıtlı değildi → bitişi kendi modülümüz bildirir. 0.86'da kayıtlı: ikisi de
+     bildirir, `taskId != task` süzgeci ikinciyi boşa düşürür.
   5. JS ile Kotlin aynı görev adını kullanmazsa görev hiç başlamaz, hizmet sessizce boş durur.
 JS kuralı (ne zaman başlar / biter): `useSessionWatch.DA30.test.tsx`; sarmalayıcı: `sessionWatch.test.ts`.
 """
