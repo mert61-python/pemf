@@ -5860,7 +5860,7 @@ Connection: close
         let kucuk = offline_account::dogrula(&kok, "ismail@klinik.tr", "parola");
         let (o3, state3) = (Kp6Ortam::default(), AppState::default());
         assert_eq!(t245_40_cevrimdisi(&o3, &state3, &kok, "İsmail@klinik.tr", "parola").1, "ismail@klinik.tr", "hesap sunucudakinden başka adla açıldı");
-        let mut kalan = Vec::new();
+        assert!(kucuk, "küçük harfle yazan internetsiz açamıyor");
         for yol in ["baslatici", "pencere", "sifre_degisti"] {
             let (o, state) = gir();
             match yol {
@@ -5869,12 +5869,9 @@ Connection: close
                 _ => offline_account::eskiyse_sil(&kok, "ismail@klinik.tr", i64::MAX),
             }
             let (o2, state2) = (Kp6Ortam::default(), AppState::default());
-            if t245_40_cevrimdisi(&o2, &state2, &kok, "İsmail@klinik.tr", "parola").0 {
-                kalan.push(yol);
-            }
+            assert!(!t245_40_cevrimdisi(&o2, &state2, &kok, "İsmail@klinik.tr", "parola").0, "{yol}: silinmesi gereken kayıt hesabı açıyor");
         }
         let _ = std::fs::remove_dir_all(&kok);
-        assert!(kucuk && kalan.is_empty(), "küçük harfle açılır={kucuk} · silinmesi gerekirken açılan={kalan:?}");
     }
 
     /// KP-7 A2: auth komutlarının İNCE kabukları (shell.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile
