@@ -3446,7 +3446,7 @@ def _ai_pro_loop(dongu_muhru=None):
                     _iz = _api_k._stm_yazim_isareti_al(), _api_k._stm_son_stop_sirasi_al()
                     if _api_k.state.hardware.stop_all_coils():
                         _stop_izi = _iz
-                    _surus_muhasebesi.bobinler_durdu()  # BG60
+                    _api_k._surus_suresini_durdur()  # BG60
             except Exception:
                 logger.exception("AI Pro loop sonu STM STOP hatasi")
     if _atla:

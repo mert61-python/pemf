@@ -57,6 +57,7 @@
 - Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
 - Kablo yeniden takılıp bobinlerin durduğu kesinleşince uyarı kapanır; kesinleşmeden kapanmaz.
 - Bilgisayar karta komut gönderirken uyur ya da donarsa, uyanınca bobinler hemen durdurulur ve seans kesilir; eski ayarla çalışmayı sürdürmez.
+- AI Pro seansında bilgisayar ya da USB birkaç saniye takılırsa Geçmiş'e bobinlerin gerçekten çalıştığı süre yazılır; önceden birkaç saniye fazla yazabiliyordu.
 - Seansın süresi bilgisayar uyurken dolarsa kayıt "Tamamlandı" değil, uyku nedeniyle kesildiğini ve bobinlerin gerçekten çalıştığı süreyi yazar.
 
 **Yapay zekâ**

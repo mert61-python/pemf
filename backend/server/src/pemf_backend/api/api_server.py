@@ -5339,11 +5339,15 @@ async def start_session(payload: SessionStartPayload, request: Request):
 
 def _surus_suresini_durdur(bitis_mono=None) -> None:
     """BG60 · Y776: AI Pro'nun seçilen süresi yalnız bobinler sürülürken işler → STM bobinlerini durduran her yol buradan sayacı durdurur
-    (STOP kuyruğa verildikten SONRA). Yalnız sayar; AI Pro hiç başlamadıysa (modül yüklü değil) iş yok. ASLA fırlatmaz (Ö.4-Y8)."""
+    (STOP kuyruğa verildikten SONRA). Yalnız sayar; AI Pro hiç başlamadıysa (modül yüklü değil) iş yok. ASLA fırlatmaz (Ö.4-Y8).
+    #Z3: bilgisayar / USB birkaç saniye takılınca kart bobinleri STOP'tan önce keser; o an verilmediyse karta giden son sürüşten okunur."""
     try:
         muhasebe = sys.modules.get("pemf_backend.ai.ai_pro_drive_accounting")
         if muhasebe is not None:
-            muhasebe.bobinler_durdu(None if bitis_mono is None else _kart_surus_bitisi(bitis_mono))
+            if bitis_mono is None:
+                muhasebe.bobinler_durdu(kesti=_kart_kestiyse(_active_session.get("start_mono"))[0])
+            else:
+                muhasebe.bobinler_durdu(_kart_surus_bitisi(bitis_mono))
     except Exception:
         logging.getLogger(__name__).warning("AI Pro sürüş süresi durdurulamadı (STOP gitti)", exc_info=True)
 
