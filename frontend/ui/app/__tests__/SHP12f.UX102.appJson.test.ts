@@ -24,7 +24,7 @@ describe("SHP-12 f — web sekme başlığı", () => {
 });
 
 it("KRİTİK (S245): web'de kök düzen açılış paketinde kalır; Expo 58 varsayılanı onu sonradan yüklenen ayrı parça yapar", () => {
-  // Parça gelmezse oturum da hata ekranımız da gelmez. Gerçek çıktıyı ölçen kapı: tests/test_login_rotation_wired.py
+  // Parça gelmezse oturum da hata ekranımız da gelmez. Gerçek çıktıyı ölçen kapı: frontend/ui/tests/test_login_rotation_wired.py
   expect(app.expo.plugins).toContainEqual(["expo-router", { asyncRoutes: false }]);
 });
 
