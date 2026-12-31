@@ -63,11 +63,12 @@ export function SearchField({ label, placeholder, value, onChangeText, testID }:
   const s = useDesignStyles(createStyles);
   const d = useDesign();
   const { fontScale } = useWindowDimensions();
+  const oneRow = useResponsive().contentWidth < TOOLBAR_COMPACT;
   const [width, setWidth] = useState<number | null>(null);
   const room = width === null ? null : width - d.control.icon - d.space.sm - 2 * d.space.md;
   const fits = room === null ? !d.phone : placeholder.length * d.type.body * fontScale * CHARACTER_WIDTH <= room; // ölçülene dek (bir kare) telefonda kısası
   return (
-    <View style={s.search} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={[s.search, oneRow && s.searchInRow]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Search color={colors.textTertiary} size={s.icon.width} />
       <ExampleInput
         style={[s.input, NO_BROWSER_RING]}
@@ -121,6 +122,7 @@ const createStyles = (d: Design) =>
       borderRadius: radius.control,
       backgroundColor: colors.background,
     },
+    searchInRow: { minWidth: 96 }, // telefonun tek satırı sarmaz: kutu daralır, düğmeler ekranın kenar payını aşmaz
     icon: { width: d.control.icon },
     input: { flex: 1, minWidth: 0, minHeight: d.control.min, paddingVertical: d.space.xs, paddingHorizontal: 0, color: colors.text, fontSize: d.type.body },
     iconButton: { width: d.control.input, height: d.control.input, borderWidth: 1, borderColor: colors.controlLine, borderRadius: radius.control },
