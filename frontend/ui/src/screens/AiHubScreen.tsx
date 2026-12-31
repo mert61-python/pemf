@@ -507,6 +507,7 @@ export function AiHubScreen() {
 
   return (
     <Page>
+      <ModuleOpensAtTop module={acik?.id} />
       {/* HASTA KAPISI (2026-08-07): hasta seçilmeden modül AÇILMAZ (kartları görünür; dokununca önce hayvan seçilir). AI Hub'da
           güvenlik-kritik bir kontrol (ACİL DURDUR vb.) yok → sert kapı güvenli.
           Kontrol ekranında ise `soft` kip kullanılır, bkz. PatientGate prop açıklaması. */}
@@ -803,6 +804,19 @@ function YeniHayvandaBasaDon({ hayvan }: { hayvan: string }) {
     kedimHayvani = hayvan;
     if (hayvan) scrollTo(PAGE_START);
   }, [hayvan, tanitimAcik, scrollTo]);
+  return null;
+}
+
+/** Aynı neden (kaydırıcı kabuğundur): sayfa aşağıdayken açılan modül ortasından başlıyor, başlığı ve geri oku görünmüyordu. Modül açılınca ve listeye
+ *  dönünce sayfa başa gelir. Kullanıcı listedeyken biten sonuç modül çizildikten sonra verilir (`useAnalysisFlight`) → sonuca kayma (TG 5) geçerli kalır. */
+function ModuleOpensAtTop({ module }: { module: AiModule | undefined }) {
+  const scrollTo = useScrollTo();
+  const shown = useRef(module);
+  useEffect(() => {
+    if (shown.current === module) return;
+    shown.current = module;
+    scrollTo(PAGE_START);
+  }, [module, scrollTo]);
   return null;
 }
 
