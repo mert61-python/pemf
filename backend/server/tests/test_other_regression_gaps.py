@@ -683,6 +683,30 @@ def test_ai_pro_hedef_kaybinda_bobinler_DURDURULUR(ai_pro_loop_ortami):
     assert durdurulan >= set(range(1, 8)), f"AI Pro'nun surdugu 1-7 bobininin tamami durdurulmadi: {durdurulan}"
 
 
+@pytest.mark.parametrize("nerede", ["yayin", "tur"])
+def test_ai_pro_dongusu_tek_turun_hatasiyla_OLMEZ(ai_pro_loop_ortami, api, monkeypatch, caplog, nerede):
+    """Döngü ölürse bobinler seans bitene dek son ayarda kalır. Ekrana yayın düşerse o tur sürer; tur düşerse sonraki tur sürer."""
+    ai_router, izler, kos = ai_pro_loop_ortami
+    dusen = []
+
+    def _patla(*_a, **_k):
+        dusen.append(1)
+        if nerede == "yayin" or len(dusen) == 1:
+            raise RuntimeError("sahte hata")
+        return {"aktif": False, "neden": ""}
+
+    monkeypatch.setattr(
+        *((api, "_ws_broadcast_sync") if nerede == "yayin" else (ai_router, "_duraklatma_yuku")), _patla
+    )
+    with caplog.at_level("ERROR"):
+        kos(4, hedef_var=True)
+    beklenen = (
+        "WS broadcast error in AI loop: sahte hata" if nerede == "yayin" else "AI Loop iteration error: sahte hata"
+    )
+    assert dusen and beklenen in caplog.text
+    assert izler["surus"], "hatadan sonra bobinler sürülmedi"
+
+
 def test_KARSIT_KANIT_TEK_kare_kaybinda_tedavi_KESILMEZ(ai_pro_loop_ortami):
     """Karşıt-kanıt: "her kayıpta durdur" mutasyonu düzeltme sanılmasın — tespit anlık sekebilir
     ve her sekmede bobinleri kesmek tedaviyi kırılgan yapar."""
