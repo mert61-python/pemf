@@ -19,8 +19,10 @@ try {
       build: { ssr: true, target: "node22", outDir, emptyOutDir: true, sourcemap: "inline", minify: false, rollupOptions: { input, output: { entryFileNames: "[name].mjs", chunkFileNames: "part-[hash].mjs" } } },
     });
   }
+  // Testler Türkçe sayfayı ölçer; dil makineninkinden (GitHub: en-US) gelmesin.
+  const turkish = 'data:text/javascript,Object.defineProperty(globalThis.navigator,"language",{value:"tr-TR",configurable:true})';
   const files = [...readdirSync(outDir).filter((name) => name.includes(".test.")).map((name) => path.join(outDir, name)), ...list("upstream/tests", ".test.mjs")];
-  status = spawnSync(process.execPath, ["--enable-source-maps", "--test", "--test-timeout=60000", "--test-reporter=spec", ...files], { cwd: root, stdio: "inherit" }).status ?? 1;
+  status = spawnSync(process.execPath, ["--import", turkish, "--enable-source-maps", "--test", "--test-timeout=60000", "--test-reporter=spec", ...files], { cwd: root, stdio: "inherit" }).status ?? 1;
 } finally {
   rmSync(outDir, { recursive: true, force: true });
 }
