@@ -5,7 +5,7 @@ const mockWindow: { now: Partial<Responsive> } = { now: {} };
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now }));
 
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Cat, Thermometer } from "lucide-react-native";
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
 

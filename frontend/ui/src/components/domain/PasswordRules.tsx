@@ -40,6 +40,6 @@ const createStyles = (d: Design) =>
     // İkişer ikişer; sığmayan ad ikinci satıra iner.
     rule: { flexGrow: 1, flexShrink: 1, flexBasis: "40%", minWidth: d.space.xxl * 4, flexDirection: "row", alignItems: "center", gap: d.space.sm },
     icon: { width: d.type.body + 2 },
-    text: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    text: { flex: 1, color: colors.textSecondary, fontSize: d.type.body },
     textOk: { color: colors.good },
   });

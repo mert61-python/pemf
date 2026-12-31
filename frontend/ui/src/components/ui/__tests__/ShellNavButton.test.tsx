@@ -35,6 +35,11 @@ it("320 px (web): yer daralınca yalnız iki sözcüklü adlar daralır; 'Hastal
   expect(style(draw({ place: "rail", text: "Daha Fazla" })).flexShrink).toBeUndefined();
 });
 
+it("KRİTİK: telefonun yazısı 2 katına çıkınca dar menüde ad en çok 1,3 kat büyür, yoksa «Seans» bile sığmaz; kenar çubuğunda sınır yok", () => {
+  const zoom = (place: ShellNavButtonProps["place"]) => draw({ place }).getByText("Ana Ekran").props.maxFontSizeMultiplier;
+  expect([zoom("bottom"), zoom("rail"), zoom("sidebar")]).toEqual([1.3, 1.3, undefined]);
+});
+
 it("DA-50: alt menüde tek sözcüklük ad bölünmez, küçülür; web'de iki satıra iner", () => {
   (Platform as { OS: string }).OS = "android";
   expect(draw({ place: "bottom", text: "Hayvanlarım" }).getByText("Hayvanlarım").props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });

@@ -57,6 +57,7 @@ import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
 import { modelleriAl } from "@/components/domain/aiProProfiles";
+import { useLargeText } from "@/hooks/useLargeText";
 import { useLock } from "@/hooks/useLock";
 import { aiProAsk } from "@/utils/lockReason";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
@@ -148,6 +149,7 @@ export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
   const design = useDesign();
+  const large = useLargeText() && design.phone;
   const styles = useDesignStyles(createStyles);
   const { contentWidth, height: pencereBoyu, isLandscapePhone } = useResponsive();
   const { snapshot, telemetryStale, wsConnected, haveRealData, donanimBelirsiz, tanitimAcik, aiVisionFresh } = useLiveData();
@@ -1172,7 +1174,7 @@ export function ControlScreen() {
       {AUTO_TARGETS.map((hedef, i) => (
         <Pressable
           key={hedef}
-          style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
+          style={[styles.target, kutuEni, large && styles.wholeRow, autoTarget === hedef && styles.targetSelected]}
           onPress={() => { if (!screenJustChanged()) void applyAutoPreset(hedef); }}
           accessibilityRole="button"
           accessibilityState={{ selected: autoTarget === hedef }}
@@ -1719,6 +1721,7 @@ const createStyles = (d: Design) =>
     boxesLevel: { alignItems: "flex-end" },
     quarter: { flexGrow: 1, flexBasis: "22%", minWidth: 110 },
     halfWidth: { flexGrow: 1, flexBasis: "45%", minWidth: 110 },
+    wholeRow: { flexBasis: "100%" }, // yazısı büyütülmüş telefonda «Rejenerasyonu» yarım satıra sığmaz
     target: {
       minHeight: d.control.min,
       alignItems: "center",

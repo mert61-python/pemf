@@ -105,11 +105,14 @@ export type MemberSide = "modules" | "parts" | "role";
 /** `saved` / `left`: yarıda kaldıysa yazılanlar ve yazılmayanlar. */
 export type SaveResult = { ok: true } | { ok: false; code: TeamFailure; saved: MemberSide[]; left: MemberSide[] };
 
+const same = (a: Grant, b: Grant): boolean => JSON.stringify(a && [...a].sort()) === JSON.stringify(b && [...b].sort());
+type Rights = Pick<TeamMember, "role" | "modules" | "parts">;
+export const sameRights = (a: Rights, b: Rights): boolean => a.role === b.role && same(a.modules, b.modules) && same(a.parts, b.parts);
+
 /**
  * Kişinin değişen yanlarını sırayla yazar; ilk rette durur. Önce kısıtlar, EN SON rol: yarıda kalırsa kişi geniş rolü kısıtsız almış olmaz.
  */
-export async function saveMember(member: TeamMember, next: Pick<TeamMember, "role" | "modules" | "parts">): Promise<SaveResult> {
-  const same = (a: Grant, b: Grant): boolean => JSON.stringify(a && [...a].sort()) === JSON.stringify(b && [...b].sort());
+export async function saveMember(member: TeamMember, next: Rights): Promise<SaveResult> {
   const steps: [MemberSide, () => Promise<TeamResult>][] = [];
   if (!same(next.modules, member.modules)) steps.push(["modules", () => call("team_set_modules", { p_user: member.id, p_modules: next.modules })]);
   if (!same(next.parts, member.parts)) steps.push(["parts", () => call("team_set_parts", { p_user: member.id, p_parts: next.parts })]);

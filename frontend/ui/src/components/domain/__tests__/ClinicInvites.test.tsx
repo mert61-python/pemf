@@ -44,7 +44,7 @@ it("KRİTİK: kabul edince ayrılacağı klinik kartta yazar; kabul haklarını 
   serve(invite("i1", { leaves: "Yeşil Klinik" }), invite("i2", { clinic: "Sarı Klinik" }));
   const u = await draw();
   await rightsArrive();
-  expect(u.getByTestId("klinik-cagrisi-ayrilis").props.children).toBe("Kabul ederseniz Yeşil Klinik kliniğinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.");
+  expect(u.getByTestId("klinik-cagrisi-ayrilis").props.children).toBe("Kabul ederseniz Yeşil Klinik ekibinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.");
   server.replies.invite_answer = () => { serve(invite("i2", { clinic: "Sarı Klinik" })); return ok({ changed: true }); };
   await press(u, "klinik-cagrisi-kabul");
   expect(server.writes()).toEqual([["invite_answer", { p_invite: "i1", p_accept: true }]]);

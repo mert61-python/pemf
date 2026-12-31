@@ -11,6 +11,7 @@ let mockReconnect: () => void;
 jest.mock("@/hooks/useNetworkReachability", () => ({ useNetworkReachability: (f: () => void) => { mockReconnect = f; } }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { MyTeamPanel } from "@/components/domain/team/MyTeamPanel";
 import { rights, Rights } from "@/context/__tests__/accessRig";
@@ -18,6 +19,7 @@ import i18n from "i18next";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { setToastHandler } from "@/services/toastBridge";
+import { acikFormVarMi } from "@/tutorial/openForm";
 import { member, NO_REPLY, refused, server, teamBody } from "@/services/__tests__/teamServer";
 
 const toast = jest.fn();
@@ -136,6 +138,9 @@ it("yönetici yetkisi kalktıysa hak bilgisi yenilenir (bölüm kendiliğinden k
   server.replies.team_remove = () => refused("not_allowed");
   const u = await draw();
   await press(u, "ekip-uye-tekin");
+  let wrap = u.getByTestId("ekip-cikar").parent;
+  while (wrap && StyleSheet.flatten(wrap.props.style)?.marginRight !== "auto") wrap = wrap.parent;
+  expect(StyleSheet.flatten(wrap!.props.style).maxWidth).toBe("100%"); // «Remove from team» yazısı büyütülmüş telefonda karttan taşmaz
   await press(u, "ekip-cikar");
   expect(rights.refresh).toHaveBeenCalledTimes(1);
 });
@@ -254,6 +259,39 @@ it("iş sürerken öteki düğmeler kapalıdır, süren düğme bekleme gösteri
   for (const id of ["ekip-cagir-dugme", "ekip-geri-al-i1", "ekip-cikar", "ekip-vazgec"]) expect([id, disabled(u, id)]).toEqual([id, true]);
   await act(async () => { done({ data: { ok: true }, error: null, status: 200 }); });
   expect([!!u.queryByTestId("ekip-duzenle"), disabled(u, "ekip-cagir-dugme")]).toEqual([false, false]);
+});
+
+it("KRİTİK: kaydedilmemiş değişiklik ve yazılmış adres «açık form» sayılır, ekrandan çıkarken sorulur; yalnız bakılan kişide sorulmaz", async () => {
+  const u = await draw();
+  const seen = [acikFormVarMi()];
+  await press(u, "ekip-uye-tekin");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-rol-researcher");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-rol-technician");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-moduller-none");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-vazgec");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-uye-tekin");
+  await press(u, "ekip-analizler-none");
+  seen.push(acikFormVarMi());
+  await press(u, "ekip-vazgec");
+  await act(async () => { fireEvent.changeText(u.getByTestId("ekip-eposta"), "yeni@ornek.test"); });
+  seen.push(acikFormVarMi());
+  await act(async () => { fireEvent.changeText(u.getByTestId("ekip-eposta"), " "); });
+  expect([...seen, acikFormVarMi()]).toEqual([false, false, true, false, true, false, true, true, false]);
+});
+
+it("KRİTİK SIRA: kaydederken ağ koparsa düğmeler hemen kapanır, yanıtı gecikecek yeni okuma beklenmez", async () => {
+  const u = await draw();
+  await press(u, "ekip-uye-tekin");
+  await press(u, "ekip-rol-researcher");
+  server.replies.team_set_role = () => NO_REPLY;
+  server.replies.team_get = () => new Promise(() => undefined) as never;
+  await press(u, "ekip-kaydet");
+  expect([!!u.queryByTestId("ekip-cevrimdisi"), disabled(u, "ekip-kaydet"), !!u.getByTestId("ekip-kaydet").props.accessibilityState.busy]).toEqual([true, true, false]);
 });
 
 it("okunurken bekleme görünür", async () => {

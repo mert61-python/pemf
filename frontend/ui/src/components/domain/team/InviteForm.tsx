@@ -14,6 +14,7 @@ import { isEmailValid } from "@/services/authApi";
 import type { Team } from "@/services/clinicTeam";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { useAcikForm } from "@/tutorial/openForm";
 
 export function InviteForm({ team, disabled, busy, onInvite }: {
   team: Team;
@@ -27,6 +28,7 @@ export function InviteForm({ team, disabled, busy, onInvite }: {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<RoleId>("veterinarian");
   const [error, setError] = useState<string>();
+  useAcikForm(email.trim() !== ""); // yazılan adres sorulmadan silinmez
   const send = async () => {
     const address = email.trim().toLowerCase();
     if (!isEmailValid(address)) return setError(t("ayarlar.ekip.hata.eposta"));

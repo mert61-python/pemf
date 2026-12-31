@@ -17,6 +17,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Check, ChevronDown, ChevronRight, Lock } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLargeText } from "@/hooks/useLargeText";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
@@ -51,7 +52,8 @@ export interface ListRowProps {
   meta?: ReactNode;
   /** Satırdan AYRI hedef: düğme, menü. */
   trailing?: ReactNode;
-  /** Bölünmesi istenmeyen uzun ad (e-posta adresi): yer önce adındır, sığmazsa `trailing`, yetmezse `meta` alt satıra iner. */
+  /** Bölünmesi istenmeyen uzun ad (e-posta adresi): yer önce adındır, sığmazsa `trailing`, yetmezse `meta` alt satıra iner. Yazısı büyütülmüş
+   *  telefonda `meta` taşıyan her satır böyledir; yoksa tarihin yanında ada bir harflik yer kalıyordu. */
   longTitle?: boolean;
   /** Satır başka bir sayfa açıyor. */
   chevron?: boolean;
@@ -74,10 +76,12 @@ export function ListRow({
   title, subtitle, icon, leading, meta, trailing, longTitle, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, locked, onPress, accessibilityLabel, accessibilityHint, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
+  const large = useLargeText();
+  const nameFirst = longTitle || (large && !!meta);
   const Chevron = locked ? Lock : expanded ? ChevronDown : ChevronRight;
   const state = checked !== undefined ? { checked } : expanded !== undefined ? { expanded } : { selected };
   const text = (
-    <View style={[s.text, longTitle ? s.fromContent : s.fill]}>
+    <View style={[s.text, nameFirst ? s.fromContent : s.fill]}>
       <Text style={[s.title, (locked || (disabled && !selected)) && s.titleDisabled]}>{title}</Text>
       {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
     </View>
@@ -90,7 +94,7 @@ export function ListRow({
       {leading ?? (icon ? (
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
-      {longTitle ? <View style={[s.fromContent, s.wrap]}>{text}{meta}</View> : <>{text}{meta}</>}
+      {nameFirst ? <View style={[s.fromContent, s.wrap]}>{text}{meta}</View> : <>{text}{meta}</>}
       {chevron || locked ? <Chevron color={colors.textTertiary} size={s.slotIcon.width} /> : null}
     </>
   );
@@ -99,7 +103,7 @@ export function ListRow({
       {selected ? <View style={s.marker} pointerEvents="none" /> : null}
       {onPress ? (
         <Pressable
-          style={[s.main, longTitle ? s.fromContent : s.fill]}
+          style={[s.main, nameFirst ? s.fromContent : s.fill]}
           onPress={onPress}
           disabled={disabled}
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
@@ -112,7 +116,7 @@ export function ListRow({
           {content}
         </Pressable>
       ) : (
-        <View style={[s.main, longTitle ? s.fromContent : s.fill]} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
+        <View style={[s.main, nameFirst ? s.fromContent : s.fill]} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
       )}
       {trailing}
     </View>

@@ -90,7 +90,7 @@
     "cagirNotu": "Uygulama e-posta göndermez, kişiye siz haber verin. Kendi hesabıyla giriş yapınca çağrıyı görür.",
     "cagiran": "Çağıran: {{ad}}",
     "cagri": {
-      "ayrilis": "Kabul ederseniz {{klinik}} kliniğinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.",
+      "ayrilis": "Kabul ederseniz {{klinik}} ekibinden ayrılırsınız, modülleriniz yeni kliniğinkiler olur.",
       "geldi": "{{klinik}} sizi ekibine çağırdı",
       "kabul": "Kabul et",
       "katildiniz": "{{klinik}} ekibine katıldınız.",

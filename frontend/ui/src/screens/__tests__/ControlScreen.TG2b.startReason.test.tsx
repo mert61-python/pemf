@@ -101,6 +101,17 @@ describe("Sekmeler ve altındaki ilk içerik", () => {
     return text.indexOf(`"testID":"${a}"`) < text.indexOf(`"testID":"${b}"`);
   };
 
+  it("KRİTİK: yazı büyütülmüş telefonda hedefler alt alta durur, uzun ad düğmesinden taşmaz; bilgisayarda ve normal yazıda yan yana", async () => {
+    const whole = async (size: typeof WIDE) => {
+      windowSize(size);
+      const u = await open();
+      const basis = StyleSheet.flatten(u.getByTestId("kontrol-hedef-0").props.style).flexBasis;
+      u.unmount();
+      return basis === "100%";
+    };
+    expect([await whole(PHONE), await whole({ ...PHONE, fontScale: 2 }), await whole({ ...WIDE, fontScale: 2 })]).toEqual([false, true, false]);
+  });
+
   it("KRİTİK: telefonda Manuel'de sekmeler 'Toplu Uygulama'nın ÜSTÜNDE kalır; hedeflerin başlığı yalnız sesli okumada", async () => {
     const u = await open();
     expect(u.queryByText("Seans Hedefi")).toBeNull();
