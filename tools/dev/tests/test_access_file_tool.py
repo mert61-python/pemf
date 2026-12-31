@@ -84,7 +84,7 @@ def test_bad_key_files(desk, capsys):
 
 
 def test_key_inside_the_repository_is_refused(capsys):
-    assert tool.main(["public", "--key", str(kok() / "README.md")]) == 2
+    assert tool.main(["public", "--key", str(kok() / "pyproject.toml")]) == 2
     assert "depo içinde" in capsys.readouterr().err
 
 
