@@ -37,6 +37,7 @@ DEĞİŞMEZLER
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -138,6 +139,49 @@ def kart_ayrildi() -> None:
     Yakma penceresi açıkken dokunulmaz — kart yazılırken yeniden başlar ve bağlantı bir an kopar."""
     if not _yakiliyor_mu():
         _kart_durumu_yaz(None)
+
+
+#: Önceki sunucudan kalan yakıcı (2.4.5, İNC-L): yoklama aralığı ve ekranın «güncelleniyor» demeyi bıraktığı süre (sn) — `stm_flash.yak`
+#: kendi yakıcısını en çok 600 sn bekler; onu aşan yakıcı asılıdır.
+YETIM_YOKLAMA_S = 1.0
+YETIM_SINIR_S = 600.0
+_yetim: dict = {"beklendi": False}
+
+
+def yetim_yakiciyi_karsila():
+    """Önceki sunucu karta yazarken çöktüyse / kapatıldıysa yakıcısı yaşıyor olabilir. Yakıcı yoksa None; varsa YAKMA PENCERESİNİ hemen açar ve
+    yakıcının bitmesini bekleyip pencereyi kapatan işlevi döner (çağıran onu kendi iş parçacığında koşturur).
+
+    Pencere açıkken her şey bu sunucunun kendi yakmasındaki gibidir: bobin / seans / AI Pro başlamaz, başlatıcı kapanışta bekler, ekran
+    «güncelleniyor, kabloyu çıkarmayın» der. ACİL DURDUR kapılanmaz (port açık kalır, STOP kartın hattına yazılır).
+    Yakıcı ÖLDÜRÜLMEZ (kart yarım kalır); `YETIM_SINIR_S`yi aşarsa ekran destek ister, beklemeye devam edilir."""
+    from pemf_backend.device import firmware_flash_window as pencere
+    from pemf_backend.update import stm_flash as sy
+
+    yakici = sy.yasayan_yakici()
+    if not yakici:
+        return None
+    logger.warning(
+        "önceki sunucudan kalan yakıcı karta yazmayı sürdürüyor: %s — kart denetimi ve yakma bekliyor", yakici
+    )
+    baslangic = time.monotonic()
+    acik_pencere = contextlib.ExitStack()
+    acik_pencere.enter_context(pencere.ac())
+    _yetim["beklendi"] = True
+    _kart_durumu_yaz(KD_GUNCELLENIYOR)
+
+    def _bekle() -> None:
+        asildi = False
+        with acik_pencere:
+            while sy.yasayan_yakici():
+                if not asildi and time.monotonic() - baslangic >= YETIM_SINIR_S:
+                    asildi = True
+                    logger.error("yakıcı %.0f sn'dir bitmedi (asılı): %s — öldürülmüyor", YETIM_SINIR_S, yakici)
+                    _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK)
+                time.sleep(YETIM_YOKLAMA_S)
+        logger.info("önceki sunucudan kalan yakıcı bitti — kart denetimi sürüyor")
+
+    return _bekle
 
 
 def bekleme_nedeni() -> str:
@@ -776,7 +820,10 @@ def _mesgul_yaz(neden: str, kart: str, hedef: str) -> dict:
 
 def _yazilmayan_kartin_durumu(uyum: bool | None, stm_bagli: bool, yarim: dict | None, kart: str, hedef: str) -> None:
     """Bu denetimde karta yazma denenmedi → ekrandaki durum. Yarım kalmış ve kurtarılamamış kart «uyumlu» GÖRÜNMEZ."""
-    if not stm_bagli:
+    if not stm_bagli and yarim is not None and _yetim["beklendi"]:
+        # Önceki sunucudan kalan yakıcı bitti ama kart geri gelmedi: yazma tutmadı. «Bağlı değil» deyip kablo aratmaz.
+        _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK)
+    elif not stm_bagli:
         _kart_durumu_yaz(None)
     elif yarim is not None and yarim["sonuc"] in ("elle", "basarisiz"):
         engel = guvenlik_engeli()[0]
