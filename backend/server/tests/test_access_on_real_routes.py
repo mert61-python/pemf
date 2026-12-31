@@ -25,7 +25,21 @@ def _rows(**wanted) -> list[dict]:
 @pytest.fixture
 def client(temp_app_data, monkeypatch):
     monkeypatch.setattr(api_server, "_RL_REMOTE_MAX", 0)
-    return TestClient(api_server.app, client=("127.0.0.1", 5000), raise_server_exceptions=False)
+    monkeypatch.setattr(
+        ai_router.cabin_camera, "secili_kamera", lambda: None
+    )  # AI Pro hazırlığı başlamaz, kamera açılmaz
+    before = dict(api_server._active_session)
+    c = TestClient(api_server.app, client=("127.0.0.1", 5000), raise_server_exceptions=False)
+    yield c
+    # Kapıdan geçen uçlar gerçekten çalışır (seans, bobin): sonraki test dosyası "sürülüyor" hâlini devralmasın.
+    c.post("/api/session/stop", json={})
+    with api_server._session_lock:
+        api_server._active_session.clear()
+        api_server._active_session.update(before)
+    with api_server._live_state_lock:
+        for coil in api_server._live_state["coils"].values():
+            coil["running"] = False
+    assert not ai_router._donanim_suruluyor()
 
 
 def _call(client, row, **kw):
