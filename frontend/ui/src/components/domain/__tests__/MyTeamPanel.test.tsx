@@ -33,8 +33,8 @@ it("liste: ad, e-posta, rol, neyin açık olduğu; yöneticinin kendi satırı i
   serve({ members: [member("yonetici", { role: "clinic_admin", is_me: true, name: "Ayşe" }), member("a", { modules: ["ai-pro-kedi"], parts: ["thermal"] }), member("b", { modules: [] }), member("c", { modules: ["ai-pro-kedi", "yara"] })] });
   const u = await draw();
   const text = (id: string) => within(u.getByTestId(`ekip-uye-${id}`)).getAllByText(/./).map((n) => n.props.children as string);
-  expect(text("yonetici")).toEqual(["Ayşe", "yonetici@ornek.test\nBütün modüller", "Siz", "Klinik yöneticisi"]);
-  expect([text("a")[1], text("b")[1], text("c")[1]]).toEqual(["a@ornek.test\n1 modül · analizler kısıtlı", "b@ornek.test\nModül yok", "c@ornek.test\n2 modül"]);
+  expect(text("yonetici")).toEqual(["Ayşe", "Klinik yöneticisi · Bütün modüller\nyonetici@ornek.test", "Siz"]);
+  expect([text("a")[1], text("b")[1], text("c")[1]]).toEqual(["Veteriner · 1 modül · analizler kısıtlı\na@ornek.test", "Veteriner · Modül yok\nb@ornek.test", "Veteriner · 2 modül\nc@ornek.test"]);
   expect(u.getByTestId("ekip-uye-yonetici").props.accessibilityRole).toBeUndefined();
   expect(u.getByLabelText("Kişi a kişisini düzenle")).toBeTruthy();
 });

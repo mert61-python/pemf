@@ -95,8 +95,18 @@ it.each<[string, Body, RegExp]>([
   ["hak hiç okunamadı", { source: "none", clinic: null }, /okunamadı/],
   ["kliniği yok", { clinic: null, role: null as never }, /bir kliniğe bağlı değil/],
   ["klinik kapalı", { clinic: { id: "c", name: "Örnek Klinik", active: false } }, /Klinik hesabınız kapalı/],
-])("%s: ne yapılacağı yazar", (_n, body, text) => {
-  expect(draw(body).getAllByText(text).length).toBeGreaterThan(0);
+])("%s: ne yapılacağı üstte BİR kez yazar, satırlarda yinelenmez", (_n, body, text) => {
+  const closed = lockOf(body!.signed_in === false ? "sign_in_required" : body!.clinic ? "clinic_inactive" : "module_not_licensed", body!.source === "none" ? "unknown" : "clinic_not_licensed");
+  const u = draw({ ...body, locks: { yara: closed, bobrek: closed } });
+  expect(within(u.getByTestId("moduller-ortak-neden")).getByText(text)).toBeTruthy();
+  expect(u.getAllByText(text)).toHaveLength(1);
+  expect(row(u, "yara")).toEqual(["Yara kapanma analizi", "Kapalı"]);
+});
+
+it("KARŞIT: tek modülün nedeni satırında yazar, üstte ortak neden yok", () => {
+  const u = draw({ locks: { yara: lockOf("module_not_licensed", "clinic_not_licensed") } });
+  expect(!!u.queryByTestId("moduller-ortak-neden")).toBe(false);
+  expect(row(u, "yara")[1]).toMatch(/kliniğinizde yok/);
 });
 
 it("rolü olmayan kayıtta rol satırı yazılmaz; telefonda başlık üst çubuktadır", () => {

@@ -4,7 +4,7 @@
  * yapılacağı yazar; cümle kilitli düğmelerdekiyle aynı işlevden gelir (`lockText`). Yalnız sunucuda kilit açıkken vardır.
  */
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, RefreshCw } from "lucide-react-native";
@@ -19,6 +19,7 @@ import { useAccess } from "@/context/AccessContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { AccessInfo } from "@/services/accessInfo";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 import { tarihMetni, tarihSaatMetni } from "@/utils/dateFormat";
 import { lockReason, lockText } from "@/utils/lockReason";
@@ -40,10 +41,10 @@ export function MyModulesPanel() {
       <Panel
         title={phone ? undefined : t("ayarlar.bolum.moduller")} testID="modullerim"
         footer={(
-          <View style={s.footer}>
+          <>
             {freshness ? <Text style={s.quiet} testID="moduller-zaman">{freshness}</Text> : null}
             <Button variant="secondary" icon={<RefreshCw />} label={t("ayarlar.moduller.yenile")} loading={loading} onPress={() => void refresh()} testID="moduller-yenile" />
-          </View>
+          </>
         )}
       >
         {view ? <Holder view={view} /> : failed ? <Notice tone="warn" text={t("module.lock.unknown")} testID="moduller-okunamadi" /> : null}
@@ -53,29 +54,41 @@ export function MyModulesPanel() {
   );
 }
 
-/** Hakların kime ait olduğu. Kliniği olmayan ya da girişi tanınmayan kişide ne yapacağı yazar. */
+/** Bütün modülleri birden kapatan neden: üstte BİR kez yazar, satırlarda yinelenmez. */
+function commonReason(t: TFunction, { clinic, signedIn, source }: AccessInfo): string | null {
+  if (!signedIn) return t("module.lock.signIn");
+  if (source === "none") return t("module.lock.unknown");
+  if (!clinic) return t("module.lock.noClinic");
+  return clinic.active ? null : t("module.lock.clinicInactive");
+}
+
+/** Hakların kime ait olduğu; kliniği olmayan ya da girişi tanınmayan kişide ne yapacağı. */
 function Holder({ view }: { view: AccessInfo }) {
   const { t } = useTranslation();
-  const { clinic, role, signedIn, source } = view;
-  if (!signedIn) return <Notice tone="warn" text={t("module.lock.signIn")} />;
-  if (source === "none") return <Notice tone="warn" text={t("module.lock.unknown")} />;
-  if (!clinic) return <Notice text={t("module.lock.noClinic")} />;
+  const { clinic, role } = view;
+  const reason = commonReason(t, view);
   return (
     <>
-      <List>
-        <ValueRow label={t("ayarlar.moduller.klinik")} value={clinic.name} />
-        {role ? <ValueRow label={t("ayarlar.moduller.rol")} value={roleName(t, role)} /> : null}
-      </List>
-      {clinic.active ? null : <Notice tone="warn" text={t("module.lock.clinicInactive")} />}
+      {clinic ? (
+        <List>
+          <ValueRow label={t("ayarlar.moduller.klinik")} value={clinic.name} />
+          {role ? <ValueRow label={t("ayarlar.moduller.rol")} value={roleName(t, role)} /> : null}
+        </List>
+      ) : null}
+      {reason ? <Notice tone="warn" text={reason} testID="moduller-ortak-neden" /> : null}
     </>
   );
 }
 
 function ModuleRows({ view }: { view: AccessInfo }) {
   const { t } = useTranslation();
-  const lines = (id: (typeof MODULE_IDS)[number]): { open: boolean; text: string } => {
+  const common = commonReason(t, view);
+  const lines = (id: (typeof MODULE_IDS)[number]): { open: boolean; text?: string } => {
     const lock = lockReason({ module: id }, view);
-    if (lock) return { open: false, text: lockText(t, lock, view) };
+    if (lock) {
+      const text = lockText(t, lock, view);
+      return { open: false, text: text === common ? undefined : text };
+    }
     const until = view.modules.find((m) => m.code === id)?.until;
     const term = !until ? t("ayarlar.moduller.suresiz")
       : until >= today() ? t("ayarlar.moduller.bitis", { tarih: tarihMetni(until) })
@@ -117,6 +130,6 @@ export function useModuleCount(): string | undefined {
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
-    quiet: { flexShrink: 1, marginRight: "auto", color: colors.textSecondary, fontSize: d.type.small },
+    // Uzun cümle düğmenin yanına sığmazsa düğme alt satıra iner.
+    quiet: { ...fillWrapRow(160), color: colors.textSecondary, fontSize: d.type.small },
   });

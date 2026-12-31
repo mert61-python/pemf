@@ -820,6 +820,7 @@ function ModuleOpensAtTop({ module }: { module: AiModule | undefined }) {
 /** Kedim: üç soru, ekranda biri açık (tasarım s. 111, 115–117). */
 function PetOwnerAiScreen() {
   const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
   const { selectedPatient: secili } = useAppNav();
   const lockOf = useLock();
   const [bolum, setBolum] = useState<TanitimKarti>(() => moduleCache.pet_owner_bolum ?? tanitimKarti ?? "yuz");
@@ -839,9 +840,9 @@ function PetOwnerAiScreen() {
         ]}
       />
       <View testID={`pet-bolum-${bolum}`}>
-        {bolum === "yuz" ? <ModulAdi.Provider value={t("ai.hayvanSahibi.yuzBaslik")}><AnalysisPart part="landmark"><PetOwnerFaceCard /></AnalysisPart></ModulAdi.Provider>
-          : bolum === "ses" ? <ModulAdi.Provider value={t("ai.ses.baslik")}><AnalysisPart part="cat_sound"><PetOwnerSoundCard /></AnalysisPart></ModulAdi.Provider>
-            : <AnalysisPart part="disease"><DiseaseModule /></AnalysisPart>}
+        {bolum === "yuz" ? <ModulAdi.Provider value={t("ai.hayvanSahibi.yuzBaslik")}><AnalysisPart part="landmark" noticeStyle={styles.saltOkunur}><PetOwnerFaceCard /></AnalysisPart></ModulAdi.Provider>
+          : bolum === "ses" ? <ModulAdi.Provider value={t("ai.ses.baslik")}><AnalysisPart part="cat_sound" noticeStyle={styles.saltOkunur}><PetOwnerSoundCard /></AnalysisPart></ModulAdi.Provider>
+            : <AnalysisPart part="disease" noticeStyle={styles.saltOkunur}><DiseaseModule /></AnalysisPart>}
       </View>
     </>
   );
@@ -5000,6 +5001,7 @@ const createStyles = (d: Design) =>
     uyari: { color: colors.warn },
     // Yerleşim
     dikey: { gap: d.space.sm },
+    saltOkunur: { marginBottom: d.layout.gap },
     altlik: { flexGrow: 1, flexShrink: 1, flexBasis: "100%", gap: d.space.sm },
     satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
     baglantiSatiri: { flexDirection: "row", flexWrap: "wrap" },

@@ -5,7 +5,7 @@
  * kendiliğinden yenilenir.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import i18n, { type TFunction } from "i18next";
 import { CloudOff, RefreshCw, UserRound } from "lucide-react-native";
@@ -18,14 +18,13 @@ import { Notice } from "@/components/ui/Notice";
 import { Panel } from "@/components/ui/Panel";
 import { roleName } from "@/config/moduleCatalog";
 import { useAccess } from "@/context/AccessContext";
-import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useDesign } from "@/hooks/useDesign";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { platformConfirm } from "@/services/apiClient";
 import {
   cancelInvite, inviteMember, readTeam, removeMember, saveMember, teamFailureText, type MemberSide, type SaveResult, type Team, type TeamFailure, type TeamInvite, type TeamMember, type TeamResult,
 } from "@/services/clinicTeam";
 import { emitToast } from "@/services/toastBridge";
-import type { Design } from "@/theme/design";
 import { tarihMetni } from "@/utils/dateFormat";
 
 /** Tek istek ya da kişinin kaydı (o yarıda kalabilir). */
@@ -35,7 +34,6 @@ type Busy = "save" | "remove" | "invite" | `cancel:${string}`;
 export function MyTeamPanel() {
   const { t } = useTranslation();
   const { phone } = useDesign();
-  const s = useDesignStyles(createStyles);
   const { refresh: refreshAccess } = useAccess();
   const [team, setTeam] = useState<Team | null>(null);
   const [failure, setFailure] = useState<TeamFailure | null>(null);
@@ -100,10 +98,10 @@ export function MyTeamPanel() {
           {team.members.map((m) => (
             <View key={m.id}>
               <ListRow
-                title={m.name} subtitle={`${m.email}\n${grantSummary(t, m)}`} icon={<UserRound />} testID={`ekip-uye-${m.id}`}
+                title={m.name} subtitle={`${roleName(t, m.role)} · ${grantSummary(t, m)}\n${m.email}`} icon={<UserRound />} testID={`ekip-uye-${m.id}`}
                 accessibilityLabel={m.isMe ? undefined : t("ayarlar.ekip.duzenle", { ad: m.name })}
                 expanded={m.isMe ? undefined : open === m.id} chevron={!m.isMe} onPress={m.isMe ? undefined : () => setOpen((o) => (o === m.id ? null : m.id))}
-                meta={<View style={s.badges}>{m.isMe ? <Badge label={t("ayarlar.ekip.siz")} /> : null}<Badge label={roleName(t, m.role)} /></View>}
+                meta={m.isMe ? <Badge label={t("ayarlar.ekip.siz")} /> : undefined}
               />
               {open === m.id ? (
                 <MemberEditor
@@ -155,8 +153,3 @@ function inviteSummary(t: TFunction, { role, expires, invitedBy }: TeamInvite): 
   const first = expires ? t("ayarlar.ekip.cagriSatiri", { rol, tarih: tarihMetni(expires) }) : rol;
   return invitedBy ? `${first}\n${t("ayarlar.ekip.cagiran", { ad: invitedBy })}` : first;
 }
-
-const createStyles = (d: Design) =>
-  StyleSheet.create({
-    badges: { flexDirection: "row", flexWrap: "wrap", gap: d.space.xs },
-  });

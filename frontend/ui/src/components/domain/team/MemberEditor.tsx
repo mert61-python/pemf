@@ -7,6 +7,7 @@ import { Check, UserMinus } from "lucide-react-native";
 import { draftOf, GrantChoice, grantOf, type GrantDraft } from "@/components/domain/team/GrantChoice";
 import { RoleChips } from "@/components/domain/team/RoleChips";
 import { Button } from "@/components/ui/Button";
+import { LockReason } from "@/components/ui/LockReason";
 import { MODULE_IDS, moduleName, partName } from "@/config/moduleCatalog";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Team, TeamMember } from "@/services/clinicTeam";
@@ -30,20 +31,22 @@ export function MemberEditor({ team, member, disabled, busy, onSave, onRemove, o
   const [modules, setModules] = useState(() => draftOf(member.modules));
   const [parts, setParts] = useState(() => draftOf(member.parts));
   const off = disabled || busy !== null;
+  const incomplete = empty(modules) || empty(parts);
   const moduleNameOf = (code: string) => { const id = MODULE_IDS.find((m) => m === code); return id ? moduleName(t, id) : null; };
   return (
     <View style={s.editor} testID="ekip-duzenle">
       <RoleChips roles={team.roles} value={role} onChange={setRole} disabled={off} testID="ekip-rol" />
       <GrantChoice title={t("ayarlar.ekip.moduller")} note={t("ayarlar.ekip.modulNotu")} options={team.modules} nameOf={moduleNameOf} draft={modules} onChange={setModules} disabled={off} testID="ekip-moduller" />
       <GrantChoice title={t("ayarlar.ekip.analizler")} options={team.parts} nameOf={(code) => partName(t, code)} draft={parts} onChange={setParts} disabled={off} testID="ekip-analizler" />
+      {/* Neden düğmenin yanında değil üstünde: dar telefonda düğmeyi ekranın dışına itiyordu. */}
+      {incomplete ? <LockReason text={t("ayarlar.ekip.enAzBir")} testID="ekip-eksik" /> : null}
       <View style={s.actions}>
         <View style={s.remove}>
           <Button variant="dangerOutline" icon={<UserMinus />} label={t("ayarlar.ekip.cikar")} disabled={off} loading={busy === "remove"} onPress={onRemove} testID="ekip-cikar" />
         </View>
         <Button variant="secondary" label={t("ortak.vazgec")} disabled={busy !== null} onPress={onCancel} testID="ekip-vazgec" />
         <Button
-          icon={<Check />} label={t("ayarlar.ekip.kaydet")} loading={busy === "save"} disabled={off || empty(modules) || empty(parts)}
-          disabledReason={empty(modules) || empty(parts) ? t("ayarlar.ekip.enAzBir") : undefined}
+          icon={<Check />} label={t("ayarlar.ekip.kaydet")} loading={busy === "save"} disabled={off || incomplete}
           onPress={() => onSave({ role, modules: grantOf(modules), parts: grantOf(parts) })} testID="ekip-kaydet"
         />
       </View>

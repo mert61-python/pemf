@@ -72,13 +72,17 @@ describe.each<[string, (o?: ApiOpts) => Promise<unknown>, string]>([
     expect(toast.mock.calls.map((c) => c.slice(0, 2))).toEqual([[MODULE_TEXT, "error"], ["Kayıt bulunamadı.", "error"], [NO_ROUTE, "error"]]);
   });
   it("öteki ret bugünkü gibi; sessizken hiçbiri yazmaz; çağırana sınıfı verilir", async () => {
-    answer(507, { detail: "Veritabanı dolu." });
+    answer(409, { detail: "Veritabanı dolu." });
     await send();
     expect(toast.mock.calls.map((c) => c[0])).toEqual([`Sunucu Hatası: ${generic}`]);
     toast.mockClear();
     const onHttpError = jest.fn();
+    const heard = jest.fn();
+    const stop = onRefusal(heard);
     answer(402, { detail: MODULE });
     await send({ silent: true, onHttpError });
+    stop();
+    expect(heard).toHaveBeenCalledTimes(1); // eldeki hak bilgisi yenilenir
     expect(toast).not.toHaveBeenCalled();
     expect(onHttpError).toHaveBeenCalledWith(402, MODULE_TEXT, { detail: MODULE }, expect.objectContaining({ kind: "access" }));
   });
