@@ -64,8 +64,11 @@ def test_error_reaches_the_caller_and_the_thread_lives_on():
 
 
 def test_job_that_starts_another_job_does_not_wait_for_itself():
-    t = ModelThread("model")
-    assert t.run(lambda: t.run(lambda: 7)) == 7
+    t, seen = ModelThread("model"), []
+    caller = threading.Thread(target=lambda: seen.append(t.run(lambda: t.run(lambda: 7))), daemon=True)
+    caller.start()
+    caller.join(5)
+    assert seen == [7], "iş kendi bitişini bekliyor"
 
 
 def test_waiting_thread_keeps_nothing_of_the_last_job():
