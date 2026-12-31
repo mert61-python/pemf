@@ -59,7 +59,13 @@ async function ekran(ilk: unknown[]) {
   await act(async () => {});
   return u;
 }
-async function bas(u: U, etiket: string) { await act(async () => { fireEvent.press(u.getByLabelText(etiket)); }); }
+let basis = 0;
+/** Her basışta saat ilerler: çift basış koruması (400 ms) hızlı makinede art arda "Daha fazla"yı yutuyordu. */
+async function bas(u: U, etiket: string) {
+  const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + (basis += 1000));
+  await act(async () => { fireEvent.press(u.getByLabelText(etiket)); });
+  saat.mockRestore();
+}
 async function metin(u: U, m: string) { await act(async () => { fireEvent.press(u.getByText(m)); }); }
 
 beforeEach(() => {
