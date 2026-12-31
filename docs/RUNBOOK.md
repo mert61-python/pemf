@@ -31,11 +31,13 @@ nssm restart PemfBackend      # veya: Restart-Service PemfBackend
 # ⚠️ FİRMWARE (Y321 — istem 64 OF1; Y1 değişti): KURULU üründe (launcher) oto-firmware VARSAYILAN AÇIK — backend'in her
 #    açılışı (launcher'ı yeniden açma ya da nssm restart) kart yazılımı uygulamayla UYUMSUZSA (`firmware-uyum` kuralı) karta
 #    uyum varlığındaki yazılımı YAZAR: önce tam yedek, seans / bobin sürülüyorsa ya da ACİL DURDUR kilidi kapalıyken yazmaz, aynı ikili
-#    bir kartta bir kez (Y80). 2.4.5 (Y809): denetim program açıkken takılan her kartta da koşar; kural ve ikili uygulamayla gelir
+#    bir kartta bir kez (Y80). 2.4.5 (Y843): kart UYUMLU ama önerilenden (v2.7) eskiyse program boştayken yeniler; tutmazsa kart eski
+#    yazılımıyla çalışır (en çok 2 deneme; neden /api/health `firmwareGuncelleme.onerilen`). 2.4.5 (Y809): denetim program açıkken takılan her kartta da koşar; kural ve ikili uygulamayla gelir
 #    (`_internal\board_firmware`), internet gerekmez. Yakıcı (OF1c ·
 #    Y347): paketteki açık lisanslı st-flash (`PEMF_Backend\tools\stlink\`; tezgâhta doğrulanana dek yayın paketinde YOK), yoksa
 #    bilgisayarda AYRI kurulu STM32CubeProgrammer (`C:\Program Files\STMicroelectronics`, st.com'dan). İkisi de yoksa ekranda
-#    FW-YAKICI bandı (istemci geri alınmaz). Yazma sürerken USB'yi / gücü ÇEKMEYİN (launcher kapanışı bekler).
+#    FW-YAKICI bandı (istemci geri alınmaz). Yazma sürerken USB'yi / gücü ÇEKMEYİN (launcher kapanışı bekler);
+#    çekildiyse kartı yeniden takın, yarım kalan yazma kendiliğinden tamamlanır (Y843).
 #    Kapatmak için ortamda PEMF_FW_AUTO_UPDATE=0 (kill-switch; yeniden derleme gerekmez). Kaynaktan / klondan / tezgâh
 #    betiğinden koşan backend (Y2) yalnız ÖLÇER — yalnız açık PEMF_FW_AUTO_UPDATE=1 yazar.
 

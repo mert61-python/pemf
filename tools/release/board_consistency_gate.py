@@ -3,8 +3,8 @@
 """KART TUTARLILIK KAPISI (istem 64 OF1 f · Y322 · Y80 · Y321) — yayın ön denetim listesinin (`tools/ci/ci_contract.json` `on_denetim`)
 kart maddesi. Çağıran: `tools/release/layered_release_prep.ps1` (CT2 CI kapısından SONRA, manifest yazılmadan ÖNCE). Ağ YOK.
 
-NEDEN (Y322, sahip): kart YALNIZ uygulamayla uyumsuzsa yazılır; yeni kart sürümünü sahaya vermek = `firmware-uyum` kuralının en düşük kart
-sürümünü yükseltmek. Kural yükseltilip ikili / `firmware.stm32` girdisi unutulursa sahadaki HER makine "ileri gidilemez" görür ve launcher
+NEDEN (Y322, sahip): kart uygulamayla uyumsuzsa ZORUNLU yazılır (`firmwareMin`); yeni kart sürümü sahaya `onerilen` ile verilir (Y843: tutmazsa
+kart eski yazılımıyla çalışır), en düşük sürüm yalnız eskisi artık çalışmıyorsa yükseltilir. Kural yükseltilip ikili / `firmware.stm32` girdisi unutulursa sahadaki HER makine "ileri gidilemez" görür ve launcher
 istemciyi GERİ ALIR (Y16). Bu kapı o yayını DURDURUR:
   1. uyum varlığı (`<paket dizini>/firmware_uyum.json` — canlı `firmware-uyum` varlığının depodaki kaynağı) okunur ve biçimi doğrulanır;
   2. kuralın YAYINLANAN (en yeni) istemci için istediği EN DÜŞÜK kart sürümü ≤ `firmware.stm32.version` (ve varsa en yüksek ≥); girdi yoksa
