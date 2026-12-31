@@ -1537,11 +1537,11 @@ fn check_runtime_update_ile(root: &std::path::Path, manifest_raw: String) -> Res
     Ok(plan_to_json(&plan))
 }
 
-/// #56: başlatıcı açılışındaki eski model temizliği (arka plan iş parçacığında) — güncelleme sonunda arka uç açık olduğu için bırakılanlar
-/// ve 2.4.5'ten önce güncellenmiş bilgisayarlar. Başka pencere kurulum / güncelleme yaparken dokunmaz.
-fn acilista_eski_modelleri_sil(root: &std::path::Path, manifest_raw: &str, arka_uc_acik: &dyn Fn() -> bool) {
+/// #56: başlatıcı açılışındaki eski model temizliği (arka plan iş parçacığında) — güncelleme sonunda silinemeyenler ve 2.4.5'ten önce
+/// güncellenmiş bilgisayarlar. Başka pencere kurulum / güncelleme yaparken dokunmaz.
+fn acilista_eski_modelleri_sil(root: &std::path::Path, manifest_raw: &str, kedi_modeli_kullanimda: &dyn Fn() -> bool) {
     if !install::kurulum_kilidi_tutuluyor_mu(root) {
-        pemf_launcher_core::model_list::eski_dosyalari_sil(manifest_raw, root, arka_uc_acik());
+        pemf_launcher_core::model_list::eski_dosyalari_sil(manifest_raw, root, kedi_modeli_kullanimda());
     }
 }
 
@@ -1762,7 +1762,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
         if !geri.bir_sey_yapildi() {
             // DK madde 3: katman değişmedi ama PROFİL güncellenmiş olabilir (sağlık kapısı yok) → saklama kuralı burada.
             ortam2.zip_saklamasi(&manifest_raw, &root2);
-            pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true); // #56: sahiplenilmiş arka uç açık olabilir
+            let kullanimda = backend::eski_kedi_modeli_kullanimda(&root2, install::DEFAULT_PORT); // #56: sahiplenilmiş arka uç açık olabilir
+            pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, kullanimda);
             return Ok(GuncellemeSonucu::DegisiklikYok);
         }
         // Bu süreç onaydan SONRA da çalışmaya devam eder → kimliği eski kayıttan değil, onaylanacak paketten
@@ -1811,8 +1812,9 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                 flow::guncellemeyi_onayla(&root2, &geri);
                 // DK madde 3: sağlık kapısı GEÇTİ, kayıt yeni sha'yı taşıyor → katman zip'leri artık "kurulu" (saklama kuralı).
                 ortam2.zip_saklamasi(&manifest_raw, &root2);
-                // #56: eski sürüme dönüş kapandı → hiçbir pakette olmayan eski model dosyaları gider (yeni arka uç açık).
-                pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true);
+                // #56: eski sürüme dönüş kapandı → hiçbir pakette olmayan eski model dosyaları gider. Yeni arka uç açık ama kedi organ
+                // modellerini paketten yüklediğini söylüyorsa onların eski kopyası (~209 MB) da hemen gider, sonraki açılışı beklemez.
+                pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, backend::eski_kedi_modelini_tutabilir(port));
                 // C2: gerçekten çalıştı → döngü-kırıcı sayacı sıfırla (bir sonraki gerçek
                 // güncelleme eski başarısızlıkların kalıntısına takılmasın).
                 install::clear_runtime_attempt(&root2);

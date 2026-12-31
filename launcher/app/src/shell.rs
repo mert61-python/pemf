@@ -1362,7 +1362,7 @@ fn check_runtime_update_blocking(manifest_raw: String) -> Result<serde_json::Val
     let root = install::default_install_root(&home_dir());
     let plan = check_runtime_update_ile(&root, manifest_raw.clone());
     // #56: ilk seferde yüzlerce MB'ın özeti hesaplanır → arayüzün yanıtını bekletmez.
-    std::thread::spawn(move || acilista_eski_modelleri_sil(&root, &manifest_raw, &|| backend::detect_running_backend(&root).is_some()));
+    std::thread::spawn(move || acilista_eski_modelleri_sil(&root, &manifest_raw, &|| backend::eski_kedi_modeli_kullanimda(&root, install::DEFAULT_PORT)));
     plan
 }
 

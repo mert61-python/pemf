@@ -100,13 +100,40 @@ def test_KRITIK_cozucu_ILK_VAR_OLAN_KOKTE_DURMAZ(vet_only_kurulum):
     )
 
 
-def test_KRITIK_home_paketi_KURULUYSA_yine_calisir(vet_only_kurulum):
-    """Ev Sahibi de kuruluysa (model install kökünde de var) çözüm bozulmamalı —
-    taşıma, mevcut kurulumlar için regresyon olmamalı."""
+@pytest.mark.parametrize("eski", ["ayni", "baska_surum"])
+def test_KRITIK_eski_surumden_kalan_kopya_DEGIL_paketteki_kullanilir(vet_only_kurulum, monkeypatch, eski):
+    """2.4.5: eski sürümler bu modeli profil paketiyle kurulum klasörüne koymuştu (~209 MB). Arka uç ona bakarsa başlatıcı onu güncelleme sonunda
+    silemiyor; başka sürümün kopyası ise bütünlük denetiminden kalıp paketteki sağlam modeli de engelliyordu."""
+    import hashlib
+
     yerel = _sahte_model_yaz(vet_only_kurulum["install"], CEKIRDEK_REPO_PATHS[0])
-    bulunan = model_downloader.find_installed_model(CEKIRDEK_REPO_PATHS[0])
-    assert bulunan is not None
-    assert Path(bulunan) == yerel, "kurulu profil modeli çekirdek kopyayı ezmeli (yerel öncelikli)"
+    if eski == "baska_surum":
+        yerel.write_bytes(b"\x01" * 200_000)
+    ozetler = {CEKIRDEK_REPO_PATHS[0]: hashlib.sha256(SAHTE_ONNX).hexdigest()}
+    monkeypatch.setattr(model_downloader, "_manifest_ozetleri", lambda: ozetler)
+    bulunan = Path(model_downloader.find_installed_model(CEKIRDEK_REPO_PATHS[0]))
+    assert bulunan == vet_only_kurulum["bundle"] / CEKIRDEK_REPO_PATHS[0]
+
+
+def test_KRITIK_cekirdek_modellerin_HEPSI_pakette_degilse_pakette_DENMEZ(vet_only_kurulum, monkeypatch):
+    """Başlatıcı bu yanıta bakıp kurulum klasöründeki kopyayı siler: biri bile eksikse, özet listesi yoksa ya da kaynaktan koşuluyorsa hayır."""
+    ozetler = dict.fromkeys(CEKIRDEK_REPO_PATHS, "0" * 64) | {"ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx": "0" * 64}
+    monkeypatch.setattr(model_downloader, "_manifest_ozetleri", lambda: ozetler)
+    assert model_downloader.cekirdek_modeller_pakette() is True
+    (vet_only_kurulum["bundle"] / CEKIRDEK_REPO_PATHS[2]).unlink()
+    assert model_downloader.cekirdek_modeller_pakette() is False
+    monkeypatch.setattr(model_downloader, "_manifest_ozetleri", dict)
+    assert model_downloader.cekirdek_modeller_pakette() is False
+
+
+def test_cekirdek_klasoru_paketleme_ve_ozet_listesiyle_ayni():
+    from pemf_testkit.shared.each_model_weight_in_one_package_D427 import _mmz
+
+    assert _mmz().CEKIRDEK_HARIC == (model_downloader.CEKIRDEK_MODEL_KLASORU,)
+    kayitli = {
+        a for a in model_downloader._manifest_ozetleri() if a.startswith(model_downloader.CEKIRDEK_MODEL_KLASORU)
+    }
+    assert kayitli == set(CEKIRDEK_REPO_PATHS)
 
 
 def test_cekirdek_model_YOKSA_None_doner(tmp_path, monkeypatch):
