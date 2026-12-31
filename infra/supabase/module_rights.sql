@@ -820,7 +820,19 @@ as $$ select public._team_remove('team', null, p_user) $$;
 
 -- ── ÇAĞRILAN KİŞİ ────────────────────────────────────────────────────────────
 
--- Doğrulanmış e-postama gelen, süresi geçmemiş çağrılar.
+-- Kliniğinde tek başına olan kişinin kliniği (bir kişilik klinik); yoksa null. Çağrı kabul ederken oradan ayrılabilir.
+create or replace function public._solo_clinic(p_user uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select b.clinic_id from public.clinic_members b
+   where b.user_id = p_user and not exists (select 1 from public.clinic_members o where o.clinic_id = b.clinic_id and o.user_id <> p_user);
+$$;
+
+-- Doğrulanmış e-postama gelen, süresi geçmemiş çağrılar. `leaves`: kabul edince ayrılacağım bir kişilik klinik (yoksa null).
 create or replace function public.my_invites()
 returns jsonb
 language sql
@@ -830,7 +842,8 @@ set search_path = public
 as $$
   select case when auth.uid() is null then jsonb_build_object('ok', false, 'code', 'not_signed_in') else jsonb_build_object('ok', true, 'invites',
     coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'clinic', c.name, 'role', i.role, 'role_name', jsonb_build_object('tr', r.name_tr, 'en', r.name_en),
-                                                  'expires', i.expires_at) order by c.name, i.id)
+                                                  'expires', i.expires_at, 'leaves', (select o.name from public.clinics o where o.id = public._solo_clinic(u.id)))
+                               order by c.name, i.id)
                 from auth.users u
                 join public.clinic_invites i on i.email = lower(u.email collate "C") and i.expires_at > now()
                 join public.clinics c on c.id = i.clinic_id and c.active
@@ -838,6 +851,8 @@ as $$
                where u.id = auth.uid() and u.email_confirmed_at is not null), '[]'::jsonb)) end;
 $$;
 
+-- Kabul: başka çalışanı olan bir klinikteyse `already_member`; bir kişilik kliniğindeyse oradan ayrılıp yenisine geçer (eski klinik ve
+-- aldıkları kalır). Klinik satırları numara sırasıyla kilitlenir, durum kilitten SONRA okunur.
 create or replace function public.invite_answer(p_invite uuid, p_accept boolean)
 returns jsonb
 language plpgsql
@@ -845,12 +860,14 @@ security definer
 set search_path = public
 as $$
 declare
-  v_clinic uuid;
+  v_clinic uuid := (select i.clinic_id from public.clinic_invites i where i.id = p_invite);
+  v_before jsonb;
   v        record;
   v_code   text;
 begin
-  select i.clinic_id into v_clinic from public.clinic_invites i where i.id = p_invite;
-  perform 1 from public.clinics c where c.id = v_clinic for no key update;
+  perform 1 from public.clinics c
+    where c.id = v_clinic or c.id = (select m.clinic_id from public.clinic_members m where m.user_id = auth.uid())
+    order by c.id for no key update;
   select i.role, i.expires_at into v
     from public.clinic_invites i
     join public.clinics c on c.id = i.clinic_id and c.active
@@ -862,15 +879,20 @@ begin
     when v.expires_at <= now() then 'invite_expired'
     when p_accept then public._join_block(auth.uid())
   end;
+  if v_code = 'already_member' and public._solo_clinic(auth.uid()) <> v_clinic then
+    v_code := null;
+  end if;
   if v_code is not null then
     return public._refuse('invite_answer', v_code, case when v.role is not null then v_clinic end, auth.uid(), p_invite::text, null, null);
   end if;
-  if p_accept then
-    insert into public.clinic_members (user_id, clinic_id, role) values (auth.uid(), v_clinic, v.role);
-  end if;
   delete from public.clinic_invites i where i.id = p_invite;
-  return public._done(case when p_accept then 'invite_accept' else 'invite_reject' end, v_clinic, auth.uid(), p_invite::text,
-                      jsonb_build_object('invited', v.role), case when p_accept then jsonb_build_object('role', v.role) end);
+  if p_accept then
+    delete from public.clinic_members m where m.user_id = auth.uid()
+      returning jsonb_build_object('clinic', m.clinic_id, 'role', m.role) into v_before;
+    insert into public.clinic_members (user_id, clinic_id, role) values (auth.uid(), v_clinic, v.role);
+    return public._done('invite_accept', v_clinic, auth.uid(), p_invite::text, v_before, jsonb_build_object('clinic', v_clinic, 'role', v.role));
+  end if;
+  return public._done('invite_reject', v_clinic, auth.uid(), p_invite::text, jsonb_build_object('role', v.role), null);
 end;
 $$;
 
@@ -942,6 +964,27 @@ begin
   end if;
   return public._done('clinic_create', v_clinic, v_user, null, null, jsonb_build_object('active', true, 'admin', case when v_user is null then 'invited' else 'added' end))
          || jsonb_build_object('clinic', v_clinic, 'admin', case when v_user is null then 'invited' else 'added' end);
+end;
+$$;
+
+create or replace function public.admin_clinic_rename(p_clinic uuid, p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  g         record;
+  v_changed boolean;
+begin
+  select * into g from public._enter('platform', p_clinic);
+  if g.o_code is not null or coalesce(length(btrim(p_name)), 0) not between 1 and 120 then
+    return public._refuse('clinic_rename', coalesce(g.o_code, 'invalid_value'), p_clinic, null, null, null, null);
+  end if;
+  update public.clinics c set name = btrim(p_name) where c.id = p_clinic and c.name <> btrim(p_name);
+  v_changed := found;
+  -- Ad kayda yazılmaz (bir kişilik klinikte kişinin adı olabilir); yalnız değiştiği yazılır.
+  return public._done('clinic_rename', p_clinic, null, null, null, case when v_changed then jsonb_build_object('renamed', true) end);
 end;
 $$;
 
@@ -1431,6 +1474,7 @@ revoke all on function public._team_set_role(text, uuid, uuid, text) from public
 revoke all on function public._team_set_modules(text, uuid, uuid, text[]) from public, anon, authenticated;
 revoke all on function public._team_set_parts(text, uuid, uuid, text[]) from public, anon, authenticated;
 revoke all on function public._team_remove(text, uuid, uuid) from public, anon, authenticated;
+revoke all on function public._solo_clinic(uuid) from public, anon, authenticated;
 revoke all on function public._write_clinic_module(uuid, text, boolean, date, text) from public, anon, authenticated;
 revoke all on function public._find_user(text) from public, anon, authenticated;
 revoke all on function public._find_clinic(text) from public, anon, authenticated;
@@ -1454,6 +1498,7 @@ revoke all on function public.team_set_parts(uuid, text[]) from public, anon;
 revoke all on function public.team_remove(uuid) from public, anon;
 revoke all on function public.admin_overview() from public, anon;
 revoke all on function public.admin_clinic_create(text, text) from public, anon;
+revoke all on function public.admin_clinic_rename(uuid, text) from public, anon;
 revoke all on function public.admin_clinic_set_active(uuid, boolean) from public, anon;
 revoke all on function public.admin_set_clinic_module(uuid, text, boolean, date) from public, anon;
 revoke all on function public.admin_set_clinic_parts(uuid, text, text[]) from public, anon;
@@ -1481,6 +1526,7 @@ grant execute on function public.team_remove(uuid) to authenticated;
 -- admin_* girişli herkese açıktır; platform yöneticisi olmayanı işlevin kendisi reddeder ve kaydeder.
 grant execute on function public.admin_overview() to authenticated;
 grant execute on function public.admin_clinic_create(text, text) to authenticated;
+grant execute on function public.admin_clinic_rename(uuid, text) to authenticated;
 grant execute on function public.admin_clinic_set_active(uuid, boolean) to authenticated;
 grant execute on function public.admin_set_clinic_module(uuid, text, boolean, date) to authenticated;
 grant execute on function public.admin_set_clinic_parts(uuid, text, text[]) to authenticated;
