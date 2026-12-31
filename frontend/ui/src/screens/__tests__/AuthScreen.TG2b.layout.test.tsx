@@ -33,6 +33,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
+import { fillWrapRow } from "@/theme/layout";
 
 type U = ReturnType<typeof render>;
 type Node = ReturnType<U["getByTestId"]>;
@@ -109,6 +110,17 @@ it.each([
   expect(u.getByText("Manyetik Alan Seans Sistemi")).toBeTruthy();
 });
 
+it("2.4.5 KRİTİK: telefonda şifre sıfırlarken ve hesap eklerken çizim yok — form ilk ekranda; girişe dönünce yine var", async () => {
+  const u = render(<AuthScreen />);
+  await press(u, "Şifremi unuttum?");
+  expect(u.queryAllByTestId("giris-kabin", hidden)).toHaveLength(0);
+  expect(u.getByText("Manyetik Alan Seans Sistemi")).toBeTruthy();
+  await press(u, "Giriş'e dön");
+  expect(u.getAllByTestId("giris-kabin", hidden)).toHaveLength(1);
+  const adding = render(<AuthScreen hesapEkleme onVazgec={jest.fn()} />);
+  expect(adding.queryAllByTestId("giris-kabin", hidden)).toHaveLength(0);
+});
+
 it.each([["telefon", PHONE], ["geniş pencere", WIDE]])("kayıt (%s): ad ve soyad boşken tek cümle, iki kutu kırmızı; yalnız soyad eksikse onun altında", async (_name, size) => {
   mockSize = size;
   const u = render(<AuthScreen />);
@@ -149,8 +161,9 @@ it("kayıt başlığı dar telefonda ortadan bölünmez: yer kalmazsa giriş ba�
   await press(u, "Kayıt ol");
   const heading = u.getByRole("header", { name: "Hesap Oluştur" });
   const style = StyleSheet.flatten(heading.props.style) as ViewStyle;
-  // Sıfırdan büyüyen kutu (`flex: 1`) satırı hiç sardırmaz, yazıyı böler.
-  expect([style.flex, style.flexBasis]).toEqual([undefined, undefined]);
+  // Sıfırdan büyüyen kutu (`flex: 1`; telefonda `flexGrow` + `flexShrink` de, 2.4.5) satırı hiç sardırmaz, yazıyı böler.
+  expect([style.flex, style.flexShrink]).toEqual([undefined, undefined]);
+  expect(style).toMatchObject(fillWrapRow());
   let row = heading.parent;
   while (row && (StyleSheet.flatten(row.props.style) as ViewStyle | undefined)?.flexDirection !== "row") row = row.parent;
   expect((StyleSheet.flatten(row!.props.style) as ViewStyle).flexWrap).toBe("wrap");

@@ -108,7 +108,7 @@ const createStyles = (d: Design) =>
       flexGrow: 1,
       flexShrink: 1,
       flexBasis: 200,
-      minWidth: 0,
+      minWidth: 160, // sarabilen çubukta (tablet) arama kutusu bundan dar kalacaksa düğmeler alta iner
       flexDirection: "row",
       alignItems: "center",
       gap: d.space.sm,

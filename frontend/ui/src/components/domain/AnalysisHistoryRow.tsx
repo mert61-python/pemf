@@ -22,6 +22,7 @@ import { TOOLBAR_COMPACT } from "@/components/ui/ListToolbar";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 import { ownerResult, recordClock, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
 import { nameText } from "@/utils/removedValue";
@@ -157,7 +158,7 @@ const createStyles = (d: Design) =>
     clockAfter: { color: colors.textSecondary, fontSize: d.type.small, fontVariant: ["tabular-nums"] },
     moduleIcon: { width: d.control.icon + 1 },
     // Ad ve sonuç satırı paylaşır; sığmayan sonuç kesilmeden alta iner.
-    names: { flexGrow: 3, flexShrink: 1, flexBasis: d.type.body * 13, minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: d.space.sm },
+    names: { ...fillWrapRow(d.type.body * 13), flexGrow: 3, minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: d.space.sm },
     module: { flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     quiet: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
     summary: { flexGrow: 2, flexShrink: 1, flexBasis: d.type.body * 10, minWidth: 0, color: colors.text, fontSize: d.type.body },

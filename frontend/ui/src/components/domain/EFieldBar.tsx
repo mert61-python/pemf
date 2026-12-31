@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 import type { EFieldLive } from "@/types/domain";
 import { useTranslation } from "react-i18next";
@@ -168,7 +169,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     row: { gap: d.space.xs },
     line: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: d.space.xs },
-    label: { flexGrow: 1, flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    label: { ...fillWrapRow(), color: colors.textSecondary, fontSize: d.type.body },
     value: { color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
     unit: { color: colors.textSecondary, fontSize: d.type.small },
     track: { height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },

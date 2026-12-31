@@ -18,6 +18,7 @@ import { Check, ChevronDown, ChevronRight } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 
 /** Çocuk satırların arasına bölme çizgisi koyar. */
@@ -160,8 +161,8 @@ const createStyles = (d: Design) =>
     // Ad 160 px'in altına sıkışacaksa `trailing` alt satıra iner.
     main: { flex: 1, minWidth: 160, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
     // Eni içeriğinden gelir: sığmayan komşusu alt satıra iner, içerik ancak tek başına sığmazsa daralır.
-    fromContent: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
-    wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
+    fromContent: fillWrapRow(),
+    wrap: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
     slot: {
       width: d.control.slot,
       height: d.control.slot,

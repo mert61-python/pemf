@@ -16,6 +16,7 @@ import { Camera, Check, RefreshCw } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 import { apiGet, apiPost, KAMERA_TIMEOUT_MS } from "@/services/apiClient";
 // T3 · Y190: bölüm AI Pro panelinde de çizilir; panel ToastProvider gerektirmez → bildirim köprüden (sağlayıcı yoksa sessiz;
@@ -272,7 +273,7 @@ const createStyles = (d: Design) =>
     panelde: { paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
     satir: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     // Dar panelde düğme alt satıra iner, ad ve seçili kamera ezilmez.
-    satirMetni: { flexGrow: 1, flexShrink: 1, flexBasis: 200, gap: 2 },
+    satirMetni: { ...fillWrapRow(200), gap: 2 },
     gomulu: { flexBasis: "100%", paddingTop: d.space.sm },
     baslikSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     simge: { width: d.control.icon },

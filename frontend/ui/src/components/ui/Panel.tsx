@@ -16,6 +16,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 
 export interface PanelProps {
@@ -122,6 +123,6 @@ const createStyles = (d: Design) =>
     },
     section: { gap: d.space.md, minWidth: 0 },
     sectionHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
-    sectionTitle: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    sectionTitle: { ...fillWrapRow(), color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     hint: { color: colors.textSecondary, fontSize: d.type.small },
   });

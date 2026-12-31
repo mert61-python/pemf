@@ -58,3 +58,12 @@ export function shellSidebarWidth(kind: ShellKind, width: number): number {
 export function estimateContentWidth(width: number, kind: ShellKind, pad: number): number {
   return Math.max(0, width - shellSidebarWidth(kind, width) - 2 * pad);
 }
+
+/**
+ * Saran satırda (`flexWrap: "wrap"`) kalan yeri dolduran öğe: tabanı `basis`; komşusu yanına sığmazsa alta iner, öğe satırdan geniş olamaz.
+ *
+ * ⚠️ Yerine `flexGrow: 1, flexShrink: 1` YAZMA: telefondaki yerleşim (Yoga, `computeFlexBasisForChildren`) satırdaki TEK büyüyen + küçülen
+ * öğenin tabanını 0 sayar → satır hiç sarmaz, yazı harf harf bölünür. Tarayıcıda doğru göründüğü için yalnız telefonda belli olur
+ * (31-12: "Hesa / p Olu / ştur", hesap menüsünde bölünen e-posta). Kapı: `__tests__/fillWrapRow.S245.test.ts`.
+ */
+export const fillWrapRow = (basis: number | "auto" = "auto") => ({ flexGrow: 1, flexBasis: basis, maxWidth: "100%" }) as const;

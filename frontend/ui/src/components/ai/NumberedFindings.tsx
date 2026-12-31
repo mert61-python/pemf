@@ -4,6 +4,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { List } from "@/components/ui/ListRow";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 import { closeUpRegion, type FindingMark, placeMarks } from "@/utils/numberedFindings";
 
@@ -83,7 +84,7 @@ const createStyles = (d: Design) =>
     badgeText: { color: colors.onAccent, fontSize: d.type.small - 1, fontWeight: "700", fontVariant: ["tabular-nums"] },
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.md },
     swatch: { width: d.type.small, height: d.type.small, borderRadius: 3 },
-    name: { flexGrow: 1, flexShrink: 1, flexBasis: 120, gap: 2 },
+    name: { ...fillWrapRow(120), gap: 2 },
     nameText: { color: colors.text, fontSize: d.type.body - 1 },
     note: { color: colors.textSecondary, fontSize: d.type.small },
     value: { marginLeft: "auto", color: colors.text, fontSize: d.type.body - 1, fontWeight: "600", fontVariant: ["tabular-nums"] },

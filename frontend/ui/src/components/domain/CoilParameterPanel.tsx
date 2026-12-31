@@ -16,6 +16,7 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { screenJustChanged, withinTapGuard } from "@/hooks/useTapGuard";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
@@ -442,7 +443,7 @@ export function CoilParameterPanel({
   const orta = compact && !usesBulkValues ? (
     <Pressable style={s.summary} onPress={() => setExpanded((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded }}
       accessibilityLabel={`${t("kontrol.bobin.baslik", { id: coilId })}, ${ozet}`} testID={`coil-row-toggle-${coilId}`}>
-      <View style={s.grow}>
+      <View style={s.summaryWords}>
         <Text style={s.summaryText}>{ozet}</Text>
         {gizliFark ? <Text style={s.quiet}>{gizliFark}</Text> : null}
         {running || !connected || unconfirmed || stopPending ? durum : null}
@@ -570,7 +571,8 @@ const createStyles = (d: Design) =>
     panel: { gap: d.space.sm, paddingVertical: d.space.sm, paddingHorizontal: d.layout.pad },
     // Telefonda numara + değerler + düğmeler tek satır (tasarım s. 144); büyük yazıda düğmeler alta iner.
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.phone ? d.space.sm : d.space.md },
-    grow: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? 90 : 110, minWidth: 0 },
+    grow: { ...fillWrapRow(d.phone ? 90 : 110), minWidth: 0 },
+    summaryWords: { flex: 1, minWidth: 0 },
     quiet: { color: colors.textSecondary, fontSize: d.type.small },
     number: { fontVariant: ["tabular-nums"] },
     warm: { color: colors.warn },
@@ -594,7 +596,7 @@ const createStyles = (d: Design) =>
     dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
     dotMissing: { borderColor: colors.warn },
     temperature: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
-    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.xs : d.space.sm },
+    summary: { ...fillWrapRow(100), minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.xs : d.space.sm },
     summaryText: { color: colors.text, fontSize: d.type.body },
     readings: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg, rowGap: d.space.xs },
     reading: { flexDirection: "row", alignItems: "baseline", gap: d.space.xs },

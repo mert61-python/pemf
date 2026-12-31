@@ -27,6 +27,7 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, touch } from "@/theme/tokens";
 
 /** ODK11: `bos` = kamerada sıvı görülmeyen kuyu (yeri plakanın görülen kuyularından hesaplandı) — soluk çizilir, hedef olamaz. */
@@ -629,7 +630,7 @@ const createStyles = (d: Design) =>
     figureUnit: { color: colors.textSecondary, fontSize: d.type.section, fontWeight: "500" },
     requested: { color: colors.textSecondary, fontSize: d.type.body },
     doseRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: d.space.md },
-    dose: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0 },
+    dose: fillWrapRow(180),
     start: { flexDirection: "row" },
     strong: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     plain: { color: colors.text, fontSize: d.type.body },

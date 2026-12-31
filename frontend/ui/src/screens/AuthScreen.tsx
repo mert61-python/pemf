@@ -28,6 +28,7 @@ import { hasEdgeSpace, isEmailValid, isPasswordValid, isResearchEmail } from "@/
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 
 const LOGO = require("../../assets/icon.png");
@@ -289,7 +290,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
 
   const signInForm = (
     <View style={[s.form, split && s.formCentered]}>
-      {split ? null : <Brand />}
+      {split ? null : <Brand drawing={!isReset && !hesapEkleme} />}
       <View style={s.headingGroup}>
         <Text style={s.heading} accessibilityRole="header">{heading}</Text>
         {isReset ? <Text style={s.lead}>{t("giris.sifirlama.aciklama")}</Text> : null}
@@ -468,8 +469,9 @@ function BrandPanel({ stopSpace }: { stopSpace: number }) {
   );
 }
 
-/** Telefonda ve dar pencerede formun üstü. Kısa ekranda ve büyük yazıda çizim yerini kutulara bırakır. */
-function Brand() {
+/** Telefonda ve dar pencerede formun üstü. Kısa ekranda ve büyük yazıda çizim yerini kutulara bırakır; şifre sıfırlarken ve üstte hesap
+ *  ekleme açıklaması varken `drawing` kapalıdır: form ilk ekranda görünür. */
+function Brand({ drawing }: { drawing: boolean }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const { height } = useResponsive();
@@ -483,7 +485,7 @@ function Brand() {
           <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
         </View>
       </View>
-      {height / fontScale >= CABIN_MIN_HEIGHT ? <Cabin maxWidth={MIN_CABIN} /> : null}
+      {drawing && height / fontScale >= CABIN_MIN_HEIGHT ? <Cabin maxWidth={MIN_CABIN} /> : null}
     </>
   );
 }
@@ -518,8 +520,8 @@ const createStyles = (d: Design) =>
 
     register: { width: "100%", maxWidth: Math.round(d.layout.max * 0.7), alignSelf: "center", gap: d.layout.gap, paddingTop: d.phone ? d.space.md : d.space.xxl },
     registerHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
-    // Tabanı kendi genişliği: dar telefonda bölünmez, giriş bağlantısı alt satıra iner.
-    registerTitle: { flexGrow: 1, flexShrink: 1 },
+    // Dar telefonda bölünmez, giriş bağlantısı alt satıra iner.
+    registerTitle: fillWrapRow(),
     panel: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
     panelColumns: { flexDirection: "row" },
     section: { padding: d.phone ? d.layout.pad : d.space.xl + d.space.xs, gap: d.space.md + 2 },

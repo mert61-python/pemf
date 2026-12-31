@@ -15,6 +15,7 @@ import { List } from "@/components/ui/ListRow";
 import { Section } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 import { ondalikMetni } from "@/i18n/lang";
 import { runSeconds } from "@/utils/sessionTime";
@@ -119,6 +120,6 @@ const createStyles = (d: Design) =>
     main: { color: colors.text, fontSize: d.type.body },
     muted: { color: colors.textSecondary, fontSize: d.type.small },
     entry: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: d.space.sm, paddingVertical: d.space.xs },
-    entryText: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
+    entryText: fillWrapRow(220),
     add: { alignItems: "flex-start" },
   });

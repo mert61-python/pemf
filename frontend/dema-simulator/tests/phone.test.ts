@@ -19,7 +19,7 @@ class FakeElement extends EventTarget {
   getAttribute(name: string) { return this.attributes.get(name) ?? null; }
   setAttribute(name: string, value: string) { this.attributes.set(name, value); }
   removeAttribute(name: string) { this.attributes.delete(name); }
-  getBoundingClientRect() { return { top: this.top, height: this.id === "body" ? 1500 : 48 }; }
+  getBoundingClientRect() { const height = this.id === "body" ? 1500 : 48; return { top: this.top, height, bottom: this.top + height }; }
   click() { clicked.push(this.id); this.dispatchEvent(new Event("click")); }
   close() { this.open = false; }
   scrollIntoView() { throw new Error("tarayıcının kendi kaydırması"); }
@@ -74,6 +74,13 @@ test("KRİTİK: yazı alanına girilince (Android) alanın yeri söylenir; düğ
   installPhone(channel);
   focus(new FakeElement("ad", "text"));
   assert.deepEqual(shown(), []);
+});
+
+test("yazı alanı adıyla birlikte gösterilir: ad üstte de altta da olsa ikisi görünür", () => {
+  open(ANDROID);
+  installPhone(channel);
+  for (const name of [660, 760]) focus(Object.assign(new FakeElement("ad", "text"), { top: 700, labels: [Object.assign(new FakeElement("etiket"), { top: name })] }));
+  assert.deepEqual(shown().map(([, , yer, boy]) => [yer, boy]), [[660, 88], [700, 108]]);
 });
 
 test("oyun başlayınca kedi gösterilir, durdurulunca sayfa oynamaz", () => {

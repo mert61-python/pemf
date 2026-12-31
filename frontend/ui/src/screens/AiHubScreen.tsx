@@ -40,6 +40,7 @@ import { sahneSayfalari, type SahneSayfasi } from "@/utils/imageStagePages";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import { groupFindings, individualMarks, readFindings, type FindingGroup, type FindingMark, type ImageFindings } from "@/utils/numberedFindings";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius } from "@/theme/tokens";
 import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDoseRow";
 import { attributionText } from "@/utils/attributionText";
@@ -5019,7 +5020,7 @@ const createStyles = (d: Design) =>
     bulgu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
     // Bütün bulguların seçimi aynı genişlikte: sütun düzgün okunur.
     bulguSecimi: { width: 168 },
-    bulguAdi: { flexGrow: 1, flexShrink: 1, flexBasis: 110, color: colors.text, fontSize: d.type.body - 1 },
+    bulguAdi: { ...fillWrapRow(110), color: colors.text, fontSize: d.type.body - 1 },
     // Ses
     kayitAlani: { alignItems: "center", justifyContent: "center", gap: d.space.md, minHeight: 220, padding: d.space.lg, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.control, backgroundColor: colors.background },
     kayitSimge: { width: d.type.figure },

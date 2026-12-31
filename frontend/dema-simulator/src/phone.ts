@@ -68,18 +68,19 @@ export function installPhone(channel: Channel): void {
   new ResizeObserver(report).observe(document.body);
   report();
   // Bir bölümü göstermek de uygulamanın işidir: `scrollIntoView` yalnız yerini söyler. Yazı alanı (Android) klavyenin altında kalmasın diye o da söyler;
-  // iPhone alanı kendisi görünür kılar.
-  const show = (target: Element): void => {
-    const { top, height: boy } = target.getBoundingClientRect();
+  // iPhone alanı kendisi görünür kılar. Yazı alanı adıyla birlikte gösterilir.
+  const show = (target: Element, name: Element = target): void => {
+    const [box, title] = [target.getBoundingClientRect(), name.getBoundingClientRect()];
+    const top = Math.min(box.top, title.top);
     report();
-    channel.send({ tur: 'pemf.studio.sayfa', yukseklik: sent, yer: Math.max(0, Math.round(top)), boy: Math.round(boy) });
+    channel.send({ tur: 'pemf.studio.sayfa', yukseklik: sent, yer: Math.max(0, Math.round(top)), boy: Math.round(Math.max(box.bottom, title.bottom) - top) });
   };
   Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
     show(this);
   };
   if (android) {
     document.addEventListener('focusin', ({ target }) => {
-      if (typesInto(target as Element)) show(target as Element);
+      if (typesInto(target as Element)) show(target as Element, (target as HTMLInputElement).labels?.[0]);
     });
   }
   // «Oyuna başla» düğmesi kedinin altındadır: süre başlayınca kedi görünür.

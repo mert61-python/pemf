@@ -34,6 +34,7 @@ import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { fillWrapRow } from "@/theme/layout";
 import { colors, radius, touch } from "@/theme/tokens";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { dokunmatikMi } from "@/utils/touchDevice";
@@ -560,7 +561,7 @@ const createStyles = (d: Design) =>
       borderBottomColor: colors.line,
       backgroundColor: colors.surface,
     },
-    tamAd: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    tamAd: { ...fillWrapRow(), color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     tamAraclar: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
     zoomEtiket: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "600", minWidth: 44, textAlign: "center" },
     // Kırpan kap: görsel transform ile büyür / kayar, taşan kısım gizlenir.

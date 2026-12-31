@@ -25,6 +25,7 @@ import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AccountMenu } from "@/components/domain/AccountMenu";
+import { fillWrapRow } from "@/theme/layout";
 
 type Box = { flexBasis?: unknown; flexGrow?: number; flexShrink?: number; flexWrap?: string; minWidth?: number; marginLeft?: unknown };
 const css = (n: { props: { style?: unknown } }) => StyleSheet.flatten(n.props.style as never) as Box;
@@ -49,11 +50,13 @@ it("KRİTİK: adres yalnız @'ten sonra bölünebilir; ekran okuyucu ve geçiş 
 
 it("KRİTİK: satır enini adresten alır → Çıkış, sonra Etkin alta iner; adres sıkışmaz", () => {
   const line = row("hekim@example.invalid").getByLabelText(i18n.t("hesap.menu.etkinHesapEtiketi", { e: "hekim@example.invalid" }));
-  expect(css(line)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+  expect(css(line)).toMatchObject(fillWrapRow());
+  expect(css(line).flexShrink).toBeUndefined(); // 2.4.5: küçülebilen tek öğe telefonda ezilir (`fillWrapRow`)
   const badge = within(line).getByText(i18n.t("hesap.menu.etkin"));
   let body = badge.parent;
   while (body && css(body)?.flexWrap !== "wrap") body = body.parent;
-  expect(css(body!)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto", flexWrap: "wrap" });
+  expect(css(body!)).toMatchObject({ ...fillWrapRow(), flexShrink: 1, flexWrap: "wrap" });
+  expect(css(within(body!).getByText(/^hekim@/).parent!.parent!)).toMatchObject(fillWrapRow());
   expect(within(body!).getByText(/^hekim@/)).toBeTruthy();
   // Çıkış'ın alta inebilmesi için satırın kendisi de sarar; adres kısaltılmaz.
   let outer = line.parent;
