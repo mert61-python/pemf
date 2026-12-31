@@ -19,6 +19,10 @@ watchdog satırı önce gelirse de aynı kesik kurulur (gecikmiş RUN o zaman da
 kalktıktan sonra ölü-adam süresi içinde işlenen satır da AYNI olaydır (G2a-1). Bağlantı değişince (yeniden bağlanma) boşluk
 sayılmaz — kopuşun kendi mandal / durdurma yolu var; ilk sürüş yanlışlıkla kesilmesin.
 
+P-5 (2.4.5): karar yazımdan ÖNCE verilir; bilgisayar tam yazım SÜRERKEN donar / uyursa paket uyanışta biter ve bobini yeniden açar. Bu
+yüzden biten yazıma da bakılır (`yazildi`): bir önceki RUN'dan kartın kesme süresinden (`OLU_ADAM_S`) SONRA biten RUN aynı kesiği kurar,
+gönderici ardından hemen STOP yazar. `time.monotonic` Windows'ta uykuda da ilerler (GetTickCount64) → uyku boşluk olarak görünür.
+
 Ölü-adam süresi (firmware 1 500 ms) ve ACİL DURDUR DEĞİŞMEZ. Eşik < 1,5 sn: yazım + iletim gecikmesi payı; > 2 × keep-alive
 (0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0; yükte en uzun olağan aralık 1,31 sn). Kapı: backend/server/tests/test_DY1_*.py.
 """
@@ -103,19 +107,24 @@ class CanlilikBekcisi:
                 and baglanti is self._son_baglanti
                 and simdi - self._son_yazim > self.esik_s
             ):
-                self._kesik = True
-                # GY-2: eşik TETİK ANINDA kuyruktaki en büyük sıra — tetikten önce kuyruğa girmiş bir STOP kesiği kaldırırsa
-                # arkasındaki bayat RUN kart durduktan sonra yazılırdı.
-                self._kesik_sira = max(int(sira or 0), int(kuyruk_azami() if callable(kuyruk_azami) else 0))
-                self._atla_sayisi = 0
-                self._son_bosluk_s = simdi - self._son_yazim
-                # DY-3: kart en geç son RUN + ölü-adam süresinde durdu (boşluk daha kısaysa ŞİMDİ — STOP şimdi yazılıyor).
-                self._surus_bitti = min(simdi, self._son_yazim + OLU_ADAM_S)
+                self._kesigi_kur(simdi, sira, kuyruk_azami)
                 return KES
             return YAZ
 
-    def yazildi(self, run: bool, sira: int, baglanti) -> float | None:
-        """Porta BAŞARIYLA yazıldı. Dönen: RUN'dan sonraki aralık (sn; ölçü) ya da None."""
+    def _kesigi_kur(self, simdi: float, sira: int, kuyruk_azami) -> None:
+        """`_kilit` ALTINDA, `_son_yazim` hâlâ boşluktan ÖNCEKİ yazımken çağrılır."""
+        self._kesik = True
+        # GY-2: eşik TETİK ANINDA kuyruktaki en büyük sıra — tetikten önce kuyruğa girmiş bir STOP kesiği kaldırırsa
+        # arkasındaki bayat RUN kart durduktan sonra yazılırdı.
+        self._kesik_sira = max(int(sira or 0), int(kuyruk_azami() if callable(kuyruk_azami) else 0))
+        self._atla_sayisi = 0
+        self._son_bosluk_s = simdi - self._son_yazim
+        # DY-3: kart en geç son RUN + ölü-adam süresinde durdu (boşluk daha kısaysa ŞİMDİ — STOP şimdi yazılıyor).
+        self._surus_bitti = min(simdi, self._son_yazim + OLU_ADAM_S)
+
+    def yazildi(self, run: bool, sira: int, baglanti, kuyruk_azami=None) -> float | None:
+        """Porta BAŞARIYLA yazıldı. Dönen: RUN'dan sonraki aralık (sn; ölçü) ya da None. P-5: RUN kartın kesme süresinden sonra bittiyse
+        kesik kurulur → gönderici `kesik`e bakıp hemen STOP yazar."""
         with self._kilit:
             simdi = _saat()
             aralik = None
@@ -123,6 +132,8 @@ class CanlilikBekcisi:
                 aralik = simdi - self._son_yazim
                 if len(self._araliklar) < _OZET_AZAMI:
                     self._araliklar.append(aralik)
+                if run and aralik > OLU_ADAM_S:
+                    self._kesigi_kur(simdi, sira, kuyruk_azami)
             self._son_yazim, self._son_run, self._son_baglanti = simdi, bool(run), baglanti
             if not run and self._kesik and int(sira or 0) > self._kesik_sira:
                 self._kesik = False

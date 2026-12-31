@@ -1463,7 +1463,7 @@ class HeadlessCore:
             )
 
     def _canlilik_kesigini_isle(self, conn, bekci) -> bool:
-        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
+        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı (P-5: ya da yazımı geç bitti) → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
         durmamış olabilir), operatöre / günlüğe söyle, kartın watchdog'uyla AYNI olay zinciri (bu kesik için tek kez).
         Dönen: STOP porta yazıldı mı. INC-D-26 (GY-1): False ise çağıran bağlantıyı ana yazım yolundaki gibi DÜŞÜRÜR — kesik
         sürerken her RUN atlandığı için porta yazım denenmez, ölü tutamak (uyku sonrası USB) başka türlü fark edilmezdi."""
@@ -1481,7 +1481,7 @@ class HeadlessCore:
                 "[DY-1] STOP yazilamadi: %s", exc, logger=self.logger, seviye=logging.WARNING, exc_info=False
             )
         dongu_hatasini_bildir(
-            "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> bobini yeniden acacak paket YAZILMADI; STOP + mandal",
+            "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> eski surus surdurulmuyor; STOP + mandal",
             bosluk_ms,
             int(bekci.esik_s * 1000),
             logger=self.logger,
@@ -1883,7 +1883,10 @@ class HeadlessCore:
                         # D1.55: yazım izi — E-stop "STOP porta YAZILDI" bilgisini buradan okur
                         # (`hw_stop_yazildi_bekle`). `else`: izin kendisi yazım hatası sayılmaz.
                         self._hw_yazimi_kaydet(stm_msg, getattr(payload_tuple, "sira", 0))
-                        self._canlilik_olcusu(bekci.yazildi(_run, _sira, _yaz_conn), bekci)
+                        self._canlilik_olcusu(bekci.yazildi(_run, _sira, _yaz_conn, self._hw_kuyruk_azami_sira), bekci)
+                        # P-5: yazım SÜRERKEN donma / uyku (ya da kartın kesme satırı) → bu RUN bobini yeniden açtı: ardından hemen STOP.
+                        if _run and bekci.kesik and not self._canlilik_kesigini_isle(_yaz_conn, bekci):
+                            _baglantiyi_dusur(_yaz_conn)
 
                 if udp_sock and udp_pkt:
                     try:

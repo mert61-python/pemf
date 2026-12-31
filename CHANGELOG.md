@@ -52,6 +52,7 @@
 - Seans başka cihazdan yürütülüyorsa hangi cihazda sürdüğü yazar.
 - Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
 - Kablo yeniden takılıp bobinlerin durduğu kesinleşince uyarı kapanır; kesinleşmeden kapanmaz.
+- Bilgisayar karta komut gönderirken uyur ya da donarsa, uyanınca bobinler hemen durdurulur ve seans kesilir; eski ayarla çalışmayı sürdürmez.
 
 **Yapay zekâ**
 
