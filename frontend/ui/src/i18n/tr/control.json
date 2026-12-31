@@ -320,6 +320,8 @@
     "fazDerece": "Faz (°)",
     "frekansHz": "Frekans (Hz)",
     "guncelleEtiketi": "Bobinin parametrelerini güncelle",
+    "kayitsizHasta": "Hasta seçilmedi, bu sürüş kayda yazılmaz.",
+    "kayitsizOrnek": "Örnek seçilmedi, bu sürüş kayda yazılmaz.",
     "komutGonderilemedi": "Komut gönderilemedi",
     "komutOnaylanamadi": "Komut onaylanamadı — bobin başlatılamamış olabilir, tekrar deneyin.",
     "ozet": "{{hz}} Hz · {{dk}} dk",

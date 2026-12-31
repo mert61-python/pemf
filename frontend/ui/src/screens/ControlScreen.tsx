@@ -46,7 +46,7 @@ import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
-import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
+import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRecord, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
 import { CoilTable } from "@/components/domain/CoilTable";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -1117,6 +1117,13 @@ export function ControlScreen() {
   const hedefYok = autoTarget === "";
   /** `requirePatient` ile AYNI ölçüt: hangi hayvana yapıldığı bilinmeyen seans başlamaz. */
   const hastaYok = !(selectedPatient?.id || patientName.trim());
+  /** Y844: kartın kendi Başlat'ı seans açmaz; sürüş hastanın geçmişine yine de yazılır, hasta yoksa kart bunu söyler. */
+  const coilRecord: CoilRecord = {
+    fields: hastaYok ? null : {
+      patient_id: selectedPatient?.id ?? "", patient_name: patientName, operator_name: seansiYapan, operator_email: operatorEmail,
+    },
+    missingText: arastirma ? t("kontrol.panel.kayitsizOrnek") : t("kontrol.panel.kayitsizHasta"),
+  };
   const kabinIcerigi = hastaYok ? undefined : cabinContent(arastirma, selectedPatient?.species || snapshot.patient?.species);
   const bagliBobinler = baglantiYok ? [] : gorunur.filter(isCoilConnected).map((c) => c.id);
   const dozMetni = hedefYok || dozBos || autoLoading || elleDozBekliyor ? ""
@@ -1331,6 +1338,7 @@ export function ControlScreen() {
             onDegerler={panelDegeriniKaydet}
             onBaslatmaUcusta={bobinUcusu}
             baslangicAl={kartBaslangici}
+            record={coilRecord}
             magneticMt={coil.magneticMt}
             currentA={coil.currentA}
             akimOlcumu={akimOlcumuAcik(snapshot)}

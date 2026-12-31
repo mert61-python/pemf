@@ -94,6 +94,16 @@ interface Props {
   /** Y469 (istem 110 R1): kart KURULURKEN son bilinen giriş metinlerini verir (Kontrol belleği) — hasta seçimi / rota dönüşünde
    *  kart yeniden kurulsa da operatörün girdiği değerler silinmez. Yalnız başlangıç durumunda okunur; yoksa toplu satır değeri. */
   baslangicAl?: (coilId: number) => BobinPanelDegerleri | undefined;
+  /** Y844: kartın kendi Başlat'ı seans açmaz ama sürüş Geçmiş'e yazılır. Verilmezse gövde değişmez, yazı çıkmaz. */
+  record?: CoilRecord;
+}
+
+/** Seans açmadan sürülen bobin kime sürülüyor. */
+export interface CoilRecord {
+  /** Başlatma isteğine eklenen alanlar; null = hasta seçilmedi, sürüş kayda yazılmaz. */
+  fields: { patient_id: string; patient_name: string; operator_name: string; operator_email: string } | null;
+  /** Kayda yazılmayan sürüş başlayınca kartta çıkan yazı. */
+  missingText: string;
 }
 
 /** KT1: bobin panelinin giriş metinleri (ayrıştırma / doğrulama başlatan ekranda — boş alan toplu değere düşer). */
@@ -144,6 +154,7 @@ export function CoilParameterPanel({
   stopUnconfirmed = false,
   stopPending = false,
   baslangicAl,
+  record,
 }: Props) {
   const { t } = useTranslation();
   const d = useDesign();
@@ -193,6 +204,8 @@ export function CoilParameterPanel({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Y844: süren sürüş hasta seçilmeden başladı → kayda yazılmıyor. */
+  const [unrecorded, setUnrecorded] = useState(false);
   // Cihaz onayı beklenen START'ın command_id'si (saha 2026-09-08: "butona dokundum, PWM başladı mı?").
   // Saat karşılaştırması DEĞİL, command_id eşleşmesi: tablet/backend saat kayması sonucu etkilemez.
   const [bekleyenKomut, setBekleyenKomut] = useState<string | null>(null);
@@ -209,7 +222,10 @@ export function CoilParameterPanel({
   const stoppedAt = useRef(-Infinity);
   const wasRunning = useRef(running);
   useLayoutEffect(() => {
-    if (wasRunning.current && !running) stoppedAt.current = Date.now();
+    if (wasRunning.current && !running) {
+      stoppedAt.current = Date.now();
+      setUnrecorded(false);
+    }
     wasRunning.current = running;
   }, [running]);
 
@@ -277,7 +293,7 @@ export function CoilParameterPanel({
       const govde = { freq: f, duty: dc, phase: ph, duration: durMin * 60 };
       type KomutYaniti = { status?: string; command_id?: string; mesaj?: string } | null;
       const res = start
-        ? await apiPost<KomutYaniti>(`/coil/${coilId}/control`, { ...govde, start: true }, null)
+        ? await apiPost<KomutYaniti>(`/coil/${coilId}/control`, { ...govde, start: true, ...record?.fields }, null)
         : await apiPost<KomutYaniti>(`/coil/${coilId}/control`, { ...govde, start: false }, null, { durdurma: true });
       if (start) {
         startUcustaRef.current = false;
@@ -300,6 +316,7 @@ export function CoilParameterPanel({
       // korumasızlıktan tehlikeli; o zamanki en ağır yüzey A-47 ile kaldırılan 48 °C otomatik
       // durdurmasıydı). Kilit: __tests__/coilStopAsk.test.tsx.
       const ok = !!res && res.status === "success";
+      if (ok) setUnrecorded(start && f !== 0 && !record?.fields);
       // ESP bobini: broker aldı (PUBACK) ≠ cihaz uyguladı. Yanıttaki command_id ile `coil_ack` eşlenir;
       // eski backend command_id vermezse bekleme durumu hiç açılmaz (sessiz geriye-uyum). STM bobinleri
       // ack yayınlamaz → onlarda bekleme YOK.
@@ -324,7 +341,7 @@ export function CoilParameterPanel({
       }
       setLoading(false);
     }
-  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, t]);
+  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, record, t]);
 
   /** Bu alan GERÇEKTEN ölçülüyor mu? (bkz. readings bloğundaki gerekçe) */
   const olcum = useCallback(
@@ -508,6 +525,9 @@ export function CoilParameterPanel({
 
       {/* A11y (#68): komut / durdurma-onaylanamadı gibi güvenlik uyarıları ekran-okuyucuya DUYURULUR. */}
       {error ? <Message text={error} /> : null}
+      {unrecorded && record ? (
+        <Text style={[s.quiet, s.warm]} testID={`coil-unrecorded-${coilId}`} accessibilityLiveRegion="polite">{record.missingText}</Text>
+      ) : null}
 
       {/* CİHAZ ONAYI (saha 2026-09-08): "butona dokundum, PWM başladı mı?" — broker PUBACK'i değil,
           ESP'nin kendi `ack`i (firmware isActive()). Backend `coil_ack` WS olayı ms içinde gelir;
