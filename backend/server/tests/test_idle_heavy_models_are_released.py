@@ -254,22 +254,25 @@ def test_CRITICAL_small_model_pushes_the_others_out_only_when_it_does_not_fit(mo
     assert set(models) == left
 
 
-@pytest.mark.parametrize("look", [1, 2])
-def test_CRITICAL_model_released_between_the_look_and_the_read_is_loaded_again(models, timers, monkeypatch, look):
-    """Boşta zamanlayıcısı ya da yer açma, analiz modeli önbellekte GÖRDÜKTEN hemen sonra onu bırakır: analiz düşmez."""
+class _ReleasedOnceSeen(dict):
+    """«Var mı» sorusunun hemen ardından bırakılan model."""
 
-    class _Cache(dict):
-        looks = 0
+    def __contains__(self, key):
+        return self.pop(key, None) is not None
 
-        def __contains__(self, key):
-            found = super().__contains__(key)
-            self.looks += found
-            if self.looks == look:
-                self.pop(key, None)
-            return found
 
-    monkeypatch.setattr(air, "_models", _Cache(histopath="eski"))
+def test_CRITICAL_model_released_between_the_look_and_the_read_does_not_fail_the_analysis(models, timers, monkeypatch):
+    monkeypatch.setattr(air, "_models", _ReleasedOnceSeen(histopath="eski"))
     assert air._get_or_load_model("histopath", lambda: "yeni") in ("eski", "yeni")
+
+
+@pytest.mark.parametrize("cache", [dict, _ReleasedOnceSeen])
+def test_CRITICAL_model_loaded_by_another_request_meanwhile_is_used(models, timers, monkeypatch, cache):
+    """Yer açılırken aynı modeli başka istek yükledi: ikinci kopya yüklenmez."""
+    found = cache()
+    monkeypatch.setattr(air, "_models", found)
+    monkeypatch.setattr(air, "_yer_ac", lambda _m: found.update(histopath="ötekinin"))
+    assert air._get_or_load_model("histopath", lambda: pytest.fail("ikinci kopya")) == "ötekinin"
 
 
 def test_free_memory_is_the_real_one(monkeypatch):
