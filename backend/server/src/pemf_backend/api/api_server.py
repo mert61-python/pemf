@@ -3810,7 +3810,6 @@ def _bobin_kosusunu_baslat(payload, request, coil_id, degerler: tuple, sure_s, t
     if _seans_suruyor() or not (kim or payload.patient_id or payload.patient_name.strip()):
         _begin_coil_run(coil_id, freq, duty, faz, None, tur)
     else:
-        from pemf_backend.common import off_loop_write
         from pemf_backend.database.profile import istek_profili
 
         def _operator() -> tuple:
@@ -3823,22 +3822,27 @@ def _bobin_kosusunu_baslat(payload, request, coil_id, degerler: tuple, sure_s, t
             payload.patient_id, payload.patient_name.strip(), istek_profili(request) or "", _operator
         )
         deger = {"frequency": freq, "duty": duty, "phase": faz, "duration_minutes": round(float(sure_s) / 60, 2)}
-        coil_record.expect()
-        off_loop_write.arka_planda(
-            _bobin_kaydina_yaz, kim, coil_id, deger, sure_s, tur, damga, ad=f"bobin kaydi (bobin {coil_id})"
-        )
+        _bobin_kaydini_kuyruga_ver(kim, coil_id, deger, sure_s, tur, damga)
     # Kartın yanıtı beklenirken gelen durdurma koşuyu açık bulamamıştı: sürüş bittiyse koşu da biter.
     if tur == "stm" and _stm_bobini_durdu_mu(coil_id):
         _bobin_kosusunu_kapat(coil_id)
+
+
+def _bobin_kaydini_kuyruga_ver(kim, coil_id, deger, sure_s, tur, damga) -> None:
+    from pemf_backend.common import off_loop_write
+
+    coil_record.expect()
+    off_loop_write.arka_planda(
+        _bobin_kaydina_yaz, kim, coil_id, deger, sure_s, tur, damga, ad=f"bobin kaydi (bobin {coil_id})"
+    )
 
 
 def _bobin_kaydina_yaz(kim, coil_id, deger, sure_s, tur, damga) -> None:
     """Kayıt kuyruğunda koşar. Yazılamazsa sürüş SÜRER, kullanıcıya söylenir."""
     sid = None
     try:
-        if (
-            _seans_suruyor()
-        ):  # kuyruktayken seans başladı: onun bobinine dokunulmaz, listesinde olmayan bobin ona yazılır
+        # Kuyruktayken seans başladıysa: onun bobinine dokunulmaz, listesinde olmayan bobin ona yazılır.
+        if _seans_suruyor():
             with _session_lock:
                 seansin = list(_active_session.get("coil_ids") or [])
             if coil_id not in seansin:
@@ -3900,8 +3904,8 @@ def _bobin_kaydi_planini_yaz(kayit) -> None:
     """Bobinlerin değerleri ve en geç bitecek olanın süresi; bobin eklendikçe yenilenir."""
     db = _get_treatment_db()
     db.set_session_parameter(kayit.sid, "bobin_ayarlari", bobin_ayarlari.json_yaz(kayit.coils.values()), "")
-    bitisler = [k.planned_end for k in kayit.open_runs.values()]
-    if None not in bitisler:
+    bitisler = coil_record.planned_ends(kayit)
+    if bitisler and None not in bitisler:
         _planlanan_sureyi_yaz(db, kayit.sid, max(1, round((max(bitisler) - kayit.started[1]) / 60)))
 
 
@@ -3924,7 +3928,7 @@ BOBIN_KAYDI_KAPANIS_S = 5.0
 
 def _bobin_kayitlarini_bitir(sebep: str) -> dict:
     """Açık bobin kayıtlarını bu nedenle kapatır (seans / AI Pro devraldı, program kapanıyor); kuyrukta açılmayı bekleyen kayıt da dahildir.
-    SENKRON: yalnız iş parçacığından. @return hâlâ SÜREN bobinler → karta giden değerleri."""
+    SENKRON: yalnız iş parçacığından. @return hâlâ SÜREN bobin → (kime sürüldüğü, karta giden değerleri, biteceği an)."""
     if not coil_record.busy():
         return {}
     from pemf_backend.common import off_loop_write
@@ -3943,9 +3947,18 @@ def _bobin_kayitlarini_bitir_govde(sebep: str) -> dict:
     for kayit in coil_record.open_records():
         for kosu in list(kayit.open_runs.values()):
             if kosu.coil_id in STM_COIL_IDS and not _stm_bobini_durdu_mu(kosu.coil_id):
-                suren[kosu.coil_id] = kayit.coils[kosu.coil_id]
+                suren[kosu.coil_id] = (kayit.subject, kayit.coils[kosu.coil_id], kosu.planned_end)
             _bobin_kosusunu_kapat(kosu.coil_id)
     return suren
+
+
+def _suren_bobinleri_yeniden_kaydet(suren: dict) -> None:
+    """Kaydı devralacak seans başlamadı: hâlâ süren bobinin kalan sürüşü yeni bir kayda yazılır. Hiçbir şey beklemez."""
+    for coil_id, (kim, deger, bitis) in suren.items():
+        if not _stm_bobini_durdu_mu(coil_id):
+            simdi = time.monotonic()
+            kalan_s = max(1.0, bitis - simdi) if bitis is not None else 0
+            _bobin_kaydini_kuyruga_ver(kim, coil_id, deger, kalan_s, "stm", (time.time(), simdi))
 
 
 #: Süresi dolduğu hâlde koşusu açık kalan bobin (kendi zamanlayıcısı olan ESP bobini) bu kadar sonra kapatılır.
@@ -5246,6 +5259,13 @@ async def start_session(payload: SessionStartPayload, request: Request):
             logging.getLogger(__name__).error("Seans REDDEDILDI — tedavi kaydi (DB satiri) acilamadi (Y65).")
             raise HTTPException(status_code=503, detail=kayit_acilamadi_mesaji())
 
+        # Y844: tek başına sürülen bobinlerin kaydı burada biter (sensör tamponu temizlenmeden, kendi ölçümleriyle). Bu seansın listesinde
+        # olmayan ve hâlâ süren bobin aşağıda seansın kaydına yazılır; seansı durdurmak onu da durdurur (Y63). Veritabanı meşgulse
+        # BEKLER → kimlik denetiminden ÖNCE durur (DZ-2): o arada Durdur + yeni seans gelirse bayat istek yeni seansın koşularına dokunmasın.
+        _suren_bobinler = {}
+        if coil_record.busy():
+            _suren_bobinler = await asyncio.to_thread(_bobin_kayitlarini_bitir, "seans-devralma")
+
         # Audit P1 (TOCTOU): DB-persist await'i sırasında eşzamanlı /stop is_active=False yapmış olabilir.
         # Bobinleri ENERJİLEMEDEN ÖNCE yeniden doğrula — aksi halde bobinler fiziksel açılır ama
         # _active_session.is_active=False kalır → süre-watchdog ASLA durdurmaz (gözetimsiz sürüş; setin en
@@ -5266,19 +5286,16 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 "Seans başlatma İPTAL: enerjilemeden önce durdurma algılandı (bobinler açılmadı)."
             )
             await asyncio.to_thread(_iptal_seans_satirini_kapat, sid)
+            _suren_bobinleri_yeniden_kaydet(_suren_bobinler)
             return {"status": "cancelled", "message": ceviri.t("seans.mesaj.baslatmaDurduruldu")}
         if _erken_engel:
             logging.getLogger(__name__).warning(
                 "Seans başlatma İPTAL: DB yazımı sırasında bobin durdurması geldi (nesil) — bobinler açılmadı."
             )
             await asyncio.to_thread(_iptal_seans_satirini_kapat, sid)
+            _suren_bobinleri_yeniden_kaydet(_suren_bobinler)
             raise HTTPException(status_code=409, detail=_erken_engel)
 
-        # Y844: tek başına sürülen bobinlerin kaydı burada biter (sensör tamponu temizlenmeden, kendi ölçümleriyle). Bu seansın listesinde
-        # olmayan ve hâlâ süren bobin bundan sonra seansın kaydına yazılır; seansı durdurmak onu da durdurur (Y63).
-        _suren_bobinler = {}
-        if coil_record.busy():
-            _suren_bobinler = await asyncio.to_thread(_bobin_kayitlarini_bitir, "seans-devralma")
         # Yeni seans → önceki (kaydedilmemiş) sensör buffer'ını temizle.
         with _sensor_sample_buffer_lock:
             _sensor_sample_buffer.clear()
@@ -5307,8 +5324,8 @@ async def start_session(payload: SessionStartPayload, request: Request):
             _active_coil_runs.clear()
         with _coil_run_stats_lock:
             _coil_run_stats.clear()
-        for _cid, _v in _suren_bobinler.items():
-            if _cid not in coil_ids:
+        for _cid, (_kim, _v, _bitis) in _suren_bobinler.items():
+            if _cid not in coil_ids and not _stm_bobini_durdu_mu(_cid):
                 _begin_coil_run(_cid, _v["frequency"], _v["duty"], _v["phase"], None, "stm")
         # DENETIM P2 (hasta-verisi karismasi): _minute_acc bu temizlikte YOKTU. Tek temizleme
         # noktasi _emit_minute_averages'ti; onu ise SADECE dakika-loop'u ve /api/session/stop
@@ -5478,6 +5495,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
         else:
             _geri_alma_sebebi = "donanim-reddi:hicbir-bobin-surulmedi"
         await asyncio.to_thread(_seansi_geri_al, _geri_alma_sebebi, _benim_seans)
+        _suren_bobinleri_yeniden_kaydet(_suren_bobinler)
         if _surus_engeli:
             # D1.81: neden firmware DEĞİL — başlatma sürerken durdurma / acil durdurma geldi.
             raise HTTPException(status_code=409, detail=_surus_engeli)

@@ -129,7 +129,12 @@ def start(subject: Subject, coil_id: int, values: dict, seconds: float, hw_type:
                 record.open_runs[run_id] = Run(coil_id, stamp[1] + seconds if seconds else None)
                 record.all_runs.add(run_id)
                 record.coils[coil_id] = {"coil_id": coil_id, **values}
-            _save_plan(record)
+            try:  # sürüş yazıldı; eksik kalan yalnız planlanan süre ve bobin ayarları
+                _save_plan(record)
+            except Exception:
+                logging.getLogger(__name__).warning(
+                    "bobin kaydinin plani yazilamadi (kayit %s)", record.sid, exc_info=True
+                )
     finally:
         with _lock:
             record.joining -= 1
@@ -184,6 +189,12 @@ def open_runs() -> list[tuple[int, Run]]:
     """Açık koşular: (koşu numarası, koşu)."""
     with _lock:
         return [x for r in _records.values() for x in r.open_runs.items()]
+
+
+def planned_ends(record: Record) -> list:
+    """Kaydın açık koşularının biteceği anlar; koşular o arada kapanmış olabilir (boş liste)."""
+    with _lock:
+        return [run.planned_end for run in record.open_runs.values()]
 
 
 def subject_of(coil_id: int) -> Subject | None:
