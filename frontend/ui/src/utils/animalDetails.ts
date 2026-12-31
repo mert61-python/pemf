@@ -1,6 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import type { TFunction } from "i18next";
 import { etkinBicimYereli } from "@/i18n/lang";
+import { ageLabel } from "@/utils/ageRecord";
 import { speciesLabel } from "@/utils/species";
 
 const decimal = (n: number) => n.toLocaleString(etkinBicimYereli(), { maximumFractionDigits: 2 });
@@ -8,11 +9,7 @@ const parse = (raw: string) => Number(raw.replace(",", "."));
 
 /** Kayıttaki yaş YIL'dır (ondalık): bir yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); sayı değilse yazıldığı gibi. */
 export function ageText(t: TFunction, age: string | null | undefined): string {
-  const raw = (age ?? "").trim();
-  const years = parse(raw);
-  if (!raw || !Number.isFinite(years) || years < 0) return raw;
-  if (years > 0 && years < 1) return t("hasta.kart.yasAy", { count: Math.max(1, Math.round(years * 12)) });
-  return t("hasta.kart.yasYil", { count: years, n: decimal(years) });
+  return ageLabel(t, age, decimal);
 }
 
 function weightText(t: TFunction, weight: string | null | undefined): string {

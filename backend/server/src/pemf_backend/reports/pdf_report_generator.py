@@ -169,14 +169,33 @@ def _agirlik_metni(deger):
     return deger if sayi is None else f"{_sayi_yazimi(sayi)} kg"
 
 
+_YAS_SAYISI = r"(\d+(?:[.,]\d+)?)"
+#: Eski kayıtta birimiyle yazılmış yaş; arayüzün `utils/ageRecord.ts` kuralıyla AYNI.
+_BIRIMLI_YAS = re.compile(
+    rf"(?:{_YAS_SAYISI}\s*(?:yıl|yil|yaş|yas|yaşında|yasinda|yıllık|yillik|sene|years?|yrs?)(?:\s+old)?)?[\s,]*"
+    rf"(?:{_YAS_SAYISI}\s*(?:ay|aylık|aylik|months?|mos?)(?:\s+old)?)?"
+)
+
+
+def _yas_yili(deger) -> float | None:
+    """Kayıttaki yaş, YIL olarak: sayı ya da birimiyle yazılmış metin ("2 yıl", "6 ay", "1 yıl 3 ay"). Okunamayan / negatif → None."""
+    n = _kayitli_sayi(deger)
+    if n is None:
+        m = _BIRIMLI_YAS.fullmatch(str(deger).strip().lower())
+        if m and any(m.groups()):
+            yil, ay = (float((g or "0").replace(",", ".")) for g in m.groups())
+            n = math.floor((yil + ay / 12) * 100 + 0.5) / 100
+    return None if n is None or n < 0 else n
+
+
 def _yas_metni(deger):
     """INC-E-22 (Y639, E:G5-H K-e22 (a)): yaş kayıtta YIL (ondalık; UX-012'nin ay girişi yıla çevrilir, 4 ay → "0.33") — PDF arayüzün
     kartıyla AYNI okunur (`PatientScreen.yasMetni`): 1 yaşından küçük "4 ay" (yıl × 12, yarım YUKARI — JS `Math.round` eşi, en az 1),
-    değilse "2,5 yaş" (Y806; İngilizcesi "2.5 years"); sayı olmayan / negatif (eski serbest metin) ve boş AYNEN. Eskiden ham "0.33" /
-    birimsiz "3"."""
-    n = _kayitli_sayi(deger)
-    if n is None or n < 0:
-        return deger
+    değilse "2,5 yaş" (Y806; İngilizcesi "2.5 years"); okunamayan / negatif (eski serbest metin) ve boş AYNEN, içindeki "2 yıl" yine
+    "2 yaş" okunur. Eskiden ham "0.33" / birimsiz "3"."""
+    n = _yas_yili(deger)
+    if n is None:
+        return re.sub(r"(\d\s*)y[ıi]l(?!\w)", r"\1yaş", deger, flags=re.IGNORECASE) if isinstance(deger, str) else deger
     if 0 < n < 1:
         return ceviri.t("pdf.yas.ay", count=max(1, math.floor(n * 12 + 0.5)))
     return ceviri.t("pdf.yas.yil", count=n, n=_sayi_yazimi(n))

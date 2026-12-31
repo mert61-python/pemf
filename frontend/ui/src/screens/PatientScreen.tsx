@@ -20,6 +20,7 @@ import { useSidePanel } from "@/hooks/useSidePanel";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { ageLabel, ageYears } from "@/utils/ageRecord";
 import { decimalText } from "@/utils/driveInputs";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
 import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
@@ -84,23 +85,22 @@ export function kiloMetni(kilo: string | undefined): string {
   return i18n.t("hasta.kart.kiloDeger", { kilo: Number.isFinite(n) ? ondalik(n) : kilo });
 }
 
-/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); sayı değilse (eski kayıt) aynen. */
+/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); okunamayan eski kayıt aynen. */
 export function yasMetni(yas: string | undefined): string {
-  if (!yas) return "";
-  const n = Number(String(yas).replace(",", "."));
-  if (!Number.isFinite(n) || n < 0) return yas;
-  if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
-  return i18n.t("hasta.kart.yasYil", { count: n, n: ondalik(n) });
+  return ageLabel(i18n.t, yas, ondalik);
 }
 
 /** INC-E-25 (2) (E-G5H-2 / PUI-5): düzenleme formu kayıtlı yaşı KARTLA AYNI birimde açar — 1 yıldan küçük ve ay karşılığı BİREBİR geri
  *  dönen değer (`0.33` ↔ 4 ay) "4 + ay"; dönmeyen eski değer (ör. 0.4) ve 1 yaş üstü YIL kalır (kaydetmede sessizce yuvarlanmasın).
- *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu. */
+ *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu.
+ *  Birimiyle yazılmış eski kayıt ("2 yıl") sayısıyla açılır: kutunun yanında birim zaten yazar, metin "yaş aralığı" hatasıyla kaydı kilitliyordu. */
 export function kayitliYasFormu(yas: string): { deger: string; birim: AgeUnit } {
-  const n = Number(String(yas).replace(",", "."));
-  if (!yas || !Number.isFinite(n) || n <= 0 || n >= 1) return { deger: yas, birim: "yil" };
+  const n = ageYears(yas);
+  if (n === null) return { deger: yas, birim: "yil" };
+  const deger = Number.isFinite(Number(yas.replace(",", "."))) ? yas : String(n);
+  if (n <= 0 || n >= 1) return { deger, birim: "yil" };
   const ay = Math.round(n * 12);
-  return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger: yas, birim: "yil" };
+  return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger, birim: "yil" };
 }
 
 /** Bu en ve üstünde listede bilgi sütunları (Sahip · Kilo · Yaş) durur; altında satır ad + türden ibarettir, bilgiler hastanın sayfasında. */
@@ -420,13 +420,13 @@ export function PatientScreen() {
       vet_contact: p.vet_contact || "",
       owner_email: p.owner_email || ""
     };
-    // INC-E-25 (2): yaş kartla aynı birimde (ay kipinde baseline HAM kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
+    // INC-E-25 (2): yaş kartla aynı birimde (ay kipinde karşılaştırma yıl karşılığıyla yapılır; değişmeyen yaş gitmez, eski "6 ay" metni kayıtta kalır).
     const yasFormu = kayitliYasFormu(loaded.age);
     // 2.4.5 #5: kutuda ondalık ayracı dilinki ("4,2"); karşılaştırma aynı yazımla yapılır → dokunulmayan yaş / kilo gönderilmez.
     const shown = { ...loaded, age: decimalText(yasFormu.deger), weight: decimalText(loaded.weight) };
     formKey.current = {};
     setForm(shown);
-    setEditBaseline({ ...shown, age: yasFormu.birim === "ay" ? loaded.age : shown.age });  // orijinal snapshot → kaydetmede diff için
+    setEditBaseline({ ...shown, age: yasFormu.birim === "ay" ? String(ageYears(loaded.age)) : shown.age });  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
     setDigerAlan(null);
     setHatalar({});
