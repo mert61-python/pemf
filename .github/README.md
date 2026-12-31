@@ -16,7 +16,7 @@ GitHub Actions iş akışları + bağımlılık güncelleme. Her workflow kendi 
 | ~~`workflows/upload-testflight.yml`~~ | **ARŞİVLENDİ** (S-4B.4, 2026-10-11): test süitini koşturmadan sırlarla TestFlight'a yükleyen, Y30 DIŞI dağıtım yolu; dalı 2026-08-18'de arşivlenmişti, yüklediği `.ipa` izlenmiyordu. Geri: `git show 83ee5d12:.github/workflows/upload-testflight.yml`. Kapı: dış dağıtım işi pytest/Y30 işine `needs:` ile bağlı olmalı (`tools/ci/tests/test_ci_external_ship_job_needs_test_S4B4.py`) |
 | `workflows/supabase-ping.yml` | **Supabase hareketsizlik koruması**: günlük cron (`03:17 UTC`) `resolve_device` RPC'siyle Free-plan projeyi uyanık tutar (~7-gün otomatik durdurmayı önler). 3 denemede de 5xx/540 → iş KIRMIZI = "girişler çökmek üzere" erken uyarısı. Yalnız varsayılan dalda koşar |
 | `workflows/nightly.yml` | **Gece tam koşu** (cron 00:30 UTC + elle): `tests.yml`'i `kip: tam` ile çağırır — tam süit + gerçek modeller + kapsam raporu eseri. Gerekli DEĞİL (yayın commit'ine durum yazmaz); kırmızısı yayın betiğinde UYARI (CT2 c) |
-| `workflows/nightly-conditions.yml` | **Koşullu gece koşusu** (cron 02:30 UTC + elle): üç süit bir yıl ileri tarih + karışık sıra + başka saat diliminde koşar; seneye kırılacak test bugün görünür. Gerekli DEĞİL ([koşullar](../tools/testkit/README.md)) |
+| `workflows/nightly-conditions.yml` | **Koşullu gece koşusu** (cron 02:30 UTC + elle): üç süit bir yıl ileri tarihte ve başka saat diliminde, Python ayrıca karışık sırada koşar; seneye kırılacak test bugün görünür. Gerekli DEĞİL ([koşullar](../tools/testkit/README.md)) |
 | `workflows/codeql.yml` | **CodeQL** Python + JavaScript/TypeScript, haftalık (CT2 e) |
 
 ## Not

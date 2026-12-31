@@ -21,6 +21,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import en_kisa
 
 
 @pytest.fixture
@@ -168,19 +169,21 @@ def test_KRITIK_onay_yazimlari_KILITTE_beklerken_KADEMELI_ACIL_DURDUR_her_atista
                 await t
             return sureler, stop, bekleyen
 
-    sureler, stop, bekleyen = asyncio.run(_s())
-    assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
-    assert bekleyen >= 1, f"aparat: yazımlar kilitte beklemiyordu ({bekleyen})"
-    en_uzun = max(s for s, _ in sureler)
-    # Döngüde yapılan yazım, veritabanının 5 sn'lik `busy_timeout`u kadar dondurur: ilk atış en az ~4,7 sn bekler.
-    assert en_uzun < 4.0, (
-        f"onay/süre yazımları kilitte beklerken bir ACİL DURDUR atışı {en_uzun:.2f} sn bekledi (Ö.4-Y8): {sureler}"
+    def _dene():
+        sureler, stop, bekleyen = asyncio.run(_s())
+        assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
+        assert bekleyen >= 1, f"aparat: yazımlar kilitte beklemiyordu ({bekleyen})"
+        return max(s for s, _ in sureler)
+
+    en_uzun = en_kisa(_dene, 1.0, 3)
+    assert en_uzun < 1.0, (
+        f"onay/süre yazımları kilitte beklerken bir ACİL DURDUR atışı {en_uzun:.2f} sn bekledi (Ö.4-Y8)"
     )
 
 
 def test_KRITIK_hasta_DB_kilidi_tutulurken_retention_GET_ve_onay_KADEMELI_ACIL_DURDUR_gecikmez(o):
-    """Kilit bütün yanıtlar gelene dek tutulur: kilidi bekleyen bir yanıt ancak kilit kendi süresini doldurunca gelebilirdi. Saniye
-    karşılaştırılmaz (dolu makinede yalancı kırmızı). MUTASYON: anonimleştirme durumu (bekleyen sayısı — `PatientDatabase.lock`)
+    """Kilit bütün yanıtlar gelene dek tutulur: kilidi bekleyen bir yanıt ancak kilit kendi süresini doldurunca gelebilirdi; ayrıca
+    en iyi denemede bütün atışlar 1 sn'nin altındadır. MUTASYON: anonimleştirme durumu (bekleyen sayısı — `PatientDatabase.lock`)
     döngüde okunur → KIRMIZI."""
 
     async def _s():
@@ -194,12 +197,15 @@ def test_KRITIK_hasta_DB_kilidi_tutulurken_retention_GET_ve_onay_KADEMELI_ACIL_D
                 await t
             return sureler, stop, kilitliyken, [t.result().status_code for t in okumalar]
 
-    sureler, stop, kilitliyken, kodlar = asyncio.run(_s())
-    assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
-    assert kodlar == [200, 200, 200], kodlar
-    assert kilitliyken, (
-        f"hasta DB kilidi tutulurken retention GET'leri ACİL DURDUR'u kilit bitene dek bekletti: {sureler}"
-    )
+    def _dene():
+        sureler, stop, kilitliyken, kodlar = asyncio.run(_s())
+        assert all(k == 200 for _, k in sureler) and stop >= len(sureler), (sureler, stop)
+        assert kodlar == [200, 200, 200], kodlar
+        assert kilitliyken, f"retention GET'leri ACİL DURDUR'u kilit bitene dek bekletti: {sureler}"
+        return max(s for s, _ in sureler)
+
+    en_uzun = en_kisa(_dene, 1.0, 3)
+    assert en_uzun < 1.0, f"hasta DB kilidi tutulurken retention GET'leri ACİL DURDUR'u {en_uzun:.2f} sn bekletti"
 
 
 def test_KARSIT_hasta_DB_kilidi_GET_i_GERCEKTEN_bekletiyor(o):
