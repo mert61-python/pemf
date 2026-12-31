@@ -48,6 +48,7 @@ export function DemaSimulatorScreen() {
   const { contentWidth } = useResponsive();
   // Yenile: overlay'i tekrar göster + iframe/WebView'i remount et.
   const reload = () => { setLoading(true); setFailed(false); setKey(k => k + 1); };
+  // Y845: Studio boyunu bilgisayarda da bildirir → çerçevenin kendi kaydırma çubuğu olmaz, uygulamanın tek sayfası kayar.
   // KÖK NEDEN: WebView dikey dokunuş jestlerini yutuyor → ne dış ScrollView ne de simülatör
   // kayıyordu; ayrıca sabit yükseklik simülatör sayfasından kısaydı → alt kontroller kesik.
   // ÇÖZÜM: WebView'i İÇERİĞİNİN TAM yüksekliğine büyüt (sayfa boyunu kendisi bildirir) → dış AppShell ScrollView'i tüm sayfayı kaydırır,
@@ -59,8 +60,7 @@ export function DemaSimulatorScreen() {
   // aşıyor, alt kontroller kesiliyordu. Ölçüm gelirse (postMessage) o kullanılır, YOKSA pencere
   // yüksekliğinden CANLI türetilir.
   const [olculenH, setOlculenH] = useState<number | null>(null);
-  // Y845: Studio boyunu bilgisayarda da bildirir → çerçevenin kendi kaydırma çubuğu olmaz, uygulamanın tek sayfası kayar. İlk ileti gelene dek:
-  // dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta), çerçeve ikisini de kaydırmadan gösterecek boyda.
+  // Dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta): çerçeve ikisini de kaydırmadan gösterecek boyda.
   const webHeight = olculenH ?? Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
   const setWebHeight = setOlculenH;
   const [sahneTutuluyor, setSahneTutuluyor] = useState(false);
