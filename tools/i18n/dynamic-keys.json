@@ -626,6 +626,30 @@
    "onek": "simulasyon.neden.",
    "degerler": ["acilamadi", "bitmedi", "cozucu", "desteklenmiyor", "disk_yeri", "dosya_bozuk", "elmer_yok", "hesap_suruyor", "hesap_yok", "internet_yok", "kaynak_yok", "olcu", "seans", "silinemedi", "sira_dolu", "sunucu", "zaman_asimi"],
    "gerekce": "2.4.5 E: kedi kesiti hesabının ve Elmer paketinin neden kodları; değer kümesi sunucudaki sabit dizgiler (`PackageError`, `CatRuns`, `_error`)"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/lib/adminApi.ts",
+   "ifade": "i18n.t(key)",
+   "onek": "",
+   "degerler": ["admin.ret.girisYok", "admin.ret.yetkiYok", "admin.ret.kendisi", "admin.ret.bulunamadi", "admin.ret.sonYonetici", "admin.ret.klinikteYok", "admin.ret.rolYok", "admin.ret.modulYok", "admin.ret.analizYok", "admin.ret.izinYok", "admin.ret.zatenUye", "admin.ret.cagriBitti", "admin.ret.platformYoneticisi", "admin.ret.gecersiz"],
+   "gerekce": "ret kodu → cümle, REFUSALS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır; tablo SQL'in kodlarıyla frontend/web/tests/test_admin_page_sql_contract.py'de eş"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/lib/adminText.ts",
+   "ifade": "i18n.t(key)",
+   "onek": "",
+   "degerler": ["admin.islem.ekipOkuma", "admin.islem.cagri", "admin.islem.cagriGeriAl", "admin.islem.cagriYanit", "admin.islem.cagriKabul", "admin.islem.cagriRet", "admin.islem.rol", "admin.islem.kisiModul", "admin.islem.kisiAnaliz", "admin.islem.cikarma", "admin.islem.genelOkuma", "admin.islem.kayitOkuma", "admin.islem.klinikKurma", "admin.islem.klinikAdi", "admin.islem.klinikEtkin", "admin.islem.klinikModul", "admin.islem.klinikAnaliz", "admin.islem.rolIzni", "admin.islem.kisiIzni", "admin.islem.sistemYoneticisi", "admin.islem.kilit", "admin.islem.bugunkuKullanicilar"],
+   "gerekce": "kayıttaki işlem kodu → ad, ACTIONS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır; tablo SQL'in işlemleriyle aynı testte eş"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Admin.tsx",
+   "ifade": "t(label)",
+   "onek": "",
+   "degerler": ["admin.sekme.klinikler", "admin.sekme.moduller", "admin.sekme.analizler", "admin.sekme.kullanicilar", "admin.sekme.roller", "admin.sekme.kayit"],
+   "gerekce": "bölüm adı TABS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 6 satırlık kapalı tablo"
   }
  ]
 }
