@@ -24,7 +24,12 @@ export function useNavLabelFit() {
     // Çizim bitince ölçülür; taşma yoksa durum değişmez → döngü yok.
     requestAnimationFrame(() => {
       const [need, have] = [el.scrollWidth, el.clientWidth];
-      if (need > have) setFit((f) => (f.scale * have / need >= MIN_SCALE ? { scale: Math.floor(f.scale * (have / need) * 100) / 100, whole: true } : { scale: 1, whole: false }));
+      if (need <= have) return;
+      setFit((f) => {
+        if (!f.whole) return f; // bu ende karar verildi: iki hâl arasında gidip gelmesin
+        const scale = Math.floor(f.scale * (have / need) * 100) / 100;
+        return scale >= MIN_SCALE ? { scale, whole: true } : { scale: 1, whole: false };
+      });
     });
   }, []);
   return { bar, onLayout, fit };
