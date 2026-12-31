@@ -23,6 +23,7 @@ KALDI: bakımı biten glob 7.x yalnız jest'in geliştirme ağacında durur, ür
 derleme aracında (iOS imzası), web çıktısında ve telefon paketinde yok.
 2.4.5 (30-12): altı yeni kayıt → ws 7.5.16 / 8.23.4 (< 7.5.15 · 8.x < 8.23.2), js-yaml 3.15.3 / 4.3.3 (< 3.15.3 · 4.x < 4.3.3), glob 14.0.6 → 15.0.9
 (GHSA-ph72: 10.4.0–15.0.4; 15'te kalkan `globStream`i Expo tek yerde, `tsconfig.json` yokken çağırır; bizde var). Önce-KIRMIZI: `c18ff20ca` kilidi.
+2.4.5 (31-12): glob 15.0.9 → 15.0.14 (GHSA-w4g8: 9.2.0–15.0.13, düşük; düzeltilmiş en eski sürüm). Önce-KIRMIZI: `b1921968e` kilidi.
 """
 
 from __future__ import annotations
@@ -127,7 +128,7 @@ def ui_yama_hatalari(kilit: dict) -> list[str]:
             h.append(f"terser {v['version']} < 5.51.3 ({yol}) — GHSA-6jpm")
     h += _minimatch_hatalari(kilit)
     for yol, v in _ornekler(kilit, "glob"):
-        if _surum(v["version"]) >= (15, 0, 5):
+        if _surum(v["version"]) >= (15, 0, 14):
             continue
         if not v.get("dev") or _ebeveyn(yol) not in GLOB_EBEVEYN:
             h.append(f"glob {v['version']} ({yol}) jest dışı / üretim ağacında — eski çizgi ürüne girmez")
@@ -312,7 +313,7 @@ def _kilit(**paketler) -> dict:
         ("node_modules/jest-config/node_modules/glob", {"version": "7.2.3"}, "jest dışı"),
         ("node_modules/expo/node_modules/glob", {"version": "13.0.6", "dev": True}, "jest dışı"),
         ("node_modules/glob", {"version": "14.0.9"}, "glob 14.0.9"),
-        ("node_modules/glob", {"version": "15.0.4"}, "glob 15.0.4"),
+        ("node_modules/glob", {"version": "15.0.13"}, "glob 15.0.13"),
     ],
 )
 def test_KARSIT_ui_yamasiz_ya_da_kosul_disi_KIRMIZI(yol, kayit, beklenen):
@@ -331,7 +332,7 @@ def test_KARSIT_ui_yamali_ve_kosul_ici_YESIL():
             "node_modules/terser": {"version": "5.51.4"},
             "node_modules/minimatch": {"version": "11.0.31"},
             "node_modules/eslint/node_modules/minimatch": {"version": "3.1.5", "dev": True},
-            "node_modules/glob": {"version": "15.0.5"},
+            "node_modules/glob": {"version": "15.0.14"},
             "node_modules/test-exclude/node_modules/glob": {"version": "7.2.3", "dev": True},
         }
     )

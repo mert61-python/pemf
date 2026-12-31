@@ -548,7 +548,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `get-proto` | 1.0.1 | MIT | site |
 | `getenv` | 2.0.0 | MIT | arayüz |
 | `getpass` | 0.1.7 | MIT | site |
-| `glob` | 15.0.9 | BlueOak-1.0.0 | arayüz |
+| `glob` | 15.0.14 | BlueOak-1.0.0 | arayüz |
 | `gopd` | 1.2.0 | MIT | site |
 | `graceful-fs` | 4.2.11 | ISC | arayüz |
 | `has-flag` | 3.0.0 | MIT | arayüz |
