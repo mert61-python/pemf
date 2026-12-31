@@ -69,7 +69,7 @@ beforeEach(() => {
   }));
   el("region-rows").append(...["", "ear", "foreleg"].map((region) => { const row = build("tr"); row.dataset.region = region; return row as unknown as Element; }));
   el("cat-placement").addEventListener("change", draw);
-  el("example-list").append(...["vet-placements", "vet-drive"].map((id) => { const card = button(id, () => opened.push(id)); card.dataset.example = id; return card as unknown as Element; }));
+  el("example-list").append(...["vet-placements", "vet-drive", "cw-ft-50"].map((id) => { const card = button(id, () => opened.push(id)); card.dataset.example = id; return build("li", {}, card) as unknown as Element; }));
   // Bizim panellerimizin koyduğu öğeler.
   el("scene-summary").before(build("div", { id: "field-panel" }, build("p", { id: "field-source" })) as unknown as Element, build("section", { id: "live-panel" }, build("p", { id: "live-status" })) as unknown as Element);
   el("cat-view-title").after(button("Canlı seansa geç", () => {}) as unknown as Element);
@@ -100,6 +100,7 @@ test("hocanın sayfasındaki hiçbir düğme, kutu ya da çizim kaybolmaz; kalka
 });
 
 const SECTIONS = ["home-page", "cabin-view", "measure-view", "slices-view", "cat-results-page", "play-page", "work-page"];
+const HINT = "Bir bobini kapatın ya da kedinin yerini değiştirin: ne değiştiği burada yazar.";
 const visible = () => SECTIONS.filter((id) => el(id).shown);
 
 test("her sekme yalnız kendi sayfasını açar, seçili sekme odur; başlangıçta geri düğmesi yoktur", () => {
@@ -171,7 +172,7 @@ test("bobin düğmeleri hocanın kutucuklarına basar; sonuç cümlesi ve «önc
   await settled();
   const chips = page.querySelectorAll(".coil-chip"), line = () => [el("cabin-answer").textContent, el("cabin-before").textContent];
   assert.deepEqual(chips.map((chip) => chip.textContent), PLACES.map((place, i) => `${i + 1}${place}`));
-  assert.deepEqual(line(), ["Vücut ortalaması 0,700 mT. En çok: Ön bacaklar (1,400). En az: Kulaklar (0,350).", ""]);
+  assert.deepEqual(line(), ["Vücut ortalaması 0,700 mT. En çok: Ön bacaklar (1,400). En az: Kulaklar (0,350).", HINT]);
   assert.equal(el("cabin-undo").disabled, true);
   chips[1].click();
   await settled();
@@ -180,7 +181,7 @@ test("bobin düğmeleri hocanın kutucuklarına basar; sonuç cümlesi ve «önc
   assert.deepEqual(el("region-rows").children.map((row) => (row.style as { values: Map<string, string> }).values.get("--share")), ["50%", "25%", "100%"]);
   el("cabin-undo").click();
   await settled();
-  assert.deepEqual([coils()[1].on, line()[0].slice(0, 26), el("cabin-undo").disabled], [true, "Vücut ortalaması 0,700 mT.", true]);
+  assert.deepEqual([coils()[1].on, line()[0].slice(0, 26), line()[1], el("cabin-undo").disabled], [true, "Vücut ortalaması 0,700 mT.", "Son değişiklikten önce 0,600 mT idi: %17 arttı.", true]);
 });
 
 test("«En başa al» yerleşimi, akımları, karşılaştırmayı ve bakışı döndürür; o da geri alınır", async () => {
@@ -196,7 +197,8 @@ test("«En başa al» yerleşimi, akımları, karşılaştırmayı ve bakışı 
   compare = { placement: "coils", lower: "ring", coils: coils() };
   draw();
   await settled();
-  assert.match(String(el("cabin-answer").textContent), /^Vücut ortalaması A’da 0,900 mT, B’de 0,900 mT\. A’ya göre: neredeyse aynı\.$/);
+  assert.match(String(el("cabin-answer").textContent), /^Vücut ortalaması A’da 0,900 mT, B’de 0,900 mT \(neredeyse aynı\)\. En yüksek değer/);
+  assert.deepEqual([el("place-label").textContent, el("cabin-before").textContent], ["B’de kedi nerede yatıyor?", ""]);
   el("cabin-reset").click();
   await settled();
   assert.deepEqual([el("cat-placement").value, coils()[0].current, compare, looks.at(-1), notices.length], ["coils", 1, null, {}, 1]);
@@ -234,6 +236,18 @@ test("alınmayan sayı nedeniyle birlikte söylenir, düzeltilince ileti kalkar"
   assert.deepEqual([el("cabin-refused").textContent, number.attributes.has("data-refused")], ["", false]);
 });
 
+test("«Kaydet» basılan yerde de yanıt verir: üç saniye «Kaydedildi» yazar; kaydedilemediyse yazmaz", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const save = el("save-cat"), label = save.textContent;
+  save.click();
+  assert.equal(save.textContent, "Kaydedildi ✓");
+  context.mock.timers.tick(3000);
+  assert.equal(save.textContent, label);
+  el("cat-notice").classList.toggle("error", true);
+  save.click();
+  assert.equal(save.textContent, label);
+});
+
 test("yeni çalışma açılınca eski adımlar geri alınmaz ve «önce» söylenmez", async () => {
   views.go("cabin");
   await settled();
@@ -241,7 +255,31 @@ test("yeni çalışma açılınca eski adımlar geri alınmaz ve «önce» söyl
   await settled();
   cabin.opened();
   await settled();
-  assert.deepEqual([el("cabin-undo").disabled, el("cabin-before").textContent], [true, ""]);
+  assert.deepEqual([el("cabin-undo").disabled, el("cabin-before").textContent], [true, HINT]);
+});
+
+test("canlıda sonuç, seçili yatış yerine bağlı söylenir; alan yokken ya da bilinmiyorken cümle yoktur, elle ayarın adımları değişmez", async () => {
+  views.go("cabin");
+  await settled();
+  scene.live = { placement: "coils", lower: "ring", coils: [] };
+  draw();
+  await settled();
+  const answer = () => String(el("cabin-answer").textContent);
+  assert.match(answer(), /^Kedi alt bobinlerin üstünde yatıyorsa: Vücut ortalaması 0,700 mT\./);
+  assert.deepEqual([el("cabin-before").textContent, el("place-note").textContent], ["", "Kedinin yerini cihaz bilmez: yatış yerini siz seçin."]);
+  page.querySelectorAll(".choice")[1].click();
+  await settled();
+  assert.match(answer(), /^Kedi kafes kirişlerinin üstünde yatıyorsa:/);
+  assert.equal(el("cabin-undo").disabled, true);
+  for (const [on] of fields()) on.checked = false;
+  draw();
+  await settled();
+  assert.equal(answer(), "");
+});
+
+test("ilk bakışta iki kabin örneği durur, ötekiler kapalı «İleri örnekler»dedir", () => {
+  assert.deepEqual(el("example-list").querySelectorAll("button").map((card) => card.textContent), ["vet-placements", "vet-drive"]);
+  assert.deepEqual(el("example-more").querySelectorAll("button").map((card) => [card.textContent, card.shown]), [["cw-ft-50", false]]);
 });
 
 test("harita hazır olunca ölçü sayfasında düğmesi çıkar, ölçü değişince kalkar", () => {

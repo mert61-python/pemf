@@ -220,8 +220,8 @@
       "en": "Weak field"
     },
     "Açtığınız ve kaydettiğiniz projeler burada görünür.": {
-      "en": "Work you save or open appears here.",
-      "tr": "Kaydettiğiniz ve açtığınız çalışmalar burada görünür."
+      "en": "Work you save or open appears here; it is not added to a patient record.",
+      "tr": "Kaydettiğiniz ve açtığınız çalışmalar burada görünür; hasta kaydına eklenmez."
     },
     "A’yı güncel ayarla değiştir": {
       "en": "Replace the kept setting with this one",
@@ -335,7 +335,8 @@
       "en": "Neck"
     },
     "Bu ayar çok iyi görünüyor. Ölç düğmesine bas!": {
-      "en": "This setting looks very good. Press Measure!"
+      "en": "This setting looks very good. Press “See the score”!",
+      "tr": "Bu ayar çok iyi görünüyor. «Puanı gör» düğmesine bas!"
     },
     "Bu ayarı 3B modelde aç": {
       "en": "Open this setting on the “Try it in the cabinet” page",
@@ -380,8 +381,8 @@
       "en": "Region"
     },
     "Bütün bobinler 1 A ve aynı fazda. Vücut ortalaması Konum 2’de 0,52 mT, Konum 1’de 0,63 mT.": {
-      "en": "Same coil settings. The body average is 0.45 mT on the lower coils and 0.57 mT on the cage beams.",
-      "tr": "Bobin ayarı aynı. Vücut ortalaması alt bobinlerin üstünde 0,45 mT, kafes kirişlerinin üstünde 0,57 mT."
+      "en": "All coils have the same current. The body average is 0.45 mT on the lower coils and 0.57 mT on the cage beams.",
+      "tr": "Bütün bobinler eşit akımda. Vücut ortalaması alt bobinlerin üstünde 0,45 mT, kafes kirişlerinin üstünde 0,57 mT."
     },
     "Büyüklükler Elmer referansından düşük frekans yaklaşımıyla ölçeklenir.": {
       "en": "Values are scaled from the Elmer reference with a low-frequency approximation."
@@ -780,7 +781,7 @@
       "en": "Ready?"
     },
     "Hazır olunca": {
-      "en": "When you are ready, press"
+      "en": "When you are ready, press the"
     },
     "Hazır örnekler": {
       "en": "Ready-made examples"
@@ -809,8 +810,8 @@
       "tr": "Ölçü sayfasına dön"
     },
     "Kabin simülasyonundan alınan akım ve fazlar. Kedi alt bobinlerin üzerinde, vücut ortalaması 0,50 mT.": {
-      "en": "Currents from the computer model of the cabinet. The cat lies on the lower coils; the body average is 0.43 mT.",
-      "tr": "Akımlar kabinin bilgisayar modelinden. Kedi alt bobinlerin üstünde, vücut ortalaması 0,43 mT."
+      "en": "The coil currents are not equal (from the computer model of the cabinet). The cat lies on the lower coils; the body average is 0.43 mT.",
+      "tr": "Bobinlerin akımları eşit değil (kabinin bilgisayar modelinden). Kedi alt bobinlerin üstünde, vücut ortalaması 0,43 mT."
     },
     "Kafes bobinleri": {
       "en": "Current, phase and coil type",
@@ -888,8 +889,8 @@
       "tr": "Çalışma açıldı."
     },
     "Kedi projesi kaydedildi.": {
-      "en": "Saved. You can open it again from “My saved work” on the Start page.",
-      "tr": "Kaydedildi. Başlangıçtaki «Kayıtlı çalışmalarım» listesinden yeniden açabilirsiniz."
+      "en": "Saved; it is not added to a patient record. You can open it again from “My saved work” on the Start page.",
+      "tr": "Kaydedildi; hasta kaydına eklenmez. Başlangıçtaki «Kayıtlı çalışmalarım» listesinden yeniden açabilirsiniz."
     },
     "Kedi, kafes ve yedi bobinin döndürülebilir 3B görünümü": {
       "en": "Rotatable 3D view of the cat, the cage and the seven coils"
@@ -1162,8 +1163,8 @@
       "tr": "Çalışma açıldı."
     },
     "Proje aç…": {
-      "en": "Open from file…",
-      "tr": "Dosyadan aç…"
+      "en": "Open file…",
+      "tr": "Dosya aç…"
     },
     "Proje dosyası 2 MB sınırını aşıyor.": {
       "en": "The work file is larger than 2 MB. Choose a file saved from this page.",
@@ -1472,7 +1473,7 @@
       "en": "file onto this window."
     },
     "düğmesine bas.": {
-      "en": "to see your score."
+      "en": "button."
     },
     "fazı (derece)": {
       "en": "phase (degrees)"
@@ -1621,10 +1622,12 @@
       "en": "Solution finished. Check the Elmer log for convergence warnings."
     },
     "Ölç": {
-      "en": "Measure"
+      "en": "See the score",
+      "tr": "Puanı gör"
     },
     "Ölç ({0} hak)": {
-      "en": "Measure ({0} left)"
+      "en": "See the score ({0} left)",
+      "tr": "Puanı gör ({0} hak)"
     },
     "Ölçeklenmemiş bir doku etiket haritası seçin.": {
       "en": "Choose an unscaled tissue label map."
@@ -1639,7 +1642,8 @@
       "en": "Each measurement row must contain two numbers. Use a point as the decimal separator."
     },
     "Ölçümler": {
-      "en": "Measurements"
+      "en": "Tries",
+      "tr": "Denemeler"
     },
     "Ön": {
       "en": "Front"

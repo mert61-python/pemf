@@ -53,16 +53,19 @@ export function changeText(before: number, now: number): string {
   return percent > 0 ? t('cabin.more', { percent }) : t('cabin.less', { percent: -percent });
 }
 
-/** Sahnenin altındaki cümle: vücut ortalaması, en çok ve en az alan alan bölge. Karşılaştırmada iki tarafın ortalaması. */
-export function answerText(readings: Readings, names: Record<string, string>, unit: string, format: Format): string {
+/** Sahnenin altındaki cümle: vücut ortalaması, en çok ve en az alan alan bölge. Karşılaştırmada iki yanın ortalaması ve en
+ *  yüksek değeri (|E|'de %99'luk): ortalama az değişirken en yüksek değer kat kat artabilir. */
+export function answerText(readings: Readings, names: Record<string, string>, unit: string, format: Format, most = t('cabin.highest')): string {
   const body = readings.get('');
   if (!body) return '';
   const [now, kept] = body, amount = (value: number) => `${format.format(value)} ${unit}`;
-  if (kept) return t('cabin.compared', { now: amount(now.mean), kept: amount(kept.mean), change: changeText(kept.mean, now.mean) });
+  if (kept) {
+    return t('cabin.compared', { now: amount(now.mean), kept: amount(kept.mean), change: changeText(kept.mean, now.mean), most, nowMost: amount(now.max), keptMost: amount(kept.max) });
+  }
   if (!now.mean) return t('cabin.empty');
   const parts = [...readings].filter(([region]) => region).map(([region, [{ mean }]]) => ({ name: names[region], mean })).sort((a, b) => b.mean - a.mean);
-  const most = parts[0], least = parts[parts.length - 1];
-  return t('cabin.answer', { mean: amount(now.mean), most: most.name, mostValue: format.format(most.mean), least: least.name, leastValue: format.format(least.mean) });
+  const top = parts[0], least = parts[parts.length - 1];
+  return t('cabin.answer', { mean: amount(now.mean), most: top.name, mostValue: format.format(top.mean), least: least.name, leastValue: format.format(least.mean) });
 }
 
 /** Son değişiklikten önceki ortalama; nicelik (|B| / |E|) değiştiyse ya da karşılaştırma açıksa söylenecek bir «önce» yoktur. */

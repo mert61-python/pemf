@@ -31,7 +31,7 @@ function cabin(): HTMLElement {
     build('div', { id: 'cabin-place', className: 'cabin-row' }),
     within('cat-page', '.plot'),
     build('div', { id: 'cabin-coils', className: 'cabin-row' }),
-    answer, build('p', { id: 'cabin-before' }),
+    answer, build('p', { id: 'cabin-before' }), build('p', { id: 'cabin-meaning', className: 'muted', textContent: t('cabin.meaning') }),
     build('div', { id: 'cabin-views', className: 'cabin-row' }, frame, el('cat-caption')));
   stage.setAttribute('aria-labelledby', 'cabin-title');
   const side = build('section', { className: 'panel cabin-side' },

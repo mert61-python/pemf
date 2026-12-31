@@ -179,6 +179,10 @@ export const PATCHES: Patch[] = [
     drawScene(scenes[0], width - w, height - h + strip, w, h - strip, dpr);`,
   },
   {
+    file: "cat-scene.mjs", why: "dar ekranda ve karşılaştırmada kenardaki bobin kesilmez",
+    find: "Math.min(width / 860, height / 760)", replace: "Math.min(width / 960, height / 760)",
+  },
+  {
     file: "cat-scene.mjs", why: "kafes çizilmediği için kedi ve bobinler sahneyi doldurur",
     find: `const HOME = { yaw: -0.6, pitch: 0.32, zoom: 1 };`, replace: `const HOME = { yaw: -0.6, pitch: 0.32, zoom: 1.12 };`,
   },

@@ -137,9 +137,14 @@ export function installCabin(scene: Scene): { drawn(): void; opened(): void } {
       chip.setAttribute('aria-label', on ? t('cabin.coilOn', { name }) : t('cabin.coilOff', { name }));
     });
     const names = Object.fromEntries([...el<HTMLSelectElement>('cat-region').options].map((option) => [option.value, option.text]));
-    const answer = answerText(scene.readings, names, scene.unit(), exact);
-    say('cabin-answer', live && !now ? '' : answer);
-    say('cabin-before', live ? '' : beforeText(before, scene.readings, scene.unit(), exact));
+    const answer = answerText(scene.readings, names, scene.unit(), exact, scene.quantity === 'E' ? t('cabin.highestE') : t('cabin.highest'));
+    // Kedinin yerini cihaz bilmez: canlıda sonuç, seçili yere bağlı olarak söylenir.
+    if (live) say('cabin-answer', now ? `${placement.value === 'frame' ? t('cabin.ifFrame') : t('cabin.ifCoils')} ${answer}` : '');
+    else say('cabin-answer', answer);
+    const changed = live ? '' : beforeText(before, scene.readings, scene.unit(), exact);
+    say('cabin-before', changed || (live || compare ? '' : t('cabin.hint')));
+    box('cabin-before').classList.toggle('changed', changed !== '');
+    say('place-label', compare && !live ? t('cabin.placeB') : t('cabin.place'));
     say('cabin-unit', scene.quantity === 'E' ? t('cabin.unitE') : t('cabin.unitB'));
     const share = shares(scene.readings);
     for (const row of box('region-rows').querySelectorAll('tr')) row.style.setProperty('--share', `${Math.round(100 * (share.get(row.dataset.region ?? '') ?? 0))}%`);

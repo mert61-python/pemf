@@ -109,6 +109,7 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 .example-list small { font-size: var(--small); color: var(--muted); }
 .example-list strong { font-size: var(--body); font-weight: 600; }
 .example-list span { font-size: var(--small); }
+.examples > .fold { margin: 12px -16px -16px; }
 .recent-list button { min-height: 56px; border-radius: 10px; }
 #recent-projects :is(small, p), .examples > p { font-size: var(--small); }
 #new-work { padding: 0; border: 1px solid var(--line); border-radius: 14px; }
@@ -152,13 +153,22 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 .coil-chip small { font-size: var(--small); line-height: 1.15; }
 .coil-chip[aria-pressed="true"] { color: #22170d; border-color: #e89e60; background: #e89e60; }
 .coil-chip[aria-pressed="false"] b { text-decoration: line-through; }
-#cabin-answer, #cabin-before { margin: 0; padding: 0 16px 8px; }
+#cabin-answer, #cabin-before, #cabin-meaning { margin: 0; padding: 0 16px 6px; }
 #cabin-answer { font-size: var(--row); font-weight: 600; line-height: 1.4; }
-#cabin-before { color: var(--accent); font-weight: 600; }
+#cabin-before { color: var(--muted); font-size: var(--small); }
+#cabin-before.changed { color: var(--accent); font-size: var(--body); font-weight: 600; }
 #cabin-answer:empty, #cabin-before:empty { display: none; }
 /* Karşılaştırmada iki kedi ekranı doldurur: sonuç cümlesi onların üstünde. */
-.cabin-stage:has(#scene-titles:not([hidden])) #cabin-answer { order: -1; padding: 12px 16px 4px; }
-#cabin-before { padding-bottom: 16px; }
+.cabin-stage:has(#scene-titles:not([hidden])) :is(#cabin-answer, #cabin-meaning) { order: -1; }
+.cabin-stage:has(#scene-titles:not([hidden])) #cabin-answer { padding-top: 12px; }
+/* Geniş ekranda sonuç hep kedinin üstünde; iki satırlık yeri sabittir, bobine basınca sahne oynamaz. */
+@media (min-width: 961px) {
+  .cabin-stage > #cabin-place { order: -2; }
+  .cabin-stage > :is(#cabin-answer, #cabin-before, #cabin-meaning) { order: -1; }
+  .cabin-stage > #cabin-before { min-height: 28px; line-height: 22px; }
+  .cabin-stage > #cabin-answer { font-size: var(--body); }
+  #cat-scene { height: 340px; }
+}
 .cabin-side .field-panel { padding: 12px 16px 0; }
 .scene-summary { font-size: var(--body); }
 .scene-summary caption, .scene-summary thead th { font-size: var(--small); }
@@ -182,7 +192,7 @@ body[data-session="running"] #nav-live::after { content: ""; display: inline-blo
 #cat-caption { flex-basis: 100%; color: var(--muted); font-size: var(--small); }
 #cabin-sources p { margin: 0 0 8px; font-size: var(--small); }
 /* Ölçekli çizimde alan yoktur: bobin düğmeleri ve sonuç cümlesi de görünmez. */
-#cabin-view:has(#cat-canvas:not([hidden])) :is(#cabin-coils, #cabin-answer, #cabin-before, .scene-check, #cabin-sources) { display: none; }
+#cabin-view:has(#cat-canvas:not([hidden])) :is(#cabin-coils, #cabin-answer, #cabin-before, #cabin-meaning, .scene-check, #cabin-sources) { display: none; }
 
 .field-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .field-panel p { margin: 0; font-size: var(--small); }
@@ -204,14 +214,15 @@ body:is([data-session="estop"], [data-session="stale"], [data-session="stopping"
 .live-table { width: 100%; margin: 0; font-size: var(--small); }
 .live-table th, .live-table td { padding: 6px 4px; }
 /* Canlıda önce durum ve sonuç, sonra kedi; yatış yeri sahnenin altına iner. */
-.live-session :is(#live-status, #cabin-answer) { order: -1; }
-.live-session #cabin-answer { padding: 10px 16px; }
-.live-session #cabin-place { order: 1; }
+.live-session .cabin-stage > :is(#live-status, #cabin-answer, #cabin-meaning) { order: -1; }
+.live-session #cabin-answer { padding-top: 10px; }
+.live-session .cabin-stage > #cabin-place { order: 1; }
+.live-session #cabin-lead { color: var(--ink); }
 .live-session #cabin-views { order: 2; }
 /* Sekme ve başlangıç düğmesi zaten götürür: başlıktaki düğme yalnız canlıdayken, çıkış için görünür. */
 body:not(.live-session) #live-toggle { display: none; }
 .live-session :is(#cabin-coils, #cabin-steps, #cabin-compare, #cabin-expert, .cabin-open, #save-cat) { display: none; }
-.live-unknown :is(.field-panel, #scene-summary, .scene-legend, #cabin-answer) { display: none; }
+.live-unknown :is(.field-panel, #scene-summary, .scene-legend, #cabin-answer, #cabin-meaning), .live-session #cabin-before { display: none; }
 
 /* Kedimin ölçüsü ---------------------------------------------------------------------------------------------------------------------- */
 #cat-field-form { display: grid; gap: 16px; padding: 0; max-width: 900px; }
@@ -234,7 +245,7 @@ main > .lead { margin: 0 0 16px; }
 #cat-voxels { margin: 0; }
 /* Sayfanın başlığı aynı adı taşır; bu başlık sesli okuma ve odak içindir. */
 #cat-voxel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#voxel-slice { height: clamp(280px, 38vw, 460px); }
+#voxel-slice { height: clamp(280px, 34vw, 380px); }
 #voxel-letters { margin-top: 8px; }
 #voxel-label-source:has(~ #voxel-view[hidden]) #voxel-example { min-height: 52px; color: #1d1600; border-color: var(--accent); background: var(--accent); }
 #plot { height: clamp(330px, 42vw, 470px); }

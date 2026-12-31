@@ -17,11 +17,17 @@ export function sessionLine(state: LiveState, coils: LiveCoil[]): string {
   return state === 'stopped' ? t('home.liveNone') : liveText(state);
 }
 
+const FIRST = new Set(['vet-drive', 'vet-placements']);
+
 export function installHome(go: (view: View) => void, live: boolean): { session(state: LiveState, coils: LiveCoil[]): void } {
   const example = (id: string) => () => document.querySelector<HTMLButtonElement>(`[data-example="${id}"]`)?.click();
   const session = job('job-live', t('home.live'), t('live.waiting'), () => go('live')), detail = session.lastChild as HTMLElement;
   const recent = el('recent-projects'), examples = document.querySelector('.examples') as HTMLElement, form = el('new-project');
   const fresh = build('details', { id: 'new-work', className: 'fold' }, build('summary', { textContent: t('home.newWork') }), form);
+  // Akımı ve fazı anlatan örnekler kapalı bölümde: ilk bakışta yalnız iki kabin örneği durur.
+  const more = build('ul', { id: 'example-more', className: 'example-list' });
+  for (const card of document.querySelectorAll('[data-example]')) if (!FIRST.has((card as HTMLElement).dataset.example ?? '')) more.append(card.parentElement as HTMLElement);
+  examples.append(build('details', { className: 'fold' }, build('summary', { textContent: t('home.examplesMore') }), more));
   const page = el('home-page');
   page.replaceChildren(
     el('home-notice'),
