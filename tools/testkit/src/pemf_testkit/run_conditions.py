@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """Süiti başka koşullarda koşturan düzenek: başka gün, başka sıra, dolu işlemci. Ortam değişkeniyle açılır, varsayılan KAPALI.
 
-    TESTKIT_CLOCK   "+366d" / "-2h" / "2028-02-29T10:00:00" (koşu o anda başlar) · sonuna "@test": HER test o anda başlar
+    TESTKIT_CLOCK   "+366d" / "-2h" / "2028-02-29T10:00:00" (koşu o anda başlar) · sonuna "@test": her İKİNCİ test o anda, öteki 10 sn önce başlar
                     ("2027-12-31T23:59:59.7@test" → gövdenin ortasında gece yarısı olur)
     TESTKIT_SEED    tam sayı: dosyaların, sınıfların ve testlerin sırası bu tohumla karışır (aynı tohum = aynı sıra)
     TESTKIT_LOAD    tam sayı: koşu boyunca bu kadar süreç bir çekirdeği doldurur · YALNIZ GitHub'da (paylaşılan bilgisayarı kilitler)
@@ -125,8 +125,8 @@ class Kosullar:
         if item.get_closest_marker("gercek_saat"):
             kayma = 0.0
         elif self._saat.endswith("@test"):
-            # Art arda iki test aynı ana değil, birer gün arayla kurulur: saat yarım saniye geri gitmiş görünmez.
-            kayma = saat_coz(self._saat, time.time() - clock_shift.kayma())[0] - self._no % 2 * _BIRIM_SN["d"]
+            # İki testten biri 10 sn daha erken başlar: hepsi aynı ana kurulsa saat testten teste yarım saniye geri gitmiş görünürdü.
+            kayma = saat_coz(self._saat, time.time() - clock_shift.kayma())[0] - (self._no + 1) % 2 * 10
             self._no += 1
         os.environ[KAYMA] = repr(kayma)
         clock_shift.kaydir(kayma)

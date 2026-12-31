@@ -151,7 +151,7 @@ def test_KRITIK_art_arda_iki_test_ayni_ana_kurulmaz(saat, monkeypatch):
         kosullar.pytest_runtest_setup(_Test())
         kaymalar.append(clock_shift.kayma())
         assert float(os.environ[run_conditions.KAYMA]) == kaymalar[-1], "testin açtığı node süreci aynı saati görür"
-    assert kaymalar == [10 * 86400, 9 * 86400, 10 * 86400]
+    assert kaymalar == [10 * 86400 - 10, 10 * 86400, 10 * 86400 - 10]
 
 
 def test_KRITIK_gercek_saat_isaretli_testte_saat_kaymaz_sonrakinde_yine_kayar(saat, monkeypatch):
@@ -241,13 +241,11 @@ const days = (d) => Math.round((d - before) / 864e5);
 const spied = Date.now; Date.now = () => 5; const mocked = Date.now(); Date.now = spied;
 console.log(JSON.stringify([days(Date.now()), days(new Date()), new Date(0).getTime(), new Date() instanceof Date, typeof Date(), mocked,
   Date.UTC(1970, 0, 2), typeof set, Math.round(process.env.TESTKIT_CLOCK_DELTA / 86400),
-  typeof set === "function" ? [set(), days(Date.now()), set(), days(Date.now())].filter((x) => x) : 0]));
+  typeof set === "function" ? [set(), Date.now(), set(), Date.now()].filter((x) => x).map((t, i, a) => Math.round((t - a[0]) / 1e3)) : 0]));
 """
 
 
-@pytest.mark.parametrize(
-    "saat_metni,her_test", [("+366d", '"object",366,0'), ("+366d@test", '"function",366,[365,366]')]
-)
+@pytest.mark.parametrize("saat_metni,her_test", [("+366d", '"object",366,0'), ("+366d@test", '"function",366,[0,10]')])
 def test_KRITIK_arayuz_saati_de_kayar(saat_metni, her_test):
     node = shutil.which("node")
     assert node, "node yok: arayüz testleri de koşamaz"

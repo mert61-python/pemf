@@ -32,9 +32,9 @@ function shift(scope) {
 
 const [text, mode] = (process.env.TESTKIT_CLOCK ?? "").split("@");
 if (text) {
-  // `@test`: art arda iki test aynı ana değil, birer gün arayla kurulur; saat yarım saniye geri gitmiş görünmez.
+  // `@test`: iki testten biri 10 sn daha erken başlar; hepsi aynı ana kurulsa saat testten teste yarım saniye geri gitmiş görünürdü.
   let count = 0;
-  const set = () => { state.delta = parseClock(text, state.realNow()) - (count++ % 2) * UNITS.d; };
+  const set = () => { state.delta = parseClock(text, state.realNow()) - (count++ % 2) * 1e4; };
   if (process.env.TESTKIT_CLOCK_DELTA) state.delta = Number(process.env.TESTKIT_CLOCK_DELTA) * 1e3; // bütün işçiler aynı saati görür
   else { set(); process.env.TESTKIT_CLOCK_DELTA = String(state.delta / 1e3); }
   shift(outer);

@@ -22,7 +22,7 @@ import pytest
 from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit.time_limit import DUZENEK_SN
 
-ASILI_SN = 30.0  # yanıt takılan bağlantıyı beklerse bu kadar sürer; beklemiyorsa test yanıt gelince bırakır
+ASILI_SN = 10.0  # yanıt takılan bağlantıyı beklerse bu kadar sürer; beklemiyorsa test yanıt gelince bırakır
 
 
 @pytest.fixture
