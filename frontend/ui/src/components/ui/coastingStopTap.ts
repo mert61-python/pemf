@@ -26,15 +26,21 @@ export function registerStopTarget(target: StopTarget): () => void {
   return () => { targets.delete(target); };
 }
 
+export const isStopTarget = (target: StopTarget): boolean => targets.has(target);
+
+/** Düğmenin bulunduğu penceredeki yeri (dp). Okunamazsa `null`: çizici yanıt vermez ya da hepsi sıfır döner. */
+export function placeOf(target: StopTarget): { x: number; y: number; w: number; h: number } | null {
+  let place: ReturnType<typeof placeOf> = null;
+  (target.node.current as Measurable | null)?.measure?.((_x, _y, w, h, x, y) => { if (w > 0 && h > 0) place = { x, y, w, h }; });
+  return place;
+}
+
 /** Yeri noktayı (kök koordinatı) kaplayan bütün durdurma düğmeleri. Ölçü kırpılmaz: sabit düğmenin altına kaymış, görünmeyen sayfa düğmesi de gelir. */
 export function stopsAt(x: number, y: number): StopTarget[] {
-  const found: StopTarget[] = [];
-  for (const target of Array.from(targets)) {
-    (target.node.current as Measurable | null)?.measure?.((_x, _y, w, h, left, top) => {
-      if (x >= left && x <= left + w && y >= top && y <= top + h) found.push(target);
-    });
-  }
-  return found;
+  return Array.from(targets).filter((target) => {
+    const p = placeOf(target);
+    return p !== null && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+  });
 }
 
 /** Noktanın altındaki durdurma düğmesine bir kez basar. */

@@ -24,7 +24,7 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           add(PageWebViewPackage()) // react-native-webview'dan SONRA: aynı adın sonuncusu geçerlidir
         }
-    )
+    ).also { it.addReactInstanceEventListener(OtherFingers) }
   }
 
   override fun onCreate() {
