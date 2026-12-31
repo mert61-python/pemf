@@ -55,7 +55,7 @@ describe.each<[string, boolean, (l: LockedItem | null) => React.ReactNode]>([
     fireEvent.press(button);
     expect([work.mock.calls.length, toast.mock.calls]).toEqual([1, [[WHY, "info"]]]);
     give({ role: "veterinarian" });
-    expect([u.queryByLabelText("Sil, kilitli"), locks(u)]).toEqual([null, 0]);
+    expect([!!u.queryByLabelText("Sil, kilitli"), locks(u)]).toEqual([false, 0]);
   });
 });
 

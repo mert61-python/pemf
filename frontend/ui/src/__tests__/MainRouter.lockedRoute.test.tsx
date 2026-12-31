@@ -55,13 +55,13 @@ it("KRİTİK: klinik çağrısı kartı açılış ekranında çıkar, başka ek
   const u = render(<Rights><ToastProvider><AuthGate /></ToastProvider></Rights>);
   fireEvent.press(u.getByText("Veteriner seç"));
   await settle();
-  expect([mockInvites.mock.calls.length, u.queryByTestId("klinik-cagrisi")]).toEqual([0, null]);
+  expect([mockInvites.mock.calls.length, !!u.queryByTestId("klinik-cagrisi")]).toEqual([0, false]);
   give({});
   await settle();
   expect(u.getByTestId("klinik-cagrisi")).toBeTruthy();
   fireEvent.press(u.getByText("simülasyona git"));
   await settle();
-  expect(u.queryByTestId("klinik-cagrisi")).toBeNull();
+  expect(!!u.queryByTestId("klinik-cagrisi")).toBe(false);
 });
 
 it("KRİTİK: kilitliyken bağlantı ana ekranda bırakır ve nedeni yazar; hak gelince aynı bağlantı açar; açık ekran kapanınca ana ekrana döner", async () => {
@@ -71,7 +71,7 @@ it("KRİTİK: kilitliyken bağlantı ana ekranda bırakır ve nedeni yazar; hak 
   give({ locks: { simulasyon: lockOf("module_not_licensed", "user_not_granted") } });
   fireEvent.press(u.getByText("simülasyona git"));
   await settle();
-  expect([mockDrawn.includes("simulator"), mockShellRoute, u.queryByText("SİMÜLASYON")]).toEqual([false, "dashboard", null]); // bir çizim bile kurulmaz
+  expect([mockDrawn.includes("simulator"), mockShellRoute, !!u.queryByText("SİMÜLASYON")]).toEqual([false, "dashboard", false]); // bir çizim bile kurulmaz
   expect(u.getByText("Simülasyon kliniğinizde var, size açılmamış. Klinik yöneticinizden açmasını isteyin.")).toBeTruthy();
   give({});
   fireEvent.press(u.getByText("simülasyona git"));
@@ -80,5 +80,5 @@ it("KRİTİK: kilitliyken bağlantı ana ekranda bırakır ve nedeni yazar; hak 
   expect(u.getByText("SİMÜLASYON")).toBeTruthy();
   give({ locks: { simulasyon: lockOf("module_not_licensed", "expired") } });
   await settle();
-  expect([mockShellRoute, u.queryByText("SİMÜLASYON")]).toEqual(["dashboard", null]);
+  expect([mockShellRoute, !!u.queryByText("SİMÜLASYON")]).toEqual(["dashboard", false]);
 });

@@ -43,7 +43,7 @@ it("KRİTİK: rol, modül ve analiz seçilip kaydedilir; klinikte şu an kapalı
   const u = await draw();
   await press(u, "ekip-uye-tekin");
   expect(u.getByTestId("ekip-moduller-kapali").props.children).toMatch(/: Petri ve fantom deneyleri$/);
-  expect(u.queryByTestId("ekip-moduller-seans")).toBeNull();
+  expect(!!u.queryByTestId("ekip-moduller-seans")).toBe(false);
   await press(u, "ekip-rol-researcher");
   await press(u, "ekip-moduller-klinik-goruntu");
   await press(u, "ekip-moduller-ai-pro-kedi");
@@ -54,7 +54,7 @@ it("KRİTİK: rol, modül ve analiz seçilip kaydedilir; klinikte şu an kapalı
     ["team_set_modules", { p_user: "tekin", p_modules: ["petri-fantom", "klinik-goruntu"] }], ["team_set_parts", { p_user: "tekin", p_parts: ["thermal"] }], ["team_set_role", { p_user: "tekin", p_role: "researcher" }],
   ]);
   expect(toast).toHaveBeenCalledWith("Tekin Teknisyen güncellendi.", "success");
-  expect(u.queryByTestId("ekip-duzenle")).toBeNull();
+  expect(!!u.queryByTestId("ekip-duzenle")).toBe(false);
   expect(server.calls.filter(([n]) => n === "team_get")).toHaveLength(2);
 });
 
@@ -82,7 +82,7 @@ it("bu sürümün tanımadığı modül kodu ekranda yazmaz ama kaydederken sili
   serve({ members: [member("a", { modules: ["yeni-modul"] })] });
   const u = await draw();
   await press(u, "ekip-uye-a");
-  expect(u.queryByTestId("ekip-moduller-kapali")).toBeNull();
+  expect(!!u.queryByTestId("ekip-moduller-kapali")).toBe(false);
   await press(u, "ekip-moduller-ai-pro-kedi");
   await press(u, "ekip-kaydet");
   expect(server.writes()).toEqual([["team_set_modules", { p_user: "a", p_modules: ["yeni-modul", "ai-pro-kedi"] }]]);
@@ -94,13 +94,13 @@ it("vazgeçince hiçbir şey yazılmaz; aynı satıra basmak kapatır, başka sa
   await press(u, "ekip-uye-a");
   await press(u, "ekip-rol-technician");
   await press(u, "ekip-vazgec");
-  expect(u.queryByTestId("ekip-duzenle")).toBeNull();
+  expect(!!u.queryByTestId("ekip-duzenle")).toBe(false);
   await press(u, "ekip-uye-a");
   expect(u.getByTestId("ekip-rol-veterinarian").props.accessibilityState.selected).toBe(true);
   await press(u, "ekip-uye-b");
   expect(u.getByTestId("ekip-uye-a").props.accessibilityState.expanded).toBe(false);
   await press(u, "ekip-uye-b");
-  expect([u.queryByTestId("ekip-duzenle"), server.writes()]).toEqual([null, []]);
+  expect([!!u.queryByTestId("ekip-duzenle"), server.writes()]).toEqual([false, []]);
 });
 
 it("KRİTİK: reddedilen değişikliğin nedeni yazar, düzenleme ve seçimler yerinde kalır, liste yenilenir", async () => {
@@ -128,7 +128,7 @@ it.each([["tr", "İnternete ulaşılamadı. Bağlantıyı denetleyip yeniden den
     expect(server.writes().map(([n]) => n)).toEqual(["team_set_modules", "team_set_parts"]);
     expect(toast).toHaveBeenLastCalledWith(text, "error");
     expect(server.calls.filter(([n]) => n === "team_get")).toHaveLength(2);
-    expect(u.queryByTestId("ekip-cevrimdisi")).toBeNull(); // okuma başarılı: bağlantı geri geldi
+    expect(!!u.queryByTestId("ekip-cevrimdisi")).toBe(false); // okuma başarılı: bağlantı geri geldi
     await act(async () => { await i18n.changeLanguage("tr"); });
   });
 
@@ -150,7 +150,7 @@ it("KRİTİK: ekipten çıkarma sorar; vazgeçilince çıkarmaz, onaylanınca ç
   laterPress();
   await press(u, "ekip-cikar");
   expect(server.writes()).toEqual([["team_remove", { p_user: "tekin" }]]);
-  expect([u.queryByTestId("ekip-uye-tekin"), toast.mock.calls]).toEqual([null, [["Tekin Teknisyen ekipten çıkarıldı.", "success"]]]);
+  expect([!!u.queryByTestId("ekip-uye-tekin"), toast.mock.calls]).toEqual([false, [["Tekin Teknisyen ekipten çıkarıldı.", "success"]]]);
 });
 
 describe("çağırma", () => {
@@ -176,7 +176,7 @@ describe("çağırma", () => {
     expect(u.getByText(why)).toBeTruthy();
     expect(server.writes()).toEqual([]);
     fireEvent.changeText(u.getByTestId("ekip-eposta"), "a@b.co");
-    expect(u.queryByText(why)).toBeNull();
+    expect(!!u.queryByText(why)).toBe(false);
   });
 
   it.each([
@@ -211,13 +211,13 @@ describe("internet yokken", () => {
     expect(u.getByTestId("ekip-eposta").props.editable).toBe(false);
     serve(INVITED);
     await act(async () => { mockReconnect(); });
-    expect([u.queryByTestId("ekip-cevrimdisi"), disabled(u, "ekip-kaydet")]).toEqual([null, false]);
+    expect([!!u.queryByTestId("ekip-cevrimdisi"), disabled(u, "ekip-kaydet")]).toEqual([false, false]);
   });
 
   it("ilk açılışta internet yoksa liste yerine nedeni yazar; «Tekrar Dene» okur", async () => {
     server.replies.team_get = () => NO_REPLY;
     const u = await draw();
-    expect([u.queryByTestId("ekip-liste"), u.queryByTestId("ekip-cevrimdisi") !== null]).toEqual([null, true]);
+    expect([!!u.queryByTestId("ekip-liste"), u.queryByTestId("ekip-cevrimdisi") !== null]).toEqual([false, true]);
     serve({});
     await press(u, "ekip-tekrar");
     expect(u.getByTestId("ekip-liste")).toBeTruthy();
@@ -239,7 +239,7 @@ it("SIRA: geç gelen eski liste yenisinin üstüne yazmaz", async () => {
   const list = (id: string) => ({ data: teamBody({ members: [member(id)] }), error: null, status: 200 });
   await act(async () => { replies[1](list("yeni")); });
   await act(async () => { replies[0](list("eski")); });
-  expect([u.queryByTestId("ekip-uye-yeni") !== null, u.queryByTestId("ekip-uye-eski")]).toEqual([true, null]);
+  expect([u.queryByTestId("ekip-uye-yeni") !== null, !!u.queryByTestId("ekip-uye-eski")]).toEqual([true, false]);
 });
 
 it("iş sürerken öteki düğmeler kapalıdır, süren düğme bekleme gösterir", async () => {
@@ -253,7 +253,7 @@ it("iş sürerken öteki düğmeler kapalıdır, süren düğme bekleme gösteri
   expect(u.getByTestId("ekip-kaydet").props.accessibilityState.busy).toBe(true);
   for (const id of ["ekip-cagir-dugme", "ekip-geri-al-i1", "ekip-cikar", "ekip-vazgec"]) expect([id, disabled(u, id)]).toEqual([id, true]);
   await act(async () => { done({ data: { ok: true }, error: null, status: 200 }); });
-  expect([u.queryByTestId("ekip-duzenle"), disabled(u, "ekip-cagir-dugme")]).toEqual([null, false]);
+  expect([!!u.queryByTestId("ekip-duzenle"), disabled(u, "ekip-cagir-dugme")]).toEqual([false, false]);
 });
 
 it("okunurken bekleme görünür", async () => {
@@ -266,6 +266,6 @@ it("bölümün adı bilgisayarda listenin başında, telefonda yalnız üst çub
   expect((await draw()).getByText("Ekibim")).toBeTruthy();
   size.mockRestore();
   const phone = wideWindow(390, 844);
-  expect((await draw()).queryByText("Ekibim")).toBeNull();
+  expect(!!(await draw()).queryByText("Ekibim")).toBe(false);
   phone.mockRestore();
 });

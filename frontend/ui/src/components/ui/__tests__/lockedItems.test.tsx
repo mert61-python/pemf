@@ -70,7 +70,7 @@ describe.each<[string, string, (l: LockedItem | null) => React.ReactNode]>([
     expect(refreshIfStale).toHaveBeenCalledTimes(1);
     act(() => publish(false));
     fireEvent.press(ui.getByLabelText(label));
-    expect(ui.queryByLabelText(`${label}, kilitli`)).toBeNull();
+    expect(!!ui.queryByLabelText(`${label}, kilitli`)).toBe(false);
   });
   it("kilitliyken yazısı sönük", () => {
     const ui = wrapped(draw);

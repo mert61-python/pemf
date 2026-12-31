@@ -49,7 +49,7 @@ it("«Ekibim» yalnız ekip yönetme izni olanda; ev sahibi profilinde hiç yok;
   await act(async () => { fireEvent.press(u.getByTestId("ayar-bolum-ekip")); });
   expect(u.getByTestId("ekip-bekleniyor")).toBeTruthy();
   give({ role: "veterinarian" });
-  expect([u.queryByTestId("ekip-bekleniyor"), sections(u).includes("hesap")]).toEqual([null, true]);
+  expect([!!u.queryByTestId("ekip-bekleniyor"), sections(u).includes("hesap")]).toEqual([false, true]);
   u.unmount();
   mockMode = "pet_owner";
   const owner = await draw();
@@ -64,7 +64,7 @@ it("telefonda satırın altında kaç modülün açık olduğu yazar; dokununca 
   await act(async () => { fireEvent.press(u.getByTestId("ayar-bolum-moduller")); });
   expect(u.getByTestId("moduller-liste")).toBeTruthy();
   give(null);
-  expect([u.queryByTestId("moduller-liste"), sections(u).includes("hesap")]).toEqual([null, true]);
+  expect([!!u.queryByTestId("moduller-liste"), sections(u).includes("hesap")]).toEqual([false, true]);
 });
 
 it("bilgisayarda sekmedir; açıkken kilit kapanırsa ilk bölüm gelir", async () => {
@@ -74,6 +74,6 @@ it("bilgisayarda sekmedir; açıkken kilit kapanırsa ilk bölüm gelir", async 
   await act(async () => { fireEvent.press(u.getByTestId("ayar-bolum-moduller")); });
   expect(u.getByTestId("ayar-bolumu-moduller")).toBeTruthy();
   give(null);
-  expect(u.queryByTestId("ayar-bolumu-moduller")).toBeNull();
+  expect(!!u.queryByTestId("ayar-bolumu-moduller")).toBe(false);
   expect(u.getByTestId("ayar-bolumu-hesap")).toBeTruthy();
 });

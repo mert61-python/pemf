@@ -28,16 +28,16 @@ const card = (u: Ui) => u.queryByTestId("klinik-cagrisi");
 
 it("KRİTİK: kilit kapalıyken ne istek ne kart; hak bilgisi gelince sorulur, kilit kapanınca kart kalkar", async () => {
   const u = await draw();
-  expect([card(u), server.calls]).toEqual([null, []]);
+  expect([!!card(u), server.calls]).toEqual([false, []]);
   await rightsArrive();
-  expect(card(u)).not.toBeNull();
+  expect(!!card(u)).toBe(true);
   expect(u.getByText("Mavi Klinik sizi ekibine çağırdı")).toBeTruthy();
   expect(u.getByText("Klinikteki rolünüz: Teknisyen")).toBeTruthy();
-  expect(u.queryByTestId("klinik-cagrisi-ayrilis")).toBeNull();
+  expect(!!u.queryByTestId("klinik-cagrisi-ayrilis")).toBe(false);
   await rightsArrive({ clinic: null, as_of: "2027-03-01T09:00:00+00:00" });
   expect(server.calls).toHaveLength(2);
   await rightsArrive(null);
-  expect(card(u)).toBeNull();
+  expect(!!card(u)).toBe(false);
 });
 
 it("KRİTİK: kabul edince ayrılacağı klinik kartta yazar; kabul haklarını yeniler, sıradaki çağrı gelir", async () => {
@@ -59,7 +59,7 @@ it("ret: çağrı kalkar, haklar yenilenmez", async () => {
   server.replies.invite_answer = () => { serve(); return ok(); };
   await press(u, "klinik-cagrisi-reddet");
   expect(server.writes()).toEqual([["invite_answer", { p_invite: "i1", p_accept: false }]]);
-  expect([card(u), rights.refresh.mock.calls.length, toast.mock.calls]).toEqual([null, 0, [["Çağrı reddedildi.", "success"]]]);
+  expect([!!card(u), rights.refresh.mock.calls.length, toast.mock.calls]).toEqual([false, 0, [["Çağrı reddedildi.", "success"]]]);
 });
 
 it.each(["invite_expired", "not_found"])("geçerliliği kalmamış çağrı (%s): nedeni söylenir, liste yenilenir; internet yoksa kart durur", async (code) => {
@@ -72,7 +72,7 @@ it.each(["invite_expired", "not_found"])("geçerliliği kalmamış çağrı (%s)
   server.replies.invite_answer = () => { serve(); return refused(code); };
   await press(u, "klinik-cagrisi-reddet");
   expect(toast).toHaveBeenLastCalledWith("Bu çağrı artık geçerli değil. Klinik yöneticisinden yeniden çağırmasını isteyin.", "error");
-  expect(card(u)).toBeNull();
+  expect(!!card(u)).toBe(false);
 });
 
 it("yanıt beklenirken iki düğme de kapalıdır", async () => {
@@ -88,10 +88,10 @@ it("KRİTİK: cihaz çalışırken ve başka ekrandayken kart çizilmez; dönün
   await rightsArrive();
   mockSnapshot = { ...IDLE, coils: [{ id: 1, running: true }] };
   u.rerender(<Screen />);
-  expect(card(u)).toBeNull();
+  expect(!!card(u)).toBe(false);
   mockSnapshot = IDLE;
   u.rerender(<Screen visible={false} />);
-  expect(card(u)).toBeNull();
+  expect(!!card(u)).toBe(false);
   u.rerender(<Screen />);
   expect([card(u) !== null, server.calls.length]).toEqual([true, 1]);
 });
@@ -103,5 +103,5 @@ it("SIRA: kilit kapandıktan sonra gelen liste kartı geri getirmez", async () =
   await rightsArrive();
   await rightsArrive(null);
   await act(async () => { late(ok({ invites: [invite("i1")] })); });
-  expect(card(u)).toBeNull();
+  expect(!!card(u)).toBe(false);
 });

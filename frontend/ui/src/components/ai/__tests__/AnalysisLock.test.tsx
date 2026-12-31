@@ -24,7 +24,7 @@ beforeEach(() => start.mockClear());
 it("GEÇ GELEN BİLGİ: kilit gelince satır çizilir, düğme kilitlenir, seçilen görüntü durur; hak gelince kendiliğinden açılır", () => {
   const u = draw();
   fireEvent.press(u.getByText("görüntü seç"));
-  expect(u.queryByTestId("analiz-salt-okunur")).toBeNull();
+  expect(!!u.queryByTestId("analiz-salt-okunur")).toBe(false);
   give({ partLocks: { thermal: lockOf("part_not_licensed", "user_not_granted") } });
   const line = within(u.getByTestId("analiz-salt-okunur"));
   expect(line.getByText(/^Salt okunur/)).toBeTruthy();
@@ -33,7 +33,7 @@ it("GEÇ GELEN BİLGİ: kilit gelince satır çizilir, düğme kilitlenir, seçi
   fireEvent.press(u.getByLabelText("Değerlendir, kilitli"));
   expect(start).not.toHaveBeenCalled();
   give(null);
-  expect(u.queryByTestId("analiz-salt-okunur")).toBeNull();
+  expect(!!u.queryByTestId("analiz-salt-okunur")).toBe(false);
   fireEvent.press(u.getByLabelText("Değerlendir"));
   expect(start).toHaveBeenCalledTimes(1);
 });
@@ -41,7 +41,7 @@ it("GEÇ GELEN BİLGİ: kilit gelince satır çizilir, düğme kilitlenir, seçi
 it("rolü analiz başlatamayan kişide de salt okunur; başka analizin kilidi bu ekrana dokunmaz", () => {
   const u = draw();
   give({ partLocks: { landmark: lockOf("part_not_licensed", "clinic_not_licensed") } });
-  expect(u.queryByTestId("analiz-salt-okunur")).toBeNull();
+  expect(!!u.queryByTestId("analiz-salt-okunur")).toBe(false);
   give({ role: "technician" });
   expect(u.getByTestId("analiz-salt-okunur")).toBeTruthy();
 });

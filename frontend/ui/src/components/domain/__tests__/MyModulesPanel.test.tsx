@@ -74,11 +74,11 @@ it("bölüm açılınca bilgi internetten yenilenir; «Bilgiyi yenile» yeniden 
 
 it("GEÇ GELEN BİLGİ: önce bekleme, gelince liste; okunamazsa neden yazar, hiçbir modül kapalı görünmez", () => {
   const u = draw(null, { loading: true });
-  expect([u.queryByTestId("moduller-bekleniyor") !== null, u.queryByTestId("moduller-liste"), u.queryByTestId("moduller-zaman")]).toEqual([true, null, null]);
+  expect([u.queryByTestId("moduller-bekleniyor") !== null, !!u.queryByTestId("moduller-liste"), !!u.queryByTestId("moduller-zaman")]).toEqual([true, false, false]);
   set(null, { failed: true });
-  expect([u.queryByTestId("moduller-bekleniyor"), u.queryByTestId("moduller-okunamadi") !== null, u.queryByText("Kapalı")]).toEqual([null, true, null]);
+  expect([!!u.queryByTestId("moduller-bekleniyor"), u.queryByTestId("moduller-okunamadi") !== null, !!u.queryByText("Kapalı")]).toEqual([false, true, false]);
   set({});
-  expect([u.queryByTestId("moduller-okunamadi"), u.queryByTestId("moduller-liste") !== null]).toEqual([null, true]);
+  expect([!!u.queryByTestId("moduller-okunamadi"), u.queryByTestId("moduller-liste") !== null]).toEqual([false, true]);
 });
 
 it.each<[string, Body, Partial<AccessContextValue> | undefined, string | null]>([
@@ -102,8 +102,8 @@ it.each<[string, Body, RegExp]>([
 it("rolü olmayan kayıtta rol satırı yazılmaz; telefonda başlık üst çubuktadır", () => {
   mockPhone = true;
   const u = draw({ role: "" });
-  expect(u.queryByText("Klinikteki rolünüz")).toBeNull();
-  expect(u.queryByText("Modüllerim")).toBeNull();
+  expect(!!u.queryByText("Klinikteki rolünüz")).toBe(false);
+  expect(!!u.queryByText("Modüllerim")).toBe(false);
   mockPhone = false;
   expect(draw({}).getByText("Modüllerim")).toBeTruthy();
 });

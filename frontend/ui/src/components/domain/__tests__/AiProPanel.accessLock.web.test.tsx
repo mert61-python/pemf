@@ -58,7 +58,7 @@ it("KRİTİK (kedi): modül sonradan kapanınca Başlat kilitlenir, istek gitmez
   await act(async () => { fireEvent.press(u.getByLabelText(`${START}, kilitli`)); });
   expect([starts(), toast.mock.calls]).toEqual([[], [[why, "info"]]]);
   give({});
-  expect(u.queryByText(why)).toBeNull();
+  expect(!!u.queryByText(why)).toBe(false);
   await act(async () => { fireEvent.press(u.getByLabelText(START)); });
   await tick();
   expect(starts().length).toBeGreaterThan(0);
@@ -74,14 +74,14 @@ it("AI Pro başlatmayan rolde Başlat kilitlidir ve hangi rollere açık olduğu
 it("KRİTİK (araştırma): kapalı hedefin kartı gri + kilitli, basınca seçilmez; öteki hedef seçilir ve onun Başlat'ı kilitlenmez", async () => {
   const u = await draw(research);
   give(NO_PETRI);
-  expect(u.queryByLabelText(`${START}, kilitli`)).toBeNull(); // hedef seçilmeden modül sorulmaz; nedeni "model seçin"
+  expect(!!u.queryByLabelText(`${START}, kilitli`)).toBe(false); // hedef seçilmeden modül sorulmaz; nedeni "model seçin"
   const petri = u.getByLabelText(/^Petri.*, kilitli$/);
   expect([petri.props.accessibilityHint, petri.props.accessibilityState.disabled]).toEqual([PETRI_WHY, false]);
   await act(async () => { fireEvent.press(petri); });
   expect(toast.mock.calls).toEqual([[PETRI_WHY, "info"]]);
   expect(petri.props.accessibilityState.selected).toBe(false);
   await act(async () => { fireEvent.press(u.getByLabelText(/^Fantom/)); });
-  expect(u.queryByLabelText(`${START}, kilitli`)).toBeNull();
+  expect(!!u.queryByLabelText(`${START}, kilitli`)).toBe(false);
 });
 
 it("seçili hedef sonradan kapanırsa Başlat o hedefin nedenini yazar", async () => {

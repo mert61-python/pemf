@@ -76,9 +76,9 @@ it("KRİTİK (geç gelen bilgi): modülü kapanan kart kilitlenir, basınca aç�
   const u = await draw();
   give({ locks: { "klinik-goruntu": NONE } });
   await press(u, `${THERMAL}, kilitli`);
-  expect(u.queryByTestId("modul-geri")).toBeNull();
+  expect(!!u.queryByTestId("modul-geri")).toBe(false);
   expect(toast).toHaveBeenCalledWith("Klinik görüntüleme kliniğinizde yok. Klinik yöneticinizle görüşün.", "info");
-  expect(u.queryByLabelText(SYMPTOM)).not.toBeNull();
+  expect(!!u.queryByLabelText(SYMPTOM)).toBe(true);
   give(null);
   await press(u, THERMAL);
   expect([u.queryByTestId("modul-geri") !== null, readOnly(u)]).toEqual([true, false]);
@@ -115,7 +115,7 @@ it.each(MODULES)("KRİTİK (%s · %s): analiz başlatamayan rolde ekran salt oku
   expect(buttons.some((b: { props: { accessibilityLabel: string } }) => b.props.accessibilityLabel.startsWith(`${name} — `))).toBe(true);
   for (const b of buttons) { await act(async () => { fireEvent.press(b); }); await flush(3); }
   expect([requests, toast.mock.calls.length]).toEqual([[], buttons.length]);
-  if (["yuzAgrisi", "termal", "kediOrgan", "segmentasyon", "petriKuyu", "fantomTumor"].includes(key)) expect(u.queryByLabelText(`${T("ai.gorsel.canliKamera")}, kilitli`)).not.toBeNull();
+  if (["yuzAgrisi", "termal", "kediOrgan", "segmentasyon", "petriKuyu", "fantomTumor"].includes(key)) expect(!!u.queryByLabelText(`${T("ai.gorsel.canliKamera")}, kilitli`)).toBe(true);
   give({ role: "researcher" });
   expect([readOnly(u), lockedButtons(u).length]).toEqual([false, 0]);
 });
@@ -128,7 +128,7 @@ it.each([["segmentasyon", "/ai/vision/segmentation"], ["kediOrgan", "/ai/vision/
   await press(u, T("ai.gorsel.canliyiDurdur"));
   expect(toast).not.toHaveBeenCalled();
   await press(u, `${T("ai.gorsel.canliKamera")}, kilitli`);
-  expect([toast.mock.calls.length, u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))]).toEqual([1, null]);
+  expect([toast.mock.calls.length, !!u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))]).toEqual([1, false]);
 });
 
 it.each<[string, Mode, string, string]>([
@@ -144,7 +144,7 @@ it.each<[string, Mode, string, string]>([
   for (let i = 0; i < 4; i++) { await act(async () => { jest.advanceTimersByTime(1100); }); await flush(); }
   expect(requests).toEqual([path]);
   expect([...toast.mock.calls, ...mockShow.mock.calls].map((c) => c[0])).toEqual([expect.stringMatching(/kliniğinizde yok/)]);
-  expect(u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))).toBeNull();
+  expect(!!u.queryByLabelText(T("ai.gorsel.canliyiDurdur"))).toBe(false);
   expect(heard).toHaveBeenCalledTimes(1);
   stop();
 });
@@ -167,7 +167,7 @@ it("KRİTİK: sunucunun erişim reddi hata kutusunda kilitli düğmenin cümlesi
   await press(u, `${THERMAL} — ${T("ai.fgs.analiziBaslat")}`);
   const box = within(u.getByTestId("analiz-hata-kutusu"));
   expect(box.getByText("Klinikteki rolünüz bu işlemi kapsamıyor. Gerekiyorsa klinik yöneticinizden rolünüzü değiştirmesini isteyin.")).toBeTruthy();
-  expect(box.queryByText(T("ai.hataKutusu.neYapmali"))).toBeNull();
+  expect(!!box.queryByText(T("ai.hataKutusu.neYapmali"))).toBe(false);
 });
 
 it("başarısız analizin [Tekrar dene] düğmesi de kilitlenir; hata kutusu kapatılabilir", async () => {
@@ -181,7 +181,7 @@ it("başarısız analizin [Tekrar dene] düğmesi de kilitlenir; hata kutusu kap
   await press(u, `${T("ai.hataKutusu.tekrarDene")}, kilitli`);
   expect([requests.length, toast.mock.calls.length]).toEqual([sent, 1]);
   await press(u, T("ai.izin.kapat"));
-  expect(u.queryByTestId("analiz-hata-kutusu")).toBeNull();
+  expect(!!u.queryByTestId("analiz-hata-kutusu")).toBe(false);
 });
 
 it("yara modeli kilitliyken ısıtılmaz; hak gelince bir kez istenir", async () => {
