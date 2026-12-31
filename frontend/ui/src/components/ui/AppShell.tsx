@@ -816,8 +816,8 @@ const createStyles = (d: Design) =>
     profileText: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     profileIcon: { alignItems: "center", justifyContent: "center", minWidth: d.control.min, minHeight: d.control.min },
     profileDot: { position: "absolute", right: d.space.md - 2, bottom: d.space.md - 1 },
-    // [S6/S7-10] genişlik TABAN: "99+" kutuyu yatayda büyütür, kırpılmaz.
-    badge: { position: "absolute", top: 2, right: 0, minWidth: d.type.body + 5, height: d.type.body + 5, paddingHorizontal: d.space.xs, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
+    // [S6/S7-10] en ve boy TABAN: "99+" yana, büyük yazı aşağı büyütür; kırpılmaz.
+    badge: { position: "absolute", top: 2, right: 0, minWidth: d.type.body + 5, minHeight: d.type.body + 5, paddingHorizontal: d.space.xs, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
     badgeText: { color: colors.onAccent, fontSize: d.type.small, fontWeight: "700" },
     content: { gap: d.layout.gap, paddingHorizontal: d.layout.edge, paddingVertical: d.phone ? d.space.md : d.layout.gap },
     pinnedStop: { paddingHorizontal: d.layout.edge, paddingTop: d.phone ? d.space.md : d.layout.gap },

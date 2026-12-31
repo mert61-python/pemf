@@ -87,6 +87,8 @@
 - Hızlı iki kez basınca ikinci basış alttaki ekrana gitmez; ACİL DURDUR ve durdurma düğmeleri bu beklemeye girmez.
 - Kalan süre ve kısa iletiler ACİL DURDUR ile üst üste binmez. Seans bitince izleme bildirimi kalkar. Listeler bilgisayar açılınca kendiliğinden yenilenir.
 - Bilinen eksik: telefon uygulamasında sayfa kayarken ACİL DURDUR'a ilk dokunuş durdurmazsa bir kez daha basın.
+- Telefonun yazı boyutu uygulama açıkken değişince yazılar kesilmez; yarım form, seçili hasta ve süren seans yerinde kalır (Android telefonda denendi).
+- Uygulamanın altyapısı yenilendi (Expo 58, React Native 0.88); ekranlar ve ayarlar aynı.
 
 **Teknik:** Android sürüm kodu 50. Kart yazılımı v2.6 dosyası uygulama paketinin içinde de gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.10 (kullanım dışı; yalnız sürüm dosyası).
 

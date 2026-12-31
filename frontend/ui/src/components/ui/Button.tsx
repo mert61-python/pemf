@@ -17,7 +17,6 @@ import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, use
 import * as Haptics from "expo-haptics";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
@@ -78,7 +77,6 @@ export function Button({
   const lastLabelRef = useRef<string | undefined>(undefined);
   const scale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
-  const fontScaleKey = useFontScaleKey(); // DA-50: yazı boyu uygulama açıkken büyütülünce yazı yeniden ölçülür
   const largeText = useWindowDimensions().fontScale > 1.3; // büyük yazıda uzun ad dar telefonda iki satıra sığmaz
 
   const inactive = disabled || (loading && !urgent);
@@ -149,7 +147,6 @@ export function Button({
       {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
           ikinci satıra, yazı 1,3 katından büyükse üçüncü satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok. */}
       <Text
-        key={fontScaleKey}
         style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
         numberOfLines={Platform.OS === "web" ? undefined : largeText ? 3 : 2}
         adjustsFontSizeToFit

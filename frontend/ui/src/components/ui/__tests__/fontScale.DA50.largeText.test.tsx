@@ -1,9 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
  * DA-50 (INC-A-80 · TG 55) — büyük yazı: (1) uygulama AÇIKKEN yazı boyu büyütülünce alt menü ve düğme yazıları kesiliyordu ("Hastal", "Geçm"),
- * yeniden açınca düzeliyordu; (2) 1,3'te ev sahibi menüsünde "Hayvanlarım" sözcük ortasından bölünüyordu ("Hayvanları / m").
- * jest ölçü hesaplamaz → sözleşme: yazı boyu değişince yazı düğümü YENİDEN kurulur (yeniden ölçülür), ekranın kendisi kurulmaz; tek sözcük
- * tek satırda küçülerek sığar. Gerçek telefon ölçüsü TELEFONDA-BAK'ta.
+ * yeniden açınca düzeliyordu; React Native 0.87'den beri yazıyı kendisi yeniden ölçer, bizim yeniden kurma çözümümüz kalktı (147Q, telefonda denendi); (2) 1,3'te ev sahibi menüsünde "Hayvanlarım" sözcük ortasından bölünüyordu ("Hayvanları / m").
+ * jest ölçü hesaplamaz → sözleşme: yazı boyu değişince hiçbir düğüm yeniden KURULMAZ ve React Native'in düzeltmesi paketin içinde, açık durur;
+ * tek sözcük tek satırda küçülerek sığar.
  */
 let mockScale = 1;
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({ __esModule: true, default: () => ({ width: 360, height: 800, scale: 3, fontScale: mockScale }) }));
@@ -27,6 +27,7 @@ let mockMode = "pet_owner";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, setUserMode: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
+import { readFileSync } from "node:fs";
 import React from "react";
 import { Platform } from "react-native";
 import { render, within } from "@testing-library/react-native";
@@ -48,17 +49,22 @@ const label = (u: View, id: string, text: string) => within(u.getByTestId(id)).g
 
 beforeEach(() => { mockScale = 1; mockMode = "pet_owner"; mounts.mockClear(); });
 
-it("KRİTİK: yazı boyu uygulama açıkken değişince menü ve düğme yazıları yeniden ölçülür; ekran yeniden kurulmaz", () => {
+it("KRİTİK: yazı boyu uygulama açıkken değişince ne yazı düğümleri ne ekran yeniden kurulur (yarım form, seçili hasta kalır)", () => {
   mockMode = "veterinarian";
   const u = render(tree());
   const read = () => [label(u, "menu-patients", "Hastalar"), label(u, "menu-daha-fazla", "Daha Fazla"), u.getByText("Kaydet")];
   const before = read();
   u.rerender(tree());
-  read().forEach((n, i) => expect(n === before[i]).toBe(true)); // yazı boyu aynıyken yeniden kurulmaz
   mockScale = 1.3;
   u.rerender(tree());
-  read().forEach((n, i) => expect(n === before[i]).toBe(false));
+  read().forEach((n, i) => expect(n === before[i]).toBe(true));
   expect(mounts).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK: yazıyı yeniden ölçen React Native düzeltmesi pakette ve açık — biri yoksa kesik yazı geri gelir", () => {
+  const rn = (f: string) => readFileSync(`${process.cwd()}/node_modules/react-native/${f}`, "utf8");
+  expect(rn("ReactAndroid/src/main/java/com/facebook/react/internal/featureflags/ReactNativeFeatureFlagsDefaults.kt")).toMatch(/enableFontScaleChangesUpdatingLayout\(\): Boolean = true/);
+  expect(rn("ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp")).toMatch(/getLayoutMetrics\(\)\.fontSizeMultiplier, fontSizeMultiplier\)/);
 });
 
 it("KRİTİK: alt menüde tek sözcük bölünmez — tek satırda sığana dek küçülür; iki sözcük iki satıra iner", () => {

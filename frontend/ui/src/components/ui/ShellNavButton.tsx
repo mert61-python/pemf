@@ -5,7 +5,6 @@
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -28,7 +27,6 @@ export interface ShellNavButtonProps {
 
 export function ShellNavButton({ label, text = label, icon: Icon, active, place, expanded, nested, onPress, testID }: ShellNavButtonProps) {
   const s = useDesignStyles(createStyles);
-  const fontScaleKey = useFontScaleKey();
   const side = place === "sidebar";
   // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
   const oneWord = !/\s/.test(text);
@@ -51,7 +49,6 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
       <Icon size={s.icon.width} color={active ? colors.accent : colors.textSecondary} />
       {/* SHP-13 e + SHP-20 + BG72: ad iki satıra iner, kesilmez ("Daha Fa…", "Experiment (AI …"). */}
       <Text
-        key={fontScaleKey}
         style={[side ? s.rowLabel : s.stackedLabel, active && s.activeLabel]}
         numberOfLines={shrinks ? 1 : 2}
         adjustsFontSizeToFit={shrinks}

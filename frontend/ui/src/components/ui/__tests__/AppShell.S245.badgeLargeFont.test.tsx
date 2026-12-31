@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
-/** 2.4.5 #29 — telefonda büyük yazıda zilin sayısı ".." diye kesiliyordu: rozetin eni yazıya göre büyür, sayı üç noktayla kısalmaz. */
+/** 2.4.5 #29 — telefonda büyük yazıda zilin sayısı ".." diye kesiliyordu: rozetin eni yazıya göre büyür, sayı üç noktayla kısalmaz.
+ *  Boyu da: yazı 2.0'da sabit yükseklikli rozet sayının altını kesiyordu (telefonda ölçüldü: gereken 85, var olan 80 piksel). */
 jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null) }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
@@ -27,7 +28,7 @@ import { AppShell } from "@/components/ui/AppShell";
 let windowSize: jest.SpyInstance;
 afterEach(() => windowSize.mockRestore());
 
-/** Rozetin eni ve yazısı; `fontScale` = telefonun yazı boyutu ayarı. */
+/** Rozetin eni, boyu ve yazısı; `fontScale` = telefonun yazı boyutu ayarı. */
 function badge(unread: number, fontScale: number) {
   mockUnread = unread;
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- useWindowDimensions tembel getter
@@ -38,14 +39,15 @@ function badge(unread: number, fontScale: number) {
   while (box && StyleSheet.flatten(box.props.style)?.position !== "absolute") box = box.parent;
   const style = StyleSheet.flatten(box?.props.style);
   const font = StyleSheet.flatten(text.props.style).fontSize * Math.min(fontScale, text.props.maxFontSizeMultiplier);
-  const result = { room: style.minWidth - 2 * style.paddingHorizontal, needed: String(unread > 99 ? "99+" : unread).length * font * 0.6, lines: text.props.numberOfLines };
+  const result = { room: style.minWidth - 2 * style.paddingHorizontal, needed: String(unread > 99 ? "99+" : unread).length * font * 0.6, lines: text.props.numberOfLines, fixedHeight: style.height ?? style.maxHeight };
   u.unmount();
   windowSize.mockRestore();
   return result;
 }
 
 it.each([[1, 1], [12, 1], [150, 1], [1, 1.5], [12, 1.5], [150, 1.5], [150, 2]])("KRİTİK: okunmamış %i, yazı boyutu %f → sayı rozete sığar, kesilmez", (unread, fontScale) => {
-  const { room, needed, lines } = badge(unread, fontScale);
+  const { room, needed, lines, fixedHeight } = badge(unread, fontScale);
   expect(room).toBeGreaterThanOrEqual(needed);
   expect(lines).toBeUndefined();
+  expect(fixedHeight).toBeUndefined(); // yazının boyu telefonun yazı tipine bağlıdır, sayıyla tahmin edilmez
 });
