@@ -33,6 +33,9 @@ export interface SessionWatchInput {
   t: Ceviri;
 }
 
+/** Takılı kök sayısı: Android ekranı yeniden kurunca eski kök yenisinden SONRA sökülür; yeninin sürdürdüğü hizmeti kapatmaz. */
+let mounted = 0;
+
 /** Hizmet şu an GERÇEKTEN çalışıyor mu. */
 export function useSessionWatch(g: SessionWatchInput): boolean {
   const ref = useRef(g);
@@ -74,6 +77,12 @@ export function useSessionWatch(g: SessionWatchInput): boolean {
     };
   }, [enabled, sessionRunning, inForeground, active, title]);
 
-  useEffect(() => stopSessionWatch, []);
+  useEffect(() => {
+    mounted += 1;
+    return () => {
+      mounted -= 1;
+      if (mounted === 0) stopSessionWatch();
+    };
+  }, []);
   return active;
 }

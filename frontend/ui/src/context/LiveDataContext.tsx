@@ -262,13 +262,12 @@ const LiveDataContext = createContext<LiveDataContextValue>(NO_PROVIDER);
 /**
  * Sağlayıcının DIŞINDA çizilen tüketici (uygulama kökündeki onay penceresi ve içindeki ACİL DURDUR) takılı sağlayıcının değerini okur; yoksa
  * bobinler sürülürken "hiçbir şey çalışmıyor" sanılır, çubuk çizilmezdi (GK6 YENİ-A10). İçerideki tüketici bağlamdan okur.
+ * SON takılan sağlayıcı geçerlidir: Android ekranı yeniden kurunca eski kök, yenisi takıldıktan sonra da bir süre yaşar; onun verisi ve
+ * sökülmesi yeninin kaydına dokunmaz (2.4.5).
  */
-let mounted: LiveDataContextValue | null = null;
+let mounted: { value: LiveDataContextValue } | null = null;
 const outsiders = new Set<() => void>();
-const publish = (value: LiveDataContextValue | null) => {
-  mounted = value;
-  outsiders.forEach((listener) => listener());
-};
+const tellOutsiders = () => outsiders.forEach((listener) => listener());
 const listenOutside = (listener: () => void) => {
   outsiders.add(listener);
   return () => void outsiders.delete(listener);
@@ -948,10 +947,18 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
      aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, cihazBildirimiDinle, eslesmemis]
   );
 
+  const published = useRef({ value }).current;
   useEffect(() => {
-    publish(value);
-    return () => publish(null);
-  }, [value]);
+    mounted = published;
+    return () => {
+      if (mounted === published) mounted = null;
+      tellOutsiders();
+    };
+  }, [published]);
+  useEffect(() => {
+    published.value = value;
+    tellOutsiders();
+  }, [published, value]);
 
   return (
     <LiveDataContext.Provider value={value}>
@@ -965,6 +972,6 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
 // ─── Hook ─────────────────────────────────────────────────────────────────
 export function useLiveData(): LiveDataContextValue {
   const inside = useContext(LiveDataContext);
-  const read = () => (inside === NO_PROVIDER ? mounted ?? NO_PROVIDER : inside);
+  const read = () => (inside === NO_PROVIDER ? mounted?.value ?? NO_PROVIDER : inside);
   return useSyncExternalStore(listenOutside, read, read);
 }

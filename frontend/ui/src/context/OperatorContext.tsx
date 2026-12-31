@@ -128,7 +128,13 @@ export function OperatorProvider({
   // uygulama ağacını söker) modül düzeyi operatör jetonu da DÜŞER. Eskiden yalnız `lock()` siliyordu: yeniden girişte yeni
   // sağlayıcı "aktif operatör yok" ile başlarken istekler önceki hekimin jetonunu taşıyor, kimliksiz ekranda başlatılan
   // seans / AI kaydı ona atfediliyordu (D2.32'nin çıkış yolu ikizi — ölçüldü). Kapı: __tests__/OperatorContext.B241.exitToken.web.test.tsx.
-  useEffect(() => () => { setOperatorToken(null); }, []);
+  // Android ekranı yeniden kurunca yeni sağlayıcı ESKİSİ sökülmeden başlar (2.4.5): başlarken önceki hekimin jetonu düşer; sökülen sağlayıcı
+  // yalnız KENDİ kurduğu jetonu siler, yeni ekranda PIN'i girilmiş hekimin jetonuna dokunmaz.
+  const dropToken = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    setOperatorToken(null);
+    return () => dropToken.current?.();
+  }, []);
 
   const enroll = useCallback(async (displayName: string, pin: string,
                                     eskiPin = ""): Promise<EnrollResult> => {
@@ -149,7 +155,7 @@ export function OperatorProvider({
     // ⚠️ Kaydolan kişi ANINDA aktif olur → jetonu da burada kurulmalı. Aksi hâlde artık
     // "kayıtlı operatör" olduğu için jetonsuz yazmaları backend'de reddedilir ve İLK
     // operatörün tüm kayıtları sessizce SAHİPSİZ yazılırdı.
-    setOperatorToken(r.operator_token || null);
+    dropToken.current = setOperatorToken(r.operator_token || null);
     await refresh();
     // Kaydolan kişi zaten giriş yapmış kişidir → doğrudan aktif olur (PIN sormaya gerek yok).
     setActive({ email: eposta, display_name: displayName });
@@ -172,7 +178,7 @@ export function OperatorProvider({
     // ⚠️ 2026-08-09 (Tier 1): jetonu KUR. Backend yazma yollarında `operator_email`i bundan
     // türetir; jeton gönderilmezse kayıtlı bir hekimin adına yazma REDDEDİLİR (kayıt sahipsiz
     // kalır). Yani bu satır olmadan çoklu-operatör atfı sessizce çalışmaz.
-    setOperatorToken(r.operator_token || null);
+    dropToken.current = setOperatorToken(r.operator_token || null);
     const kayit = operators.find((o) => o.email === email);
     setActive({ email, display_name: kayit?.display_name || email });
     sonEtkilesim.current = Date.now();

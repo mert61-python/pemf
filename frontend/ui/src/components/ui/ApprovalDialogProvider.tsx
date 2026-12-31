@@ -91,11 +91,9 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setOnayIsleyici(ac);
-    setSeansSorusuKapatici(dropDriveQuestions);
+    const birak = [setOnayIsleyici(ac), setSeansSorusuKapatici(dropDriveQuestions)];
     return () => {
-      setOnayIsleyici(null);
-      setSeansSorusuKapatici(null);
+      birak.forEach((f) => f());
       for (const b of kuyrukRef.current) b.coz(false);
     };
   }, [ac, dropDriveQuestions]);

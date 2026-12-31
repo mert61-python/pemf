@@ -8,10 +8,15 @@ let _handler: ((message: string, type?: ToastType) => void) | null = null;
 let _closer: ((message: string) => void) | null = null;
 const _jobErrors = new Map<string, string>();
 
-/** `close`: ekrandaki ileti TAM bu metinse kapatır. */
-export function setToastHandler(fn: ((message: string, type?: ToastType) => void) | null, close: ((message: string) => void) | null = null): void {
+/** `close`: ekrandaki ileti TAM bu metinse kapatır. Dönen işlev yalnız BU kaydı siler (bkz. `okBridge.setOnayIsleyici`). */
+export function setToastHandler(fn: ((message: string, type?: ToastType) => void) | null, close: ((message: string) => void) | null = null): () => void {
   _handler = fn;
   _closer = close;
+  return () => {
+    if (_handler !== fn) return;
+    _handler = null;
+    _closer = null;
+  };
 }
 
 /** GK6 YENİ-2 / YENİ-8: ekrandaki hata `job` işine ait — aynı iş yeniden başlayınca `closeJobError` onu kapatır. */

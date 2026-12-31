@@ -88,6 +88,7 @@
 - Kalan süre ve kısa iletiler ACİL DURDUR ile üst üste binmez. Seans bitince izleme bildirimi kalkar. Listeler bilgisayar açılınca kendiliğinden yenilenir.
 - Android telefonda ACİL DURDUR ve durdurma düğmeleri, sayfa kayarken de, ekranda başka bir parmağınız ya da avucunuz dururken de ilk basışta çalışır (sanal kartla denendi).
   iPhone'da denenmedi: ilk dokunuş durdurmazsa bir kez daha basın.
+- Android uygulamayı arka planda yeniden kurunca (örneğin güncellemeden sonra) onay soruları telefonun kendi penceresiyle açılıyor, ACİL DURDUR arkada kalıyordu; artık kalmaz.
 - Telefonun yazı boyutu uygulama açıkken değişince yazılar kesilmez; yarım form, seçili hasta ve süren seans yerinde kalır (Android telefonda denendi).
 - Uygulamanın altyapısı yenilendi (Expo 58, React Native 0.88); ekranlar ve ayarlar aynı.
 

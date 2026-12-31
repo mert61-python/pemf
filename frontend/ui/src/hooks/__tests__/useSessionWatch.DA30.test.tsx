@@ -105,6 +105,20 @@ it("KRİTİK (sıra): bekleme sürerken YENİ seans başlarsa hizmet bitmez", as
   expect(mockHizmet.basladi).toHaveLength(1);
 });
 
+it("KRİTİK (2.4.5): Android ekranı yeniden kurunca eski kökün sökülmesi süren izlemeyi kesmez; son kök sökülünce biter", async () => {
+  await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });
+  await kur();
+  const old = h;
+  await kur();
+  const changes: boolean[] = [];
+  mockHizmet.dinleyen.add((a) => changes.push(a));
+  old.unmount();
+  await bosalt();
+  expect([mockHizmet.calisiyor, changes]).toEqual([true, []]);
+  h.unmount();
+  expect(mockHizmet.calisiyor).toBe(false);
+});
+
 it("uygulama arkadayken başlatmayı DENEMEZ; öne gelince başlar. Android reddederse sonraki öne gelişte yeniden dener", async () => {
   await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });
   mockOnPlanda = false;

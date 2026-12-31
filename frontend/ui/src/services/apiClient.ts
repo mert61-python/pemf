@@ -252,8 +252,11 @@ export function setEntitlementHeaders(tier: string | null, addons: string[] = []
  * host'a operatör kimliğini teslim etmeyiz.
  */
 let _operatorToken: string | null = null;
-export function setOperatorToken(token: string | null): void {
-  _operatorToken = token || null;
+/** Dönen işlev yalnız BU jetonu siler: arada yeni kök kendi jetonunu kurduysa dokunmaz (bkz. `okBridge.setOnayIsleyici`). */
+export function setOperatorToken(token: string | null): () => void {
+  const mine = token || null;
+  _operatorToken = mine;
+  return () => { if (_operatorToken === mine) _operatorToken = null; };
 }
 
 /**

@@ -9,7 +9,7 @@
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 
-type Durum = { fontYuklendi: boolean; inter: jest.Mock; kok?: Record<string, unknown> };
+type Durum = { fontYuklendi: boolean; inter: jest.Mock; kok?: Record<string, unknown>; emitter?: { listenerCount: (event: string) => number } };
 function yukle(os: string, d: Durum) {
   let Kok: React.ComponentType | undefined;
   jest.isolateModules(() => {
@@ -19,6 +19,7 @@ function yukle(os: string, d: Durum) {
     jest.doMock("react-native", () => {
       const RN = jest.requireActual("react-native");
       RN.Platform.OS = os;
+      d.emitter = RN.DeviceEventEmitter; // yalıtılmış kayıttaki kopya: sonradan okunursa başkası gelir
       return RN;
     });
     jest.doMock("@/theme/fonts", () => ({ useFonts: () => [d.fontYuklendi], INTER_FONTS: { Inter: 1 }, applyGlobalInter: d.inter }));
@@ -76,4 +77,17 @@ it("KRİTİK (2.4.5): ikinci parmakla durdurmanın dinleyicileri uygulamanın K�
   render(<Web />);
   expect(Object.keys(uygulama.kok!).sort()).toEqual(["onStartShouldSetResponderCapture", "onTouchCancel", "onTouchEnd", "onTouchStart"]);
   expect(web.kok).toEqual({});
+});
+
+it("KRİTİK (2.4.5): ekran aynı süreçte yeniden kurulunca ikinci parmağın dinleyicisi çoğalmaz: durdurma iki kez gitmez", () => {
+  const d: Durum = { fontYuklendi: true, inter: jest.fn() };
+  const Uygulama = yukle("android", d);
+  const listeners = () => d.emitter!.listenerCount("otherFinger");
+  const old = render(<Uygulama />);
+  const first = d.kok;
+  render(<Uygulama />);
+  expect(d.kok).toEqual(first); // iki kök aynı dinleyiciyi kullanır
+  expect(listeners()).toBe(1);
+  old.unmount();
+  expect(listeners()).toBe(1);
 });

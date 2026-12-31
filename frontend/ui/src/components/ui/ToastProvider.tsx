@@ -141,10 +141,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // F-6: service katmanı (apiClient) toast gönderebilsin diye handler'ı kaydet.
-  useEffect(() => {
-    setToastHandler(showToast, kapat);
-    return () => setToastHandler(null);
-  }, [showToast, kapat]);
+  useEffect(() => setToastHandler(showToast, kapat), [showToast, kapat]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // GK6 YENİ-A4: telefon uygulamasında pencere açıkken ileti en üstteki pencerenin içinde çizilir.

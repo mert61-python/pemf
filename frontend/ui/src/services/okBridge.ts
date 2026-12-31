@@ -41,14 +41,17 @@ type Isleyici = (istek: OnayIstegi) => Promise<boolean>;
 
 let _isleyici: Isleyici | null = null;
 
-export function setOnayIsleyici(fn: Isleyici | null): void {
+/** Dönen işlev yalnız BU kaydı siler: Android ekranı yeniden kurunca yeni kök, eskisi sökülmeden kaydolur (2.4.5). */
+export function setOnayIsleyici(fn: Isleyici | null): () => void {
   _isleyici = fn;
+  return () => { if (_isleyici === fn) _isleyici = null; };
 }
 
 let _seansSorulariniKapat: (() => void) | null = null;
 
-export function setSeansSorusuKapatici(fn: (() => void) | null): void {
+export function setSeansSorusuKapatici(fn: (() => void) | null): () => void {
   _seansSorulariniKapat = fn;
+  return () => { if (_seansSorulariniKapat === fn) _seansSorulariniKapat = null; };
 }
 
 /** ACİL DURDUR'a basıldı: süren sürüşe dayanan sorular vazgeçilmiş sayılır (yanıt beklenmez; sunucuya ulaşılamasa da soru kalkar). */

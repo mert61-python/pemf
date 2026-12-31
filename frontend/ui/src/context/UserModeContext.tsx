@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, ReactNode } from 'react';
 import { AudienceProvider } from '@/context/AudienceContext';
 import { setProfilBasligi } from '@/services/apiClient';
 import { onInstalledModesChange, soleInstalledMode } from '@/services/installedProfiles';
@@ -32,16 +32,17 @@ export const UserModeProvider = ({ children }: { children: ReactNode }) => {
   // DÜŞÜK fix: setUserMode'u useCallback + value'yu useMemo ile sabitle → gereksiz tüketici-render önle.
   // SG.G1 / G2: etkin profil isteklere `X-PEMF-Profil` olarak gider (backend kayıtları profile göre ayırır). Başlık EŞZAMANLI
   // güncellenir — profil seçildikten hemen sonra açılan ekranın ilk isteği de doğru profille gider (efekt beklenmez).
+  const dropTitle = useRef<(() => void) | undefined>(undefined);
   const setUserMode = useCallback((mode: UserMode) => {
-    setProfilBasligi(mode);
+    dropTitle.current = setProfilBasligi(mode);
     setUserModeState(mode);
   }, []);
   // Y791: tek bölüm kuruluysa profil ÇİZİMDEN ÖNCE verilir → seçim ekranı bir an bile görünmez, ilk istek doğru profille gider. Liste sonradan
   // gelirse yeniden bakılır; ikinci bölüm eklenirse açık ekran değişmez, seçim ekranı sonraki açılışta gelir.
   const sole = useSyncExternalStore(onInstalledModesChange, soleInstalledMode);
   if (!userMode && sole) setUserMode(sole);
-  // Sağlayıcı kalkınca (çıkış / test) başlık da kalkar — sonraki istek eski profili taşımasın.
-  useEffect(() => () => setProfilBasligi(null), []);
+  // Sağlayıcı kalkınca (çıkış / test) KENDİ yazdığı başlık da kalkar — sonraki istek eski profili taşımasın.
+  useEffect(() => () => dropTitle.current?.(), []);
 
   const isExpert = userMode === 'veterinarian';
   const isResearcher = userMode === 'researcher';
