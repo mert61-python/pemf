@@ -47,10 +47,10 @@ def _uyum(d: Path, kural_min="2.5", fw_surum: str | None = "2.6", **fw_ek) -> Pa
 
 
 def test_KRITIK_OF1f_DEPODAKI_canli_uyum_kaynagi_bugunku_yayinla_GECER(paket):
-    """Depodaki kaynak (canlı `cfd8d7ae…` ile aynı içerik: kural ≥ 2.5, ikili 2.6) + sonraki istemci → geçer."""
+    """Depodaki kaynak (kural ≥ 2.5, önerilen ikili 2.7 — Y843) + sonraki istemci → geçer."""
     rc, bulgu, bilgi = _kos(paket, uyum=DEPO_UYUM)
     assert rc == 0, bulgu
-    assert any("kart ≥ 2.5" in b and "2.6" in b for b in bilgi), bilgi
+    assert any("kart ≥ 2.5" in b and "2.7" in b for b in bilgi), bilgi
 
 
 def test_KRITIK_OF1f_kural_YUKSELTILIP_ikili_UNUTULURSA_yayin_DURUR(paket):
@@ -98,6 +98,51 @@ def test_KRITIK_OF1f_Y80_ikili_YERELDEYSE_sha_boyut_ve_BANNER_dizesi(paket):
     assert rc == 1 and any("banner dizesi 'DDS v2.6' DEĞİL" in b for b in bulgu), bulgu
     rc, bulgu, _ = _kos(paket, uyum=_uyum(paket, sha256="b" * 64, size=1))
     assert rc == 1 and any("sha256 girdiyle AYNI değil" in b for b in bulgu) and any("boyut" in b for b in bulgu), bulgu
+
+
+@pytest.mark.parametrize(
+    ("onerilen", "revizyon", "ifade"),
+    [
+        ("2.6", 2, ""),
+        ("2.7", 2, "AYNI değil"),
+        ("2.6", None, "`revizyon` pozitif tam sayı değil"),
+        ("2.6", 0, "`revizyon` pozitif tam sayı değil"),
+        ("2.6", True, "`revizyon` pozitif tam sayı değil"),
+        ("2.6", "2", "`revizyon` pozitif tam sayı değil"),
+    ],
+)
+def test_KRITIK_Y843_ONERI_ikiliyle_ayni_surum_ve_revizyonlu_olmali(paket, onerilen, revizyon, ifade):
+    p = _uyum(paket)
+    veri = json.loads(p.read_text(encoding="utf-8"))
+    p.write_text(json.dumps({**veri, "onerilen": onerilen, "revizyon": revizyon}), encoding="utf-8")
+    rc, bulgu, _ = _kos(paket)
+    assert (rc, len(bulgu)) == ((1, 1) if ifade else (0, 0)) and all(ifade in b for b in bulgu), bulgu
+
+
+def test_KRITIK_Y843_PAKETE_giren_imajlar_ve_geri_donus_girdisi_de_denetlenir(paket):
+    dizin = paket / "firmware-images"
+    dizin.mkdir()
+    imaj = {s: f"-> STM_READY: DDS v{s} (7-ch)".encode() for s in ("2.6", "2.5")}
+    p = _uyum(paket, sha256=hashlib.sha256(imaj["2.6"]).hexdigest(), size=len(imaj["2.6"]))
+    veri = json.loads(p.read_text(encoding="utf-8"))
+    fw = veri["firmware"]["stm32"]
+    fw["previousStable"] = {
+        "version": "2.5",
+        "url": fw["url"].replace("2.6", "2.5"),
+        "sha256": hashlib.sha256(imaj["2.5"]).hexdigest(),
+        "size": len(imaj["2.5"]),
+    }
+    p.write_text(json.dumps(veri), encoding="utf-8")
+    for s, b in imaj.items():
+        (dizin / f"pemf-stm32-DDS-v{s}.bin").write_bytes(b)
+    rc, bulgu, _ = _kos(paket)
+    assert rc == 0, bulgu
+    for s in imaj:
+        yol = dizin / f"pemf-stm32-DDS-v{s}.bin"
+        yol.write_bytes(imaj[s] + b"!")
+        rc, bulgu, _ = _kos(paket)
+        assert rc == 1 and any(yol.name in b and "sha256" in b for b in bulgu), (s, bulgu)
+        yol.write_bytes(imaj[s])
 
 
 @pytest.mark.parametrize(
