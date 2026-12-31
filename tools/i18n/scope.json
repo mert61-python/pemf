@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 86
+   "dosyaSayisi": 88
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -1395,6 +1395,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "KP-5 (Y279): tembel ekran fabrikaları (import(); metin yok)"
+  },
+  "frontend/ui/src/touchDispatch.native.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "dokunuş ayarı (yalnız günlük iletisi)"
+  },
+  "frontend/ui/src/touchDispatch.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "tarayıcı eşi (metin yok)"
   },
   "frontend/ui/src/theme/breakpoints.ts": {
    "yuzey": "arayuz",

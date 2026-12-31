@@ -1,5 +1,6 @@
 // I18N-0: dil katmanı İLK içe aktarılır — senkron başlar, ilk karede metin hazır (bkz. src/i18n/index.ts).
 import "@/i18n";
+import "@/touchDispatch";
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
