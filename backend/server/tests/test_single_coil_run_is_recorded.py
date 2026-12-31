@@ -113,7 +113,12 @@ def test_overlapping_coils_are_one_record_that_ends_with_the_last_coil(o):
     assert _bas(o, 2, sure=1800, hz=50) == a
     _dur(o, 1)
     assert _durum(o) == ["active"] and _acik_kosu(o, a) == 1
+    time.sleep(0.3)
     _dur(o, 2)
+    with o.db._get_connection() as c:
+        son = c.execute("SELECT ended_epoch FROM treatment_sessions").fetchone()[0]
+    bitis = {int(k["coil_id"]): k["ended_epoch"] for k in o.db.get_session_coil_runs(a)}
+    assert son == pytest.approx(bitis[2], abs=0.05) and bitis[2] - bitis[1] > 0.25
     assert _durum(o) == ["stopped"] and _acik_kosu(o, a) == 0
     p = _parametreler(o.db, a)
     assert p["planlanan_sure_dk"]["value"] == "30"
@@ -185,6 +190,7 @@ def test_emergency_stop(o):
     estop_latch.sifirla()
     sid = _bas(o, 1)
     o.c.post("/api/hardware/emergency_stop")
+    coil_record.set_reason("acil-durdurma:stm_disconnected")  # sonra kablo da çıktı: ilk neden kalır
     assert _bekle(lambda: _neden(o, sid) == "operator_acil")  # durumdan sonra yazılır
     assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and _acik_kosu(o, sid) == 0
 
@@ -223,6 +229,31 @@ def test_every_other_way_of_stopping_the_coil_closes_the_record(o, yol, govde):
     assert _bekle(lambda: api._bobin_kayitlarini_denetle() or _durum(o) == ["stopped"]) and _acik_kosu(o, sid) == 0
 
 
+@pytest.mark.parametrize("params", [{"command": "stop_coil"}, {"command": "start_coil", "freq": 0}])
+def test_command_route_closes_the_run_at_once_not_at_the_next_watchdog_turn(o, params):
+    sid = _bas(o, 1)
+    govde = {
+        "command": params["command"],
+        "params": {"coil_id": 1, **{k: v for k, v in params.items() if k != "command"}},
+    }
+    assert o.c.post("/api/hardware/command", json=govde).status_code == 200
+    _kuyruk()
+    assert _durum(o) == ["stopped"] and _acik_kosu(o, sid) == 0
+
+
+def test_board_that_had_already_stopped_the_coil_gives_the_end_and_the_reason(o, monkeypatch):
+    """Kart sürüşü kesmiş ama olayı henüz gelmemişken Durdur'a basıldı: bitiş ve neden kartınkidir."""
+    sid = _bas(o, 1)
+    kesti = time.monotonic()
+    monkeypatch.setattr(api, "_kart_kestiyse", lambda *_a: (kesti, "kart_zaman_asimi"))
+    time.sleep(0.4)
+    _dur(o, 1)
+    assert _neden(o, sid) == "kart_zaman_asimi"
+    with o.db._get_connection() as c:
+        son = c.execute("SELECT ended_epoch FROM treatment_sessions").fetchone()[0]
+    assert time.time() - son > 0.35
+
+
 def test_board_that_refuses_the_commands(o):
     sid = _bas(o, 1)
     assert api._stm_red_aktif_seansi_durdur("STM_NACK: CRC") is False  # seans yok
@@ -230,9 +261,9 @@ def test_board_that_refuses_the_commands(o):
     assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and _neden(o, sid) == "kart_reddetti"
 
 
-def test_drive_without_a_time_limit_has_no_planned_time_and_counts_as_stopped(o):
+def test_drive_without_a_time_limit_has_no_planned_time_and_counts_as_stopped(o, caplog):
     sid = _bas(o, 1, sure=0)
-    assert "planlanan_sure_dk" not in _parametreler(o.db, sid)
+    assert "planlanan_sure_dk" not in _parametreler(o.db, sid) and "plani yazilamadi" not in caplog.text
     _dur(o, 1)
     assert _durum(o) == ["stopped"]
 
@@ -299,6 +330,13 @@ def test_coil_started_during_a_session_belongs_to_the_session(o):
     assert bir_tur_kos(api._sensor_persistence_loop) == (1, [])
 
 
+def test_new_values_for_a_coil_of_the_session_are_written_to_the_session(o):
+    assert o.c.post("/api/session/start", json=_govde([1, 2])).status_code == 200
+    assert _bas(o, 1, hz=50) is None
+    kosular = [k for k in o.db.get_session_coil_runs(_tek(o)["id"]) if int(k["coil_id"]) == 1]
+    assert [k["frequency_hz"] for k in kosular] == [100, 50] and kosular[-1]["ended_epoch"] is None
+
+
 def test_session_takes_over_and_the_coil_outside_it_keeps_being_recorded(o):
     tek = _bas(o, 3, hz=50)
     assert o.c.post("/api/session/start", json=_govde([1, 2])).status_code == 200
@@ -317,7 +355,8 @@ def test_session_that_includes_the_running_coil(o):
     tek = _bas(o, 1)
     assert o.c.post("/api/session/start", json=_govde([1, 2])).status_code == 200
     assert _durum(o) == ["interrupted", "active"]
-    assert (_acik_kosu(o, tek), _acik_kosu(o, _satirlar(o)[1]["id"])) == (0, 2)
+    seans = _satirlar(o)[1]["id"]
+    assert (_acik_kosu(o, tek), _acik_kosu(o, seans), len(o.db.get_session_coil_runs(seans))) == (0, 2, 2)
 
 
 def _araya_gir(monkeypatch, is_):
@@ -418,6 +457,15 @@ def test_run_that_cannot_be_written_leaves_a_cancelled_row_not_a_finished_one(o,
     assert _bas(o, 1) is None and _durum(o) == ["cancelled"] and len(o.haber) == 1
 
 
+def test_drive_does_not_wait_for_the_record_at_all(o, monkeypatch):
+    """Sınırlı bekleyen yol da kullanılmaz: kayıt yalnız arka plan kuyruğuna girer."""
+    bekleyen = []
+    for ad in ("calistir", "sirada_calistir"):
+        monkeypatch.setattr(off_loop_write, ad, lambda *a, _ad=ad, **k: bekleyen.append(_ad))
+    _bas(o, 1)
+    assert bekleyen == [] and _durum(o) == ["active"]
+
+
 def test_slow_database_delays_neither_the_drive_nor_the_stop(o, monkeypatch):
     birak = threading.Event()
     asil = o.db.start_session
@@ -480,7 +528,7 @@ def test_side_write_that_fails_never_leaves_an_orphan_row(o, monkeypatch, nerede
     assert _durum(o) == ["stopped"]
 
 
-def test_stop_that_arrives_before_the_plan_is_written_is_not_told_as_a_missing_record(o, monkeypatch):
+def test_stop_that_arrives_before_the_plan_is_written_is_not_told_as_a_missing_record(o, monkeypatch, caplog):
     """ACİL DURDUR koşuyu, kuyruk planı yazmadan hemen önce kapatır: kayıt doğrudur, «yazılamadı» denmez (DZ-3)."""
     asil = coil_record._save_plan
 
@@ -491,7 +539,7 @@ def test_stop_that_arrives_before_the_plan_is_written_is_not_told_as_a_missing_r
 
     monkeypatch.setattr(coil_record, "_save_plan", _araya)
     _bas(o, 1)
-    assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and o.haber == []
+    assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and o.haber == [] and "plani yazilamadi" not in caplog.text
 
 
 def test_plan_that_cannot_be_written_is_in_the_log_and_the_record_goes_on(o, monkeypatch, caplog):
