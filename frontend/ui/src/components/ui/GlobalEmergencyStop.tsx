@@ -31,6 +31,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { useStmUnknown } from "@/hooks/useStmUnknown";
 import { useStopPress } from "@/hooks/useStopPress";
 import { StopLabel } from "@/components/ui/StopLabel";
+import { DrawnMark } from "@/components/ui/MenuStopBar";
 import { TopLayer } from "@/components/ui/TopLayer";
 
 /**
@@ -49,6 +50,7 @@ export function GlobalEmergencyStop({
   sol,
   genislik,
   onYukseklik,
+  onDrawn,
 }: {
   bottomOffset?: number;
   /**
@@ -63,6 +65,8 @@ export function GlobalEmergencyStop({
   genislik?: number;
   /** Çizilen yükseklik (görünmezken 0): kabuk menü listesinin altında bu kadar yer ayırır → menü ("Çıkış Yap") ÖRTÜLMEZ (SHP-14 l). */
   onYukseklik?: (h: number) => void;
+  /** Y832: çubuk ekrana gelince `true`, kalkınca `false`; ölçü beklenmez. Kabuk yalnız sol menünün altındaki çubuk için verir. */
+  onDrawn?: (drawn: boolean) => void;
   /** Kısa ekranda (yatay telefon) dar ve sağa hizalı çizilir — ASLA gizlenmez/küçülmez. */
   compact?: boolean;
   /**
@@ -168,6 +172,7 @@ export function GlobalEmergencyStop({
         pointerEvents="box-none"
         onLayout={onYukseklik ? (e) => onYukseklik(Math.ceil(e.nativeEvent.layout.height)) : undefined}
       >
+        {onDrawn ? <DrawnMark onChange={onDrawn} /> : null}
         <Pressable
           // INC-A-23 (K15): öğretici (A:G8) çubuğu metinle değil bu kararlı kimlikle hedefler — dil / durumdan bağımsız, basılabilir öğede.
           testID="acil-durdur-cubugu"

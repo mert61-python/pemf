@@ -36,6 +36,7 @@ import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
 import { frekansDegeri } from "@/utils/frequencyText";
 import { modEtiketi } from "@/utils/sessionValueTag";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
+import { useMiddleStopNeeded } from "@/components/ui/MenuStopBar";
 import { PinnedStop, useStopPinned } from "@/components/ui/PinnedStop";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
 import { useTranslation } from "react-i18next";
@@ -293,6 +294,8 @@ export function DashboardScreen() {
   // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
+  // Y832: bilgisayarda seans kartı ve sol menünün altındaki çubuk yeter; durum kuşkuluysa şerit kalır.
+  const middleStop = useMiddleStopNeeded(!!seansKarti && !time.frozen && donanimBelirsiz !== true && !estopTeyitsiz && !yerelTeyitsiz);
   const seansIzleniyor = !!seansKarti && !!wsSeans && !seansBayat && donanimBelirsiz !== true && !estopTeyitsiz;
   const ozetParcalari = eslesmemisGoster
     ? { title: t("ana.rozetEslesmemis"), detail: ozet.metin }
@@ -373,7 +376,7 @@ export function DashboardScreen() {
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       {/* UX-098 / UX-010: seans sürerken EN ÜSTTE seans kartı (hasta · geçen / kalan · [Durdur] [ACİL DURDUR]). Kartın ACİL DURDUR'u kendi
-          işaretini taşır (görünür alandayken kayan çubuk gizlenir — Kontrol'deki UX-023 yöntemi). Aşağıdaki yapışkan ACİL DURDUR AYNEN kalır. */}
+          işaretini taşır (görünür alandayken kayan çubuk gizlenir — Kontrol'deki UX-023 yöntemi). Aşağıdaki yapışkan ACİL DURDUR yalnız bilgisayarda, kart ve menü çubuğu yeterken kalkar (Y832). */}
       {seansKarti ? (
         <View testID="ana-seans-karti">
           <SessionProgressCard
@@ -489,7 +492,7 @@ export function DashboardScreen() {
       {/* GI3 GB-B4 · Y330 deseni: ACİL DURDUR aşağı kaydırırken görünür alanda KALIR (yapışkan, web). Eskiden "Aktif Seans" kartının
           İÇİNDEYDİ: yapışkan stil yoktu, olsa da sticky kartın kutusundan çıkamazdı → bobin ızgarasına inince ekranda durdurma kalmıyordu
           (kayan düğme A-51 ile gizli). Artık ekran kabının DOĞRUDAN çocuğu (yeni düğme YOK; aynı koşul, aynı `emergencyStop`). */}
-      {hardwareRunning ? (
+      {hardwareRunning && middleStop ? (
         <>
           {/* F-1 a11y: ekran-okuyucu için rol+etiket+ipucu (WCAG 4.1.2). Çift-tık koruması BİLEREK YOK —
               acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}

@@ -18,6 +18,7 @@ import i18n from "@/i18n";
 import { bolumKaydet } from "@/tutorial/registry";
 import type { Bolum, Hedef } from "@/tutorial/engine";
 import { GECMIS_MENUDE } from "@/tutorial/sections/historyMenu";
+import { HOME_STOP } from "@/tutorial/sections/stopTargets";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/tutorial/tourCard";
 
 /**
@@ -130,7 +131,7 @@ const AT1: Bolum = {
   hazirla: (a) => a.seansBaslat(),
   adimlar: [
     { id: "at1.a1", ekran: "dashboard", hedef: "ana-seans-karti", metin: () => i18n.t("ogreticiArastirma.at1.a1"), beklenen: "ileri" },
-    { id: "at1.a2", ekran: "dashboard", hedef: "ana-acil-durdur", metin: () => i18n.t("ogreticiArastirma.at1.a2"), beklenen: "anladim" },
+    { id: "at1.a2", ekran: "dashboard", hedef: HOME_STOP, metin: () => i18n.t("ogreticiArastirma.at1.a2"), beklenen: "anladim" },
     {
       id: "at1.a3", ekran: "dashboard", hedef: { ad: () => i18n.t("seans.kart.durdurEtiketi"), kap: "ana-seans-karti" },
       metin: () => i18n.t("ogreticiArastirma.at1.a3"), beklenen: "hedef", tamam: (d) => d.seans === null, yap: (a) => a.seansBitir(),

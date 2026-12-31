@@ -45,6 +45,7 @@ import { StmCompatBand } from "@/components/domain/StmCompatBand";
 import { DataRootNetBand } from "@/components/domain/DataRootNetBand";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { MenuStopBarProvider } from "@/components/ui/MenuStopBar";
 import { useKendiDurdurmaKaydi } from "@/components/ui/OwnStopControl";
 import { PinnedStopOutlet, PinnedStopProvider } from "@/components/ui/PinnedStop";
 import { createCoastingStopTap } from "@/components/ui/coastingStopTap";
@@ -240,6 +241,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // listesinin altında ayrılır ("Çıkış Yap" örtülmez; sığmazsa rotalar kaydırılır, "Çıkış Yap" yerinde kalır). Çubuk görünmezken yer 0.
   const menuAltiCubuk = shellKind === "sidebar";
   const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
+  // Y832: çubuk çiziliyken ekranın ortadaki şeridi gerekmez. Yalnız bilgisayar: tablet uygulamasının düzeni değişmez.
+  const [menuStopDrawn, setMenuStopDrawn] = useState(false);
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
   const klavye = useKeyboard();
   // Kaydırma alanının altını örten bant: telefonda alt menü (kısa ekranda alçak), klavye açıkken klavye; masaüstünde yok. Kayan ACİL
@@ -679,7 +682,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           }}
         >
           <ShellLayoutProvider value={icerikGenislik}>
-            <ScrollToProvider value={scrollTo}><SubPageProvider value={setSubPage}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></SubPageProvider></ScrollToProvider>
+            <ScrollToProvider value={scrollTo}><SubPageProvider value={setSubPage}><KendiDurdurmaSaglayici><MenuStopBarProvider value={Platform.OS === "web" && menuAltiCubuk && menuStopDrawn}>{children}</MenuStopBarProvider></KendiDurdurmaSaglayici></SubPageProvider></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
         </PinnedStopProvider>
@@ -698,7 +701,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.decision10.test.tsx.
         gizle={menuAltiCubuk || coveredByWindow ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
-          ? { sol: insets.left + STOP_BAR_MENU_MARGIN, genislik: responsive.sidebarWidth - 2 * STOP_BAR_MENU_MARGIN, onYukseklik: setAcilDurdurYeri }
+          ? { sol: insets.left + STOP_BAR_MENU_MARGIN, genislik: responsive.sidebarWidth - 2 * STOP_BAR_MENU_MARGIN, onYukseklik: setAcilDurdurYeri, onDrawn: setMenuStopDrawn }
           : rail
             ? { sol: insets.left + responsive.sidebarWidth + STOP_BAR_GAP, onYukseklik: setFloatingBarHeight }
             : { onYukseklik: setFloatingBarHeight })}

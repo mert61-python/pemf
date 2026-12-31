@@ -16,7 +16,7 @@ import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/tutor
 import { GOSTERIM, kaydetGosterim } from "@/tutorial/sections/demo";
 import { gosterimBolumu, gosterimiBosalt } from "@/tutorial/demo";
 import { bolumler, defteriBosalt, kayitliBolumler } from "@/tutorial/registry";
-import type { Adim, Bolum, Cihaz } from "@/tutorial/engine";
+import type { Adim, Bolum, Cihaz, Hedef } from "@/tutorial/engine";
 import { acilDurdurEtiketiMi } from "@/tutorial/gauge";
 import { ornekAraclari } from "@/tutorial/exampleTools";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/tutorial/tourCard";
@@ -232,8 +232,10 @@ it("A3 sahnesi: Geçmiş'te örnek bir deney var — uzaktaki bilgisayarda geçm
 });
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; Durdur'dan ÖNCE anlatılır", () => {
-  // Okunan adıyla verilmiş hedef de sayılır (K-G84-3).
-  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => (typeof a.hedef === "string" ? a.hedef.includes("acil-durdur") : !!a.hedef && "ad" in a.hedef && acilDurdurEtiketiMi(a.hedef.ad()))));
+  // Okunan adıyla verilmiş hedef de sayılır (K-G84-3); Y832: şerit bilgisayarda çizilmeyebilir → `ilk` içindeki bütün hedefler ACİL DURDUR.
+  const emergency = (h: Hedef | null): boolean =>
+    !!h && (typeof h === "string" ? h.includes("acil-durdur") : "ad" in h ? acilDurdurEtiketiMi(h.ad()) : "ilk" in h && h.ilk.every(emergency));
+  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => emergency(a.hedef)));
   expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3", "gosterim.a3"]);
   expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
   const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);

@@ -13,6 +13,7 @@ import { bolumKaydet } from "@/tutorial/registry";
 import type { Adim, Bolum, Hedef } from "@/tutorial/engine";
 import { ORNEK_GECMIS_KIMLIGI, ORNEK_HASTA_KIMLIGI, tanitimDeposu, type TanitimDurumu } from "@/tutorial/tourCard";
 import { GECMIS_MENUDE } from "@/tutorial/sections/historyMenu";
+import { CONTROL_STOP, HOME_STOP } from "@/tutorial/sections/stopTargets";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { expoBildirimModulu } from "@/services/noticeBridge";
 
@@ -54,7 +55,7 @@ const V1: Bolum = {
     hedefSecimi("v1.a3h", () => i18n.t("ogreticiVeteriner.v1.a3h")),
     baslatma("v1.a4", "v1.a3h", () => i18n.t("ogreticiVeteriner.v1.a4")),
     { id: "v1.a5", ekran: "control", hedef: "kontrol-seans-karti", metin: () => i18n.t("ogreticiVeteriner.v1.a5"), beklenen: "ileri" },
-    { id: "v1.a6", ekran: "control", hedef: "kontrol-acil-durdur-tum", metin: () => i18n.t("ogreticiVeteriner.v1.a6"), beklenen: "anladim" },
+    { id: "v1.a6", ekran: "control", hedef: CONTROL_STOP, metin: () => i18n.t("ogreticiVeteriner.v1.a6"), beklenen: "anladim" },
     durdurma("v1.a7", "control", "kontrol-seans-karti", () => i18n.t("ogreticiVeteriner.v1.a7")),
     { id: "v1.a8", ekran: "control", acan: "v1.a7", hedef: "kontrol-gozlem-satiri", metin: () => i18n.t("ogreticiVeteriner.v1.a8"), beklenen: "ileri" },
     { id: "v1.a9", ekran: null, hedef: GECMIS_MENUDE, metin: () => i18n.t("ogreticiVeteriner.v1.a9"), beklenen: "ileri" },
@@ -97,7 +98,7 @@ const V3: Bolum = {
   baslik: () => i18n.t("ogreticiVeteriner.v3.baslik"),
   ekranlar: ["control"],
   adimlar: [
-    { id: "v3.a1", ekran: "control", hedef: "kontrol-acil-durdur-tum", metin: () => i18n.t("ogreticiVeteriner.v3.a1"), beklenen: "ileri" },
+    { id: "v3.a1", ekran: "control", hedef: CONTROL_STOP, metin: () => i18n.t("ogreticiVeteriner.v3.a1"), beklenen: "ileri" },
     { id: "v3.a2", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a2"), beklenen: "ileri", ornek: "mandal" },
     { id: "v3.a3", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a3"), beklenen: "ileri", ornek: "teyitsiz" },
     { id: "v3.a4", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a4"), beklenen: "ileri", ornek: "mandal" },
@@ -193,7 +194,7 @@ const VT1: Bolum = {
   hazirla: (a) => a.seansBaslat(),
   adimlar: [
     { id: "vt1.a1", ekran: "dashboard", hedef: "ana-seans-karti", metin: () => i18n.t("ogreticiVeteriner.vt1.a1"), beklenen: "ileri" },
-    { id: "vt1.a2", ekran: "dashboard", hedef: "ana-acil-durdur", metin: () => i18n.t("ogreticiVeteriner.vt1.a2"), beklenen: "anladim" },
+    { id: "vt1.a2", ekran: "dashboard", hedef: HOME_STOP, metin: () => i18n.t("ogreticiVeteriner.vt1.a2"), beklenen: "anladim" },
     durdurma("vt1.a3", "dashboard", "ana-seans-karti", () => i18n.t("ogreticiVeteriner.vt1.a3")),
     { id: "vt1.a4", ekran: "dashboard", hedef: "menu-control", metin: () => i18n.t("ogreticiVeteriner.vt1.a4"), beklenen: "ileri" },
   ],

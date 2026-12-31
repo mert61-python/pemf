@@ -10,6 +10,7 @@
 import i18n from "@/i18n";
 import { gosterimKaydet, type Gosterim } from "@/tutorial/demo";
 import type { Cihaz, Hedef } from "@/tutorial/engine";
+import { HOME_STOP } from "@/tutorial/sections/stopTargets";
 
 const gosterim = (arastirmaHedefi: Hedef): Gosterim => ({
   id: "gosterim",
@@ -23,7 +24,7 @@ const gosterim = (arastirmaHedefi: Hedef): Gosterim => ({
       beklenen: "ileri",
     },
     {
-      id: "gosterim.a3", profil: "veterinarian", ekran: "dashboard", hedef: "ana-acil-durdur", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a3"),
+      id: "gosterim.a3", profil: "veterinarian", ekran: "dashboard", hedef: HOME_STOP, metin: () => i18n.t("ogreticiEvSahibi.gosterim.a3"),
       beklenen: "anladim",
     },
     {
