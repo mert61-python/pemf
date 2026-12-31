@@ -1,4 +1,5 @@
 /** Hocanın betiklerinden SONRA koşar: zorunlu cümle, alan kaynağı, canlı seans, Elmer bölümü, dosya kaydetme, telefon düzeni. */
+import { installBack } from './back';
 import { creditFooter } from './credit';
 import { build } from './dom';
 import { installDownloads, installLinks } from './downloads';
@@ -25,6 +26,7 @@ if (embedded) {
   installElmerPanel();
   installDownloads(channel, (text) => notice(text, true));
   installLinks(channel);
+  installBack(channel);
   channel.request<Record<string, unknown>>({ tur: 'pemf.studio.depo', is: 'oku' }).then((saved) => {
     if (!storage.restore(saved ?? {}).includes('pemf-recent-v2')) return;
     try {

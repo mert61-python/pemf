@@ -2,16 +2,22 @@
  * Telefon (WebView): sayfa kendi içinde kaymaz, tam boyunu bildirir ve uygulamanın sayfası kayar. Bu yüzden
  *  - 3B sahnede yatay sürükleme döndürür, dikey sürükleme sayfayı kaydırır; yatay sürükleme sürerken uygulama kaydırmayı bırakır (`dokunus`),
  *  - eğim için düğmeler vardır, iletişim kutusu dokunulan yerde açılır,
- *  - dosya seçicinin uzantı süzgeci kalkar (Android `.nii`, `.nrrd`, `.csv` türlerini tanımaz, dosyalar seçilemez kalırdı).
+ *  - gösterilecek bölümü (yazı alanı, başlık, oyun sahnesi) uygulama ekrana getirir,
+ *  - dosya seçicinin uzantı süzgeci genişler (Android `.nii`, `.nrrd`, `.csv` türlerini tanımaz, dosyalar seçilemez kalırdı).
  */
 import type { Channel } from './channel';
 import { button } from './dom';
 import { t } from './i18n';
 
 const SLOP_PX = 8;
+/** Tanınmayan uzantı Android'de `application/octet-stream`dir. Türsüz bırakılırsa seçicide «Kamera» da çıkar. */
+const ANY_FILE = 'application/*,text/*';
 
 /** Parmak hareketi sahneyi mi döndürüyor: yatay fark hem eşiği hem dikey farkı aşarsa. */
 export const turnsScene = (dx: number, dy: number): boolean => Math.abs(dx) > SLOP_PX && Math.abs(dx) > Math.abs(dy);
+
+/** Klavye açan alan: metin ve sayı kutuları. */
+export const typesInto = (target: Pick<Element, 'matches'>): boolean => target.matches('textarea, input:is([type="text"], [type="number"], [type="search"], :not([type]))');
 
 export function installTilt(): void {
   const scene = el<HTMLCanvasElement>('cat-scene');
@@ -24,8 +30,11 @@ export function installTilt(): void {
 
 export function installPhone(channel: Channel): void {
   document.body.classList.add('phone');
+  const android = /Android/.test(navigator.userAgent);
   for (const input of document.querySelectorAll('input[type="file"]')) {
-    if (!/image\//.test(input.getAttribute('accept') ?? '')) input.removeAttribute('accept');
+    if (/image\//.test(input.getAttribute('accept') ?? '')) continue;
+    if (android) input.setAttribute('accept', ANY_FILE);
+    else input.removeAttribute('accept');
   }
   let start: [number, number] | null = null, held = false;
   const hold = (next: boolean): void => {
@@ -58,6 +67,25 @@ export function installPhone(channel: Channel): void {
   };
   new ResizeObserver(report).observe(document.body);
   report();
+  // Bir bölümü göstermek de uygulamanın işidir: `scrollIntoView` yalnız yerini söyler. Yazı alanı (Android) klavyenin altında kalmasın diye o da söyler;
+  // iPhone alanı kendisi görünür kılar.
+  const show = (target: Element): void => {
+    const { top, height: boy } = target.getBoundingClientRect();
+    report();
+    channel.send({ tur: 'pemf.studio.sayfa', yukseklik: sent, yer: Math.max(0, Math.round(top)), boy: Math.round(boy) });
+  };
+  Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+    show(this);
+  };
+  if (android) {
+    document.addEventListener('focusin', ({ target }) => {
+      if (typesInto(target as Element)) show(target as Element);
+    });
+  }
+  // «Oyuna başla» düğmesi kedinin altındadır: süre başlayınca kedi görünür.
+  el('play-start').addEventListener('click', () => {
+    if (stage.dataset.state === 'running') show(stage);
+  });
   // Sayfalar arası geçişte hocanın `scrollTo(0, 0)` çağrısı uygulamanın sayfasını başa götürür (WebView'ın kendisi kaymaz).
   window.scrollTo = (() => channel.send({ tur: 'pemf.studio.sayfa', yukseklik: sent, basa: true })) as typeof window.scrollTo;
 }

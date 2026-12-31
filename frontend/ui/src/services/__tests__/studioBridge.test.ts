@@ -118,11 +118,22 @@ describe("saklanan kayıt, bağlantı, sayfa boyu, parmak", () => {
   });
 
   it("sayfa boyu aralık içindeyse geçer; parmak yalnız `true` ile tutar", () => {
-    expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500 })).toEqual({ kind: "page", height: 1500, toTop: false });
-    expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500, basa: true })).toEqual({ kind: "page", height: 1500, toTop: true });
+    expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500 })).toEqual({ kind: "page", height: 1500, toTop: false, show: null });
+    expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500, basa: true })).toEqual({ kind: "page", height: 1500, toTop: true, show: null });
     for (const h of [239, 12001, "1500", null]) expect(ask({ tur: "pemf.studio.sayfa", yukseklik: h })).toBeNull();
     expect(ask({ tur: "pemf.studio.dokunus", tut: true })).toEqual({ kind: "hold", held: true });
     expect(ask({ tur: "pemf.studio.dokunus", tut: 1 })).toEqual({ kind: "hold", held: false });
+  });
+
+  it("gösterilecek bölüm yalnız sayfanın içindeyse geçer; boyu yine uygulanır", () => {
+    expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500, yer: 900, boy: 48 })).toMatchObject({ height: 1500, show: { top: 900, height: 48 } });
+    for (const bad of [{ yer: -1, boy: 48 }, { yer: 12001, boy: 48 }, { yer: "900", boy: 48 }, { yer: 900 }, { yer: 900, boy: null }]) {
+      expect(ask({ tur: "pemf.studio.sayfa", yukseklik: 1500, ...bad })).toEqual({ kind: "page", height: 1500, toTop: false, show: null });
+    }
+  });
+
+  it("sayfanın yeri: yalnız `true` iç sayfadır", () => {
+    expect([true, false, 1, undefined].map((ic) => ask({ tur: "pemf.studio.konum", ic }))).toEqual([true, false, false, false].map((inner) => ({ kind: "place", inner })));
   });
 
   it("yanıt iletileri isteğin numarasını taşır", () => {

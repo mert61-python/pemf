@@ -44,9 +44,9 @@ ayrılığı KIRMIZI gösterir. Örnek kartlarındaki mT sayıları `src/i18n/up
 ## Uygulamayla konuşma
 
 Ekran sayfaya bir kez bir kanal portu verir (`pemf.ikiz.kanal`); bütün iletiler o porttan geçer. Sayfa → uygulama iletileri adı belli birkaç
-iştir (Elmer durumu / indirme / hesap, dosya kaydetme, bilimsel kaynağı açma, son çalışmaları saklama, telefon yüksekliği); uygulama her
+iştir (Elmer durumu / indirme / hesap, dosya kaydetme, bilimsel kaynağı açma, son çalışmaları saklama, telefonda sayfa boyu, gösterilecek bölüm ve geri tuşu); uygulama her
 birini kendi tarafında denetler (`frontend/ui/src/services/studioBridge.ts`). Uygulama → sayfa: bobinlerin o anki ayarı (`pemf.ikiz.durum`)
-ve sensör okuması (`pemf.ikiz.sensor`), isteklerin yanıtı (`pemf.studio.yanit`). Cihaza komut taşıyan ileti YOKTUR.
+ve sensör okuması (`pemf.ikiz.sensor`), isteklerin yanıtı (`pemf.studio.yanit`), geri tuşu (`pemf.studio.geri`). Cihaza komut taşıyan ileti YOKTUR.
 
 ## Dil
 

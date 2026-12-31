@@ -9,7 +9,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { apiDelete, apiGet, apiPost, type ApiOpts } from "@/services/apiClient";
-import { STUDIO_KEYS, STUDIO_LINKS, studioRefusal, studioReply, studioRequest, type ElmerCall } from "@/services/studioBridge";
+import { STUDIO_KEYS, STUDIO_LINKS, studioRefusal, studioReply, studioRequest, type ElmerCall, type PagePart } from "@/services/studioBridge";
 import { saveStudioFile } from "@/services/studioFiles";
 import { emitToast } from "@/services/toastBridge";
 
@@ -17,7 +17,7 @@ const STORE = "pemf.studio.";
 /** Sayfa yanıtı 30 sn bekler; isteğin iki denemesi ondan önce biter. */
 const TIMEOUT_MS = 12_000;
 
-type Page = { onHeight(height: number): void; onHold(held: boolean): void; onTop(): void };
+type Page = { onHeight(height: number): void; onHold(held: boolean): void; onTop(): void; onShow(part: PagePart): void; onPlace(inner: boolean): void };
 export type StudioReceiver = (text: unknown, reply: (text: string) => void) => void;
 
 async function elmer(no: number, call: ElmerCall): Promise<string> {
@@ -89,6 +89,10 @@ export function useStudioBridge(page: Page): StudioReceiver {
         case "page":
           pageRef.current.onHeight(request.height);
           if (request.toTop) pageRef.current.onTop();
+          if (request.show) pageRef.current.onShow(request.show);
+          return;
+        case "place":
+          pageRef.current.onPlace(request.inner);
           return;
         default:
       }

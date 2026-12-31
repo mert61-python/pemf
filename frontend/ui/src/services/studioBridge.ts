@@ -23,10 +23,13 @@ export type StudioKey = (typeof STUDIO_KEYS)[number];
 /** Android'in yerel deposu tek satırda 2 MB'tan büyüğünü geri okuyamaz. */
 export const STORED_LIMIT = 1_000_000;
 const FILE_LIMIT = 40_000_000;
+const PAGE_LIMIT = 12000;
 
 export type CatSize = { length: number; height: number; width?: number; coil: "reference" | "ring-200" };
 export type StudioFile = { name: string; mime: string; base64: boolean; data: string };
 export type ElmerCall = { method: "GET" | "POST" | "DELETE"; path: string; body?: CatSize };
+/** Sayfanın bir bölümü, sayfa başından nokta (dp) olarak. */
+export type PagePart = { top: number; height: number };
 export type StudioRequest =
   | { kind: "elmer"; no: number; call: ElmerCall }
   | { kind: "file"; no: number; file: StudioFile }
@@ -34,7 +37,9 @@ export type StudioRequest =
   | { kind: "write"; key: StudioKey; value: string }
   | { kind: "link"; id: string }
   | { kind: "hold"; held: boolean }
-  | { kind: "page"; height: number; toTop: boolean }
+  | { kind: "page"; height: number; toTop: boolean; show: PagePart | null }
+  /** Sayfa kendi ana sayfasında değil: geri tuşu önce onu oraya götürür (`STUDIO_BACK`). */
+  | { kind: "place"; inner: boolean }
   /** Tanınan işin sınır dışı ölçüsü ya da bozuk dosyası: sayfa yanıt bekler, iş yapılmaz. */
   | { kind: "refused"; no: number; why: "size" | "file" };
 
@@ -114,12 +119,17 @@ export function studioRequest(text: unknown): StudioRequest | null {
     case "pemf.studio.dokunus":
       return { kind: "hold", held: o.tut === true };
     case "pemf.studio.sayfa":
-      return within(o.yukseklik, 240, 12000) ? { kind: "page", height: o.yukseklik, toTop: o.basa === true } : null;
+      if (!within(o.yukseklik, 240, PAGE_LIMIT)) return null;
+      return { kind: "page", height: o.yukseklik, toTop: o.basa === true, show: within(o.yer, 0, PAGE_LIMIT) && within(o.boy, 0, PAGE_LIMIT) ? { top: o.yer, height: o.boy } : null };
+    case "pemf.studio.konum":
+      return { kind: "place", inner: o.ic === true };
     default:
       return null;
   }
 }
 
+/** Uygulama → sayfa: geri tuşuna basıldı (açık kayıt penceresini, voksel bölümünü kapatır ya da ana sayfaya döner). */
+export const STUDIO_BACK = JSON.stringify({ tur: "pemf.studio.geri" });
 export const studioReply = (no: number, value: unknown): string => JSON.stringify({ tur: "pemf.studio.yanit", no, tamam: true, veri: value });
 export const studioRefusal = (no: number, code: string, message: string): string =>
   JSON.stringify({ tur: "pemf.studio.yanit", no, tamam: false, kod: code, ileti: message });

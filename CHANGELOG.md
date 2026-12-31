@@ -22,6 +22,9 @@
 - Canlı seansta hangi bobinin çalıştığını ve kediye düşen alanı gösterir. Veri 3 saniye gelmezse sayfa görüntünün canlı olmadığını söyler.
 - Bobin numaraları cihazdakiyle aynı. Manyetik alanın yanında elektrik alan da seçilebilir.
 - Kedinin yüzeyi telefonda da kendi renginde çizilir; bembeyaz görünüyordu.
+- Telefonda yazı alanına girip çıkınca sayfanın üstüne (menü, 3B kedi) yeniden çıkılır; seçilen bölüm ve yazılan alan ekrana gelir.
+- Telefonun geri tuşu önce Studio'nun ana sayfasına döner; açık proje kaybolmaz.
+- Telefonda oyun başlayınca kedi ekrana gelir.
 - Dokunmatik ekranda dosya bırakma kutusu görünmez; dosya "Dosya aç…" düğmesiyle açılır.
 - Kendi kedinizin kesitini hesaplamak için isteğe bağlı Elmer programı (15 MB) sekmeden indirilir ve kaldırılır. Öteki her şey onsuz çalışır.
 - Gösterilenler hesaplanmış değerlerdir, cihaz ölçümü değildir; seans ayarı önermez. Sayfadan cihaza komut gitmez.

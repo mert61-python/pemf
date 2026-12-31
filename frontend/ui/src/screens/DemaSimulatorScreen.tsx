@@ -20,10 +20,13 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { PAGE_START, useScrollTo } from "@/context/ScrollToContext";
+import { useBackTarget } from "@/context/SubPageContext";
+import { useKeyboard } from "@/hooks/useKeyboard";
 import { useStudioBridge } from "@/hooks/useStudioBridge";
 import { useTwinBridge } from "@/hooks/useTwinBridge";
 import { liveSessionPatient } from "@/utils/liveSession";
 import { speciesKey } from "@/utils/species";
+import { STUDIO_BACK, type PagePart } from "@/services/studioBridge";
 import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/twinBridge";
 
 /** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (görünüm seçimi sekmeye her dönüşte sonradan belirmesin). */
@@ -136,7 +139,23 @@ export function DemaSimulatorScreen() {
 
   // Y812: Studio'nun istekleri (Elmer, dosya, bilimsel kaynak, saklanan iki kayıt, telefonda sayfa boyu). İkizden istek kabul edilmez.
   const scrollTo = useScrollTo();
-  const studioIstegi = useStudioBridge({ onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START) });
+  const frameRef = useRef<View>(null);
+  // Sayfa kendisi kaymaz: göstermek istediği bölümü (yazı alanı, seçilen başlık) söyler, uygulamanın sayfası oraya kayar. Yeni sayfa boyu
+  // önce yerleşsin diye çizimden sonra istenir; klavye açılınca alan daraldığı için bir kez daha bakılır.
+  const [part, setPart] = useState<PagePart | null>(null);
+  const keyboardOpen = useKeyboard().acik;
+  const showPart = useRef(() => {});
+  showPart.current = () => {
+    if (part) scrollTo({ measureInWindow: (cb) => frameRef.current?.measureInWindow((x, y, w) => cb(x, y + part.top, w, part.height)) }, { ifHidden: true });
+  };
+  useEffect(() => showPart.current(), [part]);
+  useEffect(() => { if (keyboardOpen) showPart.current(); }, [keyboardOpen]);
+  const [innerPage, setInnerPage] = useState<string | null>(null); // sayfası Studio'nun ana sayfasında olmayan çerçeve
+  const studioIstegi = useStudioBridge({
+    onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START), onShow: setPart,
+    onPlace: (inner) => setInnerPage(inner ? cerceveAnahtari : null),
+  });
+  useBackTarget(gonder !== null && innerPage === cerceveAnahtari, () => gonder?.(STUDIO_BACK));
   useEffect(() => {
     const port = kanal?.port;
     if (ikiz || !port) return undefined;
@@ -218,7 +237,7 @@ export function DemaSimulatorScreen() {
           Analiz bağlamı + aktif seans yoksa kendini render ETMEZ (bkz. EFieldBar). */}
       <EFieldBar />
 
-      <View style={[s.frame, { height: webHeight }]} testID="simulasyon-cerceve">
+      <View ref={frameRef} style={[s.frame, { height: webHeight }]} testID="simulasyon-cerceve">
         {Platform.OS === "web" ? (
           <iframe
             key={cerceveAnahtari}

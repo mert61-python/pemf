@@ -26,11 +26,12 @@ const mockScroll = jest.fn();
 jest.mock("@/context/ScrollToContext", () => ({ ...jest.requireActual("@/context/ScrollToContext"), useScrollTo: () => mockScroll }));
 
 import React from "react";
-import { StyleSheet } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { DemaSimulatorScreen } from "@/screens/DemaSimulatorScreen";
 import { PAGE_START } from "@/context/ScrollToContext";
+import { SubPageProvider, type SubPage } from "@/context/SubPageContext";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const say = (message: object) => act(async () => mockView.props.onMessage({ nativeEvent: { data: JSON.stringify(message) } }));
@@ -73,6 +74,63 @@ it("sayfa boyu uygulanır, bölüm değişince başa döner; ölçüm betiği St
   expect(height()).toBe(1400);
   expect(mockScroll.mock.calls).toEqual([[PAGE_START]]);
   expect(mockView.props.injectedJavaScript).toBeUndefined();
+  u.unmount();
+});
+
+/** İstenen bölümün penceredeki yeri: çerçevenin yeri + sayfadaki yeri. */
+function place(target: { measureInWindow: (cb: (...a: number[]) => void) => void }) {
+  const seen: number[][] = [];
+  target.measureInWindow((...a) => seen.push(a));
+  return seen[0];
+}
+
+it("KRİTİK: sayfanın gösterdiği bölüme uygulamanın sayfası kayar; klavye açılınca yeniden bakılır, kapanınca kaymaz", async () => {
+  const keyboard: Record<string, (e: object) => void> = {};
+  jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, f: (e: object) => void) => {
+    keyboard[name.replace("Did", "Will")] = f; // iOS olayı «Will», Android «Did»
+    return { remove: () => {} };
+  }) as never);
+  const measured = jest.spyOn(View.prototype as unknown as { measureInWindow: (cb: (...a: number[]) => void) => void }, "measureInWindow")
+    .mockImplementation((cb) => cb(10, -300, 360, 2500));
+  const u = await open();
+  await act(async () => keyboard.keyboardWillShow({ endCoordinates: { height: 300 } }));
+  expect(mockScroll).not.toHaveBeenCalled(); // gösterilecek bölüm yokken klavye sayfayı oynatmaz
+  await act(async () => keyboard.keyboardWillHide({}));
+  await say({ tur: "pemf.studio.sayfa", yukseklik: 2500, yer: 1200, boy: 48 });
+  expect(mockScroll).toHaveBeenCalledTimes(1);
+  expect(mockScroll.mock.lastCall?.[1]).toEqual({ ifHidden: true });
+  expect(place(mockScroll.mock.lastCall?.[0])).toEqual([10, 900, 360, 48]);
+  await act(async () => keyboard.keyboardWillShow({ endCoordinates: { height: 300 } }));
+  expect(mockScroll).toHaveBeenCalledTimes(2);
+  await act(async () => keyboard.keyboardWillHide({}));
+  expect(mockScroll).toHaveBeenCalledTimes(2);
+  await say({ tur: "pemf.studio.sayfa", yukseklik: 2500, yer: 1200, boy: 48 }); // aynı alan yeniden istenince yeniden gösterilir
+  expect(mockScroll).toHaveBeenCalledTimes(3);
+  measured.mockRestore();
+  u.unmount();
+});
+
+it("KRİTİK: Studio ana sayfasında değilken geri tuşu sayfaya gider; ana sayfadayken ve sayfa yenilenince uygulamanındır", async () => {
+  let target: SubPage | null = null;
+  const u = render(<SubPageProvider value={(p) => { target = p; }}><DemaSimulatorScreen /></SubPageProvider>);
+  const back = () => target as SubPage | null;
+  await act(async () => mockView.props.onLoadEnd());
+  await say(HELLO);
+  expect(back()).toBeNull();
+  await say({ tur: "pemf.studio.konum", ic: true });
+  expect(back()?.title).toBeNull(); // üst çubuk değişmez
+  mockView.sent.length = 0;
+  act(() => back()?.onBack());
+  expect(mockView.sent.map((m) => JSON.parse(m))).toEqual([{ tur: "pemf.studio.geri" }]);
+  await say({ tur: "pemf.studio.konum", ic: false });
+  expect(back()).toBeNull();
+  await say({ tur: "pemf.studio.konum", ic: true });
+  act(() => mockView.props.onError());
+  await act(async () => fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))));
+  expect(back()).toBeNull();
+  act(() => mockView.props.onLoadEnd());
+  await say(HELLO);
+  expect(back()).toBeNull(); // yeni sayfa ana sayfadan başlar
   u.unmount();
 });
 

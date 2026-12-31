@@ -3,7 +3,7 @@
  * sunucuya erişemez. İlk iş `pemf.ikiz.hazir` der; web'de uygulama yalnız bu belgeye bir MessageChannel portu verir ve iki yön de o
  * porttan akar. Telefonda port yoktur: iletiler WebView köprüsünden gelir gider.
  *
- * Studio → uygulama: `pemf.studio.elmer`, `.dosya`, `.baglanti`, `.depo`, `.dokunus`, `.sayfa`. Cihaza komut taşıyan ileti YOKTUR.
+ * Studio → uygulama: `pemf.studio.elmer`, `.dosya`, `.baglanti`, `.depo`, `.dokunus`, `.sayfa`, `.konum`. Cihaza komut taşıyan ileti YOKTUR.
  */
 export type Message = { tur: string; [key: string]: unknown };
 type Reply = { tamam: boolean; veri?: unknown; kod?: unknown; ileti?: unknown };
