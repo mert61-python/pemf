@@ -484,6 +484,41 @@ def test_KRITIK_V4_kesinti_yalniz_STOPtan_SONRA_okunur(duzen, yol):
     assert okumalar and min(okumalar) >= 1, "kesinti STOP'tan önce okundu"
 
 
+@pytest.mark.parametrize("yol", [y for y in KAPANIS_YOLLARI if y != "ai_devralma"])
+def test_KARSIT_V4_kart_durdurmadan_SONRA_keserse_kesinti_SAYILMAZ(duzen, monkeypatch, yol):
+    """STOP yazılamadı ve kapanış uzadı: kart, durdurma isteğinden sonra ama kayıt kapanmadan önce kendisi kesti → olağan durdurma."""
+    d, kesti, kosu_bitisleri = duzen, [], []
+
+    def _stop_gitmedi(*_a, **_k):
+        an = time.monotonic()
+        while time.monotonic() <= an:  # saatin sonraki adımı (≤ 16 ms): kesme durdurma isteğiyle aynı ana düşmesin
+            pass
+        kesti.append(time.monotonic())
+        return True
+
+    d.hw.stop_all_coils = d.hw.update_coil = _stop_gitmedi
+    d.hw.core.kart_kesintisi = lambda _bas: (kesti[0], UYKU_SN) if kesti else None
+    gercek = d.api._finish_coil_run
+    monkeypatch.setattr(
+        d.api, "_finish_coil_run", lambda c, **k: (kosu_bitisleri.append(k.get("bitis_mono")), gercek(c, **k))[1]
+    )
+    satir, _sure, _kosu = _yoldan_kapat(d, yol, [(True, 0.4)])
+    assert kesti and set(kosu_bitisleri) <= {None}, "bobin koşusu durdurmadan sonraki kesmeye bağlandı"
+    assert (satir["session_status"], satir["durdurma_nedeni"]) == KAPANIS_YOLLARI[yol][2]
+    if yol == "sure_bekcisi_olaysiz":
+        assert any("tamamlandı" in m for m, _t in d.bildirimler), "süresi dolan seansın haberi kayboldu"
+
+
+def test_KRITIK_V4_kesme_olayinin_bildirdigi_an_ortak_okuma_BOS_olsa_da_KORUNUR(duzen):
+    """USB kopuşu canlılık kesiğini kaldırınca okuma boş döner; seansın ve seans dışı bobinin kaydı yine olayın verdiği anda biter."""
+    d = duzen
+    d.hw.core.kart_kesintisi = lambda _bas: None
+    with d.api._session_lock:
+        d.api._active_session["kart_surus_bitti_mono"] = d.bas + 4.5
+    _satir, sure, kosu = _yoldan_kapat(d, "acil_durdur", [(True, 0.4)], bobin=2)
+    assert sure == pytest.approx(4.5, abs=0.5) and kosu == pytest.approx(4.5, abs=0.5)
+
+
 @pytest.mark.parametrize("dakika", [1, 5])
 @pytest.mark.parametrize(
     "sira",
