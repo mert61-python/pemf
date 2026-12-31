@@ -39,6 +39,8 @@ jest.mock("@/screens/WelcomeScreen", () => ({
     return <T onPress={() => setUserMode("veterinarian")}>Veteriner seç</T>;
   },
 }));
+const mockInvites = jest.fn(async () => [{ id: "i1", clinic: "Mavi Klinik", role: "technician", leaves: null }]);
+jest.mock("@/services/clinicTeam", () => ({ ...jest.requireActual("@/services/clinicTeam"), readMyInvites: () => mockInvites() }));
 jest.mock("@/screens/AuthScreen", () => ({ AuthScreen: () => null }));
 
 import { AuthGate } from "@/PemfApp";
@@ -47,6 +49,20 @@ import { give, Rights } from "@/context/__tests__/accessRig";
 import { lockOf } from "@/services/__tests__/accessBody";
 
 const settle = () => act(async () => {});
+beforeEach(() => { mockDrawn.length = 0; });
+
+it("KRİTİK: klinik çağrısı kartı açılış ekranında çıkar, başka ekranda çizilmez; kilit kapalıyken sorulmaz", async () => {
+  const u = render(<Rights><ToastProvider><AuthGate /></ToastProvider></Rights>);
+  fireEvent.press(u.getByText("Veteriner seç"));
+  await settle();
+  expect([mockInvites.mock.calls.length, u.queryByTestId("klinik-cagrisi")]).toEqual([0, null]);
+  give({});
+  await settle();
+  expect(u.getByTestId("klinik-cagrisi")).toBeTruthy();
+  fireEvent.press(u.getByText("simülasyona git"));
+  await settle();
+  expect(u.queryByTestId("klinik-cagrisi")).toBeNull();
+});
 
 it("KRİTİK: kilitliyken bağlantı ana ekranda bırakır ve nedeni yazar; hak gelince aynı bağlantı açar; açık ekran kapanınca ana ekrana döner", async () => {
   const u = render(<Rights><ToastProvider><AuthGate /><Text>kök</Text></ToastProvider></Rights>);

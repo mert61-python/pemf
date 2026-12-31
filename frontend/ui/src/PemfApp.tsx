@@ -22,6 +22,7 @@ import { AccessProvider } from "@/context/AccessContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
 import { LaunchNoticeRow } from "@/components/ui/LaunchNotice";
+import { ClinicInvites } from "@/components/domain/team/ClinicInvites";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/lazyScreens";
@@ -96,6 +97,7 @@ function LaunchNotices({ visible }: { visible: boolean }) {
   return (
     <LaunchNoticeRow>
       <RecoveryCodeBanner visible={visible} klavyeAcik={keyboardOpen} />
+      <ClinicInvites visible={visible} />
       <IlkAcilisSirasi visible={visible} />
     </LaunchNoticeRow>
   );

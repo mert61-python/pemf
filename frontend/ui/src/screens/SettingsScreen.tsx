@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { StyleSheet, Text, View, Platform } from "react-native";
 import {
   Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, KeyRound, Languages, Link2, LogOut, PawPrint, Pencil,
-  LayoutGrid, RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, UserX, Wifi, Wrench,
+  LayoutGrid, RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, UsersRound, UserX, Wifi, Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
@@ -59,6 +59,7 @@ import {
 } from "@/services/dataMove";
 import { useTranslation } from "react-i18next";
 import { MyModulesPanel, useModuleCount } from "@/components/domain/MyModulesPanel";
+import { MyTeamPanel } from "@/components/domain/team/MyTeamPanel";
 import { DevModulesCard } from "@/components/domain/DevModulesCard";
 import { TwinCameraCard } from "@/components/domain/TwinCameraCard";
 import { SettingsSections } from "@/components/domain/SettingsSections";
@@ -671,7 +672,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // SHP-22 (D:G6a2): "Bildirimler" yalnız bildirim gösterebilen kurulumda (Android uygulaması) ve bu profil bir bildirim alıyorsa.
   const bildirimVar = expoBildirimModulu() !== null && bildirimSatirlari(profilKipi).length > 0;
   const access = useAccess();
-  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: bildirimVar, cihazEkrani, moduller: access.on });
+  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: bildirimVar, cihazEkrani, moduller: access.on, ekip: access.view?.permissions.includes("team.manage") });
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   // Telefonda seçim yoksa liste (`null`); bilgisayarda yandaki bölümler (dil, hakkında) sekme değildir.
   const secilebilir = bolumler.filter((b): b is Exclude<AyarBolumu, "hayvanlarim"> => b !== "hayvanlarim" && (d.phone || !yandaMi(b)));
@@ -702,7 +703,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
     hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
-    moduller: t("ayarlar.bolum.moduller"),
+    moduller: t("ayarlar.bolum.moduller"), ekip: t("ayarlar.bolum.ekip"),
   } as const;
   const bolumEtiketi = (b: AyarBolumu): string =>
     b === "hesap" ? (isResearcher ? t("ayarlar.bolum.hesapKurum") : isExpert ? t("ayarlar.bolum.hesapKlinik") : t("ayarlar.bolum.hesabim"))
@@ -729,6 +730,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const degerler: Partial<Record<AyarBolumu, string>> = {
     hesap: kayitliAd || session?.email || undefined,
     moduller: useModuleCount(),
+    ekip: access.view?.clinic?.name,
     baglanti: deviceStateText(t, cihazDurumu),
     bildirimler: izin === null ? undefined : izin === "verildi" ? t("ayarlar.deger.acik") : izin === "sorulmadi" ? t("bildirim.izin.dugme") : t("ayarlar.deger.kapali"),
     dil: i18n.language === "en" ? t("ayarlar.dil.secenekEn") : t("ayarlar.dil.secenekTr"),
@@ -1149,6 +1151,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const ICERIK: Record<Exclude<AyarBolumu, "hayvanlarim">, () => ReactNode> = {
     hesap: hesapBolumu,
     moduller: () => <MyModulesPanel />,
+    ekip: () => <MyTeamPanel />,
     baglanti: baglantiBolumu,
     bildirimler: () => (
       <>
@@ -1197,7 +1200,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 }
 
 const SIMGE: Record<AyarBolumu, ReactNode> = {
-  hesap: <UserCog />, moduller: <LayoutGrid />, baglanti: <Link2 />, hayvanlarim: <PawPrint />, bildirimler: <Bell />, dil: <Languages />, yedek: <Archive />, hakkinda: <Info />, servis: <Wrench />,
+  hesap: <UserCog />, moduller: <LayoutGrid />, ekip: <UsersRound />, baglanti: <Link2 />, hayvanlarim: <PawPrint />, bildirimler: <Bell />, dil: <Languages />, yedek: <Archive />, hakkinda: <Info />, servis: <Wrench />,
 };
 /** Bilgisayarda dil ve hakkında ayrı bölüm değildir, hep sağ sütunda durur (tasarım s. 63–64). */
 const yandaMi = (b: AyarBolumu): b is "dil" | "hakkinda" => b === "dil" || b === "hakkinda";

@@ -8,12 +8,13 @@ const mockPost = jest.fn();
 jest.mock("@/services/apiClient", () => ({ apiGet: (p: string) => mockGet(p), apiPost: (...a: unknown[]) => mockPost(...a), platformAlert: jest.fn(), platformConfirm: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn(() => "") }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(async () => true), discoverBackend: jest.fn(() => new Promise(() => {})) }));
-jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
+jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn(), supabaseAuth: { rpc: () => new Promise(() => undefined) } }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 let mockMode: string | null = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), userMode: mockMode, isExpert: mockMode === "veterinarian", isResearcher: mockMode === "researcher" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+jest.mock("@/hooks/useNetworkReachability", () => ({ useNetworkReachability: () => undefined }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 
 import React from "react";
@@ -36,6 +37,24 @@ it.each(["veterinarian", "researcher", "pet_owner", null])("kilit kapalıyken (%
   expect(mockGet.mock.calls.concat(mockPost.mock.calls).filter(([p]) => String(p).startsWith("/access"))).toEqual([]);
   give({});
   expect(sections(u)).toContain("moduller");
+});
+
+it("«Ekibim» yalnız ekip yönetme izni olanda; ev sahibi profilinde hiç yok; altında kliniğin adı yazar", async () => {
+  const u = await draw();
+  give({ role: "veterinarian" });
+  expect(sections(u)).not.toContain("ekip");
+  give({ role: "clinic_admin" });
+  expect(sections(u)).toContain("ekip");
+  expect(u.getByText("Örnek Klinik")).toBeTruthy();
+  await act(async () => { fireEvent.press(u.getByTestId("ayar-bolum-ekip")); });
+  expect(u.getByTestId("ekip-bekleniyor")).toBeTruthy();
+  give({ role: "veterinarian" });
+  expect([u.queryByTestId("ekip-bekleniyor"), sections(u).includes("hesap")]).toEqual([null, true]);
+  u.unmount();
+  mockMode = "pet_owner";
+  const owner = await draw();
+  give({ role: "clinic_admin" });
+  expect(sections(owner)).not.toContain("ekip");
 });
 
 it("telefonda satırın altında kaç modülün açık olduğu yazar; dokununca bölüm açılır, kilit kapanınca listeye dönülür", async () => {
