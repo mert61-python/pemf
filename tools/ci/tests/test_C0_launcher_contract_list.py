@@ -130,12 +130,20 @@ _R244_BASLATICI = {
     "launcher/app/ui/logo.png",  # TG2d: üst şeridin ve "Hakkında"nın logosu (uygulama simgesinin 128 px'i)
 }
 
+#: 2.4.5 #V1: Tauri'nin her derlemede yazdığı izin şeması (kullanılabilecek izinlerin listesi). Yetki VERMEZ: yetkiler `capabilities` klasöründen
+#: gelir, o klasör yok (`capabilities.json` = `{}`). Eski kalırsa derleme ağacı kirletir, yayın derlemesi durur.
+_R245_SEMA = {
+    f"launcher/app/gen/schemas/{ad}.json": "#V1: kilitteki Tauri 2.12.7'nin ürettiği izin şeması (ikiliye yetki eklemez)"
+    for ad in ("acl-manifests", "capabilities", "desktop-schema", "windows-schema")
+}
+
 #: R245 (istem 147 · 2.4.5): yayındaki 2.4.4'ten sonra ilk kez KODU değişen / gelen başlatıcı dosyaları (ötekiler yukarıdaki listelerde) — DAR.
 _R245_BASLATICI = {
     "launcher/core/src/backend_watch.rs",  # #41 (yeni): beklenmedik kapanan arka ucu sınırlı sayıda yeniden açan bekçi
     "launcher/core/src/offline_account.rs",  # #40 (yeni): internetsiz açılan hesabın yerel doğrulama kaydı
     "launcher/core/src/retired_models.json",  # #56 (yeni): eski sürümlerin silinebilecek model dosyaları (ad, boyut, özet)
     "launcher/core/src/secret_store.rs",  # #40: DPAPI yardımcıları çekirdek içinden kullanılır (yalnız görünürlük)
+    *_R245_SEMA,
 }
 
 #: Aşağıdaki "yalnız yorum" / "yalnız ad" izinlerinden 2.4.5'te ÇIKANLAR: kodları değişti, gerekçeleri `_R245_KENDI_TABANINDAN`da. Kapalı
@@ -221,6 +229,13 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     )
     disarida = [s for s in degisen if not s.startswith(_TEST_KOKLERI) and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
+
+
+def test_KRITIK_V1_izin_semasi_YETKI_vermez():
+    """Şema dosyaları listede olduğu için başlatıcıya yetki ekleyen değişiklik onların arkasına saklanamasın."""
+    app = KOK / "launcher" / "app"
+    assert json.loads((app / "gen" / "schemas" / "capabilities.json").read_text(encoding="utf-8")) == {}
+    assert not (app / "capabilities").exists(), "yetki dosyası eklendi: gerekçesiyle dar listeye yaz"
 
 
 #: INC-C-25 (R4a-2 R4a2-TD-3): yukarıdaki kapı 1.9.54'ten beri BİRİKİMLİ (listelerin birleşimi) — 2.4.3'te değişen dosyaların hepsi önceki
@@ -318,6 +333,7 @@ _R245_KENDI_TABANINDAN = {
     "launcher/Cargo.lock": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/README.md": "BAYATLAMA: yeni modüller ve komutlar (belge)",
+    **_R245_SEMA,
 }
 
 
