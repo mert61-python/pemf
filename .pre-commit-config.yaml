@@ -21,7 +21,9 @@ repos:
       - id: end-of-file-fixer
         # ⚠️ Model artefaktlarina DOKUNMA: `.onnx`/`.pkl` ikili, `best_model.txt` ise uretici
         # betigin yazdigi tek satirlik cikti. Sonuna newline eklemek zararsiz ama gereksiz gurultu.
-        exclude: '^(assets/models/ai_models|firmware/stm32_pemf|frontend/dema-simulator/upstream)/'
+        # launcher/app/gen/schemas: Tauri derlemede sonunda satir OLMADAN uretir; eklenirse her derleme agaci kirletir, yayin derlemesi ve
+        # mutasyon kapisi durur.
+        exclude: '^(assets/models/ai_models|firmware/stm32_pemf|frontend/dema-simulator/upstream|launcher/app/gen/schemas)/'
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=2048]
