@@ -20,7 +20,7 @@ import time
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
-from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import DUZENEK_SN, bekle, en_kisa
 
 ASILI_SN = 10.0  # yanıt takılan bağlantıyı beklerse bu kadar sürer; beklemiyorsa test yanıt gelince bırakır
 
@@ -43,7 +43,7 @@ def o(monkeypatch, tmp_path):
 def _asili_kok(o, monkeypatch, tmp_path):
     """Veri kökü `tmp/asili`: oradaki her `sqlite3.connect` `birak` verilene dek takılır ve G/Ç hatası verir (öteki DB'ler — ACİL DURDUR yolu
     dahil — gerçek bağlantıyla sürer). `n` takılan, `biten` takılması sona eren çağrıları sayar: yanıt geldiğinde `biten` 0 ise yanıt
-    takılan bağlantıyı BEKLEMEDİ. Saniye karşılaştırılmaz (dolu makinede yalancı kırmızı)."""
+    takılan bağlantıyı BEKLEMEDİ. `yeniden()` sonraki deneme için takılmayı baştan kurar."""
     kok = tmp_path / "asili"
     kok.mkdir()
     orj = sqlite3.connect
@@ -61,6 +61,13 @@ def _asili_kok(o, monkeypatch, tmp_path):
 
     monkeypatch.setattr(sqlite3, "connect", _connect)
     monkeypatch.setattr(o.api, "_app_data_dir", lambda: kok)
+
+    def _yeniden():
+        sayac.update(n=0, biten=0)
+        sayac["birak"].clear()
+        sayac["bitti"].clear()
+
+    sayac["yeniden"] = _yeniden
     return sayac
 
 
@@ -79,22 +86,30 @@ def test_KRITIK_saglik_ve_recovery_yoklamalari_ASILI_DBde_beklerken_ACIL_DURDUR_
     async def _s():
         async with _istemci(o) as c:
             cagri = o.hc.stop_all_cagri
+            t0 = time.monotonic()  # ⚠️ istekler kuyruğa girmeden ÖNCE (Ö.4-Y8 kapısının dersi)
             yoklamalar = [asyncio.create_task(c.get("/api/health")) for _ in range(10)]
             yoklamalar += [asyncio.create_task(c.get("/api/system/recovery-status")) for _ in range(3)]
             acil = asyncio.create_task(c.post("/api/hardware/emergency_stop"))
             r = await acil
+            sure = time.monotonic() - t0
             beklenen, stop = sayac["biten"], o.hc.stop_all_cagri - cagri
             sayac["birak"].set()
             for t in yoklamalar:
                 await t
-            return r, beklenen, stop
+            return r, sure, beklenen, stop
 
-    r, beklenen, stop = asyncio.run(_s())
-    sayac["bitti"].wait(DUZENEK_SN)
-    assert sayac["n"] >= 1, "aparat: asılı bağlantı hiç denenmedi (uç DB'ye dokunmadı mı?)"
-    assert r.status_code == 200 and stop >= 1, f"ACİL DURDUR çalışmadı: {r.status_code} stop={stop}"
-    assert beklenen == 0, (
-        "ACİL DURDUR yanıtı, sağlık / recovery-status yoklamalarının takıldığı veritabanını bekledi (Ö.4-Y8)"
+    def _dene():
+        sayac["yeniden"]()
+        r, sure, beklenen, stop = asyncio.run(_s())
+        sayac["bitti"].wait(DUZENEK_SN)
+        assert sayac["n"] >= 1, "aparat: asılı bağlantı hiç denenmedi (uç DB'ye dokunmadı mı?)"
+        assert r.status_code == 200 and stop >= 1, f"ACİL DURDUR çalışmadı: {r.status_code} stop={stop}"
+        assert beklenen == 0, "ACİL DURDUR yanıtı, yoklamaların takıldığı veritabanını bekledi (Ö.4-Y8)"
+        return sure
+
+    sure = en_kisa(_dene, 1.0, 3)
+    assert sure < 1.0, (
+        f"sağlık / recovery-status yoklamaları asılı DB'de beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
     )
 
 
@@ -119,22 +134,31 @@ def test_KRITIK_saglik_ASILI_DBde_SURE_SINIRLI_ve_TEK_UCUS(o, monkeypatch, tmp_p
 
     async def _s():
         async with _istemci(o) as c:
+            t0 = time.monotonic()
             yanitlar = await asyncio.gather(*[c.get("/api/health") for _ in range(10)])
-            beklenen = sayac["biten"]
+            sure, beklenen = time.monotonic() - t0, sayac["biten"]
             sayac["birak"].set()
-            return yanitlar, beklenen
+            return yanitlar, sure, beklenen
 
-    yanitlar, beklenen = asyncio.run(_s())
-    sayac["bitti"].wait(DUZENEK_SN)
-    assert all(y.status_code == 200 for y in yanitlar)
-    assert sayac["n"] >= 1 and beklenen == 0, "sağlık yoklaması asılı DB sorgusunu bekledi"
-    assert sorgu["n"] == 1, (
-        f"asılı DB sağlık sorgusu {sorgu['n']} kez başladı — tek-uçuş yok (iş parçacığı / havuz tükenir)"
-    )
-    g = yanitlar[0].json()
-    assert g["dbReady"] is None and "yanıt vermiyor" in (g["dbSebep"] or ""), (
-        f"asılı DB'de sağlık 'bilinmiyor' (null + neden) demiyor: {g.get('dbReady')!r} {g.get('dbSebep')!r}"
-    )
+    def _dene():
+        sayac["yeniden"]()
+        sorgu["n"] = 0
+        yanitlar, sure, beklenen = asyncio.run(_s())
+        sayac["bitti"].wait(DUZENEK_SN)
+        assert bekle(lambda: sr._saglik_db_ucusta[1].done()), "aparat: önceki sorgu bitmedi"
+        assert all(y.status_code == 200 for y in yanitlar)
+        assert sayac["n"] >= 1 and beklenen == 0, "sağlık yoklaması asılı DB sorgusunu bekledi"
+        assert sorgu["n"] == 1, (
+            f"asılı DB sağlık sorgusu {sorgu['n']} kez başladı — tek-uçuş yok (iş parçacığı / havuz tükenir)"
+        )
+        g = yanitlar[0].json()
+        assert g["dbReady"] is None and "yanıt vermiyor" in (g["dbSebep"] or ""), (
+            f"asılı DB'de sağlık 'bilinmiyor' (null + neden) demiyor: {g.get('dbReady')!r} {g.get('dbSebep')!r}"
+        )
+        return sure
+
+    sure = en_kisa(_dene, 3.5, 3)
+    assert sure < 3.5, f"sağlık yoklaması kendi 2,5 sn'lik sınırında dönmedi ({sure:.2f} sn)"
 
 
 def test_KARSIT_saglikli_DBde_saglik_GERCEK_durumu_soyler(o):

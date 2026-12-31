@@ -21,7 +21,7 @@ import time
 
 import pytest
 
-from pemf_testkit.time_limit import DUZENEK_SN, bekle
+from pemf_testkit.time_limit import DUZENEK_SN, bekle, en_kisa
 
 MODUL = {"kimlik": "ornek", "sinirlar": {"frekans_hz": [1, 500]}}
 
@@ -168,9 +168,13 @@ def test_KRITIK_GA_B2_acil_durdur_hepsi_PARALEL_BUTCE_ve_TEKIL(y, monkeypatch):
     assert y.acil_durdur_hepsi() == [{"kimlik": "ornek", "onay": True}]
     s = _SahteSurec.ornekler[-1]
     s.acil_durdur = lambda: time.sleep(5) or True  # takılan iletim
-    t0 = time.perf_counter()
-    assert y.acil_durdur_hepsi() == []  # bütçe doldu → beklemeden döner
-    assert time.perf_counter() - t0 < module_manager.ISLEM_ZAMAN_ASIMI_S  # takılan iletim 5 sn sürüyor
+
+    def _dene():
+        t0 = time.perf_counter()
+        assert y.acil_durdur_hepsi() == []  # bütçe doldu → beklemeden döner
+        return time.perf_counter() - t0
+
+    assert en_kisa(_dene, 0.2) < 0.2
     s.canli_mi = False
     assert y.acil_durdur_hepsi() == []
     assert module_manager.yonetici() is module_manager.yonetici()
@@ -258,16 +262,20 @@ def test_KRITIK_GA_B1_surec_istemcisi_YANIT_ESLEME_OLUM_ve_ACIL(tmp_path):
 
 
 def test_KRITIK_GA_B1_surec_istemcisi_ACIL_onaysiz_OLDURUR_yazim_hatasi_TAKILMAZ(tmp_path):
-    from pemf_backend.modules.module_manager import ACIL_DONUS_S, ISLEM_ZAMAN_ASIMI_S, ModulSureci
+    from pemf_backend.modules.module_manager import ModulSureci
 
-    assert ACIL_DONUS_S <= 0.05  # sözleşme; ölçülen süre dolu makinede uzar, olağan komut sınırına (2 sn) varmaz
-    p = _Popen(lambda i: None)  # hiç yanıtlamaz
-    s = ModulSureci(tmp_path, baslatici=lambda k: p)
-    s.baslat()
-    t0 = time.perf_counter()
-    assert s.acil_durdur() is False
-    assert time.perf_counter() - t0 < ISLEM_ZAMAN_ASIMI_S and p.oldurulme == 1
-    s.oldur()  # ölüye öldürme zararsız
+    def _dene():
+        p = _Popen(lambda i: None)  # hiç yanıtlamaz
+        s = ModulSureci(tmp_path, baslatici=lambda k: p)
+        s.baslat()
+        t0 = time.perf_counter()
+        assert s.acil_durdur() is False
+        sure = time.perf_counter() - t0
+        assert p.oldurulme == 1
+        s.oldur()  # ölüye öldürme zararsız
+        return sure
+
+    assert en_kisa(_dene, 0.2) < 0.2
     p2 = _Popen(lambda i: {"tamam": False})
     s2 = ModulSureci(tmp_path, baslatici=lambda k: p2)
     s2.baslat()
