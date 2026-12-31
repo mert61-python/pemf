@@ -783,6 +783,11 @@
    "eksik": 0,
    "neden": "2.4.5 #41: bilinçli durdurmanın ilk adımı (süreç + bekçi aynı kilitte); `KRITIK_245_41_*` davranış testli."
   },
+  "diskteki_cikisi_uygula": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #U2: sunucu çöktüyse çıkışın diskteki izini uygular (kök ENJEKTE); davranış testli."
+  },
   "arka_uc_bekcisi_turu": {
    "sinif": "K",
    "eksik": 0,

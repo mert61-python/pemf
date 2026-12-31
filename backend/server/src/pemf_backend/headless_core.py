@@ -234,6 +234,13 @@ def db_acilis_metni(tur: str, ad: str, hata: str = "", dil: str | None = None) -
     return ceviri.t("sistem.db.acilamadi", dil=dil, ad=adi, hata=hata)
 
 
+def _kesinti_verisi(bekci) -> dict:
+    """Olay yükü: DY-3 kayıt süresi kartın sürdüğü ana dek · SHP-21 uyku / donma ayrımı. `kart_kesintisi`nden okunur: kopuş ya da STOP kesiği
+    bu sırada kaldırsa da an kaybolmaz (`surus_bitti_mono` boşalır, kayıt uykuyu da sürüş sayardı)."""
+    bitti, bosluk = bekci.kart_kesintisi() or (None, bekci.son_bosluk_s)
+    return {"surus_bitti_mono": bitti, "bosluk_ms": int(round(bosluk * 1000))}
+
+
 class HeadlessCore:
     """Qt-free backend core for STM32 communication and shared services."""
 
@@ -1423,21 +1430,7 @@ class HeadlessCore:
             return
 
         if "Watchdog Timeout" in decoded:
-            # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
-            bekci = getattr(self, "_canlilik_bekcisi", None)
-            if bekci is None or bekci.kart_watchdog(
-                max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
-            ):
-                veri = {"message": decoded}
-                if bekci is not None:
-                    veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
-                    veri["bosluk_ms"] = int(round(bekci.son_bosluk_s * 1000))  # SHP-21: uyku / donma ayrımı
-                self._publish_event(
-                    "hardware.stm.watchdog_timeout",
-                    veri,
-                    priority=EventPriority.CRITICAL,
-                )
-            self._tum_bobinleri_sifirla_yayinla()
+            self._kart_kesmesini_isle({"message": decoded})
             return
 
         if "STM_EVT" in decoded:
@@ -1462,8 +1455,37 @@ class HeadlessCore:
                 priority=EventPriority.HIGH,
             )
 
+    def _kart_kesmesini_isle(self, veri: dict) -> None:
+        """Kart sürüşü kesti (kendi satırı ya da süre bekçisinin gördüğü boşluk) → watchdog olayı, kesinti başına TEK kez."""
+        # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        if bekci is None or bekci.kart_watchdog(
+            max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
+        ):
+            if bekci is not None:
+                veri |= _kesinti_verisi(bekci)
+            self._publish_event(
+                "hardware.stm.watchdog_timeout",
+                veri,
+                priority=EventPriority.CRITICAL,
+            )
+        self._tum_bobinleri_sifirla_yayinla()
+
+    def kart_kesintisi(self, seans_basi: float) -> tuple[float, float] | None:
+        """S-U.1: bu seansta sürüşü kart kestiyse (kestiği an, boşluk sn)."""
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        kesinti = bekci.kart_kesintisi() if bekci is not None else None
+        return kesinti if kesinti is not None and kesinti[0] >= seans_basi else None
+
+    def kart_kesintisi_varsa_bildir(self, seans_basi: float) -> bool:
+        """S-U.1 (süre bekçisi): kart sürüşü bu seansta kestiyse (uyku / donma) kesme olayını işler. Dönen: kesinti var mı."""
+        if self.kart_kesintisi(seans_basi) is None:
+            return False
+        self._kart_kesmesini_isle({"kaynak": "sure_bekcisi"})
+        return True
+
     def _canlilik_kesigini_isle(self, conn, bekci) -> bool:
-        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
+        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı (P-5: ya da yazımı geç bitti) → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
         durmamış olabilir), operatöre / günlüğe söyle, kartın watchdog'uyla AYNI olay zinciri (bu kesik için tek kez).
         Dönen: STOP porta yazıldı mı. INC-D-26 (GY-1): False ise çağıran bağlantıyı ana yazım yolundaki gibi DÜŞÜRÜR — kesik
         sürerken her RUN atlandığı için porta yazım denenmez, ölü tutamak (uyku sonrası USB) başka türlü fark edilmezdi."""
@@ -1481,7 +1503,7 @@ class HeadlessCore:
                 "[DY-1] STOP yazilamadi: %s", exc, logger=self.logger, seviye=logging.WARNING, exc_info=False
             )
         dongu_hatasini_bildir(
-            "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> bobini yeniden acacak paket YAZILMADI; STOP + mandal",
+            "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> eski surus surdurulmuyor; STOP + mandal",
             bosluk_ms,
             int(bekci.esik_s * 1000),
             logger=self.logger,
@@ -1491,7 +1513,7 @@ class HeadlessCore:
         if bekci.olay_yayinlanacak_mi():
             self._publish_event(
                 "hardware.stm.watchdog_timeout",
-                {"kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms, "surus_bitti_mono": bekci.surus_bitti_mono},
+                {"kaynak": "uygulama_canlilik"} | _kesinti_verisi(bekci),
                 priority=EventPriority.CRITICAL,
             )
             self._tum_bobinleri_sifirla_yayinla()
@@ -1883,7 +1905,10 @@ class HeadlessCore:
                         # D1.55: yazım izi — E-stop "STOP porta YAZILDI" bilgisini buradan okur
                         # (`hw_stop_yazildi_bekle`). `else`: izin kendisi yazım hatası sayılmaz.
                         self._hw_yazimi_kaydet(stm_msg, getattr(payload_tuple, "sira", 0))
-                        self._canlilik_olcusu(bekci.yazildi(_run, _sira, _yaz_conn), bekci)
+                        self._canlilik_olcusu(bekci.yazildi(_run, _sira, _yaz_conn, self._hw_kuyruk_azami_sira), bekci)
+                        # P-5: yazım SÜRERKEN donma / uyku (ya da kartın kesme satırı) → bu RUN bobini yeniden açtı: ardından hemen STOP.
+                        if _run and bekci.kesik and not self._canlilik_kesigini_isle(_yaz_conn, bekci):
+                            _baglantiyi_dusur(_yaz_conn)
 
                 if udp_sock and udp_pkt:
                     try:

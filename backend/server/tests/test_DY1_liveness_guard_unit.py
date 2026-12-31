@@ -55,6 +55,28 @@ def test_esik_firmware_olu_adamindan_KISA_keep_alive_ikilisinden_UZUN():
     assert m.UYARI_S < m.ESIK_S
 
 
+def test_KRITIK_P5_gec_biten_RUN_yazimi_kesik_kurar_STOP_yazimi_KURMAZ(cb):
+    """2.4.5 P-5: karar "yaz" dedi, yazım donma / uyku yüzünden kart kestikten SONRA bitti → kesik; kuyrukta bekleyen bayat paketler de
+    (GY-2) yazılmaz, arkadan gelen eski STOP kesiği kaldırmaz. Geç biten STOP bobini açmaz → kesik kurmaz (seans bugünkü yolla biter)."""
+    b, c = cb.CanlilikBekcisi(), object()
+    b.yazildi(True, 1, c)
+    assert b.karar(True, 2, c, lambda: 5) == cb.YAZ
+    cb.saat["t"] += 60.0
+    b.yazildi(True, 2, c, lambda: 5)
+    assert b.kesik and b.kesik_sira == 5 and b.son_bosluk_s == pytest.approx(60.0)
+    assert b.surus_bitti_mono == pytest.approx(101.5), "kart 1,5 sn'de kesti; sürüş o anda bitti"
+    b.yazildi(False, 4, c)
+    assert b.kesik and b.karar(True, 5, c) == cb.ATLA, "tetikten önce kuyruğa girmiş paket yazılacaktı"
+    b.yazildi(False, 6, c)
+    assert not b.kesik
+
+    b = cb.CanlilikBekcisi()
+    b.yazildi(True, 1, c)
+    cb.saat["t"] += 60.0
+    b.yazildi(False, 2, c)
+    assert not b.kesik and b.surus_bitti_mono is None
+
+
 def test_KRITIK_INC_D18_esik_SAHIP_KARARI_1_4_sn_yukteki_olagan_aralik_KESMEZ(cb):
     """INC-D-18 (Y597 SAHİP KARARI 22-12 20:3x): yükte 1,31 sn olağan paket aralığı ölçüldü → 1,2 sn eşik gereksiz ACİL DURDUR
     verirdi; eşik 1,4 sn. Kartın 1,5 sn ölü-adamına ≥ 100 ms pay KALIR (ölü-adam / ACİL DURDUR DEĞİŞMEZ)."""

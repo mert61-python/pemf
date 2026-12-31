@@ -5,7 +5,8 @@
 ÖNCE: bildirim yalnız sunucunun belleğindeydi, başlatıcı onu ~60 sn'de bir okur. O arada sunucu çöküp yeniden açılırsa bildirim kayboluyor,
 değişen şifrenin ESKİSİ (ya da çıkış yapan hesap) o bilgisayarda internetsiz açmayı sürdürüyordu.
 SÖZLEŞME (Rust eşi `offline_account.rs`): başlatıcı `PEMF_CEVRIMDISI_SIL_DOSYASI` ile bir yol verir; sunucu oraya `{hesabın özeti: an}` yazar.
-Özet = kırpılmış, küçük harfe çevrilmiş (ASCII) e-postanın SHA-256'sı; e-posta, şifre ve jeton diske YAZILMAZ.
+Özet = kırpılmış, küçük harfe çevrilmiş (ASCII) e-postanın SHA-256'sı; e-posta, şifre ve jeton diske YAZILMAZ. Çıkışta ayrıca `cikis: an`
+yazılır (147U/2): başlatıcı «Beni hatırla» kaydını yalnız onu görünce siler. Şifre değişikliği o anahtarı YAZMAZ, kullanıcı içeride kalır.
 """
 
 import hashlib
@@ -58,7 +59,10 @@ def test_KRITIK_bildirimden_sonra_sunucu_COKSE_DE_iz_diskte_KALIR_ve_kisisel_bil
     assert c.get(UC).json() == {}
     ham = (kok / "isaret.json").read_text(encoding="utf-8")
     isaret = json.loads(ham)
-    assert list(isaret) == [VET_OZETI] and once <= isaret[VET_OZETI] <= time.time()
+    assert set(isaret) == ({VET_OZETI} if yol == "sifre" else {VET_OZETI, "cikis"}), (
+        "çıkış, şifre değişikliğinden ayırt edilemiyor"
+    )
+    assert all(type(an) is int and once <= an <= time.time() for an in isaret.values())
     assert not [x for x in ("klinik", "SAHTE") if x.lower() in ham.lower()]
     assert [p.name for p in kok.iterdir()] == ["isaret.json"], "geçici dosya kaldı"
 
