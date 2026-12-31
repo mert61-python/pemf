@@ -48,6 +48,8 @@ import trOgreticiArastirma from "./tr/tutorialResearch.json";
 import enOgreticiArastirma from "./en/tutorialResearch.json";
 import trOgreticiEvSahibi from "./tr/tutorialPetOwner.json";
 import enOgreticiEvSahibi from "./en/tutorialPetOwner.json";
+import trModule from "./tr/module.json";
+import enModule from "./en/module.json";
 
 export const trKaynak = {
   ayarlar: trAyarlar,
@@ -71,6 +73,7 @@ export const trKaynak = {
   ogreticiVeteriner: trOgreticiVeteriner,
   ogreticiArastirma: trOgreticiArastirma,
   ogreticiEvSahibi: trOgreticiEvSahibi,
+  module: trModule,
 };
 
 export const enKaynak: typeof trKaynak = {
@@ -95,6 +98,7 @@ export const enKaynak: typeof trKaynak = {
   ogreticiVeteriner: enOgreticiVeteriner,
   ogreticiArastirma: enOgreticiArastirma,
   ogreticiEvSahibi: enOgreticiEvSahibi,
+  module: enModule,
 };
 
 export const kaynaklar = {

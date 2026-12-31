@@ -1090,6 +1090,12 @@
       "surucuAcilmadi": "the module's driver could not be started"
     }
   },
+  "modulKilidi": {
+    "okunamadi": "This could not be started because the module information could not be read. Connect to the internet and try again; if it continues, write to support. Your running session, EMERGENCY STOP and past records are not affected.",
+    "satinAlinmadi": "This module is not active at your clinic. Talk to your clinic administrator to use it. Your running session, EMERGENCY STOP and past records are not affected.",
+    "sizeVerilmedi": "Your clinic has this module, but it has not been opened for you. Ask your clinic administrator to open it. Your running session, EMERGENCY STOP and past records are not affected.",
+    "suresiBitti": "The period for this module has ended. Talk to your clinic administrator to extend it. Your running session, EMERGENCY STOP and past records are not affected."
+  },
   "onay": {
     "hata": {
       "onayKullanildi": "This approval has already been used. Get a new recommendation.",

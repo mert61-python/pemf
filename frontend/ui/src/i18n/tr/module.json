@@ -1,0 +1,12 @@
+{
+  "name": {
+    "aiProCat": "AI Pro (kedi)",
+    "assessment": "Ön değerlendirme",
+    "clinicalImaging": "Klinik görüntüleme",
+    "kidney": "Böbrek araştırma seti",
+    "petriPhantom": "Petri ve fantom deneyleri",
+    "session": "Seans yönetimi",
+    "simulation": "Simülasyon",
+    "wound": "Yara kapanma analizi"
+  }
+}
