@@ -251,6 +251,7 @@ async def _set_desktop_session(request: Request):
         if not (yerel and _desktop_session.get("access_token")):
             _desktop_yaz(oturum, silinecek)
     await asyncio.to_thread(_sil_isareti_birak, silinecek)
+    await asyncio.to_thread(access_store.forget, silinecek)
     if access and module_gate.KIP != "kapali":
         access_store.refresh_soon(access)  # giriş, hesap değişimi, açılış: hak bilgisi ilk istekten önce okunsun
     # Token DEĞİL, yalnız devrin GERÇEKLEŞTİĞİ loglanır (tanı için yeterli, sızıntı yok).
@@ -283,6 +284,7 @@ async def _clear_desktop_session(request: Request):
         cikan = str(_desktop_session.get("email") or "").strip()
         _desktop_yaz({"cikis": True}, cikan)
     await asyncio.to_thread(_sil_isareti_birak, cikan, True)
+    await asyncio.to_thread(access_store.forget, cikan)
     return {"ok": True}
 
 

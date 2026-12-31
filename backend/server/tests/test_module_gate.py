@@ -136,13 +136,27 @@ def test_permission_only_routes():
 
 
 def test_open_module_never_asks_who_you_are():
-    """Seans herkese açıktır: giriş yapmamış, hakkı okunamamış, satırı olmayan kişi de başlatır; kapalı klinik ve izinsiz rol başlatamaz."""
+    """Seans herkese açıktır: giriş yapmamış, hakkı okunamamış, satırı olmayan kişi de başlatır; yalnız izinsiz rol başlatamaz. Kapalı
+    kliniğin çalışanı girişsiz kişiden az hakka sahip olmaz (İNC SN-1): klinik kapalıyken rol de sorulmaz."""
     ask = {"module": "seans", "permission": "session.start"}
     assert OPEN_TO_ALL == {"seans"}
     unread = replace(person(), access=None)
     assert [_answer(w, **ask) for w in (NOBODY, unread, person({"seans": "none"}))] == [None] * 3
     assert _answer(person(permissions=()), **ask) == (403, "forbidden", None)
-    assert _answer(person(clinic=False), **ask) == (403, "clinic_inactive", None)
+    closed = [person(clinic=False, permissions=p) for p in (ALL, ())]
+    assert [_answer(w, **ask) for w in closed] == [None, None]
+    assert [_answer(closed[0], **a) for a in (_WOUND, {"permission": "patient.write"}, {"module": "simulasyon"})] == [
+        (403, "clinic_inactive", None)
+    ] * 3
+
+
+def test_summary_of_a_closed_clinic_says_what_the_gate_does(monkeypatch):
+    """Arayüz kilitleri kendisi hesaplamaz: seans açık görünür, ötekiler «klinik kapalı»."""
+    monkeypatch.setattr(mg, "KIP", "uygula")
+    out = mg.summary(person(clinic=False, permissions=()))
+    assert "seans" not in out["locks"] and "session.start" not in out["denied"]
+    assert {k["code"] for k in out["locks"].values()} == {"clinic_inactive"} and len(out["locks"]) == len(MODULES) - 1
+    assert "patient.write" in out["denied"]
 
 
 def test_right_that_could_not_be_read_is_unknown_and_never_forbidden():

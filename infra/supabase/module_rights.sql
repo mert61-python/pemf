@@ -404,7 +404,8 @@ $$;
 
 -- ── PROGRAMIN OKUDUĞU ────────────────────────────────────────────────────────
 
--- Çağıranın kendi hakkı. Belirteçsiz çağrıya null döner.
+-- Çağıranın kendi hakkı. Belirteçsiz çağrıya ve hesabı silinmiş kişinin süresi dolmamış belirtecine null döner (bilgisayarlar silinen kişinin
+-- hakkını yeniden kaydetmesin).
 create or replace function public.my_access()
 returns jsonb
 language sql
@@ -440,7 +441,7 @@ as $$
     left join public.clinic_members b on b.user_id = me.id
     left join public.clinics c on c.id = b.clinic_id
     left join public.roles r on r.code = b.role
-   where me.id is not null;
+   where me.id is not null and exists (select 1 from auth.users u where u.id = me.id);
 $$;
 
 -- ── YÖNETİMİN ORTAK PARÇALARI (dışarıdan çağrılamaz) ─────────────────────────

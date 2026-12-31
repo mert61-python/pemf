@@ -3,7 +3,7 @@
 
 KAYNAK veri tabanıdır (`my_access()`, kişinin kendi oturumuyla); yanıt kişi başına bu bilgisayara mühürlenir ve istekler YALNIZ mühürlü
 kopyayı okur, ağ beklemez. Yenileme arka plandadır: hesap ilk görüldüğünde (açılış, giriş, hesap değişimi), saatte bir ve ret alınınca;
-`POST /api/access/refresh` beklemeli yeniler. Kilit kapalıyken (`module_gate.KIP`) bu dosyanın hiçbir işlevi çağrılmaz.
+`POST /api/access/refresh` beklemeli yeniler. Kilit kapalıyken (`module_gate.KIP`) bu dosyadan yalnız `forget` çağrılır.
 
 KİMLİK istekteki beyandan alınmaz: belirtecin imzası projenin anahtarıyla doğrulanır (anahtarın mühürlü kopyası internetsiz de durur). Süresi
 geçmiş belirteç kabul edilir, çünkü internetsiz yenilenemez. Belirteçsiz tek yol bu bilgisayarın kendi ekranındaki internetsiz oturumdur
@@ -44,6 +44,8 @@ _lock = threading.RLock()
 _records: dict[str, dict] | None = None
 _tried: dict[str, float] = {}
 _fresh: dict[str, float] = {}
+#: E-posta özeti → kaç kez unutuldu (`forget`): o sırada süren yenileme kaydı geri yazmasın.
+_forgotten: dict[str, int] = {}
 
 
 def _now() -> datetime:
@@ -104,6 +106,26 @@ def _save(name: str, record: dict) -> None:
                 os.replace(temp, folder / f"{name}{suffix}")
         except Exception:
             logger.warning("Erişim bilgisi bu bilgisayara yazılamadı", exc_info=True)
+
+
+def forget(email: str) -> None:
+    """Bu bilgisayardan çıkan, şifresi değişen ya da hesabını silen kişinin kaydı diskten silinir (hesap numarası, klinik adı, rol taşır).
+
+    Bellekteki hak program kapanana dek kalır, yalnız e-posta bağı kopar: aynı hesapla bağlı telefon işin ortasında kilitlenmez, internetsiz
+    giriş ise onu artık bulamaz. Kayıt yoksa hiçbir şey yapmaz."""
+    if not email.strip():
+        return
+    mail = token.kimlik_ozeti(email.strip().lower())
+    with _lock:
+        _forgotten[mail] = _forgotten.get(mail, 0) + 1
+        try:
+            for name in [n for n, r in _all().items() if r.get("mail") == mail]:
+                _all()[name] = {**_all()[name], "mail": None}
+                _fresh.pop(name, None)
+                for suffix in (".seal", ".copy"):
+                    (_folder() / f"{name}{suffix}").unlink(missing_ok=True)
+        except OSError as e:
+            logger.warning("Çıkan kişinin erişim bilgisi silinemedi (%s)", type(e).__name__)
 
 
 # ── Gün ──────────────────────────────────────────────────────────────────────
@@ -225,6 +247,9 @@ def refresh(bearer: str) -> bool:
     claims = token.jwt_dogrulanmis_govde(bearer)
     if claims is None:
         return False
+    mail = str(claims.get("email") or "").strip().lower()
+    mail = token.kimlik_ozeti(mail) if mail else None
+    forgotten = _forgotten.get(mail)
     try:
         access, day = _fetch(bearer)
         if (
@@ -237,13 +262,11 @@ def refresh(bearer: str) -> bool:
         logger.warning("Erişim bilgisi okunamadı, eldeki bilgi geçerli", exc_info=True)
         return False
     person = token.kimlik_ozeti(claims["sub"])
-    mail = str(claims.get("email") or "").strip().lower()
     as_of = datetime.combine(day, _now().time(), timezone.utc).isoformat(timespec="seconds")
     with _lock:
-        _save(
-            person,
-            {"mail": token.kimlik_ozeti(mail) if mail else None, "source": "online", "as_of": as_of, "access": access},
-        )
+        if _forgotten.get(mail) != forgotten:
+            return False
+        _save(person, {"mail": mail, "source": "online", "as_of": as_of, "access": access})
         _save(_DEVICE, {"day": day.isoformat(), "lock": access.get("lock"), "jwks": token._jwks_onbellek.get("ham")})
         _fresh[person] = time.monotonic()
     return True
