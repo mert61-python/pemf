@@ -48,7 +48,8 @@ beforeEach(() => {
   now = 1_700_000_000_000;
   jest.spyOn(Date, "now").mockImplementation(() => now);
   alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-  jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ağ yok"));
+  // Boş yanıt = veri yok. Hata verilseydi istek 400 ms sonra yinelenir, son testinki test bittikten sonra günlüğe yazardı (2.4.5 #9).
+  jest.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(""));
 });
 afterEach(() => { setOS(realOS); jest.restoreAllMocks(); });
 
