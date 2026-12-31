@@ -118,6 +118,8 @@ it("KRİTİK B-3: tazele → önizleme AYNI hedef / model / kiple açılır, taz
   mockDurum = { active: false, localized: true, model: "petri" };
   await ilerle(3000, 1500);
   expect(cagrilar("/ai/pro/hazirlik/durdur").length).toBe(durdurOnce + 1);
+  const { organ_id: _o, client_id: _c, kosulsuz: _k, ...sahip } = baslat[1]!; // 2.4.5 #3: bırakılan, tazelemenin açtığı önizleme
+  expect(cagrilar("/ai/pro/hazirlik/durdur").slice(-1)[0][1]).toEqual(sahip);
   const yeni = mockPost.mock.calls.slice(once).filter((k: unknown[]) => k[0] === "/ai/pro/propose");
   expect(yeni).toHaveLength(1);
   expect(yeni[0][1]).toMatchObject({ doz_mT: 0.8, odak_kip: "TUM_PETRI", organ_id: 0, odak_amac: "odakli" }); // IK1: amaç da

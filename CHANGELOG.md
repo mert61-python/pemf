@@ -57,6 +57,7 @@
 
 - Petride AI Pro her bilgisayarda açık. Kabin kalibrasyonu yapılmamışsa AI Pro bunu söyler, ışık ya da yerleştirme önermez.
 - Hasta, bölüm ya da hedef değişince önceki hazırlık kullanılmaz. Boş kabinde plaka görünüyor denmez.
+- AI Pro hazırlığından bir ekranda vazgeçmek, başka ekranın başlattığı hazırlığı durdurmaz. ACİL DURDUR ve Durdur her zaman durdurur.
 - Petri sonucunda plakanın yakın görüntüsü açılır ve her kuyunun üstünde adı yazar. RNA ekranı "örnek" der.
 - Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
