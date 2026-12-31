@@ -41,6 +41,7 @@ import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { useWindowTurn } from "@/hooks/useWindowTurn";
 
 export interface ScrollableModalCardProps {
   visible: boolean;
@@ -102,6 +103,7 @@ export function ScrollableModalCard({
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
   const closing = useClosingWindow(visible);
+  const turn = useWindowTurn(visible, closing);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
@@ -122,7 +124,7 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible || closing} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
       <TapGuardLayer closing={closing}>
         <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
           {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}

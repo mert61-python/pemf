@@ -15,6 +15,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
@@ -36,10 +37,11 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
   const s = useDesignStyles(createStyles);
   const [stopSpace, setStopSpace] = useState(0);
   const closing = useClosingWindow(visible);
+  const turn = useWindowTurn(visible, closing);
   const sheet = shellKind === "bottom";
   const top = insets.top + s.topBar.minHeight;
   return (
-    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onClose}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: insets.right + s.topBar.paddingRight }]} onPress={onClose}>

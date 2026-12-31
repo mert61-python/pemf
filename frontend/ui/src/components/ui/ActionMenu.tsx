@@ -18,6 +18,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -61,6 +62,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   const [box, setBox] = useState<Box | null>(null);
   const [stopSpace, setStopSpace] = useState(0);
   const closing = useClosingWindow(visible);
+  const turn = useWindowTurn(visible, closing);
   const sheet = d.phone;
 
   useEffect(() => {
@@ -96,7 +98,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   );
 
   return (
-    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "none"} onRequestClose={closing ? undefined : onClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "none"} onRequestClose={closing ? undefined : onClose}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet && s.backdropSheet]} onPress={onClose} testID={testID ? `${testID}-perde` : undefined}>
