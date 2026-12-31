@@ -28,7 +28,7 @@
     "ifFrame": "Kedi kafes kirişlerinin üstünde yatıyorsa:",
     "lead": "Bobinleri açıp kapatın, kedinin yerini değiştirin. Renk, alanın nerede güçlü olduğunu gösterir.",
     "less": "%{{percent}} azaldı",
-    "liveLead": "Hastanızın değeri değildir: cihazın şu anki bobin ayarı, standart bir kedi modelinde (yaklaşık 4 kg) gösterilir. Bu sayfa cihaza komut göndermez; ACİL DURDUR düğmesi burada da çalışır.",
+    "liveLead": "Hastanızın değeri değildir: cihazın şu anki bobin ayarı, standart bir kedi modelinde (yaklaşık 4 kg). ACİL DURDUR düğmesi burada da çalışır.",
     "liveTitle": "Canlı seans",
     "meaning": "Daha yüksek değer daha iyi demek değildir.",
     "more": "%{{percent}} arttı",

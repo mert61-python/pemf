@@ -251,7 +251,8 @@ main > .lead { margin: 0 0 16px; }
 #cat-voxel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #voxel-slice { height: clamp(280px, 34vw, 380px); }
 #voxel-letters { margin-top: 8px; }
-#voxel-label-source:has(~ #voxel-view[hidden]) #voxel-example { min-height: 52px; color: #1d1600; border-color: var(--accent); background: var(--accent); }
+/* Örnek kendiliğinden açılır; düğme yalnız açılamadıysa ya da kapandıysa öne çıkar. */
+#voxel-label-source:has(~ #voxel-status:empty ~ #voxel-view[hidden]) #voxel-example { min-height: 52px; color: #1d1600; border-color: var(--accent); background: var(--accent); }
 #plot { height: clamp(330px, 42vw, 470px); }
 
 /* Durumu uygulama yazar (Elmer bölümü); hocanın sunucu rozeti, günlük bağlantıları ve CW-FT-50 çöz düğmesi görünmez. */
@@ -275,6 +276,9 @@ canvas { touch-action: auto; }
   .topbar:has(.nav-back[hidden]) { display: none; }
   #studio-notice { margin-top: 0; }
   .topbar:not(:has(.nav-back[hidden])) + #studio-notice { margin-top: 8px; }
+  /* Canlı seans görünümünden «‹ Başlangıç» ile çıkılır: başlık kısalır, kedi ilk ekrana sığar. */
+  #cabin-view .head-actions { display: none; }
+  .live-session #cabin-answer { font-size: var(--body); }
   /* Karşılaştırmanın altı sütunu dar yan sütuna ve telefona sığar. */
   .scene-summary:has(th:nth-child(6)) { width: calc(100% - 16px); margin-inline: 8px; font-size: var(--small); }
   .scene-summary:has(th:nth-child(6)) :is(th, td) { padding: 2px 3px; }
@@ -295,8 +299,6 @@ canvas { touch-action: auto; }
 @media (max-width: 540px) {
   h1, .page-head h1, .project-heading h1 { font-size: 22px; }
   .page-head > div:first-child { flex-basis: 100%; }
-  /* Kaydet üstteki menüde, canlı seans başlangıçta: sahne ilk ekrana sığar. */
-  #cabin-view .head-actions { display: none; }
   .cabin-row { padding: 8px 10px; }
   .row-label { flex-basis: 100%; }
   .choice { flex: 1 1 auto; padding-inline: 10px; }

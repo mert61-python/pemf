@@ -28,7 +28,7 @@
     "ifFrame": "If the cat lies on the cage beams:",
     "lead": "Switch coils on and off and move the cat. The colour shows where the field is strong.",
     "less": "{{percent}}% lower",
-    "liveLead": "These are not your patient’s values: the device’s current coil settings are shown on a standard cat model (about 4 kg). This page sends no command to the device; the EMERGENCY STOP button works here too.",
+    "liveLead": "These are not your patient’s values: the device’s current coil settings on a standard cat model (about 4 kg). The EMERGENCY STOP button works here too.",
     "liveTitle": "Live session",
     "meaning": "A higher value does not mean a better one.",
     "more": "{{percent}}% higher",
