@@ -938,7 +938,6 @@
     },
     "hata": {
       "adBirdenCokHasta": "Rapor hazırlanmadı: bu adla birden çok hasta kayıtlı, seansları birbirine karışırdı. Geçmiş ekranında yalnız istediğiniz hastanın seanslarını seçip raporu oradan alın.",
-      "hastaninSeansiYok": "Bu hastanın kayıtlı seansı yok. Rapor, ilk seanstan sonra hazırlanır.",
       "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
       "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
       "csvKaydedilemedi": "Dosya Raporlar klasörüne yazılamadı. Diskte yer olduğunu denetleyip yeniden deneyin.",
@@ -947,6 +946,7 @@
       "diskKritikOnek": "Disk boş alanı kritik",
       "gecersizSessionIds": "Geçersiz session_ids",
       "geriYukleme": "Seans geçmişi okunurken bu cihazda geri yükleme yapıldı ya da sürüyor — tutarsız dosya OLUŞTURULMADI. Geri yükleme bitince dışa aktarmayı yeniden başlatın.",
+      "hastaninSeansiYok": "Bu hastanın kayıtlı seansı yok. Rapor, ilk seanstan sonra hazırlanır.",
       "islemBasarisiz": "İşlem başarısız",
       "kayitYokYetkisiz": "Kayıt bulunamadı veya silme yetkiniz yok.",
       "seansSuruyor": "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",

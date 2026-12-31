@@ -796,7 +796,7 @@ class PDFReportGenerator:
             or arama_katla((s.get('patient_name') or '') + ' ' + (s.get('patient_surname') or '')) == _hedef
         ]
         if not patient_sessions:
-            raise NoSessions(f"'{patient_name}' adlı hasta için seans bulunamadı")
+            raise NoSessions(patient_name)
         if not patient_uuid:
             owners = {s["patient_uuid"] for s in patient_sessions if s.get("patient_uuid")}
             if len(owners | patient_identity.registered_with_name(patient_name)) > 1:

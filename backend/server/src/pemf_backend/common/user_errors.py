@@ -37,7 +37,7 @@ class NoMedia(ValueError):
     """Analiz istendi ama fotoğraf / ses hiç gelmedi ya da çözülemeyecek kadar bozuk geldi. `kind`: "image" | "sound"."""
 
     def __init__(self, kind: str):
-        super().__init__(f"{kind}: veri gelmedi")
+        super().__init__(kind)
         self.kind = kind
 
 

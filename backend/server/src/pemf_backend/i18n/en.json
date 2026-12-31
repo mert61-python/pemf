@@ -938,7 +938,6 @@
     },
     "hata": {
       "adBirdenCokHasta": "The report was not created: more than one patient has this name, so their sessions would be mixed. On the History screen, select only the sessions of the patient you want and create the report there.",
-      "hastaninSeansiYok": "This patient has no recorded sessions. The report can be created after the first session.",
       "aiKaydiSecilmedi": "No records were selected to delete.",
       "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "csvKaydedilemedi": "Could not write the file to the Reports folder. Check that the disk has free space and try again.",
@@ -947,6 +946,7 @@
       "diskKritikOnek": "Free disk space is critical",
       "gecersizSessionIds": "Invalid session_ids",
       "geriYukleme": "A restore was performed on this device while the session history was being read, or one is in progress — no inconsistent file was CREATED. Restart the export once the restore has finished.",
+      "hastaninSeansiYok": "This patient has no recorded sessions. The report can be created after the first session.",
       "islemBasarisiz": "The operation failed",
       "kayitYokYetkisiz": "Record not found or you are not allowed to delete it.",
       "seansSuruyor": "The session is running — the record of an ongoing session cannot be deleted; stop the session first.",

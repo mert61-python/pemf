@@ -22,5 +22,5 @@ def parse_row_ids(text: str) -> list[int]:
     """ "3,1,2" → [3, 1, 2]; sayı olmayan ya da hiçbir kayda ait olamayacak numara → ValueError."""
     ids = [int(x.strip()) for x in text.split(",") if x.strip()]
     if any(abs(i) > MAX_ROW_ID for i in ids):
-        raise ValueError("kayıt numarası sınırın üstünde")
+        raise ValueError(MAX_ROW_ID)
     return ids

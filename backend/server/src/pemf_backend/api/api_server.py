@@ -595,14 +595,10 @@ async def _validation_exception_handler(request: Request, exc: RequestValidation
     return JSONResponse(status_code=422, content={"detail": detail, "errors": errors})
 
 
-#: FastAPI'nin, gövdesini hiç okuyamadığı istekteki sabit iletisi (UTF-8 olmayan metin).
-_UNREADABLE_BODY = "There was an error parsing the body"
-
-
 @app.exception_handler(StarletteHTTPException)
 async def _http_exception_handler(request: Request, exc: StarletteHTTPException):
-    """YT-15: çatının İngilizce iletisi isteği yapanın dilinde; uçların kendi hataları aynen."""
-    if exc.detail == _UNREADABLE_BODY:
+    """YT-15: gövdesi UTF-8 olmayan istekte çatının İngilizce iletisi yerine isteği yapanın dilinde neden; uçların kendi hataları aynen."""
+    if isinstance(exc.__cause__, UnicodeDecodeError):
         exc = HTTPException(exc.status_code, ceviri.t("hata.istekOkunamadi", dil=ceviri.istekten_dil(request)))
     return await http_exception_handler(request, exc)
 

@@ -524,7 +524,7 @@ def export_patient_pdf(
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
-        raise _failed_export(e, "patient PDF")
+        raise _failed_export(e, "patient_pdf")
 
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:

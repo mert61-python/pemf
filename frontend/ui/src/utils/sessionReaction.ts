@@ -5,19 +5,24 @@
  */
 import type { TFunction } from "i18next";
 
-const KEYS = {
-  "Sakinleşti": "sakinlesti", "Hareket etti": "hareketEtti", "Uyudu": "uyudu", "Endişeli": "endiseli", "Tepki yok": "tepkiYok", "Rahatsızlık": "rahatsizlik",
-} as const;
-type Reaction = keyof typeof KEYS;
+const LABELS = {
+  "Sakinleşti": (t: TFunction): string => t("hasta.gozlem.tepki.sakinlesti"),
+  "Hareket etti": (t: TFunction): string => t("hasta.gozlem.tepki.hareketEtti"),
+  "Uyudu": (t: TFunction): string => t("hasta.gozlem.tepki.uyudu"),
+  "Endişeli": (t: TFunction): string => t("hasta.gozlem.tepki.endiseli"),
+  "Tepki yok": (t: TFunction): string => t("hasta.gozlem.tepki.tepkiYok"),
+  "Rahatsızlık": (t: TFunction): string => t("hasta.gozlem.tepki.rahatsizlik"),
+};
+type Reaction = keyof typeof LABELS;
 
-export const REACTIONS = Object.keys(KEYS) as Reaction[];
+export const REACTIONS = Object.keys(LABELS) as Reaction[];
 export const NOTE_SEPARATOR = " — ";
-export const reactionLabel = (t: TFunction, reaction: Reaction): string => t(`hasta.gozlem.tepki.${KEYS[reaction]}`);
+export const reactionLabel = (t: TFunction, reaction: Reaction): string => LABELS[reaction](t);
 
 /** Notun başındaki tepkiler etkin dilde; serbest yazı ve bilinmeyen söz aynen. */
 export function translateReactions(t: TFunction, note: string): string {
   const [head, ...rest] = note.split(NOTE_SEPARATOR);
   const items = head.split(", ");
-  if (!items.every((x): x is Reaction => x in KEYS)) return note;
+  if (!items.every((x): x is Reaction => Object.hasOwn(LABELS, x))) return note;
   return [items.map((x) => reactionLabel(t, x)).join(", "), ...rest].join(NOTE_SEPARATOR);
 }

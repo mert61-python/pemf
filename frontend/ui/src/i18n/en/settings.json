@@ -294,7 +294,7 @@
     "maskeOnay": "I understand, start masking",
     "maskeOnayEtiketi": "Confirm and start the irreversible masking",
     "maskeSoru": "Mask the names permanently?",
-    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient and operator names in records older than {{gun}} days are permanently masked; session data (dose, duration, sensor) REMAINS.",
+    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient and veterinarian names in records older than {{gun}} days are permanently masked; session data (dose, duration, sensor) REMAINS.",
     "oncekiOnayEski": "The previous approval does not record which period it was given for (old version); a new approval is required.",
     "oncekiOnaySure": "The previous approval was for a {{gun}}-day period; a new approval is required because the period or the masking scope changed.",
     "saatOnay": "The clock is correct, continue retention",
