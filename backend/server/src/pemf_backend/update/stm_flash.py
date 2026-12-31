@@ -257,6 +257,18 @@ def programmer_cli() -> Path | None:
     return yakici_bul()[0]
 
 
+#: 2.4.5 (İNC-L): karta bağlı kalan yakıcı bu adlardan aranır. Listeleme aracı (`st-info`) karta yazmaz, sayılmaz.
+YAKICI_SURECLERI = (Path(PAKET_STFLASH_EXE).name, Path(PAKET_YAKICI_EXE).name)
+
+
+def yasayan_yakici() -> str:
+    """Bu bilgisayarda ŞU AN koşan yakıcı ("<ad> (pid <n>)"), yoksa "". Yakıcı sunucunun çocuğudur ama onunla ÖLMEZ (LN L3 · Y82): sunucu
+    yazma ortasında çöker ya da kapatılırsa karta yazmayı sürdürür. Süreç listesi okunamazsa "" (yakıcı yok sayılır)."""
+    from pemf_backend.network.headless_services import _surec_yollari
+
+    return next((f"{ad} (pid {pid})" for ad in YAKICI_SURECLERI for pid, _yol in _surec_yollari(ad)), "")
+
+
 def stflash_mi(cli: Path | Yakici) -> bool:
     """OF1c: yakıcı stlink `st-flash` mı — komut biçimi (`_komut`, `_baglan`, `stlink_sec`) ona göre kurulur. Ad üzerinden: paketteki sabit
     ad `st-flash.exe`; başka her ikili STM32CubeProgrammer biçimini konuşur (bugünkü davranış)."""

@@ -84,3 +84,7 @@ jest.mock("react-native-safe-area-context", () => {
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   };
 });
+
+// 2.4.5 #4: iPhone'da (jest-expo varsayılanı) pencere, kapanmakta olanı gerçek süreyle bekler; sahte Modal'ın kapanışı yoktur. VARSAYILAN: sıra
+// beklenmez. Kuralı ölçen test gerçeğini kurar (windowTurn.S245); her pencerenin ona bağlı olduğunu envanter kapısı ölçer (INCD68).
+jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closing: boolean) => ({ visible: open || closing }) }));

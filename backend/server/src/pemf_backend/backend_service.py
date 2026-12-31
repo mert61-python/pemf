@@ -983,6 +983,8 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
       * el sıkışma bu kurulumdan önce olmuşsa (olay kaçtıysa) hemen;
       * STM `DONANIM_KARAR_YEDEK_S` içinde bağlanmazsa YALNIZ ÖLÇÜM (`stm_bagli=False`, `uygula=False` → yakma YOK; durum
         `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır;
+      * 2.4.5 (İNC-L): önceki sunucu yazma ortasında çöktüyse yakıcısı sürüyor olabilir → denetim ve yedek ölçüm onun bitmesini bekler
+        (`firmware_manager.yetim_yakiciyi_karsila`; seansları kapatan pencere HTTP açılmadan önce, burada açılır);
       * Y809: ertelenen denetim (`firmware_manager.bekleme_nedeni`) nedeni kalkınca kendiliğinden yeniden koşar: internet gelince, seans /
         bobin sürüşü bitince, ACİL DURDUR kilidi açılınca. Kart çıkarılınca bekleyen deneme düşer.
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
@@ -1062,14 +1064,19 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
         fm.kart_ayrildi()
 
     try:
-        bus.subscribe("hardware.stm.connected", _baglandi, "donanim-guncellemesi")
-        bus.subscribe("hardware.stm.disconnected", _koptu, "donanim-guncellemesi")
-    except Exception:  # noqa: BLE001 — abonelik olmazsa yedek ölçüm yine koşar; servis düşmez
-        logger.warning("Donanım güncellemesi: STM bağlantı olayına abone olunamadı", exc_info=True)
-    if getattr(core, "stm_is_connected", False):
-        _karar("STM zaten bağlı (el sıkışma kurulumdan önce)")
+        yakiciyi_bekle = fm.yetim_yakiciyi_karsila()
+    except Exception:  # noqa: BLE001 — süreç listesi / ekran hatası kart denetimini durdurmaz
+        yakiciyi_bekle = None
+        logger.warning("Donanım güncellemesi: önceki sunucunun yakıcısı aranamadı", exc_info=True)
+    if yakiciyi_bekle is not None:
+        karar_kilidi.acquire()  # `_yedek` bırakır: yakıcı bitene dek ne denetim ne yedek ölçüm koşar
 
     def _yedek() -> None:
+        if yakiciyi_bekle is not None:
+            try:
+                yakiciyi_bekle()
+            finally:
+                karar_kilidi.release()
         if verildi.wait(DONANIM_KARAR_YEDEK_S):
             return
         with karar_kilidi:
@@ -1081,6 +1088,13 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
             )
             _donanim_guncellemesi_safe(core, logger, yalniz_olcum=True)
 
+    try:
+        bus.subscribe("hardware.stm.connected", _baglandi, "donanim-guncellemesi")
+        bus.subscribe("hardware.stm.disconnected", _koptu, "donanim-guncellemesi")
+    except Exception:  # noqa: BLE001 — abonelik olmazsa yedek ölçüm yine koşar; servis düşmez
+        logger.warning("Donanım güncellemesi: STM bağlantı olayına abone olunamadı", exc_info=True)
+    if getattr(core, "stm_is_connected", False):
+        _karar("STM zaten bağlı (el sıkışma kurulumdan önce)")
     threading.Thread(target=_yedek, name="donanim-guncellemesi-yedek", daemon=True).start()
 
 

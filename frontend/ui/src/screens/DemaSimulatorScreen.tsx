@@ -18,9 +18,11 @@ import { useTranslation } from "react-i18next";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useAppNav } from "@/context/AppNavContext";
+import { useLiveData } from "@/context/LiveDataContext";
 import { PAGE_START, useScrollTo } from "@/context/ScrollToContext";
 import { useStudioBridge } from "@/hooks/useStudioBridge";
 import { useTwinBridge } from "@/hooks/useTwinBridge";
+import { liveSessionPatient } from "@/utils/liveSession";
 import { speciesKey } from "@/utils/species";
 import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/twinBridge";
 
@@ -177,7 +179,11 @@ export function DemaSimulatorScreen() {
     />
   );
 
-  const hastaTuru = useAppNav().selectedPatient?.species;
+  // 2.4.5 #6: canlı görünüm süren seansı çizer → seans varken satır onun hastasına bakar (türü bilinmiyorsa yazılmaz), yoksa seçili hastaya.
+  const secili = useAppNav().selectedPatient;
+  const { snapshot } = useLiveData();
+  const seansVar = snapshot?.activeTreatment?.isActive === true;
+  const hastaTuru = (seansVar ? liveSessionPatient(snapshot) : secili)?.species;
   const baskaTur = !ikiz && !!hastaTuru && speciesKey(hastaTuru) !== "cat";
 
   return (
@@ -206,7 +212,7 @@ export function DemaSimulatorScreen() {
       {!ikiz && kopruKapali && !loading && !failed ? (
         <Notice tone="warn" text={engellenen === cerceveAnahtari ? t("dema.gezinmeEngellendi") : t("dema.gezindi")} action={reloadButton} />
       ) : null}
-      {baskaTur ? <InfoLine text={t("dema.standartKedi")} /> : null}
+      {baskaTur ? <InfoLine text={seansVar ? t("dema.standartKediSeans") : t("dema.standartKedi")} /> : null}
 
       {/* CANLI E-ALANI (2026-08-06): simülatörün yanında gerçek cihazın ürettiği alan.
           Analiz bağlamı + aktif seans yoksa kendini render ETMEZ (bkz. EFieldBar). */}

@@ -219,8 +219,8 @@ export function AiSpecApprovalModal({
           {hata ? <Notice tone="danger" text={hata} testID="ai-onay-hata" /> : null}
           {kirli && !surusKapali ? <Text testID="ai-onay-kirli" style={s.warn}>{t("ai.pro.onay.kirliOnayPasif")}</Text> : null}
           {konumEski && !kirli && !surusKapali ? <Text testID="ai-onay-konum-eski" style={s.warn}>{t("ai.pro.onay.konumEskiOnayPasif")}</Text> : null}
-          {/* Başlatma kilide takıldıysa `hata` kilidin nedenini zaten yazar → ikinci kez yazılmaz. */}
-          {latchReason && !surusKapali && !hata ? <LockReason text={latchReason} testID="ai-onay-once-kilit" /> : null}
+          {/* Hata başka bir şeyse düğmenin nedeni de yazar (2.4.5 #5); başlatma kilide takıldıysa `hata` nedeni zaten söyler, yinelenmez. */}
+          {latchReason && !surusKapali && !hata?.startsWith(t("guvenlik.mandal.baslik")) ? <LockReason text={latchReason} testID="ai-onay-once-kilit" /> : null}
           {rejecting ? (
             <TextField
               label={t("ai.pro.onay.redGerekcesiKayit")} accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")} value={reason} onChangeText={setReason}

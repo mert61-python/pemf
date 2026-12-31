@@ -31,6 +31,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius, touch } from "@/theme/tokens";
@@ -99,6 +100,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   const [durdurmaYeri, setDurdurmaYeri] = useState(0); // web'de kabuğun çubuğu görüntünün altını örtmesin
   const tamEkranCizilir = useCloseDialogOnDrive(tamEkran, tamEkraniKapat); // DA-35 (K-d53)
   const closing = useClosingWindow(tamEkranCizilir);
+  const turn = useWindowTurn(tamEkranCizilir, closing);
   const [zoom, setZoom] = useState(1);
 
   const adet = sayfalar.length;
@@ -432,7 +434,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
         </View>
       ) : null}
 
-      <Modal visible={tamEkranCizilir || closing} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
+      <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
         <TapGuardLayer closing={closing}>
           <View style={[styles.tamKap, { paddingBottom: durdurmaYeri }]} testID={`${testID}-tam-ekran-kap`}>
             <View style={styles.tamBaslik}>

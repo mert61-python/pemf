@@ -72,10 +72,18 @@ it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d
     const donus = s.match(/const (?:\{ acik(?:: (\w+))?[^}]*\}|(\w+)) = (?:usePencereSurusKorumasi|useCloseDialogOnDrive)\(/);
     expect(KORUMA.test(s) && donus !== null).toBe(true);
     const ad = donus![1] ?? donus![2] ?? "acik";
-    const gorunur = s.match(/<(?:Modal|ScrollableModalCard)\b[^>]*?visible=\{([^}]*)\}/);
-    expect(gorunur?.[1]).toMatch(new RegExp(`^${ad}\\b`));
+    const gorunur = s.match(/<(?:Modal|ScrollableModalCard)\b[^>]*?visible=\{([^}]*)\}/)?.[1];
+    // 2.4.5 #4: çıplak `Modal` sıra kancasından geçer → kancaya giren değer korumanın sonucu olmalı.
+    const kaynak = gorunur === "turn.visible" ? s.match(/const turn = useWindowTurn\((\w+), closing\);/)?.[1] : gorunur;
+    expect(kaynak).toMatch(new RegExp(`^${ad}\\b`));
   },
 );
+
+it("KRİTİK 2.4.5 #4: her çıplak `Modal` iPhone'da sırasını bekler ve kapanışını bildirir (`useWindowTurn`)", () => {
+  const ciplak = Object.keys(KARARLAR).filter((d) => /<Modal\b/.test(oku(d)));
+  expect(ciplak).toHaveLength(5); // ortak kart, eşleştirme rehberi, tam ekran görüntü, kabuğun menüsü, düğme menüsü
+  for (const d of ciplak) expect([d, /<Modal visible=\{turn\.visible\} onDismiss=\{turn\.onDismiss\} /.test(oku(d))]).toEqual([d, true]);
+});
 
 it("KRİTİK: 'kendi' durdurmasını çizen dosyada HER pencerenin İÇİNDE ACİL DURDUR var (kabuğun kendi çubuğu sayılmaz)", () => {
   let cizen = 0;

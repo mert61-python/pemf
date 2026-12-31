@@ -41,7 +41,9 @@ def test_KRITIK_petri_ENGEL_turlarinda_SURUS_KESINTISIZ_son_plan_ve_HEMEN_yenide
         _baslat_ve_sur(ns)
         lok0, paket0 = durum["lok"], ap.paket_sayisi(ns)
         durum["mod"] = "engel"
-        ap.bekle(lambda: False, 4.5)  # ≥ 4 tur > N=3: kedi kuralı olsaydı STOP gelirdi
+        # 4. ölçüm başladıysa üç ENGEL turu tamamlanmıştır (N=3): kedi kuralı olsaydı STOP gelirdi. Sabit süre yavaş koşucuda yetmiyordu;
+        # üst sınır 20 sn: hemen yinelenmeyen ölçüm 9 sn'de bir gelir (0,3 × pencere), o sürede en çok ikisi görülür.
+        ap.bekle(lambda: durum["lok"] - lok0 >= 4 and len(ap.surus_paketleri(ns, paket0)) >= 3, 20)
         calisan, duty = ap.calisan(ns), _teldeki_duty(ns)
         surus = ap.surus_paketleri(ns, paket0)
         lok = durum["lok"] - lok0
@@ -52,7 +54,7 @@ def test_KRITIK_petri_ENGEL_turlarinda_SURUS_KESINTISIZ_son_plan_ve_HEMEN_yenide
     assert len(surus) >= 3 and all(tuple(round(x, 4) for x in s[:7]) == tuple(D_PLAN) for s in surus), (
         f"son onaylı plan turlarda yeniden SÜRÜLMEDİ (paket={len(surus)})"
     )
-    assert lok >= 3, f"ENGEL'de HEMEN yeniden ölçülmedi (4,5 sn'de {lok} lokalizasyon; aralık 3600 sn)"
+    assert lok >= 3, f"ENGEL'de HEMEN yeniden ölçülmedi (20 sn'de {lok} lokalizasyon; aralık 9 sn)"
     assert not _bildirimler(ns, "doz modeli"), f"plaka ENGEL'i 'doz modeli hatası' bildirildi: {ns.bildirim}"
     assert ws.get("dogrulamaKalanSn") is not None and 0 < ws["dogrulamaKalanSn"] <= 30, ws.get("dogrulamaKalanSn")
     assert not ws.get("surusDurduNeden"), ws.get("surusDurduNeden")
@@ -137,13 +139,14 @@ def test_KRITIK_petri_seans_BASINDA_ilk_olcum_beklenir_kayip_SAYILMAZ_hemen_yeni
         kayip0 = estop_latch.kayip_nesli()
         _pid, r = ap.onayli_baslat(ns, organ=1, model="petri")
         assert r.status_code == 200, r.text[:300]
-        ap.bekle(lambda: False, 4.5)
+        # Üç kayıp turu tamamlansın; hemen yinelenmeyen ölçüm 0, 9 ve 18. sn'de gelir → 14 sn'de en çok ikisi görülür.
+        ap.bekle(lambda: durum["lok"] >= 4, 14)
         lok = durum["lok"]
         kayip1 = estop_latch.kayip_nesli()
         kayip_bildirimi = _bildirimler(ns, "hedef") + _bildirimler(ns, "doğrulanamadı")
         durum["mod"] = "bulundu"
         surdu = ap.bekle(lambda: _teldeki_duty(ns) == tuple(D_PLAN) and bool(ap.calisan(ns)), 5)
-    assert lok >= 3, f"seans başında doğrulanamayan ölçüm HEMEN yinelenmedi ({lok} lokalizasyon / 4,5 sn)"
+    assert lok >= 3, f"seans başında doğrulanamayan ölçüm HEMEN yinelenmedi ({lok} lokalizasyon / 14 sn)"
     assert kayip1 == kayip0, "seans başında (ilk ölçüm doğrulanmadan) KAYIP STOP'u verildi"
     assert not kayip_bildirimi, f"seans başında kayıp / durdurma bildirimi: {kayip_bildirimi}"
     assert surdu, "ilk doğrulanan ölçümden sonra sürüş BAŞLAMADI"

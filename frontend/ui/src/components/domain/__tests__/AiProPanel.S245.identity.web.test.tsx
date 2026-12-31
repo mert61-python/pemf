@@ -269,6 +269,77 @@ describe("#53 / 57 — hasta ya da profil değişince hazırlık durur", () => {
   });
 });
 
+describe("#3 — durdurma isteği hangi hazırlıktan vazgeçildiğini söyler (sunucu başkasınınkini durdurmaz)", () => {
+  const DURDUR = "/ai/pro/hazirlik/durdur";
+  const PAMUKUN = { patient_id: "h-pamuk", patient_name: "Pamuk", client_mode: "veterinarian", model: "kedi" };
+
+  it("KRİTİK: «Vazgeç» bu ekranın başlattığı hazırlığın kimliğiyle gider", async () => {
+    await vetHazirlik();
+    await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
+  it("KRİTİK: hasta değişince ESKİ hastanın hazırlığı durdurulur, yeninin kimliği gönderilmez", async () => {
+    await vetHazirlik();
+    await sec(MIA);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
+  it("KRİTİK GEÇ GELEN VERİ: başlatma yanıtı hasta değiştikten sonra gelir → bırakılan önizleme eski hastanınki", async () => {
+    await vet();
+    const istek = askida("/ai/pro/hazirlik/baslat");
+    await baslat();
+    await sec(MIA);
+    await istek.yanitla(OK);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
+  it("KRİTİK GEÇ GELEN VERİ: yeni hastanın süren önizlemesi benimsendikten sonra gelen eski başlatma yanıtı onu değil eski hastanınkini bırakır", async () => {
+    mockGet.mockImplementation(async () => null); // ilk durum okuması geç gelir
+    await vet();
+    const istek = askida("/ai/pro/hazirlik/baslat");
+    await baslat();
+    await sec(MIA);
+    mockGet.mockImplementation(async () => ({ ...BOSTA, hazirlikActive: true, model: "kedi", hazirlikKimligi: { patient_id: "h-mia", client_mode: "veterinarian" } }));
+    await bekle();
+    expect(hazirlikta()).toBe(true); // ön-doğrulama: Mia'nınki benimsendi
+    await istek.yanitla(OK);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
+  it("öneri gelince ve süre dolunca bırakılan önizleme de kendi kimliğiyle gider", async () => {
+    await vetHazirlik();
+    await bekle(121_000);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+    mockPost.mockImplementation(async (y) => (y === "/ai/pro/propose" ? ONERI : OK));
+    await baslat();
+    mockDurum = { ...mockDurum, localized: true };
+    await bekle();
+    expect(cagrilar("/ai/pro/propose")).toHaveLength(1);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN, PAMUKUN]);
+  });
+
+  it("KRİTİK: ekran yeniden açılınca sürdürülen hazırlıktan vazgeçilirse kimlik yine gider", async () => {
+    const u = await vetHazirlik();
+    await act(async () => { u.rerender(<Kabuk goster={false} />); });
+    await act(async () => { u.rerender(<Kabuk />); });
+    await bekle();
+    await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
+  it.each([
+    [undefined, { client_mode: "veterinarian", model: "kedi" }],
+    [{ patient_id: "h-pamuk", client_mode: "veterinarian" }, { client_mode: "veterinarian", model: "kedi", patient_id: "h-pamuk", patient_name: "" }],
+  ])("profil değişince önceki profilin hazırlığı kendi kimliğiyle durdurulur (sunucunun söylediği: %j)", async (hazirlikKimligi, beklenen) => {
+    const u = await vetHazirlik();
+    mockDurum = { ...mockDurum, hazirlikKimligi };
+    await act(async () => { u.rerender(<Kabuk profil="researcher" />); });
+    await bekle();
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([beklenen]);
+  });
+});
+
 describe("GEÇ GELEN VERİ — eski kimliğin uçuştaki yanıtı yeni ekrana yazamaz", () => {
   it("KRİTİK: öneri yanıtı hasta değiştikten sonra gelirse onay penceresi AÇILMAZ, yeni hastanın önizlemesi durdurulmaz", async () => {
     await vetHazirlik();

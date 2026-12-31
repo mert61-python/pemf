@@ -837,6 +837,7 @@ pub enum DevirCekme {
 /// `pull_desktop_session_kisa`nın üç durumlu hâli (loopback sözleşmesi aynı). Yanıttaki `cevrimdisi_sil` de burada uygulanır (2.4.5 #40):
 /// pencerede çıkış yapılan / şifresi değişen / silinen hesap bu bilgisayarda internetsiz açılmaz. Oturumu çeken HER yol buradan geçer.
 pub fn devir_cek_kisa(port: u16, timeout_s: u64, install_root: &Path) -> DevirCekme {
+    crate::offline_account::isaretleri_uygula(install_root); // 2.4.5 #2: sunucu çöktüyse yanıt gelmez, diskteki işaret yine uygulanır
     let Some(govde) = devir_govdesi(port, timeout_s) else { return DevirCekme::Yok };
     if let Some((email, an)) = cevrimdisi_silinecek(&govde) {
         crate::offline_account::eskiyse_sil(install_root, &email, an);
@@ -2225,6 +2226,21 @@ mod tests {
             assert!(matches!(devir_cek(port, d.path()), DevirCekme::Cikis));
             assert_eq!(crate::offline_account::dogrula(d.path(), "vet@klinik.com", "Gizli-1"), kalir, "an={an}");
         }
+    }
+
+    /// 2.4.5 #2 ÖNCE-KIRMIZI: sunucu bildirimi yazdıktan sonra çöktü (portta kimse yok) → döngünün ilk turu diskteki işareti uygular ve kaldırır.
+    #[cfg(windows)]
+    #[test]
+    #[allow(non_snake_case)]
+    fn KRITIK_245_2_sunucu_COKMUSKEN_de_diskteki_isaret_UYGULANIR() {
+        let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+        let d = tempfile::tempdir().unwrap();
+        let env = crate::install::backend_env(d.path(), port, "");
+        let isaret = Path::new(&env[crate::install::ENV_CEVRIMDISI_SIL]);
+        assert_eq!(isaret, d.path().join(crate::offline_account::SILME_ISARETI_DOSYASI), "sunucu işareti başka yere yazar");
+        std::fs::write(isaret, "{}").unwrap();
+        assert!(matches!(devir_cek_kisa(port, 1, d.path()), DevirCekme::Yok));
+        assert!(!isaret.exists(), "sunucu yanıt vermeyince işaret okunmadı");
     }
 
     #[test]

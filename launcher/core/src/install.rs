@@ -738,6 +738,9 @@ pub const ENV_LAUNCHER_VERSION: &str = "PEMF_LAUNCHER_VERSION";
 /// Kurulu app katmanının sha'sı — hangi build'in sahada olduğunu KESİN belirler.
 pub const ENV_BASE_SHA: &str = "PEMF_BASE_SHA";
 
+/// Sunucunun «bu hesap internetsiz açılmasın» işaretini yazacağı dosya (2.4.5 #2 · `offline_account::SILME_ISARETI_DOSYASI`).
+pub const ENV_CEVRIMDISI_SIL: &str = "PEMF_CEVRIMDISI_SIL_DOSYASI";
+
 /// Varsayılan backend portu (`backend_service.py` ile aynı).
 pub const DEFAULT_PORT: u16 = 8000;
 
@@ -1232,6 +1235,8 @@ where
     // FİLO ENVANTERİ (bkz. ENV_LAUNCHER_VERSION): backend bunları bulut cihaz kaydına yazar →
     // geri çağırma gerektiğinde hangi kliniğin hangi sürümde olduğu BİLİNİR.
     env.insert(ENV_LAUNCHER_VERSION.to_string(), env!("CARGO_PKG_VERSION").to_string());
+    let sil = install_root.join(crate::offline_account::SILME_ISARETI_DOSYASI);
+    env.insert(ENV_CEVRIMDISI_SIL.to_string(), sil.to_string_lossy().into_owned());
     let paketler = read_installed_packages(install_root);
     // YH · S-YH.1 (sahip Y294): kimlik YALNIZ kayıt diskteki runtime'la eşleşiyorsa geçer; geçmezse backend `buildId` olarak çalışan
     // paketin içerik kimliğini verir (= `/api/health` `paketIcerigi`) — eski paketi söylemez. Güncelleme sağlık kapısında
@@ -2791,6 +2796,8 @@ mod tests {
             ENV_KEEP_PLAIN_BACKUP,
             // FANTOM AI PRO SÜRÜŞÜ TAŞIYICISI (D3 T-f · Y195): KOŞULSUZ; varsayılan "0" = KAPALI, ortamdaki değer korunur.
             ENV_ARASTIRMA_AIPRO_FANTOM,
+            // İNTERNETSİZ AÇILIŞI SİLME İŞARETİ (2.4.5 #2): yol verilmezse sunucu bildirimi yalnız bellekte tutar, çökerse kaybolur.
+            ENV_CEVRIMDISI_SIL,
         ];
         // SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 a) ile KEDİ / PETRİ AI PRO SÜRÜŞÜ: yalnız ortamda TANIMLIYSA geçer (varsayılan yazılmaz) — koşullu.
         // (LN L11: ortam sahte — saklama adları tanımsız, eklenmez.)

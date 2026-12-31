@@ -9162,6 +9162,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useWindowTurn.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #4 — metin yok"
+  },
   "frontend/ui/src/hooks/useForegroundReconnect.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
