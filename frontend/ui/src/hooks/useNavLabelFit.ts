@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Platform, type View } from "react-native";
 
 /** Telefon uygulamasındaki alt sınırla aynı (`ShellNavButton`, `minimumFontScale`). */
@@ -14,15 +14,11 @@ export function useNavLabelFit() {
   const bar = useRef<View>(null);
   const width = useRef(0);
   const [fit, setFit] = useState({ scale: 1, whole: true });
-  const onLayout = useCallback((e: LayoutChangeEvent) => {
-    const el = bar.current as unknown as HTMLElement | null;
-    if (Platform.OS !== "web" || !el) return;
-    if (e.nativeEvent.layout.width !== width.current) {
-      width.current = e.nativeEvent.layout.width; // yeni en: küçültme baştan denenir
-      setFit({ scale: 1, whole: true });
-    }
-    // Çizim bitince ölçülür; taşma yoksa durum değişmez → döngü yok.
+  // Çizim bitince ölçülür; taşma yoksa durum değişmez → döngü yok.
+  const measure = useCallback(() => {
     requestAnimationFrame(() => {
+      const el = bar.current as unknown as HTMLElement | null;
+      if (!el) return;
       const [need, have] = [el.scrollWidth, el.clientWidth];
       if (need <= have) return;
       setFit((f) => {
@@ -32,5 +28,15 @@ export function useNavLabelFit() {
       });
     });
   }, []);
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    if (Platform.OS !== "web") return;
+    if (e.nativeEvent.layout.width !== width.current) {
+      width.current = e.nativeEvent.layout.width; // yeni en: küçültme baştan denenir
+      setFit({ scale: 1, whole: true });
+    }
+    measure();
+  }, [measure]);
+  // Boşluklar yazıyla küçülmez: küçülen yazı da taşabilir, çubuğun kendi eni değişmediği için yeni yerleşim olayı gelmez.
+  useEffect(() => { if (fit.scale < 1) measure(); }, [fit, measure]);
   return { bar, onLayout, fit };
 }
