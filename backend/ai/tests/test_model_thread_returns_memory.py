@@ -124,6 +124,37 @@ def test_new_analysis_stops_the_waiting_rounds(monkeypatch):
     assert order == [1.0, 20_000_000, 1.0]
 
 
+def test_wound_model_is_loaded_warmed_and_run_in_its_own_thread(monkeypatch, tmp_path):
+    """Yükleme ya da analiz istek iş parçacığında koşarsa bırakma belleği geri verdiremez."""
+    import cv2
+    import numpy as np
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as wound
+
+    where = []
+
+    class _Predictor:
+        device = "cpu"
+
+        def __init__(self):
+            where.append(("yükle", threading.current_thread().name, wound._KILIT.locked()))
+
+        def predict(self, *_a, **_k):
+            where.append(("koş", threading.current_thread().name, wound._KILIT.locked()))
+            zeros = ("coverage_ratio", "cell_area_mean", "cell_area_median", "score_mean", "score_min")
+            return {"n_cells": 0, "image_shape": [64, 64], **dict.fromkeys(zeros, 0)}
+
+    monkeypatch.setattr(wound, "_PREDICTOR_CACHE", {})
+    monkeypatch.setattr(wound, "CellSegmentationPredictor", _Predictor)
+    picture = tmp_path / "a.png"
+    cv2.imwrite(str(picture), np.zeros((64, 64, 3), np.uint8))
+    assert wound.scratch_analiz(str(picture))["n_cells"] == 0
+    wound._PREDICTOR_CACHE.clear()
+    assert wound.isit() == "cpu" and wound.scratch_analiz(str(picture))["device"] == "cpu"
+    own = "yara-modeli"
+    assert where == [("yükle", own, True), ("koş", own, True), ("yükle", own, True), ("koş", own, True)]
+    assert not wound._KILIT.locked()
+
+
 _REAL = """
 import sys, threading
 sys.path.insert(0, sys.argv[1])
