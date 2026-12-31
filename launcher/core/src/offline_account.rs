@@ -11,7 +11,7 @@
 //! Son ikisini sunucu bildirir; bildirim diskte de durur (`SILME_ISARETI_DOSYASI`), sunucu o arada çökse de uygulanır (2.4.5 #2).
 //! Süre sınırı YOK (Y57: internetsiz klinik kilitlenmez). Windows dışında kasa olmadığı için hiç yazılmaz.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -121,12 +121,27 @@ pub fn sil(install_root: &Path, email: &str) {
 
 /// Hesabın kaydı `an` ya da daha önce yazıldıysa sil: penceredeki şifre değişikliğinden SONRA yapılan yeni giriş korunur.
 pub fn eskiyse_sil(install_root: &Path, email: &str, an: i64) {
+    kosulla_sil(install_root, email, |k| k.eski_mi(an));
+}
+
+/// Dönen: silinecek kayıt kalmadı mı (diske yazılamadıysa `false`).
+fn kosulla_sil(install_root: &Path, email: &str, eski: impl Fn(&Kayit) -> bool) -> bool {
     let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
     let mut v = oku(install_root);
     let once = v.len();
-    v.retain(|k| !(k.hesap_mi(email) && k.eski_mi(an)));
-    if v.len() != once {
-        yaz(install_root, &v);
+    v.retain(|k| !(k.hesap_mi(email) && eski(k)));
+    v.len() == once || yaz(install_root, &v)
+}
+
+/// Sunucunun yanıtındaki silme bildirimi. Sunucu onu kapanana dek 60 sn'de bir yineler: anı ileride görünen kayıt yalnız bildirim İLK
+/// uygulanırken eski sayılır. Sonra yapılan girişin kaydı, bilgisayarın saati geri alınsa da kalır (147V V-2).
+pub fn bildirimi_uygula(install_root: &Path, email: &str, an: i64) {
+    static UYGULANAN: Mutex<BTreeSet<(PathBuf, String, i64)>> = Mutex::new(BTreeSet::new());
+    let mut uygulanan = UYGULANAN.lock().unwrap_or_else(|e| e.into_inner());
+    let bu = (install_root.to_path_buf(), sade_adres(email), an);
+    let ilk = !uygulanan.contains(&bu);
+    if kosulla_sil(install_root, email, |k| k.an <= an || (ilk && k.eski_mi(an))) {
+        uygulanan.insert(bu);
     }
 }
 
@@ -257,8 +272,46 @@ mod tests {
         std::fs::write(r.join(SILME_ISARETI_DOSYASI), format!(r#"{{"{}":{simdi}}}"#, ozet_adi("vet@k.tr"))).unwrap();
         assert!(!dogrula(r, "vet@k.tr", "Eski-1"), "saat geri alınmışken değişen şifrenin eskisi internetsiz açıyor");
         assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi + 86_400));
-        eskiyse_sil(r, "vet@k.tr", simdi);
+        bildirimi_uygula(r, "vet@k.tr", simdi);
         assert!(oku(r).is_empty(), "yanıtla gelen bildirim kaydı silmedi");
+    }
+
+    /// 147V V-2 ÖNCE-KIRMIZI: çıkıştan sonra yeniden giriş yapılmış, ardından saat giriş anından geriye düzelmiş. Sunucu eski bildirimi her
+    /// 60 sn'de yinelediği için geçerli yeni kayıt siliniyordu. Bildirimden eski kayıt yinelemede de silinir.
+    #[test]
+    #[allow(non_snake_case)]
+    fn KRITIK_147V_2_yinelenen_bildirim_SONRAKI_girisi_saat_geri_alininca_SILMEZ() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let simdi = crate::auth::now_unix();
+        assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi - 400));
+        bildirimi_uygula(r, "vet@k.tr", simdi - 300);
+        assert!(oku(r).is_empty(), "çıkış bildirimi eski kaydı silmedi");
+        assert!(kaydet(r, "vet@k.tr", "Yeni-1", simdi + 86_400));
+        bildirimi_uygula(r, "Vet@K.tr", simdi - 300);
+        assert!(dogrula(r, "vet@k.tr", "Yeni-1"), "yinelenen bildirim sonraki girişin kaydını sildi");
+        assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi - 400));
+        bildirimi_uygula(r, "vet@k.tr", simdi - 300);
+        assert!(oku(r).is_empty(), "bildirimden eski kayıt yinelemede kaldı");
+        assert!(kaydet(r, "vet@k.tr", "Yeni-1", simdi + 86_400));
+        bildirimi_uygula(r, "vet@k.tr", simdi - 200);
+        assert!(oku(r).is_empty(), "YENİ bildirim (şifre yeniden değişti) ileri saatli kaydı silmedi");
+    }
+
+    /// Kayıt diskten silinemediyse bildirim uygulanmış sayılmaz: sonraki yineleme yeniden dener.
+    #[test]
+    #[cfg(windows)]
+    fn silinemeyen_kayit_sonraki_bildirimde_yeniden_denenir() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let simdi = crate::auth::now_unix();
+        assert!(kaydet(r, "vet@k.tr", "Eski-1", simdi + 86_400));
+        let tutan = std::os::windows::fs::OpenOptionsExt::share_mode(std::fs::OpenOptions::new().read(true), 1).open(yol(r)).unwrap();
+        bildirimi_uygula(r, "vet@k.tr", simdi);
+        assert_eq!(oku(r).len(), 1, "aparat: başka programın tuttuğu dosya silindi");
+        drop(tutan);
+        bildirimi_uygula(r, "vet@k.tr", simdi);
+        assert!(oku(r).is_empty(), "silinemeyen kayıt bir daha denenmedi");
     }
 
     /// 2.4.5 #40: çıkış yalnız o hesabı kapatır, son kayıt gidince dosya kalmaz; pencerede şifre değiştikten SONRAKİ giriş korunur.
