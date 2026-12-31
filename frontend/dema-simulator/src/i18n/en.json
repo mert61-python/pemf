@@ -16,7 +16,7 @@
     "compared": "Body average: A {{kept}}, B {{now}} ({{change}}). {{most}}: A {{keptMost}}, B {{nowMost}}.",
     "corrected": "This correction was measured once in the cabinet; nothing is measured on your patient.",
     "drawing": "Scale drawing (no field shown)",
-    "empty": "All coils are off in this setting: no field reaches the cat.",
+    "empty": "No current flows through the coils: no field reaches the cat.",
     "expert": "Advanced settings: current, phase, coil type",
     "expertHelp": "Peak current: the highest current in the coil (amperes, A). Phase: how early or late a coil works compared with the others (degrees, °).",
     "first": "First view",
@@ -170,7 +170,7 @@
   },
   "slices": {
     "lead": "Slices of a cat’s spine with the tissues in different colours. For viewing only: it is not your patient’s image and it is not part of the field calculation.",
-    "letters": "A front · P back · L left · R right · S head end · I tail end",
+    "letters": "A belly side · P back side · L left · R right · S head end · I tail end",
     "title": "Spine slices"
   },
   "source": {

@@ -16,7 +16,7 @@
     "compared": "Vücut ortalaması A’da {{kept}}, B’de {{now}} ({{change}}). {{most}} A’da {{keptMost}}, B’de {{nowMost}}.",
     "corrected": "Bu düzeltme kabinde bir kez ölçülmüştür; hastanızda ölçüm yapılmaz.",
     "drawing": "Ölçekli çizim (alan gösterilmez)",
-    "empty": "Bu ayarda bütün bobinler kapalı: kediye düşen alan yok.",
+    "empty": "Bobinlerden akım geçmiyor: kediye düşen alan yok.",
     "expert": "İleri ayarlar: akım, faz, bobin tipi",
     "expertHelp": "Tepe akım: bobinden geçen en yüksek akım (amper, A). Faz: bobinin ötekilere göre ne kadar erken ya da geç çalıştığı (derece, °).",
     "first": "İlk bakış",
@@ -170,7 +170,7 @@
   },
   "slices": {
     "lead": "Kedi omurgasının dokuları renklerle ayrılmış kesitleri. Yalnız bakmak içindir: hastanızın görüntüsü değildir ve alan hesabına katılmaz.",
-    "letters": "A ön · P arka · L sol · R sağ · S baş tarafı · I kuyruk tarafı",
+    "letters": "A karın tarafı · P sırt tarafı · L sol · R sağ · S baş tarafı · I kuyruk tarafı",
     "title": "Omurga kesitleri"
   },
   "source": {

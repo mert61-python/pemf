@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answerText, beforeText, changeText, createHistory, type Reading, refusedText, shares, type Snapshot } from "../src/cabin-model";
+import { t } from "../src/i18n";
 import { createSliceFrame } from "../src/slice-frame";
 import { backFrom, createArrival, currentView, tabOf } from "../src/view-model";
 import { warmUp } from "../src/warm-up";
@@ -41,7 +42,7 @@ test("sonuç cümlesi: ortalama, en çok, en az; karşılaştırma; bütün bobi
   assert.equal(answerText(readings({ "": [0.455], ear: [0.249], head: [0.87], tail: [0.5] }), names, "mT", format), "Vücut ortalaması 0,455 mT. En çok: Baş (0,870). En az: Kulaklar (0,249).");
   assert.equal(answerText(readings({ "": [0.569, 0.455] }), names, "mT", format), "Vücut ortalaması A’da 0,455 mT, B’de 0,569 mT (%25 arttı). En yüksek değer A’da 0,910 mT, B’de 1,138 mT.");
   assert.match(answerText(readings({ "": [2, 1] }), names, "mV/m", format, "%99 değeri"), /%99 değeri A’da 2,000 mV\/m, B’de 4,000 mV\/m\.$/);
-  assert.equal(answerText(readings({ "": [0], ear: [0] }), names, "mT", format), "Bu ayarda bütün bobinler kapalı: kediye düşen alan yok.");
+  assert.equal(answerText(readings({ "": [0], ear: [0] }), names, "mT", format), "Bobinlerden akım geçmiyor: kediye düşen alan yok."); // bobin açık, akımı 0 olabilir
   assert.equal(answerText(new Map(), names, "mT", format), "");
 });
 
@@ -115,4 +116,8 @@ test("ön hesap: adımlar boş zamanda sırayla koşar, verisi gelmeyen adım so
   ready = true;
   while (queue.length) queue.shift()!();
   assert.deepEqual(log, ["boş", "gövde", "sonra", "boş", "gövde", "boş", "alan"]);
+});
+
+test("omurga kesitinin yön harfleri dört ayaklı hayvana göre: A karın, P sırt («ön» baş tarafı sanılırdı)", () => {
+  assert.equal(t("slices.letters"), "A karın tarafı · P sırt tarafı · L sol · R sağ · S baş tarafı · I kuyruk tarafı");
 });
