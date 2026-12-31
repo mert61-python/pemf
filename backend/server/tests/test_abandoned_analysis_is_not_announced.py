@@ -90,6 +90,17 @@ def test_no_ready_notice_when_the_client_is_gone(sent, path, field):
     assert _ready(sent) == [] and not [m for m in sent if m.get("type") == "notification"], sent
 
 
+def test_the_answer_is_read_even_when_the_time_is_already_up(sent, monkeypatch):
+    """Yüklü makinede yoklamanın 20 ms'si, «istemci gitti» yanıtı ara katmanlardan geçmeden dolabilir (CI'da bir kez oldu): yanıt yine okunur."""
+    from pemf_backend.security import token as jeton
+
+    monkeypatch.setattr(jeton, "_KOPMA_YOKLAMA_SN", 0)
+    assert _post(*ROUTES[0], gone=True) == 200
+    assert _ready(sent) == [], sent
+    assert _post(*ROUTES[0], gone=False) == 200
+    assert _ready(sent) == ["BLD-10"], "bağlı istemcide yoklama biter ve haber gider"
+
+
 @pytest.mark.parametrize(("path", "field"), ROUTES)
 def test_ready_notice_when_the_client_is_still_there(sent, path, field):
     assert _post(path, field, gone=False) == 200
