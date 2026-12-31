@@ -81,6 +81,8 @@ const surer = (u: Ekran, evet: boolean) => act(async () => {
   u.rerender(<ControlScreen />);
 });
 
+const uygula = (u: Ekran) => act(async () => { fireEvent.press(u.getByLabelText("Bobinin parametrelerini güncelle")); });
+
 it("KRİTİK: hasta seçiliyken kime sürüldüğü başlatmayla gider; durdurma isteği değişmez, uyarı yok", async () => {
   const u = await ekran();
   await bas(u, "Bobini başlat");
@@ -149,9 +151,20 @@ it("GEÇ SEÇİLEN HASTA: sürerken hasta seçilip «Uygula»ya basılınca kayd
   const u = await ekran();
   await bas(u, "Bobini başlat");
   await surer(u, true);
+  await uygula(u);
+  expect(yazi(u)).toBe(HASTASIZ); // hâlâ kayıtsız
+  await pause();
   mockHasta = { id: "p1", name: "Boncuk" };
   await act(async () => { u.rerender(<ControlScreen />); });
-  await act(async () => { fireEvent.press(u.getByLabelText("Bobinin parametrelerini güncelle")); });
-  expect(govdeler[1]).toMatchObject({ start: true, patient_name: "Boncuk" });
+  await uygula(u);
+  expect(govdeler[2]).toMatchObject({ start: true, patient_name: "Boncuk" });
+  expect(yazi(u)).toBeNull();
+});
+
+it("KRİTİK: kaydı süren bobine hasta seçili olmayan ekrandan yeni değer verilince «kayda yazılmaz» denmez (sunucu kayda yazar)", async () => {
+  mockHasta = null; mockSuren.add(3); // bobini başka ekran, hastası seçiliyken başlattı
+  const u = await ekran();
+  await uygula(u);
+  expect(govdeler).toHaveLength(1);
   expect(yazi(u)).toBeNull();
 });

@@ -11453,6 +11453,13 @@
      ]
     },
     {
+     "metin": "coil record watchdog error",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
      "metin": "sensor persistence loop error",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [

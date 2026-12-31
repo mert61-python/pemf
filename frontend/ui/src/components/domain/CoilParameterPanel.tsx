@@ -316,7 +316,8 @@ export function CoilParameterPanel({
       // korumasızlıktan tehlikeli; o zamanki en ağır yüzey A-47 ile kaldırılan 48 °C otomatik
       // durdurmasıydı). Kilit: __tests__/coilStopAsk.test.tsx.
       const ok = !!res && res.status === "success";
-      if (ok) setUnrecorded(start && f !== 0 && !record?.fields);
+      // Süren bobine gelen yeni değer yazıyı açmaz: sürüşü başka ekran, hastası seçiliyken başlatmış olabilir (sunucu o kayda yazar).
+      if (ok) setUnrecorded((vardi) => start && f !== 0 && !record?.fields && (vardi || !running));
       // ESP bobini: broker aldı (PUBACK) ≠ cihaz uyguladı. Yanıttaki command_id ile `coil_ack` eşlenir;
       // eski backend command_id vermezse bekleme durumu hiç açılmaz (sessiz geriye-uyum). STM bobinleri
       // ack yayınlamaz → onlarda bekleme YOK.
