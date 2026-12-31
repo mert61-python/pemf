@@ -83,6 +83,7 @@ Kendi README'si olanlar: [`api/`](src/pemf_backend/api/README.md) · [`common/`]
 |---|---|
 | `coil_settings.py` | Seansın bobin başına ayar kaydı |
 | `coil_run_tracker.py` | Her bobinin "coil run" yaşam döngüsü + dakika-ortalaması → run özeti (treatment DB'ye) |
+| `coil_record.py` | Seans açmadan sürülen bobinin kaydı (Y844): hasta seçiliyken «Bobini başlat» da Geçmiş'e yazılır; aynı hastanın üst üste binen bobinleri tek kayıttır, son bobin durunca doğru nedenle kapanır. Kayıt kuyruğunda koşar: sürüş ve durdurma beklemez. Satırı açan / kapatan işlevler `api_server`da (`_bobin_kaydi_*`) |
 | `history_search.py` | Seans geçmişinde arama: kaydın tamamında, yüklenmiş sayfada değil; "ayse" yazınca "Ayşe" de gelir (harf kuralı arayüzle aynı) |
 | `last_seen.py` | Süren seansın son görülme anını yazar; program seans ortasında kapanırsa kayıttaki süre buradan gelir |
 | `session_field_log.py` | **Seans boyunca ÖLÇÜLEN manyetik alanı biriktirir** ve masaüstüne seans-özel CSV yazar (sahip kararı 2026-09-11). ⚠️ İki ayrı "yoğunluk" vardır — reçete (`intensity_mt`, cihaza GÖNDERİLMEZ, yalnız kayıt) ile sensörden ölçülen değeri karıştırmayın |
