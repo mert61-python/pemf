@@ -130,6 +130,7 @@ it("KRİTİK 2.4.5 #6: seans sürerken satır seansın hastasına bakar, ekranda
   expect(step({ isActive: true, hastaAdi: "Pamuk" }, { name: "Pamuk", species: "Kedi" })).toEqual([]);
   mockNav.selectedPatient = { name: "Pamuk", species: "Kedi" };
   expect(step({ isActive: true, hastaAdi: "Karabaş" }, { name: "Pamuk", species: "Kedi" })).toEqual([]); // hasta özeti daha gelmedi: tür bilinmiyor
+  expect(step({ isActive: true, hastaAdi: "Mia" }, { name: "Karabaş", species: "Köpek" })).toEqual([]); // özet önceki hayvanın: onun türü yazılmaz
   expect(step({ isActive: true, hastaAdi: "Karabaş" }, { name: "Karabaş", species: "Köpek" })).toEqual([NOTES[1]]);
   expect(step({ isActive: false }, { name: "Karabaş", species: "Köpek" })).toEqual([]);
   u.unmount();

@@ -136,6 +136,50 @@ it("iPhone'da sırasını beklerken vazgeçilen pencere hiç açılmaz ve sonrak
   expect(screen.getByText("Üçüncü")).toBeTruthy();
 });
 
+it("KRİTİK: iPhone'da kabuk menüsünden seçilen pencere, çift basış koruması süren menünün kapanmasını bekler", () => {
+  const Shell = () => {
+    const [menu, setMenu] = useState(true);
+    return <><MenuPopup visible={menu} onClose={() => {}} title="Daha fazla"><Text onPress={() => setMenu(false)}>Hesap</Text></MenuPopup><Card open={!menu} /></>;
+  };
+  render(<Shell />);
+  press("Hesap");
+  expect(screen.getByText("Hesap")).toBeTruthy(); // koruma: menü yerinde
+  wait(TAP_GUARD_MS + ANIMATION_MS);
+  expect(screen.getByText("Seans notu")).toBeTruthy();
+});
+
+it("KRİTİK: iPhone'da koruma sürerken yeniden açılıp sonra gerçekten kapanan pencerenin eski süresi ardındakini erken bırakmaz", () => {
+  const Two = () => {
+    const [first, setFirst] = useState(true);
+    const [second, setSecond] = useState(false);
+    return (
+      <>
+        <Card open={first} close={() => setFirst(false)} text="Birinci" /><Card open={second} />
+        <Text onPress={() => setFirst(true)}>Yeniden</Text><Text onPress={() => { setFirst(false); setSecond(true); }}>Değiştir</Text>
+      </>
+    );
+  };
+  render(<Two />);
+  press("Birinci");
+  wait(100);
+  fireEvent.press(screen.getByText("Yeniden"));
+  wait(900); // ilk kapanışın 1200 ms'lik süresi 200 ms sonra dolacaktı
+  expect(screen.getByText("Birinci")).toBeTruthy();
+  fireEvent.press(screen.getByText("Değiştir"));
+  wait(ANIMATION_MS);
+  expect(screen.queryByText("Birinci")).toBeNull();
+  expect(screen.getByText("Seans notu")).toBeTruthy();
+});
+
+it("iPhone'da hiç gösterilmeden vazgeçilen pencere ardından isteneni bekletmez", () => {
+  const u = render(<><Card open text="Birinci" /><Card open={false} /><Card open={false} text="Üçüncü" /></>);
+  u.rerender(<><Card open={false} text="Birinci" /><Card open /><Card open={false} text="Üçüncü" /></>);
+  wait(100);
+  u.rerender(<><Card open={false} text="Birinci" /><Card open={false} /><Card open text="Üçüncü" /></>);
+  wait(ANIMATION_MS - 100);
+  expect(screen.getByText("Üçüncü")).toBeTruthy();
+});
+
 it("KRİTİK: iPhone'da kapanıp hemen yeniden açılan pencere kendi kapanışını bekler; koruma sürerken açılan yerinde kalır", () => {
   render(<Page />);
   press("Not ekle");

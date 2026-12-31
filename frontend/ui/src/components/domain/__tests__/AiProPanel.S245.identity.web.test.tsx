@@ -294,6 +294,19 @@ describe("#3 — durdurma isteği hangi hazırlıktan vazgeçildiğini söyler (
     expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
   });
 
+  it("KRİTİK GEÇ GELEN VERİ: yeni hastanın süren önizlemesi benimsendikten sonra gelen eski başlatma yanıtı onu değil eski hastanınkini bırakır", async () => {
+    mockGet.mockImplementation(async () => null); // ilk durum okuması geç gelir
+    await vet();
+    const istek = askida("/ai/pro/hazirlik/baslat");
+    await baslat();
+    await sec(MIA);
+    mockGet.mockImplementation(async () => ({ ...BOSTA, hazirlikActive: true, model: "kedi", hazirlikKimligi: { patient_id: "h-mia", client_mode: "veterinarian" } }));
+    await bekle();
+    expect(hazirlikta()).toBe(true); // ön-doğrulama: Mia'nınki benimsendi
+    await istek.yanitla(OK);
+    expect(cagrilar(DURDUR).map((c) => c[1])).toEqual([PAMUKUN]);
+  });
+
   it("öneri gelince ve süre dolunca bırakılan önizleme de kendi kimliğiyle gider", async () => {
     await vetHazirlik();
     await bekle(121_000);

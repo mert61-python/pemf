@@ -217,12 +217,23 @@ def test_KRITIK_vazgecilen_hazirligi_baska_ekran_DEVRALDIYSA_onunki_DURMAZ(o, mo
         ({}, {"json": PAMUK}),
         ({"client_mode": "veterinarian"}, {"json": PAMUK}),
         ({"patient_id": "h-pamuk"}, {"json": {**PAMUK, "client_mode": "researcher"}}),
+        (
+            {"patient_name": "Mia", "client_mode": "veterinarian"},
+            {"json": {"client_mode": "veterinarian", "model": "kedi"}},
+        ),
     ],
 )
 def test_KRITIK_KIMLIKSIZ_ya_da_kendi_hazirliginin_durdurmasi_bugunku_gibi_DURDURUR(o, suren, istek):
     o.iste(BASLAT, organ_id=3, **suren)
     assert o.istemci.post(DURDUR, **istek).json() == {"status": "success"}
     assert o.durum()["hazirlikActive"] is False
+
+
+def test_bitmis_hazirligin_kimligi_sonraki_vazgeci_REDDETMEZ(o):
+    """Kimlik hazırlık bitince de saklı kalır (öneri ona bakar); süren hazırlık yokken «başkasının» denmez."""
+    o.iste(BASLAT, organ_id=3, **MIA)
+    o.istemci.post(DURDUR, json=MIA)
+    assert o.istemci.post(DURDUR, json=PAMUK).json() == {"status": "success"}
 
 
 def test_KRITIK_hastaya_baglanamayan_uzak_istek_yine_DURDURUR(o, monkeypatch):

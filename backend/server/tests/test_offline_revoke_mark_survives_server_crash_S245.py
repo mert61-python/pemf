@@ -48,7 +48,7 @@ def test_KRITIK_bildirimden_sonra_sunucu_COKSE_DE_iz_diskte_KALIR_ve_kisisel_bil
     from pemf_backend.api import auth_router
 
     once = int(time.time())
-    c.post(UC, json=JETONLU)
+    c.post(UC, json={**JETONLU, "email": " Vet@Klinik.com "})
     assert not (kok / "isaret.json").exists(), "olağan devir işaret bıraktı"
     if yol == "sifre":
         c.post(UC, json={**JETONLU, "cevrimdisi_sil": " Vet@Klinik.com "})
