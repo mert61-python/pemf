@@ -16,6 +16,7 @@ const root = process.cwd();
 const files = assemble(root);
 const text = (name: string): string => String(files.get(name));
 const scripts = [...files.keys()].filter((name) => /\.m?js$/.test(name));
+const near = (got: number[], wanted: number[]) => got.forEach((value, i) => assert.ok(Math.abs(value - wanted[i]) < 1e-9, `${got} ≠ ${wanted}`));
 
 /** Hocanın dosyalarının kopyası; test onu bozar, ağaçtaki dosyaya dokunmaz. */
 function copyOf(change: (folder: string) => void): string {
@@ -105,6 +106,24 @@ test("sahne alanı uyarlama katmanından, bulmaca hocanın formülünden alır; 
   assert.doesNotMatch(text("cat-scene.mjs"), /from "\.\/coil-field\.mjs"/);
   assert.match(text("cat-scene.mjs"), /\]\)\.map\(studioScene\.heading\)\.map\(text =>/);
   assert.match(text("field-puzzle.mjs"), /unitFields } from "\.\/coil-field\.mjs"/);
+});
+
+/** Köşe gölgelendiricisinin parçaya verdiği dikme: sayfaya giden metnin kendisi, dönme uygulanmadan, bileşen bileşen yürütülür. */
+function shadedNormal(normal: number[]): number[] {
+  const [, main] = /void main\(\) \{\n([\s\S]*?)\n    \}/.exec(text("cat-scene.mjs"))!;
+  const code = main.split("\n").filter((line) => !/gl_Position|vec3 p =/.test(line)).join("\n").replaceAll("float ", "const ");
+  const run = new Function("normal", "length", "rotation", "color", `let vNormal, vColor;${code}\nreturn vNormal;`);
+  return normal.map((part) => run(part, () => Math.hypot(...normal), 1, 0) as number);
+}
+
+test("3B kedi telefonda bembeyaz çizilmez: yüzey dikmesi 16 bitlik parça gölgelendiricisine birim boyda gider, yönü aynı kalır", () => {
+  const MEDIUMP_MAX = 65504;
+  for (const normal of [[0, 4291, 0], [-1500, 1200, 1400], [300, -400, 280], [0.2, 0.1, -0.1]]) { // gövdenin en büyüğü … kulağın ucu
+    const shaded = shadedNormal(normal), size = Math.hypot(...normal);
+    assert.ok(shaded.reduce((sum, part) => sum + part * part, 0) < MEDIUMP_MAX, `length(${normal}) telefonda taşar`);
+    near(shaded, normal.map((part) => part / size));
+  }
+  assert.deepEqual(shadedNormal([0, 0, 0]), [0, 0, 0]); // kafes çizgileri: parça gölgelendiricisi sıfırı kendisi karşılar
 });
 
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
