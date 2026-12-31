@@ -182,6 +182,7 @@ def test_KRITIK_ESKI_yazim_hatasi_YENI_baglantiyi_DUSURMEZ(aparat):
     stm_once = len(d.stm)
     core._hw_send_queue.put(_paket(b"P_RUN"))
     assert _bekle(lambda: a in d.kapanan), "eski bağlantı (kendi kaynağı) kapatılmadı"
+    _bekle(lambda: baglanti.aktif() is b_conn)
     time.sleep(0.1)
     assert baglanti.aktif() is b_conn, "ESKİ yazım hatası YENİ bağlantıyı düşürdü — kablo takılıyken hazıra dönmez"
     assert b_conn.is_open and b_conn not in d.kapanan, "yeni bağlantı kapatıldı"

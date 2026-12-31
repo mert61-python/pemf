@@ -350,6 +350,7 @@ def test_KRITIK_gercek_karar_VERILDIYSE_yedek_KOSMAZ(tetik, monkeypatch):
     bus = _Bus()
     bs._donanim_guncellemesi_kur(_Cekirdek(), logging.getLogger("d1121"), bus)
     bus.geri["hardware.stm.connected"](object())
+    _bekle(lambda: [c["olcum"] for c in cagrilar] == [False])
     time.sleep(0.6)
     assert [c["olcum"] for c in cagrilar] == [False], f"gerçek karardan sonra yedek ölçüm koştu: {cagrilar}"
 

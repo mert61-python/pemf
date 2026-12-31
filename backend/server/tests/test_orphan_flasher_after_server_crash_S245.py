@@ -112,6 +112,7 @@ def test_KRITIK_ASILI_yakici_OLDURULMEZ_ekran_YENIDEN_BASLAT_der_bitince_denetim
     assert y.ekran() == ("guncelleniyor", "yok"), "süre dolmadan destek istendi"
     assert bekle(lambda: y.ekran() == ("basarisiz", "yeniden_baslat")), y.ekran()
     y.fm._kart_durumu_yaz("uyumlu")
+    bekle(lambda: y.ekran() == ("uyumlu", "yok"))
     time.sleep(0.1)
     assert y.ekran() == ("uyumlu", "yok"), "uyarı her yoklamada yeniden yazılıyor"
     assert y.pencere.acik_mi(), "asılı yakıcı karta bağlıyken seans açıldı"

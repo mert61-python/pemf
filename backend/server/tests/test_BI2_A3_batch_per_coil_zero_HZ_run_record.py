@@ -66,6 +66,7 @@ def test_BI2_A3_KARSIT_bobin_basina_SIFIR_OLMAYAN_frekans_kaydi_KAPATMAZ(ortam):
     )  # fmt: skip
     assert r.status_code == 200, r.text[:300]
     assert hc.coils_state[b1]["is_running"] is True and hc.coils_state[b2]["is_running"] is True
+    _bekle(lambda: _acik_kosular(db) >= {b1, b2})
     time.sleep(0.3)
     assert _acik_kosular(db) >= {b1, b2}, _acik_kosular(db)
 

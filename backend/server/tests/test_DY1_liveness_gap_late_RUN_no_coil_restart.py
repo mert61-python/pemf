@@ -20,7 +20,7 @@ import pytest
 
 from pemf_testkit.shared.DY1_liveness_gap_late_RUN_no_coil_restart import WATCHDOG, _olay_sayaci, _wd
 from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _aparat, _bekle, _stop_mu, _surulen_bobin
-from pemf_testkit.time_limit import DUZENEK_SN
+from pemf_testkit.time_limit import DUZENEK_SN, bekle
 
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
@@ -277,6 +277,7 @@ def test_KRITIK_INCD26_durmus_HCde_yeni_START_kesigi_kaldirir_KARSIT_surerken_ka
         hc._send_stm_manual_update = lambda: False
         hc.stop_all_coils()
         hc._send_stm_manual_update = orj
+        bekle(lambda: core._canlilik_bekcisi.kesik)
         time.sleep(0.2)
         assert core._canlilik_bekcisi.kesik, "aparat: STOP yazılmadan kesik kalktı"
         _surulen_bobin(hc, d)  # assert içeride: RUN yazıldı
@@ -340,6 +341,7 @@ def test_KRITIK_INCD26_G2a1_uretim_sirasinda_kartin_GEC_satiri_IKINCI_olay_verme
         )
         time.sleep(0.2)
         core._handle_stm_line(WATCHDOG, None)  # DY2: satır gönderici uyandıktan 30–920 ms sonra işleniyordu
+        bekle(lambda: len(_wd(yayinlanan)) == 1)
         time.sleep(0.2)
         assert len(_wd(yayinlanan)) == 1, "aynı kesik için kartın geç satırı İKİNCİ watchdog olayı yayınladı"
 
@@ -358,6 +360,7 @@ def test_INCD47_start_all_coils_de_durmus_HCde_kesigi_kaldirir_KARSIT_surerken_k
         hc._send_stm_manual_update = lambda: False
         hc.stop_all_coils()
         hc._send_stm_manual_update = orj
+        bekle(lambda: core._canlilik_bekcisi.kesik)
         time.sleep(0.2)
         assert core._canlilik_bekcisi.kesik, "aparat: STOP yazılmadan kesik kalktı"
         n0 = len(d.yazilan)

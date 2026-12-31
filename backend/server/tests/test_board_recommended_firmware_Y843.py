@@ -37,6 +37,7 @@ from pemf_testkit.shared.board_check_Y809 import (  # noqa: F401 — `o` / `ciha
 )
 from pemf_testkit.shared.firmware_auto_preconditions_Y80_Y81_Y82_LN import BANNER, KURAL, _yeni_surec
 from pemf_testkit.stlink_fake import TEK_SN
+from pemf_testkit.time_limit import bekle
 
 ESKI, YENI = "2.4", "2.5"
 SHA = _sha(PAKET_IKILISI)
@@ -671,12 +672,14 @@ def test_KRITIK_Y843_konusmayan_yarim_kart_NOBETI(tetik, monkeypatch):  # noqa: 
     tetik.kur()  # kur() sonunda kart bağlı
     time.sleep(0.1)
     n = len(onarim)
+    bekle(lambda: len(onarim) == n)
     time.sleep(0.05)
     assert len(onarim) == n, "bağlı (çalışan) karta onarım yazıldı"
     onarim.clear()
     var[0] = True
     tetik.core.stm_is_connected = False
     assert _bekle(lambda: len(onarim) == 3), "nöbet hatadan sonra durdu ya da onarımı denemedi"
+    bekle(lambda: onarim == [tetik.bs.DONANIM_SESSIZLIK_S] * 3)
     time.sleep(0.05)
     assert onarim == [tetik.bs.DONANIM_SESSIZLIK_S] * 3, "onarılan kart yeniden yazıldı ya da el sıkışma beklenmedi"
     var[0] = False
@@ -717,6 +720,7 @@ def test_KRITIK_Y843_yeni_kurulum_ONCEKI_nobeti_bitirir_isaretle_DURUR(tetik, mo
     tetik.kur()
     assert len(ilk) == 1 and _bekle(lambda: not ilk & _nobetler()), "iki nöbet yan yana: aynı kart iki kez yazılır"
     ikinci = _nobetler() - once
+    bekle(lambda: len(ikinci) == 1 and ikinci <= _nobetler())
     time.sleep(0.05)
     assert len(ikinci) == 1 and ikinci <= _nobetler(), "nöbet kendiliğinden bitti"
     tetik.bs._yarim_nobet_dur.set()
@@ -1028,6 +1032,7 @@ def test_KRITIK_INC5_nobet_takiliyken_konusan_kartin_denetimini_yeniden_kosar(te
     assert tetik.karar == [], "konuşmayan kart için denetim koştu"
     sayac[0] = 6
     assert _bekle(lambda: len(tetik.karar) == 1), "kart konuştu, denetim koşmadı"
+    bekle(lambda: len(tetik.karar) == 1)
     time.sleep(0.05)
     assert len(tetik.karar) == 1
 

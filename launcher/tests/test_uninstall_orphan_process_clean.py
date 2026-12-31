@@ -39,6 +39,7 @@ import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
+from pemf_testkit.time_limit import bekle
 
 _KOK = kok()
 from pemf_testkit import (
@@ -402,6 +403,7 @@ def test_KRITIK_L5_nsis_satiri_GERCEKTE_yalniz_KOKTEKI_sureci_durdurur(tmp_path)
             text=True,
             timeout=120,
         )
+        bekle(lambda: sondalar[0].poll() is not None)
         time.sleep(0.5)
         assert sondalar[0].poll() is not None, (
             f"kökteki süreç DURDURULMADI (rc={r.returncode} {r.stderr[-400:]!r}) — dosya kilidi kalır"

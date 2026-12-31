@@ -115,6 +115,7 @@ def test_KRITIK_olcum_surerken_durdurulup_yeniden_baslatilan_hazirlik_TEK_kamera
     o.iste(BASLAT, organ_id=5)
     yeni = o.air._ai_hazirlik_thread
     assert yeni is not eski and o.durum()["hazirlikActive"] is True
+    _bekle(lambda: o.kamera.acilan == 1)
     time.sleep(0.3)
     assert o.kamera.acilan == 1, "eski önizleme kamerayı bırakmadan yenisi açtı"
     o.olcum.izin.set()

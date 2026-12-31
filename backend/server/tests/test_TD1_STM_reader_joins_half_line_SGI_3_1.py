@@ -15,6 +15,7 @@ from __future__ import annotations
 import time
 
 from pemf_testkit.shared.TD1_STM_reader_joins_half_line_SGI_3_1 import YENI_BANNER, cekirdek
+from pemf_testkit.time_limit import bekle
 
 YARIM = b"-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SY"
 KALAN = b"NC@PB1) proto=3 pkt=121 Waiting for commands...\r\n"
@@ -29,6 +30,7 @@ def test_KRITIK_ikiye_bolunmus_READY_TEK_tam_banner_olarak_islenir(cekirdek):
     once = _sayac(core)
     kart.q.put(YARIM)  # zaman aşımında yarım dönen okuma
     kart.q.put(KALAN)  # devamı bir sonraki okumada
+    bekle(lambda: getattr(core, "_stm_son_banner", None) == YENI_BANNER)
     time.sleep(0.4)
     assert getattr(core, "_stm_son_banner", None) == YENI_BANNER, (
         f"ikiye bölünmüş READY tam satır olarak işlenmedi: son banner {getattr(core, '_stm_son_banner', None)!r}"
@@ -40,5 +42,6 @@ def test_KARSIT_devami_GELMEYEN_kesik_satir_bugunku_gibi_ISLENIR(cekirdek):
     """Sonraki okuma boş dönerse (gerçekten kesik satır) parça satır olarak işlenir — bilgi kaybolmaz, yalnız bir okuma gecikir."""
     core, kart = cekirdek
     kart.q.put(YARIM)
+    bekle(lambda: getattr(core, "_stm_son_banner", None) == YARIM.decode())
     time.sleep(0.4)
     assert getattr(core, "_stm_son_banner", None) == YARIM.decode(), core._stm_son_banner

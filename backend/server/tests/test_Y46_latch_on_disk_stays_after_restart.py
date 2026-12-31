@@ -220,6 +220,7 @@ def test_KRITIK_salt_okunur_dosya_yazamaz_ama_acil_durdur_ve_mandal_SURER(ortam)
     os.chmod(o.dosya, stat.S_IREAD)
     try:
         sonuc = o.api._emergency_stop_all("manual")
+        _bekle(lambda: any(t == "stop" for t, _n in o.olaylar))
         time.sleep(0.3)
         assert any(t == "stop" for t, _n in o.olaylar)
         assert o.mandal.mandalli_mi() is True
