@@ -9,6 +9,7 @@ GERÇEK: TreatmentHistoryDB (geçici kök) + üretimdeki `system_router.get_kpi_
 
 from __future__ import annotations
 
+import pytest
 from pemf_backend.database import treatment_history_db as thdb  # noqa: E402
 
 
@@ -63,3 +64,38 @@ def test_KARSIT_SHP9_a1_tamamlanan_ve_acik_seans_tamamlanmayan_SAYILMAZ(tmp_path
     _seans(db, None)
     k = _kpi(monkeypatch, db)
     assert (k["totalSessions"], k["completedSessions"], k["stoppedSessions"]) == (3, 2, 0), k
+
+
+@pytest.mark.parametrize(
+    "seanslar, beklenen",
+    [
+        # (kayıtlı dakika, damganın süresi sn, AI Pro'nun sürüş saniyesi)
+        ([(1, 110, None), (1, 110, None)], 1.8),  # kayıtlı dakika aşağı kesilmiş: eskiden 1,0
+        ([(0, 4, None)], 0.07),  # eskiden 0 → ekranda "< 1 dk"
+        ([(2, 600, 150.0)], 2.5),  # AI Pro: bobinlerin sürdüğü süre, duvar saati değil
+        ([(0, 600, 0.0)], 0.0),  # hiç sürülmeyen AI Pro
+        ([(5, 3000, None)], 5.0),  # uykuda geçen süre: düzeltilmiş dakika geçerli
+        ([(0, -5, None)], 0.0),  # geri alınmış saat
+        ([(7, None, None)], 7.0),  # damgasız eski kayıt
+        ([], 0.0),
+    ],
+)
+def test_the_average_uses_the_real_duration_not_the_truncated_minute(tmp_path, monkeypatch, seanslar, beklenen):
+    """2.4.5 #Z12: Raporlar'ın ortalaması tam sayıya kesilmiş dakikaların ortalamasıydı."""
+    db = thdb.TreatmentHistoryDB(tmp_path)
+    for dakika, damga, surus in seanslar:
+        sid = _seans(db, "completed", dakika)
+        with db._get_connection() as conn:
+            conn.execute(
+                "UPDATE treatment_sessions SET started_epoch = 1000.0, ended_epoch = ? WHERE id = ?",
+                (None if damga is None else 1000.0 + damga, sid),
+            )
+            if surus is not None:
+                conn.execute(
+                    "INSERT INTO session_parameters (session_id, parameter_name, parameter_value) VALUES (?, 'surus_suresi_sn', ?)",
+                    (sid, str(surus)),
+                )
+            conn.commit()
+    _seans(db, None)  # süren seans ortalamaya girmez
+    assert _kpi(monkeypatch, db)["avgDurationMin"] == beklenen
+    assert db.get_statistics()["average_duration"] == beklenen

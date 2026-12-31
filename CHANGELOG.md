@@ -77,6 +77,7 @@
 - Yaş her ekranda ve raporda yıl ya da ay olarak yazar (2 yaş, 4 ay); ondalık sayılar Türkçede virgüllüdür (7,83 Hz). Karta giden değer değişmedi.
 - Yeni kaydedilen hasta kendiliğinden seçilir. Çok kayıt seçilince "Seçilenleri Sil" hep görünür yerdedir.
 - Petri tablosu Raporlar klasörüne kaydedilir; "Klasörü aç" düğmesi klasörü gösterir. Kısa seansın süresi raporda 0 görünmez.
+- Raporlar'daki ortalama seans süresi kesirli dakikaları da sayar; 1 dakika 50 saniyelik seanslar 1 dakika görünüyordu.
 
 **Telefon**
 
