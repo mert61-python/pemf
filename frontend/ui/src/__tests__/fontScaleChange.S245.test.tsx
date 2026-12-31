@@ -6,8 +6,8 @@
  */
 import { readFileSync } from "node:fs";
 import React from "react";
-import { DeviceEventEmitter, Text } from "react-native";
-import { act, create } from "react-test-renderer";
+import { DeviceEventEmitter } from "react-native";
+import { act, render } from "@testing-library/react-native";
 import { Button } from "@/components/ui/Button";
 
 const read = (f: string) => readFileSync(`${process.cwd()}/${f}`, "utf8").replace(/\r\n/g, "\n").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
@@ -25,9 +25,8 @@ it("KRİTİK: o denetim yalnız oran değiştiyse yeni ölçüleri JavaScript'e 
 });
 
 it("KRİTİK: haber gelince düğmenin satır sınırı uygulama kapatılıp açılmadan değişir", () => {
-  let tree!: ReturnType<typeof create>;
-  act(() => { tree = create(<Button label="Bütün bobinleri durdur" onPress={() => undefined} />); });
-  const lines = () => tree.root.findByType(Text).props.numberOfLines;
+  const view = render(<Button label="Bütün bobinleri durdur" onPress={() => undefined} />);
+  const lines = () => view.getByText("Bütün bobinleri durdur").props.numberOfLines;
   const tell = (fontScale: number) => act(() => {
     const metrics = { width: 720, height: 1600, scale: 2, fontScale, densityDpi: 320 };
     DeviceEventEmitter.emit("didUpdateDimensions", { windowPhysicalPixels: metrics, screenPhysicalPixels: metrics });
@@ -38,5 +37,4 @@ it("KRİTİK: haber gelince düğmenin satır sınırı uygulama kapatılıp aç
   expect(lines()).toBe(3);
   tell(1);
   expect(lines()).toBe(2);
-  act(() => tree.unmount());
 });
