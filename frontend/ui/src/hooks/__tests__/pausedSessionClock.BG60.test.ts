@@ -39,14 +39,16 @@ afterEach(() => jest.useRealTimers());
 describe("seans kartının sayacı (useSessionControl)", () => {
   const aktif = (ek: object) => ({ is_active: true, mode: "AI Pro", duration_minutes: 5, ...ek });
 
-  it("KRİTİK: açılışta duraklamış seans saymaz; bağlantı kopsa da süren seans 'bitti' olmaz; sürüş başlayınca sayar", async () => {
+  // Yanıt ağdan gecikmeyle gelir: sıfır gecikmede sayacın atışıyla aynı ana düşer ve sonuç iki zamanlayıcının sırasına kalır (sahte saat 10 → 15 bu
+  // sırayı değiştirdi: yinelenen zamanlayıcı her atışta sıranın sonuna geçer).
+  it.each([50, 950])("KRİTİK: açılışta duraklamış seans saymaz; bağlantı kopsa da süren seans 'bitti' olmaz; sürüş başlayınca sayar (yanıt %i ms)", async (delay) => {
     mockApiGet.mockResolvedValueOnce(aktif({ elapsed_sec: 298, remaining_sec: 2, sure_isliyor: false }));
     mockApiGet.mockResolvedValue(null); // mutabakat ulaşmıyor: eski sayaç 2 sn sonra kartı kapatırdı
     const h = renderHook(() => useSessionControl());
     await act(async () => {});
     await gecsin(10_000);
     expect([h.result.current.isActive, h.result.current.elapsedSec, h.result.current.remainingSec]).toEqual([true, 298, 2]);
-    mockApiGet.mockResolvedValue(aktif({ elapsed_sec: 298, remaining_sec: 100, sure_isliyor: true }));
+    mockApiGet.mockImplementation(() => new Promise((r) => setTimeout(() => r(aktif({ elapsed_sec: 298, remaining_sec: 100, sure_isliyor: true })), delay)));
     await gecsin(2000);
     mockApiGet.mockResolvedValue(null);
     await gecsin(3000);
