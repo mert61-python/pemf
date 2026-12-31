@@ -1,11 +1,13 @@
 package com.pemf.vet
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
+import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
@@ -18,6 +20,15 @@ class MainActivity : ReactActivity() {
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
     super.onCreate(null)
+  }
+
+  /**
+   * Uygulama ÖNDEYKEN yazı boyu değişince JavaScript yeni oranı hemen öğrensin («büyük yazıda üç satır» gibi kararlar ona dayanır). React Native 0.88
+   * bunu yalnız uygulama öne gelince yapar (#60497): aynı denetim burada da istenir, oran değişmediyse bir şey göndermez.
+   */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    (reactHost?.currentReactContext?.getNativeModule("DeviceInfo") as? LifecycleEventListener)?.onHostResume()
   }
 
   /** Olay tüketilmez, değiştirilmez (`OtherFingers`). */
