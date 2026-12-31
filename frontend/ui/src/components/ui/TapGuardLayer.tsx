@@ -4,7 +4,8 @@
  * son içeriğiyle, soluk ve basış almadan yerinde kalır. Çift basışın ikincisi altındaki sekmeye ya da sayfaya düşmez.
  *
  *   const closing = useClosingWindow(visible);
- *   Modal `visible={visible || closing}`; içinde sırayla: TapGuardLayer `closing={closing}` · ModalToast · ModalEmergencyStop
+ *   const turn = useWindowTurn(visible, closing);
+ *   Modal `visible={turn.visible} onDismiss={turn.onDismiss}`; içinde sırayla: TapGuardLayer `closing={closing}` · ModalToast · ModalEmergencyStop
  *   `onRequestClose={closing ? undefined : …}`: beklerken Esc / geri tuşu kapatma işini ikinci kez çalıştırmaz.
  *
  * ⚠️ `ModalEmergencyStop` katmanın DIŞINDA durur: ACİL DURDUR bu bekleyişte de basılır ve pencereyi bekletmez.

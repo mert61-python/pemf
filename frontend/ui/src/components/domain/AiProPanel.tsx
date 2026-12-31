@@ -52,7 +52,7 @@ import { CoilRows, type AiProCoil } from "@/components/domain/aipro/CoilRows";
 import { liveCoils } from "@/components/domain/aipro/liveCoils";
 import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
 import { isCalibrationBlock, isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
-import { isPreparationOf, ownsPreparation, preparationIdentity, type PreparationOwner, sameProfile, withModel } from "@/components/domain/aipro/preparationIdentity";
+import { isPreparationOf, ownsPreparation, preparationIdentity, type PreparationOwner, sameProfile, type StopIdentity, stopIdentityOf, withModel } from "@/components/domain/aipro/preparationIdentity";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
@@ -773,6 +773,18 @@ export function AiProPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arastirmaKipi]);
 
+  /** Hazırlığın kimliği istek gövdesinde (#53): sunucu konumu bu hasta + profil için saklar, başkasının önerisine vermez. */
+  const kimlikAlanlari = () => ({
+    patient_id: hastaRef.current.id,
+    patient_name: hastaRef.current.name,
+    client_mode: kullaniciKipiRef.current,
+  });
+  /** 2.4.5 #3: bu ekranın son başlattığı / benimsediği sunucu önizlemesi kimin içindi. Hasta sonradan değişse de «Vazgeç» bununla gider: sunucu
+   *  o arada başka ekranın başlattığı hazırlığı durdurmaz. */
+  const onizlemeSahibiRef = useRef<StopIdentity>({});
+  const onizlemeyiBirak = (sahip: StopIdentity = onizlemeSahibiRef.current) =>
+    apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", sahip, null);
+
   /** Hazırlık bu ekranda biter, sayaçlar sıfırlanır (sunucuya bir şey söylenmez). */
   const hazirligiKapat = useCallback(() => {
     hazirlikRef.current = false; // aynı çizimin öneri efekti de görsün
@@ -828,6 +840,7 @@ export function AiProPanel({
           setKosulsuz(st.kosulsuz === true);
           hazirlikDevamMsRef.current = Math.max(0, Number(st.hazirlikGecenSn) || 0) * 1000;
           oneriIstendiRef.current = false;
+          onizlemeSahibiRef.current = { ...kimlikAlanlari(), model: surenModel };
           olcumuSahiplen(true);
           setHazirlik(true);
         }
@@ -838,7 +851,7 @@ export function AiProPanel({
         const suruyor = st.hazirlikActive === true;
         yabanciHazirlikRef.current = suruyor ? 0 : yabanciHazirlikRef.current - 1;
         if (suruyor && isPreparationOf(acilis.kimlik, st.hazirlikKimligi, st.model)) {
-          void apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null);
+          void onizlemeyiBirak(stopIdentityOf(acilis.kimlik, st.hazirlikKimligi));
           if (sameProfile(acilis.kimlik, kimlikRef.current)) setHazirlikNotu(kesildiMetni(arastirmaKipiRef.current));
         }
       }
@@ -947,13 +960,6 @@ export function AiProPanel({
     setHazirlik(true);
   }, [olcumuSil, olcumuSahiplen]);
 
-  /** Hazırlığın kimliği istek gövdesinde (#53): sunucu konumu bu hasta + profil için saklar, başkasının önerisine vermez. */
-  const kimlikAlanlari = () => ({
-    patient_id: hastaRef.current.id,
-    patient_name: hastaRef.current.name,
-    client_mode: kullaniciKipiRef.current,
-  });
-
   /** Sunucu önizlemesini açar ve hazırlığa girer (Başlat · X'ten sonra sürdür · Yeniden konumla). B3: komut ulaşmadıysa ya da reddedildiyse
    *  hazırlığa GİRİLMEZ, nedeni kutuya yazılır (yoksa düğme 120 sn "Hazırlanıyor…"da kalırdı). → girildi mi. */
   const onizlemeNoRef = useRef(0);
@@ -961,11 +967,13 @@ export function AiProPanel({
     const nesil = nesilRef.current;
     const istekKimligi = ekranKimligiRef.current;
     const no = ++onizlemeNoRef.current;
+    const sahip = { ...kimlikAlanlari(), model: hedefModeliRef.current };
+    onizlemeSahibiRef.current = sahip;
     yabanciHazirlikRef.current = 0; // istekten ÖNCE: yoldayken okunan durumdaki önizleme artık bizimki
     let red: { durum: number; detay?: string } | null = null;
     const hz = await apiPost<AiProAction | null>(
       "/ai/pro/hazirlik/baslat",
-      { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current, ...kimlikAlanlari() },
+      { organ_id: organId, client_id: clientIdRef.current, kosulsuz: kosulsuzRef.current, ...sahip, model: hedefModeliRef.current },
       null,
       { onHttpError: (durum, detay) => { red = { durum, detay }; } }
     );
@@ -973,7 +981,7 @@ export function AiProPanel({
       // Hasta / model bu arada değişti ya da vazgeçildi: açılan önizleme artık kimsenin değil → bırakılır. Panel söküldüyse sürer (AP-B1), dönüşte sahibi
       // benimser; bu arada yenisi istendiyse sunucudaki odur, dokunulmaz.
       if (hz && bagliRef.current && no === onizlemeNoRef.current) {
-        void apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null);
+        void onizlemeyiBirak(sahip);
         // İNC A-2: sayacı «Vazgeç» de artırır; not yalnız hasta / model gerçekten değiştiyse.
         if (ekranKimligiRef.current !== istekKimligi) setHazirlikNotu(kesildiMetni(arastirmaKipiRef.current));
       }
@@ -1248,7 +1256,7 @@ export function AiProPanel({
       if (nesil !== nesilRef.current) return; // hazırlık kesildi ya da hasta değişti: bu yanıt öncekinindir
       if (prop?.proposalId) {
         setOneriHatasi("");
-        await apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null); // önizlemeyi bırak
+        await onizlemeyiBirak();
         if (nesil !== nesilRef.current) return; // önizleme bırakılırken hasta değişti: pencere eski hastanın önerisiyle açılmaz
         oneriOlcumAniRef.current = Date.now();
         setPencereHatasi("");
@@ -1294,7 +1302,7 @@ export function AiProPanel({
         ardisikRef.current = 0;
         sonDamgaRef.current = null;   // F2
         webLokalizeSayacRef.current = 0;
-        if (IS_WEB) apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null); // sunucu önizlemesini bırak
+        if (IS_WEB) void onizlemeyiBirak();
         setOneriHatasi("");
         // AP-B6 (tezgâh 13-11): ileti model + kamera türüne göre — petri / fantom kabin kamerasında da "Hayvan … telefonu 1-2 metre"
         // diyordu. Araştırmada son kapı nedeni (varsa) ve modelin yerleşim ipucu; kedi web'de kabin (sunucu) kamerası.
@@ -1459,16 +1467,16 @@ export function AiProPanel({
     let baskasinin = false; // İNC A-1: yoklama sürerken başka ekran kendi hazırlığını başlattı → konum onun, önizleme durdurulmaz
     const nesil = nesilRef.current;
     const no = ++onizlemeNoRef.current;
-    const sahip = kimlikAlanlari();
+    const sahip = { ...kimlikAlanlari(), model: proposal.specs?.model ?? hedefModeliRef.current };
     try {
       const hz = await apiPost<AiProAction | null>(
         "/ai/pro/hazirlik/baslat",
         {
           organ_id: oneriIstekHedefRef.current,
           client_id: clientIdRef.current,
-          model: proposal.specs?.model ?? hedefModeliRef.current,
           kosulsuz: kosulsuzRef.current,
           ...sahip,
+          model: proposal.specs?.model ?? hedefModeliRef.current,
         },
         null
       );
@@ -1480,7 +1488,7 @@ export function AiProPanel({
           baskasinin = !ownsPreparation(st?.hazirlikKimligi, sahip.patient_id, sahip.client_mode);
           taze = !baskasinin && Boolean(st?.localized);
         }
-        if (!baskasinin && no === onizlemeNoRef.current) await apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null);
+        if (!baskasinin && no === onizlemeNoRef.current) await onizlemeyiBirak(sahip);
       }
     } finally {
       if (nesil === nesilRef.current) setApprovalBusy(false);
@@ -1673,7 +1681,7 @@ export function AiProPanel({
     nesilRef.current += 1; // yoldaki öneri artık istenmiyor: sonradan gelirse pencere açmaz
     hazirligiKapat();
     // TE-1: istek döndürülür — "İşaretleri denetle" kameranın bırakılmasını (sunucu önizlemeyi bitirene dek) bekler.
-    return IS_WEB ? apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null) : Promise.resolve(null);
+    return IS_WEB ? onizlemeyiBirak() : Promise.resolve(null);
   }, [hazirligiKapat]);
 
   /** Kimlik değişti (hasta / model; profil değişince panel yeniden kurulur): süren hazırlık durur, önceki kimlikten ekranda ne varsa silinir. */

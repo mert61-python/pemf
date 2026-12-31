@@ -234,6 +234,23 @@ describe("BG67 — onaylanan seans başlamadı", () => {
     expect(shown).not.toContain("reddedildi");
   });
 
+  it("KRİTİK 2.4.5 #5: pencerede başka hata yazarken kilit gelirse sönük düğmenin nedeni de yazar; hata zaten kilidi söylüyorsa yinelenmez", async () => {
+    const REASON = i18n.t("kontrol.ekran.onceKilidiAcin", { dugme: i18n.t("guvenlik.mandal.sifirla") });
+    const seen = () => [u.getByTestId("ai-onay-onayla").props.accessibilityState?.disabled === true, u.queryByTestId("ai-onay-once-kilit") && textOf(u.getByTestId("ai-onay-once-kilit"))];
+    const shown = await approve("timeout");
+    expect(seen()).toEqual([false, null]);
+    await live(u, { snapshot: LOCKED });
+    expect(seen()).toEqual([true, REASON]);
+    expect(textOf(u.getByTestId("ai-onay-hata"))).toBe(shown);
+    await live(u, { snapshot: ON });
+    expect(seen()).toEqual([false, null]);
+    u.unmount();
+    mockFresh = { estopMandali: LATCH };
+    expect(await approve()).toContain("Kilidi aç");
+    await live(u, { snapshot: LOCKED });
+    expect(seen()).toEqual([true, null]);
+  });
+
   it("KARŞIT: kilit yoksa ya da okunamadıysa sunucunun gerekçesi yazar", async () => {
     mockFresh = { estopMandali: { aktif: false } };
     expect(await approve()).toContain(DETAIL);

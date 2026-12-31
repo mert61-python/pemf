@@ -35,12 +35,14 @@
 
 - Program beklenmedik biçimde kapanırsa başlatıcı en çok üç kez yeniden açar ve ne olduğunu yazar. Bobinleri çalıştırmaz, seansı sürdürmez, ACİL DURDUR kilidini açmaz.
 - İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
+- Şifre değişince ya da çıkış yapılınca, program o sırada kapansa bile, eski şifre o bilgisayarı internetsiz açmaz.
 - Güncellemelerden kalan ve artık kullanılmayan 38 yapay zekâ dosyası silinir (en çok ~0,8 GB yer açılır). Kendi eklediğiniz dosyalara dokunulmaz.
 
 **Kontrol kartı**
 
 - Kart internet yokken de ve program açıkken takıldığında da denetlenir; yazılımı eskiyse program kendi içindeki dosyayla günceller. Seans sürerken, bobin çalışırken ya da ACİL DURDUR
   kilitliyken karta yazılmaz.
+- Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz.
 - Sanal kartla denendi, gerçek kartta henüz denenmedi.
 
 **Seans ve durdurma**
@@ -55,6 +57,7 @@
 
 - Petride AI Pro her bilgisayarda açık. Kabin kalibrasyonu yapılmamışsa AI Pro bunu söyler, ışık ya da yerleştirme önermez.
 - Hasta, bölüm ya da hedef değişince önceki hazırlık kullanılmaz. Boş kabinde plaka görünüyor denmez.
+- AI Pro hazırlığından bir ekranda vazgeçmek, başka ekranın başlattığı hazırlığı durdurmaz. ACİL DURDUR ve Durdur her zaman durdurur.
 - Petri sonucunda plakanın yakın görüntüsü açılır ve her kuyunun üstünde adı yazar. RNA ekranı "örnek" der.
 - Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.

@@ -9,6 +9,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
@@ -73,6 +74,7 @@ export function DevicePairingGuide({
   const [tani, setTani] = useState<AgTanisi | null>(null);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0);
   const closing = useClosingWindow(visible);
+  const turn = useWindowTurn(visible, closing);
   // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
   // klavyenin altındadır (sayfa klavyenin üstünde biter).
   const insets = useSafeAreaInsets();
@@ -207,7 +209,7 @@ export function DevicePairingGuide({
   };
 
   return (
-    <Modal visible={visible || closing} transparent animationType="slide" onRequestClose={closing ? undefined : () => (scanning ? setScanning(false) : onClose())}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType="slide" onRequestClose={closing ? undefined : () => (scanning ? setScanning(false) : onClose())}>
       <TapGuardLayer closing={closing}>
         <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
           <View style={[s.sheet, { paddingBottom: bottomSpace }]}>

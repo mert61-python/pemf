@@ -3,6 +3,7 @@
 
 `/hazirlik/durdur` bayrağı indirip eski döngünün o anki ölçümünü / model yüklemesini bitirmesini bekler. Bu arada gelen `/hazirlik/baslat`
 bayrağı yeniden kaldırıyordu: durdurulan döngü de sürüyor, iki döngü aynı kamerayı açıyor, eskisinin hatası yenisini kapatıyordu.
+#3: «Vazgeç» hangi hazırlıktan vazgeçtiğini söyler; bu arada başka ekranın devraldığı hazırlık durmaz.
 GERÇEK: uçlar, döngü, iş parçacıkları. SAHTE: kamera, konum bulma, model yükleme.
 """
 
@@ -173,3 +174,85 @@ def test_KRITIK_kendiliginden_biten_hazirlik_KAPALI_gorunur_ve_yeniden_baslatila
     assert son["hazirlikActive"] is False and bool(son["hazirlikHata"]) is (neden == "yuklenemedi")
     o.iste(BASLAT, organ_id=5)
     assert o.air._ai_hazirlik_thread is not ilk, "biten hazırlık sürüyor sanılıyor, «Başlat» hiçbir şey yapmıyor"
+
+
+PAMUK = {"patient_id": "h-pamuk", "patient_name": "Pamuk", "client_mode": "veterinarian", "model": "kedi"}
+MIA = {**PAMUK, "patient_id": "h-mia", "patient_name": "Mia"}
+
+
+@pytest.mark.parametrize(
+    "vazgecen",
+    [
+        PAMUK,
+        {**MIA, "client_mode": "researcher"},
+        {**MIA, "model": "petri"},
+        {**PAMUK, "patient_id": "", "patient_name": ""},
+        {**PAMUK, "patient_id": "", "patient_name": "Mia"},
+    ],
+    ids=["baska_hasta", "baska_profil", "baska_model", "hastasiz", "yalniz_ad"],
+)
+def test_KRITIK_vazgecilen_hazirligi_baska_ekran_DEVRALDIYSA_onunki_DURMAZ(o, monkeypatch, vazgecen):
+    o.iste(BASLAT, organ_id=3, **vazgecen | {"model": "kedi"})
+    o.iste(BASLAT, organ_id=5, **MIA)
+    kipler = []
+    monkeypatch.setattr(o.air.ai_pro_hedef, "kosulsuz_ayarla", lambda *a: kipler.append(a))
+    r = o.istemci.post(DURDUR, json=vazgecen)
+    assert r.json() == {"status": "success", "baskasinin": True}
+    assert o.durum()["hazirlikActive"] is True and kipler == [], "başka ekranın hazırlığı durdu ya da kipi değişti"
+    assert o.istemci.post(DURDUR, json=MIA).json() == {"status": "success"}
+    assert o.durum()["hazirlikActive"] is False and kipler
+
+
+@pytest.mark.parametrize(
+    "suren, istek",
+    [
+        (MIA, {"json": {}}),
+        (MIA, {}),
+        (MIA, {"content": b"{bozuk", "headers": {"Content-Type": "application/json"}}),
+        (MIA, {"json": ["liste"]}),
+        (MIA, {"json": {"model": "petri"}}),
+        (MIA, {"json": {"patient_id": "h-mia"}}),
+        (MIA, {"json": {"client_mode": "veterinarian", "model": "kedi"}}),
+        (MIA, {"json": {**MIA, "patient_name": "Mia B."}}),
+        ({}, {"json": PAMUK}),
+        ({"client_mode": "veterinarian"}, {"json": PAMUK}),
+        ({"patient_id": "h-pamuk"}, {"json": {**PAMUK, "client_mode": "researcher"}}),
+        (
+            {"patient_name": "Mia", "client_mode": "veterinarian"},
+            {"json": {"client_mode": "veterinarian", "model": "kedi"}},
+        ),
+    ],
+)
+def test_KRITIK_KIMLIKSIZ_ya_da_kendi_hazirliginin_durdurmasi_bugunku_gibi_DURDURUR(o, suren, istek):
+    o.iste(BASLAT, organ_id=3, **suren)
+    assert o.istemci.post(DURDUR, **istek).json() == {"status": "success"}
+    assert o.durum()["hazirlikActive"] is False
+
+
+def test_bitmis_hazirligin_kimligi_sonraki_vazgeci_REDDETMEZ(o):
+    """Kimlik hazırlık bitince de saklı kalır (öneri ona bakar); süren hazırlık yokken «başkasının» denmez."""
+    o.iste(BASLAT, organ_id=3, **MIA)
+    o.istemci.post(DURDUR, json=MIA)
+    assert o.istemci.post(DURDUR, json=PAMUK).json() == {"status": "success"}
+
+
+def test_KRITIK_hastaya_baglanamayan_uzak_istek_yine_DURDURUR(o, monkeypatch):
+    """Girişsiz uzak ekranın hastası sunucuda saklanmaz, süren hazırlığın hastası da ona söylenmez: hasta denetlenmez."""
+    monkeypatch.setattr(o.air, "_uzaktan_kimliksiz_mi", lambda r: True)
+    o.iste(BASLAT, organ_id=3, **PAMUK)
+    assert o.istemci.post(DURDUR, json=PAMUK).json() == {"status": "success"}
+    assert o.durum()["hazirlikActive"] is False
+
+
+@pytest.mark.parametrize("yol", ["/api/ai/pro/stop", "/api/hardware/emergency_stop", "/api/session/stop"])
+def test_KRITIK_durdurma_uclari_KIMLIGE_BAKMAZ(o, monkeypatch, yol):
+    """`/ai/pro/stop` başkasının kimliğiyle de hazırlığı bitirir; ACİL DURDUR ve seans durdurma aynı yanıtı verir."""
+    monkeypatch.setattr(o.air, "_baskasinin_hazirligi_mi", lambda *a: pytest.fail("durdurma kimlik denetledi"))
+    o.iste(BASLAT, organ_id=3, **MIA)
+    try:
+        assert o.istemci.post(yol, json=PAMUK).status_code == 200
+        assert yol != "/api/ai/pro/stop" or o.durum()["hazirlikActive"] is False
+    finally:
+        from pemf_backend.device import estop_latch
+
+        estop_latch.sifirla("test")

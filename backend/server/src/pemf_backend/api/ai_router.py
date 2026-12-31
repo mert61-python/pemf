@@ -11,6 +11,7 @@ import sys
 import cv2
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -2769,12 +2770,15 @@ def _ai_hazirlik_loop(dur=None, onceki=None):
         logger.info("AI Pro HAZIRLIK önizlemesi DURDU (kamera bırakıldı).")
 
 
-def _ai_hazirlik_durdur_ic():
+def _ai_hazirlik_durdur_ic(istek=None, uzak=False) -> bool:
     """Önizleme loop'unu durdur ve KAMERANIN bırakılmasını BEKLE (join). `/ai/pro/start` seans
     kamerasını açmadan ÖNCE bunu çağırır → iki VideoCapture çakışmaz. Bekleme kilidin DIŞINDA: bu arada yeni önizleme istenebilir
-    (örnek değişince «Başlat»); o, `onceki`yi kendi iş parçacığında bekler."""
+    (örnek değişince «Başlat»); o, `onceki`yi kendi iş parçacığında bekler.
+    `istek` (2.4.5 #3, yalnız «Vazgeç» ucu): süren önizleme başkasınınsa dokunulmaz → False. Denetim bayrakla AYNI kilitte."""
     global _ai_hazirlik_active
     with _ai_loop_lock:
+        if istek is not None and _ai_hazirlik_active and _baskasinin_hazirligi_mi(istek, uzak):
+            return False
         _ai_hazirlik_active = False
         _ai_hazirlik_dur.set()
         t = _ai_hazirlik_thread
@@ -2786,6 +2790,7 @@ def _ai_hazirlik_durdur_ic():
         # Sağlayıcı bazlı süre (2026-09-09): ağır modellerde bir lokalizasyon turu daha uzun
         # sürebilir; kısa timeout kamera devrinde çift VideoCapture'a yol açar.
         t.join(timeout=float(getattr(_aktif_saglayici(), "join_timeout_s", 6.0)))
+    return True
 
 
 def _kamera_kaybi_stopu(seri: int) -> None:
@@ -3613,6 +3618,21 @@ def _hazirlik_kimligi(payload, request) -> dict | None:
         "patient_name": _ad,
         "client_mode": None if payload.client_mode is None else str(payload.client_mode).strip()[:32],
     }
+
+
+def _baskasinin_hazirligi_mi(istek, uzak: bool) -> bool:
+    """2.4.5 #3: «Vazgeç» isteğindeki kimlik süren hazırlığınkiyle çelişiyor mu (hasta, profil, model). İki yandan birinin söylemediği alan
+    denetlenmez; girişsiz uzak isteğin hastası saklanmadığı için ona da bakılmaz. `_ai_loop_lock` ALTINDA."""
+    benim = _hazirlik_kimligi(istek, None)
+    with _ai_cache_lock:
+        k = _ai_organ_cache.get("hazirlik_kimligi")
+    if not (benim and k):
+        return False
+    alanlar = ("client_mode",) if uzak or None in (benim["patient_id"], k["patient_id"]) else tuple(k)
+    model = str(istek.model or "").strip().lower()
+    return bool(model and model != _aktif_saglayici().ad) or any(
+        benim[a] != k[a] for a in alanlar if None not in (benim[a], k[a])
+    )
 
 
 def _hazirlik_kimlik_kapisi(hasta_id, hasta_adi, profil) -> None:
@@ -4680,10 +4700,21 @@ def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(
 
 
 @ai_router.post("/api/ai/pro/hazirlik/durdur")
-def ai_pro_hazirlik_durdur():
+async def ai_pro_hazirlik_durdur(request: Request):
     """Önizlemeyi durdur (kamera bırakılır). Panel Vazgeç / süre-tavanı / seans başlangıcında çağırır.
-    Gövdesiz + açık: önizleme bir tedavi DEĞİL (bobin sürmez), durdurmak herkese açık kalabilir."""
-    _ai_hazirlik_durdur_ic()
+    Açık: önizleme bir tedavi DEĞİL (bobin sürmez), durdurmak herkese açık kalabilir.
+    2.4.5 #3: gövde vazgeçilen hazırlığın kimliğini taşır (`/hazirlik/baslat`taki hasta, profil, model); o arada başka ekran kendi hazırlığını
+    başlattıysa onunkine DOKUNULMAZ (`baskasinin`). Kimliksiz ya da okunamayan gövde (eski arayüz) her hazırlığı durdurur."""
+    try:
+        istek = AiProHazirlikPayload.model_validate(await request.json())
+    except Exception:
+        istek = AiProHazirlikPayload()
+    return await run_in_threadpool(_hazirliktan_vazgec, istek, request)
+
+
+def _hazirliktan_vazgec(istek: AiProHazirlikPayload, request) -> dict:
+    if not _ai_hazirlik_durdur_ic(istek, _uzaktan_kimliksiz_mi(request)):
+        return {"status": "success", "baskasinin": True}
     # T3 · Y189: seans yokken koşulsuz kip önizlemeyle biter (seans sürüyorsa kip MÜHÜRDENDİR — dokunulmaz).
     if not _ai_loop_active and _ai_pro_surus_muhru() is None:
         for _s in ai_pro_hedef.SAGLAYICILAR.values():

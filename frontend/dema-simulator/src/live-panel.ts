@@ -86,7 +86,7 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
     const names = [...el('coil-rows').querySelectorAll('[data-name]')].map((name) => name.textContent?.split(' · ')[1] ?? '');
     const byDevice = coils.map((coil) => ({ ...coil, place: names[coil.device - 1] })).sort((a, b) => a.device - b.device);
     rows.replaceChildren(...byDevice.map((coil) => {
-      const cells = coil.on
+      const cells = coil.running
         ? [`${format.format(coil.frequency)} Hz`, percent.format(coil.duty), `${format.format(coil.phaseSetting)}°`,
           `${format.format(coil.current)} A${coil.measured ? '' : ' *'}`]
         : ['—', '—', '—', fieldKnown(state) ? t('live.off') : '—'];

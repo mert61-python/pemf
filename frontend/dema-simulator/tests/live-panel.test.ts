@@ -78,6 +78,17 @@ test("canlı tablo cihazın bobin sırasıyla, kullanıcının faz ayarını ve 
   assert.equal(scene.live, null);
 });
 
+test("2.4.5 #6: çalışan bobinin doluluğu 0 bildirilirse satır «kapalı» demez, değerlerini yazar; çalışmayan bobin kapalıdır", (context) => {
+  // Kart yanıtı doluluğu tam sayıya kırpar: %1'in altındaki bobin `aktif`, doluluk 0 gelir (sunucu `_parse_stm_ok`).
+  const { page, toggle, send, row } = open(context);
+  toggle.click();
+  const coil = { frekansHz: 50, dutyYuzde: 0, surusKipi: "cift", fazDerece: 30 };
+  send({ cihazBagli: true, acilDurdur: false, bobinler: [{ ...coil, bobin: 1, aktif: true }, { ...coil, bobin: 2, aktif: false }] });
+  assert.match(page.lines[0], /^Canlı/);
+  assert.deepEqual(row(1).slice(1), ["50 Hz", "%0", "30°", "0 A *"]);
+  assert.deepEqual(row(2).slice(1), ["—", "—", "—", "kapalı"]);
+});
+
 test("teyit sonradan gelir: ekran her seferinde yeniden yazılır, bilinmeyen alan ve kapalı bobin iddia edilmez", (context) => {
   const { page, body, toggle, send, row } = open(context);
   const off = [1, 2, 3, 4, 5, 6, 7].map((bobin) => ({ bobin, aktif: false, frekansHz: 50, dutyYuzde: 25, fazDerece: 0, surusKipi: "cift" }));

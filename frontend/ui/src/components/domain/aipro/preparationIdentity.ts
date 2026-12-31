@@ -21,6 +21,15 @@ export type PreparationOwner = { patient_id?: string; client_mode?: string } | n
 export const ownsPreparation = (owner: PreparationOwner, patientId: string, profile: string): boolean =>
   !owner || (owner.patient_id === patientId && owner.client_mode === profile);
 
+/** `/hazirlik/durdur` gövdesi (2.4.5 #3): vazgeçilen hazırlığın kimliği. Sunucu, o arada başkasının başlattığı hazırlığı durdurmaz. */
+export type StopIdentity = { patient_id?: string; patient_name?: string; client_mode?: string; model?: string };
+
+/** Bu ekranın bıraktığı `identity`nin önizlemesi durdurulurken: hastayı sunucu söylediyse o da gider. */
+export const stopIdentityOf = (identity: string, owner: PreparationOwner): StopIdentity => {
+  const [client_mode, model] = identity.split("|");
+  return { client_mode, model, ...(owner ? { patient_id: owner.patient_id, patient_name: "" } : {}) };
+};
+
 /** Süren önizleme, bu ekranın bıraktığı `identity`nin mi (İNC A-1: başkasınınki durdurulmaz). Sunucu kimlik söylemiyorsa yalnız model bakılır. */
 export const isPreparationOf = (identity: string, owner: PreparationOwner, model?: string): boolean => {
   const ownModel = identity.split("|")[1];

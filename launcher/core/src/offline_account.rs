@@ -8,8 +8,10 @@
 //!
 //! NE ZAMAN YAZILIR: yalnız başlatıcıda internetliyken BAŞARILI girişte. NE ZAMAN SİLİNİR: başlatıcıda ya da pencerede «Çıkış yap» · sunucu
 //! oturumu iptal ettiyse · sunucu o şifreyi artık kabul etmiyorsa · pencerede şifre değişti / hesap silindi (`cevrimdisi_sil`) · kaldırma.
+//! Son ikisini sunucu bildirir; bildirim diskte de durur (`SILME_ISARETI_DOSYASI`), sunucu o arada çökse de uygulanır (2.4.5 #2).
 //! Süre sınırı YOK (Y57: internetsiz klinik kilitlenmez). Windows dışında kasa olmadığı için hiç yazılmaz.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -17,6 +19,10 @@ use crate::secret_store;
 
 /// Kurulum kökünde; kaldırmada `hooks.nsi` siler, profil paketi yazamaz (`extract::PROFILE_FORBIDDEN_TOP`).
 pub const CEVRIMDISI_HESAP_DOSYASI: &str = "auth_offline.bin";
+
+/// Sunucunun bıraktığı silme işareti: `{hesabın özeti: bildirimin anı}` (e-posta / şifre / jeton YOK). Yolu sunucuya
+/// `install::ENV_CEVRIMDISI_SIL` ile verilir, burada okununca kaldırılır.
+pub const SILME_ISARETI_DOSYASI: &str = "auth_offline_revoked.json";
 
 /// PBKDF2 tur sayısı (OWASP önerisi). Kayıtta da durur: ileride artarsa eski kayıt kendi turuyla doğrulanır.
 const TUR: u64 = 600_000;
@@ -28,7 +34,7 @@ const AZAMI_HESAP: usize = 8;
 static KILIT: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
-struct Kayit {
+pub struct Kayit {
     email: String,
     tuz: [u8; 16],
     ozet: [u8; 32],
@@ -90,7 +96,7 @@ pub fn kaydet(install_root: &Path, email: &str, sifre: &str, simdi: i64) -> bool
 
 /// Bu e-posta + şifre bu bilgisayarda daha önce sunucuyla doğrulandı mı? Yalnız yerel dosya okunur, ağa çıkılmaz.
 pub fn dogrula(install_root: &Path, email: &str, sifre: &str) -> bool {
-    let Some(k) = oku(install_root).into_iter().find(|k| k.hesap_mi(email)) else { return false };
+    let Some(k) = isaretleri_uygula(install_root).into_iter().find(|k| k.hesap_mi(email)) else { return false };
     turet(sifre, &k.tuz, k.tur).is_some_and(|o| o.iter().zip(&k.ozet).fold(0u8, |fark, (a, b)| fark | (a ^ b)) == 0)
 }
 
@@ -108,6 +114,29 @@ pub fn eskiyse_sil(install_root: &Path, email: &str, an: i64) {
     if v.len() != once {
         yaz(install_root, &v);
     }
+}
+
+/// Sunucunun diske bıraktığı silme işaretini uygula, sonra kaldır; kalan geçerli kayıtları döner. Hem 60 sn'lik oturum döngüsünde hem
+/// yerelde açmadan ÖNCE koşar: bildirimden hemen sonra sunucu da bilgisayar da kapansa eski şifre açmaz. Kayıt diskten silinemezse
+/// işaret kalır (sonraki okumada yeniden denenir), hesap yine açılmaz.
+pub fn isaretleri_uygula(install_root: &Path) -> Vec<Kayit> {
+    let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut v = oku(install_root);
+    let isaret = install_root.join(SILME_ISARETI_DOSYASI);
+    let Ok(ham) = std::fs::read(&isaret) else { return v };
+    let anlar: BTreeMap<String, i64> = serde_json::from_slice(&ham).unwrap_or_default();
+    let once = v.len();
+    v.retain(|k| !anlar.get(&ozet_adi(&k.email)).is_some_and(|an| k.an <= *an));
+    if v.len() == once || yaz(install_root, &v) {
+        let _ = std::fs::remove_file(&isaret);
+    }
+    v
+}
+
+/// Hesabın işaretteki adı (sunucudaki eşi `auth_router._sil_isareti_birak`).
+fn ozet_adi(email: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(email.trim().to_ascii_lowercase()).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[cfg(windows)]
@@ -205,6 +234,32 @@ mod tests {
         eskiyse_sil(r, "b@k.tr", 100);
         assert!(!yol(r).exists(), "son hesap gidince dosya kaldı");
         sil(r, "b@k.tr"); // kayıt yokken de güvenli
+    }
+
+    /// 2.4.5 #2 ÖNCE-KIRMIZI: sunucu bildirimden sonra çökse de diskteki işaret hesabı kapatır (döngü beklenmeden, açma anında) ve kalkar.
+    /// Bildirimden sonraki giriş, başka hesap ve bozuk işaret hiçbir kaydı düşürmez.
+    #[test]
+    fn KRITIK_245_2_sunucunun_DISKTEKI_isareti_eski_sifreyi_KAPATIR_ve_okununca_KALKAR() {
+        const VET: &str = "0a64d6e52ed51f746fd78c0b7c26ce41b5cd4d5a1e3cb23827f7fef2545663ca"; // aynı değer sunucu testinde
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let isaret = r.join(SILME_ISARETI_DOSYASI);
+        kaydet(r, "Vet@Klinik.com", "Eski-1", 100);
+        kaydet(r, "b@k.tr", "B-1", 100);
+        for (icerik, acar) in [("bozuk".to_string(), true), (format!("{{\"{VET}\":99}}"), true), (format!("{{\"{VET}\":100}}"), false)] {
+            std::fs::write(&isaret, &icerik).unwrap();
+            assert_eq!(dogrula(r, "vet@klinik.com", "Eski-1"), acar, "{icerik}");
+            assert!(!isaret.exists(), "okunan işaret kaldı: {icerik}");
+        }
+        assert!(dogrula(r, "b@k.tr", "B-1"), "işaret başka hesabı kapattı");
+        // Kayıt diskten silinemiyorsa (geçici dosyanın adında klasör) hesap yine açılmaz, işaret sonraki okuma için kalır.
+        kaydet(r, "vet@klinik.com", "Eski-1", 100);
+        std::fs::write(&isaret, format!("{{\"{VET}\":100}}")).unwrap();
+        let engel = r.join(format!("{CEVRIMDISI_HESAP_DOSYASI}.{}.tmp", std::process::id()));
+        std::fs::create_dir_all(engel.join("dolu")).unwrap();
+        assert!(!dogrula(r, "vet@klinik.com", "Eski-1") && isaret.exists());
+        std::fs::remove_dir_all(&engel).unwrap();
+        assert!(!dogrula(r, "vet@klinik.com", "Eski-1") && !isaret.exists() && oku(r).len() == 1);
     }
 
     #[test]

@@ -265,11 +265,12 @@ ENVANTER = {
         f"Bakım reset'i = stop_all_coils + ESP 'stop' — {_STOP} (Ö.4-Y8).",
     ),
     "POST /api/ai/pro/hazirlik/durdur": _e(
-        "b_GOVDESIZ",
+        "d_HAM",
         True,
         "STOP",
         "YOK",
-        f"Hazırlık önizlemesini (sunucu kamerası) bırakır, bobin sürmez — durdurma yönü, {_STOP}.",
+        f"Hazırlık önizlemesini (sunucu kamerası) bırakır, bobin sürmez — durdurma yönü, {_STOP}. Gövde yalnız «Vazgeç»in kimliği "
+        "(2.4.5 #3); okunamazsa yine durdurur.",
     ),
     "POST /api/settings/kabin-kamerasi/canli/durdur": _e(
         "b_GOVDESIZ",
