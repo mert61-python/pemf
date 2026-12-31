@@ -995,7 +995,7 @@ def stm_uyum_yaz(veri: dict) -> dict:
 KART_GUNCELLEME_KODLARI = ("FW-YAKICI", "FW-STLINK")
 #: Y809 (2.4.5): kart denetiminin son hâli ve operatörün yapacağı iş (makine-okur; anlamları `update/firmware_manager.KD_*` / `EY_*`).
 KART_DURUMLARI = ("uyumlu", "guncellenecek", "internet_bekleniyor", "guncelleniyor", "basarisiz")
-KART_EYLEMLERI = ("yok", "internet", "seansi_bitir", "kilidi_ac", "yakici", "stlink", "destek")
+KART_EYLEMLERI = ("yok", "internet", "seansi_bitir", "kilidi_ac", "yakici", "stlink", "yeniden_baslat", "destek")
 
 
 def kart_guncelleme_yaz(veri: dict) -> dict:

@@ -285,7 +285,7 @@ export interface KartGuncelleme {
   /** Kart yazılımına ne olacak (2.4.5, Y809); null / yok = söylenecek bir şey yok ya da eski sunucu. */
   durum?: "uyumlu" | "guncellenecek" | "internet_bekleniyor" | "guncelleniyor" | "basarisiz" | null;
   /** Kullanıcının yapacağı; tanınmayan değerde satır yazılmaz. */
-  eylem?: "yok" | "internet" | "seansi_bitir" | "kilidi_ac" | "yakici" | "stlink" | "destek" | null;
+  eylem?: "yok" | "internet" | "seansi_bitir" | "kilidi_ac" | "yakici" | "stlink" | "yeniden_baslat" | "destek" | null;
   /** "2.4" gibi; bilinmiyorsa "". */
   kartSurum?: string;
   hedefSurum?: string;

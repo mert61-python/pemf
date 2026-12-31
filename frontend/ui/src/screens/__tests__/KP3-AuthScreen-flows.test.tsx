@@ -85,14 +85,18 @@ beforeEach(() => {
 });
 
 describe("giriş", () => {
-  it("kenar boşlukları atılarak gönderilir; Supabase hatası eyleme çevrilir; yazınca hata silinir", async () => {
-    sb.signInWithPassword.mockResolvedValueOnce({ error: { message: "Invalid login credentials" } });
+  it("e-postanın kenar boşluğu atılır, şifre yazıldığı gibi gider (olmazsa boşluksuz); Supabase hatası eyleme çevrilir; yazınca hata silinir", async () => {
+    const wrong = { error: { message: "Invalid login credentials" } };
+    sb.signInWithPassword.mockResolvedValueOnce(wrong).mockResolvedValueOnce(wrong);
     const u = render(<AuthScreen />);
     await yaz(u, "giris.alan.eposta", "  dr@klinik.com ");
     await yaz(u, "giris.alan.sifre", " Parola123  ");
-    expect(alan(u, "giris.alan.sifre").props.value).toBe("Parola123"); // görünen = gönderilen
+    expect(alan(u, "giris.alan.sifre").props.value).toBe(" Parola123  "); // görünen = gönderilen
     await gonder(u, T("giris.girisYap"));
-    expect(sb.signInWithPassword).toHaveBeenCalledWith({ email: "dr@klinik.com", password: "Parola123" });
+    expect(sb.signInWithPassword.mock.calls).toEqual([
+      [{ email: "dr@klinik.com", password: " Parola123  " }],
+      [{ email: "dr@klinik.com", password: "Parola123" }],
+    ]);
     expect(u.getByText(T("giris.hata.epostaVeyaSifreHatali"))).toBeTruthy();
     await yaz(u, "giris.alan.sifre", "Parola1234");
     expect(u.queryByText(T("giris.hata.epostaVeyaSifreHatali"))).toBeNull();
@@ -170,12 +174,19 @@ describe("kayıt", () => {
     await yaz(u, "giris.alan.sifre", "zayif");
     await klavyeGit(u, "giris.klinik.acilTelefon");
     expect(u.getByText(T("giris.hata.sifreKurallari"))).toBeTruthy();
+    for (const pw of [" Parola123", "Parola123 "]) { // #Z1: sessizce kesilmez, nedeni yazar
+      await yaz(u, "giris.alan.sifre", pw);
+      await yaz(u, "giris.alan.sifreTekrar", pw);
+      await klavyeGit(u, "giris.klinik.acilTelefon");
+      expect(u.getByText(T("giris.hata.sifreBosluk"))).toBeTruthy();
+      expect([alan(u, "giris.alan.sifre"), alan(u, "giris.alan.sifreTekrar")].map((a) => a.props.value)).toEqual([pw, pw]);
+    }
     await yaz(u, "giris.alan.sifre", "Parola123");
     await yaz(u, "giris.alan.sifreTekrar", "Parola124");
     await klavyeGit(u, "giris.klinik.acilTelefon");
     expect(u.getAllByText(T("giris.hata.sifrelerEslesmiyor"))).toHaveLength(2); // kutunun altında + düğmenin üstünde
     expect(sb.signUp).not.toHaveBeenCalled();
-    await yaz(u, "giris.alan.sifreTekrar", " Parola123 ");
+    await yaz(u, "giris.alan.sifreTekrar", "Parola123");
     expect(u.queryByText(T("giris.hata.sifrelerEslesmiyor"))).toBeNull();
     await yaz(u, "giris.alan.unvan", " Vet. Hekim ");
     await yaz(u, "giris.alan.cepTelefonu", " 0532 ");

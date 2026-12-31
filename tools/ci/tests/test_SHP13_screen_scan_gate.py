@@ -517,7 +517,7 @@ def test_depo_tabani_gecerli_ve_aciklamali():
 
 
 #: DA-45 (R4a19-TD-1): bilinen bulgu sayısı YALNIZ iner. Artıyorsa sınır burada, gerekçesi (karar numarasıyla) `aciklama`da yazılır.
-TABAN_SINIRI = 52
+TABAN_SINIRI = 0
 
 
 def test_KRITIK_taban_buyuyemez_artis_gerekcesi_karar_numarasi_tasir():

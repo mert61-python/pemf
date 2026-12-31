@@ -59,10 +59,10 @@ Section Uninstall
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
 
   ; Delete resources
-    Delete "$INSTDIR\THIRD_PARTY_LICENSES.md"
     Delete "$INSTDIR\licenses\GPL-3.0.txt"
     Delete "$INSTDIR\licenses\LGPL-2.1.txt"
     Delete "$INSTDIR\licenses\LGPL-3.0.txt"
+    Delete "$INSTDIR\THIRD_PARTY_LICENSES.md"
 
   ; Delete external binaries
 

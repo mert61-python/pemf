@@ -56,6 +56,7 @@ function actionText(eylem: KartGuncelleme["eylem"]): string {
     case "internet": return i18n.t("guvenlik.stmUyum.eylem.internet");
     case "seansi_bitir": return i18n.t("guvenlik.stmUyum.eylem.seansiBitir");
     case "kilidi_ac": return i18n.t("guvenlik.stmUyum.eylem.kilidiAc");
+    case "yeniden_baslat": return i18n.t("guvenlik.stmUyum.eylem.yenidenBaslat");
     case "destek": return i18n.t("guvenlik.stmUyum.eylem.destek");
     default: return "";
   }
@@ -93,6 +94,8 @@ export function stmUyumBandiMetni(
   const plan = kg ? updatePlan(kg) : null;
   const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
   const missing = missingTool(kg);
+  // Yazma asılı kaldı: kilidi yalnız yeniden başlatma açar; kart düğmesi ya da "destek" bunu söylemez.
+  if (plan && kg?.eylem === "yeniden_baslat") return { ...plan, ayrinti: kgAyrinti };
   if (u) {
     const mesaj = typeof u.mesaj === "string" ? u.mesaj.trim() : "";
     const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";

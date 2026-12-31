@@ -2233,8 +2233,8 @@ async fn auth_login_ile<O: KomutOrtami>(
     let (e, p, o, k, b) = (email.trim().to_string(), password, ortam.clone(), kok.clone(), state.session.clone());
     let sonuc = tauri::async_runtime::spawn_blocking(move || {
         diskteki_cikisi_uygula(&k, &b); // önceki çıkışın işareti yeni girişi silmesin
-        let sonuc = o.giris_yap(&e, &p);
-        cevrimdisi_kaydini_isle(&k, &e, &p, &sonuc, auth::now_unix());
+        let (sonuc, kabul) = auth::iki_bicimle_gir(&p, |s| o.giris_yap(&e, s));
+        cevrimdisi_kaydini_isle(&k, &e, kabul, &sonuc, auth::now_unix());
         sonuc
     })
     .await
@@ -4370,7 +4370,9 @@ Connection: close
             for _ in 0..istek_sayisi {
                 let Ok((mut c, _)) = ln.accept() else { break };
                 let mut buf = [0u8; 2048];
-                let _ = c.read(&mut buf);
+                if c.read(&mut buf).unwrap_or(0) == 0 {
+                    continue; // yalnız TCP yoklaması: istek değil, gecikmesi seans sorusunun 10 sn'lik bütçesini yemesin
+                }
                 std::thread::sleep(gecikme);
                 let _ = c.write_all(
                     format!(
@@ -5134,14 +5136,17 @@ Connection: close
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let adres = l.local_addr().unwrap();
         let oku = |parcalar: &'static [&'static str]| {
+            // Yan yana koşan testlerin port yoklaması buraya boş bağlantı açabilir (2.4.5 #Z6: yük altında bir kez kırmızı) → yalnız bizimki okunur.
+            drop(std::net::TcpStream::connect(adres).unwrap());
+            let mut giden = std::net::TcpStream::connect(adres).unwrap();
+            let bizim = giden.local_addr().unwrap();
             let istemci = std::thread::spawn(move || {
-                let mut c = std::net::TcpStream::connect(adres).unwrap();
                 for p in parcalar {
-                    c.write_all(p.as_bytes()).unwrap();
+                    giden.write_all(p.as_bytes()).unwrap();
                     std::thread::sleep(std::time::Duration::from_millis(150));
                 }
             });
-            let (mut c, _) = l.accept().unwrap();
+            let mut c = std::iter::repeat_with(|| l.accept().unwrap()).find(|(_, kim)| *kim == bizim).unwrap().0;
             let mut al = Vec::new();
             while kp5_istek_surer(&mut c, &mut al) {}
             istemci.join().unwrap();
@@ -5844,6 +5849,39 @@ Connection: close
         let _ = std::fs::remove_dir_all(&kok);
     }
 
+    /// 2.4.5 #Z1 ÖNCE-KIRMIZI: eski sitede boşlukla biten şifre koyulabiliyordu, pano ise doğru şifreye boşluk ekliyor. Başlatıcı yazılanı
+    /// dener, sunucu reddederse boşluksuzunu; internetsiz kayıt KABUL EDİLEN hâli tutar. İki hâl de reddedilirse (şifre başka yerde değişmiş)
+    /// kayıt silinir; ağ kesintisi ikinci denemeye ve kayda dokunmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_Z1_giris_sifreyi_YAZILDIGI_gibi_sonra_BOSLUKSUZ_dener_kayit_KABUL_edileni_tutar() {
+        let kok = kp5_b4_kok("245_z1");
+        let gir = |dogru: Option<&str>, yazilan: &str| {
+            let o = Kp6Ortam { dogru_sifre: dogru.map(String::from), ..Default::default() };
+            let sonuc = t245_40_giris(&o, &AppState::default(), &kok, yazilan, false);
+            let denenen = o.izler().iter().filter(|i| i.starts_with("giris:")).count();
+            (sonuc.map(|_| ()).map_err(|h| h.kod), denenen)
+        };
+        let acar = |s: &str| offline_account::dogrula(&kok, "vet@klinik.tr", s);
+        assert_eq!(gir(Some("Gizli 1 "), "Gizli 1 "), (Ok(()), 1), "boşlukla biten şifre yazıldığı gibi gitmedi");
+        assert!(acar("Gizli 1 ") && !acar("Gizli 1"), "kayıt sunucunun kabul ettiği şifreyi tutmuyor");
+        assert_eq!(gir(Some("Gizli 1"), " Gizli 1 "), (Ok(()), 2), "panodan gelen boşluk girişi engelledi");
+        assert!(acar("Gizli 1") && acar(" Gizli 1 "), "kayıt boşluksuz hâli tutmuyor");
+        assert_eq!(gir(Some("Gizli 1"), "Baska"), (Err("kimlik_hatali"), 1), "boşluksuz yanlış şifre iki kez gönderildi");
+        assert_eq!(gir(Some("Gizli 1"), "  "), (Err("kimlik_hatali"), 1), "yalnız boşluk ikinci kez (boş) gönderildi");
+        assert!(acar("Gizli 1"), "yazım hatası kaydı sildi");
+        assert_eq!(gir(Some("Degisti"), "Gizli 1 "), (Err("kimlik_hatali"), 2));
+        assert!(!acar("Gizli 1"), "sunucunun artık kabul etmediği şifre internetsiz açıyor");
+        assert_eq!(gir(Some("Bitis "), "Bitis "), (Ok(()), 1));
+        assert_eq!(gir(Some("Degisti"), "Bitis "), (Err("kimlik_hatali"), 2));
+        assert!(!acar("Bitis "), "boşlukla biten eski şifrenin kaydı kaldı");
+        let o = Kp6Ortam::default();
+        *o.giris.lock().unwrap() = Some(Err(auth::AuthError::Offline));
+        assert_eq!(t245_40_giris(&o, &AppState::default(), &kok, "Gizli 1 ", false).map(|_| ()).map_err(|h| h.kod), Err("cevrimdisi"));
+        assert_eq!(o.izler().len(), 1, "ağ yokken ikinci deneme yapıldı: {:?}", o.izler());
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
     /// 147O O-1 ÖNCE-KIRMIZI: Supabase adresi küçük harfe çevirip arar (Go `strings.ToLower`: `İ` → `i`), oturum `ismail@…` ile döner; internetsiz
     /// açma kaydı YAZILAN `İsmail@…` adıyla saklanıyordu. Çıkışta kayıt silinmiyor, adresi küçük harfle yazan da internetsiz açamıyordu.
     #[cfg(windows)]
@@ -6424,6 +6462,7 @@ Connection: close
         /// JoinError kolu) · devir anında bellekte oturum var mıydı.
         yenileme: Arc<Mutex<Option<(Result<auth::Session, auth::AuthError>, Option<String>)>>>,
         giris: Arc<Mutex<Option<Result<auth::Session, auth::AuthError>>>>,
+        dogru_sifre: Option<String>,
         hedef: Option<u16>,
         cokme: bool,
         devirde_oturum: Arc<Mutex<Vec<bool>>>,
@@ -6720,6 +6759,7 @@ Connection: close
         fn giris_yap(&self, eposta: &str, parola: &str) -> Result<auth::Session, auth::AuthError> {
             self.yaz(format!("giris:{eposta}:{}", parola.len()));
             assert!(!self.cokme, "KP7 giris gorevi coktu");
+            if self.dogru_sifre.as_deref().is_some_and(|d| d != parola) { return Err(auth::AuthError::BadCredentials); }
             self.giris.lock().unwrap().take().unwrap_or_else(|| Ok(kp5_b4_oturum("kp7-giris", 0)))
         }
         fn oturum_hedef_portu(&self, izlenen: Option<u16>, _root: &std::path::Path) -> Option<u16> {

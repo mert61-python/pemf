@@ -27,6 +27,8 @@
 **Hesap**
 
 - Şifre değiştirme programda (Ayarlar) ve sitede. Önce şimdiki şifre sorulur; öteki cihazlarda oturum kapanır.
+- Şifre her yerde yazıldığı gibi denenir, olmazsa başındaki ve sonundaki boşluk atılarak bir kez daha. Şifresi boşlukla biten eski hesaplar da programa girer.
+  Yeni şifre boşlukla başlayamaz ve bitemez; nedeni yazar.
 - Hesap silme aynı yerlerde. Neyin silinip neyin kalacağı önce yazılır; hasta ve seans kayıtları cihazda kalır. Süren abonelik varsa hesap silinmez.
 - Yanlış PIN yazılınca PIN'in hatalı olduğu yazar. Kişi seçme yazıları bölüme göre: "Hekim seçin", "Araştırmacı seçin", "Kişi seçin".
 - Kayıt formunda üç yasal metnin bağlantısı var. Profil ekranındaki çıkış da önce sorar. Süresi geçmiş şifre bağlantısında ne yapılacağı hemen yazar.
@@ -34,6 +36,8 @@
 **Açılış ve başlatıcı (PEMF Vet Client)**
 
 - Program beklenmedik biçimde kapanırsa başlatıcı en çok üç kez yeniden açar ve ne olduğunu yazar. Bobinleri çalıştırmaz, seansı sürdürmez, ACİL DURDUR kilidini açmaz.
+- Bilgisayarda bağlantı kopunca "Bağlan" hemen yeniden dener; telefon için yazılmış Wi-Fi ve kod yardımını açmaz.
+- Güncellemeden sonra program geç yanıt verirse kayıtların açılıp açılmadığı yeniden sorulur. Kayıtları açamayan sürüm onaylanmaz, önceki sürüme dönülür.
 - İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
 - Şifre değişince ya da çıkış yapılınca, program o sırada kapansa bile, eski şifre o bilgisayarı internetsiz açmaz.
 - "Beni hatırla" açıkken çıkış yapınca, program hemen ardından kapansa bile çıkan kişinin hesabı yeniden açılmaz.
@@ -43,7 +47,8 @@
 
 - Kart internet yokken de ve program açıkken takıldığında da denetlenir; yazılımı eskiyse program kendi içindeki dosyayla günceller. Seans sürerken, bobin çalışırken ya da ACİL DURDUR
   kilitliyken karta yazılmaz.
-- Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz.
+- Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz. Yazma 10 dakikada bitmezse
+  ekran bilgisayarın yeniden başlatılmasını ister.
 - Sanal kartla denendi, gerçek kartta henüz denenmedi.
 
 **Seans ve durdurma**
@@ -51,10 +56,13 @@
 - Seans kartında hastanın adı ve hedef bölge yazar; eşleştirilmiş telefonda da görünür. Son dakikada kalan süre saniyeyle iner.
 - Bilgisayarda seans sürerken Ana Ekran ve Seans ekranında iki ACİL DURDUR kalır: biri seans kartında, biri sol menünün altında. Ortadaki geniş düğme, bu ikisinden biri yoksa yerinde durur.
 - ACİL DURDUR kilitliyken Başlat düğmeleri sönüktür ve ne yapılacağı altında yazar. Bir satırı ✕ ile kapatınca alttaki düğmeler yerinden oynamaz.
+- Çok geniş ekranda (2560 piksel) Seans ekranındaki Bobin Durumları tablosunda adlar ve başlıklar ikiye bölünmez.
+- Süre dolunca durma doğrulanamazsa telefon aynı olay için bir kez çalar; yavaş bilgisayarda iki kez çalabiliyordu.
 - Seans başka cihazdan yürütülüyorsa hangi cihazda sürdüğü yazar.
 - Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
 - Kablo yeniden takılıp bobinlerin durduğu kesinleşince uyarı kapanır; kesinleşmeden kapanmaz.
 - Bilgisayar karta komut gönderirken uyur ya da donarsa, uyanınca bobinler hemen durdurulur ve seans kesilir; eski ayarla çalışmayı sürdürmez.
+- AI Pro seansında bilgisayar ya da USB birkaç saniye takılırsa Geçmiş'e bobinlerin gerçekten çalıştığı süre yazılır; önceden birkaç saniye fazla yazabiliyordu.
 - Seansın süresi bilgisayar uyurken dolarsa kayıt "Tamamlandı" değil, uyku nedeniyle kesildiğini ve bobinlerin gerçekten çalıştığı süreyi yazar.
 
 **Yapay zekâ**
@@ -71,6 +79,7 @@
 - Yaş her ekranda ve raporda yıl ya da ay olarak yazar (2 yaş, 4 ay); ondalık sayılar Türkçede virgüllüdür (7,83 Hz). Karta giden değer değişmedi.
 - Yeni kaydedilen hasta kendiliğinden seçilir. Çok kayıt seçilince "Seçilenleri Sil" hep görünür yerdedir.
 - Petri tablosu Raporlar klasörüne kaydedilir; "Klasörü aç" düğmesi klasörü gösterir. Kısa seansın süresi raporda 0 görünmez.
+- Raporlar'daki ortalama seans süresi kesirli dakikaları da sayar; 1 dakika 50 saniyelik seanslar 1 dakika görünüyordu.
 
 **Telefon**
 

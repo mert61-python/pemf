@@ -49,6 +49,21 @@ describe("geniş", () => {
     expect(row(u, 6)).toEqual(["Bobin 6", "Çalışıyor", "15 Hz", "%40", "120°", "—", "sensör doğrulanamadı", "—"]);
   });
 
+  it("#Z13: 2560 px'lik ekranda yazı 1,35 kat büyür, yan sütundaki (592 px) tablo iki katlı satıra döner; öteki ekranlarda eşik aynı", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- useWindowDimensions tembel getter: yalnız modül nesnesinde casuslanır
+    const size = jest.spyOn(require("react-native"), "useWindowDimensions");
+    const columns = (window: number, table: number) => {
+      size.mockReturnValue({ width: window, height: 1440, scale: 1, fontScale: 1 });
+      const u = measure(render(<CoilTable coils={seven((id) => ({ running: id <= 2 }))} />), table);
+      const wide = u.queryByText("Frekans", { includeHiddenElements: true }) !== null;
+      u.unmount();
+      return wide;
+    };
+    expect([columns(2560, 592), columns(2560, 755), columns(2560, 756)]).toEqual([false, false, true]);
+    expect([columns(1920, 592), columns(1920, 560), columns(1920, 559)]).toEqual([true, true, false]);
+    size.mockRestore();
+  });
+
   it("GK6 YENİ-A18: sıcaklık sütunu en uzun başlığına (İngilizcede Temperature) yer ayırır; başlık ile değer aynı sütundadır", () => {
     const u = measure(render(<CoilTable coils={seven()} />), 760);
     const head = StyleSheet.flatten(u.getByText("Sıcaklık", { includeHiddenElements: true }).props.style);

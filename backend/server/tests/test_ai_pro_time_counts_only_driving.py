@@ -101,7 +101,10 @@ def test_a_long_measurement_at_the_end_does_not_add_driving(ns, monkeypatch, sta
     assert (record["status"], record["minutes"]) == ("completed", 2) and record["driven"] <= 120.4, record
 
 
-@pytest.mark.parametrize("offset, expected", [(-0.01, ("stopped", "uyku", 0)), (0.01, ("completed", None, 1))])
+@pytest.mark.parametrize(
+    "offset, expected",
+    [(-3.0, ("stopped", "uyku", 0)), (-0.01, ("stopped", "uyku", 0)), (0.01, ("completed", None, 1))],
+)
 def test_a_cut_by_the_board_before_the_loops_own_stop_is_recorded(ns, monkeypatch, offset, expected):
     """2.4.5 V-4: kart sürüşü döngünün STOP'undan ÖNCE kestiyse (uyku) kayıt «Durduruldu (uyku)», «tamamlandı» haberi yok; STOP'tan sonraki
     kesme olağan bitiştir."""
@@ -111,9 +114,23 @@ def test_a_cut_by_the_board_before_the_loops_own_stop_is_recorded(ns, monkeypatc
     monkeypatch.setattr(ns.hc.core, "kart_kesintisi", lambda _start: (cabin.t + offset, 62.0), raising=False)
     monkeypatch.setattr(ns.api, "_stm_stop_porta_yazildi_mi", lambda *_a: True)
     monkeypatch.setattr(ns.api, "_seans_tamamlandi_bildir", told.append)
+    monkeypatch.setattr(ns.api, "time", types.SimpleNamespace(**{**vars(time), "monotonic": lambda: cabin.t}))
     ns.air._ai_pro_loop(seal)
     record = _record(ns, sid)
     assert (record["status"], record["reason"], len(told)) == expected, record
+    assert record["driven"] == pytest.approx(cabin.driven_s + min(offset, 0.0), abs=0.6), (record, cabin.driven_s)
+
+
+def test_a_loop_ending_while_driving_records_only_what_the_board_drove(ns, monkeypatch):
+    """2.4.5 #Z3: döngü bobinler sürülürken biter (önce başka STOP gitmedi), kart 3 sn önce kesmişti → kayıt kestiği ana dek."""
+    sid = _row(ns)
+    cabin = sim.SimulatedCabin(ns, measure_s=0.3, end_s=20.0)
+    seal = sim.install(ns, monkeypatch, cabin, "petri", 1, minutes=2, db_session_id=sid)
+    monkeypatch.setattr(ns.hc.core, "kart_kesintisi", lambda _start: (cabin.t - 3.0, 62.0), raising=False)
+    monkeypatch.setattr(ns.api, "time", types.SimpleNamespace(**{**vars(time), "monotonic": lambda: cabin.t}))
+    ns.air._ai_pro_loop(seal)
+    assert cabin.driven_s > 10.0, "aparat: bobinler sürülmedi"
+    assert _record(ns, sid)["driven"] == pytest.approx(cabin.driven_s - 3.0, abs=0.6)
 
 
 def test_the_clock_stands_still_before_the_first_drive_and_while_paused(ns, monkeypatch):

@@ -98,11 +98,11 @@ class _CekirdegiKirikDonanim:
     def __init__(self):
         self.cagri = []
         self.stop_all = 0
-        self.core_okuma = 0
+        self.core_okuma = []  # her okumada o ana dek giden toplu STOP sayısı
 
     @property
     def core(self):
-        self.core_okuma += 1
+        self.core_okuma.append(self.stop_all)
         raise RuntimeError("seri çekirdek yeniden başlatılıyor")
 
     def update_coil(self, cid, *a, start=True, **k):
@@ -197,7 +197,8 @@ def test_seans_dongusu_hedef_kaybi_STOP_HATASI_kendi_dalinda_yutulur_dongu_SURER
     for r in stop_hatalari:
         assert r.exc_info and r.exc_info[0] is RuntimeError and "seri çekirdek" in str(r.exc_info[1])
     assert yardimci == [list(range(1, 8))] * 2
-    assert hw.core_okuma == 1, "kapanış yazım izini okumayı denedi (okunamadı) — STOP yine gitti (aşağıda)"
+    # Kapanış kartı iki kez okumayı dener, ikisi de okunamaz: STOP'tan önce yazım izi, STOP'tan SONRA kartın kestiği an (2.4.5 #Z3).
+    assert hw.core_okuma == [0, 1], "kartın kestiği an STOP'tan önce okunuyor ya da STOP gitmedi"
     assert not [r for r in caplog.records if "AI Loop iteration error" in r.getMessage()]
     assert lokal["n"] == 4 and len(uykular) == 4
     assert [c for c, s in hw.cagri if s] == []

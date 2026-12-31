@@ -73,6 +73,7 @@
       "internet": "Connect the computer to the internet.",
       "kilidiAc": "Release the EMERGENCY STOP lock first.",
       "seansiBitir": "It happens on its own when the session ends.",
+      "yenidenBaslat": "Sessions cannot start until the computer is restarted; if the problem continues, call technical support.",
       "yok": "It happens on its own; you do not need to do anything."
     },
     "k1Yedek": "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).",

@@ -276,6 +276,29 @@ def test_unconfirmed_stop_at_the_end_is_not_announced_as_completed(rig, monkeypa
     assert _finish_by_itself(rig, monkeypatch) == ["BLD-1"]
 
 
+def test_the_same_unconfirmed_end_rings_the_phone_once_even_on_a_slow_computer(rig, monkeypatch):
+    """2.4.5 #Z6 (GitHub koşusu 52932779299): süre dolunca konum bekçisi ve döngü ayrı ayrı STOP yollar. Aralarında 2 sn'den çok geçerse aynı
+    olay telefonu iki kez çaldırıyordu. Haberde olmayan bobin ve başka seans yutulmaz."""
+    clock = iter(range(1000, 10**6, 3))
+    monkeypatch.setattr(rig.ls, "_bildirim_saati", lambda: next(clock))
+    monkeypatch.setattr(rig.api, "_stm_stop_porta_yazildi_mi", lambda *a: False)
+    guard = rig.air._sure_doldu_stopu
+    monkeypatch.setattr(rig.air, "_sabit_numune_referansini_birak", guard)  # döngü bitişinden hemen önce bekçi de görür
+    assert _finish_by_itself(rig, monkeypatch) == ["BLD-1"]
+    seans = rig.api._active_session["session_id"]
+    for coils, session in (
+        ([1, 7], seans),
+        ([], seans),
+        ([7, 8], seans),
+        ([1, 8], seans),
+        ([1], "baska"),
+        ([1], None),
+        ([1], None),
+    ):
+        rig.api._sure_doldu_teyitsiz_bildir(coils, session)
+    assert [n["tur"] for n in _phone(rig)] == ["BLD-1"] * 5
+
+
 def test_loop_cut_by_another_stop_announces_nothing(rig, monkeypatch):
     """Süre dolarken yetki başka bir durdurmayla kesildiyse haber o durdurmanındır (yanlış "teyitsiz" alarmı yok)."""
     real = rig.air._sabit_numune_referansini_birak

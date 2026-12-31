@@ -24,7 +24,7 @@ import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
-import { isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
+import { hasEdgeSpace, isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
@@ -49,8 +49,6 @@ const MIN_PANEL_CABIN = 120;
 const CABIN_MIN_HEIGHT = 760;
 const ALL_COILS = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
 const LIT_COILS = [4, 5, 7];
-
-const trimEnds = (v: string) => v.replace(/^\s+|\s+$/g, "");
 
 /**
  * CH1 · Y151 (çoklu hesap): `hesapEkleme` → "Hesap ekle" kipi. Etkin hesap bu cihazda AÇIK KALIR (park edildi); giriş yapılan yeni hesap
@@ -110,9 +108,10 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const problems: [Field, string][] = [];
   if (isRegister && !(firstName.trim() && lastName.trim())) problems.push([firstName.trim() ? "lastName" : "firstName", t("giris.hata.adSoyadEksik")]);
   if (!isEmailValid(email)) problems.push(["email", email.trim() ? t("giris.hata.gecersizEposta") : t("giris.hata.epostaYaz")]);
-  if (isRegister && !isPasswordValid(password)) problems.push(["password", t("giris.hata.sifreKurallari")]);
+  if (isRegister && hasEdgeSpace(password)) problems.push(["password", t("giris.hata.sifreBosluk")]);
+  else if (isRegister && !isPasswordValid(password)) problems.push(["password", t("giris.hata.sifreKurallari")]);
   if (!confirmOk) problems.push(["confirm", confirm ? t("giris.hata.sifrelerEslesmiyor") : t("giris.hata.sifreTekrarYaz")]);
-  if (mode === "login" && password.length === 0) problems.push(["password", t("giris.hata.sifreGir")]);
+  if (mode === "login" && !password.trim()) problems.push(["password", t("giris.hata.sifreGir")]);
   /** BG18 · BG36: gönderilemiyorsa İLK eksik; kayıtta basmadan da düğmenin üstünde yazar — düğme sessizce ölü kalmaz. */
   const missing = problems[0]?.[1];
 
@@ -242,11 +241,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       }
       inputRef={pwRef}
       value={password}
-      // SESSİZ GİRİŞ HATASI: şifre alanı boşluğu kırpmıyordu. Mobil klavye, panodan yapıştırma ve şifre yöneticileri şifrenin SONUNA
-      // sıklıkla boşluk ekler; Supabase bunu farklı bir şifre sayıp reddeder ve kullanıcı "E-posta veya şifre hatalı" görür — alanda
-      // hiçbir görünür fark olmadığı için sebebi anlaşılamaz. (Canlı doğrulandı: kırpılmış parola 200, sonunda boşluklu aynısı 400 —
-      // D3.16: değer burada YAZILMAZ.) Baştaki / sondaki boşluğu GİRİŞTE at → GÖRDÜĞÜ ile GÖNDERİLEN aynı olur; iç boşluğa dokunulmaz.
-      onChangeText={edit((v) => setPassword(trimEnds(v)))}
+      // Yazılan değiştirilmez. Klavyenin / panonun sona eklediği boşluk girişi engellemez: servis olmazsa boşluksuzunu da dener
+      // (`tryPasswordForms`). Kayıtta boşlukla başlayan / biten şifre nedeni yazılarak reddedilir.
+      onChangeText={edit(setPassword)}
       placeholder={t("giris.alan.sifre")}
       error={errors.password}
       secureTextEntry={!showPw}
@@ -345,8 +342,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
                 right={confirm.length === 0 ? null : confirmOk ? <Check size={s.eye.width} color={colors.good} /> : <X size={s.eye.width} color={colors.dangerText} />}
                 inputRef={confirmRef}
                 value={confirm}
-                // Şifre alanıyla AYNI kural — yoksa "Şifreler eşleşmiyor" hatası, iki alan ekranda birebir aynı görünürken ortaya çıkardı.
-                onChangeText={edit((v) => setConfirm(trimEnds(v)))}
+                onChangeText={edit(setConfirm)}
                 placeholder={t("giris.alan.sifre")}
                 error={errors.confirm}
                 invalid={!!errors.confirm || (confirm.length > 0 && !confirmOk)}

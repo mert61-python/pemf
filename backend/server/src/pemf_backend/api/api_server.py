@@ -5339,11 +5339,15 @@ async def start_session(payload: SessionStartPayload, request: Request):
 
 def _surus_suresini_durdur(bitis_mono=None) -> None:
     """BG60 · Y776: AI Pro'nun seçilen süresi yalnız bobinler sürülürken işler → STM bobinlerini durduran her yol buradan sayacı durdurur
-    (STOP kuyruğa verildikten SONRA). Yalnız sayar; AI Pro hiç başlamadıysa (modül yüklü değil) iş yok. ASLA fırlatmaz (Ö.4-Y8)."""
+    (STOP kuyruğa verildikten SONRA). Yalnız sayar; AI Pro hiç başlamadıysa (modül yüklü değil) iş yok. ASLA fırlatmaz (Ö.4-Y8).
+    #Z3: bilgisayar / USB birkaç saniye takılınca kart bobinleri STOP'tan önce keser; o an verilmediyse karta giden son sürüşten okunur."""
     try:
         muhasebe = sys.modules.get("pemf_backend.ai.ai_pro_drive_accounting")
         if muhasebe is not None:
-            muhasebe.bobinler_durdu(None if bitis_mono is None else _kart_surus_bitisi(bitis_mono))
+            if bitis_mono is None:
+                muhasebe.bobinler_durdu(kesti=_kart_kestiyse(_active_session.get("start_mono"))[0])
+            else:
+                muhasebe.bobinler_durdu(_kart_surus_bitisi(bitis_mono))
     except Exception:
         logging.getLogger(__name__).warning("AI Pro sürüş süresi durdurulamadı (STOP gitti)", exc_info=True)
 
@@ -6282,6 +6286,25 @@ def _seans_tamamlandi_bildir(seans_kimligi) -> None:
     _bildir(lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d), "success", live_state.cihaz_meta("SEANS-BITTI"))
 
 
+#: Süre dolunca durma doğrulanamadı haberi verilen seans + haberde adı geçen bobinler (aşağıda).
+_sure_teyitsiz_bildirilen: dict = {"seans": None, "bobinler": frozenset()}
+
+
+def _sure_doldu_teyitsiz_bildir(teyitsiz, seans_kimligi) -> None:
+    """#Z6: seansın süresinin dolduğunu üç yol görür (AI Pro konum bekçisi, AI Pro döngüsü, süre bekçisi), her biri kendi STOP'unu yollar →
+    teyitsizlik haberi seans başına TEK gider. Eskiden bunu yalnız zilin 2 sn'lik yineleme süzgeci gizliyordu: yavaş bilgisayarda telefon
+    aynı olay için iki kez çalıyordu. Haberde olmayan bir bobin de durmadıysa yeniden bildirilir."""
+    with _session_lock:
+        bilinen = (
+            _sure_teyitsiz_bildirilen["bobinler"] if _sure_teyitsiz_bildirilen["seans"] == seans_kimligi else set()
+        )
+        if not set(teyitsiz) - bilinen:
+            return
+        if seans_kimligi:
+            _sure_teyitsiz_bildirilen.update(seans=seans_kimligi, bobinler=bilinen | set(teyitsiz))
+    _bildir_teyitsiz_stop(teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
+
+
 def _seans_suruyor() -> bool:
     with _session_lock:
         return bool(_active_session.get("is_active"))
@@ -6354,7 +6377,7 @@ def _session_duration_watchdog():
                         continue
                     _durdurma_mono = _t.monotonic()
                     _teyitsiz = _stop_session_coils(sess.get("coil_ids", list(range(1, 9))), yetkiyi_kes=True)  # D1.81
-                    _bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
+                    _sure_doldu_teyitsiz_bildir(_teyitsiz, sess.get("session_id"))
                     with _session_lock:
                         if _active_session.get("session_id") == sess.get("session_id"):
                             _active_session["is_active"] = False

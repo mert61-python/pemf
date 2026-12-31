@@ -12,7 +12,8 @@ import { View, type LayoutChangeEvent } from "react-native";
 export function useHeldSpace(release: boolean, page?: string): { measure: (e: LayoutChangeEvent) => void; hold: () => void; space: ReactNode } {
   const measured = useRef(0);
   const [height, setHeight] = useState(0);
-  const measure = useCallback((e: LayoutChangeEvent) => { measured.current = e.nativeEvent.layout.height; }, []);
+  // Satır çiziliyse eski boşluk biter: yeni satır sonra kendiliğinden giderse önceki ✕'in boşluğu geri gelmez.
+  const measure = useCallback((e: LayoutChangeEvent) => { measured.current = e.nativeEvent.layout.height; setHeight(0); }, []);
   const hold = useCallback(() => setHeight(measured.current), []);
   useEffect(() => { if (release) setHeight(0); }, [release]);
   useEffect(() => { setHeight(0); }, [page]);

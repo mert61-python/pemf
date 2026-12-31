@@ -238,9 +238,8 @@ export async function signUpUser(
   try {
     const { data, error } = await supabaseAuth.auth.signUp({
       email: (email || "").trim(),
-      // Kayıt ve giriş AYNI kuralı uygulamalı; aksi halde boşlukla kaydolan hesap
-      // boşluksuz giremez (ya da tersi) → kalıcı kilitlenme.
-      password: trimPw(password),
+      // Baştaki / sondaki boşluğu kayıt formu reddeder (`hasEdgeSpace`); burada sessizce kesilmez.
+      password,
       // options.data → Supabase user_metadata (veteriner/klinik profili; hesapla birlikte taşınır).
       options: { data: meta || {} },
     });
@@ -259,19 +258,30 @@ export async function signUpUser(
   }
 }
 
-/** Şifrenin BAŞINDAKİ/SONUNDAKİ boşluğu at (iç boşluk korunur — gerçek parola karakteri olabilir).
- *  E-posta zaten trim ediliyordu ama ŞİFRE edilmiyordu: mobil klavye/pano/şifre yöneticisi sona
- *  boşluk eklediğinde Supabase bunu farklı bir şifre sayıp reddediyor, kullanıcı ise ekranda
- *  hiçbir fark göremediği için "E-posta veya şifre hatalı" mesajını çözemiyordu. */
-export const trimPw = (p: string): string => (p || "").replace(/^\s+|\s+$/g, "");
+/**
+ * VAR OLAN ŞİFRE (giriş, şifre değiştirme, hesap silme) önce YAZILDIĞI GİBİ denenir, sunucu reddederse baştaki ve sondaki boşluksuz hâliyle
+ * (2.4.5 #Z1; site `authErrors.ts` ve başlatıcı `auth.rs` aynı kuralı uygular). İki hâl de gerekir: eski sitede boşlukla biten şifre
+ * koyulabiliyordu; telefon klavyesi, pano ve şifre yöneticisi ise doğru şifrenin sonuna görünmez boşluk ekliyor. İç boşluğa dokunulmaz.
+ * Dönen `accepted`: sunucunun kabul ettiği hâl (kabul etmediyse yazılan).
+ */
+export async function tryPasswordForms<R extends { error: { message?: string } | null }>(
+  typed: string,
+  attempt: (password: string) => Promise<R>,
+): Promise<{ result: R; accepted: string }> {
+  const first = await attempt(typed);
+  const trimmed = typed.trim();
+  if (!first.error || !isWrongCredentials(first.error.message ?? "") || !trimmed || trimmed === typed) return { result: first, accepted: typed };
+  const second = await attempt(trimmed);
+  return { result: second, accepted: second.error ? typed : trimmed };
+}
 
 /** Giriş. Başarıda oturumu supabase-js kurar (onAuthStateChange yakalar). */
 export async function signInUser(email: string, password: string): Promise<AuthResult> {
   try {
-    const { error } = await supabaseAuth.auth.signInWithPassword({
+    const { result: { error } } = await tryPasswordForms(password || "", (p) => supabaseAuth.auth.signInWithPassword({
       email: (email || "").trim(),
-      password: trimPw(password),
-    });
+      password: p,
+    }));
     if (error) return { ok: false, error: mapError(error.message), wrongCredentials: isWrongCredentials(error.message) || undefined };
     return { ok: true };
   } catch (e: any) {

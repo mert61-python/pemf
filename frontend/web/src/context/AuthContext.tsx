@@ -4,7 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase, supabaseReady } from '../lib/supabase'
 // Metin denetimi 2026-08-20: Supabase'in HAM INGILIZCE mesajlari ('Invalid login credentials')
 // dogrudan ekrana basiliyordu; hata mesajinin isi kullaniciya NE YAPACAGINI soylemektir.
-import { authHatasiTurkce } from '../lib/authErrors'
+import { authHatasiTurkce, tryPasswordForms } from '../lib/authErrors'
 
 type AuthCtx = {
   session: Session | null
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready: supabaseReady,
     email: session?.user?.email ?? null,
     signIn: async (email, password) => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { result: { error } } = await tryPasswordForms(password, (p) => supabase.auth.signInWithPassword({ email, password: p }))
       return { error: error ? authHatasiTurkce(error.message) : undefined }
     },
     signUp: async (email, password, meta) => {

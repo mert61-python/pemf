@@ -21,7 +21,6 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { deleteAccount, deletionStateText, readDeletionInfo, type DeletionInfo } from "@/services/accountSecurity";
 import { forgetOfflineSignIn } from "@/services/desktopSession";
-import { trimPw } from "@/services/supabaseAuth";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { useAcikForm } from "@/tutorial/openForm";
@@ -129,7 +128,7 @@ export function DeleteAccountDialog({ email, recordsScreen, onClose }: { email: 
           label={t("hesap.sil.sifre")}
           icon={<Lock />}
           value={password}
-          onChangeText={(v) => { setPassword(trimPw(v)); setPasswordError(""); setFailure(""); }}
+          onChangeText={(v) => { setPassword(v); setPasswordError(""); setFailure(""); }}
           error={passwordError}
           editable={!deleting}
           secureTextEntry

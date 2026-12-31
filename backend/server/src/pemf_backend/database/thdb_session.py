@@ -46,6 +46,20 @@ from pemf_backend.session import last_seen
 #: o parametreyi gerçekleşen sürenin yerine yazar (`pdf_report_generator._format_duration`).
 PLANLANAN_SURE_PARAMETRESI = "planlanan_sure_dk"
 
+#: Ortalama seans süresi (dk). Kayıtlı dakika aşağı kesilmiş tam sayıdır (1:50 → 1), ortalaması da kısa çıkıyordu (2.4.5 #Z12). AI Pro'da
+#: bobinlerin sürdüğü saniye; ötekilerde damga kayıtlı dakikayla aynı dakikadaysa gerçek süre; yoksa (eski, düzeltilmiş) kayıtlı dakika.
+ORTALAMA_SURE_SQL = """AVG(COALESCE(
+    (SELECT CAST(sp.parameter_value AS REAL) / 60.0 FROM session_parameters sp
+     WHERE sp.session_id = treatment_sessions.id AND sp.parameter_name = 'surus_suresi_sn'),
+    CASE WHEN ended_epoch >= started_epoch AND CAST((ended_epoch - started_epoch) / 60 AS INTEGER) = duration_minutes
+         THEN (ended_epoch - started_epoch) / 60.0 END,
+    duration_minutes))"""
+
+
+def ortalama_dakika(dk) -> float:
+    """1 dakikanın altındaki ortalama iki ondalıkla: 4 sn 0,1 dakikaya (6 sn) yuvarlanmaz."""
+    return round(float(dk or 0.0), 2 if (dk or 0) < 1 else 1)
+
 
 class SeansKarisimi:
     #: ⚠️ D2.50 · A-07: SÜRESİZ saklanan kritik seans olayları — önemi bu kümede olan HER olay ...
@@ -899,14 +913,13 @@ class SeansKarisimi:
                 # Ortalama seans süresi
                 cursor.execute(
                     f'''
-                    SELECT AVG(duration_minutes)
+                    SELECT {ORTALAMA_SURE_SQL}
                     FROM treatment_sessions
                     WHERE duration_minutes IS NOT NULL AND {_ks}
                 ''',
                     _kp,
                 )
-                avg_duration = cursor.fetchone()[0]
-                stats['average_duration'] = round(avg_duration, 1) if avg_duration else 0
+                stats['average_duration'] = ortalama_dakika(cursor.fetchone()[0])
 
                 return stats
 

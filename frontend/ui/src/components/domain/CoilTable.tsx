@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/Badge";
 import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { ondalikMetni } from "@/i18n/lang";
 import { gorunurBobinler, stmBobiniMi } from "@/services/coilVisibility";
@@ -24,7 +24,7 @@ import type { CoilStatus } from "@/types/domain";
 import { alanGosterilebilir } from "@/utils/fieldRead";
 import { measureText } from "@/utils/measureText";
 
-/** Dar kapta tablo iki katlı satıra döner. */
+/** Dar kapta tablo iki katlı satıra döner (2.4.5 #Z13: eşik yazıyla büyür; 2560'ta "Bobin 2" ile "Frekans" sütununa sığmıyordu). */
 const WIDE_TABLE_MIN = 560;
 
 function toNumber(v: unknown): number | null {
@@ -53,7 +53,7 @@ export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false,
   const coils = gorunurBobinler(all);
   const { contentWidth } = useResponsive();
   const [width, setWidth] = useState(contentWidth); // tablonun kendi eni: yan sütun varken pencereden dardır
-  const wide = width >= WIDE_TABLE_MIN;
+  const wide = width >= WIDE_TABLE_MIN * useDesign().scale;
   const running = coils.filter((c) => c.running).length;
   const connected = coils.filter((c) => c.connected).length;
   const showField = running === 0 || coils.some((c) => c.alanDogrulanamadi || alanGosterilebilir(c, "magneticMt"));

@@ -168,9 +168,26 @@ pub fn db_hazir_govdeden(govde: &str) -> Option<bool> {
         .as_bool()
 }
 
-/// Çalışan backend'e TEK istek atıp `dbReady` durumunu okur. Ulaşılamazsa `None` (bilinmiyor).
+/// Onaydan önce `dbReady` yanıtı için en çok bekleme: yeni açılan backend model yüklerken tek isteğe 3 sn'de dönmeyebilir.
+const DB_KARAR_BUTCESI: Duration = Duration::from_secs(30);
+
+/// Çalışan backend'in `dbReady` durumu. Yanıt gelmezse bütçe dolana dek yeniden sorulur (2.4.5 #Z6): tek yanıtsız istek "bilinmiyor"
+/// sayılıyor, veritabanı açılmayan güncelleme onaylanıp eski sürüm siliniyordu. Yanıtta alan yoksa (eski backend) ya da port kapandıysa `None`.
 pub fn db_hazir_mi(port: u16) -> Option<bool> {
-    saglik_govdesi(port).and_then(|b| db_hazir_govdeden(&b))
+    db_hazir_mi_ile(port, DB_KARAR_BUTCESI)
+}
+
+fn db_hazir_mi_ile(port: u16, azami: Duration) -> Option<bool> {
+    let son = Instant::now() + azami;
+    loop {
+        if let Some(govde) = saglik_govdesi(port) {
+            return db_hazir_govdeden(&govde);
+        }
+        if Instant::now() >= son || backend_is_definitely_gone(port) {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
 }
 
 /// `/api/health` gövdesi (200 dışı / ulaşılamaz → `None`). Tek istek, 3 sn.
@@ -591,7 +608,13 @@ const SESSION_PROBE_TIMEOUT_S: u64 = 10;
 /// silinmesi HASTA GÜVENLİĞİ sorunudur.
 pub fn backend_is_definitely_gone(port: u16) -> bool {
     let addr = SocketAddrV4::new(Ipv4Addr::LOCALHOST, port);
-    TcpStream::connect_timeout(&addr.into(), Duration::from_millis(400)).is_err()
+    TcpStream::connect_timeout(&addr.into(), Duration::from_millis(400)).is_err_and(|e| kapali_port_hatasi(&e))
+}
+
+/// Kapalı portun verdiği hata mı: ret ya da süre aşımı (Windows reti ~2 sn yineler → 400 ms'de süre dolar). Bilgisayarın geçici portu ya da
+/// ağ belleği bittiğinde CANLI dinleyiciye bağlanma da hata verir (2.4.5 #Z6, ölçüldü: 307 denemenin 131'i) — o hata "ölü" demek DEĞİL.
+fn kapali_port_hatasi(e: &io::Error) -> bool {
+    matches!(e.kind(), io::ErrorKind::ConnectionRefused | io::ErrorKind::TimedOut)
 }
 
 /// Bu portta bir backend CANLI SAYILIR mı (INC-C-34 (1))? Kesin ölü (TCP reddi) ya da YANIT VEREN yabancı servis değilse evet: yük altında
@@ -1861,6 +1884,43 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         assert!(backend_is_definitely_gone(port), "kapali port kesin-olu sayilmadi");
+    }
+
+    /// 2.4.5 #Z6: "kesin ölü" yalnız kapalı portun hatasıdır. Geçici port bittiğinde (10048 / 10049) ya da ağ belleği dolduğunda (10055)
+    /// bağlanma CANLI backend'e de hata verir; "ölü" denince ACİL DURDUR adresi siliniyor, güncelleme kapısı seansı sormuyordu.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_Z6_baglanma_kaynagi_bitince_backend_OLU_sayilmaz() {
+        for kod in [10048, 10049, 10055] {
+            assert!(!kapali_port_hatasi(&io::Error::from_raw_os_error(kod)), "{kod}: canlı backend 'kesin ölü' sayılır");
+        }
+        for kod in [10061, 10060] {
+            assert!(kapali_port_hatasi(&io::Error::from_raw_os_error(kod)), "{kod}: kapalı port ölü sayılmadı");
+        }
+        // Windows port 0'a bağlanmayı 10049 ile hemen reddeder: gerçek işletim sistemi hatasıyla aynı karar.
+        assert!(!backend_is_definitely_gone(0), "bağlanmayı hiç deneyemeyen yoklama 'ölü' dedi");
+    }
+
+    /// 2.4.5 #Z6: güncellemeden sonra yoğun backend `dbReady` sorusunu yanıtsız bırakınca yeniden sorulur; "veritabanı hazır değil" diyen
+    /// sürüm onaylanmaz. Alanı yansıtmayan eski backend'e ikinci kez sorulmaz, bütçe dolunca ve port kapanınca beklenmez.
+    #[test]
+    fn KRITIK_245_Z6_dbReady_sorusu_YANITSIZ_kalinca_yeniden_sorulur() {
+        let hazir_degil = r#"{"dbReady":false}"#;
+        let (yogun, sorular) = sahte_backend(vec![None, Some((503, "{}")), Some((200, hazir_degil))]);
+        assert_eq!(db_hazir_mi(yogun), Some(false), "yanıtsız kalan soru yinelenmedi: veritabanı bozuk sürüm onaylanır");
+        assert_eq!(sorular.try_iter().count(), 3);
+        let (eski, sorular) = sahte_backend(vec![Some((200, "{}")), Some((200, hazir_degil))]);
+        assert_eq!(db_hazir_mi(eski), None);
+        assert_eq!(sorular.try_iter().count(), 1, "alanı olmayan eski backend'e yeniden soruldu");
+        let (asili, sorular) = sahte_backend(vec![None; 400]);
+        let bas = Instant::now();
+        assert_eq!(db_hazir_mi_ile(asili, Duration::from_millis(900)), None);
+        assert!(bas.elapsed() >= Duration::from_millis(900) && sorular.try_iter().count() >= 2, "bütçe dolmadan vazgeçildi");
+        assert!(bas.elapsed() < Duration::from_secs(20), "bütçe dolduğu hâlde beklendi");
+        let kapali = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+        let bas = Instant::now();
+        assert_eq!(db_hazir_mi(kapali), None);
+        assert!(bas.elapsed() < Duration::from_secs(20), "kapanmış backend için bütçe sonuna dek beklendi");
     }
 
     /// ⚠️ P2 (denetim 2026-08-04): E-stop bütçesini 10 sn'ye çıkarıp ikinci deneme eklemek,
