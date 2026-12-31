@@ -105,7 +105,7 @@
   "license": "Lisans",
   "live": {
     "calculated": "* Akım, bobinin doluluk ayarından kabinde ölçülmüş eğriyle hesaplanır; şu an ölçülmüyor.",
-    "close": "Canlı görünümü kapat (seans sürer)",
+    "close": "Canlı seans görünümünü kapat (seans sürer)",
     "coil": "Bobin",
     "current": "Tepe akım",
     "duty": "Doluluk",
