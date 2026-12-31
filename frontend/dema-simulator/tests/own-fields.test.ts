@@ -113,6 +113,9 @@ test("ölçü değişince süren hesap bırakılır, yenisi başlar; manyetik al
   const stopped = () => asked.filter((item) => item.is === "hesapIptal").map((item) => (item as { id: string }).id), started = () => asked.filter((item) => item.is === "hesaplaKedi").length;
   draw(own);
   await settled();
+  draw(own);
+  await settled();
+  assert.deepEqual([started(), stopped()], [1, []], "sürerken yeniden çizilince ikinci hesap başlamaz");
   draw(long);
   await settled();
   assert.deepEqual([started(), stopped()[0]], [2, "h1"]);
