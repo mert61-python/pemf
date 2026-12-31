@@ -6,6 +6,8 @@ yazılıyordu: A = 1 mT, B = 3 mT iken "B" 2 mT civarı görünüyordu."""
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 
@@ -63,10 +65,16 @@ def test_moving_the_sensor_mid_minute_keeps_both_positions_clean(o, monkeypatch)
     with o.api._session_lock:
         sid = o.api._active_session["db_session_id"]
     move = "/api/session/sensor_konumu"
+    # Sensör konum girilmeden de ölçer; ölçmese yavaş makinede (> 1 sn) ilk konumun satırı seans başından başlamış sayılır.
+    # Beklemeler: girişler Windows saatinin aynı adımına (15,6 ms) düşmesin.
+    _measure(o, 9.0)
+    time.sleep(0.05)
     assert o.c.post(move, json={"solCm": 10, "onCm": 10, "yukseklikCm": 2}).status_code == 200
     _measure(o, 1.0)
+    time.sleep(0.05)
     assert o.c.post(move, json={"solCm": 30, "onCm": 20, "yukseklikCm": 2}).status_code == 200
     _measure(o, 3.0, n=4)
+    time.sleep(0.05)
     assert o.c.post("/api/session/stop").status_code == 200
     slices = {s["sol_cm"]: s for s in o.c.get(f"/api/history/{sid}/details").json()["konum_dilimleri"] if s["sol_cm"]}
     assert (slices[10.0]["ortalama_mt"], slices[10.0]["olcum_sayisi"]) == (1.0, 1)

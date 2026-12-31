@@ -5369,6 +5369,7 @@ def _stop_session_coils(coil_ids, yetkiyi_kes: bool = False, kosulari_kapat: boo
     Dönüş listesi bilgidir; durdurma denemeleri her hâlükârda yapılır (best-effort korunur)."""
     import time as _t
 
+    _durdurma_mono = _t.monotonic()
     if yetkiyi_kes:
         estop_latch.nesil_artir()
 
@@ -5416,9 +5417,11 @@ def _stop_session_coils(coil_ids, yetkiyi_kes: bool = False, kosulari_kapat: boo
     if _kuyrukta and not _stm_stop_porta_yazildi_mi(_isaret, _sira_once):
         teyitsiz.extend(_kuyrukta)
     # Asama-2: durdurulan tum bobinlerin acik run'larini kapat (acik kalmasin) — `kosulari_kapat=False` ise çağıran kapatır.
+    # V-4: sürüşü kart daha önce kestiyse koşular o anda biter.
+    _kesti = _kart_kestiyse(_active_session.get("start_mono"), _durdurma_mono)[0] if kosulari_kapat else None
     for coil_id in coil_ids if kosulari_kapat else ():
         try:
-            _finish_coil_run(coil_id)
+            _finish_coil_run(coil_id, bitis_mono=_kesti)
         except Exception:
             logging.getLogger(__name__).debug("_stop_session_coils _finish_coil_run hatasi", exc_info=True)
     if teyitsiz:
@@ -5708,9 +5711,10 @@ def start_ai_session(
             # ⚠️ Coil-run kapatma BURADA kalir, `_finalize_session_db`e devredilmez: finalize
             # `if not db_session_id: return 0` ile ilk satirda doner, yani DB satiri hic acilmamis
             # bir seansta acik coil-run'lar kapatilmadan kalirdi (eski davranis kapatiyordu).
+            _kesti = _kart_kestiyse(prev.get("start_mono"))[0]  # V-4
             for _cid in prev.get("coil_ids") or []:
                 try:
-                    _finish_coil_run(_cid)
+                    _finish_coil_run(_cid, bitis_mono=_kesti)
                 except Exception:
                     pass
             _finalize_session_db(
@@ -5930,6 +5934,24 @@ def _acil_durdurma_nedeni(sebep: str):
     return ACIL_DURDURMA_NEDENLERI.get(kaynak) if onek == "acil-durdurma" else None
 
 
+def _kart_kestiyse(start_mono, durdurma_mono=None) -> tuple:
+    """147V V-4: seansın kaydını kapatan yolların ORTAK okuması — sürüşü bu seansta, durdurmadan ÖNCE kart kestiyse (uyku / donma) (kestiği
+    an, neden kodu), yoksa (None, None). Uyanışta kesme olayından önce kapanan seans uykuyu da sürüş sayıyordu.
+    `durdurma_mono`: durdurmanın geldiği an (verilmezse şimdi); STOP'u yazılamayan kartın sonradan kesmesi kesinti sayılmaz.
+    STOP'tan SONRA çağrılır (kesinti yeni sürüşe dek saklanır); oturum kilidini almaz, fırlatmaz (Ö.4-Y8)."""
+    try:
+        _oku = _stm_iz_yontemi("kart_kesintisi")
+        _kesinti = _oku(float(start_mono)) if _oku is not None and start_mono is not None else None
+        if isinstance(_kesinti, tuple) and _kesinti[0] <= (
+            time.monotonic() if durdurma_mono is None else durdurma_mono
+        ):
+            _uyku = sleep_blocker.uyku_kesintisi_mi(_kesinti[1] * 1000)
+            return _kesinti[0], ACIL_DURDURMA_NEDENLERI["stm_watchdog_uyku" if _uyku else "stm_watchdog_timeout"]
+    except Exception:
+        logging.getLogger(__name__).warning("seans kapanisi: kart kesintisi okunamadi (STOP gitti)", exc_info=True)
+    return None, None
+
+
 def _kart_surus_bitisi(bitis_mono, start_mono=None) -> float:
     """DY-3: kayıt kapanışının monotonik bitiş anı — kartın sürüşünün bittiği an (verildiyse) ya da şimdi; [seans başı, şimdi]
     aralığına kırpılır (gelecek / başlangıçtan önceki an kaydı bozmaz)."""
@@ -5942,7 +5964,13 @@ def _kart_surus_bitisi(bitis_mono, start_mono=None) -> float:
 
 
 def _finalize_session_db(
-    db_session_id, started_epoch, coil_ids=None, reason: str = "auto", start_mono=None, bitis_mono=None
+    db_session_id,
+    started_epoch,
+    coil_ids=None,
+    reason: str = "auto",
+    start_mono=None,
+    bitis_mono=None,
+    durdurma_mono=None,
 ) -> int:
     """Seansi DB'de KAPAT: kismi dakika-ortalamasi + sensor buffer flush + end_session/ended_epoch.
 
@@ -5957,6 +5985,11 @@ def _finalize_session_db(
     """
     if not db_session_id:
         return 0
+    _kesinti_nedeni = None
+    if bitis_mono is None and not str(reason or "").startswith(
+        ("donanim-reddi", "iptal")
+    ):  # V-4 (o ikisi hiç sürülmedi)
+        bitis_mono, _kesinti_nedeni = _kart_kestiyse(start_mono, durdurma_mono)
     # Acik coil-run'lari kapat (watchdog yolunda _stop_session_coils zaten yapar; e-stop yapmaz).
     # DY-3: kart donma / uykuda ölü-adamla durduysa koşular da o anda biter (`bitis_mono`).
     for _cid in coil_ids or []:
@@ -6034,7 +6067,7 @@ def _finalize_session_db(
                     # "Elektrik Kesintisi" (ABORTED_DUE_TO_POWER) mühürlüyordu — olmamış bir güç kaybı.
                     _durum = "interrupted"
                 else:
-                    _durum = "completed"
+                    _durum = "stopped" if _kesinti_nedeni else "completed"  # V-4: kartın kestiği seans tamamlanmadı
                 # YS2 a (B1): AI Pro seansında bobinler durdurmayla duruyorduysa / hiç sürülmediyse "Tamamlandı" YAZILMAZ —
                 # durum, süre ve doz GERÇEK sürüşten; neden ayrı parametre (geçmiş / detay / PDF / CSV aynı satırı okur).
                 _duzeltme = _ai_pro_kapanis_duzeltmesi(
@@ -6044,9 +6077,8 @@ def _finalize_session_db(
                     _durum, dur_min = _duzeltme["durum"], _duzeltme["sure_dk"]
                     if _sebep.startswith("ai-pro-bekleme"):
                         _duzeltme["kapanis"] = None  # BG60: seansı operatör değil bekleme tavanı kapattı
-                _neden_kodu = _acil_durdurma_nedeni(
-                    _sebep
-                )  # DY-2: yalnız "acil-durdurma:<kaynak>" (durum ACİL) kod verir
+                # DY-2: "acil-durdurma:<kaynak>" (durum ACİL) kod verir; öteki kapanışlarda kartın kesme nedeni (V-4)
+                _neden_kodu = _acil_durdurma_nedeni(_sebep) or _kesinti_nedeni
                 _son = time.monotonic() + KAPANIS_KILIT_SURESI_SN  # D5: kilitte sınırlı yeniden deneme (yukarıdaki not)
                 _satir_kapandi = False
                 # Sınırlı döngü (sonsuz `while True` DEĞİL — daemon döngüsü kapısı `test_loop_error_notice_no_kill`).
@@ -6124,6 +6156,7 @@ def kapanis_seansi_pasife_al() -> dict | None:
             "start_mono": _active_session.get("start_mono"),
             "coil_ids": list(_active_session.get("coil_ids") or list(range(1, 9))),
             "mode": _active_session.get("mode"),
+            "durdurma_mono": time.monotonic(),
         }
         _active_session["is_active"] = False
     return anlik
@@ -6146,6 +6179,7 @@ def kapanis_seans_kaydini_kapat(anlik) -> None:
         coil_ids=anlik.get("coil_ids"),
         reason="kapanis",
         start_mono=anlik.get("start_mono"),
+        durdurma_mono=anlik.get("durdurma_mono"),
     )
 
 
@@ -6318,6 +6352,7 @@ def _session_duration_watchdog():
                         _kesinti_turu += 1
                         _t.sleep(1)
                         continue
+                    _durdurma_mono = _t.monotonic()
                     _teyitsiz = _stop_session_coils(sess.get("coil_ids", list(range(1, 9))), yetkiyi_kes=True)  # D1.81
                     _bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
                     with _session_lock:
@@ -6331,6 +6366,7 @@ def _session_duration_watchdog():
                         sess.get("started_epoch"),
                         reason="ai-pro-bekleme" if _bekledi else "sure-doldu",
                         start_mono=sess.get("start_mono"),
+                        durdurma_mono=_durdurma_mono,
                     )
                     try:
                         update_live_session_state(is_active=False, mode="Sistem Hazır")
@@ -6348,7 +6384,7 @@ def _session_duration_watchdog():
                             "warning",
                             live_state.cihaz_meta("BLD-6"),
                         )
-                    elif not _teyitsiz:
+                    elif not _teyitsiz and _kart_kestiyse(sess.get("start_mono"), _durdurma_mono)[0] is None:
                         _seans_tamamlandi_bildir(sess.get("session_id"))
                     logging.info(
                         "%s → seans otomatik durduruldu (watchdog): %s",
@@ -6585,12 +6621,16 @@ def _sensor_persistence_loop():
         try:  # BG79: son görülme anı 5-10 sn'de bir kayda (sensör olsun olmasın) — yarıda kalan seansın süresi bundan okunur
             with _session_lock:
                 _sess = dict(_active_session)
-            last_seen.tick(_sess, _get_treatment_db)
+            # V-4: sürüşü kart kestiyse (uyanış, kesme olayı daha işlenmedi) damga da ölçüm de yazılmaz — program şimdi ölürse açılış
+            # kurtarması bitişi bu izlerden okur, uykuyu da sürüş sayardı.
+            _kesti = _kart_kestiyse(_sess.get("start_mono"))[0] is not None
+            if not _kesti:
+                last_seen.tick(_sess, _get_treatment_db)
         except Exception:
             _dongu_hatasini_bildir("seans son görülme anı yazılamadı")
         try:
             with _session_lock:
-                active = bool(_active_session.get("is_active"))
+                active = bool(_active_session.get("is_active")) and not _kesti
             if active:
                 _simdi_m = time.monotonic()
                 with _live_state_lock:
@@ -6919,6 +6959,7 @@ async def stop_session():
     bekleyen kismi dakika emit edilir, acik coil-run'lar kapatilir (run ozeti yazilir),
     sensor buffer'i gercek db_session_id ile flush edilir ve end_session ile GERCEK
     wall-clock sure yazilir. Hepsi best-effort (DB hatasi donanim durdurmayi engellemez)."""
+    _durdurma_mono = time.monotonic()
     with _session_lock:
         _seans_var = bool(_active_session.get("is_active"))
         if _seans_var:
@@ -7017,16 +7058,22 @@ async def stop_session():
                         except Exception:
                             logging.exception("stop: sensor flush hatasi")
                     try:
-                        _now = time.time()
-                        dur_min = _kayit_suresi_dk(start_mono, started_epoch)
-                        _durum = "cancelled" if _ucustaki_baslatma else ("completed" if _sure_doldu else "stopped")
-                        _duzeltme = _ai_pro_kapanis_duzeltmesi(db_session_id, _durum)  # YS2 a (B1)
+                        # V-4: uyanışta kesme olayından önce işlenen Durdur — süre ve bitiş kartın kestiği an, neden onunki.
+                        _kesti, _kesinti_nedeni = _kart_kestiyse(start_mono, _durdurma_mono)
+                        _bitis = _kart_surus_bitisi(_kesti, start_mono)
+                        _now = time.time() - (time.monotonic() - _bitis)
+                        dur_min = _kayit_suresi_dk(start_mono, started_epoch, _kesti)
+                        _tamam = _sure_doldu and _kesti is None
+                        _durum = "cancelled" if _ucustaki_baslatma else ("completed" if _tamam else "stopped")
+                        _duzeltme = _ai_pro_kapanis_duzeltmesi(db_session_id, _durum, _bitis)  # YS2 a (B1)
                         if _duzeltme:
                             _durum, dur_min = _duzeltme["durum"], _duzeltme["sure_dk"]
                         db.end_session(db_session_id, duration_minutes=dur_min, session_status=_durum)
                         # Yeni kolon: gercek wall-clock bitis epoch'u (end_session bunu yazmaz).
                         db.set_session_meta(db_session_id, ended_epoch=_now)
                         _ai_pro_duzeltmesini_yaz(db, db_session_id, _duzeltme)
+                        if _kesinti_nedeni:
+                            db.set_session_parameter(db_session_id, "durdurma_nedeni", _kesinti_nedeni, "")
                     except Exception:
                         logging.exception("stop: end_session hatasi")
                 return _flushed
@@ -8620,6 +8667,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
     mandal DİSKE yazılmaz (temiz kapanış yeniden başlatmada "önceki oturumda ACİL DURDUR" doğurmasın — D1.75 ilkesi)."""
     import time as _t
 
+    _durdurma_mono = _t.monotonic()
     # ⚠️ D1.81 · Y4 — MANDAL HER ŞEYDEN ÖNCE (bütün kaynaklar: düğme, STM kopması/reddi/watchdog'u, ESP alarmı). STOP'tan
     # ÖNCE kurulur: arada kabul edilen bir START, bu E-stop'un STOP'undan sonra keep-alive ile sürerdi. Kurmak yalnız
     # bir bayrak + sayaç (beklemez, hiçbir şeye kapılanmaz); başarısız olsa bile E-stop'un geri kalanı KOŞAR (Ö.4-Y8).
@@ -8781,15 +8829,17 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 ),
                 start_mono=_start_mono_es,
                 bitis_mono=_kart_bitti_es,
+                durdurma_mono=_durdurma_mono,
             )
         # ⚠️ D1.68 (B-1.6): finalize kapsamı STOP kapsamıyla EŞLEŞİR — `stop_all_coils` TÜM bobinleri durdurdu; seansın bobin
         # listesi dışındaki (seans sırasında tekil başlatılmış) bobinlerin AÇIK koşuları da kapanır. Eskiden yalnız seansın
         # bobinleri kapanıyor, ötekiler `ended_epoch=NULL` kalıcı kalıyordu. Seans yokken de (önceki seanstan kalan koşu).
         with _active_coil_runs_lock:
             _acik_kosular = list(_active_coil_runs.keys())
+        _kesti = _kart_bitti_es or _kart_kestiyse(_start_mono_es, _durdurma_mono)[0]  # V-4
         for _cid in _acik_kosular:
             try:
-                _finish_coil_run(_cid)
+                _finish_coil_run(_cid, bitis_mono=_kesti)
             except Exception:
                 logging.getLogger(__name__).warning("estop: kosu kaydi kapatilamadi (bobin %s)", _cid, exc_info=True)
 
