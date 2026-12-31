@@ -16,6 +16,7 @@ let mockDurum: Record<string, unknown> = { active: false, localized: false };
 let mockOneriRed: { durum: number; detay: string } | null = null;
 const ODAK = { kip: "KUYUCUK", doz_mT: 0.6, beklenen_mT: 0.6, tavan_mT: 1.2, pay_yuzde: 5, kuyular: [] };
 let mockOneriSayac = 0;
+let mockOneriModeli: string | undefined = "petri";
 const mockPost = jest.fn(async (yol: string, govde?: Record<string, unknown>, _y?: unknown, sec?: { onHttpError?: (d: number, x: string) => void }): Promise<unknown> => {
   if (yol === "/ai/pro/propose") {
     if (mockOneriRed && govde && govde.doz_mT !== undefined) {
@@ -27,7 +28,7 @@ const mockPost = jest.fn(async (yol: string, govde?: Record<string, unknown>, _y
     return {
       proposalId: `p-${++mockOneriSayac}`,
       specs: { organ_id: 11, duration_minutes: 20, coil_ids: [1, 2, 3, 4, 5, 6, 7], D: [0.2, 0, 0, 0, 0, 0, 0], P: [0, 0, 0, 0, 0, 0, 0],
-        e_field: 0, model: "petri", target_label: "Kuyu C6", odak: { ...ODAK, doz_mT: doz, kip } },
+        e_field: 0, model: mockOneriModeli, target_label: "Kuyu C6", odak: { ...ODAK, doz_mT: doz, kip } },
       meta: {},
       expiresAt: 0,
     };
@@ -70,6 +71,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockDurum = { active: false, localized: false };
   mockOneriRed = null;
+  mockOneriModeli = "petri";
   mockPost.mockClear();
 });
 afterEach(() => jest.useRealTimers());
@@ -124,6 +126,17 @@ it("KRİTİK B-3: tazele → önizleme AYNI hedef / model / kiple açılır, taz
   expect(yeni).toHaveLength(1);
   expect(yeni[0][1]).toMatchObject({ doz_mT: 0.8, odak_kip: "TUM_PETRI", organ_id: 0, odak_amac: "odakli" }); // IK1: amaç da
   expect(u.queryByTestId("odak-konum-eski")).toBeNull(); // yeni ölçüm taze (KA KP10: tazele düğmesi her zaman görünür)
+});
+
+it("öneri modelini söylemiyorsa (eski sunucu) tazeleme ekrandaki modelle açılır ve aynı kimlikle bırakılır", async () => {
+  mockOneriModeli = undefined;
+  const u = await oneriPenceresi();
+  await ilerle(115000, 5000);
+  await act(async () => { fireEvent.press(u.getByTestId("odak-konum-tazele")); });
+  mockDurum = { active: false, localized: true, model: "petri" };
+  await ilerle(3000, 1500);
+  expect(cagrilar("/ai/pro/hazirlik/baslat").slice(-1)[0][1]).toMatchObject({ model: "petri" });
+  expect(cagrilar("/ai/pro/hazirlik/durdur").slice(-1)[0][1]).toMatchObject({ model: "petri", client_mode: "researcher" });
 });
 
 it("KRİTİK B-3: taze konum 30 sn'de gelmezse önizleme bırakılır, öneri İSTENMEZ, pencere hatası eylem söyler", async () => {
