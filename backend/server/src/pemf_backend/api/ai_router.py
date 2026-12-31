@@ -24,10 +24,9 @@ from pemf_backend.ai.ai_client import (
     delegate_infer_sync,  # mikroservis: AI'yı GPU servisine devret (bayraklı; sync=AI Pro loop)
     delegate_json,
 )
-from pemf_backend.security.entitlement import (  # tier-enforcement (flag-gated, fail-open)
-    ai_queue_gate,
-    require_research,
-)
+from pemf_backend.security import module_gate
+from pemf_backend.security.access_catalog import PARTS
+from pemf_backend.security.entitlement import ai_queue_gate  # tier-enforcement (flag-gated, fail-open)
 
 logger = logging.getLogger("ai_router")
 
@@ -507,7 +506,16 @@ class DiseaseInput(BaseModel):
     explain: bool = False
 
 
-@ai_router.post("/api/ai/disease")
+def _analysis(part: str):
+    """Y839: yeni analiz başlatan ucun kapısı (izin + modül + parça). Ret gelirse ucun işlevi koşmaz, yüklenen dosya incelenmez."""
+    return Depends(module_gate.access_required(module=PARTS[part], part=part, permission="analysis.run"))
+
+
+#: AI Pro'nun yeni iş başlatan üç ucu; karar uçta, hedef modeli belli olunca (`module_gate.check`). Onay, kare, sürdürme, durdurma KAPISIZ.
+_AI_PRO_GATE = Depends(module_gate.access_required(module=module_gate.AI_PRO, permission="aipro.start", deferred=True))
+
+
+@ai_router.post("/api/ai/disease", dependencies=[_analysis("disease")])
 async def analyze_disease(data: DiseaseInput):
     """XGBoost Kedi Hastalık Analizi"""
     # ── Girdi validasyonu — sıfır/boş vital ile anlamsız tahmin üretilmesin (audit P1).
@@ -576,7 +584,7 @@ def otonom_fgs_onay_mesaji() -> str:
     return ceviri.t("ai.pro.hata.otonomFgsOnay")
 
 
-@ai_router.post("/api/ai/vision/landmark")
+@ai_router.post("/api/ai/vision/landmark", dependencies=[_analysis("landmark")])
 @sonuc_izle  # TD9: canlı kipte "yüz bulunamadı" karesi dakikayı ücretlendirmez
 async def analyze_landmark(
     request: Request, file: UploadFile = File(None), image_base64: str = Form(None), auto_adjust: bool = Form(False)
@@ -3707,7 +3715,7 @@ def _eski_konum_hedef_adi(saglayici, oid: int, kuyu, c: dict) -> str:
     return ai_pro_hedef.hedef_gosterim_adi(saglayici, oid) or ceviri.t("ai.pro.hedefOrgan")
 
 
-@ai_router.post("/api/ai/pro/propose")
+@ai_router.post("/api/ai/pro/propose", dependencies=[_AI_PRO_GATE])
 def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProProposePayload()):
     """AI'ın önerdiği tedavi parametrelerini ÜRET — DONANIMA DOKUNMADAN.
 
@@ -3726,6 +3734,7 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
         _saglayici = ai_pro_hedef.saglayici_al(payload.model)
     except ValueError as _me:
         raise HTTPException(status_code=422, detail=str(_me)) from None
+    module_gate.check(request, _saglayici.ad)  # Y839
     _arastirma_aipro_kapisi(_saglayici)  # kedi DIŞI model + bayrak kapalı → 409
     _duzlem_kalibrasyonu_kapisi(_saglayici)  # KD · Y259: araştırma modeli + geçerli kalibrasyon yok → 409
     if oid not in _saglayici.hedef_idleri():
@@ -4039,8 +4048,8 @@ def _kaydet_onay_izi(olay: str, rec: dict) -> bool:
     return True
 
 
-@ai_router.post("/api/ai/pro/start")
-def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
+@ai_router.post("/api/ai/pro/start", dependencies=[_AI_PRO_GATE])
+def start_ai_pro(payload: AiProStartPayload = AiProStartPayload(), request: Request = None):
     global _ai_loop_active, _ai_thread, _ai_organ_id, _ai_duration_min, _ai_started_at, _ai_relocalize, _ai_hedef_modeli
     global _ai_owner_client, _ai_dongu_no
     # ⚠️ D1.81 (B-5.3 · Y4): START NİYETİ isteğin VARIŞ anındaki nesli taşır (`api_server._SurusNiyetiVarisDamgasi`,
@@ -4091,6 +4100,8 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         _saglayici = ai_pro_hedef.saglayici_al(_spec.get("model"))
     except ValueError as _me:
         raise HTTPException(status_code=422, detail=str(_me)) from None
+    # Y839: modül MÜHÜRDEKİ hedeften çıkar; onay TÜKETİLMEDEN sorulur (hak açılınca aynı onayla başlar).
+    module_gate.check(request, _saglayici.ad)
     # Bayrak MÜHÜRLÜ model için de denetlenir: bayrak açıkken alınmış bir onay, bayrak
     # kapatıldıktan sonra (ör. tezgâh sonucu olumsuz çıktı) SÜRÜLMEMELİ.
     _arastirma_aipro_kapisi(_saglayici)
@@ -4566,7 +4577,7 @@ def calibrate_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
 
 
 # ══ KD · KABİN KALİBRASYONU UÇLARI (Y260: araştırma profili, masaüstü + telefon + web) ══════════════════════════════════════════
-# Yetki /api/ai/pro/* ile AYNI (sahibin AI Pro muafiyeti, `auth._EXEMPT_PREFIXES`) + araştırma eklentisi (`require_research`).
+# Yetki /api/ai/pro/* ile AYNI (sahibin AI Pro muafiyeti, `auth._EXEMPT_PREFIXES`); erişim kapısı YOK (doğruluk ayarı, seans başlatmaz).
 # Akış: kare al (kabin kamerası, sunucuda saklanır) → 4 köşeye dokun + sol / ön cm + lens → hesapla → kaydet (lens > 2 cm farkta AÇIK onay)
 # → doğrula (plaka başka yerde, 2 köşe) → fantom ayarı. Kayıt / doğrulama / fantom ayarı DENETİM İZİNE (append-only session_events).
 # ⚠️ Seans sürerken kalibrasyon DEĞİŞTİRİLMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
@@ -4578,7 +4589,7 @@ ai_router.include_router(_kk_uclari.router)
 ai_router.include_router(_kk_paket_uclari.router)
 
 
-@ai_router.post("/api/ai/pro/hazirlik/baslat")
+@ai_router.post("/api/ai/pro/hazirlik/baslat", dependencies=[_AI_PRO_GATE])
 def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(), request: Request = None):
     """WEB/sunucu-kameralı HAZIRLIK önizlemesini başlat: kamera açılır + seçili organ lokalize edilir
     (BOBİN SÜRÜLMEZ, SEANS BAŞLAMAZ). Panel /status'tan `localized` görünce öneriyi otomatik ister.
@@ -4602,6 +4613,7 @@ def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(
         _saglayici = ai_pro_hedef.saglayici_al(payload.model)
     except ValueError as _me:
         raise HTTPException(status_code=422, detail=str(_me)) from None
+    module_gate.check(request, _saglayici.ad)  # Y839
 
     # ⚠️ SAHİPLİK KAPISI (2026-09-08) — `/api/ai/pro/organ`daki B1 kapısının paritesi. Bu uç sahip
     # kararıyla auth-muaf olduğundan, aktif seansın sahibi OLMAYAN bir istemci buradan hedefe
@@ -5156,7 +5168,7 @@ async def ai_pro_frame(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.aiProKare", dil=d), e)
 
 
-@ai_router.post("/api/ai/vision/segmentation")
+@ai_router.post("/api/ai/vision/segmentation", dependencies=[_analysis("segmentation")])
 @sonuc_izle  # TD9: "kedi bulunamadı" (cat_count 0) ücretsiz
 async def analyze_segmentation(file: UploadFile = File(None), image_base64: str = Form(None)):
     """YOLO Seg Kedi Segmentasyonu"""
@@ -5239,7 +5251,7 @@ def _fgs_bantlari() -> dict:
     return _FGS_BANTLARI_CACHE
 
 
-@ai_router.post("/api/ai/vision/thermal")
+@ai_router.post("/api/ai/vision/thermal", dependencies=[_analysis("thermal")])
 async def analyze_thermal(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
@@ -5329,7 +5341,7 @@ async def analyze_thermal(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.termal", dil=d), e)
 
 
-@ai_router.post("/api/ai/vision/reticulocytes")
+@ai_router.post("/api/ai/vision/reticulocytes", dependencies=[_analysis("reticulocytes")])
 async def analyze_reticulocytes(
     file: UploadFile = File(None), image_base64: str = Form(None), explain: bool = Form(False)
 ):
@@ -5408,10 +5420,9 @@ async def analyze_reticulocytes(
                 pass
 
 
-@ai_router.post("/api/ai/vision/em_fantom")
+@ai_router.post("/api/ai/vision/em_fantom", dependencies=[_analysis("em_fantom")])
 @sonuc_izle  # T3 · Y190e: canlı kipte "tümör / fantom bulunamadı" (no_detection) karesi dakikayı ücretlendirmez
 async def analyze_em_fantom(
-    _res=Depends(require_research),
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     phantom_length_cm: float = Form(None),
@@ -5515,10 +5526,9 @@ async def analyze_em_fantom(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.fantomAnaliz", dil=d), e)
 
 
-@ai_router.post("/api/ai/vision/em_petri")
+@ai_router.post("/api/ai/vision/em_petri", dependencies=[_analysis("em_petri")])
 @sonuc_izle  # T3 · Y190e: canlı kipte "plaka / kuyucuk bulunamadı" (no_detection) karesi dakikayı ücretlendirmez
 async def analyze_em_petri(
-    _res=Depends(require_research),
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     petri_diameter_cm: float = Form(None),
@@ -5753,13 +5763,12 @@ def _rna_devir_hatasi(hata: Exception) -> Exception:
     return HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvOkunamadi"))
 
 
-@ai_router.post("/api/ai/rna/kidney")
+@ai_router.post("/api/ai/rna/kidney", dependencies=[_analysis("kidney_rna")])
 @_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekRna", dil=d))
 async def analyze_kidney_rna(
     file: UploadFile = File(None),
     csv_base64: str = Form(None),
     explain: bool = Form(False),
-    _res=Depends(require_research),
 ):
     """Böbrek RNA-seq → KIRC sınıflandırma (MLP-medium ONNX).
 
@@ -5889,8 +5898,8 @@ class KidneyDiseaseInput(BaseModel):
 # kalırsa biri sessizce kayar (bu bulgunun kök nedeni tam olarak iki transportun ayrışmasıydı).
 
 
-@ai_router.post("/api/ai/disease/kidney")
-async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_research)):
+@ai_router.post("/api/ai/disease/kidney", dependencies=[_analysis("kidney_disease")])
+async def analyze_kidney_disease(data: KidneyDiseaseInput):
     """İnsan Kronik Böbrek Hastalığı (UCI-CKD) sınıflandırma (ExtraTrees ONNX).
 
     24 klinik özellik (14 sayısal + 10 kategorik; eksikler impute) → preprocessor →
@@ -5948,7 +5957,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
         raise _ai_fail(lambda d: ceviri.t("ai.hata.bobrekHastalik", dil=d), e)
 
 
-@ai_router.post("/api/ai/sound/cat")
+@ai_router.post("/api/ai/sound/cat", dependencies=[_analysis("cat_sound")])
 async def analyze_cat_sound(
     file: UploadFile = File(None),
     audio_base64: str = Form(None),
@@ -6127,13 +6136,12 @@ async def analyze_cat_sound(
                     pass
 
 
-@ai_router.post("/api/ai/vision/kidney_ct")
+@ai_router.post("/api/ai/vision/kidney_ct", dependencies=[_analysis("kidney_ct")])
 @_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekCt", dil=d))
 async def analyze_kidney_ct(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     explain: bool = Form(False),
-    _res=Depends(require_research),
 ):
     """Böbrek CT Tespit (YOLOv8s ONNX, 3 sınıf: Kidney Stone / Kidney / Kidney Cyst).
 
@@ -6212,13 +6220,12 @@ async def analyze_kidney_ct(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.bobrekCt", dil=d), e)
 
 
-@ai_router.post("/api/ai/vision/histopath")
+@ai_router.post("/api/ai/vision/histopath", dependencies=[_analysis("histopath")])
 @_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekPatoloji", dil=d))
 async def analyze_histopath(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     explain: bool = Form(False),
-    _res=Depends(require_research),
 ):
     """Böbrek Histopatoloji Grade (V22-KMC-ClassicTrio ONNX, 5 sınıf grade0-4).
 
@@ -6292,7 +6299,7 @@ async def analyze_histopath(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.histopatoloji", dil=d), e)
 
 
-@ai_router.post("/api/ai/vision/scratch")
+@ai_router.post("/api/ai/vision/scratch", dependencies=[_analysis("cell_scratch")])
 @_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.yaraKapanma", dil=d))
 async def analyze_scratch(
     file: UploadFile = File(None),
@@ -6301,7 +6308,6 @@ async def analyze_scratch(
     pixel_mm: float = Form(0.0016),
     explain: bool = Form(False),
     xai_method: str = Form("hirescam"),  # AI1.X5: tespit hedefli (eski hedefte gradcam/gradcam++ BOŞ harita)
-    _res=Depends(require_research),
 ):
     """Yara Kapanma (Scratch) — CPN hücre segmentasyonu + wound-closure metrikleri.
 
@@ -6482,8 +6488,8 @@ class ScratchIsitIstegi(BaseModel):
     """JSON gövde ZORUNLU (`{}` yeter; D5: ön-uçuşsuz "basit POST" ısıtmayı tetikleyemez)."""
 
 
-@ai_router.post("/api/ai/vision/scratch/isit")
-async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)):
+@ai_router.post("/api/ai/vision/scratch/isit", dependencies=[_analysis("cell_scratch")])
+async def scratch_isit(_istek: ScratchIsitIstegi):
     """INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): Yara Kapanma modülü AÇILINCA modeli arka planda ısıt (idempotent).
 
     Model açılışta değil modül açılınca belleğe girer; son kullanımdan `SCRATCH_BOSTA_BIRAK_SN` sonra bırakılır.
@@ -6548,7 +6554,7 @@ def _kedi_organ_bulunamadi_yaniti(img, neden: str) -> dict:
     }
 
 
-@ai_router.post("/api/ai/vision/cat_organ")
+@ai_router.post("/api/ai/vision/cat_organ", dependencies=[_analysis("cat_organ")])
 @sonuc_izle  # TD9: "kedi / organ bulunamadı" ücretsiz
 async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = Form(None)):
     """Kedi Organ 3B Lokalizasyon (YOLOv8m-seg + SuperAnimal FasterRCNN + RTMPose ONNX).
@@ -6807,7 +6813,8 @@ def _model_hazir_mi(rel_yol: str | None) -> tuple[str, str]:
         # 4B-3.6: `yan_dosya_coz` modül-yanı dosyayı bütünlük sağlamasız döndürür (kökten gelen `find_installed_model`'de
         # süzülür) → kesik modül-yanı ONNX "ok" görünüp çıkarımda (modül-yanı ÖNCE) düşüyordu. Seçilen dosya aynı süzgeçten geçer.
         if not _model_integrity_ok(_P(yol), rel_yol):  # D3.48: beklenen özet (yan dosya / takipli manifest) dahil
-            return "model_yok", f"{rel_yol} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {yol}"
+            # Uç kimlik istemez: tam yol (kullanıcı klasörü) yanıta girmez, günlükte durur (`_model_integrity_ok`).
+            return "model_yok", f"{rel_yol} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık)"
         return "ok", ""
     except Exception as e:
         return "model_yok", _kok_neden_zinciri(e)

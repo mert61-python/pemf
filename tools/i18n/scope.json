@@ -280,7 +280,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 22
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -10841,10 +10841,88 @@
      "turler": [
       "sozluk?"
      ]
+    },
+    {
+     "metin": "Araştırma modelleri doğrulanmış abonelik gerektirir (kimlik doğrulama gerekli).",
+     "gerekce": "TR DEĞİŞTİ — Y839: Araştırma eklentisi kapısı kalktı, erişimi tek yer söylüyor (security/module_gate.py, modulKilidi.*)"
+    },
+    {
+     "metin": "Araştırma modelleri Araştırma eklentisi gerektirir.",
+     "gerekce": "TR DEĞİŞTİ — Y839: Araştırma eklentisi kapısı kalktı, erişimi tek yer söylüyor (security/module_gate.py, modulKilidi.*)"
     }
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "backend/server/src/pemf_backend/api/access_router.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "private, no-cache",
+     "gerekce": "HTTP başlığı — metin değil",
+     "turler": [
+      "sozluk?"
+     ]
+    },
+    {
+     "metin": "Authorization",
+     "gerekce": "HTTP başlığı — metin değil",
+     "turler": [
+      "sozluk?"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "backend/server/src/pemf_backend/security/access_catalog.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "backend/server/src/pemf_backend/security/access_store.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "mühür yok",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "başka kaydın dosyası",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "beklenmeyen yanıt",
+     "gerekce": "yalnız günlükte görünen iç hata nedeni",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
   },
   "backend/server/src/pemf_backend/security/module_gate.py": {
    "yuzey": "sunucu",
@@ -10853,7 +10931,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "erişim kapısı: module={{module}} part={{part}} permission={{permission}}",
+     "gerekce": "yanlış adla kurulan kapı: açılışta geliştiriciye",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y823): yeni dosya, metinler katalogda"
   },
@@ -12514,11 +12600,15 @@
      ]
     },
     {
-     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık)",
      "gerekce": "tanılama çıktısı (destek alanı `model_yok` ayrıntısı) — kod + ayrıntı, kullanıcı iletisi değil",
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "{{rel_yol}} bulundu ama bütünlük sağlaması başarısız (kesik/bozuk ağırlık): {{yol}}",
+     "gerekce": "TR DEĞİŞTİ — 2.4.5: herkese açık uçta bilgisayardaki tam klasör yolu yazılmıyor; eski metin yalnız TR tabanında durur"
     },
     {
      "metin": "Fantom/petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6).",
@@ -12611,6 +12701,13 @@
    "metin": 83,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "'{{patient_name}}' adlı hasta için seans bulunamadı",
+     "gerekce": "günlük iletisi (`NoSessions`); kullanıcı metni `gecmis.hata.hastaSeansiYok`",
+     "turler": [
+      "cagri"
+     ]
+    },
     {
      "metin": "ReportLab kütüphanesi gerekli. 'pip install reportlab' komutunu çalıştırın.",
      "gerekce": "geliştirici hata iletisi (kurulum bağımlılığı; ImportError) — operatör arayüzüne ulaşmaz",

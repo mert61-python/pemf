@@ -7,7 +7,7 @@ onay dizesine bakıyordu → kimliksiz ev sahibi ya da başka bir hekim (jetonlu
 kayıtlarını geri dönüşsüz silebiliyordu (İG-6.4: 200 `7/7`, başka hekim satırı 4 silindi).
 
 Kural (Y92): cihazda kayıtlı operatör VARKEN silme isteğinin kimliği YALNIZ jetondan; kimliksiz → 428 "Hekim seçin";
-hedeflerden biri bile kimliğe ait değilse (başka hekim) → 403 ve HİÇBİR kayıt silinmez (atomik — "kısmen oldu" yok); red izde
+hedeflerden biri bile kimliğe ait değilse (başka hekim) → 404 (2.4.5; eskiden 403) ve HİÇBİR kayıt silinmez (atomik — "kısmen oldu" yok); red izde
 `reddedildi`. ⚠️ Y104 (2-B2): SAHİPSİZ kayıt kimlikli her hekimce silinir (eskiden 403 — bu dosyanın sahipsiz kolu yeniden yazıldı). Karşıt kollar: kendi kayıtları silinir; Kural 2 — kayıtlı operatörü OLMAYAN tek hekimli klinik
 bugünkü gibi siler (kilitlenmez); A-01 — LAN'dan jetonlu istek kabul. Kliniğin TAMAMINI silme (`delete_all`) A-03 · D2.11.
 
@@ -149,12 +149,12 @@ TURLER = pytest.mark.parametrize("t", [_Hasta, _Seans], ids=["hasta", "seans"])
 
 
 @TURLER
-def test_KRITIK_toplu_BASKA_hekimin_kayitlari_403_ve_HICBIRI_silinmez(o, t):
+def test_KRITIK_toplu_BASKA_hekimin_kayitlari_404_ve_HICBIRI_silinmez(o, t):
     """MUTASYON: toplu uçtaki sahiplik denetimini kaldırmak → KIRMIZI."""
     j = _iki_hekim(o)
     mehmet = t.tohum(o, MEHMET, 2)
     r = t.toplu(o, o.lan, mehmet, j[AYSE])
-    assert r.status_code == 403, f"{t.ad}: başka hekimin kayıtları silinebildi: {r.status_code} {r.text[:200]}"
+    assert r.status_code == 404, f"{t.ad}: başka hekimin kayıtları silinebildi: {r.status_code} {r.text[:200]}"
     assert t.var_olan(o, mehmet) == 2, f"{t.ad}: başka hekimin kaydı silindi"
 
 
@@ -163,18 +163,18 @@ def test_KRITIK_karisik_secim_ATOMIK_reddedilir_kendi_kaydi_da_silinmez(o, t):
     j = _iki_hekim(o)
     ayse, mehmet = t.tohum(o, AYSE), t.tohum(o, MEHMET)
     r = t.toplu(o, o.lan, ayse + mehmet, j[AYSE])
-    assert r.status_code == 403, r.text[:200]
+    assert r.status_code == 404, r.text[:200]
     assert (t.var_olan(o, ayse), t.var_olan(o, mehmet)) == (1, 1), f"{t.ad}: karışık seçim KISMEN silindi"
 
 
 @TURLER
 def test_SAHIPSIZ_kayit_KIMLIKLI_hekimce_SILINIR_Y104(o, t):
     """Y104 → Y349 (sahip 2026-11-28): sahipsiz kayıt kimlikli hekimce YALNIZ cihazın kendi ekranından silinir; cihaz dışından
-    (LAN) 403. Ayrıntılı kapı: backend/server/tests/test_LE1_Y349_others_and_unowned_records_only_device_screen.py"""
+    (LAN) 404. Ayrıntılı kapı: backend/server/tests/test_LE1_Y349_others_and_unowned_records_only_device_screen.py"""
     j = _iki_hekim(o)
     sahipsiz = t.tohum(o, "")
     r = t.toplu(o, o.lan, sahipsiz, j[AYSE])
-    assert r.status_code == 403 and t.var_olan(o, sahipsiz) == 1, (r.status_code, t.var_olan(o, sahipsiz))
+    assert r.status_code == 404 and t.var_olan(o, sahipsiz) == 1, (r.status_code, t.var_olan(o, sahipsiz))
     r = t.toplu(o, o.yerel, sahipsiz, j[AYSE])
     assert r.status_code == 200 and t.var_olan(o, sahipsiz) == 0, (r.status_code, t.var_olan(o, sahipsiz))
 
@@ -190,13 +190,13 @@ def test_KRITIK_kayitli_operatorlu_cihazda_KIMLIKSIZ_silme_428(o, t):
 
 
 @TURLER
-def test_KRITIK_TEKIL_uclar_baska_hekim_403_kimliksiz_428(o, t):
+def test_KRITIK_TEKIL_uclar_baska_hekim_404_kimliksiz_428(o, t):
     """MUTASYON: tekil uçlardaki sahiplik denetimini kaldırmak → KIRMIZI."""
     j = _iki_hekim(o)
     mehmet = t.tohum(o, MEHMET)[0]
     kodlar = [r.status_code for r in t.tekiller(o, o.lan, mehmet, j[AYSE])]
     kodlar += [r.status_code for r in t.tekiller(o, o.lan, mehmet)]
-    assert kodlar == [403, 403, 428, 428], f"{t.ad}: tekil uçlar {kodlar}"
+    assert kodlar == [404, 404, 428, 428], f"{t.ad}: tekil uçlar {kodlar}"
     assert t.var_olan(o, [mehmet]) == 1, f"{t.ad}: tekil uçtan başka hekimin kaydı silindi"
 
 

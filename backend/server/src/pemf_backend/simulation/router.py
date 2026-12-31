@@ -11,10 +11,11 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Path, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from fastapi.responses import JSONResponse
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.security.module_gate import access_required
 from pemf_backend.simulation import cat_field
 from pemf_backend.simulation.cat_runs import DONE, CatRuns, QueueFull
 from pemf_backend.simulation.elmer_package import PackageError, package
@@ -95,7 +96,11 @@ def elmer_remove() -> dict:
     return _package_state()
 
 
-@router.post("/cat-runs", status_code=202)
+@router.post(
+    "/cat-runs",
+    status_code=202,
+    dependencies=[Depends(access_required(module="simulasyon", permission="simulation.run"))],
+)
 def run_start(body: dict[str, Any]) -> dict:
     try:
         settings = cat_field.cat_settings(body)

@@ -496,7 +496,7 @@ def test_rna_YAN_DOSYA_eksikse_500_ve_backend_AYAKTA(monkeypatch, tmp_path):
     async def _senaryo():
         komsu_gorev = asyncio.ensure_future(_komsu())
         try:
-            await air.analyze_kidney_rna(file=None, csv_base64=_b64(b"id,g1,g2\nh1,1,2\n"), explain=False, _res=None)
+            await air.analyze_kidney_rna(file=None, csv_base64=_b64(b"id,g1,g2\nh1,1,2\n"), explain=False)
         except HTTPException as e:
             yakalanan = e
         else:
@@ -523,7 +523,7 @@ def test_rna_60MB_ustu_dosya_MODEL_yuklenmeden_reddedilir():
     dongu = asyncio.SelectorEventLoop()
     try:
         with pytest.raises(HTTPException) as ex:
-            dongu.run_until_complete(air.analyze_kidney_rna(file=dosya, csv_base64=None, explain=False, _res=None))
+            dongu.run_until_complete(air.analyze_kidney_rna(file=dosya, csv_base64=None, explain=False))
     finally:
         dongu.run_until_complete(dongu.shutdown_default_executor())
         dongu.close()

@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from pemf_backend.common import translate as ceviri
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
@@ -105,6 +106,7 @@ def duzen(tmp_path, monkeypatch):
 
     for _ad, import_yolu, _model in air._AI_MODUL_ENVANTERI:
         air._modul_hazir_mi(import_yolu, False)
+    ceviri.kataloglar()  # metin kataloğu da sahte düzende yoktur; dosya tek başına koşunca ilk okuma orada düşüyordu (2.4.5)
     once = {m for m in sys.modules if m.startswith("pemf_ai")}
     meipass = tmp_path / "runtime" / "PEMF_Backend" / "_internal"
     (meipass / "ai_models").mkdir(parents=True)

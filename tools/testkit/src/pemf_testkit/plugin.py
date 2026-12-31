@@ -352,12 +352,12 @@ def _jeton_jwks_test_anahtari():
 
     eski = m._jwks_getir
     m._jwks_getir = lambda: TEST_JWKS
-    m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None)
+    m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None, ham=None)
     try:
         yield
     finally:
         m._jwks_getir = eski
-        m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None)
+        m._jwks_onbellek.update(anahtarlar={}, zaman=None, son_zorla=None, ham=None)
 
 
 @pytest.fixture(autouse=True)

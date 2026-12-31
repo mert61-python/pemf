@@ -1,14 +1,15 @@
 # Author: mertaygn, cglrgrkn
-"""2.4.5 · Y821 / Y823 — her uç ya bir modüle kapılıdır ya da gerekçeli açıktır (`data/module_routes.tsv`).
+"""2.4.5 · Y821 / Y823 / Y839 — her uç ya kapılıdır ya da gerekçeli açıktır; canlı uç listesi = `data/module_routes.tsv` = uca TAKILI kapı.
 
-`module`: kısa ad · `ai-pro` = modül seçilen hedef modelinden çıkar (`module_gate.ai_pro_modulu`) · `-` = açık.
-Eşleme, kapının uca BAĞLANDIĞINI söylemez: bağlama birleşmeden sonra yapılır."""
+`module`: kısa ad · `ai-pro` = modül ve parça seçilen hedef modelinden çıkar · `part`: paketin içindeki analiz · `permission`: işlem izni ·
+`-` = sorulmaz."""
 
 import csv
 import re
 
 import pytest
-from pemf_backend.security.module_gate import AI_PRO_MODULU, MODULLER
+from pemf_backend.security.access_catalog import MODULES, PARTS, PERMISSIONS
+from pemf_backend.security.module_gate import AI_PRO, AccessGate
 
 from pemf_testkit import kok
 
@@ -23,6 +24,21 @@ _NEVER_LOCKED = re.compile(
 )
 #: Modül yalnız YENİ iş başlatan uca konur; satırın gerekçesi bunu söyler.
 _STARTS_WORK = re.compile(r"başlatır|yeni AI Pro önerisi")
+#: Yalnız izin sorulan uçlar: hasta kaydı yazma ve kayıt silme. Okuma, dışa / içe aktarma ve yedek hiçbir izne bağlanmaz.
+_RECORD_GATES = {
+    ("/api/patients", "POST"): "patient.write",
+    ("/api/patients/{patient_id}", "DELETE"): "record.delete",
+    ("/api/patients/{patient_id}/delete", "POST"): "record.delete",
+    ("/api/patients/delete_bulk", "POST"): "record.delete",
+    ("/api/patients/delete_all", "POST"): "record.delete",
+    ("/api/history/delete", "POST"): "record.delete",
+    ("/api/history/delete_bulk", "POST"): "record.delete",
+    ("/api/history/{session_id}", "DELETE"): "record.delete",
+    ("/api/ai/log/delete", "POST"): "record.delete",
+    ("/api/ai/log/delete_bulk", "POST"): "record.delete",
+    ("/api/ai/log/delete_all", "POST"): "record.delete",
+    ("/api/settings/retention", "POST"): "record.delete",
+}
 
 
 def _rows() -> list[dict]:
@@ -30,37 +46,80 @@ def _rows() -> list[dict]:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-def _live() -> set[tuple[str, str]]:
+def _gates(dependant) -> list[AccessGate]:
+    own = [dependant.call] if isinstance(dependant.call, AccessGate) else []
+    return own + [g for d in dependant.dependencies for g in _gates(d)]
+
+
+def _live() -> dict[tuple[str, str], list[AccessGate]]:
+    """Canlı uçlar ve her birine gerçekten takılmış kapılar."""
     from pemf_backend.api.api_server import app
 
-    routes = ((getattr(r, "path", None), getattr(r, "methods", None) or ()) for r in app.routes)
-    return {(p, ",".join(sorted(m))) for p, m in routes if p and p not in _FASTAPI_INTERNAL}
+    return {
+        (r.path, ",".join(sorted(getattr(r, "methods", None) or ()))): _gates(r.dependant)
+        if hasattr(r, "dependant")
+        else []
+        for r in app.routes
+        if getattr(r, "path", None) and r.path not in _FASTAPI_INTERNAL
+    }
 
 
-def _violations(rows: list[dict], live: set[tuple[str, str]]) -> list[str]:
-    keys = [(r["path"], r["methods"]) for r in rows]
+def _axes(row: dict) -> tuple:
+    return tuple(None if row[k] == "-" else row[k] for k in ("module", "part", "permission"))
+
+
+def _violations(rows: list[dict], live: dict[tuple[str, str], list[AccessGate]]) -> list[str]:
+    keyed = [((r["path"], r["methods"]), r) for r in rows]
+    keys = [k for k, _ in keyed]
     out = [f"iki kez: {k}" for k in set(keys) if keys.count(k) > 1]
-    out += [f"eşlemede yok: {k}" for k in sorted(live - set(keys))]
-    out += [f"uç yok: {k}" for k in keys if k not in live | _CONDITIONAL]
-    out += [f"gerekçe boş: {k}" for k, r in zip(keys, rows) if not (r["reason"] or "").strip()]
-    out += [f"tanımsız modül: {k}" for k, r in zip(keys, rows) if r["module"] not in {*MODULLER, "ai-pro", "-"}]
-    out += [
-        f"kapılanamaz: {k}"
-        for k, r in zip(keys, rows)
-        if r["module"] != "-"
-        and (r["methods"] != "POST" or _NEVER_LOCKED.search(r["path"]) or not _STARTS_WORK.search(r["reason"] or ""))
-    ]
+    out += [f"eşlemede yok: {k}" for k in sorted(live.keys() - set(keys))]
+    out += [f"uç yok: {k}" for k in keys if k not in live.keys() | _CONDITIONAL]
+    out += [f"gerekçe boş: {k}" for k, r in keyed if not (r["reason"] or "").strip()]
+    for k, r in keyed:
+        axes = _axes(r)
+        module, part, permission = axes
+        attached = [(g.module, g.part, g.permission) for g in live.get(k, [])]
+        if attached != ([axes] if any(axes) else []):
+            out.append(f"takılı kapı farklı: {k} tablo={axes} uç={attached}")
+        if (
+            module not in {*MODULES, AI_PRO, None}
+            or permission not in {*PERMISSIONS, None}
+            or (part and PARTS.get(part) != module)
+        ):
+            out.append(f"tanımsız ad: {k}")
+        if module and (k[1] != "POST" or _NEVER_LOCKED.search(k[0]) or not _STARTS_WORK.search(r["reason"] or "")):
+            out.append(f"kapılanamaz: {k}")
+        if (permission if not module else None) != _RECORD_GATES.get(k):
+            out.append(f"kayıt izni farklı: {k}")
     return out
 
 
-def test_every_live_route_is_mapped():
+def test_live_routes_table_and_attached_gates_are_the_same():
     assert _violations(_rows(), _live()) == []
 
 
-def test_every_module_that_can_be_sold_gates_something():
-    used = {r["module"] for r in _rows()} - {"-"}
-    assert used - {"ai-pro"} | {"ai-pro-kedi"} == set(MODULLER) and "ai-pro" in used
-    assert sum(r["module"] != "-" for r in _rows()) == 24
+def test_every_module_part_and_permission_gates_something():
+    rows = [_axes(r) for r in _rows()]
+    assert {m for m, _, _ in rows} - {None, AI_PRO} | {"ai-pro-kedi"} == set(MODULES)
+    assert {p for _, p, _ in rows} - {None} | {"aipro_petri", "aipro_fantom"} == set(PARTS)
+    # Ekip işlemi yerel sunucudan geçmez: arayüz doğrudan veri tabanına gider, izni orada sorulur.
+    assert {p for _, _, p in rows} - {None} | {"team.manage"} == set(PERMISSIONS)
+    assert (sum(m is not None for m, _, _ in rows), sum(any(r) for r in rows)) == (24, 36)
+
+
+def test_coil_and_ai_pro_routes_decide_inside_the_endpoint():
+    """Bobin süren uçta karar durdurma ayrımından, AI Pro'da hedef seçiminden sonradır: kapı karar vermez, uca bırakılır."""
+    deferred = {k[0] for k, gates in _live().items() if any(g.deferred for g in gates)}
+    assert deferred == {
+        "/api/ai/pro/propose",
+        "/api/ai/pro/start",
+        "/api/ai/pro/hazirlik/baslat",
+        "/api/hardware/command",
+        "/api/coil/{coil_id}/control",
+        "/api/coil/batch",
+        "/api/session/start",
+        "/api/settings/retention",
+    }
 
 
 @pytest.mark.parametrize(
@@ -70,7 +129,15 @@ def test_every_module_that_can_be_sold_gates_something():
         (lambda rows: [*rows, {**rows[0], "path": "/api/yeni"}], "uç yok"),
         (lambda rows: [*rows, rows[0]], "iki kez"),
         (lambda rows: [{**rows[0], "reason": " "}, *rows[1:]], "gerekçe boş"),
-        (lambda rows: [{**rows[0], "module": "yaraa"}, *rows[1:]], "tanımsız modül"),
+        (lambda rows: [{**rows[0], "module": "yaraa"}, *rows[1:]], "tanımsız ad"),
+        (lambda rows: [{**rows[0], "permission": "analysis.rum"}, *rows[1:]], "tanımsız ad"),
+        (lambda rows: [{**rows[0], "part": "cell_scratch"}, *rows[1:]], "tanımsız ad"),
+        (lambda rows: [{**r, "part": "-"} if r["part"] == "disease" else r for r in rows], "takılı kapı farklı"),
+        (lambda rows: [{**r, "module": "-"} if r["module"] == "yara" else r for r in rows], "takılı kapı farklı"),
+        (
+            lambda rows: [{**r, "permission": "record.delete"} if r["path"] == "/api/data/export" else r for r in rows],
+            "kayıt izni farklı",
+        ),
         (
             lambda rows: [{**r, "module": "seans"} if r["path"] == "/api/hardware/emergency_stop" else r for r in rows],
             "kapılanamaz",
@@ -116,32 +183,3 @@ def test_stop_and_running_session_routes_stay_open_even_with_a_new_reason(path):
     (row,) = [r for r in _rows() if r["path"] == path]
     broken = [{**row, "module": "yara", "reason": "yeni iş başlatır"}]
     assert any(v.startswith("kapılanamaz") for v in _violations(broken, _live()))
-
-
-#: Ekrandaki analiz kimliği → onu başlatan uç.
-_ANALYSIS_ROUTE = {
-    "landmark": "/api/ai/vision/landmark",
-    "disease": "/api/ai/disease",
-    "cat_sound": "/api/ai/sound/cat",
-    "thermal": "/api/ai/vision/thermal",
-    "reticulocytes": "/api/ai/vision/reticulocytes",
-    "cat_organ": "/api/ai/vision/cat_organ",
-    "segmentation": "/api/ai/vision/segmentation",
-    "em_petri": "/api/ai/vision/em_petri",
-    "em_fantom": "/api/ai/vision/em_fantom",
-    "kidney_ct": "/api/ai/vision/kidney_ct",
-    "histopath": "/api/ai/vision/histopath",
-    "kidney_rna": "/api/ai/rna/kidney",
-    "kidney_disease": "/api/ai/disease/kidney",
-    "cell_scratch": "/api/ai/vision/scratch",
-}
-
-
-def test_screen_and_server_put_each_analysis_in_the_same_module():
-    """Ayrışırsa ekranda açık görünen analiz sunucudan ret alır (ya da tersi)."""
-    ts = (kok() / "frontend/ui/src/config/moduleCatalog.ts").read_text(encoding="utf-8")
-    block = re.search(r"MODULE_OF_ANALYSIS[^{]*\{(.*?)\};", ts, re.S)[1]
-    server = {r["path"]: r["module"] for r in _rows()}
-    assert dict(re.findall(r'(\w+): "([\w-]+)"', block)) == {k: server[v] for k, v in _ANALYSIS_ROUTE.items()}
-    ai_pro = re.search(r"MODULE_OF_AI_PRO[^{]*\{(.*?)\};", ts)[1]
-    assert dict(re.findall(r'(\w+): "([\w-]+)"', ai_pro)) == AI_PRO_MODULU

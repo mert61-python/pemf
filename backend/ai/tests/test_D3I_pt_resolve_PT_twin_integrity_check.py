@@ -123,7 +123,6 @@ from fastapi.testclient import TestClient
 from pemf_backend.api import api_server as api
 import pemf_backend.api.ai_router as air
 air.ai_service_enabled = lambda: False
-api.app.dependency_overrides[air.require_research] = lambda: None
 buf = io.BytesIO()
 rng = np.random.default_rng(0)
 Image.fromarray((rng.random((320, 320)) * 255).astype("uint8"), "L").convert("RGB").save(buf, "PNG")

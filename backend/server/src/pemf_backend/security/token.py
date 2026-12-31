@@ -986,6 +986,14 @@ def _jwks_anahtarlari(zorla: bool = False) -> dict:
     except Exception:
         logger.warning("jeton: JWKS alınamadı — önbellekteki imza anahtarları kullanılır", exc_info=True)
         return _jwks_onbellek["anahtarlar"]
+    yeni = _jwks_coz(govde)
+    with _JWKS_KILIT:
+        _jwks_onbellek.update(anahtarlar=yeni, zaman=time.monotonic(), ham=govde)
+    return yeni
+
+
+def _jwks_coz(govde) -> dict:
+    """JWKS gövdesi → kid → (alg, açık anahtar); okunamayan anahtar atlanır."""
     yeni: dict = {}
     for jwk in (govde.get("keys") or []) if isinstance(govde, dict) else []:
         try:
@@ -995,22 +1003,21 @@ def _jwks_anahtarlari(zorla: bool = False) -> dict:
                     yeni[str(jwk["kid"])] = c
         except Exception:
             logger.warning("jeton: JWKS'te okunamayan anahtar atlandı (kid=%s)", jwk.get("kid"))
-    with _JWKS_KILIT:
-        _jwks_onbellek.update(anahtarlar=yeni, zaman=time.monotonic())
     return yeni
 
 
-def _jwt_dogrulanmis_sahip(token: str) -> str | None:
-    """İmzası YERELDE doğrulanan belirtecin sahip özeti (`_jwt_sahip` ile aynı biçim); doğrulanamazsa None (asla fırlatmaz)."""
+def jwt_imzali_govde(token: str, anahtarlari_al) -> dict | None:
+    """İmzası `anahtarlari_al(zorla=…)` anahtarlarından biriyle doğrulanan, yayımlayanı bu proje olan ve `sub` taşıyan belirtecin gövdesi;
+    doğrulanamazsa None (asla fırlatmaz). ⚠️ SÜRESİNE BAKMAZ (bkz. `jwt_dogrulanmis_govde`)."""
     try:
         bas_b64, govde_b64, imza_b64 = (token or "").split(".")
         baslik, govde = json.loads(_b64u(bas_b64)), json.loads(_b64u(govde_b64))
         alg, kid = baslik.get("alg"), str(baslik.get("kid") or "")
         if alg not in ("ES256", "RS256") or not kid:
             return None
-        anahtarlar = _jwks_anahtarlari()
+        anahtarlar = anahtarlari_al()
         if kid not in anahtarlar:
-            anahtarlar = _jwks_anahtarlari(zorla=True)
+            anahtarlar = anahtarlari_al(zorla=True)
         if kid not in anahtarlar or anahtarlar[kid][0] != alg:
             return None
         from cryptography.hazmat.primitives import hashes
@@ -1025,16 +1032,32 @@ def _jwt_dogrulanmis_sahip(token: str) -> str | None:
             anahtar.verify(encode_dss_signature(r, s), girdi, ec.ECDSA(hashes.SHA256()))
         else:
             anahtar.verify(imza, girdi, padding.PKCS1v15(), hashes.SHA256())
-        exp = govde.get("exp")
-        if isinstance(exp, bool) or not isinstance(exp, (int, float)) or exp <= time.time() - _JWT_SAAT_PAYI:
-            return None
         iss = govde.get("iss")
         if iss is not None and iss != _proje_kok() + "/auth/v1":
             return None
-        sub = str(govde.get("sub") or "")
+        return govde if govde.get("sub") else None
     except Exception:
         return None
-    return hashlib.sha256(sub.encode("utf-8")).hexdigest()[:16] if sub else None
+
+
+def jwt_dogrulanmis_govde(token: str) -> dict | None:
+    """Projenin güncel anahtarıyla doğrulanan ve süresi GEÇMEMİŞ belirtecin gövdesi; değilse None."""
+    govde = jwt_imzali_govde(token, _jwks_anahtarlari)
+    exp = (govde or {}).get("exp")
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)) or exp <= time.time() - _JWT_SAAT_PAYI:
+        return None
+    return govde
+
+
+def kimlik_ozeti(deger: object) -> str:
+    """Kimliğin (hesap no, e-posta) kayda yazılabilen kısa özeti; `_jwt_sahip` ile aynı biçim."""
+    return hashlib.sha256(str(deger).encode("utf-8")).hexdigest()[:16]
+
+
+def _jwt_dogrulanmis_sahip(token: str) -> str | None:
+    """İmzası YERELDE doğrulanan belirtecin sahip özeti (`_jwt_sahip` ile aynı biçim); doğrulanamazsa None (asla fırlatmaz)."""
+    govde = jwt_dogrulanmis_govde(token)
+    return kimlik_ozeti(govde["sub"]) if govde else None
 
 
 # Çevrimdışı defter yazımları per-istek yönetici örneklerinden gelir; dosya yarışını tek

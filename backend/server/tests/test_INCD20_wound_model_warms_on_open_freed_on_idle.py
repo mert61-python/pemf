@@ -252,11 +252,7 @@ def uc(air, ipd, monkeypatch):
         return "cpu"
 
     monkeypatch.setattr(ipd, "isit", _isit)
-    api_server.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        yield TestClient(api_server.app, client=("127.0.0.1", 51234)), isit_cagri, bitti
-    finally:
-        api_server.app.dependency_overrides.pop(air.require_research, None)
+    yield TestClient(api_server.app, client=("127.0.0.1", 51234)), isit_cagri, bitti
 
 
 @pytest.fixture()
@@ -315,17 +311,14 @@ def test_isit_GPU_servisinde_MIKROSERVIS_paket_yoksa_KURULU_DEGIL(uc, air, kurul
     assert air._scratch_bosta["son"] == 0.0, "ısıtılmayan modelde boşta zamanlayıcısı kurulmaz"
 
 
-def test_isit_JSON_govdesiz_basit_POST_422_ve_arastirma_yetkisi_ister(uc, air, kurulan):
+def test_isit_JSON_govdesiz_basit_POST_422_ve_yara_modulu_ister(uc, air, kurulan, monkeypatch):
     client, _, _ = uc
     r = client.post("/api/ai/vision/scratch/isit")
     assert r.status_code == 422
-    from pemf_backend.api import api_server
+    from pemf_testkit.access_lock import lock, person
 
-    def _yetkisiz():
-        raise HTTPException(status_code=403, detail="arastirma yok")
-
-    api_server.app.dependency_overrides[air.require_research] = _yetkisiz
-    assert _isit(client).status_code == 403
+    lock(monkeypatch, person({"yara": "none"}))
+    assert _isit(client).status_code == 402
     assert kurulan == []
 
 
@@ -463,14 +456,10 @@ def _mesgul_istek(air, ipd, monkeypatch, onbellek, kilitli, beklerken=lambda: No
         ipd._PREDICTOR_CACHE["cpn"] = object()
     if kilitli:
         assert ipd._KILIT.acquire(blocking=False)
-    api_server.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        client = TestClient(api_server.app, client=("127.0.0.1", 51234))
-        return client.post(
-            "/api/ai/vision/scratch", data={"image_base64": "x", "scratch_yonu": "dikey", "pixel_mm": "0.0016"}
-        )
-    finally:
-        api_server.app.dependency_overrides.pop(air.require_research, None)
+    client = TestClient(api_server.app, client=("127.0.0.1", 51234))
+    return client.post(
+        "/api/ai/vision/scratch", data={"image_base64": "x", "scratch_yonu": "dikey", "pixel_mm": "0.0016"}
+    )
 
 
 def test_KRITIK_model_HAZIRLANIRKEN_429_nedeni_ayri(air, ipd, monkeypatch):
@@ -513,14 +502,8 @@ def test_gomulu_ANALIZ_son_kullanimi_yeniler(air, ipd, monkeypatch):
 
     monkeypatch.setattr(air, "_decode_image", _coz)
     monkeypatch.setattr(ipd, "scratch_analiz", lambda *a, **k: {"n_cells": 3, "closure": None})
-    api_server.app.dependency_overrides[air.require_research] = lambda: True
-    try:
-        client = TestClient(api_server.app, client=("127.0.0.1", 51234))
-        r = client.post(
-            "/api/ai/vision/scratch", data={"image_base64": "x", "scratch_yonu": "dikey", "pixel_mm": "0.0016"}
-        )
-    finally:
-        api_server.app.dependency_overrides.pop(air.require_research, None)
+    client = TestClient(api_server.app, client=("127.0.0.1", 51234))
+    r = client.post("/api/ai/vision/scratch", data={"image_base64": "x", "scratch_yonu": "dikey", "pixel_mm": "0.0016"})
     assert r.status_code == 200, r.text
     assert air._scratch_bosta["son"] > 0
     assert len(_SahteZamanlayici.kurulan) == 1

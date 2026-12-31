@@ -27,6 +27,8 @@ import time as _time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
+from pemf_backend.security import access_store, module_gate
+
 router = APIRouter(tags=["auth"])
 
 
@@ -103,6 +105,12 @@ _desktop_lock = threading.Lock()
 # hesabın o kaydı silinsin diye GET bu iki alanı taşır (hesabın e-postası + bildirimin anı, Unix sn). Başlatıcı ~60 sn'de bir okur; bu
 # yüzden araya giren yeni devir alanları DÜŞÜRMEZ (yoksa çıkıştan hemen sonra başka hesapla girilince kayıt kalırdı).
 _SIL_ALANLARI = ("cevrimdisi_sil", "cevrimdisi_sil_an")
+
+
+def offline_account() -> str:
+    """Bu bilgisayarın ekranında internetsiz açılmış hesabın e-postası (şifreyi başlatıcı eşleştirdi); yoksa ""."""
+    with _desktop_lock:
+        return str(_desktop_session.get("email") or "").strip().lower() if _desktop_session.get("cevrimdisi") else ""
 
 
 def _desktop_yaz(yeni: dict, silinecek: str) -> None:
@@ -243,6 +251,8 @@ async def _set_desktop_session(request: Request):
         if not (yerel and _desktop_session.get("access_token")):
             _desktop_yaz(oturum, silinecek)
     await asyncio.to_thread(_sil_isareti_birak, silinecek)
+    if access and module_gate.KIP != "kapali":
+        access_store.refresh_soon(access)  # giriş, hesap değişimi, açılış: hak bilgisi ilk istekten önce okunsun
     # Token DEĞİL, yalnız devrin GERÇEKLEŞTİĞİ loglanır (tanı için yeterli, sızıntı yok).
     logging.info("masaustu oturumu devralindi (e-posta var=%s, cevrimdisi=%s)", bool(oturum["email"]), yerel)
     return {"ok": True}

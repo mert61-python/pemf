@@ -84,6 +84,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 ## `dev/` — anahtar emaneti
 | Script | Görev |
 |---|---|
+| `access_file.py` | Hiç internete çıkmayan bilgisayar için imzalı hak dosyası üretir (Ed25519); özel anahtarı yalnız verilen dosyadan okur, depo içindeki anahtarı reddeder |
 | `patient_key_escrow.py` | **Hasta verisi anahtarının makine-DIŞI emaneti** (escrow) + doğrulama. Saha DB'leri gerçekten şifreli (ölçüldü) ama açan anahtar tek bir yerde duruyordu — anakart/disk arızasında geçmiş açılamaz |
 | `vault_escrow.py` | **HashiCorp Vault** üzerinde hasta-anahtarı emaneti (yedek) yönetimi. ⚠️ Vault uygulamanın ÇALIŞMA-ANI kaynağı DEĞİLDİR (sahip kararı 2026-09-13): backend hâlâ yerel `pemf_secrets.json` (DPAPI) okur; Vault yalnız makine-dışı kopyayı tutar |
 
