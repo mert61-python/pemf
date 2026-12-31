@@ -12,7 +12,7 @@ istemciyi GERİ ALIR (Y16). Bu kapı o yayını DURDURUR:
   3. ikili yerelde varsa (`<paket dizini>/firmware-uyum/<url adı>`): sha256 + boyut girdiyle aynı ve ikilinin banner dizesi `DDS v<sürüm>`
      (Y80 yayın kapısı: ikili hedef sürümü söylemezse her açılış yeniden yakardı — H-1.1);
   3b. Y843: `onerilen` varsa `firmware.stm32.version` ile AYNI, kuralın içinde ve `revizyon` pozitif tam sayı (revizyonsuz kural en eskidir:
-     paketteki öneri onu ezer, yayın etkisiz kalır); uygulama paketine giren imajlar (`<paket dizini>/firmware-images/`) da denetlenir;
+     paketteki öneri onu ezer, yayın etkisiz kalır); geri dönüş kuralında (`geri`) üst sınır da `onerilen`; uygulama paketine giren imajlar (`<paket dizini>/firmware-images/`) da denetlenir;
   4. yakıcı ↔ yeniden dağıtım izni (S-OF.7): izin kayıtlıysa base-deps paketteki yakıcıyı (STM32CubeProgrammer, sabit liste) BİREBİR taşır
      (Y321); izin YOKSA (SEGGER `JLink_x64.dll` yazılı izinsiz dağıtılamaz) deps yakıcıyı HİÇ taşımaz — iç test derlemesi yayınlanamaz.
 Çıkış 0 = geçti · 1 = DUR (her bulgu eylemle yazılır) · 2 = kullanım. Kapı: tools/build/tests/test_OF1f_board_consistency_gate_Y322.py
@@ -124,6 +124,13 @@ def _oneri_bulgulari(veri: dict, fw: dict) -> list[str]:
             f"`revizyon` pozitif tam sayı değil ({r!r}) — kural en ESKİ sayılır ve uygulama paketindeki kural onu ezer: bir önceki yayındakinden "
             "büyük bir sayı yazın"
         )
+    if "geri" in veri:
+        ustler = {str(k.get("firmwareMax", "")) for k in veri.get("uyumluluk") or [] if isinstance(k, dict)}
+        if veri["geri"] is not True or ustler != {onerilen}:
+            bulgu.append(
+                f"`geri` {veri['geri']!r} · `firmwareMax` {sorted(ustler)} — geri dönüş kuralında `geri` true ve her kuralın üst sınırı "
+                f"`onerilen` ({onerilen}) olmalı: 2.4.4 ve öncesi yalnız üst sınıra bakarak döner"
+            )
     return bulgu
 
 

@@ -48,6 +48,9 @@ def y(o, cihaz):  # noqa: F811
     başlatır (`y.soru`). `y.ariza(adım)` yakıcıyı o adımda düşürür."""
     o.paketle(surum=YENI, onerilen=YENI, revizyon=2)
     o.mp.setenv("PEMF_FW_AUTO_UPDATE", "1")
+    o.mp.setenv(
+        "PEMF_STM_PORT", "socket://sahte"
+    )  # USB listesi bu bilgisayarındır; kartın varlığını sahte yakıcı söyler
     o.soru, o.sorun, o.surumler = [], [], {PAKET_IKILISI: YENI}
     alt = o.sy._kos
 
@@ -129,7 +132,7 @@ def test_KRITIK_Y843_INTERNETSIZ_uyumlu_eski_kart_onerilene_YENILENIR(y):
     _klinik_calisiyor(d)
     durumlar = [m["data"]["durum"] for m in y.yayin if m["type"] == "kart_guncelleme"]
     assert durumlar == ["guncelleniyor", "uyumlu"], durumlar
-    assert not y.fm._yarim_kaydi_var() and not (y.kok / "son_yakma.json").exists()
+    assert not y.fm._yarim_kayitlari() and not (y.kok / "son_yakma.json").exists()
 
 
 def test_KRITIK_Y843_guncel_karta_HIC_dokunulmaz_numarasi_bile_SORULMAZ(y):
@@ -175,7 +178,7 @@ def test_KRITIK_Y843_yazma_TUTMAZSA_eski_yazilima_doner_klinik_CALISIR_iki_denem
     ARIZALAR[ariza](y)
     d = y.denetle()
     _klinik_calisiyor(d)
-    assert y.eski_kartta() and not y.fm._yarim_kaydi_var(), f"{ariza}: kart eski yazılımına dönmedi"
+    assert y.eski_kartta() and not y.fm._yarim_kayitlari(), f"{ariza}: kart eski yazılımına dönmedi"
     assert d["uygulandi"] is False and d["onerilen"]["durum"] == y.fm.OD_TUTMADI and d["onerilen"]["neden"], d
     assert y.ekran() == _ekran("eski_surumle", "yok", kart=ESKI, hedef=YENI) and y.fm.bekleme_nedeni() in (
         "",
@@ -228,7 +231,7 @@ def test_KRITIK_Y843_geri_donus_sirasinda_basilan_ACIL_DURDUR_karti_yarim_BIRAKM
 
     y.sorun.append(_kilitlenir)
     y.denetle()
-    assert y.eski_kartta() and not y.fm._yarim_kaydi_var()
+    assert y.eski_kartta() and not y.fm._yarim_kayitlari()
 
 
 def test_KRITIK_Y843_yedek_ALINAMAZSA_yazilmaz_klinik_calisir(y):
@@ -356,7 +359,7 @@ def test_KRITIK_Y843_yarida_kalan_kart_TAKILINCA_kendiliginden_YENIDEN_yazilir(y
     y.yayin.clear()
     assert y.fm.yarim_karti_onar(y.kaynak) is True
     assert bytes(y.kart.flash).startswith(PAKET_IKILISI), "yarım kart yeni yazılımla tamamlanmadı"
-    assert not y.fm._yarim_kaydi_var() and y.fm.durum()["yarimYakma"]["sonuc"] == "tamamlandi"
+    assert not y.fm._yarim_kayitlari() and y.fm.durum()["yarimYakma"]["sonuc"] == "tamamlandi"
     assert [m["data"]["durum"] for m in y.yayin if m["type"] == "kart_guncelleme"] == ["guncelleniyor", "uyumlu"]
     yedekler = [p.name for p in y.kok.glob("pemf_yedek_*.bin")]
     assert yedekler == [Path(kayit["yedek"]).name], "yarım bellek yedek diye saklandı"
@@ -386,7 +389,7 @@ def test_KRITIK_Y843_yeniden_yazma_da_TUTMAZSA_yakma_akisinin_geri_donusu_YETER(
     assert y.fm.yarim_karti_onar(y.kaynak) is True
     assert y.eski_kartta() and len(y.kart.yazilan) == n + 2, "yedek iki kez yazıldı ya da hiç yazılmadı"
     kayit = json.loads((y.kok / "son_yakma.json").read_text(encoding="utf-8"))
-    assert kayit["sayi"] == 2 and not y.fm._yarim_kaydi_var()
+    assert kayit["sayi"] == 2 and not y.fm._yarim_kayitlari()
 
 
 def test_KRITIK_Y843_imaj_ALINAMAZSA_yarim_kart_yedekten_doner_hakki_KALIR(y):
@@ -472,12 +475,14 @@ def test_KRITIK_Y843_yarim_kayit_ve_kart_yokken_acilis_ekrani_kabloyu_soyler_kap
     y.denetle("", bagli=False)
     assert y.ekran()["durum"] is None, "otomatik yazım kapalıyken 'program tamamlayacak' deniyor"
     y.mp.setattr(y.fm, "_yedek_dizini", lambda: None)
-    assert y.fm._yarim_kaydi_var() is False
+    assert y.fm._yarim_kayitlari() == []
 
 
 # ══ hangi kural geçerli ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 
-GERI = [{"clientMin": "1.9.50", "clientMax": "", "firmwareMin": "2.3", "firmwareMax": "2.4"}]
+GERI = [{"clientMin": "1.9.50", "clientMax": "", "firmwareMin": "2.3", "firmwareMax": ESKI}]
+#: `fw_rollback_v2.6.json` biçimi: üst sınır 2.4.4 ve öncesi içindir, 2.4.5 `geri` ile önerilen yoldan döner
+GERI_CAGRISI = {"onerilen": ESKI, "geri": True, "uyumluluk": GERI}
 
 
 def _yayinla(y, varlik) -> None:
@@ -492,11 +497,11 @@ def test_KRITIK_Y843_herkes_yayindan_ONCEKI_yazilima_dondurulur_internet_kesilin
     (y.dizin / "firmware-images" / "a-geri.bin").write_bytes(onceki)
     y.denetle()
     assert bytes(y.kart.flash).startswith(PAKET_IKILISI)
-    geri = {**_varlik(onceki, surum=ESKI), "uyumluluk": GERI, "revizyon": 3}
+    geri = {**_varlik(onceki, surum=ESKI), **GERI_CAGRISI, "revizyon": 3}
     _yayinla(y, geri)
     d = y.denetle(YENI)
     assert d["uygulandi"] is True and d["firmwareSurum"] == ESKI and y.d.ikili_istek == 0, d
-    assert d["kural"] == {"kaynak": "ag", "revizyon": 3}
+    assert d["kural"] == {"kaynak": "ag", "revizyon": 3} and d["eylem"] == su.FIRMWARE_ONERILEN
     _yeni_surec(y)
     _yayinla(y, geri)
     y.internet = False
@@ -583,7 +588,7 @@ def test_KRITIK_Y843_konusmayan_yarim_kart_NOBETI(tetik, monkeypatch):  # noqa: 
     monkeypatch.setenv("PEMF_FW_AUTO_UPDATE", "1")
     var, onarim = [True], []
     monkeypatch.setattr(tetik.bs, "DONANIM_YARIM_YOKLAMA_S", 0.01)
-    monkeypatch.setattr(tetik.fm, "yarim_kart_var", lambda: var[0])
+    monkeypatch.setattr(tetik.fm, "onarilacak_kart_var", lambda: var[0])
     tetik.core.stm_banner_isareti = lambda: 0
 
     def _onar(_kaynak, sessizlik_s):
@@ -624,7 +629,7 @@ def test_KRITIK_Y843_nobet_kilidi_beklerken_BAGLANAN_karta_dokunmaz(tetik, monke
         def stm_is_connected(self, _v):
             pass
 
-    monkeypatch.setattr(tetik.fm, "yarim_kart_var", lambda: True)
+    monkeypatch.setattr(tetik.fm, "onarilacak_kart_var", lambda: True)
     tetik.bs._donanim_guncellemesi_kur(_Cekirdek(), logging.getLogger("y843"), tetik.bus)
     time.sleep(0.1)
     assert onarim == []
@@ -995,3 +1000,105 @@ def test_KRITIK_INC9_baska_sessiz_kart_her_yoklamada_yeniden_BASLATILMAZ(y):
     for _ in range(4):
         assert y.fm.yarim_karti_onar(y.kaynak, 5.0) is False
     assert sorulan == [1] and y.kart.yazilan == []
+
+
+# ══ geri dönüş kuralı · değiştirilen kart (KF-2, KF-3) ════════════════════════════════════════════════════════════════════════
+
+
+@pytest.mark.parametrize(
+    ("kart", "ek", "eylem", "uyum"),
+    [
+        (YENI, {}, su.FIRMWARE_ONERILEN, True),
+        (ESKI, {}, su.EYLEM_YOK, True),
+        ("2.2", {}, su.FIRMWARE_GUNCELLE, False),  # en düşük sınırın altı yine ZORUNLU
+        (YENI, {"geri": None}, su.FIRMWARE_GUNCELLE, False),  # işaretsiz üst sınır: zorunlu kural AYNEN
+        (YENI, {"geri": "evet"}, su.FIRMWARE_GUNCELLE, False),
+        (YENI, {"onerilen": ""}, su.FIRMWARE_GUNCELLE, False),
+        (YENI, {"uyumluluk": [{**GERI[0], "clientMin": "9.0"}]}, su.BEKLE, False),
+    ],
+)
+def test_KRITIK_KF3_geri_cagrisi_calisan_karti_ONERILEN_yoldan_dondurur(y, kart, ek, eylem, uyum):
+    _yayinla(y, {**_varlik(b"onceki", surum=ESKI), **GERI_CAGRISI, "revizyon": 9, **ek})
+    d = y.denetle(kart, uygula=False)
+    assert (d["eylem"], d["uyum"]) == (eylem, uyum), d
+
+
+def test_KRITIK_KF3_geri_donus_TUTMAZSA_kart_simdiki_yazilimiyla_calisir_istemci_GERI_ALINMAZ(y):
+    y.kart.flash[: len(PAKET_IKILISI)] = PAKET_IKILISI  # kartta 2.5
+    y.kart.eski = bytes(y.kart.flash)
+    onceki = b"ONCEKI-FW-2.4-" * 50
+    (y.dizin / "firmware-images" / "a-geri.bin").write_bytes(onceki)
+    _yayinla(y, {**_varlik(onceki, surum=ESKI), **GERI_CAGRISI, "revizyon": 9})
+    y.sorun.append(_yazma_hatasi)
+    for eylem in ("yok", "destek"):
+        d = y.denetle(YENI)
+        _klinik_calisiyor(d)
+        assert y.eski_kartta() and y.ekran() == _ekran("eski_surumle", eylem, kart=YENI, hedef=ESKI), y.ekran()
+        y.sonraki_takis()
+    assert y.denetle(YENI)["onerilen"]["durum"] == y.fm.OD_BIRAKILDI
+
+
+@pytest.mark.parametrize("ayrik", [False, True], ids=["ana_kayit", "kenara_alinmis"])
+def test_KRITIK_KF2_degistirilen_kartin_kablosu_ISTENMEZ_yeniden_takilirsa_onarilir(y, ayrik):
+    yol = _a_yarim(y, ayrik=ayrik)
+    assert y.fm.yarim_kart_var() is True
+    y.denetle(surum=YENI)  # çalışan başka kart
+    y.sonraki_takis()
+    assert y.ekran()["durum"] is None
+    _yeni_surec(y)
+    y.denetle("", bagli=False)  # program kartsız açıldı
+    assert y.ekran()["durum"] is None and y.fm.yarim_kart_var() is False, "değiştirilen kartın kablosu isteniyor"
+    assert y.fm.onarilacak_kart_var() is True and json.loads(yol.read_text(encoding="utf-8"))["gosterme"] is True
+    yazma = []
+    gercek = y.fm._kayit_yaz
+    y.mp.setattr(y.fm, "_kayit_yaz", lambda *a: yazma.append(a) or gercek(*a))
+    y.denetle(surum=YENI)
+    assert yazma == [], "kayıt her denetimde yeniden yazılıyor"
+    # eski kart çekmeceden çıktı: görülür görülmez yeniden söylenir ve onarılır
+    y.kart.flash[:64] = b"\xff" * 64
+    _sn(y, BASKA_SN)
+    y.fm.kart_ayrildi()
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.05) is False and y.ekran()["durum"] == "guncellenecek"
+    assert y.fm.yarim_kart_var() is True
+    time.sleep(0.06)
+    assert y.fm.yarim_karti_onar(y.kaynak, 0.05) is True and not yol.exists()
+
+
+def test_KF2_isaretlenemeyen_kayit_denetimi_dusurmez(y, caplog):
+    _a_yarim(y)
+
+    def _yazilamaz(*_a):
+        raise OSError("disk dolu (sahte)")
+
+    y.mp.setattr(y.fm, "_kayit_yaz", _yazilamaz)
+    assert y.denetle(surum=YENI)["uyum"] is True and "işaretlenemedi" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("port", "liste", "beklenen"),
+    [
+        ("socket://x", [], True),
+        ("COM7", [], False),
+        ("COM7", [(0x0483, 0x374B)], True),
+        (
+            "COM7",
+            [(0x0483, 0x5740), (0x1A86, 0x374B)],
+            False,
+        ),  # LattePanda'nın kendi yardımcı işlemcisi ST-Link değildir
+        ("", None, True),
+    ],
+)
+def test_KRITIK_KF2_USB_listesinde_STLINK_yoksa_numara_SORGUSU_acilmaz(y, monkeypatch, port, liste, beklenen):
+    from serial.tools import list_ports
+
+    def _liste():
+        if liste is None:
+            raise OSError("sahte")
+        return [SimpleNamespace(vid=v, pid=p) for v, p in liste]
+
+    monkeypatch.setenv("PEMF_STM_PORT", port)
+    monkeypatch.setattr(list_ports, "comports", _liste)
+    assert y.fm._stlink_gorunuyor() is beklenen
+    _a_yarim(y)
+    y.fm.yarim_karti_onar(y.kaynak, 5.0)
+    assert len(y.soru) == int(beklenen)

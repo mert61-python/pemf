@@ -655,7 +655,7 @@ def _yedekleri_buda(kok: Path | None, tut: int = FIRMWARE_YEDEK_TUT) -> None:
     yedekler = sorted(kok.glob("pemf_yedek_*.bin"))
     # Yarım kalan kartın geri dönüşü de budanmaz: kart sökülüp başka kartlar yazılırken yedeği kayboluyordu.
     korunan = {_ilk_yedek_adi(kok, yedekler)} | {
-        Path(str((_kayit_oku(kok, k.name) or {}).get("yedek", ""))).name for k in kok.glob("yarim_yakma*.json")
+        Path(str((_kayit_oku(kok, y.name) or {}).get("yedek", ""))).name for y in kok.glob("yarim_yakma*.json")
     }
     for eski in yedekler[:-tut]:
         if eski.name in korunan:
@@ -757,6 +757,8 @@ def _denetle(
         logger.info("yarım yazma kaydının hangi karta ait olduğu şimdi sorulamıyor: %s", e)
         kilitli = guvenlik_engeli()[0] == EY_KILIT
         yarim, numara_bekler = {"sonuc": "basarisiz", "ayrinti": str(e)} if kilitli else None, not kilitli
+    if stm_bagli and firmware_surum and _takili:
+        _degistirileni_gizle(_takili["sn"])
     with _kart_kilidi:
         _kart["numara_bekler"] = numara_bekler
     # Kart az önce yeniden yazıldıysa karar YENİ sürümle verilir (çağıranın okuduğu sürüm onarımdan öncekidir).
@@ -791,6 +793,10 @@ def _denetle(
 
     girdi = _stm32_girdisi(manifest)
     kurallar = _kurallar(manifest)
+    onerilen = str(manifest.get("onerilen", ""))
+    geri = manifest.get("geri") is True and su.geri_cagrildi_mi(client, firmware_surum, onerilen, kurallar)
+    if geri:
+        kurallar = su.ust_sinirsiz(kurallar)
     uyum, _uyum_gerekcesi = su.uyumlu_mu(client, firmware_surum, kurallar)
     # ⚠️ D1.119 · Y16 (sahip): "client güncellenip STM güncellenmezse client geri döner" kararını LAUNCHER (sağlık kapılı
     # geri alma) uygular — backend client'ı GERİ ALMAZ, eski EXE kanalı (`update_manager.rollback()`, Inno) AÇILMAZ.
@@ -808,7 +814,8 @@ def _denetle(
         onceki_client="",
         internet=True,
         stm_bagli=stm_bagli,
-        onerilen=str(manifest.get("onerilen", "")),
+        onerilen=onerilen,
+        geri=geri,
     )
     # Y80 (sahip): bu SHA bu cihazda bir kez OTOMATİK denendiyse (kayıt `son_yakma.json`) bir daha yakılmaz — "ileri" yol kapalı.
     y80_kaydi, mesgul = None, ""
@@ -1113,15 +1120,47 @@ def _yarim_kaydi_ayir(kok: Path | None, kart: str) -> None:
 
 
 def yarim_kart_var() -> bool:
-    """Y843: yazımı yarıda kesilmiş ve programın KENDİSİNİN onaracağı bir kart kaydı duruyor mu (otomatik yazım kapalıysa onarılmaz)."""
-    return otomatik_yakma()[0] and _yarim_kaydi_var()
+    """Y843: yazımı yarıda kesilmiş ve programın KENDİSİNİN onaracağı kart, ekranda söylenecek mi (otomatik yazım kapalıysa onarılmaz;
+    çalışan başka kartla değiştirildiyse söylenmez — `_degistirileni_gizle`)."""
+    return otomatik_yakma()[0] and any(not k.get("gosterme") for _ad, k in _yarim_kayitlari())
 
 
-def _yarim_kaydi_var() -> bool:
+def onarilacak_kart_var() -> bool:
+    """Takılırsa onarılacak kart kaydı var mı — ekranda artık söylenmeyen (değiştirilmiş) kartınki dahil."""
+    return otomatik_yakma()[0] and bool(_yarim_kayitlari())
+
+
+def _yarim_kayitlari() -> list[tuple[str, dict]]:
     kok = _yedek_dizini()
     if kok is None:
-        return False
-    return (kok / YARIM_YAKMA_DOSYASI).is_file() or any(kok.glob(YARIM_YAKMA_AYRIK.format("*")))
+        return []
+    return [(y.name, _kayit_oku(kok, y.name) or {}) for y in sorted(kok.glob("yarim_yakma*.json"))]
+
+
+def _degistirileni_gizle(kart: str) -> None:
+    """`kart` numaralı kart ÇALIŞIYOR → başka kartların yarım kaydı ekrandan düşer: bozulan kart değiştirilmiştir, kablosu istenmez. Dosya kalır;
+    o kart yeniden takılırsa onarılır."""
+    for ad, kayit in _yarim_kayitlari():
+        if kayit.get("kart") not in (None, "", kart) and not kayit.get("gosterme"):
+            try:
+                _kayit_yaz(_yedek_dizini(), ad, {**kayit, "gosterme": True})
+            except OSError as e:
+                logger.warning("değiştirilmiş kartın kaydı işaretlenemedi (%s): %s", ad, e)
+
+
+def _stlink_gorunuyor() -> bool:
+    """USB listesinde ST-Link var mı — KARTA DOKUNMADAN (numara sorgusu kartı yeniden başlatır ve her seferinde bir süreç açar). Liste
+    okunamıyorsa ya da kart ağ adresindeyse (sanal kart) True: karar numara sorgusuna kalır."""
+    from pemf_backend.device.stm32_transport import ST_LINK_USB_PIDS, ST_LINK_USB_VID
+
+    if "://" in os.environ.get("PEMF_STM_PORT", ""):
+        return True
+    try:
+        from serial.tools import list_ports
+
+        return any(p.vid == ST_LINK_USB_VID and p.pid in ST_LINK_USB_PIDS for p in list_ports.comports())
+    except Exception:  # noqa: BLE001 — bilinmiyor = var say
+        return True
 
 
 def _yarim_isaretle(yarim: bool, banner_kaynagi=None) -> None:
@@ -1175,11 +1214,11 @@ def yarim_karti_onar(banner_kaynagi, sessizlik_s: float = 0.0) -> bool:
     if _sessiz and simdi - _sessiz["t"] < sessizlik_s:
         return False
     _takili.clear()  # konuşmayan kart değiştirilince olay gelmez → numara her bakışta yeniden sorulur
-    kart = _kart_kimligi()
+    kart = _kart_kimligi() if _stlink_gorunuyor() else ""
     if not kart:
         _sessiz.clear()
         _surec_kurtarmalari.clear()  # kablo çıktı: sonraki takışta onarım bir kez daha denenir
-        if _kart["durum"] in (KD_YARIM, KD_GUNCELLENECEK, KD_BASARISIZ):
+        if _kart["durum"] in (KD_YARIM, KD_GUNCELLENECEK, KD_BASARISIZ) and yarim_kart_var():
             _yarim_ekrani()
         return False
     kok = _yedek_dizini()
@@ -1188,6 +1227,8 @@ def yarim_karti_onar(banner_kaynagi, sessizlik_s: float = 0.0) -> bool:
     if not sahipli or (sessizlik_s and _sessiz.get("sn") != kart):
         _sessiz.update(sn=kart, t=simdi)
         if sahipli:
+            if kayit.get("gosterme"):  # bir kenara konan kart yeniden takıldı
+                _kayit_yaz(kok, dosya, {**kayit, "gosterme": False})
             _kart_durumu_yaz(KD_GUNCELLENECEK, hedef=str(kayit.get("hedef", "")))
         return False
     if not kayit.get("kart"):
@@ -1228,7 +1269,9 @@ def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, ba
                 guvenlik_kontrolu=_surec_ici_guvenlik_kontrolu,
                 banner_kaynagi=banner_kaynagi,
                 yedek_dizin=kok,
-                yakma_oncesi=lambda _yedek: _kayit_yaz(kok, dosya, {**kayit, "sayi": sayi + 1, "zaman": _zaman()}),
+                yakma_oncesi=lambda _yedek: _kayit_yaz(
+                    kok, dosya, {**kayit, "sayi": sayi + 1, "zaman": _zaman(), "gosterme": False}
+                ),
                 stlink_sn=kart or None,
                 mevcut_yedek=Path(str(kayit.get("yedek", ""))),
             )

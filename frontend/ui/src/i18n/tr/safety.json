@@ -64,7 +64,7 @@
     "destekAyrintisiEtiketi": "Teknik ayrıntıyı göster (destek için)",
     "durum": {
       "basarisiz": "Kart yazılımı güncellenemedi.",
-      "eskiSurumle": "Kart yazılımının yeni sürümü yüklenemedi. Kart önceki yazılımıyla çalışıyor; seans başlatabilirsiniz.",
+      "eskiSurumle": "Kart yazılımı bu kez güncellenemedi. Kart şimdiki yazılımıyla çalışıyor; seans başlatabilirsiniz.",
       "guncellenecek": "Kart yazılımı güncellenecek{{surum}}.",
       "guncelleniyor": "Kart yazılımı güncelleniyor. Bitene dek USB kablosunu çıkarmayın; seans bu sırada başlatılamaz.",
       "internetBekleniyor": "Kart yazılımı güncellenecek, internet bekleniyor.",

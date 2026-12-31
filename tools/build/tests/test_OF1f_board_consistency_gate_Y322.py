@@ -119,6 +119,20 @@ def test_KRITIK_Y843_ONERI_ikiliyle_ayni_surum_ve_revizyonlu_olmali(paket, oneri
     assert (rc, len(bulgu)) == ((1, 1) if ifade else (0, 0)) and all(ifade in b for b in bulgu), bulgu
 
 
+@pytest.mark.parametrize(
+    ("geri", "ust", "gecer"),
+    [(True, "2.6", True), (True, "", False), (True, "2.7", False), ("evet", "2.6", False), (False, "2.6", False)],
+)
+def test_KRITIK_KF3_GERI_kuralinda_ust_sinir_da_onerilen_olmali(paket, geri, ust, gecer):
+    """Üst sınırsız geri dönüş kuralını 2.4.4 ve öncesi «uyumlu» okur, kart dönmez."""
+    p = _uyum(paket)
+    veri = json.loads(p.read_text(encoding="utf-8"))
+    veri["uyumluluk"][0]["firmwareMax"] = ust
+    p.write_text(json.dumps({**veri, "onerilen": "2.6", "revizyon": 3, "geri": geri}), encoding="utf-8")
+    rc, bulgu, _ = _kos(paket)
+    assert (rc == 0) is gecer and (gecer or any("`geri`" in b for b in bulgu)), bulgu
+
+
 def test_KRITIK_Y843_PAKETE_giren_imajlar_ve_geri_donus_girdisi_de_denetlenir(paket):
     dizin = paket / "firmware-images"
     dizin.mkdir()

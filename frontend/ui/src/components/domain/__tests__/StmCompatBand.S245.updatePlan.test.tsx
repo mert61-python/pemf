@@ -33,7 +33,7 @@ it.each<[Partial<KartGuncelleme>, string, string]>([
 });
 
 const YARIM = "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobinler çalışmaz. Kartın USB kablosunu çıkarıp yeniden takın; güncelleme kendiliğinden tamamlanır.";
-const ESKIYLE = "Kart yazılımının yeni sürümü yüklenemedi. Kart önceki yazılımıyla çalışıyor; seans başlatabilirsiniz.";
+const ESKIYLE = "Kart yazılımı bu kez güncellenemedi. Kart şimdiki yazılımıyla çalışıyor; seans başlatabilirsiniz.";
 
 it.each([null, { uyumlu: null, kod: "FW-KIMLIK", mesaj: "x" }])("KRİTİK (Y843): yazma yarıda kesildiyse bobinlerin neden kapalı olduğu ve kablo yazar, «SİYAH düğme» yazmaz (kart kimliği %j)", (compat) => {
   expect(shown({ durum: "yarim_kaldi", eylem: "kabloyu_tak", hedefSurum: "2.7" }, compat)).toEqual(["sari", YARIM]);
@@ -65,7 +65,7 @@ it("KRİTİK (Y843): uyumsuz ya da doğrulanamayan kartta «seans başlatabilirs
 it("KRİTİK (Y843) EN: iki yeni durum İngilizcede de tam yazar", async () => {
   await i18n.changeLanguage("en");
   try {
-    expect(shown({ durum: "eski_surumle", eylem: "yok" })).toEqual(["satir", "The new board firmware could not be installed. The board is running its previous firmware; you can start a session. The app tries again on its own the next time it opens."]);
+    expect(shown({ durum: "eski_surumle", eylem: "yok" })).toEqual(["satir", "The board firmware could not be updated this time. The board is running its current firmware; you can start a session. The app tries again on its own the next time it opens."]);
     expect(shown({ durum: "eski_surumle", eylem: "destek" })?.[1]).toMatch(/You do not need to do anything\.$/);
     expect(shown({ durum: "yarim_kaldi", eylem: "kabloyu_tak" })).toEqual(["sari", "The board firmware update was interrupted; the coils will not run until it is completed. Unplug the board's USB cable and plug it back in; the update completes on its own."]);
   } finally {

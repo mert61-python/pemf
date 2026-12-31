@@ -64,7 +64,7 @@
     "destekAyrintisiEtiketi": "Show technical details (for support)",
     "durum": {
       "basarisiz": "The board firmware could not be updated.",
-      "eskiSurumle": "The new board firmware could not be installed. The board is running its previous firmware; you can start a session.",
+      "eskiSurumle": "The board firmware could not be updated this time. The board is running its current firmware; you can start a session.",
       "guncellenecek": "The board firmware will be updated{{surum}}.",
       "guncelleniyor": "The board firmware is being updated. Do not unplug the USB cable until it finishes; a session cannot be started meanwhile.",
       "internetBekleniyor": "The board firmware will be updated; waiting for the internet.",

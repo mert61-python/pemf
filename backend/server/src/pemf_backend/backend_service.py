@@ -1083,7 +1083,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
             if fm.yarim_kart_konustu(getattr(core, "stm_banner_isareti", lambda: 0)()):
                 _karar("yarım kalan kart yeniden konuştu")
                 continue
-            if getattr(core, "stm_is_connected", False) or not fm.yarim_kart_var():
+            if getattr(core, "stm_is_connected", False) or not fm.onarilacak_kart_var():
                 continue
             with karar_kilidi:
                 if not getattr(core, "stm_is_connected", False):

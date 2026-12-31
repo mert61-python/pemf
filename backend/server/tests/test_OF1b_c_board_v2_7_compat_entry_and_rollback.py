@@ -51,12 +51,13 @@ def test_KRITIK_onerilen_surum_KAYNAKLA_esit_zorunlu_kural_YUKSELMEDI_geri_donus
     assert g["firmware"]["stm32"] == onceki, (
         "geri dönüş kuralının imajı pakettekiyle aynı değil (internetten indirilmek zorunda)"
     )
-    assert g["revizyon"] > c["revizyon"] > 0 and "onerilen" not in g
+    assert g["revizyon"] > c["revizyon"] > 0 and (g["onerilen"], g["geri"]) == ("2.6", True) and "geri" not in c
     assert g["uyumluluk"] == [{**c["uyumluluk"][0], "firmwareMax": "2.6"}]
 
 
 def _yukselt(kaynak: Path, hedef: Path, kural: str) -> Path:
     v = copy.deepcopy(_oku(kaynak))
+    v.pop("geri", None)
     for k in v["uyumluluk"]:
         k["firmwareMin"], k["firmwareMax"] = kural, ""
     hedef.write_text(json.dumps(v), encoding="utf-8")
@@ -82,9 +83,9 @@ def test_KRITIK_kapi_IKISINI_de_GECIRIR_kural_yukseltilmis_halini_de_geri_donus_
         (CANLI, "2.6", "firmware_onerilen", "2.7"),
         (CANLI, "2.7", "yok", ""),
         (GERI, "2.4", "firmware_guncelle", "2.6"),
-        (GERI, "2.5", "yok", ""),
+        (GERI, "2.5", "firmware_onerilen", "2.6"),
         (GERI, "2.6", "yok", ""),
-        (GERI, "2.7", "firmware_guncelle", "2.6"),
+        (GERI, "2.7", "firmware_onerilen", "2.6"),
     ],
     ids=lambda x: x.stem if isinstance(x, Path) else x,
 )
@@ -94,7 +95,13 @@ def test_KRITIK_urun_okuma_yolu(varlik, kart, eylem, hedef):
 
     t = _oku(varlik)
     girdi = fm._stm32_girdisi(t)
-    plan = su.plan_yap(
-        "2.4.5", kart, fm._kurallar(t), yeni_firmware=girdi.get("version", ""), onerilen=t.get("onerilen", "")
-    )
+    kurallar, onerilen = fm._kurallar(t), t["onerilen"]
+    # 2.4.4 ve öncesi `onerilen` / `geri` okumaz: ileri kuralda uyumlu karta dokunmaz, geri kuralda üst sınırla ZORUNLU döner
+    eski = su.plan_yap("2.4.4", kart, kurallar, yeni_firmware=girdi["version"])
+    dokunmaz = eylem == "firmware_onerilen" and (varlik, kart) != (GERI, "2.7")
+    beklenen = "yok" if dokunmaz else eylem.replace("onerilen", "guncelle")
+    assert eski.eylem == beklenen, eski
+    geri = t.get("geri") is True and su.geri_cagrildi_mi("2.4.5", kart, onerilen, kurallar)
+    kurallar = su.ust_sinirsiz(kurallar) if geri else kurallar
+    plan = su.plan_yap("2.4.5", kart, kurallar, yeni_firmware=girdi["version"], onerilen=onerilen, geri=geri)
     assert (plan.eylem, plan.hedef_surum) == (eylem, hedef), plan

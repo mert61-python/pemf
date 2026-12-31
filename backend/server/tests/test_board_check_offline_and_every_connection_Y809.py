@@ -327,7 +327,9 @@ def test_KRITIK_Y809_yarim_kalan_kartin_yedegi_BASKA_karta_YAZILMAZ_ve_kaydi_EZI
     assert Path(kayit["yedek"]).name not in o.kart.yazilan, "A kartının yedeği B kartına yazıldı"
     assert d["yarimYakma"] is None and d["uygulandi"] is True, d
     ayrik = o.kok / f"yarim_yakma_{TEK_SN}.json"
-    assert json.loads(ayrik.read_text(encoding="utf-8")) == kayit, "A'nın yarım yakma kaydı ezildi"
+    assert json.loads(ayrik.read_text(encoding="utf-8")) == {**kayit, "gosterme": True}, (
+        "A'nın yarım yakma kaydı ezildi"
+    )
     assert _ac(o, surum="2.4")["yarimYakma"] is None  # B yeniden takıldı: ayrık kayıt başkasının
     # kart konuşmuyorsa ayrık kayıt elle kurtarmanın yolunu söyler
     d = _ac(o, bagli=False, surum="")
