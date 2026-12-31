@@ -1252,6 +1252,7 @@ async def jeton_gate(request: Request) -> None:
 
 #: SGI-2.4: kopma yoklamasının üst sınırı (sn). Bağlı istemcide başarılı analiz yanıtı en çok bu kadar gecikir (yalnız tüketici varken).
 _KOPMA_YOKLAMA_SN = 0.02
+_KOPMA_EN_AZ_TUR = 50
 
 
 async def _istemci_koptu_mu(request: Request) -> bool:
@@ -1259,15 +1260,24 @@ async def _istemci_koptu_mu(request: Request) -> bool:
     `@app.middleware("http")` (BaseHTTPMiddleware — api_server'da üç tane) iç uygulamaya verdiği `receive`'i görev grubuyla
     sardığı için o yoklama her zaman boş döner → kopan istemci de jeton ödüyordu (ASGI katında ölçüldü). Kısa ve SINIRLI bir
     gerçek bekleme ara katmanlardan geçer: uvicorn kopmuş bağlantıda `http.disconnect`ı beklemeden verir.
+    Süre TEK BAŞINA yetmez: olay döngüsü o anda takılırsa (ağır analizin hemen sonrası) 20 ms dolar, yolda olan `http.disconnect` ara
+    katmanlardan geçmeden bekleme kesilirdi → süre dolunca da döngüye en az `_KOPMA_EN_AZ_TUR` tur verilir (üç ara katmanda 5–8 tur ölçüldü).
     Kapı: backend/server/tests/test_token_dropped_client_not_charged_by_middleware_SGI_2_4.py"""
     if await request.is_disconnected():
         return True
-    import anyio
+    import asyncio
 
-    mesaj: dict = {}
-    with anyio.move_on_after(_KOPMA_YOKLAMA_SN):
-        mesaj = await request.receive()
-    return mesaj.get("type") == "http.disconnect"
+    alma = asyncio.ensure_future(request.receive())
+    try:
+        await asyncio.wait({alma}, timeout=_KOPMA_YOKLAMA_SN)
+        for _ in range(_KOPMA_EN_AZ_TUR):
+            if alma.done():
+                return alma.result().get("type") == "http.disconnect"
+            await asyncio.sleep(0)
+        return False
+    finally:
+        alma.cancel()
+        await asyncio.wait({alma})  # iptal ara katmanlardan geçsin: bu isteği sonra okuyan başkasıyla üst üste binmesin
 
 
 async def jeton_tuketimi(request: Request):
