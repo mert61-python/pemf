@@ -51,6 +51,7 @@ import React from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
+import { ownStopTargets } from "@/components/ui/ownStops";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
 const bobin = (id: number, running: boolean) => ({
@@ -116,6 +117,13 @@ it("KRİTİK (Android): ekranın ACİL DURDUR'u kaydırılan alanın dışında,
   expect(u.queryByText(FLOATING)).toBeNull();
   fireEvent.press(slot.getByLabelText(OWN()));
   expect(mockSession.emergencyStop).toHaveBeenCalledTimes(1);
+});
+
+it("Android: kısa ileti yuvadaki ACİL DURDUR'un da yerini bilir, üstüne inmez (kart + yuva)", async () => {
+  const { u } = await open("android");
+  expect(ownStopTargets()).toHaveLength(2);
+  u.unmount();
+  expect(ownStopTargets()).toHaveLength(0);
 });
 
 it("KRİTİK (Android) SIRA: cihaz durunca yuva boşalır, yeniden sürünce düğme geri gelir", async () => {

@@ -508,7 +508,7 @@ export function DashboardScreen() {
           </TouchableOpacity>
           </PinnedStop>
           {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ ve (UX-098) GÖRÜNÜR ALANDA olduğu sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
-          <KendiDurdurmaIsareti hedef={stopPinned ? undefined : acilDurdurRef} />
+          <KendiDurdurmaIsareti hedef={acilDurdurRef} pinned={stopPinned} />
         </>
       ) : null}
 

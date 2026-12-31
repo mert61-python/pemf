@@ -1549,7 +1549,7 @@ export function ControlScreen() {
       {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür.
           UX-023 gizle mantığı (G5-K SESSİZ ölçü, yan telefon 800 × 360): hasta + seans kartı düğmeyi görünür alanın altına itiyordu →
           işaret YALNIZ düğme görünür alandayken sayılır (UX-098 yöntemi); seans kartının ACİL DURDUR'u da kendi işaretini taşır. */}
-      <KendiDurdurmaIsareti hedef={stopPinned ? undefined : tumAcilDurdurRef} />
+      <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} pinned={stopPinned} />
       {/* Hasta listesi ACİL DURDUR'un ALTINDA açılır, onu ne örter ne iter (tasarım s. 21). */}
       <PatientPickerOutlet />
 

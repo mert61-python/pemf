@@ -74,20 +74,21 @@ export function useKendiDurdurmaKaydi(alanVer?: () => GorunurAlan): {
 
 /**
  * Ekranın acil durdurma düğmesinin yanına konur; takılı olduğu sürece kayan düğme gizlenir.
- * `hedef` verilirse yalnız düğme görünür alandayken (UX-098).
+ * `hedef` verilirse yalnız düğme görünür alandayken (UX-098). `pinned`: düğme kaydırılan alanın dışında, hep görünür (C15) → görünürlüğü
+ * ölçülmez; yeri yine bilinir ki kısa ileti üstüne inmesin.
  */
-export function KendiDurdurmaIsareti({ hedef }: { hedef?: React.RefObject<unknown> }): null {
+export function KendiDurdurmaIsareti({ hedef, pinned = false }: { hedef?: React.RefObject<unknown>; pinned?: boolean }): null {
   const kabuk = useContext(KayitBaglami);
-  const [gorunur, setGorunur] = useState(!hedef);
+  const [gorunur, setGorunur] = useState(!hedef || pinned);
   useEffect(() => {
-    if (!hedef || !kabuk) return undefined;
+    if (!hedef || !kabuk || pinned) return undefined;
     const olc = () => {
       const { alan, altPay } = kabuk.alan();
       dugmeAlandaMi(alan, altPay, hedef.current as Olculebilir, setGorunur);
     };
     olc();
     return kabuk.abone(olc);
-  }, [hedef, kabuk]);
+  }, [hedef, kabuk, pinned]);
   useEffect(() => (kabuk && gorunur ? kabuk.kaydet() : undefined), [kabuk, gorunur]);
   useEffect(() => (hedef ? registerOwnStop(hedef) : undefined), [hedef]);
   return null;

@@ -26,7 +26,7 @@ export function PinnedStopOutlet({ render }: { render: (node: ReactNode) => Reac
   return node ? <>{render(node)}</> : null;
 }
 
-/** Düğme yuvada mı? Yuvadaki düğme hep görünür → ekran `KendiDurdurmaIsareti`ni ölçüsüz (koşulsuz) takar. */
+/** Düğme yuvada mı? Yuvadaki düğme hep görünür → ekran bunu `KendiDurdurmaIsareti`ne `pinned` diye verir (görünürlüğü ölçülmez). */
 export const useStopPinned = () => useContext(PinContext) !== null;
 
 /** Ekranın kendi ACİL DURDUR düğmesini sarar. Yuva yoksa (tarayıcı) düğme yerinde çizilir. */
