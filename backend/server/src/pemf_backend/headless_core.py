@@ -1465,11 +1465,15 @@ class HeadlessCore:
             )
         self._tum_bobinleri_sifirla_yayinla()
 
-    def kart_kesintisi_varsa_bildir(self, seans_basi: float) -> bool:
-        """S-U.1 (süre bekçisi): kart sürüşü bu seansta kestiyse (uyku / donma) kesme olayını işler. Dönen: kesinti var mı."""
+    def kart_kesintisi(self, seans_basi: float) -> tuple[float, float] | None:
+        """S-U.1: bu seansta sürüşü kart kestiyse (kestiği an, boşluk sn)."""
         bekci = getattr(self, "_canlilik_bekcisi", None)
         kesinti = bekci.kart_kesintisi() if bekci is not None else None
-        if kesinti is None or kesinti[0] < seans_basi:
+        return kesinti if kesinti is not None and kesinti[0] >= seans_basi else None
+
+    def kart_kesintisi_varsa_bildir(self, seans_basi: float) -> bool:
+        """S-U.1 (süre bekçisi): kart sürüşü bu seansta kestiyse (uyku / donma) kesme olayını işler. Dönen: kesinti var mı."""
+        if self.kart_kesintisi(seans_basi) is None:
             return False
         self._kart_kesmesini_isle({"kaynak": "sure_bekcisi"})
         return True

@@ -57,7 +57,10 @@ def duzen(ortam, monkeypatch):  # noqa: F811
         return True
 
     hw.stop_all_coils = stop_all_coils
-    hw.core = types.SimpleNamespace(kart_kesintisi_varsa_bildir=getattr(core, "kart_kesintisi_varsa_bildir", None))
+    hw.core = types.SimpleNamespace(
+        kart_kesintisi_varsa_bildir=getattr(core, "kart_kesintisi_varsa_bildir", None),
+        kart_kesintisi=getattr(core, "kart_kesintisi", None),
+    )
     d.yaz = yaz
     d.stoplar = []
     gercek = api._stop_session_coils
@@ -81,6 +84,7 @@ def duzen(ortam, monkeypatch):  # noqa: F811
         "sure": lambda: bir_tur_kos(api._session_duration_watchdog),
         "kart": lambda: core._handle_stm_line("-> STM_ERR: Watchdog Timeout! Tum bobinler sifirlandi.", None),
         "stop": lambda: yaz(False),  # kontrolcünün kendi süre sonu STOP'u
+        "kopus": lambda: eb.publish("hardware.stm.disconnected", {}, priority=eb.EventPriority.CRITICAL),
         "gonderici": lambda: (
             bekci.karar(True, d.sira + 1, hat) == liveness_guard.KES
             and core._canlilik_kesigini_isle(types.SimpleNamespace(write=lambda _b: None), bekci)
@@ -131,9 +135,53 @@ def test_KRITIK_SU1_sure_uykuda_dolarsa_kayit_KARTIN_kestigi_an_ve_UYKU_nedeni(d
     assert not d.api._active_session["is_active"]
 
 
+@pytest.mark.parametrize("dakika", [1, 5])
+@pytest.mark.parametrize("sira", ["kopus", "kopus sure", "stop kopus", "sure kopus", "kopus kart sure"])
+def test_KRITIK_V1_uyaninca_USB_de_dusmusse_kayit_yine_KARTIN_kestigi_an_ve_UYKU(duzen, sira, dakika):
+    """147V V-1: uyanışta kopuş olayı önce gelince kayıt «kart koptu» ve uyku dahil 65 sn yazıyordu; seansın süresi dolmamışken de."""
+    d = duzen
+    with d.api._session_lock:
+        d.api._active_session["duration_minutes"] = dakika
+    d.yaz(True, once=UYKU_SN)
+    for adim in sira.split():
+        d.adimlar[adim]()
+    satir, sure = d.kapanis()
+    assert satir["durdurma_nedeni"] == "uyku"
+    assert sure == pytest.approx(4.5, abs=0.5), "kayıt kartın sürdüğü ana dek değil"
+    assert "kesinti_uyku" not in d.api._active_session, "uyku işareti sonraki seansa sızar"
+
+
+@pytest.mark.parametrize("once, beklenen_sn", [(0.6, 65.0), (4.0, 62.5)])
+def test_KARSIT_V1_kablo_cekilince_neden_KART_KOPTU_kalir(duzen, once, beklenen_sn):
+    """Kopuş geç fark edilse de (4 sn) neden kablodur; süre yine bobinin çalıştığı ana dek."""
+    from pemf_backend.device import estop_latch
+
+    d = duzen
+    d.yaz(True, once=once)
+    d.adimlar["kopus"]()
+    satir, sure = d.kapanis()
+    assert satir["durdurma_nedeni"] == "kart_koptu"
+    assert sure == pytest.approx(beklenen_sn, abs=0.6)
+    assert estop_latch.durum()["neden"] == "stm_disconnected"
+
+
+def test_KRITIK_V1_kesinti_okunamazsa_kopus_yine_ACIL_DURDUR(duzen, caplog):
+    d = duzen
+    d.yaz(True, once=UYKU_SN)
+
+    def _patlar(_bas):
+        raise RuntimeError("okunamadı")
+
+    d.hw.core.kart_kesintisi = _patlar
+    d.adimlar["kopus"]()
+    satir, _sure = d.kapanis()
+    assert satir["durdurma_nedeni"] == "kart_koptu" and d.hw.stop_all >= 1
+    assert "kopus: kart kesintisi okunamadi" in caplog.text
+
+
 @pytest.mark.parametrize(
     "durum",
-    ["kesintisiz", "duraklatilmis", "onceki_seansin_kesintisi", "hic_surulmemis"],
+    ["kesintisiz", "duraklatilmis", "onceki_seansin_kesintisi", "kesintiden_sonra_suruluyor", "hic_surulmemis"],
 )
 def test_KARSIT_SU1_kartin_kesmedigi_seans_UYKU_diye_KAPANMAZ(duzen, durum):
     from pemf_backend.device import estop_latch
@@ -147,6 +195,10 @@ def test_KARSIT_SU1_kartin_kesmedigi_seans_UYKU_diye_KAPANMAZ(duzen, durum):
     elif durum == "onceki_seansin_kesintisi":
         d.yaz(True, once=90.0)
         d.yaz(False, once=80.0)
+    elif durum == "kesintiden_sonra_suruluyor":
+        d.yaz(True, once=40.0)
+        d.yaz(False, once=30.0)
+        d.yaz(True, once=0.4)
     d.adimlar["sure"]()
     satir, sure = d.kapanis()
     assert satir["session_status"] == "completed" and not satir["durdurma_nedeni"]
@@ -179,7 +231,8 @@ def test_KRITIK_SU1_kesinti_okunamazsa_sure_bekcisi_yine_DURDURUR(duzen, caplog)
 
 
 def test_KRITIK_SU1_kesme_olayi_seansi_kapatamazsa_sure_bekcisi_DURDURUR(duzen, monkeypatch):
-    """Devir sınırlı: `KESINTI_DEVIR_TURU` tur sonra seans hâlâ sürüyorsa süre bekçisi STOP'u kendisi verir."""
+    """Devir sınırlı: `KESINTI_DEVIR_TURU` tur sonra seans hâlâ sürüyorsa süre bekçisi STOP'u kendisi verir. Sayaç seansa aittir: sonraki
+    seans da aynı sayıda tur tanır."""
     d = duzen
     d.hw.core.kart_kesintisi_varsa_bildir = lambda _bas: True  # olay işlendi denir ama seans kapanmaz
     turlar: list = []
@@ -189,14 +242,40 @@ def test_KRITIK_SU1_kesme_olayi_seansi_kapatamazsa_sure_bekcisi_DURDURUR(duzen, 
 
     def _uyu(_sn):
         turlar.append(len(d.stoplar))
-        if len(d.stoplar) or len(turlar) > 20:
+        if len(d.stoplar) == 2 or len(turlar) > 30:
             raise _Bitti
+        if len(d.stoplar) == 1:  # birinci seans kapandı → ikincisi: bir tur sürer, sonra süresi dolar
+            with d.api._session_lock:
+                yeni = not d.api._active_session["is_active"]
+                d.api._active_session.update(is_active=True, session_id="su1-b", db_session_id=None)
+                d.api._active_session["duration_minutes"] = 60 if yeni else 1
 
     with monkeypatch.context() as m:
         m.setattr(time, "sleep", _uyu)
         with pytest.raises(_Bitti):
             d.api._session_duration_watchdog()
-    assert turlar == [0] * d.api.KESINTI_DEVIR_TURU + [1]
+    n = d.api.KESINTI_DEVIR_TURU
+    assert turlar == [0] * n + [1] + [1] + [1] * n + [2]
+
+
+@pytest.mark.parametrize("kaynak, bosluk", [("kart", 1.0), ("gonderici", 1.45)])
+def test_SU1_olu_adam_suresinden_KISA_gorunen_kesinti_de_STOPtan_sonra_hatirlanir(monkeypatch, kaynak, bosluk):
+    """Kart kesti ama uygulamanın ölçtüğü boşluk 1,5 sn'nin altında (iletim payı) → STOP yazılıp kesik kalksa da süre bekçisi görür."""
+    from pemf_backend.device import liveness_guard as m
+
+    saat = {"t": 100.0}
+    monkeypatch.setattr(m, "_saat", lambda: saat["t"])
+    b, hat = m.CanlilikBekcisi(), object()
+    b.yazildi(True, 1, hat)
+    assert b.kart_kesintisi() is None
+    saat["t"] += bosluk
+    if kaynak == "kart":
+        assert b.kart_watchdog(1) is True
+    else:
+        assert b.karar(True, 2, hat) == m.KES
+    b.yazildi(False, 9, hat)
+    assert not b.kesik
+    assert b.kart_kesintisi() == (pytest.approx(100.0 + bosluk), pytest.approx(bosluk))
 
 
 def test_SU1_bekci_kurulmamis_cekirdek_kesinti_YOK_der(duzen):

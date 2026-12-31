@@ -2219,6 +2219,7 @@ def _handle_backend_event(event) -> None:
                 "error",
                 meta=live_state.cihaz_meta("BLD-3", olay="stm_disconnected"),
             )
+            _kopusta_kesinti_kaydi()
             try:
                 _emergency_stop_async(reason="stm_disconnected", mode="STM Bağlantı Kaybı")
             except Exception:
@@ -6267,6 +6268,21 @@ def _kart_surusu_kesti_mi(sess: dict) -> bool:
         return False
 
 
+def _kopusta_kesinti_kaydi() -> None:
+    """147V V-1: kart uykuda kestikten sonra USB de düştüyse kayıt yine kartın kestiği anı (uzun boşlukta «uyku» nedenini) yazar; mandal
+    nedeni kopuş kalır. Hata yutulur: arkasından ACİL DURDUR gelir."""
+    try:
+        _oku = _stm_iz_yontemi("kart_kesintisi")
+        with _session_lock:
+            _bas = _active_session.get("start_mono")
+            _kesinti = _oku(float(_bas)) if _oku is not None and _bas is not None else None
+            if isinstance(_kesinti, tuple):
+                _active_session["kart_surus_bitti_mono"] = _kesinti[0]
+                _active_session["kesinti_uyku"] = sleep_blocker.uyku_kesintisi_mi(_kesinti[1] * 1000)
+    except Exception:
+        logging.getLogger(__name__).warning("kopus: kart kesintisi okunamadi (ACIL DURDUR suruyor)", exc_info=True)
+
+
 def _session_duration_watchdog():
     """KRİTİK GÜVENLİK: seans süresi dolunca bobinleri DONANIM düzeyinde durdurur.
     Firmware keep-alive süreyi her sn tazelediğinden tek başına auto-stop OLMAZ; bu watchdog
@@ -8760,7 +8776,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 coil_ids=coil_ids,
                 reason=(
                     "acil-durdurma:stm_watchdog_uyku"
-                    if _uyku_es and reason == "stm_watchdog_timeout"
+                    if _uyku_es and reason in ("stm_watchdog_timeout", "stm_disconnected")
                     else f"acil-durdurma:{reason}"
                 ),
                 start_mono=_start_mono_es,
