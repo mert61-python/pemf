@@ -190,9 +190,17 @@ def test_emergency_stop(o):
     estop_latch.sifirla()
     sid = _bas(o, 1)
     o.c.post("/api/hardware/emergency_stop")
-    coil_record.set_reason("acil-durdurma:stm_disconnected")  # sonra kablo da çıktı: ilk neden kalır
     assert _bekle(lambda: _neden(o, sid) == "operator_acil")  # durumdan sonra yazılır
     assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and _acik_kosu(o, sid) == 0
+
+
+def test_first_reason_stays(o):
+    """ACİL DURDUR'dan sonra, kayıt kapanmadan kablo da çıktı."""
+    sid = _bas(o, 1)
+    for neden in ("manual", "stm_disconnected"):
+        assert coil_record.set_reason(f"acil-durdurma:{neden}")
+    _dur(o, 1)
+    assert _neden(o, sid) == "operator_acil"
 
 
 @pytest.mark.parametrize(
