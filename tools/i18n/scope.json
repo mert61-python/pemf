@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 77
+   "dosyaSayisi": 80
   },
   {
    "ad": "launcher-11a-ui",
@@ -433,7 +433,7 @@
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
    "metin": 10,
-   "dosyaSayisi": 33
+   "dosyaSayisi": 38
   }
  ],
  "dosyalar": {
@@ -17622,24 +17622,38 @@
      ]
     },
     {
-     "metin": "çözücü çıkış kodu {{returncode}}: {{deger2}}",
+     "metin": "simülasyon hesabı bitmedi: %s",
+     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "simülasyon hesabı bitmedi",
+     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "kedinin hazır ağı yok",
      "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.cozucu gösterilir",
      "turler": [
       "istisna"
      ]
     },
     {
-     "metin": "kedi kesiti hesabı bitmedi",
-     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "metin": "çıkış kodu {{code}}: {{deger2}}",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.cozucu gösterilir",
      "turler": [
-      "cagri"
+      "istisna"
      ]
     },
     {
-     "metin": "kedi kesiti hesabı bitmedi: %s",
-     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "metin": "çözücü çıkış kodu {{code}}: {{deger2}}",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.cozucu gösterilir",
      "turler": [
-      "cagri"
+      "istisna"
      ]
     }
    ],
@@ -17686,7 +17700,43 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "hacim noktaları 4 mm ızgarada değil",
+     "gerekce": "dosya biçiminin iç denetimi; hesap süreci 1 ile biter, kullanıcıya router.py'deki neden kodunun metni gider",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "hacim noktalarının sırası beklenen değil",
+     "gerekce": "dosya biçiminin iç denetimi; hesap süreci 1 ile biter, kullanıcıya router.py'deki neden kodunun metni gider",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "yüzey noktası 16 bite sığmıyor",
+     "gerekce": "dosya biçiminin iç denetimi; hesap süreci 1 ile biter, kullanıcıya router.py'deki neden kodunun metni gider",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "alan 16 bite sığmıyor",
+     "gerekce": "dosya biçiminin iç denetimi; hesap süreci 1 ile biter, kullanıcıya router.py'deki neden kodunun metni gider",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "mV/m/A (step: /Hz)",
+     "gerekce": "dosya başlığındaki birim, ekrana çıkmaz",
+     "turler": [
+      "sozluk?"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y848): yeni dosya — kullanıcı metni YOK (yalnız hesap; neden kodunun iletisi router.py'de katalogdan)"
   },
@@ -17697,7 +17747,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "φ yakınsamadı",
+     "gerekce": "çözücünün iç denetimi; kullanıcıya router.py'deki neden kodunun metni gider",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y848): yeni dosya — kullanıcı metni YOK (yalnız hesap; neden kodunun iletisi router.py'de katalogdan)"
   },

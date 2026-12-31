@@ -203,6 +203,16 @@ def test_progress_only_grows_and_the_file_is_the_format_of_the_page(solved):
     np.testing.assert_allclose(values, mine[40000:40003].ravel(), atol=0.01 * np.linalg.norm(mine, axis=1).mean())
 
 
+def test_KRITIK_field_is_read_at_the_points_of_the_page():
+    """Sayfanın her noktası ağda kendi yerinde okunur; yalnız yüzlü derinin az dışında kalan nokta deriye çekilir."""
+    mesh = _mesh()
+    corners, points = mesh["nodes"].astype(float)[mesh["tets"][mesh["found"]].astype(int)], mesh["points"] / 100
+    weights = field_file.corner_weights(corners, points)
+    assert weights.min() >= 0 and np.allclose(weights.sum(1), 1)
+    off = np.linalg.norm(field_file.interpolate(corners, weights) - points, axis=1)
+    assert np.quantile(off, 0.95) < 0.01 and off.max() < 2.5, (np.quantile(off, 0.95), off.max())
+
+
 def test_solver_says_when_it_does_not_converge(monkeypatch):
     nodes = np.array([[0, 0, 0], [50, 0, 0], [0, 50, 0], [0, 0, 50], [50, 50, 50]], float)
     body = induced_field.Body(nodes, np.array([[0, 1, 2, 3], [1, 2, 3, 4]]))

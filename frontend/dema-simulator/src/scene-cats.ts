@@ -25,7 +25,7 @@ export function createCats() {
     if (!measures) return null;
     const fitted = fitScale(measures), range = rangeProblem(measures), scale = fitted?.scale ?? STANDARD;
     if (!range && scale.every((value) => value === 1)) return null;
-    const key = range ? 'dışarıda' : scale.map((value) => value.toFixed(5)).join(' ');
+    const key = range ? 'out' : scale.map((value) => value.toFixed(5)).join(' ');
     let cat = cats.get(key);
     if (range || !cat) cat = { key, scale, range, places: {}, made: { frame: new WeakMap(), coils: new WeakMap() } };
     // En son kullanılan sonda durur, en eskisi düşer.
