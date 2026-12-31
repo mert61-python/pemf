@@ -1188,8 +1188,8 @@ def _sure_doldu_stopu() -> None:
     arada seçilen süreyi aşmaz."""
     import pemf_backend.api.api_server as _apx
 
-    _teyitsiz = _apx._stop_session_coils(range(1, 8))
-    _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
+    _kimlik = _apx._active_session.get("session_id")
+    _apx._sure_doldu_teyitsiz_bildir(_apx._stop_session_coils(range(1, 8)), _kimlik)
 
 
 def _surusu_say(surulen, an: float) -> None:
@@ -3493,9 +3493,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 ):  # V-4: satır «Durduruldu»
                     _api2._seans_tamamlandi_bildir(_kesilen.get("session_id"))
             elif _yetki_gecerli:  # yetki başka bir durdurmayla kesildiyse teyidi o durdurma bildirir
-                _api2._bildir_teyitsiz_stop(
-                    list(_kesilen.get("coil_ids") or _ai_pro_bobinleri()),
-                    lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d),
+                _api2._sure_doldu_teyitsiz_bildir(
+                    list(_kesilen.get("coil_ids") or _ai_pro_bobinleri()), _kesilen.get("session_id")
                 )
         if not _baskasi_aktif:
             # Mandal kuruluyken "Sistem Hazır" yazılmaz, "Acil Durdurma" kalır (live_state kuralı, İG-5.36).
