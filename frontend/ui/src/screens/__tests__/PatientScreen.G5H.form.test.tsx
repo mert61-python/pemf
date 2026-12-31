@@ -292,6 +292,22 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     expect(govde).not.toHaveProperty("age");
   });
 
+  it.each([["2 yıl", "2", "hasta-yas-birimi-yil"], ["6 ay", "6", "hasta-yas-birimi-ay"]])("KRİTİK (Y806): kayıtlı «%s» kutuda «%s» açılır; başka alan düzenlenir, yaş GÖNDERİLMEZ (kayıt değişmez)", async (recorded, shown, unit) => {
+    mockKip = VET;
+    liste([HASTA("h1", "Mia", { age: recorded })]);
+    const d = render(<PatientScreen />);
+    await act(async () => {});
+    await openPatient(d, "Mia");
+    fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+    expect(d.getByLabelText(i18n.t("hasta.form.yasEtiketi")).props.value).toBe(shown);
+    expect(d.getByTestId(unit).props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
+    await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
+    const govde = mockApiPost.mock.calls.find((c) => c[0] === "/patients")?.[1] as Record<string, string>;
+    expect(govde).toEqual(expect.objectContaining({ id: "h1", breed: "Van" }));
+    expect(govde).not.toHaveProperty("age");
+  });
+
   // Doz riski (yaş / kilo seans isteğine GİRMEZ) artık başlatma gövdesinde ölçülür: ControlScreen.UX004.sessionStart.
   it("K-b42 / BG2: kart 'Seans başlat' kimlikle birlikte sahibi, yaşı (kayıttaki YIL değeri) ve kiloyu da seçime taşır", async () => {
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);

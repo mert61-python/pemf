@@ -13,6 +13,7 @@ begin;
 
 drop trigger if exists module_grant_log_locked on public.module_grant_log;
 drop trigger if exists clinic_members_guard on public.clinic_members;
+drop trigger if exists clinic_members_invites on public.clinic_members;
 drop trigger if exists platform_admins_guard on public.platform_admins;
 
 drop function if exists public.panel_clinic_create(text, text);
@@ -65,12 +66,19 @@ drop function if exists public._membership_guard();
 drop function if exists public._join_block(uuid);
 drop function if exists public._account_of(text);
 drop function if exists public._email_key(text);
+drop function if exists public._drop_expired_invites();
+-- auth.users'taki tetiği de kaldırır: tablonun sahibi biz olmadığımız için `drop trigger` reddedilir.
+drop function if exists public._account_deleted() cascade;
+drop function if exists public._member_changed();
+drop function if exists public._drop_lost_invites(uuid);
 drop function if exists public._refuse(text, text, uuid, uuid, text, jsonb, jsonb);
 drop function if exists public._done(text, uuid, uuid, text, jsonb, jsonb);
 drop function if exists public._module_log_locked();
 drop function if exists public._catalog();
 drop function if exists public._only_manager(uuid, uuid);
 drop function if exists public._clinic_managers(uuid);
+drop function if exists public._member_name(uuid);
+drop function if exists public._member_exceptions(uuid);
 drop function if exists public._may(uuid, text);
 drop function if exists public._member_permissions(uuid);
 drop function if exists public._member_access(uuid);

@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Clinic, Member, Team } from '../../lib/adminApi'
-import { dayText, nameOf } from '../../lib/adminText'
+import { dayText, exceptionsText, nameOf } from '../../lib/adminText'
 import AccessList from './AccessList'
 import { ClinicPicker, ConfirmButton, Field, For } from './shared'
 import { useServerDraft, type Panel } from './usePanel'
@@ -52,6 +52,7 @@ function Invites({ panel, clinic, team }: Props) {
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3">
                 <span className="min-w-0 break-words text-base">
                   {t('admin.cagri.satir', { eposta: i.email, rol: nameOf(roles, i.role), tarih: dayText(i.expires) })}
+                  {i.invited_by && <span className="block text-muted">{t('admin.cagri.cagiran', { kisi: i.invited_by })}</span>}
                 </span>
                 <button
                   type="button" disabled={panel.busy} className="btn-ghost dugme-kisa disabled:opacity-60"
@@ -109,7 +110,7 @@ function Permissions({ panel, member, who }: { panel: Panel; member: Member; who
 
 function MemberCard({ panel, clinic, team, member }: Props & { member: Member }) {
   const { t } = useTranslation()
-  const { modules, parts, roles } = panel.overview.catalog
+  const { modules, parts, roles, permissions } = panel.overview.catalog
   const [role, setRole] = useServerDraft(member.role)
   const who = member.name || member.email
   const texts = {
@@ -127,6 +128,8 @@ function MemberCard({ panel, clinic, team, member }: Props & { member: Member })
   const partItems = parts.map((p) => ({ code: p.code, name: nameOf(parts, p.code), group: nameOf(modules, p.module), available: team.parts.includes(p.code) }))
   const given = moduleItems.filter((m) => m.available && member.modules?.includes(m.code)).length
   const ozet = member.modules === null ? texts.stateAll : given ? String(given) : texts.stateNone
+  const ozel = exceptionsText(member.exceptions, permissions)
+  const cikarSorusu = t('admin.kisi.cikarSorusu', { kisi: who }) + (ozel && ` ${t('admin.kisi.cikarOzelIzin', { izinler: ozel })}`)
   const person = { p_clinic: clinic.id, p_user: member.user_id }
   return (
     <details className="group border-t border-border" data-testid={`kisi-${member.user_id}`}>
@@ -161,7 +164,7 @@ function MemberCard({ panel, clinic, team, member }: Props & { member: Member })
             onSave={(list) => void panel.run('admin_team_set_parts', { ...person, p_parts: list }, `${who}, ${t('admin.kisi.analizleri')}`)}
           />
           <ConfirmButton
-            panel={panel} label={t('admin.kisi.cikar')} name={who} question={t('admin.kisi.cikarSorusu', { kisi: who })}
+            panel={panel} label={t('admin.kisi.cikar')} name={who} question={cikarSorusu}
             onConfirm={() => void panel.run('admin_team_remove', person, who)}
           />
         </div>

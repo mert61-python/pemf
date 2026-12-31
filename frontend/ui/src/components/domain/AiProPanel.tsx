@@ -54,6 +54,8 @@ import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
 import { isCalibrationBlock, isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
 import { isPreparationOf, ownsPreparation, preparationIdentity, type PreparationOwner, sameProfile, type StopIdentity, stopIdentityOf, withModel } from "@/components/domain/aipro/preparationIdentity";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
+import { aiProAsk } from "@/utils/lockReason";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { useHeldAfterPress } from "@/hooks/useTapGuard";
@@ -355,7 +357,7 @@ interface AiProStatus {
   subjectLabel?: string;
   /** Özne kadrajda mı (kedi hattındaki `catDetected`in model-bağımsız adı). */
   subjectDetected?: boolean;
-  /** Araştırma modelleriyle SÜRÜŞ açık mı (`PEMF_ARASTIRMA_AIPRO`). Alan yoksa bilinmiyor. */
+  /** Araştırma modelleriyle SÜRÜŞ açık mı (`PEMF_PETRI_AIPRO_SURUS`). Alan yoksa bilinmiyor. */
   arastirmaAiProAcik?: boolean;
   /** FANTOM AI Pro sürüşü açık mı (FK1b · Y422: üründe AÇIK, bayrak yok — yeni backend hep true). Alan yoksa (eski backend) `arastirmaAiProAcik`. */
   arastirmaAiProFantomAcik?: boolean;
@@ -556,7 +558,7 @@ export function AiProPanel({
   /** T3 · Y189: backend'in ETKİN kipi (rozet bunu gösterir — panelin seçimi değil, sürülen kip). */
   const [sunucuKosulsuz, setSunucuKosulsuz] = useState(false);
   const [ozneVar, setOzneVar] = useState(false);
-  /** `PEMF_ARASTIRMA_AIPRO`: null = bilinmiyor (alan yok / durum okunamadı). */
+  /** `PEMF_PETRI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı). */
   const [arastirmaAcik, setArastirmaAcik] = useState<boolean | null>(null);
   /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
@@ -2009,6 +2011,10 @@ export function AiProPanel({
    *  kart yoklaması `fantomEksik`'i sonradan getirse de durdurulabilir). Çalışırken "Durdur" da kilitlenmez: `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür (GI3 GB-B5 · D1.82 — idempotent STOP). */
   const hazirlikCikisi = hazirlik && !running;
+  /** Y839: yalnız YENİ başlatmanın kilidi (hedef + rol). Durdur, «Hazırlığı durdur», Sürdür ve süren seansın düğmeleri buna bağlanmaz. */
+  const lockOf = useLock();
+  const accessLock = lockOf({ ...(hedefModeli ? aiProAsk(hedefModeli) : null), permission: "aipro.start" });
+  const modelLocks = Object.fromEntries(secilebilirModeller.map((m) => [m, lockOf(aiProAsk(m))]));
   const ornekSozluk = profilSozlugu({ researcher: arastirmaKipi }); // UX-036
   const baslatKapaliNedeni = arastirmaMobilKapali
     ? t("ai.pro.baslatKapali.mobil")
@@ -2108,6 +2114,7 @@ export function AiProPanel({
     kilitli: modelKilitli,
     kilitNedeni: t("ai.pro.modelKilitli"),
     kurulum,
+    locks: modelLocks,
     arastirmaAcik,
     fantomAcik,
   };
@@ -2479,6 +2486,7 @@ export function AiProPanel({
           }
           disabled={baslatKapali || isaretDenetleniyor}
           loading={busy}
+          locked={accessLock}
           onPress={start}
         />
       )}
@@ -2489,10 +2497,10 @@ export function AiProPanel({
    *  yazmak "düğme bozuk" izlenimi verirdi. */
   const startNotes = running ? null : (
     <>
-      {baslatKapali ? (
+      {baslatKapali || accessLock ? (
         <View style={s.lockRow}>
           <Lock color={colors.textSecondary} size={s.smallIcon.width} />
-          <Text style={s.lockText}>{baslatKapaliNedeni}</Text>
+          <Text style={s.lockText}>{accessLock?.text ?? baslatKapaliNedeni}</Text>
         </View>
       ) : null}
       {/* UX-046: kalibrasyon yoksa nedeni ÖNCEDEN söylenir (başlatma kapatılmaz — "kalibre etmeden devam" kararı UX-095 / Servis; sunucu
@@ -2696,7 +2704,7 @@ export function AiProPanel({
         }
         busy={approvalBusy}
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
-        latchReason={startLock ?? undefined}
+        latchReason={startLock ?? accessLock?.text}
         onApprove={approveAndStart}
         onReject={rejectProposal}
         onDismiss={() => {

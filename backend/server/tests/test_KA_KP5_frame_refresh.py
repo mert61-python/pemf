@@ -136,7 +136,7 @@ def test_KRITIK_dogrula_karesi_IZGARADAN_ONCE_isaret_pozunu_tazeler_ozeti_doner(
     from pemf_backend.api import api_server as apis
     from pemf_backend.cabin import cabin_marker_pos as kik
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: False)
     kk = _kk()

@@ -21,6 +21,7 @@
     "aciklama": "Çağrı 14 gün geçerlidir; kişi bu adresle girince kabul eder. E-posta gönderilmez, siz haber verin.",
     "baslik": "Kişi çağır",
     "bekleyen": "Bekleyen çağrılar",
+    "cagiran": "Çağıran: {{kisi}}",
     "eposta": "E-posta adresi",
     "geriAl": "Çağrıyı geri al",
     "gonder": "Çağır",
@@ -83,6 +84,7 @@
     "modulAcik": "açık, {{tarih}}",
     "modulKapali": "kapalı",
     "moduller": "modüller: {{deger}}",
+    "ozelIzinler": "kişiye özel izinler: {{deger}}",
     "panel": "SQL Editor",
     "reddedildi": "Reddedildi: {{neden}}",
     "rolunki": "rolündeki",
@@ -100,7 +102,8 @@
     "aciklama": "Kişi yalnız hem klinikte açık hem de kendisine verilmiş olanı kullanır.",
     "analizleri": "Analizleri",
     "cikar": "Klinikten çıkar",
-    "cikarSorusu": "{{kisi}} klinikten çıkarılsın mı? Hesabı ve kayıtları silinmez; kliniğin modüllerini kullanamaz.",
+    "cikarOzelIzin": "Kişiye özel izinleri de silinir ({{izinler}}); yeniden çağrılırsa rolünün izinleriyle başlar.",
+    "cikarSorusu": "{{kisi}} klinikten çıkarılsın mı? Hesabı ve kayıtları silinmez; kliniğin modüllerini kullanamaz. Gönderdiği bekleyen çağrılar geri alınır.",
     "hicbiri": "Hiçbiri",
     "hicbiriniVerme": "Hiçbirini verme",
     "izinAc": "Bu kişide aç",
@@ -145,7 +148,8 @@
     "yonetici": "Yöneticisinin e-posta adresi",
     "yoneticiNotu": "Bu adresle hesap varsa kişi hemen yönetici olur. Yoksa 14 gün geçerli bir çağrı bekler; hesap açıp girince kabul eder. E-posta gönderilmez, siz haber verin.",
     "yoneticiler": "Yönetici: {{liste}}",
-    "yoneticisiz": "Yönetici yok (çağrı bekliyor olabilir)"
+    "yoneticisiz": "Yönetici yok (çağrı bekliyor olabilir)",
+    "zatenVar": "Bu kişinin zaten bir kliniği var. Yenisini kurmayın: aşağıda e-postasıyla arayıp adını değiştirin. Listede çıkmıyorsa başka bir klinikte çalışıyordur; önce oradan çıkarılmalı."
   },
   "liste": {
     "kaydedilmedi": "Kaydedilmedi",
@@ -167,7 +171,8 @@
     "analizYok": "Böyle bir analiz yok.",
     "bilinmiyor": "İstek kabul edilmedi (kod {{kod}}).",
     "bulunamadi": "Kayıt bulunamadı; bu sırada silinmiş olabilir.",
-    "cagriBitti": "Çağrının süresi dolmuş. Yeniden çağırın.",
+    "cagriBitti": "Çağrı artık geçerli değil: süresi dolmuş ya da çağıran kişi kliniği artık yönetmiyor. Yeniden çağırın.",
+    "cokCagri": "Bu klinikte 50 bekleyen çağrı var, yenisi yazılamaz. Önce gereksiz olanları geri alın.",
     "gecersiz": "Yazılan değer geçerli değil. E-posta adresini, adı ya da tarihi kontrol edin (tarih geçmişte olamaz).",
     "girisYok": "Oturumunuz kapanmış. Yeniden giriş yapın.",
     "izinYok": "Böyle bir izin yok.",
@@ -181,8 +186,12 @@
     "zatenUye": "Bu kişi zaten bir klinikte çalışıyor."
   },
   "rol": {
-    "aciklama": "İşaretli kutu, o rolün izni olduğunu gösterir. Değişiklik bütün klinikleri etkiler ve hemen kaydedilir.",
-    "izin": "İzin"
+    "aciklama": "İşaretli kutu, o rolün izni olduğunu gösterir. Değişiklik bütün klinikleri etkiler; kutuya basınca önce sorulur.",
+    "izin": "İzin",
+    "kaldir": "İzni kaldır",
+    "kaldirSorusu": "{{rol}} rolünden «{{izin}}» izni kaldırılsın mı? Bütün kliniklerde bu roldeki herkes için geçerli olur.",
+    "ver": "İzni ver",
+    "verSorusu": "{{rol}} rolüne «{{izin}}» izni verilsin mi? Bütün kliniklerde bu roldeki herkes için geçerli olur."
   },
   "secici": {
     "kapali": "{{ad}} (kapalı)",

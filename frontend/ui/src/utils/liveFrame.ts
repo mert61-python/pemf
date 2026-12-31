@@ -9,6 +9,7 @@
  * (2) uyarlamalı aralık — önceki analiz bitince, başlangıçlar arası en az `CANLI_ASGARI_ARALIK_MS` (hızlı makinede ~1/sn, yavaşta
  * kendi hızında; kuyruk birikmez). Kural arayüzde UYDURULMAZ: "bulunamadı" ve ret metinleri backend yanıtından gelir.
  */
+import { THERMAL_MISMATCH_CODE } from "@/services/apiErrors";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
 import i18n from "i18next";
 
@@ -65,9 +66,10 @@ export function canliSonrakiBekleme(gecenMs: number, aralikMs: number = CANLI_AS
   return Math.max(CANLI_ASGARI_BEKLEME_MS, aralik - Math.max(0, gecenMs));
 }
 
-/** Son canlı karenin durumu (ekranda sürekli gösterilir). `endpoint`: "/vision/landmark" | "/vision/segmentation" | … */
+/** Son canlı karenin durumu (ekranda sürekli gösterilir). `endpoint`: "/vision/landmark" | "/vision/segmentation" | … `kod`: sunucunun makine kodu
+ *  (`reasonCode`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function canliKareDurumu(endpoint: string, ok: boolean, httpDurum: number, data: any): CanliDurum {
+export function canliKareDurumu(endpoint: string, ok: boolean, httpDurum: number, data: any, kod: string | null = null): CanliDurum {
   // T3 · Y190e: petri / fantom "tespit yok" (200 + `no_detection`) istek başarılı, hedef yok → sonuçsuz (dakika sayılmaz).
   if (ok && data?.status === "no_detection") {
     return { tur: "bulunamadi", metin: i18n.t("ai.canli.durum.tespitYok") };
@@ -89,7 +91,7 @@ export function canliKareDurumu(endpoint: string, ok: boolean, httpDurum: number
     return { tur: "sonuc", metin: i18n.t("ai.canli.durum.analizEdildi") };
   }
   const detay = aiDetayCumlesi(data?.detail, i18n.t("ai.canli.sunucuYaniti", { httpDurum }));
-  if (endpoint === "/vision/thermal" && httpDurum === 422 && (detay.includes(TERMAL_UYUMSUZ_IZI) || detay.includes(TERMAL_UYUMSUZ_IZI_EN))) {
+  if (endpoint === "/vision/thermal" && httpDurum === 422 && (kod === THERMAL_MISMATCH_CODE || detay.includes(TERMAL_UYUMSUZ_IZI) || detay.includes(TERMAL_UYUMSUZ_IZI_EN))) {
     return { tur: "red", metin: i18n.t("ai.canli.durum.termalYok", { detay }) };
   }
   return { tur: "red", metin: i18n.t("ai.canli.durum.analizEdilemedi", { detay }) };

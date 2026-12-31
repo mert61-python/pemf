@@ -1,8 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /** Kedim'in üç sorusu, hayvan seçiliyken (tasarım s. 111, telefon s. 153): geniş ekranda soru cümlesi, telefonda simge + tek sözcük. */
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { LucideIcon } from "lucide-react-native";
+import { Lock, type LucideIcon } from "lucide-react-native";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -13,6 +14,8 @@ export interface QuestionItem<K extends string> {
   /** Telefonda yazan kısa ad; ekran okuyucu yine soruyu okur. */
   shortLabel: string;
   icon: LucideIcon;
+  /** Bu hesapta kapalı: gri + kilit simgesi. Soru yine açılır; eski sonuçlar ve kapalı olma nedeni içindedir. */
+  locked?: LockedItem | null;
   testID?: string;
 }
 
@@ -27,8 +30,9 @@ export function QuestionCards<K extends string>({ items, value, onChange, label,
   const compact = phone || contentWidth < CARD_MIN * items.length;
   return (
     <View style={compact ? s.bar : s.row} accessibilityRole="tablist" accessibilityLabel={label} testID={testID}>
-      {items.map(({ key, label: question, shortLabel, icon: Icon, testID: id }) => {
+      {items.map(({ key, label: question, shortLabel, icon, locked, testID: id }) => {
         const selected = key === value;
+        const Icon = locked ? Lock : icon;
         return (
           <Pressable
             key={key}
@@ -36,11 +40,12 @@ export function QuestionCards<K extends string>({ items, value, onChange, label,
             onPress={() => onChange(key)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={question}
+            accessibilityLabel={locked ? locked.named(question) : question}
+            accessibilityHint={locked?.text}
             testID={id}
           >
-            <Icon color={selected ? colors.accent : colors.textSecondary} size={compact ? s.tabIcon.width : s.icon.width} />
-            <Text style={compact ? s.tabText : s.cardText}>{compact ? shortLabel : question}</Text>
+            <Icon color={locked ? colors.textTertiary : selected ? colors.accent : colors.textSecondary} size={compact ? s.tabIcon.width : s.icon.width} />
+            <Text style={[compact ? s.tabText : s.cardText, locked && s.lockedText]}>{compact ? shortLabel : question}</Text>
           </Pressable>
         );
       })}
@@ -72,4 +77,5 @@ const createStyles = (d: Design) =>
     tabSelected: { backgroundColor: colors.surfaceSelected },
     tabIcon: { width: d.control.icon + 2 },
     tabText: { color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
+    lockedText: { color: colors.textSecondary },
   });

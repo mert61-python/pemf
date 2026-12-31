@@ -204,7 +204,7 @@ it("TE-14 (i): apiGet — son ret ağa çıkmadan YİNELENİR (durum + gerekçe 
   expect(await getir("/operators")).toBe("YEDEK");
   expect(say("/api/operators", 0)).toBe(1);
   expect(h2.mock.calls).toEqual(h1.mock.calls);
-  expect(h2).toHaveBeenCalledWith(401, "Bu cihaz eşleştirilmemiş", expect.objectContaining({ kod: ESLESMEMIS_KODU }));
+  expect(h2).toHaveBeenCalledWith(401, "Bu cihaz eşleştirilmemiş", expect.objectContaining({ kod: ESLESMEMIS_KODU }), expect.objectContaining({ kind: "unpaired" }));
   await getir("/patients");
   expect(say("/api/patients", 0)).toBe(1);
   await act(async () => { jest.advanceTimersByTime(ESLESMEMIS_TEKRAR_MS); });

@@ -25,6 +25,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
+import type { ApiOpts } from "@/services/apiClient";
+import { refuse } from "@/services/__tests__/httpRefusal";
 import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
 import { tarihSaatMetni } from "@/utils/dateFormat";
 import { ARASTIRMA, SAHIP, VET, type Kip } from "./patientScreenRig";
@@ -209,8 +211,8 @@ describe("DS-08 — seçili analizler tek istekle silinir", () => {
 
   it("KRİTİK: sunucu reddederse nedeni yazar; liste yeniden okunur, kayıtlar yerinde", async () => {
     const u = await ekran([kayit(1), kayit(2)]);
-    mockApiPost.mockImplementation(async (_y: string, _g: unknown, fb: unknown, o: { onHttpError: (s: number, d?: string) => void }) => {
-      o.onHttpError(500, "Seçilen kayıtlar silinemedi; hiçbiri silinmedi.");
+    mockApiPost.mockImplementation(async (_y: string, _g: unknown, fb: unknown, o: Parameters<typeof refuse>[0]) => {
+      refuse(o, 500, "Seçilen kayıtlar silinemedi; hiçbiri silinmedi.");
       return fb;
     });
     await sec(u);
@@ -224,8 +226,8 @@ describe("DS-08 — seçili analizler tek istekle silinir", () => {
 
   it.each([["yanıt yok", null], ["nedensiz ret", 502]])("KRİTİK (%s): silinip silinmediği bilinmez → liste cihazdan yeniden okunur, 'silinemedi' denmez", async (_ad, durum) => {
     const u = await ekran([kayit(1), kayit(2)]);
-    mockApiPost.mockImplementation(async (_y: string, _g: unknown, fb: unknown, o: { onHttpError: (s: number, d?: string) => void }) => {
-      if (durum) o.onHttpError(durum);
+    mockApiPost.mockImplementation(async (_y: string, _g: unknown, fb: unknown, o: Parameters<typeof refuse>[0]) => {
+      if (durum) refuse(o, durum);
       mockVeri = [kayit(2)]; // sunucu 1'i silmişti, yanıtı yolda kayboldu
       return fb;
     });
@@ -238,11 +240,11 @@ describe("DS-08 — seçili analizler tek istekle silinir", () => {
 });
 
 describe("H4-B.2 — bilgisayar henüz 2.4.3: toplu silme ucu yok", () => {
-  type Opts = { silent?: boolean; onHttpError: (s: number, d?: string) => void };
+  type Opts = Pick<ApiOpts, "silent" | "onHttpError">;
   /** Uç yokken çerçevenin kendi yanıtı; tek kayıt ucu `answer`a göre davranır. */
   const oldServer = (missing: [number, string], answer: (id: number, o: Opts) => unknown = () => ({ status: "success" })) =>
     mockApiPost.mockImplementation(async (yol: string, g: { id: number }, fb: unknown, o: Opts) => {
-      if (yol === "/ai/log/delete_bulk") { o.onHttpError(...missing); return fb; }
+      if (yol === "/ai/log/delete_bulk") { refuse(o, ...missing); return fb; }
       return answer(g.id, o) ?? fb;
     });
   const single = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log/delete");
@@ -262,7 +264,7 @@ describe("H4-B.2 — bilgisayar henüz 2.4.3: toplu silme ucu yok", () => {
 
   it("KRİTİK: biri reddedilirse öteki yine silinir, kaçının silindiği yazar", async () => {
     const u = await ekran([kayit(1), kayit(2), kayit(3)]);
-    oldServer([405, "Method Not Allowed"], (id, o) => { if (id === 2) { o.onHttpError(404, "Kayıt bulunamadı."); return null; } return { status: "success" }; });
+    oldServer([405, "Method Not Allowed"], (id, o) => { if (id === 2) { refuse(o, 404, "Kayıt bulunamadı."); return null; } return { status: "success" }; });
     await deleteAll(u);
     expect(single()).toHaveLength(3);
     expect(u.queryByText("özet-2")).not.toBeNull();
@@ -281,7 +283,7 @@ describe("H4-B.2 — bilgisayar henüz 2.4.3: toplu silme ucu yok", () => {
 
   it("hiçbiri silinmediyse sunucunun nedeni yazar, liste yeniden okunur", async () => {
     const u = await ekran([kayit(1)]);
-    oldServer([405, "Method Not Allowed"], (_id, o) => { o.onHttpError(428, "Önce operatör seçin."); return null; });
+    oldServer([405, "Method Not Allowed"], (_id, o) => { refuse(o, 428, "Önce operatör seçin."); return null; });
     await bas(u, "ai-secim-kipi");
     await bas(u, "ai-secim-cubugu-tumunu");
     const once = okuma();

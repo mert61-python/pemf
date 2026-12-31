@@ -46,7 +46,7 @@ import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
-import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
+import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRecord, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
 import { CoilTable } from "@/components/domain/CoilTable";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -57,6 +57,8 @@ import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
 import { modelleriAl } from "@/components/domain/aiProProfiles";
+import { useLock } from "@/hooks/useLock";
+import { aiProAsk } from "@/utils/lockReason";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { sessionPerson, sessionPersonLine } from "@/utils/reportIdentity";
 import { EFieldBar } from "@/components/domain/EFieldBar";
@@ -148,7 +150,7 @@ export function ControlScreen() {
   const design = useDesign();
   const styles = useDesignStyles(createStyles);
   const { contentWidth, height: pencereBoyu, isLandscapePhone } = useResponsive();
-  const { snapshot, telemetryStale, wsConnected, haveRealData, donanimBelirsiz, tanitimAcik } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected, haveRealData, donanimBelirsiz, tanitimAcik, aiVisionFresh } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
@@ -199,21 +201,38 @@ export function ControlScreen() {
   const { userMode } = useUserMode();
   /** DS-07: seans kaydına yazılacak ad (hayvan sahibinde boş) — Başlat'ın yanında yazar, seansla ve AI Pro onayıyla gider. */
   const seansiYapan = sessionPerson(userMode, session?.profile, etkinHekim);
-  const [activeTab, setActiveTab] = useState<TabKey>(() =>
-    kontrolHafizasi ? kontrolHafizasi.current.sekme ?? (userMode === "researcher" ? "aipro" : "automatic") : "manual");
-  const sekmeSec = useCallback((sekme: TabKey) => {
-    setActiveTab(sekme);
-    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", sekme);
-  }, [kontrolHafizasi]);
-  // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
-  const [hastaIstendi, setHastaIstendi] = useState(false);
-  // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
-  const [etkinModul, setEtkinModul] = useState<string | null>(null);
   // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfiles.MODELLER_PROFILE_GORE`
   // (sahip kararı #13: kedi araştırmacıda, fantom/petri veterinerde HİÇ görünmez).
   // ⚠️ Bazı testler `useUserMode`u yalnız `{ userMode }` ile mock'lar; liste bilinmeyen profilde
   // kediye düşer → ESKİ veteriner davranışı korunur.
   const aiProModelleri = modelleriAl(userMode);
+  // Y839: hedeflerinin HEPSİ kapalıysa AI Pro sekmesi kilitlidir (biri açıksa kilit o hedefin kartındadır). Süren iş kilide bağlanmaz: seans
+  // varken, hazırlık sürerken (görüntüsü geliyorsa başka cihazdan başlatılmıştır) ya da canlı durum henüz gelmemişken sekme açılır. Açık sekme
+  // sonradan gelen kilitle SÖKÜLMEZ (içinde Durdur var);
+  // içindeki Başlat kilitlenir.
+  const lockOf = useLock();
+  const aiProKilitleri = aiProModelleri.map((m) => lockOf(aiProAsk(m)));
+  const aiProKilidi = aiProKilitleri.every(Boolean) ? aiProKilitleri[0] : null;
+  const aiProSurebilir = () => wsSeans !== null || aiVisionFresh || !haveRealData || !!kontrolHafizasi?.current.aiPro?.suren;
+  const [istenenSekme] = useState<TabKey>(() =>
+    kontrolHafizasi ? kontrolHafizasi.current.sekme ?? (userMode === "researcher" ? "aipro" : "automatic") : "manual");
+  const [kapaliIstek] = useState(() => (istenenSekme === "aipro" && !aiProSurebilir() ? aiProKilidi : null));
+  const [activeTab, setActiveTab] = useState<TabKey>(kapaliIstek ? "automatic" : istenenSekme);
+  useEffect(() => {
+    if (!kapaliIstek || kontrolHafizasi?.current.sekme !== "aipro") return; // araştırmanın varsayılan sekmesi istenmiş sayılmaz: sessiz
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "automatic");
+    kapaliIstek.explain();
+  }, [kapaliIstek, kontrolHafizasi]);
+  const sekmeSec = (sekme: TabKey) => {
+    if (sekme === "aipro" && aiProKilidi && activeTab !== "aipro" && !aiProSurebilir()) return aiProKilidi.explain();
+    setActiveTab(sekme);
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", sekme);
+  };
+  const seansKilidi = lockOf({ module: "seans", permission: "session.start" }); // yalnız başlatan düğmelerde; Durdur ve Uygula'da değil
+  // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
+  const [hastaIstendi, setHastaIstendi] = useState(false);
+  // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
+  const [etkinModul, setEtkinModul] = useState<string | null>(null);
 
   // ── Otomatik Mod state ─────────────────────────────────────────────────
   // INC-B-40 (1) (Y701 · Y469 "hasta seçimi değerleri silmemeli"): hedef + doz + kaynak satırı Kontrol belleğinden (Manuel'in eşi).
@@ -1098,6 +1117,13 @@ export function ControlScreen() {
   const hedefYok = autoTarget === "";
   /** `requirePatient` ile AYNI ölçüt: hangi hayvana yapıldığı bilinmeyen seans başlamaz. */
   const hastaYok = !(selectedPatient?.id || patientName.trim());
+  /** Y844: kartın kendi Başlat'ı seans açmaz; sürüş hastanın geçmişine yine de yazılır, hasta yoksa kart bunu söyler. */
+  const coilRecord: CoilRecord = {
+    fields: hastaYok ? null : {
+      patient_id: selectedPatient?.id ?? "", patient_name: patientName, operator_name: seansiYapan, operator_email: operatorEmail,
+    },
+    missingText: arastirma ? t("kontrol.panel.kayitsizOrnek") : t("kontrol.panel.kayitsizHasta"),
+  };
   const kabinIcerigi = hastaYok ? undefined : cabinContent(arastirma, selectedPatient?.species || snapshot.patient?.species);
   const bagliBobinler = baglantiYok ? [] : gorunur.filter(isCoilConnected).map((c) => c.id);
   const dozMetni = hedefYok || dozBos || autoLoading || elleDozBekliyor ? ""
@@ -1220,6 +1246,7 @@ export function ControlScreen() {
         label={t("kontrol.ekran.otomatikBaslat")}
         onPress={handleStartAuto}
         disabled={loading || baslatKapali || hastaYok || autoLoading || elleDozBekliyor || dozBos}
+        locked={seansKilidi}
         testID="kontrol-otomatik-baslat"
       />
     </View>
@@ -1311,6 +1338,7 @@ export function ControlScreen() {
             onDegerler={panelDegeriniKaydet}
             onBaslatmaUcusta={bobinUcusu}
             baslangicAl={kartBaslangici}
+            record={coilRecord}
             magneticMt={coil.magneticMt}
             currentA={coil.currentA}
             akimOlcumu={akimOlcumuAcik(snapshot)}
@@ -1352,12 +1380,12 @@ export function ControlScreen() {
               <View style={styles.start} testID="kontrol-baslat-satiri">
                 <View style={styles.action} testID="kontrol-baslat-hucre">
                   <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baslatKapali}
-                    testID="kontrol-toplu-baslat" />
+                    locked={seansKilidi} testID="kontrol-toplu-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
                 </View>
                 <View style={styles.action} testID="kontrol-baslat-hucre">
                   <Button block variant="secondary" size="lg" icon={<SlidersVertical />} label={t("kontrol.ekran.bobinAyarlariylaBaslat")} onPress={handleStartBobin}
-                    disabled={loading || baslatKapali} testID="kontrol-bobin-ayarlariyla-baslat" />
+                    disabled={loading || baslatKapali} locked={seansKilidi} testID="kontrol-bobin-ayarlariyla-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
                 </View>
               </View>
@@ -1576,7 +1604,7 @@ export function ControlScreen() {
             { key: "automatic", label: t("kontrol.sekme.hazirAyar"), shortLabel: t("kontrol.sekme.hazirAyarKisa"), icon: <BookOpen />, testID: "kontrol-sekme-automatic" },
             { key: "manual", label: t("kontrol.sekme.manuel"), icon: <SlidersHorizontal />, testID: "kontrol-sekme-manual" },
             { key: "sablon", label: t("kontrol.sekme.kayitliAyarim"), shortLabel: t("kontrol.sekme.kayitliKisa"), icon: <Star />, testID: "kontrol-sekme-sablon" },
-            { key: "aipro", label: t("kontrol.sekme.aiPro"), icon: <Focus />, testID: "kontrol-sekme-aipro" },
+            { key: "aipro", label: t("kontrol.sekme.aiPro"), icon: <Focus />, locked: activeTab === "aipro" || wsSeans !== null || aiVisionFresh ? null : aiProKilidi, opens: true, testID: "kontrol-sekme-aipro" },
           ]} />
         )}
       >

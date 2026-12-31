@@ -103,7 +103,7 @@ def o(monkeypatch, tmp_path):
     fantom = _sahte_sinif(hedef.FantomSaglayici)()
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", petri)
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", fantom)
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "0")  # kapalı kol (Y805: ürün varsayılanı açık)
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "0")  # kapalı kol (Y805: ürün varsayılanı açık)
     monkeypatch.delenv("PEMF_ARASTIRMA_AIPRO_FANTOM", raising=False)
     ns.petri, ns.fantom = petri, fantom
     try:
@@ -147,7 +147,7 @@ ENGELLI = ("control_cancer_missed: x", "oblique_view: y", "kuyu_skor_esigi: z")
 
 
 def test_KARSIT_kosulsuz_petri_bayrak_ACIK_engelli_sonuc_SURER(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI, method="scale")  # yöntem tavanı 0,25 < MIN_GUVEN
     r = _muhurlu_baslat(o, "petri", kosulsuz=True)
     assert r.status_code == 200, r.text[:300]
@@ -157,7 +157,7 @@ def test_KARSIT_kosulsuz_petri_bayrak_ACIK_engelli_sonuc_SURER(o, monkeypatch):
 
 
 def test_kosullu_muhur_ayni_sonuc_SURMEZ(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI, method="scale")
     r = _muhurlu_baslat(o, "petri", kosulsuz=False)
     assert r.status_code == 200, r.text[:300]
@@ -169,7 +169,7 @@ def test_kosullu_muhur_ayni_sonuc_SURMEZ(o, monkeypatch):
 def test_start_GOVDEDEKI_kosulsuz_YOK_SAYILIR(o, monkeypatch):
     from pemf_backend.ai import ai_approval
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI, method="scale")
     rec = ai_approval.create("ai_pro", {"organ_id": 1, "duration_minutes": 5, "model": "petri"})
     ai_approval.approve(rec["id"], "hekim@test.local")
@@ -184,7 +184,7 @@ def test_start_GOVDEDEKI_kosulsuz_YOK_SAYILIR(o, monkeypatch):
 
 
 def test_kosulsuz_pemf_valid_YOK_SURMEZ(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(pemf_valid=False, warnings=ENGELLI)
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
     surdu, j = _kare_surdu_mu(o)
@@ -192,7 +192,7 @@ def test_kosulsuz_pemf_valid_YOK_SURMEZ(o, monkeypatch):
 
 
 def test_kosulsuz_basarisiz_sonuc_SURMEZ(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(success=False)
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
     surdu, _ = _kare_surdu_mu(o)
@@ -203,7 +203,7 @@ def test_kosulsuz_basarisiz_sonuc_SURMEZ(o, monkeypatch):
     "hedef", [(1.0e5, 0.0, 0.0), (float("nan"), 0.0, 0.0), (0.0, float("inf"), 0.0), (0.0, 0.0, -9000.0)]
 )
 def test_kosulsuz_kabin_DISI_ya_da_sonsuz_hedef_SURMEZ(o, monkeypatch, hedef):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.hedef = hedef
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
     surdu, _ = _kare_surdu_mu(o)
@@ -245,7 +245,7 @@ def test_kosulsuz_FANTOM_bayraksiz_pemf_valid_YOK_SURMEZ(o, monkeypatch):
 
 
 def test_kosulsuz_ACIL_DURDUR_mandali_SURUSU_ENGELLER(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI)
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
     surdu, _ = _kare_surdu_mu(o)
@@ -259,7 +259,7 @@ def test_kosulsuz_ACIL_DURDUR_mandali_SURUSU_ENGELLER(o, monkeypatch):
 
 
 def test_kosulsuz_HEDEF_KAYBINDA_STOP(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     durum = {"gecerli": True}
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI, pemf_valid=durum["gecerli"])
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
@@ -277,7 +277,7 @@ def test_kosulsuz_HEDEF_KAYBINDA_STOP(o, monkeypatch):
 def test_oneri_KIP_UYUSMAZLIGI_409_iki_yonde(o, monkeypatch):
     from pemf_backend.ai import ai_pro_target as hedef
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=())
     o.air._ai_hedef_modeli = "petri"
     o.air._ai_organ_id = 1
@@ -319,7 +319,7 @@ def _hazirlik_409_SEANS_nedeniyle(r):
 
 
 def test_hazirlik_SEANS_SURERKEN_kipi_DEGISTIREMEZ(o, monkeypatch):
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI)
     assert _muhurlu_baslat(o, "petri", kosulsuz=False).status_code == 200
     r = o.c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 1, "model": "petri", "kosulsuz": True})
@@ -336,7 +336,7 @@ def test_hazirlik_SEANS_SURERKEN_kipi_DEGISTIREMEZ(o, monkeypatch):
 def test_hazirlik_KOSULSUZ_seans_surerken_kip_MUHURDEN_kalir_ve_durdur_SIFIRLAMAZ(o, monkeypatch):
     """Ters yön (Y189: kip MÜHÜRDEN): koşulsuz mühürlü seans sürerken hazırlık isteği (kosulsuz=False) ve hazırlık durdurma
     kipi DEĞİŞTİRMEZ — önceki testteki 'durdur sıfırlamaz' denetimi koşullu seansta False→False olduğu için boş kalıyordu."""
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI)
     assert _muhurlu_baslat(o, "petri", kosulsuz=True).status_code == 200
     r = o.c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 1, "model": "petri", "kosulsuz": False})

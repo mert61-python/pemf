@@ -18,7 +18,7 @@ describe('adminCall', () => {
   })
   it('ret 200 ile gelir ve başarı SAYILMAZ; boş yanıt da', async () => {
     answers({ data: { ok: false, code: 'last_admin' }, error: null })
-    expect(await adminCall('x')).toEqual({ ok: false, noReply: false, error: TR['admin.ret.sonYonetici'] })
+    expect(await adminCall('x')).toEqual({ ok: false, noReply: false, error: TR['admin.ret.sonYonetici'], code: 'last_admin' })
     answers({ data: null, error: null })
     expect(await adminCall('x')).toMatchObject({ ok: false, noReply: false })
   })
@@ -36,6 +36,7 @@ describe('adminCall', () => {
 describe('refusalText', () => {
   it('bilinen kod kendi cümlesi, bilinmeyen kod koduyla', () => {
     expect(refusalText('self_change')).toBe(TR['admin.ret.kendisi'])
+    expect(refusalText('too_many_invites')).toBe(TR['admin.ret.cokCagri'])
     expect(refusalText('yeni_kod')).toContain('yeni_kod')
     expect(refusalText(null)).toContain('?')
   })

@@ -4,6 +4,7 @@
  * çizicinin olay kapısından, sistemin gönderdiği biçimde verilir. SAHTE: yerleşim (testID → yer) ve noktadaki öğeyi bulan yerel işlev.
  * Android bütün parmakların olayını İLK parmağın öğesine yollar (`JSTouchDispatcher`), iPhone her parmağınkini kendi öğesine. Android'de etkinlik öteki
  * parmakları ayrıca söyler (`MainActivity.dispatchTouchEvent` → `otherFinger`); iki haber ayrı yoldan gelir, sıraları kesin değildir (`activityFirst`).
+ * Açık pencere (`Modal`) ayrı sistem penceresidir (`windows`): yerler ve arama onun kabına göredir, her pencere yalnız kendi parmaklarını bildirir.
  */
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
@@ -32,13 +33,17 @@ export type Pressed = { onPress?: () => void; testID?: string; children?: unknow
 
 let rects: Record<string, Rect> = {};
 let handles: Record<string, unknown> = {};
+let owners: Record<string, string> = {};
 let dispatch: (target: unknown, type: string, payload: Payload) => void;
 const mockMeasure = (n: Node, cb: Measured) => {
   const [x, y, w, h] = rects[n.props.testID ?? ""] ?? [0, 0, 0, 0];
   cb(0, 0, w, h, x, y);
 };
+const ROOT = "kok";
+const ownerOf = (id: string) => owners[id] ?? ROOT;
 /** Üstteki öğe listede SONRA gelir. */
-const topmost = (x: number, y: number) => Object.keys(rects).reverse().find((id) => {
+const topmost = (owner: string, x: number, y: number) => Object.keys(rects).reverse().find((id) => {
+  if (ownerOf(id) !== owner) return false;
   const [l, t, w, h] = rects[id];
   return x >= l && x <= l + w && y >= t && y <= t + h;
 });
@@ -51,19 +56,26 @@ export const fabric = {
   cloneNode: (n: Node) => clone(n), cloneNodeWithNewChildren: (n: Node) => clone(n), cloneNodeWithNewProps: clone, cloneNodeWithNewChildrenAndProps: clone,
   createChildSet: () => [], appendChild: (a: Node, b: unknown) => (a.children.push(b), a), appendChildToSet: (s: unknown[], b: unknown) => void s.push(b),
   completeRoot: () => undefined, setIsJSResponder: () => undefined,
-  /** Yerel işlev verilen düğümün İÇİNDE arar: ekranın kökü verilmezse sonuç yanlış olur. */
-  findNodeAtPoint: (n: Node, x: number, y: number, cb: (hit: unknown) => void) => cb(n.props.testID !== "kok" ? null : handles[topmost(x, y) ?? ""] ?? null),
+  /** Yerel işlev verilen düğümün İÇİNDE arar: ekranın kökü ya da pencerenin kabı verilmezse sonuç yanlış olur. */
+  findNodeAtPoint: (n: Node, x: number, y: number, cb: (hit: unknown) => void) => {
+    const owner = n.props.testID ?? "";
+    cb([ROOT, ...Object.values(owners)].includes(owner) ? handles[topmost(owner, x, y) ?? ""] ?? null : null);
+  },
   registerEventHandler: (f: typeof dispatch) => { dispatch = f; },
   unstable_DefaultEventPriority: 32, unstable_getCurrentEventPriority: () => 32,
 };
 
-/** `layout`: testID → [sol, üst, en, boy], üstte olan sonda. Ayar, React Native yüklenmeden önce verilir (telefonda sırayı `metro.config.js` kurar). */
-export async function draw(os: "android" | "ios", layout: Record<string, Rect>, screen: (rn: RN, h: typeof import("react").createElement) => ReactElement, activityFirst = true) {
+/**
+ * `layout`: testID → [sol, üst, en, boy], üstte olan sonda. `windows`: açık penceredeki öğe → pencerenin kabı (yazılmayan ekrandadır).
+ * Ayar, React Native yüklenmeden önce verilir (telefonda sırayı `metro.config.js` kurar).
+ */
+export async function draw(os: "android" | "ios", layout: Record<string, Rect>, screen: (rn: RN, h: typeof import("react").createElement) => ReactElement, activityFirst = true, windows: Record<string, string> = {}) {
   jest.resetModules();
   (globalThis as { nativeFabricUIManager?: object }).nativeFabricUIManager = fabric;
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
   rects = layout;
   handles = {};
+  owners = windows;
   require("@/touchDispatch");
   const { createElement, useEffect } = require("react") as typeof import("react");
   const rn = require("react-native") as RN;
@@ -78,53 +90,68 @@ export async function draw(os: "android" | "ios", layout: Record<string, Rect>, 
   const render = (e: ReactElement) => new Promise<void>((done) => Fabric.render(createElement(Drawn, { done }, e), 11, null, true));
   await render(App);
   let now = 1000;
-  let first = "";
-  let gesture = 0;
-  let scrolling = false;
+  const gestures: Record<string, { first: string; id: number; scrolling: boolean }> = {}; // her pencerenin kendi hareketi
   const down: (Finger & { own: string })[] = [];
+  const peers = (own: string) => down.filter((x) => ownerOf(x.own) === ownerOf(own));
+  let late: (() => void)[] | null = null;
   const centre = (id: string): [number, number] => [rects[id][0] + rects[id][2] / 2, rects[id][1] + rects[id][3] / 2];
   const send = (type: string, f: Finger & { own: string }, isDown: boolean) => {
+    const touches = peers(f.own);
+    const { first, id: gesture, scrolling } = gestures[ownerOf(f.own)];
     const tell = () => {
-      if (os === "android" && (!isDown || down.length > 1)) rn.DeviceEventEmitter.emit("otherFinger", { gesture, id: f.identifier, x: f.pageX, y: f.pageY, down: isDown });
+      if (os === "android" && (!isDown || touches.length > 1)) rn.DeviceEventEmitter.emit("otherFinger", { gesture, id: f.identifier, at: f.timestamp, x: f.pageX, y: f.pageY, down: isDown });
     };
-    if (activityFirst) tell();
-    if (os === "ios" || !scrolling) dispatch(handles[os === "android" ? first : f.own], type, { ...f, touches: [...down], changedTouches: [f], targetTouches: [] });
-    if (!activityFirst) tell();
+    const report = () => {
+      if (os === "ios" || !scrolling) dispatch(handles[os === "android" ? first : f.own], type, { ...f, touches, changedTouches: [f], targetTouches: [] });
+    };
+    const [soon, after] = activityFirst ? [tell, report] : [report, tell];
+    soon();
+    if (late) late.push(after);
+    else after();
   };
   /** Android bütün parmakları birden iptal eder; iPhone tek parmağı da edebilir (`id`). */
   const cancel = (id?: number) => {
     const gone = id === undefined ? [...down] : down.filter((x) => x.identifier === id);
     const touches = down.filter((x) => !gone.includes(x));
-    dispatch(handles[os === "android" ? first : gone[0].own], "topTouchCancel", { ...gone[0], touches, changedTouches: gone, targetTouches: [] });
+    const report = () => dispatch(handles[os === "android" ? gestures[ownerOf(gone[0].own)].first : gone[0].own], "topTouchCancel", { ...gone[0], touches, changedTouches: gone, targetTouches: [] });
+    if (late && activityFirst) late.push(report);
+    else report();
     return gone;
+  };
+  /** `at`: basılan yer; `own`: iPhone'da parmağın öğesi (örtü ya da pencere altındaki yere basılıyorsa farklıdır). */
+  const press = (id: number, at: string, own = at) => {
+    const [pageX, pageY] = centre(at);
+    const f = { identifier: id, target: 100 + id, pageX, pageY, timestamp: (now += 200), own };
+    if (peers(own).length === 0) gestures[ownerOf(own)] = { first: own, id: now, scrolling: false };
+    down.push(f);
+    send("topTouchStart", f, true);
+  };
+  /** `at`: parmak başka yerde kalkıyorsa orası; `by`: indiği yerden ne kadar oynadığı (dp). */
+  const lift = (id: number, at?: string, by: readonly [number, number] = [0, 0]) => {
+    const [f] = down.splice(down.findIndex((x) => x.identifier === id), 1);
+    const [x, y] = at ? centre(at) : [f.pageX, f.pageY];
+    send("topTouchEnd", { ...f, pageX: x + by[0], pageY: y + by[1], timestamp: (now += 80) }, false);
+  };
+  /** Parmaklar basılıyken sayfa kaymaya başladı: Android'de React Native hepsini iptal eder, hareket bitene dek hiçbir parmağı bildirmez. */
+  const scroll = () => {
+    if (os === "android") cancel();
+    for (const g of Object.values(gestures)) g.scrolling = true;
   };
   return {
     render,
-    /** `at`: basılan yer; `own`: iPhone'da parmağın öğesi (örtü ya da pencere altındaki yere basılıyorsa farklıdır). */
-    press: (id: number, at: string, own = at) => {
-      const [pageX, pageY] = centre(at);
-      const f = { identifier: id, target: 100 + id, pageX, pageY, timestamp: (now += 200), own };
-      if (down.length === 0) {
-        first = own;
-        gesture = now;
-        scrolling = false;
-      }
-      down.push(f);
-      send("topTouchStart", f, true);
-    },
-    /** `at`: parmak başka yerde kalkıyorsa orası. */
-    lift: (id: number, at?: string) => {
-      const [f] = down.splice(down.findIndex((x) => x.identifier === id), 1);
-      const [pageX, pageY] = at ? centre(at) : [f.pageX, f.pageY];
-      send("topTouchEnd", { ...f, pageX, pageY, timestamp: (now += 80) }, false);
+    press,
+    lift,
+    scroll,
+    /** Bir ekran karesinde olanlar: iki yoldan önce gelenin haberlerinin hepsi, ötekininkilerden önce işlenir. */
+    inOneFrame: (what: () => void) => {
+      const queue: (() => void)[] = [];
+      late = queue;
+      what();
+      late = null;
+      queue.forEach((f) => f());
     },
     /** Sistem hareketi elinden aldı (bildirim perdesi, avuç). */
     cancel: (id?: number) => cancel(id).forEach((f) => void down.splice(down.indexOf(f), 1)),
-    /** Parmaklar basılıyken sayfa kaymaya başladı: Android'de React Native hepsini iptal eder, hareket bitene dek hiçbir parmağı bildirmez. */
-    scroll: () => {
-      if (os === "android") cancel();
-      scrolling = true;
-    },
     /** Hareketin bitişi hiç bildirilmedi. */
     lose: () => void down.splice(0),
   };

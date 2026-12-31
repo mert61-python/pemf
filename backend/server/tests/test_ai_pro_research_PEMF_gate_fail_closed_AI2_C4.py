@@ -5,7 +5,7 @@
 Bobine (ya da `_predict_and_drive` zarfına) giden yolda: `success=false`, `pemf_valid=false`, fantomda `reliable=false`,
 `layout_mismatch`, `control_cancer_missed`, `control_healthy_flagged` → sonuç KULLANILMAZ; `oblique_view`, `low_resolution`,
 `ring_partial` → çekim TEKRARLANIR. Kapı sağlayıcının `localize`ındadır: kare lokalize SAYILMAZ → `/propose` taze hedef
-bulamaz (409 + EYLEM metni), seans döngüsü `_predict_and_drive`ı ÇAĞIRMAZ. `PEMF_ARASTIRMA_AIPRO=1` iken BİLE (bayrak
+bulamaz (409 + EYLEM metni), seans döngüsü `_predict_and_drive`ı ÇAĞIRMAZ. `PEMF_PETRI_AIPRO_SURUS=1` iken BİLE (bayrak
 araştırma sürüşünü AÇAR; bu kapı geçersiz sonucu yine KESER). Her kapıya iki kol: bayrak AÇIK ve KAPALI.
 
 AĞIRLIK GEREKMEZ: `ai_router._get_or_load_model` sahte boru hattı / öngörücüyle doldurulur (sağlayıcı testleriyle aynı
@@ -76,7 +76,7 @@ def test_ic_ice_uyari_kodu_COZULUR():
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_saglayici_GECERSIZ_sonucu_LOKALIZE_saymaz(sag, monkeypatch, bayrak, model, boz, neden):
     hedef, fantom, petri, ong = sag
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", bayrak)
     s = fantom if model == "fantom" else petri
     _Hat.kuyruk = [_Sonuc(**boz)]
     lz, x, y, z, guven, _ov, ozne, dokum = s.localize(np.zeros((8, 8, 3), np.uint8), 0)
@@ -204,7 +204,7 @@ def dongu(sag, monkeypatch):
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_seans_dongusu_GECERSIZ_sonucla_TAHMIN_ve_SURUS_YOK(dongu, monkeypatch, bayrak, model, boz, neden):
     air, iz, kos = dongu
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", bayrak)
     kos(model, _Sonuc(**boz))
     assert iz["tahmin"] == [] and iz["surus"] == [], f"{neden}: _predict_and_drive / bobin çağrıldı ({iz})"
     assert air._ai_organ_cache["localized"] is False
@@ -213,7 +213,7 @@ def test_KRITIK_seans_dongusu_GECERSIZ_sonucla_TAHMIN_ve_SURUS_YOK(dongu, monkey
 def test_KARSIT_seans_dongusu_GECERLI_sonucla_TAHMIN_cagrilir(dongu, monkeypatch):
     """Kapı "her zaman reddet"e dönüşmedi: geçerli ArUco sonucunda döngü tahmin ister (bayrak açık)."""
     air, iz, kos = dongu
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     kos("fantom", _Sonuc())
     assert iz["tahmin"], "geçerli sonuçta tahmin çağrılmadı — düzenek kör"
 
@@ -230,7 +230,7 @@ def test_KRITIK_propose_GECERSIZ_petri_karesinde_409(sag, monkeypatch, bayrak):
     from fastapi.testclient import TestClient
 
     hedef, fantom, petri, ong = sag
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", bayrak)
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", bayrak)
     tahmin = []
     monkeypatch.setattr(air, "_predict_and_drive", lambda *a, **k: tahmin.append(a) or ([0.3] * 7, [0.0] * 7, 0.5))
     monkeypatch.setattr(air, "_ai_hedef_modeli", "petri")

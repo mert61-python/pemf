@@ -41,7 +41,6 @@ jest.mock("@/hooks/useResponsive", () => {
 /** Bu ortamda `URL` kurucu değil → gerçek karar hep "başka makine" der; burada açıkça verilir. */
 let mockBuMakinede = true;
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakinede }));
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),

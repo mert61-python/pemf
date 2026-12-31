@@ -78,8 +78,13 @@ export function usePanel() {
     void readTeam()
   }
 
-  /** Değişikliği gönderir, sonra yeniden okur. `what`: iletide neyin değiştiği; `done`: olağan «Kaydedildi» yerine yazılacak cümle. */
-  async function run<T>(fn: string, args: Record<string, unknown>, what: string, done?: (data: T) => string): Promise<boolean> {
+  /**
+   * Değişikliği gönderir, sonra yeniden okur. `what`: iletide neyin değiştiği; `done`: olağan «Kaydedildi» yerine yazılacak cümle;
+   * `refused`: bu düğmede ne yapılacağı başka olan ret kodlarının cümlesi (ötekiler olağan cümleyle).
+   */
+  async function run<T>(
+    fn: string, args: Record<string, unknown>, what: string, done?: (data: T) => string, refused?: Record<string, string>,
+  ): Promise<boolean> {
     if (sending.current) return false
     sending.current = true
     setBusy(true)
@@ -91,7 +96,7 @@ export function usePanel() {
       text = done ? done(r.data) : r.data.changed ? t('admin.sonuc.kaydedildi', { ne: what }) : t('admin.sonuc.degismedi', { ne: what })
       if (!read) text += `. ${t('admin.hata.okunamadi')}`
     } else {
-      const neden = !r.noReply ? r.error : read ? t('admin.hata.yanitYok') : t('admin.hata.belirsiz')
+      const neden = !r.noReply ? (refused?.[r.code ?? ''] ?? r.error) : read ? t('admin.hata.yanitYok') : t('admin.hata.belirsiz')
       text = t('admin.sonuc.olmadi', { ne: what, neden })
     }
     setNotice({ ok: r.ok, text })

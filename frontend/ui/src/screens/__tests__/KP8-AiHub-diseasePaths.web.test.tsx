@@ -23,6 +23,7 @@ let mockKip: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
 let mockBuMakinede = false;
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakinede }));
 let mockHastaNo = 91000;
+let mockYas: string | undefined;
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: mockKip !== "pet_owner" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({
@@ -31,14 +32,13 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true, realtime: false }) }));
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: `kp3h-${mockHastaNo}`, name: `Tekir-${mockHastaNo}` } }),
+  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: `kp3h-${mockHastaNo}`, name: `Tekir-${mockHastaNo}`, age: mockYas } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),
@@ -142,6 +142,13 @@ async function teshis(yanit: unknown) {
 }
 
 // UX-069 (B6, G5b-4a): eşleşme yoksa kayıt YAZILMAZ (eskiden "Belirgin sonuç yok" kaydı)
+it.each([["2 yıl", 2], ["6 ay", 0.5], ["2.5", 2.5]])("Y806: kayıtta «%s» yazan yaş forma dolu gelir, teşhise %s gider", async (recorded, sent) => {
+  mockYas = recorded;
+  await teshis({ status: "success", results: [] });
+  mockYas = undefined;
+  expect(postlar("/ai/disease")[0].govde).toMatchObject({ age: sent });
+});
+
 it("eşleşme yok → 'eşleşme yok' yorumu; kayıt YAZILMAZ", async () => {
   await teshis({ status: "success", results: [] });
   expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.eslesmeYok"));

@@ -18,7 +18,7 @@
  ],
  "kosulluysa_gerekli": [
   {"is_akisi": "frontend-ci", "ad": "frontend (lint + tsc + jest)", "dosya": "frontend.yml",
-   "yollar": ["frontend/ui/**", "frontend/dema-simulator/src/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/screen_scan.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/modules/README.md", "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", "tools/i18n/**"]},
+   "yollar": ["frontend/ui/**", "frontend/dema-simulator/src/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/screen_scan.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/modules/README.md", "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", "tools/i18n/**", "backend/server/src/pemf_backend/security/**", "infra/supabase/module_rights.sql"]},
   {"is_akisi": "site-ci", "ad": "site (lint + tsc + vitest + build)", "dosya": "site.yml",
    "yollar": ["frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_gate.py", "tools/ci/responsive_gate_baseline.json", "tools/ci/cov_baseline.json", "tools/ci/diff_cov.py"]}
  ],

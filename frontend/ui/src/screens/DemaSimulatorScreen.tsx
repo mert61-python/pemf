@@ -60,7 +60,10 @@ export function DemaSimulatorScreen() {
   // yüksekliğinden CANLI türetilir.
   const [olculenH, setOlculenH] = useState<number | null>(null);
   // Dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta): çerçeve ikisini de kaydırmadan gösterecek boyda.
-  const webHeight = olculenH ?? Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
+  // Telefon ve tablette 2.4.4'ün bilgisayardaki sayfası boyunu hiç bildirmez ve tablet eninde bu boydan 57–109 px uzundur: pay bırakılır, yoksa
+  // alttaki yazılara ulaşılamaz (yeni sayfa boyunu hemen bildirir, pay görünmez).
+  const pageHeight = Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
+  const webHeight = olculenH ?? (Platform.OS === "web" ? pageHeight : pageHeight + 120);
   const setWebHeight = setOlculenH;
   const [sahneTutuluyor, setSahneTutuluyor] = useState(false);
 

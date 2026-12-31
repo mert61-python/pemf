@@ -38,7 +38,30 @@ export function ClinicPicker({ panel }: { panel: Panel }) {
 /** Düğmenin görünen yazısı kısa kalır, ekran okuyucu neye ait olduğunu da okur. */
 export const For = ({ name }: { name: string }) => <span className="sr-only">: {name}</span>
 
-/** İlk basış yalnız sorar; odak soruyla birlikte «Vazgeç»e geçer, vazgeçince düğmeye döner. Önceki ileti kalkar: sorunun üstünü örtmesin. */
+/** Onay sorusu: açılınca odak «Vazgeç»e geçer. `danger` = kapatan / kaldıran iş. */
+export function ConfirmBox({ question, label, busy, danger = true, onCancel, onConfirm }: {
+  question: string
+  label: string
+  busy: boolean
+  danger?: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation()
+  const cancel = useRef<HTMLButtonElement>(null)
+  useEffect(() => cancel.current?.focus(), [])
+  return (
+    <div role="group" aria-label={question} className="card w-full p-4">
+      <p className="text-base">{question}</p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button ref={cancel} type="button" onClick={onCancel} className="btn-ghost dugme-kisa">{t('admin.vazgec')}</button>
+        <button type="button" disabled={busy} onClick={onConfirm} className={`${danger ? 'btn-danger' : 'btn-primary'} dugme-kisa disabled:opacity-60`}>{label}</button>
+      </div>
+    </div>
+  )
+}
+
+/** İlk basış yalnız sorar; vazgeçince odak düğmeye döner. Önceki ileti kalkar: sorunun üstünü örtmesin. */
 export function ConfirmButton({ panel, label, name, question, onConfirm }: {
   panel: Panel
   label: string
@@ -46,15 +69,12 @@ export function ConfirmButton({ panel, label, name, question, onConfirm }: {
   question: string
   onConfirm: () => void
 }) {
-  const { t } = useTranslation()
   const { busy, setNotice } = panel
   const [asking, setAsking] = useState(false)
-  const cancel = useRef<HTMLButtonElement>(null)
   const start = useRef<HTMLButtonElement>(null)
   const asked = useRef(false)
   useEffect(() => {
-    if (asking) cancel.current?.focus()
-    else if (asked.current) start.current?.focus()
+    if (!asking && asked.current) start.current?.focus()
     asked.current = asking
   }, [asking])
   if (!asking) {
@@ -64,13 +84,5 @@ export function ConfirmButton({ panel, label, name, question, onConfirm }: {
       </button>
     )
   }
-  return (
-    <div role="group" aria-label={question} className="card w-full p-4">
-      <p className="text-base">{question}</p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button ref={cancel} type="button" onClick={() => setAsking(false)} className="btn-ghost dugme-kisa">{t('admin.vazgec')}</button>
-        <button type="button" disabled={busy} onClick={() => { setAsking(false); onConfirm() }} className="btn-danger dugme-kisa disabled:opacity-60">{label}</button>
-      </div>
-    </div>
-  )
+  return <ConfirmBox question={question} label={label} busy={busy} onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); onConfirm() }} />
 }

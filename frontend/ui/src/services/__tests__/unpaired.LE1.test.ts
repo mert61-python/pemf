@@ -72,7 +72,7 @@ describe("apiClient eşleştirilmemiş reddi", () => {
     expect(await apiGet("/patients", "YEDEK", { onHttpError: hata })).toBe("YEDEK");
     expect(eslesmeGerekliMi()).toBe(true);
     expect(toast).not.toHaveBeenCalled();
-    expect(hata).toHaveBeenCalledWith(401, "Bu cihaz eşleştirilmemiş", expect.objectContaining({ kod: ESLESMEMIS_KODU }));
+    expect(hata).toHaveBeenCalledWith(401, "Bu cihaz eşleştirilmemiş", expect.objectContaining({ kod: ESLESMEMIS_KODU }), expect.objectContaining({ kind: "unpaired" }));
   });
 
   it("KRITIK: POST 403 eşleştirilmemiş → sinyal, genel hata kutusu YOK", async () => {

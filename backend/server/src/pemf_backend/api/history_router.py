@@ -19,6 +19,7 @@ from pemf_backend.cabin.sensor_pos import SensorKonumuGovde
 from pemf_backend.common import export_format, removed_value
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.common.row_id import MAX_ROW_ID, RowId, parse_row_ids
 from pemf_backend.common.user_errors import http_error
 from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
@@ -61,6 +62,11 @@ def _akimsiz_ozet(ozet, akim_acik: bool):
     return {**ozet, "current_avg": None}
 
 
+def _saniye_hucresi(sn):
+    """Bobin CSV'sinin süresi: en çok 1 ondalık (saat farkından gelen 7.421999931335449 → 7,4); boş boş kalır."""
+    return "" if sn is None else round(float(sn), 1)
+
+
 def _alan_notlu_ozet(ozet):
     """CH3 · Y152: ÷5 düzeltilmiş koşu özetine notu ekler (`alan_notu`; düzeltilmemişte boş). Kopya; DB değişmez."""
     if not isinstance(ozet, dict):
@@ -69,7 +75,7 @@ def _alan_notlu_ozet(ozet):
 
 
 class HistoryDeletePayload(BaseModel):
-    session_id: int
+    session_id: int = Field(le=MAX_ROW_ID)
 
 
 class HistoryBulkDeletePayload(BaseModel):
@@ -198,7 +204,7 @@ def get_pdf_gen():
 def get_history(
     request: Request,
     limit: int = 100,
-    cursor: int = None,
+    cursor: int | None = Query(None, le=MAX_ROW_ID),
     q: str = Query("", max_length=200, description="Hasta adı, not ya da tarih; BÜTÜN geçmişte aranır (BG8)"),
     patient_uuid: str | None = Query(None, min_length=1, max_length=200, description="Yalnız bu hastanın seansları"),
     db=Depends(get_db),
@@ -282,7 +288,12 @@ def export_pdf(
     ⚠️ `kaydet=1` yalnız backend ile arayüz AYNI makinedeyken anlamlıdır; istemci bunu
     `apiBaseUrl` localhost'a bakıyorsa gönderir (bkz. TreatmentHistoryScreen)."""
     try:
-        id_list = [int(sid.strip()) for sid in session_ids.split(",")]
+        try:
+            id_list = parse_row_ids(session_ids)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.gecersizSessionIds")) from e
+        if not id_list:
+            raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.gecersizSessionIds"))
         # PDF'i tmp bir yere üret
         tmp_dir = _app_data_dir / "temp_reports"
         tmp_dir.mkdir(exist_ok=True)
@@ -343,13 +354,10 @@ def export_csv(
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
     # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_no_id_list_needs_id_in_registered_clinic_OA37.py
     if not session_ids.strip() and request is not None:
-        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+        from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
         if kayitli_operator_var() and not cozumlenmis_operator(request):
-            raise HTTPException(
-                status_code=428,
-                detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.disaAktar")),
-            )
+            raise kimliksiz_ret(ceviri.t("gecmis.kimlik.disaAktar"))
     try:
         # DENETIM P3: session_ids SQL'e HIC girmiyordu → birkac seans istense bile 10.000 satir
         # 11 LEFT JOIN ile belleğe cekilip Python'da filtreleniyordu. Filtre artik SQL'de.
@@ -357,7 +365,7 @@ def export_csv(
         _idset = None
         if _sid:
             try:
-                _idset = [int(x.strip()) for x in _sid.split(",") if x.strip()]
+                _idset = parse_row_ids(_sid)
             except ValueError:
                 return Response(
                     content=ceviri.t("gecmis.hata.gecersizSessionIds"), media_type="text/plain", status_code=400
@@ -590,7 +598,7 @@ def delete_session_compat(request: Request, payload: HistoryDeletePayload, db=De
 
 
 class HistoryNotesPayload(BaseModel):
-    session_id: int
+    session_id: int = Field(le=MAX_ROW_ID)
     notes: str = ""
 
 
@@ -660,14 +668,11 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
     # Kapı: backend/server/tests/test_session_note_needs_id_Y107.py
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):  # beyan YOK → yalnız jeton
         _iz.kimlikli_yaz(request, "history.notes", scope=f"id={payload.session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.notDuzenle")),
-        )
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.notDuzenle"))
     try:
         yazildi = db.update_session_notes(payload.session_id, payload.notes)
     except Exception as e:
@@ -702,11 +707,11 @@ def _epoch_to_hms(epoch):
 def _sensor_konumu_kimlik(request: Request, session_id: int):
     """Y107 deseni: kayıtlı operatörlü klinikte seans kaydını değiştiren uç KİMLİK ister (kimliksiz → 428, iz `reddedildi`)."""
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):
         _iz.kimlikli_yaz(request, "history.sensorKonumu", scope=f"id={session_id}", item_count=0, outcome="reddedildi")
-        raise HTTPException(status_code=428, detail=kimliksiz_detayi(ceviri.t("gecmis.kimlik.sensorKonumu")))
+        raise kimliksiz_ret(ceviri.t("gecmis.kimlik.sensorKonumu"))
 
 
 def _sensor_konumu_girdi(db, session_id: int, govde: SensorKonumuGovde):
@@ -731,7 +736,7 @@ def _sensor_konumu_girdi(db, session_id: int, govde: SensorKonumuGovde):
 
 
 @router.post("/{session_id}/sensor_konumu")
-def sensor_konumu_ekle(session_id: int, request: Request, govde: SensorKonumuGovde, db=Depends(get_db)):
+def sensor_konumu_ekle(session_id: RowId, request: Request, govde: SensorKonumuGovde, db=Depends(get_db)):
     """Seans bittikten sonra konum girişi (başlangıç saati seçilerek). Yalnız JSON gövde (D5)."""
     from pemf_backend.security import audit_log as _iz
 
@@ -744,7 +749,7 @@ def sensor_konumu_ekle(session_id: int, request: Request, govde: SensorKonumuGov
 
 @router.put("/{session_id}/sensor_konumu/{kayit_id}")
 def sensor_konumu_guncelle(
-    session_id: int, kayit_id: int, request: Request, govde: SensorKonumuGovde, db=Depends(get_db)
+    session_id: RowId, kayit_id: RowId, request: Request, govde: SensorKonumuGovde, db=Depends(get_db)
 ):
     from pemf_backend.security import audit_log as _iz
 
@@ -759,7 +764,7 @@ def sensor_konumu_guncelle(
 
 
 @router.delete("/{session_id}/sensor_konumu/{kayit_id}")
-def sensor_konumu_sil(session_id: int, kayit_id: int, request: Request, db=Depends(get_db)):
+def sensor_konumu_sil(session_id: RowId, kayit_id: RowId, request: Request, db=Depends(get_db)):
     from pemf_backend.security import audit_log as _iz
 
     _sensor_konumu_kimlik(request, session_id)
@@ -770,13 +775,13 @@ def sensor_konumu_sil(session_id: int, kayit_id: int, request: Request, db=Depen
 
 
 @router.get("/{session_id}/details")
-def get_session_full_details(session_id: int, db=Depends(get_db)):
+def get_session_full_details(session_id: RowId, db=Depends(get_db)):
     """Asama-3: Bir seansin tam rapor sozlesmesi (seans + bobin calismalari +
     her run'in sensor ozeti + grafik icin sensor ornekleri)."""
     try:
         raw = db.get_session_details(session_id)
         if not raw:
-            raise HTTPException(status_code=404, detail="Session not found")
+            raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
 
         _bas, _bit = raw.get("started_epoch"), raw.get("ended_epoch")
         session = {
@@ -955,7 +960,7 @@ def pemf_vet_klasorunu_ac(request: Request):
 
 @router.get("/{session_id}/coil_runs.csv")
 def export_coil_runs_csv(
-    session_id: int,
+    session_id: RowId,
     kaydet: int = Query(0, description="1 = masaüstüne yaz + JSON yol döndür (bkz. export_csv)."),
     db=Depends(get_db),
     request: Request = None,
@@ -967,6 +972,8 @@ def export_coil_runs_csv(
     ekranından (`_masaustune_yazilir_mi`), LAN / uzak istek dosyayı yanıtta alır."""
     try:
         runs = db.get_session_coil_runs(session_id)
+        if not runs and session_id not in db.seans_sahipleri([session_id]):  # olmayan seansa boş dosya inmez
+            raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
         summaries = db.get_run_summaries(session_id)
 
         output = io.StringIO()
@@ -1006,7 +1013,7 @@ def export_coil_runs_csv(
                     r.get("hw_type", ""),
                     _epoch_to_hms(r.get("started_epoch")),
                     _epoch_to_hms(r.get("ended_epoch")),
-                    r.get("duration_seconds", ""),
+                    _saniye_hucresi(r.get("duration_seconds")),
                     r.get("frequency_hz", ""),
                     r.get("duty_percent", ""),
                     r.get("phase", ""),
@@ -1093,18 +1100,20 @@ def export_coil_runs_csv(
             media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error generating coil runs CSV for session {session_id}: {e}")
         raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 @router.get("/{session_id}")
-def get_session_detail(session_id: int, db=Depends(get_db)):
+def get_session_detail(session_id: RowId, db=Depends(get_db)):
     """Bir seansın detaylı parametrelerini getir"""
     try:
         detail = db.get_session_details(session_id)
         if not detail:
-            raise HTTPException(status_code=404, detail="Session not found")
+            raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
         return detail
     except HTTPException:
         # DENETIM P3: genis `except Exception` KENDI 404'unu da yakalayip 500'e ceviriyordu →

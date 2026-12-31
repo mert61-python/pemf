@@ -272,6 +272,8 @@ export interface DashboardSnapshot {
   kartGuncelleme?: KartGuncelleme | null;
   /** CH4 · Y154: akım sensörü açık mı (backend `device/current_sensing`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
   akimOlcumu?: boolean;
+  /** 2.4.5 · Y839: sunucudaki modül kilidi. Yalnız `on` uygulanır; yoksa (eski sunucu) kapalı → arayüz hak bilgisini hiç istemez. */
+  moduleLock?: "off" | "log" | "on";
 }
 
 /**

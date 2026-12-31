@@ -139,7 +139,7 @@ def add_new_patient(patient: PatientInput, request: Request):
     # ⚠️ D2.41 (B-2.11): hastanın SAHİBİ sunucu kuralından (jeton; kanıtsız kayıtlı-hekim beyanı → sahipsiz; operatörsüz
     # klinikte beyan — Kural 2). Eskiden LAN'dan jetonsuz başka bir hekimin adına hasta açılabiliyordu ("Benim" listesine).
     # Kapı: backend/server/tests/test_record_credits_known_operator_D241.py.
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     payload["operator_email"] = cozumlenmis_operator(request, payload.get("operator_email", ""))
     # ⚠️ Y110 (S-B2.2 · A-61 · B2-2.7): kayıtlı operatörlü cihazda kimliği çözülemeyen YENİ hasta AÇILMAZ — 428. Eskiden eski
@@ -147,10 +147,7 @@ def add_new_patient(patient: PatientInput, request: Request):
     # kliniğin HER hekiminin "Benim" listesinde sayıyordu. Operatörsüz klinik (Kural 2) ve GÜNCELLEME (yukarıda) değişmez.
     # Kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler (Y113). Kapı: backend/server/tests/test_patient_add_registered_device_no_id_428_Y110.py
     if not payload["operator_email"] and kayitli_operator_var():
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("hasta.hata.ekleOperatorSecin")),
-        )
+        raise kimliksiz_ret(ceviri.t("hasta.hata.ekleOperatorSecin"))
     # SG.G1: yeni kayıt oluşturulduğu profille yazılır (başlık yoksa boş → eski kayıt kuralı, S-SG.7). Güncelleme (yukarıda) profile DOKUNMAZ.
     payload["profil"] = istek_profili(request) or ""
     patient_id = db.add_patient(payload)
@@ -279,16 +276,13 @@ def remove_all_patients(request: Request, payload: DeleteAllPayload = DeleteAllP
     # seçili değil, kilit sonrası eski jeton) 428; silme izi o hekimin adına (`kimlikli_yaz` jetondan). Eskiden cihaz ekranından
     # kimliksiz silinip iz sahipsiz kalıyordu. A-03 (yukarıda) AYNEN; operatörsüz klinik (Kural 2) etkilenmez. Kimlik DB'si
     # okunamıyorsa ileti arızayı söyler (Y113). Kapı: backend/server/tests/test_patient_delete_all_needs_id_Y106.py
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):  # beyan YOK → yalnız jeton
         from pemf_backend.security import audit_log as _iz
 
         _iz.kimlikli_yaz(request, "patient.delete_all", scope="TUM_HASTALAR", item_count=0, outcome="reddedildi")
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(ceviri.t("hasta.hata.tumunuSilOperatorSecin")),
-        )
+        raise kimliksiz_ret(ceviri.t("hasta.hata.tumunuSilOperatorSecin"))
     if payload.confirm != "DELETE_ALL":
         raise HTTPException(status_code=400, detail=ceviri.t("hasta.hata.topluSilmeOnayTumu"))
     db = get_patient_database()

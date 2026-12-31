@@ -28,10 +28,10 @@ import importlib
 import json
 import math
 import socket
-import ssl
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -149,23 +149,29 @@ def test_KRITIK_IG515_doz_modeli_HATA_verince_frame_SURMEZ_ve_BILDIRIR(ap_ortam)
 # ── İG-5.29: AI servisi yanıtında TOPLAM süre sınırı ───────────────────────────────────────────────────────────────
 
 
+DAMLA_SN = 0.2
+
+
 @pytest.fixture
 def damla_sunucu():
     """Loopback (bekçi izinli) sahte AI servisi; kip istek yolunun ilk parçasından seçilir:
     /govde → 200 başlığı + her 0,2 sn'de 1 GÖVDE baytı · /baslik → BAŞLIK baytları 0,2 sn'de bir ·
-    /hizli → anında 200 JSON · /red → anında 422 JSON. Damla kipleri okuma-başı zaman aşımını hep sıfırlar."""
+    /hizli → anında 200 JSON · /red → anında 422 JSON. Damla kipleri okuma-başı zaman aşımını hep sıfırlar.
+    `damlalar`: şimdiye dek gönderilen damla sayısı = isteğin sunucuya göre ne kadar açık kaldığı."""
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))
     srv.listen(8)
     port = srv.getsockname()[1]
     dur = threading.Event()
+    damlalar: list = []
 
     def _damla(c, veri):
         for b in veri:
             if dur.is_set():
                 return
             c.sendall(bytes([b]))
-            time.sleep(0.2)
+            damlalar.append(1)
+            time.sleep(DAMLA_SN)
 
     def _hizmet(c):
         try:
@@ -203,7 +209,7 @@ def damla_sunucu():
 
     t = threading.Thread(target=_kabul, daemon=True)
     t.start()
-    yield f"http://127.0.0.1:{port}"
+    yield SimpleNamespace(url=f"http://127.0.0.1:{port}", damlalar=damlalar)
     dur.set()
     srv.close()
 
@@ -221,45 +227,41 @@ def _ai_cagir(ac, cagri):
 _CAGRILAR = ["infer_sync", "json_async", "infer_async"]  # Y369: `delegate_json_sync` (em_kedi sürüşü) silindi
 
 
-def _sureli_kos(fn, emniyet=8.0):
+def _sureli_kos(fn, damlalar=(), emniyet=120.0):
+    """Döner: (istek hâlâ sürüyor mu, sonuç / hata). Düzeltmesiz ürün damla serviste sonsuza dek bekler → 8 sn'lik damladan sonra vazgeçilir."""
     kutu: dict = {}
 
     def _calis():
-        t0 = time.monotonic()
         try:
             kutu["sonuc"] = fn()
         except Exception as e:  # noqa: BLE001 — beklenen: toplam süre aşımı
             kutu["hata"] = e
-        kutu["gecen"] = time.monotonic() - t0
 
     t = threading.Thread(target=_calis, daemon=True)
     t.start()
-    t.join(emniyet)  # test emniyeti: düzeltmesiz ürün damla serviste sonsuza dek bekler
+    son = time.monotonic() + emniyet
+    while t.is_alive() and len(damlalar) * DAMLA_SN < 8.0 and time.monotonic() < son:
+        t.join(0.05)
     return t.is_alive(), kutu
 
 
 @pytest.mark.parametrize("kip", ["govde", "baslik"])
 @pytest.mark.parametrize("cagri", _CAGRILAR)
 def test_KRITIK_IG529_damla_servis_TOPLAM_sureyi_ASAMAZ(damla_sunucu, monkeypatch, cagri, kip):
+    """2.4.5: süre duvar saatiyle DEĞİL, sunucunun o istek boyunca gönderdiği damlayla ölçülür (damla başına 0,2 sn). İki taraf aynı süreçtedir:
+    dolu makinede birlikte yavaşlarlar. Duvar saatiyle ölçüm, istemciyi kurmanın ve sertifika okumanın işlemci süresini de isteğe
+    yazıyordu (yük altında 1,8–2,1 sn, ürün kusuru yokken kırmızı). Sınır AYNI: T + 0,8 sn = en çok 9 damla."""
     import httpx
     from pemf_backend.ai import ai_client as ac
 
-    T = 1.0
+    T, PAY = 1.0, 0.8
     monkeypatch.setattr(ac, "_TIMEOUT", T)
-    # Isınma (ölçüm DIŞI, sınır DEĞİŞMEDİ): aynı çağrı yolu hızlı servise bir kez — soğuk İLK çağrı maliyeti (tembel içe
-    # aktarma, TLS bağlamı / sertifika dosyası okuma) zaman penceresine girmesin; ürünün süre bütçesi isteğin kendisidir.
-    # Ölçüldü (CH2 · CI 47570052269 / 47575039252, parça 6): yalnız modülün İLK kolu (infer_sync-govde) 1,8 / 2,1 sn sürdü —
-    # komşu işçi o anda ağır içe aktarma yapıyordu; aynı yük sürerken sonraki 5 kol ~1,03 sn (tek iş tabanı: ilk kol 1,08–1,42).
-    # httpx her istemcide sertifika deposunu yeniden okur: dolu makinede 1,1–1,6 sn işlemci (30-12), isteğin süresi değil → bir kez okunur.
-    hazir = ssl.create_default_context()
-    monkeypatch.setattr(ssl, "create_default_context", lambda *_a, **_k: hazir)
-    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/hizli")
-    assert _ai_cagir(ac, cagri) == {"tamam": 1}, f"{cagri}: ısınma çağrısı hızlı servisten sonuç almadı"
-    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/{kip}")
-    asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
+    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu.url}/{kip}")
+    asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri), damla_sunucu.damlalar)
+    acik = len(damla_sunucu.damlalar) * DAMLA_SN
     assert not asili, f"{cagri}/{kip}: damla serviste istek 8 sn'de BİTMEDİ (toplam süre sınırı yok)"
     assert "hata" in kutu, f"{cagri}/{kip}: istek hata vermeden bitti: {kutu}"
-    assert kutu["gecen"] <= T + 0.8, f"{cagri}/{kip}: istek {kutu['gecen']:.1f} sn sürdü (toplam sınır T={T} sn)"
+    assert acik <= T + PAY + 1e-6, f"{cagri}/{kip}: istek {acik:.1f} sn açık kaldı (toplam sınır T={T} sn)"
     assert isinstance(kutu["hata"], httpx.TimeoutException), (
         f"{cagri}/{kip}: süre aşımı {type(kutu['hata']).__name__} olarak yükseldi (çağıranlar zaman aşımı türünü bekler)"
     )
@@ -271,22 +273,20 @@ def test_KARSIT_IG529_hizli_servis_SONUC_doner_ve_422_GOVDESI_korunur(damla_sunu
     import httpx
     from pemf_backend.ai import ai_client as ac
 
-    monkeypatch.setattr(ac, "_TIMEOUT", 1.0)
-    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/hizli")
+    monkeypatch.setattr(ac, "_TIMEOUT", 60.0)
+    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu.url}/hizli")
     asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
     assert not asili and kutu.get("sonuc") == {"tamam": 1}, f"{cagri}: hızlı servis sonucu dönmedi: {kutu}"
     # Zamanlayıcı İPTAL edilmeli: edilmezse her çağrı T sn (varsayılan 180) yaşayan bir iş parçacığı bırakır — AI Pro
     # döngüsünde ~1 Hz çağrıyla yüzlerce uyuyan iş parçacığı birikir.
     # İNCELEME-2 i4-F-2: `cancel()` yalnız olayı kurar; zamanlayıcı iş parçacığı birkaç ms SONRA çıkar — ölçüldü: 300 hızlı
-    # çağrının 8'inde dönüşten HEMEN sonra canlıydı (tam süitte yalancı kırmızı), 0,2 sn sonra 0. Kısa bekleme kolu
-    # körleştirmez: İPTAL EDİLMEYEN zamanlayıcı T = 1 sn yaşar (yukarıda `_TIMEOUT` 1,0), 0,2 sn sonra hâlâ canlıdır.
+    # çağrının 8'inde dönüşten HEMEN sonra canlıydı (tam süitte yalancı kırmızı), 0,2 sn sonra 0. Bekleme kolu
+    # körleştirmez: İPTAL EDİLMEYEN zamanlayıcı T = 60 sn yaşar (yukarıda `_TIMEOUT`), 5 sn sonra hâlâ canlıdır.
     for _t in [t for t in threading.enumerate() if isinstance(t, threading.Timer)]:
-        _t.join(0.2)
+        _t.join(5)
     _canli = [t for t in threading.enumerate() if isinstance(t, threading.Timer) and t.is_alive()]
     assert not _canli, f"{cagri}: başarılı çağrıdan sonra toplam-süre zamanlayıcısı hâlâ canlı: {_canli}"
-    # Zamanlayıcı iptal edilmezse T sonra istemciyi kapatır; sonraki çağrının etkilenmediğini de göster.
-    time.sleep(1.2)
-    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/red")
+    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu.url}/red")
     asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
     hata = kutu.get("hata")
     assert isinstance(hata, httpx.HTTPStatusError), f"{cagri}: 422 HTTPStatusError olarak gelmedi: {kutu}"

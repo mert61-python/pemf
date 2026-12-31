@@ -16,6 +16,7 @@ import { ExampleInput } from "@/components/ui/ExampleInput";
 import { IconButton } from "@/components/ui/IconButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -81,20 +82,21 @@ export function SearchField({ label, placeholder, value, onChangeText, testID }:
 }
 
 /** Yazılı düğme; telefonda aynı iş yalnız simgeyle (adını ekran okuyucu söyler). */
-export function ToolbarButton({ label, accessibilityLabel, icon, primary, onPress, disabled, expanded, testID }: {
-  label: string; accessibilityLabel?: string; icon: ReactNode; primary?: boolean; onPress: () => void; disabled?: boolean; expanded?: boolean; testID?: string;
+export function ToolbarButton({ label, accessibilityLabel, icon, primary, onPress, disabled, locked, expanded, testID }: {
+  label: string; accessibilityLabel?: string; icon: ReactNode; primary?: boolean; onPress: () => void; disabled?: boolean; locked?: LockedItem | null; expanded?: boolean; testID?: string;
 }) {
   const s = useDesignStyles(createStyles);
   const landscape = useLandscapeList();
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT || landscape;
   if (!compact) {
     return (
-      <Button label={label} accessibilityLabel={accessibilityLabel} icon={icon} variant="secondary" onPress={onPress} disabled={disabled} expanded={expanded} testID={testID} />
+      <Button label={label} accessibilityLabel={accessibilityLabel} icon={icon} variant="secondary" onPress={onPress} disabled={disabled} locked={locked} expanded={expanded} testID={testID} />
     );
   }
+  const filled = primary && !locked;
   return (
-    <IconButton label={accessibilityLabel ?? label} onPress={onPress} disabled={disabled} expanded={expanded} style={[s.iconButton, primary && s.iconPrimary]} testID={testID}>
-      {tintIcon(icon, primary ? colors.onAccent : colors.text, s.icon.width)}
+    <IconButton label={accessibilityLabel ?? label} onPress={onPress} disabled={disabled} locked={locked} expanded={expanded} style={[s.iconButton, filled && s.iconPrimary]} testID={testID}>
+      {tintIcon(icon, filled ? colors.onAccent : colors.text, s.icon.width)}
     </IconButton>
   );
 }

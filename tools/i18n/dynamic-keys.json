@@ -632,7 +632,7 @@
    "dosya": "frontend/web/src/lib/adminApi.ts",
    "ifade": "i18n.t(key)",
    "onek": "",
-   "degerler": ["admin.ret.girisYok", "admin.ret.yetkiYok", "admin.ret.kendisi", "admin.ret.bulunamadi", "admin.ret.sonYonetici", "admin.ret.klinikteYok", "admin.ret.rolYok", "admin.ret.modulYok", "admin.ret.analizYok", "admin.ret.izinYok", "admin.ret.zatenUye", "admin.ret.cagriBitti", "admin.ret.platformYoneticisi", "admin.ret.gecersiz"],
+   "degerler": ["admin.ret.girisYok", "admin.ret.yetkiYok", "admin.ret.kendisi", "admin.ret.bulunamadi", "admin.ret.sonYonetici", "admin.ret.klinikteYok", "admin.ret.rolYok", "admin.ret.modulYok", "admin.ret.analizYok", "admin.ret.izinYok", "admin.ret.zatenUye", "admin.ret.cagriBitti", "admin.ret.cokCagri", "admin.ret.platformYoneticisi", "admin.ret.gecersiz"],
    "gerekce": "ret kodu → cümle, REFUSALS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır; tablo SQL'in kodlarıyla frontend/web/tests/test_admin_page_sql_contract.py'de eş"
   },
   {

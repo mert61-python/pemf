@@ -22,7 +22,7 @@ def o(monkeypatch):
     import pemf_backend.api.ai_router as air
     import pemf_backend.api.api_server as apis
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setattr(hedef, "duzlem_surus_engeli", lambda _s: None)
     planlar = []
 

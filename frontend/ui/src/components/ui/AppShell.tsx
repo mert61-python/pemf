@@ -25,12 +25,15 @@ import { setShellStopSpace, useTopWindow } from "@/components/ui/openWindows";
 import { SessionChip } from "@/components/ui/SessionChip";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
+import { useNavLabelFit } from "@/hooks/useNavLabelFit";
 import { bottomMenuSpace, contentEndSpace, STOP_BAR_CONTENT_GAP, STOP_BAR_GAP, STOP_BAR_MENU_MARGIN } from "@/components/ui/stopBarPlacement";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 import { RouteKey } from "@/types/domain";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAuth } from "@/context/AuthContext";
 import { canAccess, varsayilanRota } from "@/config/access";
+import { MODULE_OF_ROUTE } from "@/config/moduleCatalog";
+import { useLock } from "@/hooks/useLock";
 import { useLiveData } from "@/context/LiveDataContext";
 import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
@@ -171,6 +174,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
+  const navFit = useNavLabelFit();
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
@@ -308,6 +312,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   }, [showToast, t]);
 
   const navItems = allNavItems.filter(item => canAccess(userMode, item.key));
+  // Y839: kapalı modülün satırı gizlenmez; gri + kilit durur, basınca nedeni söylenir.
+  const lockOf = useLock();
+  const routeLock = (key: RouteKey) => {
+    const module = MODULE_OF_ROUTE[key];
+    return module ? lockOf({ module }) : null;
+  };
   const [showMore, setShowMore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   // UX-072: kenar çubuğu / ray = ANA öğeler + açılır "Daha fazla"; etkin ekran "Daha fazla"nın içindeyse grup AÇIK çizilir (nerede olduğu görünsün).
@@ -529,6 +539,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
                 nested
+                locked={routeLock(item.key)}
                 onPress={() => onRouteChange(item.key)}
                 testID={`menu-${item.key}`}
               />
@@ -723,6 +734,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
       {!desktop && !(klavye.acik && responsive.isNative) ? (
         <View
           testID="kabuk-alt-menu"
+          ref={navFit.bar}
+          onLayout={navFit.onLayout}
           style={[
             s.bottomNav,
             {
@@ -740,6 +753,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               icon={item.icon}
               active={activeRoute === item.key}
               place="bottom"
+              fit={navFit.fit}
               onPress={() => openRoute(item.key)}
               testID={`menu-${item.key}`}
             />
@@ -747,7 +761,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           {/* UX-109: ev sahibinde "Daha Fazla" yalnız Çıkış açıyordu → kalan rota yoksa çizilmez (çıkış profil menüsünde). */}
           {moreRoutes.length > 0 ? (
             <ShellNavButton label={t("kabuk.menu.dahaFazlaEtiketi")} text={t("kabuk.menu.dahaFazla")} icon={MoreHorizontal} active={moreActive}
-              place="bottom" onPress={() => setShowMore(true)} testID="menu-daha-fazla" />
+              place="bottom" fit={navFit.fit} onPress={() => setShowMore(true)} testID="menu-daha-fazla" />
           ) : null}
         </View>
       ) : null}
@@ -762,6 +776,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               selected={activeRoute === item.key}
               selectable
               current={activeRoute === item.key}
+              locked={routeLock(item.key)}
               onPress={() => { openRoute(item.key); setShowMore(false); }}
               testID={`menu-${item.key}`}
             />

@@ -8,7 +8,7 @@ saglar — cunku ilk yazimlari uygulanabilir "yapilacak" maddeleri olarak duruyo
 
 ─── A2: "guvenlik-ilgili hesap" IDDIASI TERSINE DONDU ──────────────────────────
 Kopya GERCEK (MD5 ayni). Ama `phantom_cv`/`petri_cv` ARASTIRMA saglayicilari ve
-`PEMF_ARASTIRMA_AIPRO=0` ile kapali; `_arastirma_aipro_kapisi` 409 donuyor
+`PEMF_PETRI_AIPRO_SURUS=0` ile kapali; `_arastirma_aipro_kapisi` 409 donuyor
 ("bobin surulmez"). Ustelik BAYRAGIN VAR OLMA SEBEBI TAM DA BU DOSYA:
 `ai_pro_target.py` -> "coord_transform marker->kabin ROTASYONUNU uygulamiyor ... iki
 hattin AYNI cerceveyi urettigi KANITLANMADI".
@@ -92,7 +92,7 @@ def test_KRITIK_arastirma_saglayicilari_BAYRAKLA_kapali():
 def test_KRITIK_servis_profili_arastirma_bayragina_deger_YAZMAZ():
     """Y805: varsayilan sunucudadir (acik); servis profili deger yazarsa urun varsayilanini sessizce ezer."""
     satirlar = [s.strip() for s in _DEVICE_ENV.read_text(encoding="utf-8").splitlines()]
-    assert [s for s in satirlar if s.startswith("PEMF_ARASTIRMA_AIPRO=")] == []
+    assert [s for s in satirlar if s.startswith("PEMF_PETRI_AIPRO_SURUS=")] == []
 
 
 def test_KRITIK_erteleme_GEREKCESI_kodda_yazili():

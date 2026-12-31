@@ -33,6 +33,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { Edit3 } from "lucide-react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { refuse } from "@/services/__tests__/httpRefusal";
 import { digerMenusunuAc } from "./historyScreenRig";
 import { profilSozlugu } from "@/utils/profileTerms";
 
@@ -68,8 +69,8 @@ beforeEach(() => {
 
 
 it("gerekçesiz ret → genel 'silme başarısız' iletisi", async () => {
-  mockApiPost.mockImplementation(async (_yol: string, _g: unknown, fb: unknown, o?: { onHttpError?: (d: number, x?: string) => void }) => {
-    o?.onHttpError?.(500, undefined);
+  mockApiPost.mockImplementation(async (_yol: string, _g: unknown, fb: unknown, o?: Parameters<typeof refuse>[0]) => {
+    refuse(o, 500);
     return fb;
   });
   const u = await ekran([seans(5, { patient_name: "Pamuk" })]);

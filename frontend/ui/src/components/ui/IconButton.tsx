@@ -17,9 +17,11 @@
  * ⚠️ hitSlop komşu hedeflerle binişmemeli: sıkı yerleşimde `touch.slopFor(gap)` verin.
  */
 import { ReactNode } from "react";
-import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { Lock } from "lucide-react-native";
+import type { LockedItem } from "@/hooks/useLock";
 import { useStopPress } from "@/hooks/useStopPress";
-import { touch } from "@/theme/tokens";
+import { colors, touch } from "@/theme/tokens";
 
 export interface IconButtonProps {
   /** Ekran okuyucu etiketi — ZORUNLU (ikonun okunacak metni yoktur). */
@@ -30,6 +32,8 @@ export interface IconButtonProps {
   /** Native ek tampon. Sıkı ızgarada `touch.slopFor(gap)` kullanın. */
   hitSlop?: { top: number; bottom: number; left: number; right: number };
   disabled?: boolean;
+  /** Bu hesapta kapalı: simge soluk, köşesinde kilit; basınca nedeni söylenir. Durduran düğmede yok sayılır. */
+  locked?: LockedItem | null;
   /** Durdurma düğmesi: sayfa kendi kendine kayarken de basılır (`useStopPress`). */
   stops?: boolean;
   /** Menü ya da bölüm açan düğme: açık mı? */
@@ -45,31 +49,43 @@ export function IconButton({
   style,
   hitSlop = touch.slop,
   disabled,
+  locked,
   stops = false,
   expanded,
   accessibilityHint,
   testID,
 }: IconButtonProps) {
-  const press = useStopPress(onPress, stops && !disabled);
+  const lock = stops ? null : locked;
+  const press = useStopPress(lock ? lock.explain : onPress, stops && !disabled);
   return (
     <Pressable
       {...press}
       disabled={disabled}
       hitSlop={hitSlop}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={accessibilityHint}
+      accessibilityLabel={lock ? lock.named(label) : label}
+      accessibilityHint={lock?.text ?? accessibilityHint}
       accessibilityState={{ disabled: !!disabled, expanded }}
       testID={testID}
       // Taban ölçüler SONRA: çağıranın stili rengi/çerçeveyi ezer, dokunma tabanını ezemez.
       style={[styles.taban, style, styles.olcu]}
     >
-      {children}
+      {lock ? (
+        <View>
+          <View style={styles.soluk}>{children}</View>
+          <View style={styles.kilit}><Lock color={colors.text} size={KILIT} strokeWidth={2.5} /></View>
+        </View>
+      ) : children}
     </Pressable>
   );
 }
 
+/** Köşedeki kilidin boyu: düğmenin ne yaptığını söyleyen simge altında okunur kalır. */
+const KILIT = 11;
+
 const styles = StyleSheet.create({
   taban: { alignItems: "center", justifyContent: "center" },
   olcu: { minWidth: touch.min, minHeight: touch.min },
+  soluk: { opacity: 0.45 },
+  kilit: { position: "absolute", right: -KILIT / 2, bottom: -KILIT / 2 },
 });

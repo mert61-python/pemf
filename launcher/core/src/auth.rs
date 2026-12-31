@@ -3,8 +3,8 @@
 //!
 //! NEDEN RUST'TA, NEDEN WEBVIEW'DEN DEĞİL: launcher penceresinin CSP'si `default-src 'self'`
 //! (bkz. `app/tauri.conf.json`) ve `connect-src` hiç tanımlı değil → UI'dan Supabase'e `fetch`
-//! İMKÂNSIZ. Ayrıca capability listesi boş olduğundan olay dinleme de yok; UI yalnız `invoke`
-//! kullanabiliyor. Bu yüzden giriş bir `#[tauri::command]` üzerinden buradan yapılır.
+//! İMKÂNSIZ; UI yalnız `invoke` kullanabiliyor (izinli tek şey olay dinlemek:
+//! `app/capabilities/launcher-window.json`). Bu yüzden giriş bir `#[tauri::command]` üzerinden buradan yapılır.
 //!
 //! ⚠️ NEDEN AYRI AJAN + AYRI PİN: `net::ALLOWED_HOSTS` listesi `backend/server/src/pemf_backend/update/update_manager.py::
 //! _ALLOWED_UPDATE_HOSTS` ile BİREBİR eş tutuluyor ve o liste "imzasız setup.exe indirilebilecek

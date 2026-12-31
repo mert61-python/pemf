@@ -415,3 +415,10 @@ describe("HTTP hata gerekçesi (FastAPI detail)", () => {
     expect(mockEmitToast).not.toHaveBeenCalled();
   });
 });
+
+it("abonelik düzeyi başlıkta gider; eklenti listesi gönderilmez (sunucu okumuyor), hak bilinmeyince başlık kalkar", () => {
+  setEntitlementHeaders("pro");
+  expect(authHeaders()).toEqual({ "X-PEMF-Tier": "pro", "X-PEMF-Dil": "tr" });
+  setEntitlementHeaders(null);
+  expect(authHeaders()).toEqual({ "X-PEMF-Dil": "tr" });
+});

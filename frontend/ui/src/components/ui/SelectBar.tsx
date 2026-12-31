@@ -20,6 +20,7 @@ import { List, ListRow } from "@/components/ui/ListRow";
 import { TOOLBAR_COMPACT } from "@/components/ui/ListToolbar";
 import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -44,6 +45,7 @@ function DeleteSelectedButton({ seciliSayi, onSil, siliniyor = false, silEtiketi
       onPress={onSil}
       disabled={seciliSayi === 0}
       loading={siliniyor}
+      locked={useLock()({ permission: "record.delete" })}
       block={block}
       testID={`${testID}-sil`}
     />

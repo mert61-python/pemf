@@ -113,7 +113,7 @@ def ortam(monkeypatch, tmp_path):
     # xdist işçisinde sonra koşan AI Pro sahiplik testleri (mühür "kedi") "etkin model mühürdeki değil" diye KIRMIZI (tam süit, 05-12).
     monkeypatch.setattr(air, "_ai_hedef_modeli", air._ai_hedef_modeli)
     monkeypatch.setattr(air, "_ai_organ_id", air._ai_organ_id)
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     secim = {"indeks": 1, "kimlik": None}

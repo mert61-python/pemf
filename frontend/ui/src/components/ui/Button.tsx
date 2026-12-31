@@ -10,15 +10,18 @@
  *   dangerOutline  kırmızı kenar; o işi başlatan düğme (Sil)
  *
  * KAPALI düğme soluklaştırılmaz: gri zeminde okunur yazı. Nedeni belliyse `disabledReason` ile yanında yazar.
+ * KİLİTLİ düğme (`locked`) kapalı gibi görünür, simgesi kilittir; basılınca işini yapmaz, nedenini söyler.
  * Simge rengi çağırandan gelmez, düğme kendi yazı rengini verir (`tintIcon`).
  */
 import { ReactNode, useRef } from "react";
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import * as Haptics from "expo-haptics";
+import { Lock } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useStopPress } from "@/hooks/useStopPress";
+import type { LockedItem } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors, motion, radius } from "@/theme/tokens";
 
@@ -40,6 +43,8 @@ export interface ButtonProps {
   /** Kapalıyken düğmenin yanında yazan neden ("Önce hasta seçin"). */
   disabledReason?: string;
   loading?: boolean;
+  /** Bu hesapta kapalı (`ModuleRequired`). Durduran düğmede ve süren işte yok sayılır. */
+  locked?: LockedItem | null;
   /** Durdurma düğmesi: istek sürerken de basılır, art arda basışların hiçbiri yutulmaz (idempotent STOP). */
   urgent?: boolean;
   /** Cihazı, seansı ya da bobini durduran düğme: sayfa kendi kendine kayarken de basılır (`useStopPress`). `urgent` olanda zaten açık. */
@@ -67,7 +72,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, urgent, stops, expanded, block, grow, edgeColor, testID,
+  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled: disabledProp, disabledReason, loading, locked, urgent, stops, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -79,8 +84,12 @@ export function Button({
   const reduceMotion = useReducedMotion();
   const largeText = useWindowDimensions().fontScale > 1.3; // büyük yazıda uzun ad dar telefonda iki satıra sığmaz
 
+  const lock = urgent || stops || loading ? null : locked;
+  const disabled = disabledProp && !lock; // kilitli düğme her zaman basılır: nedenini söyler
+  const muted = disabled || !!lock;
   const inactive = disabled || (loading && !urgent);
-  const color = disabled ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
+  const color = muted ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
+  const symbol = lock ? <Lock /> : icon;
   const framed = variant !== "ghost" && variant !== "link";
   const tall = size === "lg" || (size === "md" && variant === "primary");
   const reason = disabled ? disabledReason : undefined;
@@ -117,13 +126,13 @@ export function Button({
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     onPress?.();
   };
-  const press = useStopPress(handlePress, !!(urgent || stops) && !inactive);
+  const press = useStopPress(lock ? lock.explain : handlePress, !!(urgent || stops) && !inactive);
 
   const button = (
     <AnimatedPressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityHint={reason ?? accessibilityHint}
+      accessibilityLabel={lock ? lock.named(accessibilityLabel ?? label) : accessibilityLabel ?? label}
+      accessibilityHint={lock?.text ?? reason ?? accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}
       {...press}
@@ -139,15 +148,15 @@ export function Button({
         block && s.block,
         grow && s.grow,
         edgeColor !== undefined && { borderColor: edgeColor },
-        disabled && framed && s.disabled,
+        muted && framed && s.disabled,
         { transform: [{ scale }] },
       ]}
     >
-      {loading ? <ActivityIndicator color={color} size="small" /> : icon ? <View style={s.icon}>{tintIcon(icon, color, s.iconBox.width)}</View> : null}
+      {loading ? <ActivityIndicator color={color} size="small" /> : symbol ? <View style={s.icon}>{tintIcon(symbol, color, s.iconBox.width)}</View> : null}
       {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
           ikinci satıra, yazı 1,3 katından büyükse üçüncü satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok. */}
       <Text
-        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
+        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !muted && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
         numberOfLines={Platform.OS === "web" ? undefined : largeText ? 3 : 2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}

@@ -12,7 +12,7 @@
  */
 import { Fragment, ReactNode, RefObject, useEffect, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check, Lock } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
@@ -21,6 +21,7 @@ import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { LockedItem } from "@/hooks/useLock";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -33,6 +34,8 @@ export interface MenuAction {
   /** Geri alınamayan iş: yazısı kırmızı. */
   danger?: boolean;
   disabled?: boolean;
+  /** Bu hesapta kapalı: gri + kilit; basınca menü kapanır, nedeni söylenir. */
+  locked?: LockedItem | null;
   /** Verilirse satır seçenektir: seçili olanın sağında onay imi durur. */
   selected?: boolean;
   /** Bu satırdan önce bölme çizgisi. */
@@ -74,20 +77,24 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   const list = (
     <ScrollView style={s.body} contentContainerStyle={s.bodyContent} showsVerticalScrollIndicator={false}>
       {items.map((item) => {
-        const color = item.disabled ? colors.textTertiary : item.danger ? colors.dangerText : colors.text;
+        const { locked } = item;
+        const color = item.disabled || locked ? colors.textTertiary : item.danger ? colors.dangerText : colors.text;
+        const symbol = locked ? <Lock /> : item.icon;
+        const name = item.accessibilityLabel ?? item.label;
         return (
           <Fragment key={item.key}>
             {item.divided ? <View style={s.divider} /> : null}
             <Pressable
               style={s.item}
-              onPress={() => { onClose(); item.onPress(); }}
+              onPress={() => { onClose(); (locked ? locked.explain : item.onPress)(); }}
               disabled={item.disabled}
               accessibilityRole={item.selected === undefined ? "menuitem" : "radio"}
-              accessibilityLabel={item.accessibilityLabel ?? item.label}
+              accessibilityLabel={locked ? locked.named(name) : name}
+              accessibilityHint={locked?.text}
               accessibilityState={item.selected === undefined ? { disabled: !!item.disabled } : { checked: item.selected }}
               testID={item.testID}
             >
-              {item.icon ? tintIcon(item.icon, item.danger ? colors.dangerText : colors.textSecondary, s.icon.width) : null}
+              {symbol ? tintIcon(symbol, locked ? colors.textTertiary : item.danger ? colors.dangerText : colors.textSecondary, s.icon.width) : null}
               <Text style={[s.label, { color }]}>{item.label}</Text>
               {item.selected ? <Check color={colors.accent} size={s.icon.width} /> : null}
             </Pressable>

@@ -2023,7 +2023,7 @@
    "anahtar": "ai.pro.model.petriDozOnaylanamaz",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx",
-   "aciklama": "Y422 · Y805: cihaz petri dozunu bilerek kapattı (PEMF_ARASTIRMA_AIPRO=0), fantom açık"
+   "aciklama": "Y422 · Y805: cihaz petri dozunu bilerek kapattı (PEMF_PETRI_AIPRO_SURUS=0), fantom açık"
   },
   {
    "yuzey": "arayuz",

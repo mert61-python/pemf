@@ -7,13 +7,15 @@ istemciye SIZMAZ (çağıran kısa genel iletiyi kullanır). Kapı: backend/serv
 
 from __future__ import annotations
 
+import os
 import re
 
 from fastapi import HTTPException
 
 from pemf_backend.common import model_packages
 from pemf_backend.common import translate as ceviri
-from pemf_backend.database.db_errors import causes, disk_full
+from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.database.db_errors import _DB_ERROR, causes, disk_full
 
 _WEIGHT_FILE = re.compile(r"\.(onnx|pt|pth|pkl|joblib)\b", re.IGNORECASE)
 _NOT_THERE = re.compile(r"bulunama|(?:model|onnx) yok|NO_SUCHFILE|doesn't exist", re.IGNORECASE)
@@ -29,6 +31,14 @@ class FileTooLarge(ValueError):
     def __init__(self, message: str, limit: str):
         super().__init__(message)
         self.limit = limit
+
+
+class NoMedia(ValueError):
+    """Analiz istendi ama fotoğraf / ses hiç gelmedi ya da çözülemeyecek kadar bozuk geldi. `kind`: "image" | "sound"."""
+
+    def __init__(self, kind: str):
+        super().__init__(f"{kind}: veri gelmedi")
+        self.kind = kind
 
 
 class AmbiguousPatient(ValueError):
@@ -52,6 +62,19 @@ def _missing_weight(e: BaseException) -> str | None:
     return None
 
 
+def data_folder_not_writable(e: BaseException) -> bool:
+    """Hatanın nedeni veri klasörüne yazma izninin kapalı olması mı? Başka yerdeki izin hatası (model, geçici klasör) sayılmaz."""
+    root = os.path.normcase(os.path.abspath(str(get_app_data_directory())))
+    for x in causes(e):
+        if isinstance(x, _DB_ERROR) and "readonly database" in str(x).lower():
+            return True
+        if isinstance(x, PermissionError) and x.filename is not None:
+            path = os.path.normcase(os.path.abspath(os.fsdecode(x.filename)))
+            if path == root or path.startswith(root + os.sep):
+                return True
+    return False
+
+
 def model_missing(e: BaseException) -> bool:
     return _missing_weight(e) is not None
 
@@ -59,6 +82,12 @@ def model_missing(e: BaseException) -> bool:
 def as_http(e: BaseException) -> HTTPException | None:
     if disk_full(e):
         return HTTPException(status_code=507, detail=ceviri.t("hata.diskDolu"))
+    if data_folder_not_writable(e):
+        return HTTPException(status_code=507, detail=ceviri.t("hata.klasoreYazilamiyor"))
+    if isinstance(e, NoMedia):
+        return HTTPException(
+            status_code=400, detail=ceviri.t("ai.hata.sesGelmedi" if e.kind == "sound" else "ai.hata.fotografGelmedi")
+        )
     if isinstance(e, FileTooLarge):
         return HTTPException(status_code=413, detail=ceviri.t("ai.hata.dosyaBuyuk", sinir=e.limit))
     if isinstance(e, DamagedFile):

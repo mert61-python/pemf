@@ -94,21 +94,6 @@
     "veteriner": "Veteriner Hekim",
     "veterinerKisa": "Veteriner"
   },
-  "planModal": {
-    "abonelikYonet": "Aboneliğinizi hesabınızdan yönetebilirsiniz.",
-    "anladim": "Anladım",
-    "arastirma": {
-      "aciklama": "Kanser-araştırma modelleri (fantom tümör, petri kuyu, böbrek RNA · CT · patoloji · hastalık, yara kapanma/scratch) Araştırma eklentisiyle açılır."
-    },
-    "bilgiEtiketi": "Plan yükseltme bilgisi",
-    "gercekZamanli": {
-      "aciklama": "Anlık, kuyruksuz AI Pro kapalı-döngü seans Pro+ planında sunulur. Pro planında istekler paylaşımlı kuyruğa girer.",
-      "baslik": "Gerçek-zamanlı işlem"
-    },
-    "mevcutPlan": "Mevcut plan",
-    "otomatikAcilir": "Aboneliğinizi yükselttiğinizde bu özellik otomatik açılır.",
-    "ustPlan": "Bu özellik üst plan gerektirir"
-  },
   "profil": {
     "degistir": "Profil Değiştir",
     "degistirEtiketi": "Profil değiştir",

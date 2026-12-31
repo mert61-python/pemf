@@ -27,7 +27,11 @@
 --     sahibinin çağrıyı almaması için); yöneticinin yazdığı `İ` düzeltilir.
 --   * panel_* işlevleri yalnız SQL Editor'den (postgres) çalışır.
 --
--- HESAP SİLME: üyelik, kişiye yazılanlar ve platform yöneticiliği hesapla birlikte silinir (on delete cascade). Klinik ve aldıkları kalır.
+-- ÇAĞRI: 14 gün geçerli, klinikte en çok 50 bekleyen. Çağıranı artık o kliniği yönetemeyen çağrı silinir (çıkarılan yönetici, bıraktığı çağrıyla
+--   geri giremez); klinikte kimse kalmayınca yalnız BİZİM yönetici çağrımız durur (çağrılan kişi yöneticisiz kliniğe düşmez).
+--
+-- HESAP SİLME: üyelik, kişiye yazılanlar ve platform yöneticiliği hesapla birlikte silinir (on delete cascade); o e-postaya yazılmış çağrıları
+--   auth.users'taki tetik siler. Klinik ve aldıkları kalır; değişiklik kaydında yalnız hesap numarası kalır.
 --
 -- UYGULAMA: SQL Editor → yapıştır → Run ya da `python tools/dev/supabase_sql.py --dosya infra/supabase/module_rights.sql --yaz`.
 --   Yeniden çalıştırmak zararsızdır: sonradan değiştirdiğiniz satırlara dokunmaz. Geri alma: module_rights_revert.sql.
@@ -126,6 +130,7 @@ create table if not exists public.clinic_invites (
   clinic_id  uuid not null references public.clinics (id) on delete cascade,
   email      text not null,                        -- _email_key biçiminde
   role       text not null references public.roles (code) on update cascade,
+  invited_by uuid,                                 -- çağıran klinik yöneticisi; boş = BİZ. Hesaba bağlı değil: silinince boşalıp bizimki sayılmasın
   expires_at timestamptz not null default now() + interval '14 days',
   unique (clinic_id, email)
 );
@@ -334,6 +339,28 @@ as $$
      and p_permission in (select public._member_permissions(p_user));
 $$;
 
+-- Kişiye özel izin istisnaları: {"izin": true | false}.
+create or replace function public._member_exceptions(p_user uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_object_agg(x.permission, x.allowed), '{}'::jsonb) from public.member_permissions x where x.user_id = p_user;
+$$;
+
+-- Ekranda görünecek ad (kişinin kendi yazdığı); yazmamışsa null.
+create or replace function public._member_name(p_user uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select nullif(left(btrim(u.raw_user_meta_data ->> 'full_name'), 120), '') from auth.users u where u.id = p_user;
+$$;
+
 -- Kliniği yönetebilen kişiler (rolüyle ya da istisnayla).
 create or replace function public._clinic_managers(p_clinic uuid)
 returns setof uuid
@@ -377,7 +404,8 @@ $$;
 
 -- ── PROGRAMIN OKUDUĞU ────────────────────────────────────────────────────────
 
--- Çağıranın kendi hakkı. Belirteçsiz çağrıya null döner.
+-- Çağıranın kendi hakkı. Belirteçsiz çağrıya ve hesabı silinmiş kişinin süresi dolmamış belirtecine null döner (bilgisayarlar silinen kişinin
+-- hakkını yeniden kaydetmesin).
 create or replace function public.my_access()
 returns jsonb
 language sql
@@ -413,7 +441,7 @@ as $$
     left join public.clinic_members b on b.user_id = me.id
     left join public.clinics c on c.id = b.clinic_id
     left join public.roles r on r.code = b.role
-   where me.id is not null;
+   where me.id is not null and exists (select 1 from auth.users u where u.id = me.id);
 $$;
 
 -- ── YÖNETİMİN ORTAK PARÇALARI (dışarıdan çağrılamaz) ─────────────────────────
@@ -466,6 +494,77 @@ begin
   end if;
   return jsonb_build_object('ok', false, 'code', p_code);
 end;
+$$;
+
+-- Bu klinikte artık geçerli olmayan çağrılar silinir ve kayda geçer: çağıranı kliniği yönetemeyenler; klinikte kimse kalmadıysa yönetici
+-- çağrısı olmayan hepsi. Bizim yazdığımız (invited_by boş) çağrı, klinikte biri varken hep kalır: `is not null` bu yüzden yazılı, yöneticisi
+-- olmayan klinikte `null not in (boş küme)` doğru çıkardı.
+create or replace function public._drop_lost_invites(p_clinic uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  i record;
+begin
+  for i in
+    delete from public.clinic_invites x
+     where x.clinic_id = p_clinic
+       and (x.invited_by is not null and x.invited_by not in (select public._clinic_managers(p_clinic))
+            or not exists (select 1 from public.clinic_members m where m.clinic_id = p_clinic)
+               and not exists (select 1 from public.role_permissions rp where rp.role = x.role and rp.permission = 'team.manage'))
+    returning x.id, x.role
+  loop
+    perform public._done('invite_cancel', p_clinic, null, i.id::text, jsonb_build_object('role', i.role), null);
+  end loop;
+end;
+$$;
+
+-- Üyelik nasıl biterse bitsin (çıkarma, başka kliniğe geçme, hesap silme) ya da rol değişirse.
+create or replace function public._member_changed()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public._drop_lost_invites(old.clinic_id);
+  return null;
+end;
+$$;
+drop trigger if exists clinic_members_invites on public.clinic_members;
+create trigger clinic_members_invites after delete or update of role, clinic_id on public.clinic_members
+  for each row execute function public._member_changed();
+
+-- Hesap silinince o e-postaya yazılmış çağrılar da silinir. auth.users'ın sahibi biz değiliz: tetik `drop trigger` ile değil `or replace` ile yenilenir.
+create or replace function public._account_deleted()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  i record;
+begin
+  for i in delete from public.clinic_invites x where x.email = lower(old.email collate "C") returning x.id, x.clinic_id, x.role loop
+    perform public._done('invite_cancel', i.clinic_id, null, i.id::text, jsonb_build_object('role', i.role), null);
+  end loop;
+  return null;
+end;
+$$;
+create or replace trigger account_deleted_invites after delete on auth.users
+  for each row execute function public._account_deleted();
+
+-- Süresi geçen çağrılar (e-posta içerir) saklanmaz. O sırada başka işlemin tuttuğu satır atlanır: kilitlenme olmaz, sonraki çağrıda silinir.
+create or replace function public._drop_expired_invites()
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from public.clinic_invites i
+   where i.id in (select x.id from public.clinic_invites x where x.expires_at <= now() for update skip locked);
 $$;
 
 -- Yazılan e-posta → saklanan biçim; geçersizse null. Türkçe klavyenin `İ`'si (ve küçültülmüş hâli i + U+0307) düzeltilir, başka ASCII dışı
@@ -592,6 +691,7 @@ begin
   if g.o_code is not null then
     return public._refuse('team_get', g.o_code, g.o_clinic, null, null, null, null);
   end if;
+  perform public._drop_expired_invites();
   return (
     select jsonb_build_object(
       'ok',      true,
@@ -601,21 +701,24 @@ begin
       'parts',   coalesce((select jsonb_agg(p.code order by p.sort) from public._clinic_access(c.id) a join public.module_parts p on p.module = a.code
                             where a.state = 'open' and (a.parts is null or p.code = any (a.parts))), '[]'::jsonb),
       'members', coalesce((select jsonb_agg(jsonb_build_object(
-                                    'user_id', m.user_id, 'email', u.email, 'name', left(btrim(u.raw_user_meta_data ->> 'full_name'), 120), 'role', m.role,
+                                    'user_id', m.user_id, 'email', u.email, 'name', public._member_name(m.user_id), 'role', m.role,
                                     'modules', to_jsonb(m.modules), 'parts', to_jsonb(m.parts), 'is_me', m.user_id = auth.uid(),
-                                    'exceptions', (select coalesce(jsonb_object_agg(x.permission, x.allowed), '{}'::jsonb)
-                                                     from public.member_permissions x where x.user_id = m.user_id))
+                                    'exceptions', public._member_exceptions(m.user_id))
                                   order by r.sort, u.email)
                              from public.clinic_members m join auth.users u on u.id = m.user_id join public.roles r on r.code = m.role
                             where m.clinic_id = c.id), '[]'::jsonb),
-      'invites', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'email', i.email, 'role', i.role, 'expires', i.expires_at) order by i.email)
-                             from public.clinic_invites i where i.clinic_id = c.id and i.expires_at > now()), '[]'::jsonb),
+      'invites', coalesce((select jsonb_agg(jsonb_build_object(
+                                    'id', i.id, 'email', i.email, 'role', i.role, 'expires', i.expires_at,
+                                    'invited_by', coalesce(public._member_name(a.id), a.email)) order by i.email)     -- null = biz çağırdık
+                             from public.clinic_invites i left join auth.users a on a.id = i.invited_by
+                            where i.clinic_id = c.id and i.expires_at > now()), '[]'::jsonb),
       'roles',   public._catalog() -> 'roles')
       from public.clinics c where c.id = g.o_clinic);
 end;
 $$;
 
--- Çalışan çağırır; yinelenirse rolü ve süreyi tazeler. Yanıt e-postanın kayıtlı ya da başka klinikte olup olmadığını SÖYLEMEZ.
+-- Çalışan çağırır; yinelenirse rolü, süreyi ve çağıranı tazeler. Klinikte en çok 50 bekleyen çağrı olur (tek hesap tabloyu dolduramasın).
+-- Yanıt e-postanın kayıtlı ya da başka klinikte olup olmadığını SÖYLEMEZ.
 create or replace function public._team_invite(p_as text, p_clinic uuid, p_email text, p_role text)
 returns jsonb
 language plpgsql
@@ -636,15 +739,17 @@ begin
     when not exists (select 1 from public.roles r where r.code = p_role) then 'unknown_role'
     when exists (select 1 from public.clinic_members m join auth.users u on u.id = m.user_id
                   where m.clinic_id = g.o_clinic and lower(u.email collate "C") = v_email) then 'already_member'
+    when (select count(*) from public.clinic_invites i where i.clinic_id = g.o_clinic and i.email <> v_email and i.expires_at > now()) >= 50 then 'too_many_invites'
   end;
   if v_code is not null then
     return public._refuse('invite', v_code, g.o_clinic, null, null, null, null);
   end if;
-  delete from public.clinic_invites i where i.expires_at < now() - interval '30 days';
   select i.role into v_old from public.clinic_invites i where i.clinic_id = g.o_clinic and i.email = v_email;
-  insert into public.clinic_invites as i (clinic_id, email, role) values (g.o_clinic, v_email, p_role)
-  on conflict (clinic_id, email) do update set role = excluded.role, expires_at = excluded.expires_at
+  insert into public.clinic_invites as i (clinic_id, email, role, invited_by)
+  values (g.o_clinic, v_email, p_role, case when p_as = 'team' then auth.uid() end)
+  on conflict (clinic_id, email) do update set role = excluded.role, invited_by = excluded.invited_by, expires_at = excluded.expires_at
   returning i.id into v_id;
+  perform public._drop_expired_invites();
   return public._done('invite', g.o_clinic, null, v_id::text, case when v_old is not null then jsonb_build_object('role', v_old) end,
                       jsonb_build_object('role', p_role)) || jsonb_build_object('invite', v_id);
 end;
@@ -777,7 +882,7 @@ declare
   v_code text;
 begin
   select * into g from public._enter(p_as, p_clinic);
-  select jsonb_build_object('role', m.role, 'modules', m.modules, 'parts', m.parts) into v_old
+  select jsonb_build_object('role', m.role, 'modules', m.modules, 'parts', m.parts, 'exceptions', public._member_exceptions(m.user_id)) into v_old
     from public.clinic_members m where m.clinic_id = g.o_clinic and m.user_id = p_user;
   v_code := case
     when g.o_code is not null then g.o_code
@@ -857,7 +962,8 @@ as $$
 $$;
 
 -- Kabul: başka çalışanı olan bir klinikteyse `already_member`; bir kişilik kliniğindeyse oradan ayrılıp yenisine geçer (eski klinik ve
--- aldıkları kalır). Klinik satırları numara sırasıyla kilitlenir, durum kilitten SONRA okunur.
+-- aldıkları kalır, çağrıları silinir). Çağıranı artık yönetemeyen çağrı `invite_expired`. Klinik satırları numara sırasıyla kilitlenir, durum
+-- kilitten SONRA okunur.
 create or replace function public.invite_answer(p_invite uuid, p_accept boolean)
 returns jsonb
 language plpgsql
@@ -873,7 +979,7 @@ begin
   perform 1 from public.clinics c
     where c.id = v_clinic or c.id = (select m.clinic_id from public.clinic_members m where m.user_id = auth.uid())
     order by c.id for no key update;
-  select i.role, i.expires_at into v
+  select i.role, i.expires_at, i.invited_by into v
     from public.clinic_invites i
     join public.clinics c on c.id = i.clinic_id and c.active
     join auth.users u on u.id = auth.uid() and u.email_confirmed_at is not null and lower(u.email collate "C") = i.email
@@ -881,7 +987,8 @@ begin
   v_code := case
     when auth.uid() is null then 'not_signed_in'
     when v.role is null then 'not_found'
-    when v.expires_at <= now() then 'invite_expired'
+    when p_accept is null then 'invalid_value'
+    when v.expires_at <= now() or v.invited_by is not null and v.invited_by not in (select public._clinic_managers(v_clinic)) then 'invite_expired'
     when p_accept then public._join_block(auth.uid())
   end;
   if v_code = 'already_member' and public._solo_clinic(auth.uid()) <> v_clinic then
@@ -892,8 +999,9 @@ begin
   end if;
   delete from public.clinic_invites i where i.id = p_invite;
   if p_accept then
-    delete from public.clinic_members m where m.user_id = auth.uid()
-      returning jsonb_build_object('clinic', m.clinic_id, 'role', m.role) into v_before;
+    select jsonb_build_object('clinic', m.clinic_id, 'role', m.role, 'modules', m.modules, 'parts', m.parts, 'exceptions', public._member_exceptions(m.user_id))
+      into v_before from public.clinic_members m where m.user_id = auth.uid();
+    delete from public.clinic_members m where m.user_id = auth.uid();
     insert into public.clinic_members (user_id, clinic_id, role) values (auth.uid(), v_clinic, v.role);
     return public._done('invite_accept', v_clinic, auth.uid(), p_invite::text, v_before, jsonb_build_object('clinic', v_clinic, 'role', v.role));
   end if;
@@ -1129,6 +1237,7 @@ begin
     insert into public.role_permissions (role, permission) values (p_role, p_permission) on conflict do nothing;
   else
     delete from public.role_permissions rp where rp.role = p_role and rp.permission = p_permission;
+    perform public._drop_lost_invites(x.clinic_id) from (select distinct i.clinic_id from public.clinic_invites i where i.invited_by is not null) x;
   end if;
   return public._done('role_permission', null, null, p_permission, jsonb_build_object('role', p_role, 'allowed', v_old),
                       jsonb_build_object('role', p_role, 'allowed', p_allowed));
@@ -1168,6 +1277,7 @@ begin
     insert into public.member_permissions (user_id, permission, allowed) values (p_user, p_permission, p_allowed)
     on conflict (user_id, permission) do update set allowed = excluded.allowed;
   end if;
+  perform public._drop_lost_invites(g.o_clinic);
   return public._done('user_permission', g.o_clinic, p_user, p_permission, jsonb_build_object('allowed', v_old), jsonb_build_object('allowed', p_allowed));
 end;
 $$;
@@ -1460,12 +1570,18 @@ revoke all on function public._clinic_access(uuid) from public, anon, authentica
 revoke all on function public._member_access(uuid) from public, anon, authenticated;
 revoke all on function public._member_permissions(uuid) from public, anon, authenticated;
 revoke all on function public._may(uuid, text) from public, anon, authenticated;
+revoke all on function public._member_exceptions(uuid) from public, anon, authenticated;
+revoke all on function public._member_name(uuid) from public, anon, authenticated;
 revoke all on function public._clinic_managers(uuid) from public, anon, authenticated;
 revoke all on function public._only_manager(uuid, uuid) from public, anon, authenticated;
 revoke all on function public._catalog() from public, anon, authenticated;
 revoke all on function public._module_log_locked() from public, anon, authenticated;
 revoke all on function public._done(text, uuid, uuid, text, jsonb, jsonb) from public, anon, authenticated;
 revoke all on function public._refuse(text, text, uuid, uuid, text, jsonb, jsonb) from public, anon, authenticated;
+revoke all on function public._drop_lost_invites(uuid) from public, anon, authenticated;
+revoke all on function public._member_changed() from public, anon, authenticated;
+revoke all on function public._account_deleted() from public, anon, authenticated;
+revoke all on function public._drop_expired_invites() from public, anon, authenticated;
 revoke all on function public._email_key(text) from public, anon, authenticated;
 revoke all on function public._account_of(text) from public, anon, authenticated;
 revoke all on function public._join_block(uuid) from public, anon, authenticated;

@@ -288,7 +288,7 @@ def uc(monkeypatch, tmp_path):
     import pemf_backend.api.api_server as apis
 
     pk = _pk()
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     kok = tmp_path / "veri"
     kok.mkdir()
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: kok)

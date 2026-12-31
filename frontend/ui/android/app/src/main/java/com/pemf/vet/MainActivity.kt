@@ -1,16 +1,15 @@
 package com.pemf.vet
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
-import android.view.View
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
-import com.facebook.react.uimanager.PixelUtil.pxToDp
 
 import expo.modules.ReactActivityDelegateWrapper
 
@@ -24,18 +23,17 @@ class MainActivity : ReactActivity() {
   }
 
   /**
-   * HASTA GÜVENLİĞİ: sayfa kayarken React Native öteki parmakları JavaScript'e bildirmez, ikinci parmakla ACİL DURDUR kaybolurdu. İlk parmağın inişi
-   * dışındaki her iniş ve kalkış ayrıca söylenir (`secondFingerStop.ts`, orada YALNIZ durdurma düğmelerine bakılır). Olay tüketilmez, değiştirilmez.
+   * Uygulama ÖNDEYKEN yazı boyu değişince JavaScript yeni oranı hemen öğrensin («büyük yazıda üç satır» gibi kararlar ona dayanır). React Native 0.88
+   * bunu yalnız uygulama öne gelince yapar (#60497): aynı denetim burada da istenir, oran değişmediyse bir şey göndermez.
    */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    (reactHost?.currentReactContext?.getNativeModule("DeviceInfo") as? LifecycleEventListener)?.onHostResume()
+  }
+
+  /** Olay tüketilmez, değiştirilmez (`OtherFingers`). */
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    val down = event.actionMasked == MotionEvent.ACTION_POINTER_DOWN
-    if (down || event.actionMasked == MotionEvent.ACTION_POINTER_UP || event.actionMasked == MotionEvent.ACTION_UP) {
-      val i = event.actionIndex
-      val root = IntArray(2).also { findViewById<View>(android.R.id.content).getLocationInWindow(it) }
-      (application as MainApplication).reactHost.currentReactContext?.emitDeviceEvent("otherFinger", Arguments.makeNativeMap(mapOf(
-        "gesture" to event.downTime.toDouble(), "id" to event.getPointerId(i), "down" to down,
-        "x" to (event.getX(i) - root[0]).pxToDp(), "y" to (event.getY(i) - root[1]).pxToDp())))
-    }
+    OtherFingers.tell(event, findViewById(android.R.id.content))
     return super.dispatchTouchEvent(event)
   }
 

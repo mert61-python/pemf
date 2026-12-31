@@ -87,7 +87,7 @@ export function AiSpecApprovalModal({
   /** Y142 (sahip 2026-10-13): doluysa bu öneriyle SÜRÜŞ BAŞLATILAMAZ — değeri NEDEN metnidir (backend `surusKapaliNedeni`).
    *  Öneri yine incelenir ve reddedilebilir; onay düğmesi pasiftir ve bunu SÖYLER (düğme etiketi gerçeği söyler). */
   surusKapali?: string;
-  /** 2.4.5 #9: cihaz kilitli (ACİL DURDUR) — onay sönük, nedeni düğmelerin üstünde. Reddet açık kalır. */
+  /** 2.4.5 #9: cihaz kilitli (ACİL DURDUR) ya da AI Pro bu hesapta kapandı: onay sönük, nedeni düğmelerin üstünde. Reddet açık kalır. */
   latchReason?: string;
   /** ODAK: doz / petri kipi değişince yeni öneri iste (yeni mühür). Verilmezse doz seçici gösterilmez. */
   onYenidenHesapla?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;

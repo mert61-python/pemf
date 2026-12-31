@@ -55,7 +55,7 @@ import { AUTO_LOCK_MS, OperatorProvider } from "@/context/OperatorContext";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { PatientScreen } from "@/screens/PatientScreen";
-import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentHistoryScreen";
+import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { baskaHekimSilmeMetni } from "@/utils/patientScope";
 import i18n from "i18next";
 import { aktifOperator, ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorRig";
@@ -326,7 +326,7 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
 });
 
 describe("D2.43 · B-2.7 — tekil seans silmesi 404 (zaten silinmiş)", () => {
-  it("KRİTİK: sunucu 404 → hata değil 'zaten silinmiş' bilgisi ve liste YENİLENİR", async () => {
+  it("KRİTİK: sunucu 404 → hata değil bilgi: sunucunun cümlesi yazar ve liste YENİLENİR", async () => {
     await kur("seans", "veterinarian", A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
@@ -335,18 +335,18 @@ describe("D2.43 · B-2.7 — tekil seans silmesi 404 (zaten silinmiş)", () => {
     await tekilSil("seans", "A");
     await s.bosalt(10);
     expect(silmeler("seans").length).toBe(1); // ARA DOĞRULAMA: istek gitti, sunucu 404 dedi
-    expect(mockToast.mock.calls).toContainEqual([zatenSilinmisSeans(), "info"]);
+    expect(mockToast.mock.calls).toContainEqual(["Seans bulunamadı — zaten silinmiş olabilir; listeyi yenileyin.", "info"]);
     expect(kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/")).length).toBeGreaterThan(once);
   });
 
-  it("KARŞIT: başka bir hata (500) 'zaten silinmiş' DEMEZ, sunucunun gerekçesini gösterir", async () => {
+  it("KARŞIT: başka bir hata (500) bilgi değil hatadır", async () => {
     await kur("seans", "veterinarian", A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     tekilDurum = 500;
     await tekilSil("seans", "A");
     await s.bosalt(10);
-    expect(toastlar()).not.toContain(zatenSilinmisSeans());
+    expect(mockToast.mock.calls.some((c) => c[1] === "info")).toBe(false);
     expect(mockToast.mock.calls.some((c) => c[1] === "error")).toBe(true);
   });
 });

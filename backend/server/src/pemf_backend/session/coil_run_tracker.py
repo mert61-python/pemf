@@ -36,12 +36,19 @@ def _default_treatment_db():
 
 _db_session_id_getter = _default_session_id
 _treatment_db_getter = _default_treatment_db
+_run_closed_hook = lambda *_a: None  # noqa: E731  `coil_record.bind` bağlar
 
 
 def set_db_session_id_getter(fn) -> None:
     """api_server enjekte eder: aktif seansın gerçek DB satır-id'si (`db_session_id`) veya None."""
     global _db_session_id_getter
     _db_session_id_getter = fn
+
+
+def set_run_closed_hook(fn) -> None:
+    """`fn(run_id, bitiş_monotonik)`: koşu kapandı (`session/coil_record`, Y844)."""
+    global _run_closed_hook
+    _run_closed_hook = fn
 
 
 def set_treatment_db_getter(fn) -> None:
@@ -74,13 +81,14 @@ def _begin_coil_run(coil_id, freq, duty, phase, intensity, hw_type):
     )
 
 
-def _begin_coil_run_govde(coil_id, freq, duty, phase, intensity, hw_type, _baslangic=None):
+def _begin_coil_run_govde(coil_id, freq, duty, phase, intensity, hw_type, _baslangic=None, session_id=None):
+    """`session_id`: koşunun yazılacağı kayıt; verilmezse aktif seans. @return koşu numarası, açılmadıysa None."""
     try:
         coil_id = int(coil_id)
     except Exception:
         return
     try:
-        sid = _db_session_id_getter()
+        sid = session_id or _db_session_id_getter()
         if not sid:
             return
         # Audit P3 (TOCTOU): kontrol→kapat→aç→kaydet dizisini begin-kilidiyle SERİLEŞTİR (eş-zamanlı iki
@@ -124,6 +132,7 @@ def _begin_coil_run_govde(coil_id, freq, duty, phase, intensity, hw_type, _basla
                         "b_n": 0,
                         "saat0": _t0,  # D2.40: (duvar, monotonik) — süre monotonik
                     }
+            return run_id
     except Exception:
         logging.getLogger(__name__).debug("_begin_coil_run hatasi (coil=%s)", coil_id, exc_info=True)
 
@@ -154,6 +163,15 @@ def _finish_coil_run(coil_id, only_run_id=None, bitis_mono=None):
         _bitis_an=_simdi,
         ad=f"bobin kosu kaydi bitir (bobin {coil_id})",
     )
+
+
+def acik_kosu_baslangici(coil_id) -> float | None:
+    """Bobinin açık koşusunun başladığı an (monotonik); açık koşu yoksa None."""
+    with _active_coil_runs_lock:
+        run_id = _active_coil_runs.get(int(coil_id))
+    with _coil_run_stats_lock:
+        damga = (_coil_run_stats.get(run_id) or {}).get("saat0")
+    return damga[1] if damga else None
 
 
 def kosuyu_unut(coil_id) -> None:
@@ -218,5 +236,6 @@ def _finish_coil_run_govde(coil_id, only_run_id=None, _bitis_an=None):
                 )
             except Exception:
                 logging.getLogger(__name__).debug("add_sensor_run_summary hatasi", exc_info=True)
+        _run_closed_hook(run_id, _an[1])
     except Exception:
         logging.getLogger(__name__).debug("_finish_coil_run hatasi (coil=%s)", coil_id, exc_info=True)
