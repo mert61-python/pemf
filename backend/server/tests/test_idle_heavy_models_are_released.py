@@ -276,7 +276,8 @@ def test_CRITICAL_model_loaded_by_another_request_meanwhile_is_used(models, time
 
 
 def test_free_memory_is_the_real_one(monkeypatch):
-    psutil = pytest.importorskip("psutil")
+    import psutil  # yalnız testte: ürün paketine girmez
+
     free = idle_models.free_memory()
     if sys.platform == "win32":
         assert free == pytest.approx(psutil.virtual_memory().available, rel=0.25)
