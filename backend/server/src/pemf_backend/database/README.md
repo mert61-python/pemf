@@ -117,7 +117,7 @@ modülünde ise **satır yoksa alınmamıştır**. Sütun açıklamalarında da 
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|
-| `../../../../../infra/supabase/module_rights.sql` | On üç tablo · tek karar yeri `_member_access` (modül, analiz) ve `_may` (izin) · programın okuduğu `my_access()` · `team_*` («Ekibim»), `my_invites` / `invite_answer` (çağrı, 14 gün), `admin_*` (yalnız `platform_admins`) · SQL Editor için `panel_clinic_create`, `panel_module_open`, `panel_module_close`, `panel_rights`, `panel_platform_admin`, `panel_lock`. Her değişiklik ve her ret `module_grant_log`'a yazılır (yalnız eklenir; ad ve e-posta yazılmaz) | Modül kilidi açılacaksa |
+| `../../../../../infra/supabase/module_rights.sql` | On üç tablo · tek karar yeri `_member_access` (modül, analiz) ve `_may` (izin) · programın okuduğu `my_access()` · `team_*` («Ekibim»), `my_invites` / `invite_answer` (çağrı, 14 gün), `admin_*` (yalnız `platform_admins`) · SQL Editor için `panel_clinic_create`, `panel_module_open`, `panel_module_close`, `panel_rights`, `panel_platform_admin`, `panel_lock`. Her değişiklik ve her ret `module_grant_log`'a yazılır (yalnız eklenir; ad ve e-posta yazılmaz; bir kişinin bir saatte 200'den sonraki retleri yazılmaz) | Modül kilidi açılacaksa |
 | `../../../../../infra/supabase/module_rights_existing_users.sql` | BİR KEZ, satıştan önce: bugünkü her hesaba bir kişilik klinik kurar ve bütün modülleri süresiz açar; kilidi açmaz. Önce platform yöneticisi eklenmiş olmalı | Kilit açılmadan önce (`panel_lock(true)` bunsuz durur) |
 | `../../../../../infra/supabase/module_rights_revert.sql` | Geri alma: işlevleri ve tetikleri kaldırır; tablolar ve veri kalır | Yalnız geri dönüş gerekirse |
 

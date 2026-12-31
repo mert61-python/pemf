@@ -134,6 +134,17 @@ def test_log_holds_no_link_to_the_account():
     assert m and "references" not in m.group(1) and "email" not in m.group(1)
 
 
+def test_refusals_cannot_fill_the_log_but_changes_are_always_written():
+    """admin_* girişli herkese açıktır: sınır olmasa tek hesap reddedilen çağrılarla kaydı sınırsız büyütürdü."""
+    sql = _read(_SQL)
+    refuse, done = (re.search(rf"function public\.{f}\(.*?end; \$\$;", sql).group(0) for f in ("_refuse", "_done"))
+    cap = r"where l\.actor = auth\.uid\(\) and l\.code is not null and l\.at > now\(\) - interval '1 hour' limit (\d+)\) x\) < (\d+) then insert into"
+    limits = re.search(cap, refuse)
+    assert limits and limits.group(1) == limits.group(2)
+    assert "limit" not in done and "if p_before is distinct from p_after then insert into" in done
+    assert "on public.module_grant_log (actor, at) where code is not null" in sql
+
+
 def test_seed_never_overwrites_later_edits():
     head = _read(_SQL).split("create or replace function")[0]
     seeds = {m.group(1): m.group(0) for m in re.finditer(r"insert into public\.(\w+) .*?;", head)}

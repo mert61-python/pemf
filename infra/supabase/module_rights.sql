@@ -151,6 +151,7 @@ create table if not exists public.module_grant_log (
   before    jsonb,
   after     jsonb
 );
+create index if not exists module_grant_log_refusals on public.module_grant_log (actor, at) where code is not null;
 
 create table if not exists public.module_lock_settings (
   only_row          boolean primary key default true check (only_row),
@@ -447,6 +448,7 @@ end;
 $$;
 
 -- Ret: kaydeder. İstenen değer yalnız doğrulanmış kodlardan oluşuyorsa yazılır (serbest metin, e-posta kayda girmesin).
+-- Bir kişinin bir saatte 200'den sonraki retleri yazılmaz (kaydı dolduramasın); istek yine reddedilir. Değişiklikler her zaman yazılır.
 create or replace function public._refuse(p_action text, p_code text, p_clinic uuid, p_user uuid, p_subject text, p_before jsonb, p_after jsonb)
 returns jsonb
 language plpgsql
@@ -456,9 +458,12 @@ as $$
 declare
   v_checked boolean := p_code in ('self_change', 'not_found', 'last_admin', 'not_in_clinic_license');
 begin
-  insert into public.module_grant_log (actor, action, code, clinic_id, user_id, subject, before, after)
-  values (auth.uid(), p_action, p_code, p_clinic, p_user, case when v_checked then p_subject end,
-          case when v_checked then p_before end, case when v_checked then p_after end);
+  if (select count(*) from (select from public.module_grant_log l
+                             where l.actor = auth.uid() and l.code is not null and l.at > now() - interval '1 hour' limit 200) x) < 200 then
+    insert into public.module_grant_log (actor, action, code, clinic_id, user_id, subject, before, after)
+    values (auth.uid(), p_action, p_code, p_clinic, p_user, case when v_checked then p_subject end,
+            case when v_checked then p_before end, case when v_checked then p_after end);
+  end if;
   return jsonb_build_object('ok', false, 'code', p_code);
 end;
 $$;
