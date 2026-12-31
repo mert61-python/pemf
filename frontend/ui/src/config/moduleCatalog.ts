@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * MODÜL SÖZLÜĞÜ (2.4.5 · Y821–Y823) — klinik bazında açılıp kapanabilen sekiz modül. Kısa adlar veri tabanı (`infra/supabase/module_rights.sql`
- * → `modules.code`) ve sunucu kapısıyla (`security/module_gate.py` → `MODULLER`) aynıdır; eşlik `backend/server/tests/test_module_gate.py`.
- * Hangi modülün açık olduğunu bu dosya BİLMEZ (`useModule`).
+ * ERİŞİM SÖZLÜĞÜ (2.4.5 · Y821–Y823, Y839) — klinik bazında açılıp kapanabilen sekiz modül, modüllerin parçaları (tek tek analizler), işlem
+ * izinleri ve roller. Kısa adlar veri tabanı (`infra/supabase`), sunucu kataloğu ve kapısıyla aynıdır; eşlik iki yandan sınanır:
+ * `backend/server/tests` ve `__tests__/accessCatalogMatch.test.ts`. Neyin açık olduğunu bu dosya BİLMEZ (`AccessContext`).
  */
 import type { TFunction } from "i18next";
 import type { HedefModeli } from "@/components/domain/aiProProfiles";
@@ -45,3 +45,20 @@ export const MODULE_OF_ANALYSIS: Readonly<Record<string, ModuleId>> = {
 
 /** AI Pro hedef modeli → modül. */
 export const MODULE_OF_AI_PRO: Readonly<Record<HedefModeli, ModuleId>> = { kedi: "ai-pro-kedi", petri: "petri-fantom", fantom: "petri-fantom" };
+
+/** AI Pro hedef modeli → parça; kedide parça yok, modülün kendisi sorulur. */
+export const PART_OF_AI_PRO = { kedi: null, petri: "aipro_petri", fantom: "aipro_fantom" } as const satisfies Record<HedefModeli, string | null>;
+
+/** Parça → modülü: analizler + AI Pro'nun iki parçası. Parça kodu bütün modüllerde tektir. */
+export const MODULE_OF_PART: Readonly<Record<string, ModuleId>> = {
+  ...MODULE_OF_ANALYSIS,
+  [PART_OF_AI_PRO.petri]: "petri-fantom",
+  [PART_OF_AI_PRO.fantom]: "petri-fantom",
+};
+
+/** İşlem izinleri. Okumanın (liste, geçmiş, PDF, yedek) izni yoktur: hiçbir rolde kilitlenmez. */
+export const PERMISSION_IDS = ["patient.write", "record.delete", "session.start", "aipro.start", "analysis.run", "simulation.run", "team.manage"] as const;
+export type PermissionId = (typeof PERMISSION_IDS)[number];
+
+export const ROLE_IDS = ["clinic_admin", "veterinarian", "technician", "researcher"] as const;
+export type RoleId = (typeof ROLE_IDS)[number];

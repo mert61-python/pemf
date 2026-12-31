@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 170
+   "dosyaSayisi": 172
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1324,6 +1324,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/context/AccessContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
   },
   "frontend/ui/src/i18n/flag.ts": {
    "yuzey": "arayuz",
@@ -9859,7 +9870,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "Bearer {{_authBearer}}",
+     "metin": "Bearer {{bearer}}",
      "gerekce": "HTTP başlığı (Bearer jetonu) — metin değil",
      "turler": [
       "nesne"
@@ -10168,6 +10179,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/services/accessInfo.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y839): yeni dosya, ekran metni yok"
   },
   "frontend/ui/src/types/domain.ts": {
    "yuzey": "arayuz",

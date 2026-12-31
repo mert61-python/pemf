@@ -18,6 +18,7 @@ import { markScreenChange } from "@/hooks/useTapGuard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
+import { AccessProvider } from "@/context/AccessContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
 import { LaunchNoticeRow } from "@/components/ui/LaunchNotice";
@@ -273,7 +274,10 @@ export function PemfApp() {
       <LiveDataProvider>
         <AuthProvider>
           <EntitlementProvider>
-            <AuthGate />
+            {/* 2.4.5: hesabın modül / rol hakları. Sunucuda kilit kapalıyken hiçbir şey sormaz ve hiçbir şeyi değiştirmez. */}
+            <AccessProvider>
+              <AuthGate />
+            </AccessProvider>
           </EntitlementProvider>
         </AuthProvider>
       </LiveDataProvider>

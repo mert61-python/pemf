@@ -9,6 +9,7 @@ import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/plainHttpGate";
 import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tourGateway";
 import { durdurmaOnaylandi } from "@/services/stopConfirm";
+import { noteRefusal, readRefusal } from "@/services/accessInfo";
 import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/pairingState";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
@@ -294,6 +295,12 @@ let _authBearer: string | null = null;
 export function setAuthBearer(token: string | null): void {
   _authBearer = token || null;
 }
+/** 2.4.5: modül kilidi AÇIKKEN yedek kimlik (`AccessProvider`). `_authBearer` abonelik okumasından sonra, internetsiz girişte ise hiç kurulmaz;
+ *  kimliksiz istek «giriş yapılmamış» sayılıp yanlış kapanırdı. Kilit kapalıyken `null` → başlıklar değişmez. */
+let _fallbackBearer: string | null = null;
+export function setFallbackBearer(token: string | null): void {
+  _fallbackBearer = token || null;
+}
 
 /**
  * HESAP KUŞAĞI (CH1 · Y151, çoklu hesap) — e-posta hesabı her değiştiğinde (`hesapKusagiArtir`, `services/accountHop`) artar.
@@ -335,13 +342,14 @@ export function isSafeBackendBase(baseUrl: string): boolean {
 
 /** Backend auth (PEMF_REQUIRE_AUTH=1) açıksa X-API-Key + entitlement + Supabase-Bearer gönder. Token boşsa geriye uyumlu. */
 export function authHeaders(): Record<string, string> {
-  const bearerSafe = _authBearer && isSafeBackendBase(serviceConfig.apiBaseUrl);
+  const bearer = _authBearer ?? _fallbackBearer;
+  const bearerSafe = bearer && isSafeBackendBase(serviceConfig.apiBaseUrl);
   return {
     ...(serviceConfig.apiToken ? { "X-API-Key": serviceConfig.apiToken } : {}),
     ..._entitlementHeaders,
     // Supabase Bearer'ı YALNIZ güvenli tabana ekle: aksi halde poisoned/sahte host kurbanın
     // ~1sa RLS-kapsamlı JWT'sini ele geçirir (public-plaintext http'de de sızmasın).
-    ...(bearerSafe ? { Authorization: `Bearer ${_authBearer}` } : {}),
+    ...(bearerSafe ? { Authorization: `Bearer ${bearer}` } : {}),
     // Operatör jetonu da aynı kapıdan geçer (bkz. setOperatorToken).
     ...(_operatorToken && isSafeBackendBase(serviceConfig.apiBaseUrl)
       ? { "X-PEMF-Operator": _operatorToken } : {}),
@@ -388,6 +396,14 @@ async function parseJsonSafe<T>(response: Response, fallback: T): Promise<T> {
   }
 }
 
+/** Durumu bir erişim / jeton / eşleşme reddi olabilir → gövdesi okunur. */
+const olasiRet = (durum: number): boolean => durum === 401 || durum === 402 || durum === 403;
+
+/** 2.4.5: istek modül / rol kilidine takıldı → hak bilgisi yeniden okunur. Deponun kendi isteği hariç (ret → istek → ret olmasın). */
+function erisimReddiniBildir(path: string, durum: number, govde: unknown): void {
+  if (!path.startsWith("/access/") && readRefusal(durum, (govde as { detail?: unknown } | null | undefined)?.detail)) noteRefusal();
+}
+
 export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Promise<T> {
   const tanitim = opts?.gercek ? undefined : okumaKarari(path);
   if (tanitim) return tanitim.deger as T;
@@ -421,7 +437,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
         // Y113: apiPost ile AYNI sözleşme — durum kodu ve sunucunun gerekçesi (`detail`) çağırana verilir (ör. `/operators`
         // 503 "Cihazın kimlik veritabanı okunamıyor — …" ile hazır-değil 503'ünü ayırmak için). Gövde okunamazsa akış bozulmaz.
         // LE1 (Y329): gövde 401 / 403'te de okunur — "eşleştirilmemiş cihaz" reddi eşleştirme rehberini açar.
-        const govdeGerekli = !!opts?.onHttpError || response.status === 401 || response.status === 403;
+        const govdeGerekli = !!opts?.onHttpError || olasiRet(response.status);
         let detail: string | undefined;
         let govdeHam: unknown;
         if (govdeGerekli) {
@@ -434,6 +450,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
           }
         }
         opts?.onHttpError?.(response.status, detail, govdeHam);
+        erisimReddiniBildir(path, response.status, govdeHam);
         if (eslesmemisYanitMi(response.status, govdeHam)) {
           eslesmemisRetKaydet(retAnahtari, { durum: response.status, detail, govde: govdeHam }); // TE-14 (i)
           eslesmeGerekli(); // rehber açılır / şerit kalır — genel "Sunucu hatası" kutusu GÖSTERİLMEZ (ne yapılacağını rehber söyler)
@@ -489,9 +506,10 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API DELETE Hatası [${response.status}]: ${url}`);
-      if (opts?.onHttpError) { // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
+      if (opts?.onHttpError || olasiRet(response.status)) { // Y812: apiGet / apiPost ile aynı sözleşme (durum kodu + sunucunun gerekçesi)
         const govde = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-        opts.onHttpError(response.status, typeof govde?.detail === "string" && govde.detail.trim() ? govde.detail.trim() : undefined, govde);
+        erisimReddiniBildir(path, response.status, govde);
+        opts?.onHttpError?.(response.status, typeof govde?.detail === "string" && govde.detail.trim() ? govde.detail.trim() : undefined, govde);
       }
       if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.silmeHatasi"));
       return fallback;
@@ -557,6 +575,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       } catch {
         /* JSON değil ya da boş gövde → detail yok */
       }
+      erisimReddiniBildir(path, response.status, govdeHam);
       opts?.onHttpError?.(response.status, detail, govdeHam);   // çağıran koda göre farklı davranabilsin (bkz. ApiOpts)
       // LE1 (Y329): eşleştirilmemiş cihaz reddi → rehber (genel hata kutusu yok). ACİL DURDUR bu yola girmez (backend'de muaf).
       if (eslesmemisYanitMi(response.status, govdeHam)) {
