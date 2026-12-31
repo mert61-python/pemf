@@ -20,12 +20,14 @@ export interface ShellNavButtonProps {
   expanded?: boolean;
   /** UX-072: "Daha Fazla" grubunun öğesi, kenar çubuğunda içeri kayık. */
   nested?: boolean;
+  /** Telefonun alt çubuğu, tarayıcı (`useNavLabelFit`): yazının küçülme oranı ve adın sözcük ortasından bölünmemesi. */
+  fit?: { scale: number; whole: boolean };
   onPress: () => void;
   /** SHP-13 KAPI: kalıcı gezinme kimliği (`menu-<rota>`) — ekran taraması ve öğretici menü ADINA bağlanmaz. */
   testID: string;
 }
 
-export function ShellNavButton({ label, text = label, icon: Icon, active, place, expanded, nested, onPress, testID }: ShellNavButtonProps) {
+export function ShellNavButton({ label, text = label, icon: Icon, active, place, expanded, nested, fit, onPress, testID }: ShellNavButtonProps) {
   const s = useDesignStyles(createStyles);
   const side = place === "sidebar";
   // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
@@ -33,7 +35,8 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
   const shrinks = place === "bottom" && Platform.OS !== "web" && oneWord;
   // Web yazıyı küçültmez: 320 px'te yer daralınca yalnız iki sözcüklü adlar daralır (zaten iki satırdır). Tek sözcük HİÇ daralmaz: 0,1 px
   // eksilince tarayıcı onu ortadan bölüyordu («Hastala / r»).
-  const rigid = place === "bottom" && Platform.OS === "web" && oneWord;
+  const web = place === "bottom" && Platform.OS === "web";
+  const rigid = web && oneWord;
   const Chevron = expanded ? ChevronDown : ChevronRight;
   return (
     <Pressable
@@ -43,13 +46,13 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
       aria-current={active ? "page" : undefined}
       onPress={onPress}
       testID={testID}
-      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, rigid && s.rigid], nested && side && s.nested, active && s.active]}
+      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, web && fit?.whole && s.whole, rigid && s.rigid], nested && side && s.nested, active && s.active]}
     >
       {active && place !== "bottom" ? <View style={s.marker} pointerEvents="none" /> : null}
       <Icon size={s.icon.width} color={active ? colors.accent : colors.textSecondary} />
       {/* SHP-13 e + SHP-20 + BG72: ad iki satıra iner, kesilmez ("Daha Fa…", "Experiment (AI …"). */}
       <Text
-        style={[side ? s.rowLabel : s.stackedLabel, active && s.activeLabel]}
+        style={[side ? s.rowLabel : s.stackedLabel, active && s.activeLabel, web && fit ? { fontSize: s.stackedLabel.fontSize * fit.scale } : null]}
         numberOfLines={shrinks ? 1 : 2}
         adjustsFontSizeToFit={shrinks}
         minimumFontScale={0.7}
@@ -70,6 +73,7 @@ const createStyles = (d: Design) =>
     // DA-43 (INC-E-40 (3)): eşit yuvada İngilizce "Experiment" sözcük ortasından bölünüyordu → yuva adının eni kadar, artan yer eşit paylaşılır.
     bottomItem: { flexBasis: "auto", flexGrow: 1, flexShrink: 1, minHeight: d.control.main, paddingHorizontal: 2 },
     rigid: { flexShrink: 0 },
+    whole: { minWidth: "min-content" as unknown as number }, // yalnız web; `ViewStyle` bu değeri tanımaz
     active: { backgroundColor: colors.surfaceSelected },
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
     icon: { width: d.control.icon },
