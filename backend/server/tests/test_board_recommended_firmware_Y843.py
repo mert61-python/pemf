@@ -603,21 +603,34 @@ def test_KRITIK_Y843_2_4_4_yeni_alanlari_GORMEZDEN_gelir_uyumlu_kart_YAZILMAZ():
 
 
 def test_KRITIK_Y843_seans_bitince_HEMEN_degil_program_BOS_kalinca_yazilir(tetik):  # noqa: F811
-    engel = ["seans"]
-    tetik.mp.setattr(tetik.fm, "onerilen_engeli", lambda: engel[0])
-    tetik.mp.setattr(tetik.bs, "DONANIM_BOSTA_S", 0.3)
+    engel, bakis, saat = ["seans"], [0], [100.0]
+
+    def _engel():
+        bakis[0] += 1
+        return engel[0]
+
+    def _gor(yeni_engel=None, sn=0.0):
+        """Engeli / saati değiştirir, bekleyenin yeni hâli en az iki kez görmesini bekler (gerçek süreye bağlı değil)."""
+        engel[0] = engel[0] if yeni_engel is None else yeni_engel
+        saat[0] += sn
+        n = bakis[0]
+        assert _bekle(lambda: bakis[0] >= n + 2 or len(tetik.karar) == 2)
+
+    tetik.mp.setattr(tetik.fm, "onerilen_engeli", _engel)
+    tetik.mp.setattr(tetik.bs, "DONANIM_BOSTA_S", 60.0)
+    tetik.mp.setattr(tetik.bs, "time", SimpleNamespace(monotonic=lambda: saat[0], sleep=time.sleep))
     tetik.sonuc = lambda: tetik.fm._kart_durumu_yaz("uyumlu", bekler="" if len(tetik.karar) > 1 else "bosta")
     tetik.kur()
     tetik.tak()
     assert _bekle(lambda: tetik.fm.bekleme_nedeni() == "bosta")
-    engel[0] = ""
-    time.sleep(0.15)
-    engel[0] = "yeni seans"  # boşluk dolmadan yeni seans: sayaç baştan başlar
-    time.sleep(0.25)
+    _gor("", 500.0)
+    _gor(sn=59.0)
+    _gor("yeni seans", 0.5)  # boşluk dolmadan yeni seans: sayaç baştan başlar
+    _gor("", 30.0)
+    _gor(sn=59.0)
     assert len(tetik.karar) == 1, "seans aralarında karta yazma başladı"
-    engel[0] = ""
-    t0 = time.monotonic()
-    assert _bekle(lambda: len(tetik.karar) == 2) and time.monotonic() - t0 >= 0.25
+    _gor(sn=1.0)
+    assert _bekle(lambda: len(tetik.karar) == 2)
 
 
 def test_KRITIK_Y843_konusmayan_yarim_kart_NOBETI(tetik, monkeypatch):  # noqa: F811
