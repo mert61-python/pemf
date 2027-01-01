@@ -12095,6 +12095,13 @@
       "yedek.hata.seansSurerkenGeriYukleme"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: {{name}}",
+     "sonra": [
+      "bildirim.alanKaydiYazildi"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-13 / R2-31: dosya adı yerine kısa satır"
     }
    ],
    "not": ""

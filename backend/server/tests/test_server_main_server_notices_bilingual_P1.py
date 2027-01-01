@@ -24,11 +24,11 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 # (anahtar, parametreler, ESKİ Türkçe çıktı — bayt bayt)
 BILDIRIMLER = [
-    ("bildirim.alanKaydiYazildi", {"name": "a.csv"}, "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: a.csv"),
+    ("bildirim.alanKaydiYazildi", {}, "📄 Seans kaydı hazır (Seans CSV klasörü)"),
     (
         "bildirim.alanKaydiBasladi",
         {"bitis": "23:38"},
-        "📄 Seans başladı · bitiş 23:38 — kayıt: Geçmiş › Seanslar",  # INC-D-50 + INC-D-54 (TR DEĞİŞTİ: Ana Ekran satırına sığar)
+        "📄 Seans başladı · bitiş 23:38",  # göz bulgusu R1-13 / R2-46 (TR DEĞİŞTİ: yol her profilde yok)
     ),
     ("bildirim.alanKaydiAcilamadi", {}, "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi"),
     ("bildirim.sistemBaglandi", {}, "Sistem bağlantısı kuruldu"),
@@ -165,7 +165,7 @@ BILDIRIMLER = [
     (
         "bildirim.mandalSifirlandi",
         {},
-        "ACİL DURDUR kilidi AÇILDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",  # UX-112 + UX-011
+        "ACİL DURDUR kilidi AÇILDI — bobinler başlatılmadı; seans kendiliğinden devam etmez, yeniden başlatılması gerekir.",  # göz bulgusu R1-13 / R2-15 TR DEĞİŞTİ
     ),
     (
         "donanim.uyari.fazSenkron",
