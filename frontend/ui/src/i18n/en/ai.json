@@ -789,7 +789,7 @@
     "baskaTur": {
       "fantom": "This analysis is made for phantoms; selected sample: {{ad}} ({{tur}}).",
       "kedi": "This analysis is made for cats; selected patient: {{ad}} ({{tur}}).",
-      "petri": "This analysis is made for well plates (Petri); selected sample: {{ad}} ({{tur}})."
+      "petri": "This analysis is made for well plates; selected sample: {{ad}} ({{tur}})."
     },
     "baslik": "What shall we evaluate?",
     "baslikArastirma": "Which analysis?",
