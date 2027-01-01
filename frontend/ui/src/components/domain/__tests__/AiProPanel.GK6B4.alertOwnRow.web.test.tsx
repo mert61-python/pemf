@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * GK6 (B4) — kabin boşken hazırlık listesi "✓ Petri plakası görünüyor · Kabin konumu doğrulanamadı" diyordu; üstündeki uyarı "Plaka
+ * GK6 (B4) — kabin boşken hazırlık listesi "✓ Petri plakası görünüyor · Hedefin kabindeki yeri doğrulanamadı" diyordu; üstündeki uyarı "Plaka
  * bulunamadı", altındaki kart "8 / 9 görünüyor · konum hazır". SÖZLEŞME: her uyarı kendi satırına yazılır (plaka → plaka, konum → konum).
  * YALNIZ gösterim: öneri, onay ve başlatma uyarı yokken neyse odur. Gerçek: panel ve liste. Sahte: ağ, canlı kare, kart bileşenleri.
  */
@@ -76,10 +76,10 @@ afterEach(async () => {
 
 it("KRİTİK GEÇ GELEN VERİ: plaka uyarısı sonradan gelince yalnız plaka satırına yazılır; kalkınca satır döner", async () => {
   await hazirlik("petri");
-  const temiz = ["done: Kamera açık", "done: Kabin konumu ölçüldü", "done: Petri plakası görünüyor"];
+  const temiz = ["done: Kamera açık", "done: Hedefin kabindeki yeri ölçüldü", "done: Petri plakası görünüyor"];
   expect(satirlar()).toEqual(temiz);
   await durum({ kapiUyari: PLAKA_YOK });
-  expect(satirlar()).toEqual(["done: Kamera açık", "done: Kabin konumu ölçüldü", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "done: Hedefin kabindeki yeri ölçüldü", "blocked: Petri plakası doğrulanamadı"]);
   await act(async () => { await i18n.changeLanguage("en"); });
   expect(satirlar()[2]).toBe("blocked: Well plate not verified");
   await act(async () => { await i18n.changeLanguage("tr"); });
@@ -93,64 +93,64 @@ const olculuyorDiyor = () => screen.queryByText("Konum ölçülüyor") !== null;
 it("KRİTİK GEÇ GELEN VERİ (B23): plaka yokken konum 'ölçülüyor'da kalmaz, plakayı beklediğini söyler; plaka gelince ölçülür, sonra ölçüldü", async () => {
   await hazirlik("petri");
   await durum({ method: "", subjectDetected: false });
-  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu, petri plakası görününce ölçülür", "pending: Petri plakası aranıyor"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Hedefin kabindeki yeri, petri plakası görününce ölçülür", "pending: Petri plakası aranıyor"]);
   expect(olculuyorDiyor()).toBe(false);
   await act(async () => { await i18n.changeLanguage("en"); });
-  expect(satirlar()[1]).toBe("pending: The cabin position is measured once the well plate is visible");
+  expect(satirlar()[1]).toBe("pending: The target's place in the cabin is measured once the well plate is visible");
   await act(async () => { await i18n.changeLanguage("tr"); });
   await durum({ subjectDetected: true });
-  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu ölçülüyor", "done: Petri plakası görünüyor"]);
+  expect(satirlar().slice(1)).toEqual(["pending: Hedefin kabindeki yeri ölçülüyor", "done: Petri plakası görünüyor"]);
   expect(olculuyorDiyor()).toBe(true);
   await durum({ method: "sabit_duzlem" });
-  expect(satirlar()[1]).toBe("done: Kabin konumu ölçüldü");
+  expect(satirlar()[1]).toBe("done: Hedefin kabindeki yeri ölçüldü");
 });
 
 it("plaka uyarısı varken konum yöntemi henüz bilinmiyorsa konum satırı plakayı beklediğini söyler", async () => {
   await hazirlik("petri");
   await durum({ kapiUyari: PLAKA_YOK, method: "", subjectDetected: false });
-  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Hedefin kabindeki yeri, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
 });
 
 it("KRİTİK SIRA (B22): karanlıkta başlatılan ikinci hazırlık önceki hazırlığın konumunu 'ölçüldü' diye yazmaz; plaka görününce yazar", async () => {
   await hazirlik("petri");
-  expect(satirlar()[1]).toBe("done: Kabin konumu ölçüldü");
+  expect(satirlar()[1]).toBe("done: Hedefin kabindeki yeri ölçüldü");
   await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
   // Sunucu yeni hazırlıkta konum yöntemini boşaltır, ama ölçülmeyen (karanlık) ilk karede sağlayıcının ESKİ yöntemi geri gelir.
   await durum({ hazirlikActive: false, method: "", subjectDetected: false });
   await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
   await durum({ hazirlikActive: true, method: "sabit_duzlem", kapiUyari: "Görüntü çok karanlık." });
-  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar().slice(1)).toEqual(["pending: Hedefin kabindeki yeri, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
   await durum({ kapiUyari: "", subjectDetected: true });
-  expect(satirlar().slice(1)).toEqual(["done: Kabin konumu ölçüldü", "done: Petri plakası görünüyor"]);
+  expect(satirlar().slice(1)).toEqual(["done: Hedefin kabindeki yeri ölçüldü", "done: Petri plakası görünüyor"]);
 });
 
 it.each(KONUM_KODLARI)("KRİTİK: %s yalnız kabin konumu satırına yazılır", async (kod) => {
   await hazirlik("petri");
   await durum({ kapiEylem: "Kamera oynamış olabilir.", kapiEylemKodu: kod });
-  expect(satirlar()).toEqual(["done: Kamera açık", "blocked: Kabin konumu doğrulanamadı", "done: Petri plakası görünüyor"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "blocked: Hedefin kabindeki yeri doğrulanamadı", "done: Petri plakası görünüyor"]);
 });
 
 it.each(ORNEK_KODLARI)("KRİTİK: %s yalnız örnek satırına yazılır", async (kod) => {
   await hazirlik("fantom");
   await durum({ kapiEylem: "Örneği arkaya kaydırın.", kapiEylemKodu: kod });
-  expect(satirlar()).toEqual(["done: Kamera açık", "done: Kabin konumu ölçüldü", "blocked: Fantom doğrulanamadı"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "done: Hedefin kabindeki yeri ölçüldü", "blocked: Fantom doğrulanamadı"]);
 });
 
 it("KRİTİK GEÇ GELEN VERİ: kodu bilinmeyen neden konuma yazılır; kod sonradan gelince kendi satırına geçer", async () => {
   await hazirlik("fantom");
   await durum({ kapiEylem: "Örneği arkaya kaydırın." });
-  expect(satirlar()[1]).toBe("blocked: Kabin konumu doğrulanamadı");
+  expect(satirlar()[1]).toBe("blocked: Hedefin kabindeki yeri doğrulanamadı");
   await durum({ kapiEylemKodu: "kor_bolge_on" });
-  expect(satirlar().slice(1)).toEqual(["done: Kabin konumu ölçüldü", "blocked: Fantom doğrulanamadı"]);
+  expect(satirlar().slice(1)).toEqual(["done: Hedefin kabindeki yeri ölçüldü", "blocked: Fantom doğrulanamadı"]);
 });
 
 it("iki uyarı birden varsa iki satır da uyarır; neden kalktıysa kalan kod satırı bozmaz", async () => {
   await hazirlik("petri");
   await durum({ kapiEylem: "Kamera oynamış olabilir.", kapiEylemKodu: "kamera_oynamis", kapiUyari: PLAKA_YOK });
-  expect(satirlar().slice(1)).toEqual(["blocked: Kabin konumu doğrulanamadı", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar().slice(1)).toEqual(["blocked: Hedefin kabindeki yeri doğrulanamadı", "blocked: Petri plakası doğrulanamadı"]);
   mockKare = { ...mockKare, method: "sabit_duzlem", kapiEylem: "" }; // canlı kare durumdan yeni: neden kalktı, kod bir okuma geriden gelir
   await durum({ kapiEylem: "Örneği arkaya kaydırın.", kapiEylemKodu: "kor_bolge_on", kapiUyari: "" });
-  expect(satirlar().slice(1)).toEqual(["done: Kabin konumu ölçüldü", "done: Petri plakası görünüyor"]);
+  expect(satirlar().slice(1)).toEqual(["done: Hedefin kabindeki yeri ölçüldü", "done: Petri plakası görünüyor"]);
 });
 
 describe("KRİTİK YALNIZ GÖSTERİM: öneri, onay ve başlatma uyarıdan etkilenmez", () => {

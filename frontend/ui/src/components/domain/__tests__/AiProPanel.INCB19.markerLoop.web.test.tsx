@@ -140,7 +140,7 @@ it("KRİTİK INC-B-19 (2): denetim sürerken model kartları ve 'Hazırlığı B
   expect(mockCagri.filter((c) => c.yol === "/ai/pro/hazirlik/baslat")).toHaveLength(1);
 });
 
-it("KRİTİK INC-B-19 (3): kamera oynamış kilidinde hazırlık satırı 'Kabin konumu doğrulanamadı' (yöntem bilinse de); kilit yokken 'ölçüldü'", async () => {
+it("KRİTİK INC-B-19 (3): kamera oynamış kilidinde hazırlık satırı 'Hedefin kabindeki yeri doğrulanamadı' (yöntem bilinse de); kilit yokken 'ölçüldü'", async () => {
   mockDurum = { ...KILIT };
   let u = await petriHazirlik();
   await ilerle(4);
