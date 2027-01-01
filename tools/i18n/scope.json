@@ -9739,6 +9739,17 @@
    "birlesikIstisna": [],
    "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
   },
+  "frontend/ui/src/hooks/useFocusedFieldScroll.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-K1 — metin yok"
+  },
   "frontend/ui/src/hooks/useKeyboard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9749,6 +9760,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/hooks/useKeyboardLift.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-K1 — metin yok"
   },
   "frontend/ui/src/hooks/useModule.ts": {
    "yuzey": "arayuz",
