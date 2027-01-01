@@ -128,6 +128,21 @@ it("KRİTİK (göz T3-1): başka yerden başlayan seansta «Parametreleri Uygula
   mockConfirm.mockResolvedValue(true);
 });
 
+it("KRİTİK (GB-8): başka yerden başlayan seansta bir bobine 0 Hz yazılırsa durdurma soruyu BEKLEMEZ; vazgeçilse de gitmiştir", async () => {
+  mockAktif = true;
+  mockSnap = { ...SNAP, coils: SNAP.coils.map((c) => ({ ...c, running: c.id <= 2, frequencyHz: c.id <= 2 ? 50 : 0, dutyCycle: c.id <= 2 ? 25 : 0 })) };
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.frekansHz", 1, "0");
+  const sent = () => mockApiPost.mock.calls.filter(([path]) => String(path) === "/coil/batch").map(([, b]) => [b.coil_ids, b.start]);
+  let before: unknown;
+  mockConfirm.mockReset().mockImplementation(async () => { before = sent(); return false; });
+  await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.parametreleriUygula"))); });
+  expect(before).toEqual([[[1], false]]);
+  expect(String(mockConfirm.mock.calls[0][1])).toMatch(/^Bobin 2: 50 Hz → 100 Hz/);
+  expect(sent()).toEqual([[[1], false]]);
+  mockConfirm.mockReset().mockResolvedValue(true);
+});
+
 it("KRITIK: 7 bobine 7 FARKLI frekans / duty / faz → TEK başlatma, her bobin KENDİ değeriyle", async () => {
   const u = await manuelEkran();
   expect(girisler(u, "kontrol.panel.fazDerece")).toHaveLength(8); // düzenek: toplu + 7 panel

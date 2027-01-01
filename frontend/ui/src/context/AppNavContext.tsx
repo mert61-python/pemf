@@ -11,6 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useOperatorOptional } from "@/context/OperatorContext";
 import type { RouteKey } from "@/types/domain";
 import type { AyarBolumu, GecmisSekmesi } from "@/config/access";
+import type { RunMemory } from "@/hooks/useUntouchedValues";
 import { ornekKimlikMi, tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 export interface SelectedPatient {
@@ -67,6 +68,8 @@ export interface KontrolHafizasi {
   };
   /** Y469 (sahip, tezgâh 09-12): Manuel sekmenin "Toplu Uygulama" satırı + bobin seçimi — hasta seçmek için Hastalar'a gidip dönünce SİLİNMEZ. */
   manuel?: { freq: string; duty: string; phase: string; duration: string; secili: number[] };
+  /** Göz T3-1: bobinler çalışmaya başladığında kutularda ne yazdığı; «Uygula» yazılmayan değeri bundan tanır. */
+  calisan?: RunMemory;
   /**
    * INC-B-40 (1) (Y701 · Y469 gerekçesi): Hazır ayar sekmesinin hedefi, dozu (giriş METİNLERİ) ve kaynak / kanıt satırı. `elle`: elle yazılan
    * alanlar; `bekliyor`: literatür isteği uçuşta — ekran sökülürse dönüşte yeniden istenir (yeni hedef adı + eski doz kalmasın).

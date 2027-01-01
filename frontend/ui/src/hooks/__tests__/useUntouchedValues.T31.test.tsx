@@ -8,7 +8,7 @@ const mockAlert = jest.fn();
 jest.mock("@/services/apiClient", () => ({ platformConfirm: (...a: unknown[]) => mockConfirm(...a), platformAlert: (...a: unknown[]) => mockAlert(...a) }));
 
 import { renderHook } from "@testing-library/react-native";
-import { useUntouchedValues, type FormValues, type SentValues } from "@/hooks/useUntouchedValues";
+import { useUntouchedValues, type FormValues, type RunMemory, type SentValues } from "@/hooks/useUntouchedValues";
 
 const box = (freq = "100", duty = "25", phase = "0", duration = "20") => ({ freq, duty, phase, duration });
 const coil = (id: number, over: object = {}) => ({ id, running: true, frequencyHz: 50, dutyCycle: 20, phase: 0, ...over });
@@ -28,7 +28,7 @@ beforeEach(() => { mockConfirm.mockReset().mockResolvedValue(true); mockAlert.mo
 
 it("KRİTİK: yazılmayan her değer çalışandan farklıysa sorulur; aynı değişiklik tek satır; soru süren sürüşe bağlıdır", async () => {
   const s = started({ bulk: box(), cards: {} });
-  expect(await s.h.result.current.confirm([sent(1), sent(2)], 4)).toBe(true);
+  expect(await s.h.result.current.confirm([sent(1), sent(2)], { remainingMin: 4 })).toBe(true);
   expect(body()).toContain("Bobin 1, 2: 50 Hz → 100 Hz");
   expect(body()).toContain("Bobin 1, 2: duty %20 → duty %25");
   expect(body()).toContain("Kalan süre: 4 dk → 20 dk");
@@ -42,7 +42,7 @@ it("KRİTİK: vazgeçilirse gönderilmez; kullanıcının YAZDIĞI değer sorulm
   expect(await s.h.result.current.confirm([sent(1)])).toBe(false);
   mockConfirm.mockClear();
   s.type({ bulk: box("150", "30", "90", "10"), cards: {} });
-  expect(await s.h.result.current.confirm([sent(1, { frequency: 150, duty: 30, phase: 90, durationMinutes: 10 })], 4)).toBe(true);
+  expect(await s.h.result.current.confirm([sent(1, { frequency: 150, duty: 30, phase: 90, durationMinutes: 10 })], { remainingMin: 4 })).toBe(true);
   expect(mockConfirm).not.toHaveBeenCalled();
 });
 
@@ -57,11 +57,11 @@ it("KARŞIT: bu formla başlatılan seansta ve uygulanmış değerde sormaz; bob
   const s = started({ bulk: box("50", "20"), cards: {} });
   s.h.result.current.applied();
   const same = [sent(1, { frequency: 50, duty: 20 })];
-  expect(await s.h.result.current.confirm(same, 7)).toBe(true); // girilen süre kalan süredir (Y5), sorulmaz
+  expect(await s.h.result.current.confirm(same, { remainingMin: 7 })).toBe(true); // girilen süre kalan süredir (Y5), sorulmaz
   expect(mockConfirm).not.toHaveBeenCalled();
   s.h.rerender({ running: false });
   s.h.rerender({ running: true });
-  await s.h.result.current.confirm(same, 7);
+  await s.h.result.current.confirm(same, { remainingMin: 7 });
   expect(body()).toContain("Kalan süre: 7 dk → 20 dk");
 });
 
@@ -73,4 +73,48 @@ it("bobin kutuları: boş kutu üst satırı izler; yazılan bobin sorulmaz, öt
   expect(body()).toContain("Bobin 1: 50 Hz → 100 Hz");
   expect(body()).toContain("Bobin 1: Faz 45° → Faz 0°");
   expect(body()).not.toMatch(/Bobin [^:]*[239]/);
+});
+
+it("KRİTİK (GB-8): yazılan 0 Hz bobini durdurur, soru onu bekletmez; karışıkta önce o gider, vazgeçilse de durmuş olur", async () => {
+  const s = started({ bulk: box(), cards: {} });
+  s.type({ bulk: box("0"), cards: {} });
+  const stop = (id: number) => sent(id, { frequency: 0 });
+  expect(await s.h.result.current.confirm([stop(1), stop(2)], { remainingMin: 7 })).toBe(true);
+  expect(mockConfirm).not.toHaveBeenCalled();
+  s.type({ bulk: box(), cards: { 1: box("0") } });
+  const order: string[] = [];
+  const stopNow = (ids: number[]) => void order.push(`dur ${ids}`);
+  mockConfirm.mockImplementation(async () => { order.push("soru"); s.coils([coil(1, { running: false }), coil(2)]); return true; });
+  expect(await s.h.result.current.confirm([stop(1), sent(2)], { stopNow })).toBe(true); // durdurulan bobin «durdu, gönderme» saydırmaz
+  expect(order).toEqual(["dur 1", "soru"]);
+  expect(body()).not.toContain("Bobin 1");
+});
+
+it("KRİTİK (GB-8): kutuda baştan beri duran, yazılmamış 0 Hz sorulur", async () => {
+  const s = started({ bulk: box("0"), cards: {} });
+  await s.h.result.current.confirm([sent(1, { frequency: 0 })]);
+  expect(body()).toContain("Bobin 1: 50 Hz → 0 Hz");
+});
+
+it("KRİTİK (GB-9): seansın türü sonradan «toplu» çıkarsa ayrı yazılmış bobin kartı o bobini sorudan düşürmez", async () => {
+  const s = started({ bulk: box(), cards: { 1: box("150"), 2: box() } });
+  await s.h.result.current.confirm([sent(1), sent(2)], { bulkOnly: true });
+  expect(body()).toContain("Bobin 1, 2: 50 Hz → 100 Hz");
+});
+
+it("GB-10: kendi başlattığı seansta ekrandan çıkıp dönünce süre sorulmaz; başka seansta sorulur", async () => {
+  const memory: { current: { calisan?: RunMemory } } = { current: {} };
+  const form = { bulk: box("50", "20"), cards: {} };
+  const mount = (session: number | null) => renderHook(({ id }: { id: number | null }) => useUntouchedValues(() => form, both as never, true, id, memory), { initialProps: { id: session } });
+  const first = mount(null);
+  first.result.current.applied();
+  first.rerender({ id: 5 });
+  first.unmount();
+  const same = [sent(1, { frequency: 50, duty: 20 })];
+  const back = mount(5);
+  expect(await back.result.current.confirm(same, { remainingMin: 7 })).toBe(true);
+  expect(mockConfirm).not.toHaveBeenCalled();
+  back.unmount();
+  await mount(6).result.current.confirm(same, { remainingMin: 7 });
+  expect(body()).toContain("Kalan süre: 7 dk → 20 dk");
 });
