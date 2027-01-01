@@ -10,6 +10,7 @@
  */
 const mockApiPost = jest.fn();
 const mockAlert = jest.fn();
+const mockConfirm = jest.fn(async (..._a: unknown[]) => true);
 const mockStart = jest.fn(async (..._a: unknown[]) => true);
 let mockAktif = false;
 let mockKart: Record<string, unknown> = {};
@@ -17,7 +18,7 @@ jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
   apiPost: (...a: unknown[]) => mockApiPost(...a),
   platformAlert: (...a: unknown[]) => mockAlert(...a),
-  platformConfirm: jest.fn(async () => true),
+  platformConfirm: (...a: unknown[]) => mockConfirm(...a),
   authHeaders: jest.fn(() => ({})),
 }));
 jest.mock("@/hooks/useSessionControl", () => ({
@@ -110,6 +111,21 @@ beforeEach(() => {
   mockApiPost.mockReset();
   mockAlert.mockReset();
   mockStart.mockClear();
+});
+
+it("KRİTİK (göz T3-1): başka yerden başlayan seansta «Parametreleri Uygula» ve satırın «Uygula»sı yazılmayan frekansı sormadan değiştirmez", async () => {
+  mockAktif = true;
+  mockSnap = { ...SNAP, coils: SNAP.coils.map((c) => ({ ...c, running: c.id === 1, frequencyHz: c.id === 1 ? 50 : 0, dutyCycle: c.id === 1 ? 25 : 0 })) };
+  const u = await manuelEkran();
+  mockConfirm.mockClear().mockResolvedValue(false);
+  await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.parametreleriUygula"))); });
+  expect(String(mockConfirm.mock.calls[0][1])).toContain("Bobin 1: 50 Hz → 100 Hz");
+  mockAktif = false;
+  u.rerender(<ControlScreen />);
+  await act(async () => { fireEvent.press(u.getAllByLabelText(anyCoil(T("kontrol.panel.guncelleEtiketi")))[0]); });
+  expect(mockConfirm).toHaveBeenCalledTimes(2);
+  expect(mockApiPost.mock.calls.filter(([path]) => String(path).startsWith("/coil/"))).toEqual([]);
+  mockConfirm.mockResolvedValue(true);
 });
 
 it("KRITIK: 7 bobine 7 FARKLI frekans / duty / faz → TEK başlatma, her bobin KENDİ değeriyle", async () => {

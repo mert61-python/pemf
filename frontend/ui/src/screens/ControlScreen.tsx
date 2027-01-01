@@ -41,6 +41,7 @@ import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useStopPress } from "@/hooks/useStopPress";
+import { useUntouchedValues } from "@/hooks/useUntouchedValues";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { useResponsive } from "@/hooks/useResponsive";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
@@ -704,7 +705,10 @@ export function ControlScreen() {
       operatorName: seansiYapan,
     });
     if (!ok) await baslamadiUyar(t("kontrol.ekran.manuelBaslatilamadi"));
-    else basladiIletisi(dk);
+    else {
+      untouched.applied();
+      basladiIletisi(dk);
+    }
   };
   const handleStartToplu = () => handleStart("toplu");
   const handleStartBobin = () => handleStart("bobin");
@@ -728,6 +732,10 @@ export function ControlScreen() {
    * BAŞLATMAYIZ. Güncelleme düğmesinin bobin enerjilendirmesi, operatörün beklemediği
    * bir sürüş olurdu.
    */
+  const untouched = useUntouchedValues(
+    () => ({ bulk: { freq: masterFreq, duty: masterDuty, phase: masterPhase, duration: masterDuration }, cards: uygulaKaynagi === "bobin" ? { ...panelDegerleriRef.current } : {} }),
+    snapshot.coils ?? [], (snapshot.coils ?? []).some((c) => c?.running),
+  );
   const handleParametreGuncelle = async () => {
     const calisanlar = (snapshot.coils ?? []).filter((c) => c?.running).map((c) => c.id);
     /* istanbul ignore if -- ULASILAMAZ: Parametreleri güncelle düğmesi yalnız çalışan bobin varken çizilir */
@@ -740,6 +748,7 @@ export function ControlScreen() {
     const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi, false);
     if (!okunan) return;
     const { p, bobinler } = okunan;
+    if (!(await untouched.confirm(bobinler, isActive ? Math.ceil(remainingSec / 60) : undefined))) return;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
     // TE-14 (e) (tezgâh 15-12, NOTLAR 19:34): seçili + bağlı ama DURMUŞ bobin bu düğmeyle başlamaz (tasarım: yalnız çalışan bobinler) —
     // kullanıcı B5'in döneceğini sandı. Sonuç penceresi durmuş bobini ve GERÇEK yeniden başlatma yolunu (düğme adlarıyla) söyler. Durum
@@ -809,6 +818,7 @@ export function ControlScreen() {
       platformAlert(t("kontrol.ekran.guncellenemedi"), [...kartRedleri, ...sonuc].join("\n"), { guvenlik: true });
       return;
     }
+    untouched.applied();
     // KT1d: durdurulan bobinler — satırı "stopped" olan (kimliği yoksa sıradan: sunucu satırları istek sırasıyla döner) ya da
     // yanıtı `sifirHzDurdurma` taşıyan isteğin bütün bobinleri (gövde 0 Hz batch / ESP tekil ucu). İstek sırası: [STM batch] + ESP.
     const hedefler = [...(stm.length > 0 ? [stm] : []), ...esp.map((id) => [id])];

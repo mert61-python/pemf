@@ -16,6 +16,7 @@ import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useLock } from "@/hooks/useLock";
 import { screenJustChanged, withinTapGuard } from "@/hooks/useTapGuard";
+import { useUntouchedValues } from "@/hooks/useUntouchedValues";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
@@ -230,6 +231,11 @@ export function CoilParameterPanel({
     wasRunning.current = running;
   }, [running]);
 
+  // Satırın «Uygula»sı da bütün kutuları gönderir (T3-1): yazılmayan değer değişecekse sorulur.
+  const { confirm: confirmUntouched, applied } = useUntouchedValues(
+    () => ({ bulk: { freq, duty, phase, duration }, cards: {} }), [{ id: coilId, running, frequencyHz, dutyCycle, phase: fazDerece ?? undefined }], running,
+  );
+
   const sendCommand = useCallback(async (start: boolean): Promise<boolean> => {
     // Yalnız DURAN bobini başlatan basış; durdurma ve çalışan bobinde "Uygula" beklemez.
     if (start && !running && (screenJustChanged() || withinTapGuard(stoppedAt.current))) return false;
@@ -245,6 +251,10 @@ export function CoilParameterPanel({
         setError(`${neden} ${running ? t("kontrol.ekran.degisiklikUygulanmadi") : t("kontrol.panel.bobinBaslamadi")}`);
         setExpanded(true); // telefonda düzeltilecek kutu kapalı satırda kalmasın
         return false;
+      }
+      if (running) {
+        const c = clampTherapyParams({ freq: okunan.freq!, duty: okunan.duty!, phase: okunan.phase!, duration: sureDk! }).values;
+        if (!(await confirmUntouched([{ coilId, frequency: c.freq, duty: c.duty, phase: c.phase, durationMinutes: c.duration }]))) return false;
       }
     }
     if (start) {
@@ -317,6 +327,7 @@ export function CoilParameterPanel({
       // korumasızlıktan tehlikeli; o zamanki en ağır yüzey A-47 ile kaldırılan 48 °C otomatik
       // durdurmasıydı). Kilit: __tests__/coilStopAsk.test.tsx.
       const ok = !!res && res.status === "success";
+      if (ok && start) applied();
       // Süren bobine gelen yeni değer yazıyı açmaz: sürüşü başka ekran, hastası seçiliyken başlatmış olabilir (sunucu o kayda yazar).
       if (ok) setUnrecorded((vardi) => start && f !== 0 && !record?.fields && (vardi || !running));
       // ESP bobini: broker aldı (PUBACK) ≠ cihaz uyguladı. Yanıttaki command_id ile `coil_ack` eşlenir;
@@ -343,7 +354,7 @@ export function CoilParameterPanel({
       }
       setLoading(false);
     }
-  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, record, t]);
+  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, record, t, confirmUntouched, applied]);
 
   /** Bu alan GERÇEKTEN ölçülüyor mu? (bkz. readings bloğundaki gerekçe) */
   const olcum = useCallback(
