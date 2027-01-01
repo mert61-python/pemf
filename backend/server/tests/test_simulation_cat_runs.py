@@ -27,7 +27,7 @@ SETTINGS = {"length": 350, "height": 150, "coil": "ring-200", "width": 120}
 FAKE_SOLVER = textwrap.dedent(
     """
     import json, math, os, sys, time
-    mode = open(sys.argv[1]).read().split()
+    mode = open(sys.argv[1], encoding="utf-8").read().split(" ", 1)
     json.dump({"env": dict(os.environ), "cwd": os.getcwd(), "args": sys.argv[2:], "pid": os.getpid()}, open(mode[1], "w"))
     if mode[0] == "sleep":
         time.sleep(60)

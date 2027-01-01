@@ -103,6 +103,7 @@ KOK = kok()
 | bugünün tarihi | günü sabitle: `pinDay`, `jest.setSystemTime`; Python'da günü bir kez oku |
 | `os.environ[...] =`, `sys.modules[...] =` | `monkeypatch`; modülde kalan hâli her testten önce sıfırla |
 | tohumsuz rastgele, sabit port, kullanıcı klasörü | tohum, port 0, `tmp_path` |
+| Türkçe harfli klasörü açamayan dış aracı atlamak | yol `short_path.arac_yolu(...)` ile verilir; NSIS betiği `nsis_rig.BETIK_KODLAMASI` ile yazılır. Kanıt: `TESTKIT_TEMP=1` koşusu |
 | `text=True` | `encoding="utf-8"` |
 | ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz ve biçimden bağımsız ara: `source_strip.bicimsiz` / `bicimsiz_desen`, Rust'ta `rs_strip.bicimsiz_rust` / `ifade_deseni` (biçimlendirici satırı bölünce test kırılmaz) |
 | `for x in bulunan: assert …` | önce `assert bulunan`; tek `assert` koşmadan biten test kırmızıdır |

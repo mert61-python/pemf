@@ -32,7 +32,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import cross as capraz
-from pemf_testkit import kok
+from pemf_testkit import kok, nsis_rig
 
 KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
@@ -245,7 +245,7 @@ def _kanca_kopyasi(hedef: Path, varsayilan: int, sahte_yerel: Path, sahte_dolasa
     ]
     if yasak:
         pytest.fail(f"kanca kopyası GÜVENLİ DEĞİL, koşturulmadı: {yasak}")
-    hedef.write_text(metin, encoding="utf-8")
+    hedef.write_text(metin, encoding=nsis_rig.BETIK_KODLAMASI)
 
 
 def _kos(
@@ -276,16 +276,13 @@ def _kos(
         '!include "LogicLib.nsh"\nVar UpdateMode\nVar DeleteAppDataCheckboxState\n'
         f'!include "{tmp / "hooks_kopya.nsi"}"\n'
         "Section\n  !insertmacro NSIS_HOOK_PREUNINSTALL\nSectionEnd\n",
-        encoding="utf-8",
+        encoding=nsis_rig.BETIK_KODLAMASI,
     )
     r = subprocess.run(
         [mk, "/V2", str(nsi)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    k = subprocess.run(
-        [str(tmp / "k1_kosu.exe"), "/S", f"/D={kur}"], capture_output=True, timeout=180, creationflags=0x08000000
-    )
-    assert k.returncode == 0, k.returncode
+    nsis_rig.sessiz_kur(tmp / "k1_kosu.exe", kur)
     assert not [f for f in sahiplik if f.exists()], "sahiplik dosyası kaldı: bekçi öldürülen backend'i yeniden açar"
     gunluk = veri / "logs" / "uninstall_estop.log"
     return _Kayit(kayit_yolu).satirlar(), (

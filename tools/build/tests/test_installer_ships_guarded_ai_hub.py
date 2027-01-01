@@ -67,6 +67,7 @@ def _blok(bas: str, son: str) -> str:
 def _kos(govde: str, tmp: Path, hazirlik: str = "") -> subprocess.CompletedProcess:
     betik = tmp / "surucu.ps1"
     betik.write_text(
+        "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\n"
         "$ErrorActionPreference = 'Stop'\n"
         "function Write-Step($m) { Write-Host \"STEP: $m\" }\n"
         "function Write-OK($m)   { Write-Host \"OK: $m\" }\n"

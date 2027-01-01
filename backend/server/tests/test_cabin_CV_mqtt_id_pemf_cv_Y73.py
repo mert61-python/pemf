@@ -25,6 +25,7 @@ import pytest
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
 from pemf_testkit import mosquitto_rig as ma
+from pemf_testkit.short_path import arac_yolu
 
 KOK = kok()
 #: (profil dizini, profilin kabin YAML'ı). AI-2 C6: v1 `phantom_cv` / `petri_cv` (`cabin_config_example.yaml`) emekli →
@@ -142,10 +143,13 @@ def test_KRITIK_kabin_MQTT_varsayilan_KAPALI_YAMLda_SIR_YOK_yan_dosya_GITIGNORE(
 
 # ── GERÇEK broker ────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
-def broker(mk, tmp_path):
+def broker(mk, tmp_path, monkeypatch):
     if ma.ikili() is None:
         capraz.atla("mosquitto ikilisi yok (Linux CI) — Windows CI aynı kapıyı paketteki 2.0.18 ile koşar")
-    veri = tmp_path / "makine" / "mosquitto"
+    # mosquitto parola ve ACL dosyasını ANSI adla açar; ürünün yazdığı yol sahada hep `C:\ProgramData\PEMF_System` altındadır
+    makine = Path(arac_yolu(tmp_path)) / "makine"
+    monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(makine))
+    veri = makine / "mosquitto"
     mk.hazirla()  # varsayılan broker dizini = <makine>/mosquitto = kurulumun $MosqDataRoot'u
     port = ma.bos_port()
     b = ma.Broker(ma.kurulum_yapilandirmasi(port, veri), tmp_path / "b", port).basla()

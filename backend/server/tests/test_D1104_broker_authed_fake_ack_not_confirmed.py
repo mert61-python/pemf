@@ -27,11 +27,13 @@ import json
 import threading
 import time
 import types
+from pathlib import Path
 
 import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import mosquitto_rig as ma
+from pemf_testkit.short_path import arac_yolu
 
 _ESP_YOK = "mosquitto ikilisi yok (Linux CI) — Windows CI aynı kapıyı paketteki mosquitto 2.0.18 ile koşar"
 _ACK_BEKLEME_SN = 2.8  # ürünün E-stop ack bekçisi 2.0 sn bekler
@@ -56,7 +58,9 @@ def _ortam(monkeypatch, tmp_path, *, hazirla: bool = True):
     from pemf_testkit.recorder_hardware import gercek_hc
 
     gercek_yayin, gercek_bekci = api0._mqtt_publish, api0._estop_ack_watch
-    monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
+    # mosquitto parola ve ACL dosyasını ANSI adla açar; ürünün yazdığı yol sahada hep `C:\ProgramData\PEMF_System` altındadır
+    makine = Path(arac_yolu(tmp_path)) / "makine"
+    monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(makine))
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     for ad in ("PEMF_MQTT_USER", "PEMF_MQTT_PASS"):
         monkeypatch.delenv(ad, raising=False)
@@ -67,7 +71,7 @@ def _ortam(monkeypatch, tmp_path, *, hazirla: bool = True):
         if hazirla:
             mk.hazirla()  # varsayılan broker dizini = <makine>/mosquitto = kurulumun $MosqDataRoot'u
             kimlik = mk.kimlikleri_oku()
-    veri = tmp_path / "makine" / "mosquitto"
+    veri = makine / "mosquitto"
     # Kurulum betiğinin yaptığı (yapısal kapı pinler): conf.d + yalnız yorumdan oluşan yer tutucu parça — mosquitto
     # Windows'ta BOŞ include_dir'de AÇILMAZ (ölçüldü: rc=3 "Unable to open include_dir").
     (veri / "conf.d").mkdir(parents=True, exist_ok=True)

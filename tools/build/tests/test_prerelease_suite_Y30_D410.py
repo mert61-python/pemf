@@ -133,7 +133,7 @@ def test_KRITIK_yayin_oncesi_suit_KIRMIZIYI_cikis_koduyla_TASIR(tmp_path):
     assert "1 failed" in cikti and "YAYIN DURDU" in cikti, cikti[-1500:]
     # 4A-4.1: betiğin "kırmızıları ve atlama nedenlerini okuyun" iletisi kısa özete yönlendirir — kırmızı orada ADIYLA görünmeli
     # (4-A'nın ZORUNLU tam süit çıktısında 22 kırmızıya karşı FAILED/ERROR satırı 0, SKIPPED satırı 116'ydı).
-    assert re.search(r"^FAILED \S*test_y30_ornek\.py::test_kirmizi\b", cikti, re.M), (
+    assert re.search(r"^FAILED .*test_y30_ornek\.py::test_kirmizi\b", cikti, re.M), (
         f"kırmızı test kısa özette ADIYLA listelenmedi (`-rs` varsayılan `-rfE`yi siler):\n{cikti[-1500:]}"
     )
 

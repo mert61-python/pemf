@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import cross as capraz
-from pemf_testkit import kok
+from pemf_testkit import kok, nsis_rig
 from pemf_testkit.shared.YH_SYH2_silent_uninstall_backend_port_deleted_data_kept import (
     _VERI_KOKU,
     HOOKS,
@@ -56,16 +56,13 @@ def _kos(tmp: Path, *, yukseltme: bool) -> dict[str, Path]:
         "  StrCpy $DeleteAppDataCheckboxState 0\n"
         "  !insertmacro NSIS_HOOK_POSTUNINSTALL\n"
         "SectionEnd\n",
-        encoding="utf-8",
+        encoding=nsis_rig.BETIK_KODLAMASI,
     )
     r = subprocess.run(
         [mk, "/V2", str(nsi)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    k = subprocess.run(
-        [str(tmp / "syh2_kosu.exe"), "/S", f"/D={d['kur']}"], capture_output=True, timeout=180, creationflags=0x08000000
-    )
-    assert k.returncode == 0, k.returncode
+    nsis_rig.sessiz_kur(tmp / "syh2_kosu.exe", d["kur"])
     return d
 
 

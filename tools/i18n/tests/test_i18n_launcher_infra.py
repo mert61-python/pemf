@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import cross as capraz
-from pemf_testkit import kok
+from pemf_testkit import kok, nsis_rig
 
 KOK = kok()
 
@@ -97,7 +97,7 @@ def test_hooks_makensis_WX_temiz_derlenir(tmp_path, diller):
         "Section\r\n  WriteUninstaller \"$INSTDIR\\u.exe\"\r\nSectionEnd\r\n"
         "Section \"Uninstall\"\r\n  !insertmacro NSIS_HOOK_PREUNINSTALL\r\n  !insertmacro NSIS_HOOK_POSTUNINSTALL\r\nSectionEnd\r\n"
     )
-    (tmp_path / "d.nsi").write_bytes(betik.encode("utf-8"))
+    (tmp_path / "d.nsi").write_bytes(betik.encode(nsis_rig.BETIK_KODLAMASI))
     p = subprocess.run([str(MAKENSIS), "-V2", "-WX", "d.nsi"], cwd=tmp_path, capture_output=True, timeout=180)
     cikti = (p.stdout + p.stderr).decode("utf-8", "replace")
     if p.returncode != 0 and re.search(r"Unknown variable|DeleteAppDataCheckbox|undefined|not defined", cikti):

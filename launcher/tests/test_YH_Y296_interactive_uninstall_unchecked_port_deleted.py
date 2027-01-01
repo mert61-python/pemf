@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import cross as capraz
+from pemf_testkit import nsis_rig
 from pemf_testkit.shared.YH_SYH2_silent_uninstall_backend_port_deleted_data_kept import (
     _VERI_KOKU,
     _kanca_kopyasi,
@@ -37,7 +38,7 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows NSIS")
 
 def _etkilesimli_kopya(hedef: Path, d: dict[str, Path]) -> None:
     _kanca_kopyasi(hedef, d["yerel"], d["dolasan"])  # S-YH.2 güvenlik ön denetimi burada
-    metin = hedef.read_text(encoding="utf-8")
+    metin = hedef.read_text(encoding=nsis_rig.BETIK_KODLAMASI)
     assert "${Silent}" in _post_govdesi(metin), (
         "aparat: POSTUNINSTALL'da ${Silent} yok — sessiz / etkileşimli ayrımı değişmiş"
     )
@@ -47,7 +48,7 @@ def _etkilesimli_kopya(hedef: Path, d: dict[str, Path]) -> None:
     kalan = [y for y in ("${Silent}", "MessageBox") if y in govde]
     if kalan:
         pytest.fail(f"etkileşimli kopya pencere açabilir, koşturulmadı: {kalan}")
-    hedef.write_text(metin, encoding="utf-8")
+    hedef.write_text(metin, encoding=nsis_rig.BETIK_KODLAMASI)
 
 
 def _kos(tmp: Path, *, yukseltme: bool, isaretli: bool = False) -> dict[str, Path]:
@@ -69,16 +70,13 @@ def _kos(tmp: Path, *, yukseltme: bool, isaretli: bool = False) -> dict[str, Pat
         f"  StrCpy $DeleteAppDataCheckboxState {1 if isaretli else 0}\n"
         "  !insertmacro NSIS_HOOK_POSTUNINSTALL\n"
         "SectionEnd\n",
-        encoding="utf-8",
+        encoding=nsis_rig.BETIK_KODLAMASI,
     )
     r = subprocess.run(
         [mk, "/V2", str(nsi)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    k = subprocess.run(
-        [str(tmp / "y296_kosu.exe"), "/S", f"/D={d['kur']}"], capture_output=True, timeout=180, creationflags=0x08000000
-    )
-    assert k.returncode == 0, k.returncode
+    nsis_rig.sessiz_kur(tmp / "y296_kosu.exe", d["kur"])
     return d
 
 

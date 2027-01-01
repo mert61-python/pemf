@@ -107,7 +107,8 @@ def msvc_ortami(vcvars: str) -> dict[str, str]:
     with tempfile.TemporaryDirectory(prefix="pemf_vcvars_", ignore_cleanup_errors=True) as d:
         bat = Path(d) / "ortam.bat"
         bat.write_text(f'@echo off\r\ncall "{vcvars}" >nul || exit /b 91\r\nset\r\n', encoding="oem", newline="")
-        # `/u`: `set` çıktısı UTF-16'dır; Türkçe kullanıcı adı taşıyan yol makinenin kod sayfasından geçmez.
+        # `/u`: `set` çıktısı UTF-16'dır; Türkçe kullanıcı adı taşıyan yol makinenin kod sayfasından geçmez. Kendi gizli konsolunda koşar:
+        # ortak konsolun kod sayfasını yan yana koşan bir PowerShell testi UTF-8'e çevirebilir, o an dosyadaki Türkçe harfli yol bulunamaz.
         r = subprocess.run(
             ["cmd", "/u", "/c", str(bat)],
             stdin=subprocess.DEVNULL,
@@ -115,6 +116,7 @@ def msvc_ortami(vcvars: str) -> dict[str, str]:
             stderr=subprocess.DEVNULL,
             timeout=900,
             env={**os.environ, "VSCMD_SKIP_SENDTELEMETRY": "1"},
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     assert r.returncode == 0, f"vcvars64.bat ortamı kuramadı (rc={r.returncode}): {vcvars}"
     satirlar = r.stdout.decode("utf-16-le").splitlines()

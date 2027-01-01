@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import kok
+from pemf_testkit import kok, nsis_rig
 
 KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
@@ -60,7 +60,7 @@ def _kanca_kopyasi(hedef: Path, sahte_yerel: Path, sahte_dolasan: Path) -> None:
     ]
     if yasak:
         pytest.fail(f"kanca kopyası GÜVENLİ DEĞİL, koşturulmadı: {yasak}")
-    hedef.write_text(metin, encoding="utf-8")
+    hedef.write_text(metin, encoding=nsis_rig.BETIK_KODLAMASI)
 
 
 _VERI_KOKU = "C:\\ProgramData\\PEMF_System\\PEMF_GUI"

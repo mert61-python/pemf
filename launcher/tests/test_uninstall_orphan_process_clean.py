@@ -38,7 +38,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import cross as capraz
-from pemf_testkit import kok
+from pemf_testkit import kok, nsis_rig
 from pemf_testkit.time_limit import bekle
 
 _KOK = kok()
@@ -529,7 +529,7 @@ def test_kanca_gercekten_nsis_ile_derlenir(tmp_path):
         "  !insertmacro NSIS_HOOK_PREUNINSTALL\n"
         "  !insertmacro NSIS_HOOK_POSTUNINSTALL\n"
         "SectionEnd\n",
-        encoding="utf-8",
+        encoding=nsis_rig.BETIK_KODLAMASI,
     )
     r = subprocess.run(
         [_makensis(), "/V2", str(nsi)],

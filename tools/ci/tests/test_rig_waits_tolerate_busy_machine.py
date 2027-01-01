@@ -16,8 +16,8 @@ import psutil
 import pytest
 from pemf_backend.common import hidden_process
 
+from pemf_testkit import cocuk_yollari, time_limit
 from pemf_testkit import firmware_host_rig as fw
-from pemf_testkit import time_limit
 from pemf_testkit.shared import hwsender_dead_STOP_confirm_no_lie as dead
 from pemf_testkit.shared import hwsender_revival_no_stale_RUN as revival
 
@@ -169,6 +169,24 @@ def test_KRITIK_compiler_environment_is_set_up_once_per_process(monkeypatch, tmp
         fw.msvc_ortami.cache_clear()
     assert first is second and runs.read_text(encoding="utf-8").count("x") == 1
     assert (first["PEMF_PROBE"], first["PEMF_PROBE_TR"]) == ("a=1", "Çağlar Işık"), "ad büyük harfle, değer aynen"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="vcvars64.bat yalnız Windows'ta")
+def test_KRITIK_compiler_environment_ignores_the_shared_console_code_page(tmp_path):
+    """Yan yana koşan bir PowerShell testi ortak konsolu UTF-8'e çevirince Türkçe harfli klasördeki betik bulunamıyordu (`rc=91`).
+    Konsolu çocuk değiştirir: kendi gizli konsolu vardır, öteki testlerinkine dokunmaz."""
+    script = tmp_path / "Gönül Üçöz.bat"
+    script.write_text("@echo off\r\nset PEMF_PROBE=ok\r\n", encoding="oem", newline="")
+    code = (
+        f"import ctypes, sys; sys.path[:0] = {cocuk_yollari()!r}\n"
+        "assert ctypes.windll.kernel32.SetConsoleOutputCP(65001)\n"
+        "from pemf_testkit import firmware_host_rig as fw\n"
+        "print(fw.msvc_ortami(sys.argv[1])['PEMF_PROBE'])"
+    )
+    r = hidden_process.calistir(
+        [sys.executable, "-X", "utf8", "-c", code, str(script)], capture_output=True, encoding="utf-8", timeout=120
+    )
+    assert r.stdout.strip() == "ok", r.stderr[-800:]
 
 
 def test_KRITIK_shared_wait_returns_when_the_event_happens_and_only_then(clock):
