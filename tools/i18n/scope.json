@@ -7118,6 +7118,20 @@
       "ai.organ.koordinatNotu"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): renk sözü kalktı (listede renk ayrımı yok)"
+    },
+    {
+     "once": "Sunucu kamerası bekleniyor…",
+     "sonra": [
+      "ai.otonom.sunucuKamerasiBekleniyor"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
+    },
+    {
+     "once": "Ölçek plakanın kuyucuk aralığından (19,3 mm) gelir. Kabin işareti (ArUco) kadrajda değilse kuyucuk konumu PLAKA çerçevesindedir ve PEMF değerleri geçersiz sayılır.",
+     "sonra": [
+      "ai.petri.plakaNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: sonucu söyler, iç terim (ArUco, plaka çerçevesi) kalktı (2.4.5 GA R1-26)"
     }
    ],
    "not": ""
@@ -7428,6 +7442,20 @@
       "ai.pro.uyari.gerekceKaydedilemediGovde"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Sunucu kamerası başlatılamadı",
+     "sonra": [
+      "ai.pro.uyari.sunucuKamerasi"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
+    },
+    {
+     "once": "Sunucu kamerası açılıyor… görüntü bekleniyor",
+     "sonra": [
+      "ai.pro.kamera.sunucuAciliyor"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
     }
    ],
    "not": ""

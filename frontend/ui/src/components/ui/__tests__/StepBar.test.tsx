@@ -27,6 +27,16 @@ it.each([["geniş", desktop], ["telefon", phone]])("%s: geçilen adım işaretli
   for (const name of four) expect([screen.getByText(name).props.numberOfLines, screen.getByText(name).props.maxFontSizeMultiplier]).toEqual([undefined, 1.3]); // ad kesilmez, bölünmez
 });
 
+it("KRİTİK: geçilmiş ama bitmemiş adım tik almaz, numarası yazar", () => {
+  mockWindow.now = desktop;
+  render(<StepBar names={four} current={4} unfinished={[1, 4]} label="x" testID="adimlar" />);
+  const first = within(screen.getByTestId("adimlar-1-skipped"));
+  expect(first.getByText("1")).toBeTruthy();
+  expect(first.UNSAFE_queryAllByType(Check)).toHaveLength(0);
+  expect(screen.getByTestId("adimlar-2-done")).toBeTruthy();
+  expect(screen.getByTestId("adimlar-4-now")).toBeTruthy(); // bulunulan adım her durumda vurgulu
+});
+
 it("telefon: adımlar eş genişlikte; çizgi önceki dairenin sağından bu dairenin soluna uzanır, dairelerin içinden geçmez", () => {
   mockWindow.now = phone;
   render(<StepBar names={four} current={2} label="x" testID="a" />);

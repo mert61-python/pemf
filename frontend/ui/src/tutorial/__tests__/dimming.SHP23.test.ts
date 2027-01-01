@@ -104,6 +104,17 @@ describe("INC-A-62 (4) balon yeri — ACİL DURDUR'un üstü YASAK, her aday yen
     expect(balonYerlestir(EKRAN, altta, [], [], B, true)).toEqual({ x: 350, y: 700 - UZAK - B.h, yon: "asagi" });
   });
 
+  it("telefonda ana ekranın seans kartı hedefken (360 × 800, üç ACİL DURDUR) balon kartın altına iner; açık pencere hedefi gizlerken üstte bekler", () => {
+    const ekran: Dikdortgen = { x: 0, y: 49, w: 360, h: 751 };
+    const kart: Dikdortgen = { x: 13, y: 54, w: 335, h: 314 };
+    const acil: Dikdortgen[] = [{ x: 169, y: 301, w: 166, h: 54 }, { x: 13, y: 387, w: 335, h: 41 }, { x: 12, y: 667, w: 337, h: 49 }];
+    const balon = { w: 336, h: 142 };
+    const yer = { ...balonYerlestir(ekran, kart, acil, [], balon, true)!, ...balon };
+    for (const d of [kart, ...acil]) expect(kesisir(yer, d)).toBe(false);
+    expect(yer.y).toBeGreaterThan(kart.y + kart.h);
+    expect(balonYerlestir(ekran, null, acil, [], balon, true)).toMatchObject({ y: 49 + BALON_BOSLUGU });
+  });
+
   it("hedef yoksa ekranın altı; orada ACİL DURDUR varsa hemen üstü değil, boş ilk aday (ekranın üstü)", () => {
     expect(balonYerlestir(EKRAN, null, [], [], B, true)).toEqual({ x: 350, y: 800 - 8 - 180, yon: "yukari" });
     // Dil sorusu ekranın ortasında (tasarım s. 76, 125); ACİL DURDUR oradaysa yine ondan kaçar.

@@ -143,6 +143,7 @@ describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", ()
     const denetle = (ileti: string) => {
       expect(kutu()?.textContent).toContain(ileti);
       expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
+      expect(kutu()?.textContent).not.toContain(T("ai.hataKutusu.tekrarDene")); // aynı girdiyle yeniden denemek bir şey değiştirmez
     };
     await modulAc("veterinarian", "ai.modul.hastalik.ad");
     await metneBas(s, T("ai.hastalik.teshisiBaslat"));

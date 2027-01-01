@@ -17,16 +17,18 @@ export interface StepBarProps {
   names: readonly string[];
   /** Bulunulan adım, 1'den. */
   current: number;
+  /** Geçilmiş ama bitmemiş adımlar (1'den): tik almaz, numarası yazar. */
+  unfinished?: readonly number[];
   label: string;
-  /** Adımların kimliği bundan türer: `<testID>-2-now` (done / now / next). */
+  /** Adımların kimliği bundan türer: `<testID>-2-now` (done / now / next / skipped). */
   testID: string;
 }
 
 const MAX_ZOOM = 1.3;
 
-type StepState = "done" | "now" | "next";
+type StepState = "done" | "now" | "next" | "skipped";
 
-export function StepBar({ names, current, label, testID }: StepBarProps) {
+export function StepBar({ names, current, unfinished = [], label, testID }: StepBarProps) {
   const s = useDesignStyles(createStyles);
   const { phone } = useDesign();
   const showNames = !phone || names.length <= 4;
@@ -34,9 +36,9 @@ export function StepBar({ names, current, label, testID }: StepBarProps) {
     <View style={s.bar} accessible accessibilityLabel={label} testID={testID}>
       {names.map((name, i) => {
         const step = i + 1;
-        const done = step < current;
+        const done = step < current && !unfinished.includes(step);
         const active = step === current;
-        const state: StepState = done ? "done" : active ? "now" : "next";
+        const state: StepState = done ? "done" : active ? "now" : step < current ? "skipped" : "next";
         return (
           <View key={name} style={[s.step, (i > 0 || phone) && s.stretch]} testID={`${testID}-${step}-${state}`}>
             {i > 0 ? <View style={[s.line, step <= current && s.lineDone]} /> : null}

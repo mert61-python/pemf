@@ -22,8 +22,8 @@
     "canli": "Bobinler çalışırken bu sayfa \"Canlı seans\" görünümüyle açılır: hangi bobin çalışıyor, alan kedinin neresine düşüyor.",
     "deger": "Bu değerler hesaplanır, cihaz ölçümü değildir. Seans ayarı önermez.",
     "olcu": "\"Kedimin ölçüsü\" sayfasında boyunu ve kilosunu yazın: aynı alanı o ölçüdeki kedide görürsünüz.",
-    "sahne": "Yedi bobinin oluşturduğu alan standart kedi modeli üzerinde çizilir. Sahneyi yana sürükleyerek döndürün.",
-    "yer": "\"{{ad}}\" sayfası \"{{dugme}}\" menüsündedir. Devam edince açılır."
+    "sahne": "\"Bobinleri aç, kapat, dene\" kartına dokunun: yedi bobinin alanı standart kedi modeli üzerinde çizilir. Sahneyi yana sürükleyerek döndürün.",
+    "yer": "\"{{ad}}\" sayfasına \"{{dugme}}\" menüsünden gidersiniz."
   },
   "olcuSiniri": "Ölçüleri denetleyin: uzunluk 150–600 mm, yükseklik 60–300 mm, genişlik 50–300 mm.",
   "standartKedi": "Simülasyon standart kedi modeli üzerinde çalışır. Seçili hastanın türünü ve ölçüsünü göstermez.",

@@ -6,7 +6,7 @@ import * as FileSystemLegacy from "expo-file-system/legacy";
 import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import {
   Activity, ArrowLeft, AudioLines, Camera, Cat, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
-  Grid3x3, Image as ImageIcon, Info, Lock, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
+  Grid3x3, Image as ImageIcon, Info, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
   Sparkles, Square, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -103,6 +103,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { PAGE_START, useBringIntoView, useScrollTo } from "@/context/ScrollToContext";
 import { useBackTarget } from "@/context/SubPageContext";
 import { useTanitimDurumu } from "@/tutorial/tourCard";
+import { useOgretici } from "@/tutorial/TutorialContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperator } from "@/context/OperatorContext";
 import { useEntitlement } from "@/context/EntitlementContext";
@@ -680,7 +681,8 @@ function VeterinerAra() {
 /** Kullanıcıya söylenecek hata. `nedenli`: ileti yapılacağı kendisi söylüyor (sunucunun gerekçeli reddi ya da YENİ-B15 uygulamanın kendi girdi
  *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. `bildirildi`: zaman aşımını
  *  `apiPost` bildirdi → yalnız kutu yazılır, o bildirim genel cümleyle ezilmez. */
-type AnalizHatasi = { hata: string; nedenli?: boolean; bildirildi?: boolean };
+/** `eksikGirdi`: uygulamanın kendi girdi denetimi — arıza değil. Aynı girdiyle yeniden denemek bir şey değiştirmez: kutu uyarı renginde, [Tekrar dene]'siz. */
+type AnalizHatasi = { hata: string; nedenli?: boolean; bildirildi?: boolean; eksikGirdi?: boolean };
 /** Nedeni söyleyen yanıtlar: tablo dosyası uymuyor · dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
 const NEDENI_SOYLENEN = [400, 413, 415, 422, 429, 503, 507];
 /** Sunucunun reddi → hata. Ayrıntısı teknikse ya da yoksa çağıranın genel cümlesi yazılır ve öneri satırı kalır. Erişim reddinin cümlesi ne
@@ -846,6 +848,9 @@ function PetOwnerAiScreen() {
   const lockOf = useLock();
   const [bolum, setBolum] = useState<TanitimKarti>(() => moduleCache.pet_owner_bolum ?? tanitimKarti ?? "yuz");
   useEffect(() => { moduleCache.pet_owner_bolum = bolum; tanitimKarti = null; }, [bolum]);
+  // Tanıtımın fotoğraf adımı başka soru açıkken başladıysa anlattığı düğme ekranda yoktu.
+  const tourTarget = useOgretici()?.adim?.hedef;
+  useEffect(() => { if (tourTarget === "pet-secim" || tourTarget === "pet-galeri") setBolum("yuz"); }, [tourTarget]);
   return (
     <>
       {/* UX-052: soruların ortak adı ev sahibinin sorusudur ("Pamuk nasıl?"). */}
@@ -1688,14 +1693,16 @@ function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, gi
   useEffect(() => { if (okunacak) AccessibilityInfo.announceForAccessibility(okunacak); }, [gorunen, okunacak]);
   if (!gorunen) return null;
   return (
-    <View ref={kutu} testID="analiz-hata-kutusu" style={styles.hataKutusu}>
+    <View ref={kutu} testID="analiz-hata-kutusu" style={[styles.hataKutusu, gorunen.eksikGirdi && styles.eksikKutusu]}>
       <View style={styles.hataSatiri}>
-        <TriangleAlert color={colors.dangerText} size={styles.simge.width} />
-        <Text style={styles.hataMetni} accessibilityRole={okunacak ? "alert" : undefined}>{gorunen.hata}</Text>
+        <TriangleAlert color={gorunen.eksikGirdi ? colors.warn : colors.dangerText} size={styles.simge.width} />
+        <Text style={[styles.hataMetni, gorunen.eksikGirdi && styles.eksikMetni]} accessibilityRole={okunacak ? "alert" : undefined}>{gorunen.hata}</Text>
       </View>
       {gorunen.nedenli ? null : <Text style={styles.kucuk}>{t("ai.hataKutusu.neYapmali")}</Text>}
       <View style={styles.satir}>
-        <Button grow variant="secondary" icon={<RotateCw />} label={t("ai.hataKutusu.tekrarDene")} onPress={onTekrar} disabled={tekrarOlmaz} locked={locked} />
+        {gorunen.eksikGirdi ? null : (
+          <Button grow variant="secondary" icon={<RotateCw />} label={t("ai.hataKutusu.tekrarDene")} onPress={onTekrar} disabled={tekrarOlmaz} locked={locked} />
+        )}
         <Button grow variant="secondary" label={t("ai.izin.kapat")} onPress={kapat} />
       </View>
     </View>
@@ -1843,7 +1850,7 @@ function DiseaseModule() {
     // BG47: önceki sonuç düğmeye basılınca kalkar — geçersiz girişte ya da hatada eski sonuç yeni girdinin sonucu gibi duruyordu.
     setResult(null); setXai(null);
     if (selectedSymptoms.length < 2) {
-      hataGoster({ hata: t("ai.hastalik.enAz2Semptom"), nedenli: true });
+      hataGoster({ hata: t("ai.hastalik.enAz2Semptom"), nedenli: true, eksikGirdi: true });
       return;
     }
     // Girdi aralık validasyonu (boş alanlar serbest; doluysa makul aralıkta olmalı).
@@ -1857,7 +1864,7 @@ function DiseaseModule() {
         const n = formSayisi(raw);
         const [lo, hi, label] = ranges[k];
         if (isNaN(n) || n < lo || n > hi) {
-          hataGoster({ hata: t("ai.hastalik.gecersizAralik", { label, lo, hi }), nedenli: true });
+          hataGoster({ hata: t("ai.hastalik.gecersizAralik", { label, lo, hi }), nedenli: true, eksikGirdi: true });
           return;
         }
       }
@@ -1968,7 +1975,7 @@ function DiseaseModule() {
         <View style={phone ? styles.dikey : styles.dugmeSatiri}>
           <Button {...degerlendir} disabled={false} block={phone} />
           <View style={styles.durum} testID="hastalik-belirti-durumu">
-            {belirtiSecildi ? <Check color={colors.good} size={styles.bilgiSimge.width} /> : <Lock color={colors.textSecondary} size={styles.bilgiSimge.width} />}
+            {belirtiSecildi ? <Check color={colors.good} size={styles.bilgiSimge.width} /> : <Info color={colors.textSecondary} size={styles.bilgiSimge.width} />}
             <Text style={styles.durumMetni}>{belirtiSecildi ? t("ai.hastalik.secildi", { count: selectedSymptoms.length }) : t("ai.hastalik.enAz2Semptom")}</Text>
           </View>
         </View>
@@ -3487,11 +3494,11 @@ function PetriModule() {
         const ham = (adv[a.ad] || "").trim();
         if (!ham) continue;                       // boş = varsayılanda kal
         const d = parseFloat(ham.replace(",", "."));
-        if (isNaN(d)) { hataGoster({ hata: t("ai.petri.sayiGirin", { etiket: t(a.etiket as never), vars: ayarVarsayilani(a) }), nedenli: true }); return false; }
+        if (isNaN(d)) { hataGoster({ hata: t("ai.petri.sayiGirin", { etiket: t(a.etiket as never), vars: ayarVarsayilani(a) }), nedenli: true, eksikGirdi: true }); return false; }
         // resize_max için 0 = "küçültme kapalı" (sınır ihlali değil).
         const kapali = a.ad === "resize_max" && d === 0;
         if (!kapali && (d < a.alt || d > a.ust)) {
-          hataGoster({ hata: t("ai.petri.aralikDisi", { etiket: t(a.etiket as never), alt: a.alt, ust: a.ust, ham }), nedenli: true });
+          hataGoster({ hata: t("ai.petri.aralikDisi", { etiket: t(a.etiket as never), alt: a.alt, ust: a.ust, ham }), nedenli: true, eksikGirdi: true });
           return false;
         }
         formData.append(a.ad, String(d));
@@ -3923,7 +3930,7 @@ function KidneyDiseaseModule() {
     // Eskiden yalnız bulgu düğmeleriyle basınca sunucu 422 dönüyor, UI bunu jenerik
     // "Analiz sırasında hata oluştu."a çeviriyordu → operatör "ne seçersem seçeyim çalışmıyor" görüyordu.
     const onKontrol = ckdOnKontrol(payload, (k) => ckdEtiket(k));
-    if (onKontrol) { hataGoster({ hata: onKontrol, nedenli: true }); return; }
+    if (onKontrol) { hataGoster({ hata: onKontrol, nedenli: true, eksikGirdi: true }); return; }
     ucus.baslat(async () => {
       // Sunucunun gerekçesi (422: hangi alan / 500: model) KALICI kutuda durur. ⚠️ `silent: true` KULLANMA — apiClient'ın zaman aşımı
       // bildirimi ("ilk analiz model yüklemesi nedeniyle uzun sürebilir") korunmalı (2026-08-12 "analiz boş döndü" dersi).
@@ -3953,7 +3960,7 @@ function KidneyDiseaseModule() {
           <Button {...degerlendir} disabled={false} block />
           {hazir ? null : (
             <View style={styles.durum}>
-              <Lock color={colors.textSecondary} size={styles.bilgiSimge.width} />
+              <Info color={colors.textSecondary} size={styles.bilgiSimge.width} />
               <Text style={styles.durumMetni}>{dolu < CKD_MIN_ALAN ? t("ai.ckd.onceAlan", { count: CKD_MIN_ALAN }) : t("ai.ckd.onceCekirdek")}</Text>
             </View>
           )}
@@ -5084,6 +5091,8 @@ const createStyles = (d: Design) =>
     dosyaAdi: { flex: 1, minWidth: 0, color: colors.text, fontSize: d.type.body - 1, fontWeight: "600" },
     // Hata ve bekleme
     hataKutusu: { gap: d.space.md, padding: d.layout.pad, borderWidth: 1, borderColor: colors.dangerLine, borderRadius: radius.panel, backgroundColor: colors.dangerSoft },
+    eksikKutusu: { borderColor: colors.warnLine, backgroundColor: colors.warnSoft },
+    eksikMetni: { color: colors.warn },
     hataSatiri: { flexDirection: "row", gap: d.space.sm },
     hataMetni: { flex: 1, color: colors.dangerText, fontSize: d.type.body - 1, fontWeight: "600", lineHeight: Math.round(d.type.body * 1.4) },
     beklemeBaslik: { flexDirection: "row", alignItems: "center", gap: d.space.md },

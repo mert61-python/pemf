@@ -367,7 +367,7 @@ describe("AiProPanel — kedi hattı", () => {
     expect(r.m).toContain("The preparation command did not reach the server — check the connection and try again.");
   });
 
-  it("KRİTİK: sunucu kamerası başlatılamadı uyarısı (başlık dile göre; sunucunun hata metni AYNEN)", async () => {
+  it("KRİTİK: kabin kamerası açılamadı uyarısı (başlık dile göre; sunucunun hata metni AYNEN)", async () => {
     const dene = async (baslatEtiketi: string) => {
       mockDurum = { active: false, localized: false };
       const u = await panelCiz();
@@ -380,9 +380,9 @@ describe("AiProPanel — kedi hattı", () => {
       u.unmount();
       return c;
     };
-    expect(await dene("AI Pro otonom seansı başlat")).toEqual(["Sunucu kamerası başlatılamadı", "Kamera açılamadı (sunucu)"]);
+    expect(await dene("AI Pro otonom seansı başlat")).toEqual(["Kabin kamerası açılamadı", "Kamera açılamadı (sunucu)"]);
     await enYap();
-    expect(await dene("Start the AI Pro autonomous session")).toEqual(["The server camera could not be started", "Kamera açılamadı (sunucu)"]);
+    expect(await dene("Start the AI Pro autonomous session")).toEqual(["The cabin camera could not be opened", "Kamera açılamadı (sunucu)"]);
   });
 });
 
