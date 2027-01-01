@@ -402,6 +402,19 @@ def test_KRITIK_Y876_baska_kart_ve_IKI_kart_takiliyken_yazilmaz(k):
     assert k.kayit()["sayi"] == 1 and "geri" not in k.kayit(), "yazılmayan kartın hakkı harcandı"
 
 
+def test_KRITIK_Y876_ayni_saniyede_yazilan_BASKA_kart_ilk_kartin_yedegini_EZMEZ(k):
+    """Yedeğin adı saniyeye kadardır; bilgisayarın saati geri gidince de aynı ad çıkar."""
+    k.mp.setattr(k.o.sy.time, "strftime", lambda *_a: "20270102_000000")
+    k.kes = ["silindi", "silindi"]
+    k.ac()
+    ilk = k.kayit()
+    k.sn = [BASKA_SN]
+    k.kart.flash[:] = ESKI_IMAJ[:-1] + b"\x07" + b"\xff" * (16384 - len(ESKI_IMAJ))  # başka kartın kendi yazılımı
+    k.ac()
+    assert k.yazma == ["yeni", "yeni"] and k.kayit()["kart"] == BASKA_SN and k.kayit()["yedek"] != ilk["yedek"]
+    assert k.fm._yedek_sorunu(ilk) == "" and k.fm._yedek_sorunu(k.kayit()) == ""
+
+
 def test_KRITIK_Y876_iki_kart_takiliyken_kartlar_her_yoklamada_yeniden_BASLATILMAZ(k):
     """Numara sormak bütün kartları yeniden başlatır: 3 sn'de bir sorulursa yanındaki sağlam kart el sıkışamaz."""
     k.kes = ["yarisi"]

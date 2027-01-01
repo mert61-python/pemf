@@ -754,6 +754,8 @@ def yakma_akisi(
         adimlar.append(f"yedek: yarım kalan yazmadan önceki kullanılıyor ({yedek})")
     else:
         yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
+        while yedek.exists():  # Y876: aynı saniye / geri giden saat → başka kartın yedeğinin üzerine okunmaz
+            yedek = yedek.with_stem(yedek.stem + "_2")
         tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
         adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
     if not tamam:
