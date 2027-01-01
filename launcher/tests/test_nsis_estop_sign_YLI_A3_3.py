@@ -35,7 +35,11 @@ function Invoke-RestMethod { param($Uri, $Method, $ContentType, $Body, $TimeoutS
       'html'    { return '<!doctype html><html><body>baska servis</body></html>' }
       'pemf'    { return [pscustomobject]@{ status = 'success'; confirmed = $true; stmStopped = $true; mqttResults = @() } }
       'pemf_teyitsiz' { return [pscustomobject]@{ status = 'partial'; confirmed = $false; stmStopped = $true; mqttResults = @() } }
-      'eski'    { throw 'The remote server returned an error: (405) Method Not Allowed.' }
+      'eski'    {  # gerçek 405'te `Exception.Response` doludur; boş bırakılırsa 2 sn'yi aşan açılışta «yanıt yok» sayılır
+        $yanit = [System.Runtime.Serialization.FormatterServices]::GetUninitializedObject([System.Net.HttpWebResponse])
+        if ($env:A3_GECIKME) { Start-Sleep -Seconds $env:A3_GECIKME }
+        throw [System.Net.WebException]::new('(405) Method Not Allowed.', $null, [System.Net.WebExceptionStatus]::ProtocolError, $yanit)
+      }
     }
   } else {
     switch ($kip) {
@@ -100,7 +104,10 @@ def test_A3_3_KARSIT_imzali_teyitsiz_cikis_2_ikinci_uc_YOK(tmp_path):
     assert rc == 2 and uclar == ["kapanis_durdur"], (rc, cikti, uclar)
 
 
-def test_A3_3_KARSIT_eski_backend_405_ACIL_DURDUR_eski_imza_teyitsiz(tmp_path):
+@pytest.mark.parametrize("gecikme", ["", "3"], ids=["hemen", "yavas"])
+def test_A3_3_KARSIT_eski_backend_405_ACIL_DURDUR_eski_imza_teyitsiz(tmp_path, monkeypatch, gecikme):
+    """18K K2: 405 yanıtı 2 sn'yi aşsa da «uç yok»tur, ACİL DURDUR denenir."""
+    monkeypatch.setenv("A3_GECIKME", gecikme)
     rc, cikti, uclar = _kos("eski", tmp_path)
     print(f"A3OLC|nsis|eski|rc={rc}|{cikti}|{uclar}")
     assert rc == 2 and cikti.startswith("OK uc=2") and uclar == ["kapanis_durdur", "emergency_stop"], (rc, cikti, uclar)

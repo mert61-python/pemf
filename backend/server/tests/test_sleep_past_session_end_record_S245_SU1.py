@@ -110,6 +110,11 @@ def duzen(ortam, monkeypatch):  # noqa: F811
     estop_latch.sifirla("test-izolasyon")
 
 
+def _durdurma_aninda(d, sure: float) -> None:
+    """Seans 65 sn önce başladı; süre durdurma anına dek sayılır. Makine o arada takılırsa gerçekten o kadar uzar, daha fazla değil."""
+    assert 64.0 <= sure <= time.monotonic() - d.bas + 1.0
+
+
 @pytest.mark.parametrize(
     "sira",
     [
@@ -225,7 +230,7 @@ def test_KARSIT_SU1_kartin_kesmedigi_seans_UYKU_diye_KAPANMAZ(duzen, durum):
     d.adimlar["sure"]()
     satir, sure = d.kapanis()
     assert satir["session_status"] == "completed" and not satir["durdurma_nedeni"]
-    assert sure == pytest.approx(65.0, abs=1.0)
+    _durdurma_aninda(d, sure)
     assert d.olaylar == [] and len(d.stoplar) == 1
     assert not estop_latch.mandalli_mi(), "olağan bitişte mandal kuruldu"
 
@@ -461,7 +466,8 @@ def test_KARSIT_V4_kartin_kesmedigi_seansin_kaydi_AYNEN(duzen, monkeypatch, yol,
         d.hw.stop_all_coils = d.hw.update_coil = _stop_gitmedi
     ai_pro = KAPANIS_YOLLARI[yol][0]
     satir, sure, kosu = _yoldan_kapat(d, yol, paketler)
-    assert sure == pytest.approx(65.0, abs=1.0) and kosu == pytest.approx(65.0, abs=1.0)
+    _durdurma_aninda(d, sure)
+    _durdurma_aninda(d, kosu)
     if not (ai_pro and durum == "okunamadi"):  # AI Pro muhasebesi uykuyu kendisi düşer (Y776)
         assert satir["duration_minutes"] == 1
         assert (satir["session_status"], satir["durdurma_nedeni"]) == KAPANIS_YOLLARI[yol][2]
@@ -686,7 +692,7 @@ def test_KARSIT_tek_bobin_kart_kesmediyse_kosu_DURDURMA_aninda_biter(duzen, monk
         d.hw.core.kart_kesintisi = _patlar
     paketler = {"duraklatilmis": [(True, UYKU_SN), (False, UYKU_SN - 0.4)], "okunamadi": [(True, UYKU_SN)]}
     kosu, _suruyor = _tek_bobini_durdur(d, yol, paketler.get(durum, [(True, 0.4)]))
-    assert kosu == pytest.approx(65.0, abs=1.0)
+    _durdurma_aninda(d, kosu)
 
 
 def test_KARSIT_kosudan_ONCEKI_kesinti_ve_ESP_bobini_kosuyu_KISALTMAZ(duzen):
