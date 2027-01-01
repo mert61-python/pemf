@@ -28,7 +28,7 @@ export function MenuButton({ menu, onPress, ...button }: MenuButtonProps) {
     <View ref={anchor} collapsable={false} style={[s.box, button.block && s.block]}>
       <Button {...button} expanded={onPress ? undefined : open} onPress={onPress ?? (() => setOpen(true))} />
       <ActionMenu
-        visible={open} onClose={() => setOpen(false)} anchor={anchor} title={button.label} testID={button.testID ? `${button.testID}-menu` : undefined}
+        visible={open} onClose={() => setOpen(false)} anchor={anchor} title={button.label} fromLeft testID={button.testID ? `${button.testID}-menu` : undefined}
         items={menu.map((item) => ({ ...item, onPress: () => { chosen.current = item.onPress; } }))}
       />
     </View>

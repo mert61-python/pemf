@@ -20,6 +20,7 @@ it("`gomulu`: adı bir kez, ikinci çerçeve yok; seçim, tarama, açıklama yer
   await screen.findByTestId("kabin-kamerasi-secilmedi");
   expect([title(), border(), screen.queryAllByText(T("ayarlar.kabinKamerasi.aciklama")).length]).toEqual([1, 0, 1]);
   expect(screen.getAllByTestId("kabin-kamerasi-tara")).toHaveLength(1);
+  expect(StyleSheet.flatten(screen.getByTestId("kabin-kamerasi-bolumu").props.style)).not.toHaveProperty("flexBasis"); // telefonda sütunda durur: boyu ekran kadar olurdu
   fireEvent.press(screen.getByTestId("kabin-kamerasi-kapat"));
   expect(close).toHaveBeenCalledTimes(1);
   u.unmount();
