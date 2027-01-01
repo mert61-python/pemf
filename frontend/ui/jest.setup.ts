@@ -11,8 +11,9 @@ if (typeof globalThis.TextEncoder === "undefined") {
   Object.assign(globalThis, { TextEncoder: KodlayiciNode });
   if (typeof globalThis.TextDecoder === "undefined") Object.assign(globalThis, { TextDecoder: CozucuNode });
 }
+let mockStorage: Record<string, jest.Mock> | null = null;
 jest.mock("@react-native-async-storage/async-storage", () =>
-  require("@react-native-async-storage/async-storage/jest/async-storage-mock")
+  (mockStorage = require("@react-native-async-storage/async-storage/jest/async-storage-mock"))
 );
 
 // I18N-0 (T13): i18n TR + SENKRON başlar → mevcut Türkçe metin / rol sorguları DEĞİŞMEDEN geçer. KATI kip: katalogda olmayan anahtar
@@ -90,8 +91,14 @@ jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closi
 
 // 2.4.5 #TS (Y847): test, dosyadaki öteki testlerin bıraktığı duruma bağlı kalmasın; gece süit karışık sırada koşar (tools/testkit/README.md).
 // (1) Depo her testte boş başlar. Sahtesinin işlevleri `jest.fn`dir: `spyOn(AsyncStorage, …).mockRestore()` uygulamayı siler, depo dosyanın sonuna dek `undefined` döner.
-const mockStorage = require("@react-native-async-storage/async-storage") as Record<string, jest.Mock | undefined>;
-const storageMethods = Object.values(mockStorage).filter((f) => jest.isMockFunction(f)).map((f) => [f, f!.getMockImplementation()] as const);
+// Depo burada YÜKLENMEZ: yüklenirse kendi sahtesini yazan test dosyasınınki (`jest.mock`) yok sayılır. Uygulamalar ilk görüldüğünde saklanır.
+const storageMethods = new WeakMap<object, (readonly [jest.Mock, ReturnType<jest.Mock["getMockImplementation"]>])[]>();
+async function freshStorage(storage: Record<string, jest.Mock>): Promise<void> {
+  const known = storageMethods.get(storage) ?? Object.values(storage).filter((f) => jest.isMockFunction(f)).map((f) => [f, f.getMockImplementation()] as const);
+  storageMethods.set(storage, known);
+  for (const [method, original] of known) method.mockImplementation(original);
+  await storage.clear();
+}
 // (2) Çift basış koruması son ekran / pencere değişiminin anını modülde tutar: önceki testin sökülen ekranı bu testin Başlat'ını 0,5 sn yutuyordu.
 // Korumayı yükleyen dosyada her testten önce o an çok eskiye alınır (pencere kapanışı yalnız kancanın temizliğiyle yazılır).
 let mockTapGuard: typeof import("@/hooks/useTapGuard") | null = null;
@@ -110,8 +117,7 @@ function forgetPresses(guard: typeof import("@/hooks/useTapGuard")): void {
   }
 }
 beforeEach(async () => {
-  for (const [method, original] of storageMethods) method!.mockImplementation(original);
-  await mockStorage.clear!();
+  if (mockStorage) await freshStorage(mockStorage);
   if (mockTapGuard) forgetPresses(mockTapGuard);
 });
 
