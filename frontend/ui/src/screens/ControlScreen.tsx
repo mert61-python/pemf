@@ -1130,7 +1130,7 @@ export function ControlScreen() {
   const kabinIcerigi = hastaYok ? undefined : cabinContent(arastirma, selectedPatient?.species || snapshot.patient?.species);
   const bagliBobinler = baglantiYok ? [] : gorunur.filter(isCoilConnected).map((c) => c.id);
   const dozMetni = hedefYok || dozBos || autoLoading || elleDozBekliyor ? ""
-    : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: autoDuration });
+    : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: decimalText(autoDuration) });
 
   // Yerleşim (tasarım s. 20–33, 140–145): genişte iki sütun; bobin tablosunun kendi eni sütun başlıklı düzeni belirler.
   // Alçak pencerede (yan telefon, s. 161) solda hedefler, sağda doz ve Başlat; özet panelinin çizimi sığmaz.

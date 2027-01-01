@@ -219,6 +219,15 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect([u.queryByTestId("kontrol-kutu-hatasi"), level()]).toEqual([expect.anything(), undefined]);
   });
 
+  it("özet kutulardaki sayıyı aynı yazar: ondalık süre de virgüllü (gezgin, tohum 2: «7.83 dk»)", async () => {
+    const u = await open();
+    await press(u, "kontrol-hedef-0");
+    for (const label of ["Frekans (Hz)", "Duty (%)", "Süre (dk)"]) {
+      await act(async () => { fireEvent.changeText(u.getByLabelText(label), "7,83"); });
+    }
+    expect(u.getByTestId("kontrol-ozet-doz")).toHaveTextContent(/7,83 Hz · duty %7,83 · 7,83 dk/);
+  });
+
   it.each([
     ["researcher", "Önce örnek ve seans hedefi seçin.", "Önce örnek seçin."],
     ["pet_owner", "Önce hayvanınızı ve seans hedefini seçin.", "Önce hayvanınızı seçin."],
