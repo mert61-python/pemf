@@ -10,7 +10,8 @@
  *  · Yavaş telefonda sayfa basış sürerken kayar, `click` parmağın altına gelen öteki düğmeye düşebilir (Y793). O tıklama ACİL DURDUR'u gerçekten
  *    gönderdiyse basış yerine ulaşmıştır, eylem ayrıca çağrılmaz; başka her durumda (daha zayıf düğme, soru, başka yer) çağrılır.
  * Telefon uygulamasında düğme kaydolur: Android'de kayan sayfadaki ilk dokunuş (C15, `coastingStopTap`) ve başka parmak ekrandayken ikinci parmak
- * (`secondFingerStop`) düğmeye varmaz, onu kaydından bulup basarlar.
+ * (`secondFingerStop`) düğmeye varmaz, onu kaydından bulup basarlar. Parmak ACİL DURDUR'un üstündeyken düğme ekrandan kalkarsa (penceresi kapanır)
+ * React Native kalkışı bildirmez: basış o anda tamamlanır (YT-27).
  */
 import { useEffect, useRef, type RefObject } from "react";
 import { Platform, type GestureResponderEvent, type View } from "react-native";
@@ -20,6 +21,9 @@ import { emergencyStopsSent } from "@/services/emergencyStopCount";
 const STILL_PX = 10;
 const CLICK_WAIT_MS = 300;
 const LATE_CLICK_MS = 1500;
+/** Dokunuş bundan uzun sürmez; daha eski inişin kalkışı hiç bildirilmemiş olabilir (YT-27). */
+const TAP_MS = 500;
+export const justPressed = (at: number): boolean => Math.abs(Date.now() - at) < TAP_MS;
 
 export interface Spot { x: number; y: number }
 export const moved = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > STILL_PX;
@@ -90,14 +94,18 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
   const native = Platform.OS !== "web";
   const rescue = native && enabled;
   useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)(), presses: () => presses.current, emergency }) : undefined), [rescue, node, emergency]);
+  const heldSince = useRef(-Infinity);
+  useEffect(() => () => { if (justPressed(heldSince.current)) void (latest.current as () => unknown)(); }, []);
   const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
   const waiting = useRef<(() => void) | undefined>(undefined);
   if (rescue) {
     const counted = (...args: A) => {
       presses.current += 1;
+      heldSince.current = -Infinity;
       return onPress(...args);
     };
-    return own ? { onPress: counted } : { onPress: counted, ref: spare };
+    const hold = emergency ? { onPressIn: () => { heldSince.current = Date.now(); }, onPressOut: () => { heldSince.current = -Infinity; } } : null;
+    return own ? { onPress: counted, ...hold } : { onPress: counted, ref: spare, ...hold };
   }
   if (native || !enabled) return { onPress };
 

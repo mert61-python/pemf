@@ -47,7 +47,7 @@ import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useToastAvoids } from "@/components/ui/ownStops";
-import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { onBack, TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 
 export interface ScrollableModalCardProps {
@@ -145,7 +145,7 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onBack(onRequestClose)}>
       <TapGuardLayer closing={closing}>
         <KeyboardRoom style={s.area} testID={testID ? `${testID}-alan` : undefined}>
           {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}

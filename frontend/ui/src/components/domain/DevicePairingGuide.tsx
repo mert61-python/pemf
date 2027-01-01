@@ -9,7 +9,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
-import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { onBack, TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { Notice } from "@/components/ui/Notice";
@@ -221,7 +221,7 @@ export function DevicePairingGuide({
   };
 
   return (
-    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType="slide" onRequestClose={closing ? undefined : () => (scanning ? setScanning(false) : onClose())}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType="slide" onRequestClose={closing ? undefined : onBack(() => (scanning ? setScanning(false) : onClose()))}>
       <TapGuardLayer closing={closing}>
         <KeyboardRoom style={s.backdrop} testID="eslesme-rehberi-klavye">
           <View style={[s.sheet, { paddingBottom: bottomSpace }]}>

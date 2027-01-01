@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
-import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { onBack, TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -115,7 +115,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, fromLeft, t
   );
 
   return (
-    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "none"} onRequestClose={closing ? undefined : onClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "none"} onRequestClose={closing ? undefined : onBack(onClose)}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet && s.backdropSheet]} onPress={onClose} testID={testID ? `${testID}-perde` : undefined}>

@@ -34,6 +34,7 @@ import { LiveDataProvider } from "@/context/LiveDataContext";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { uygulamaIciOnay } from "@/services/okBridge";
 import { kritikMetin } from "@/i18n/critical";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 
 /** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
@@ -244,7 +245,7 @@ describe("KRİTİK (H4T4, 2.4.5): az önce açılan sorunun ve YERİNE geçen pe
     await press("onay-penceresi-vazgec");
     await backKey();
     expect([title(), first.calls()]).toEqual(["Ayarı sil", [0, 0]]);
-    now += 1;
+    now += TAP_GUARD_MS; // geri tuşu da basıştır, pencere çift basış koruması kadar yerinde kalırdı (YT-27)
     await press();
     expect([title(), first.calls()]).toEqual([undefined, [1, 0]]);
   });

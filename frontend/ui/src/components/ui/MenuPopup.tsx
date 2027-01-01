@@ -15,7 +15,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { measureOwnStops, spaceBesideStops, type Box } from "@/components/ui/ownStops";
-import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
+import { onBack, TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { LockedItem } from "@/hooks/useLock";
@@ -55,7 +55,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
     { top: insets.top + s.topBar.minHeight, bottom: height - insets.bottom - s.topBar.paddingBottom - stopSpace }, stops, s.topBar.paddingBottom,
   );
   return (
-    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onClose}>
+    <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onBack(onClose)}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: edge }]} onPress={onClose}>

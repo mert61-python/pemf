@@ -6,12 +6,13 @@
  *  · Düğmeyi pencerenin dolu zemini ya da başka bir düğme örtüyorsa, basış bir kartın içinde başladıysa (yazı seçmek) karışmaz. Aranan yalnız ACİL DURDUR'dur: altta kalan başka düğmeye basılmaz.
  *  · Pencere kapanırken içeriği kısa süre soluk durur (`TapGuardLayer`), altındaki düğme seçilir: o sırada da durdurur. Yalnız kartın içine basıp
  *    pencereyi kapatan çift basışın aynı yere düşen ikincisi sayılmaz.
+ *  · Telefonda pencere parmak kalkmadan sökülürse kalkış bildirilmez: basış sökülürken tamamlanır (YT-27; tarayıcıdaki karşılığı GB-5).
  *  · Tarayıcıda belge dinlenir, katmanın türü fark etmez. Telefon uygulamasında her pencerenin içeriği `TapGuardLayer`ın içindedir, dokunuşu o verir.
  */
 import type { GestureResponderEvent } from "react-native";
 import { emergencyStopBehind, onWindowContent } from "@/components/ui/secondFingerStop";
 import { STOP_LABEL_ID } from "@/components/ui/StopLabel";
-import { awaitClick, moved, spotOf, swallowLateClick, type Spot } from "@/hooks/useStopPress";
+import { awaitClick, justPressed, moved, spotOf, swallowLateClick, type Spot } from "@/hooks/useStopPress";
 
 const PICTURES = "img,canvas,video,iframe";
 
@@ -123,11 +124,13 @@ export function watchStopsBehindWindows(): () => void {
 /** Telefon uygulaması: bir pencerenin dokunuşları (`TapGuardLayer`). */
 export function createWindowTap() {
   let tap: Spot | null = null;
+  let downAt = -Infinity;
   let onCard: Spot | null = null;
   const spot = ({ nativeEvent: { pageX: x, pageY: y } }: GestureResponderEvent): Spot => ({ x, y });
   return {
     start: (e: GestureResponderEvent, closing: boolean): void => {
       tap = e.nativeEvent.touches.length === 1 ? spot(e) : null;
+      downAt = Date.now();
       if (!closing) onCard = onWindowContent(e.target) ? tap : null;
     },
     end: (e: GestureResponderEvent, closing: boolean): void => {
@@ -137,6 +140,14 @@ export function createWindowTap() {
       if (!from || moved(from, at)) return;
       if (closing ? onCard !== null && near(onCard, at) : onWindowContent(e.target)) return;
       emergencyStopBehind(at.x, at.y)?.press();
+    },
+    /** Sistem dokunuşu aldı ya da içerideki liste kaydı: basış değildir. */
+    cancel: (): void => { tap = null; },
+    /** Katman söküldü. Kartın içine inen parmak sayılmaz; eski iniş de sayılmaz (kalkışı hiç bildirilmemiş olabilir). */
+    gone: (): void => {
+      const at = tap;
+      tap = null;
+      if (at && justPressed(downAt) && !(onCard && near(onCard, at))) emergencyStopBehind(at.x, at.y)?.press();
     },
   };
 }

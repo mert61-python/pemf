@@ -65,6 +65,7 @@ import i18n from "i18next";
 import { AppShell } from "@/components/ui/AppShell";
 import { useShellLayout } from "@/context/ShellLayoutContext";
 import { getDesign } from "@/theme/design";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -83,6 +84,8 @@ async function kur(git = jest.fn()) {
   return { u, git };
 }
 type Dugum = ReturnType<RenderResult["UNSAFE_getAllByType"]>[number];
+/** Geri tuşu da basıştır: pencere çift basış koruması kadar yerinde kalır (YT-27). */
+const guardOver = () => act(async () => { await new Promise((done) => setTimeout(done, TAP_GUARD_MS)); });
 const acikModaller = (u: RenderResult) => u.UNSAFE_getAllByType(Modal).filter((m) => m.props.visible);
 /** Modalın perdesi (en dıştaki basılabilir öğe). */
 const bosluk = (m: Dugum) => m.findAll((n: Dugum) => typeof n.props?.onPress === "function")[0];
@@ -113,6 +116,7 @@ it("KRİTİK: 'Daha Fazla' sayfası geri tuşuyla da, boşluğa dokununca da KAP
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.dahaFazlaEtiketi"))); });
   let m = modalIcinde(u, T("kabuk.menu.raporlar"));
   await act(async () => { m.props.onRequestClose(); });
+  await guardOver();
   expect(u.queryByText(T("kabuk.menu.raporlar"))).toBeNull();
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.dahaFazlaEtiketi"))); });
   m = modalIcinde(u, T("kabuk.menu.raporlar"));
@@ -128,6 +132,7 @@ it("KRİTİK: bildirim sayfası geri tuşuyla da, boşluğa dokununca da KAPANIR
   expect(acikModaller(u).length).toBe(once + 1);
   const bildirim = () => { const t = u.UNSAFE_getAllByType(Modal); return t[t.length - 1]; }; // ağaçta SON modal
   await act(async () => { bildirim().props.onRequestClose(); });
+  await guardOver();
   expect(acikModaller(u).length).toBe(once);
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.bildirim.baslik"))); });
   expect(acikModaller(u).length).toBe(once + 1);

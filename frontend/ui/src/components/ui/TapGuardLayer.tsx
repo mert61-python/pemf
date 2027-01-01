@@ -7,11 +7,11 @@
  *   const closing = useClosingWindow(visible);
  *   const turn = useWindowTurn(visible, closing);
  *   Modal `visible={turn.visible} onDismiss={turn.onDismiss}`; içinde sırayla: TapGuardLayer `closing={closing}` · ModalToast · ModalEmergencyStop
- *   `onRequestClose={closing ? undefined : …}`: beklerken Esc / geri tuşu kapatma işini ikinci kez çalıştırmaz.
+ *   `onRequestClose={closing ? undefined : onBack(…)}`: beklerken Esc / geri tuşu kapatma işini ikinci kez çalıştırmaz.
  *
  * ⚠️ `ModalEmergencyStop` katmanın DIŞINDA durur: ACİL DURDUR bu bekleyişte de basılır ve pencereyi bekletmez.
  */
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Platform, StyleSheet, View, type GestureResponderEvent } from "react-native";
 import { useTopWindow } from "@/components/ui/openWindows";
 import { createWindowTap } from "@/components/ui/stopBehindWindow";
@@ -23,6 +23,15 @@ export function useClosingWindow(visible: boolean): boolean {
   return useHeldAfterPress(visible || null) === true && !visible;
 }
 
+/**
+ * Telefonun geri tuşu da basıştır: pencere aynı süre yerinde kalır (YT-27). Hemen kalkınca, pencerenin ACİL DURDUR'una o sırada inen parmak altındaki
+ * sekmeye düşüyordu (gerçek telefon, T29). Tarayıcıda Esc beklemez.
+ */
+export const onBack = (close: () => void) => (): void => {
+  if (Platform.OS !== "web") markWindowPress();
+  close();
+};
+
 export function TapGuardLayer({ closing, children }: { closing: boolean; children: ReactNode }) {
   const last = useRef(children);
   const top = useTopWindow();
@@ -33,6 +42,7 @@ export function TapGuardLayer({ closing, children }: { closing: boolean; childre
   }
   const covered = closing && top !== null && top !== own.current;
   const [tap] = useState(createWindowTap);
+  useEffect(() => tap.gone, [tap]);
   /** Telefonda arkada görünen ACİL DURDUR'a basış (YT-20); tarayıcıda belge dinlenir (`watchStopsBehindWindows`). */
   const touch = (read: (e: GestureResponderEvent, closing: boolean) => void) => (e: GestureResponderEvent) => {
     if (!closing) markWindowPress();
@@ -46,6 +56,7 @@ export function TapGuardLayer({ closing, children }: { closing: boolean; childre
       // Telefon uygulaması dokunma, tarayıcı işaretçi olayı verir. Kaldırma anı da yazılır: uzun basışta süre oradan başlar.
       onTouchStart={touch(tap.start)}
       onTouchEnd={touch(tap.end)}
+      onTouchCancel={tap.cancel}
       onPointerDown={markWindowPress}
       onPointerUp={markWindowPress}
     >

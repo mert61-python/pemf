@@ -6,6 +6,7 @@
  * `TapGuardLayer` ve `useStopPress`.
  * GB-14 (gerçek telefon, T24): `findNodeAtPoint` çizim ağacını sondan başa gezer, açık pencere de o ağaçtadır → kökten bakınca isabet hep pencereydi;
  * pencerenin yerel adı da RN 0.88'de `ModalHostView`dur (eski ad aranıyor, perde «kart» sayılıyordu; ad artık RN'in tanımından okunur). Sahte çizici burada ikisini de gerçeği gibi yapar.
+ * YT-27 (gerçek telefon, T24 «kapanırken»): parmak inmişken pencere sökülürse React Native kalkışı hiç bildirmez; basış o anda tamamlanır.
  */
 import { draw, fabric, MODAL_HOST, type Control } from "@/__tests__/fabricTouch.helper";
 import "@/components/ui/TapGuardLayer"; // dosyalar ilk testin süresi işlemeden derlensin
@@ -62,7 +63,7 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
   } = {}) {
     rects = layout;
     const calls: string[] = [];
-    let view!: (closing: boolean) => React.ReactElement;
+    let view!: (closing: boolean, open?: boolean) => React.ReactElement;
     const s = await draw(os, layout, (rn, h) => {
       const { useStopPress } = require("@/hooks/useStopPress") as typeof import("@/hooks/useStopPress");
       const { TapGuardLayer } = require("@/components/ui/TapGuardLayer") as typeof import("@/components/ui/TapGuardLayer");
@@ -70,19 +71,20 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
       const V = rn.View as unknown as React.ComponentType<{ testID?: string; style?: object; children?: React.ReactNode }>;
       const Stop = ({ id, emergency }: { id: string; emergency: boolean }) => h(C, { testID: id, ...useStopPress(() => void calls.push(id), true, undefined, emergency) });
       const button = (id: string) => h(C, { testID: id, onPress: () => void calls.push(id) });
-      view = (closing) => {
+      view = (closing, open = true) => {
         const page = h(V, { testID: "alan" }, h(V, { testID: "zemin" }), button("baslat"), h(Stop, { id: "durdur", emergency: false }), inWindow ? null : h(Stop, { id: "acil", emergency: true }),
           over ? h(V, { testID: over }) : null);
         const window = h(MODAL_HOST, null, h(V, { testID: "pencere", style: { backgroundColor: modal } }, inWindow ? h(Stop, { id: "acil", emergency: true }) : null, h(TapGuardLayer, { closing, children:
           h(V, { testID: "perde", style: [{ flex: 1 }, scrim ? { backgroundColor: scrim } : null] }, h(V, { testID: "kart", style: { backgroundColor: "#0D2626" } }, button("kart-dugme"))) })));
         // Sayfanın zemini doludur: pencerenin sınırı bulunamazsa perde «kart» sayılır.
-        return h(V, { testID: "kok", style: { backgroundColor: "#071819" } }, ...(windowFirst ? [window, page] : [page, window]));
+        const shown = open ? window : null;
+        return h(V, { testID: "kok", style: { backgroundColor: "#071819" } }, ...(windowFirst ? [shown, page] : [page, shown]));
       };
       return view(false);
     }, true, WINDOW);
     /** Parmak `at`in ortasına, pencerenin `on` öğesine iner ve kalkar. */
     const tap = (at: string, on: string, by?: readonly [number, number]) => { s.press(0, at, on); s.lift(0, undefined, by); };
-    return { ...s, calls, tap, close: () => s.render(view(true)) };
+    return { ...s, calls, tap, close: () => s.render(view(true)), remove: () => s.render(view(false, false)) };
   }
 
   it.each([undefined, "rgba(2,10,11,0.72)"])("KRİTİK: perdeye (%s) basış arkada görünen ACİL DURDUR'a aynı basışta gider, bir kez", async (scrim) => {
@@ -177,6 +179,52 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     await v.close();
     v.tap("acil", "perde");
     expect(v.calls).toEqual(["acil", "acil"]);
+  });
+
+  describe("pencere parmak kalkmadan sökülür (YT-27)", () => {
+    let now: jest.SpyInstance;
+    beforeEach(() => { now = jest.spyOn(Date, "now").mockReturnValue(1_800_000_000_000); });
+    afterEach(() => now.mockRestore());
+
+    it.each([false, true])("KRİTİK: arkada görünen ACİL DURDUR'a inen parmak durdurur, bir kez (pencere kapanırken: %s)", async (closing) => {
+      const s = await screen();
+      if (closing) await s.close();
+      s.press(0, "acil", "perde");
+      expect(s.calls).toEqual([]);
+      await s.remove();
+      expect(s.calls).toEqual(["acil"]);
+      s.lift(0);
+      expect(s.calls).toEqual(["acil"]);
+    });
+
+    it("KRİTİK: pencerenin kendi ACİL DURDUR'una inen parmak durdurur, bir kez; kalkmış basış sökülürken yinelenmez", async () => {
+      const s = await screen({ inWindow: true });
+      s.press(0, "acil");
+      await s.remove();
+      s.lift(0);
+      expect(s.calls).toEqual(["acil"]);
+      const t = await screen({ inWindow: true });
+      t.tap("acil", "acil");
+      await t.remove();
+      expect(t.calls).toEqual(["acil"]);
+    });
+
+    it("KARŞIT: karta inen, sistemin aldığı, kalkmış ya da kalkışı bildirilmemiş eski dokunuş durdurmaz", async () => {
+      const gone = async (inWindow: boolean, touch: (s: Awaited<ReturnType<typeof screen>>) => void) => {
+        now.mockReturnValue(1_800_000_000_000);
+        const s = await screen({ inWindow });
+        touch(s);
+        await s.remove();
+        return s.calls;
+      };
+      expect(await gone(false, (s) => s.press(0, "acil", "kart"))).toEqual([]);
+      expect(await gone(false, (s) => s.tap("zemin", "perde"))).toEqual([]);
+      for (const inWindow of [false, true]) {
+        const on = inWindow ? "acil" : "perde";
+        expect(await gone(inWindow, (s) => { s.press(0, "acil", on); s.cancel(); })).toEqual([]);
+        expect(await gone(inWindow, (s) => { s.press(0, "acil", on); now.mockReturnValue(1_800_000_000_500); })).toEqual([]);
+      }
+    });
   });
 
   it("KARŞIT: çizim ağacı okunamazsa kart sayılır, arkadakine basılmaz ve uyarı günlüğe düşer", async () => {

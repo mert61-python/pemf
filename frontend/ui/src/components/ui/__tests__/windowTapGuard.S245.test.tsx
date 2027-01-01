@@ -104,6 +104,16 @@ describe.each(WINDOWS)("%s", (_name, draw) => {
     expect(pressed).toHaveBeenCalledTimes(2);
   });
 
+  it("KRİTİK (YT-27): geri tuşuyla kapanan pencere de TAP_GUARD_MS dolana dek yerindedir; o sırada ACİL DURDUR'u basılır", () => {
+    render(<Host draw={draw} />);
+    act(() => { screen.UNSAFE_getByType(Modal).props.onRequestClose(); });
+    wait(TAP_GUARD_MS - 1);
+    fireEvent.press(screen.getByTestId("stop"));
+    expect(mockStop).toHaveBeenCalledTimes(1);
+    wait(1);
+    expect(screen.queryByTestId("kapat")).toBeNull();
+  });
+
   it("beklerken yeniden açılırsa açık kalır", () => {
     render(<Host draw={draw} />);
     tap("kapat");

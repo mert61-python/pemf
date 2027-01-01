@@ -63,6 +63,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { AppShell } from "@/components/ui/AppShell";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 type Rota = Parameters<typeof AppShell>[0]["activeRoute"];
@@ -157,6 +158,7 @@ describe("üst bar + menüler", () => {
     await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.profil.degistirEtiketi"))); });
     const modal = u.UNSAFE_getAllByType(Modal).find((m) => m.props.visible)!;
     await act(async () => { modal.props.onRequestClose(); });
+    await act(async () => { await new Promise((done) => setTimeout(done, TAP_GUARD_MS)); }); // geri tuşu da basıştır, çift basış koruması kadar bekler (YT-27)
     expect(u.queryByText(T("kabuk.profil.degistir"))).toBeNull();
   });
 
