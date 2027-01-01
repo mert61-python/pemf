@@ -41,7 +41,6 @@ let mockKlavye = { acik: false, yukseklik: 0 };
 jest.mock("@/hooks/useKeyboard", () => ({
   useKeyboard: () => mockKlavye,
   KAV_BEHAVIOR_PENCERE: undefined,
-  KAV_BEHAVIOR_MODAL: undefined,
 }));
 
 // `as` ile: tip açıklamalı ilk atama `let`i "bottom"a daraltıyor, fabrikadaki karşılaştırmalar `tsc`de TS2367 veriyordu

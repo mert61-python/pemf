@@ -34,7 +34,7 @@ import { StopLabel } from "@/components/ui/StopLabel";
 import { DrawnMark } from "@/components/ui/MenuStopBar";
 import { TopLayer } from "@/components/ui/TopLayer";
 import { useReportFloatingStop } from "@/components/ui/openWindows";
-import { STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
+import { STOP_BAR_COMPACT_WIDTH, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
 
 /**
  * WEB KATMANI (D1.E05 · İG-6.6): düğme `document.body`'ye portalla, `position: fixed` ve bu katmanla çizilir.
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     borderColor: "#fff3",
   },
   // Kısa ekranda dar ama TAM metinli (metin sarar — INC-D-45); asla gizlenmez.
-  btnCompact: { maxWidth: rs(260), paddingHorizontal: spacing.md },
+  btnCompact: { maxWidth: STOP_BAR_COMPACT_WIDTH, paddingHorizontal: spacing.md },
   // SHP-12 a: menü sütununda düğme sütunu DOLDURUR (aynı yükseklik + renk); dar sütunda yatay iç boşluk küçülür, metin sarar (INC-A-7).
   wrapMenuAlti: { alignItems: "stretch" },
   btnMenuAlti: { maxWidth: "100%", paddingHorizontal: spacing.md },

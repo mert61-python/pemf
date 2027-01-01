@@ -31,7 +31,6 @@ jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: (
 jest.mock("@/hooks/useKeyboard", () => ({
   useKeyboard: () => ({ acik: false, yukseklik: 0 }),
   KAV_BEHAVIOR_PENCERE: undefined,
-  KAV_BEHAVIOR_MODAL: undefined,
 }));
 jest.mock("@/hooks/useResponsive", () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports

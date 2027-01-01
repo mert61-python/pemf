@@ -34,7 +34,6 @@ jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: (
 jest.mock("@/hooks/useKeyboard", () => ({
   useKeyboard: () => ({ acik: false, yukseklik: 0 }),
   KAV_BEHAVIOR_PENCERE: undefined,
-  KAV_BEHAVIOR_MODAL: undefined,
 }));
 let mockKabuk: "bottom" | "sidebar" = "bottom";
 jest.mock("@/hooks/useResponsive", () => ({

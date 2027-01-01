@@ -11,6 +11,8 @@ export const STOP_BAR_GAP = spacing.md;
 export const STOP_BAR_MENU_MARGIN = 12;
 /** Düğmenin en az yüksekliği. */
 export const STOP_BAR_MIN_HEIGHT = Math.max(touch.min, rs(52));
+/** Kısa ekranda (yan çevrik telefon) sağa yaslı düğmenin en büyük genişliği. */
+export const STOP_BAR_COMPACT_WIDTH = rs(260);
 /** Yan çevrik telefonda düğme ile içerik arası. */
 export const STOP_BAR_CONTENT_GAP = spacing.xs;
 

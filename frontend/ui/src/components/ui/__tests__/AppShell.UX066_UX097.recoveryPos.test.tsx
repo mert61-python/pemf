@@ -31,7 +31,7 @@ jest.mock("@/components/domain/RecoveryCodeBanner", () => {
   };
 });
 let mockKlavye = { acik: false, yukseklik: 0 };
-jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => mockKlavye, KAV_BEHAVIOR_PENCERE: undefined, KAV_BEHAVIOR_MODAL: undefined }));
+jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => mockKlavye, KAV_BEHAVIOR_PENCERE: undefined }));
 let mockMasaustu = true;
 jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => {

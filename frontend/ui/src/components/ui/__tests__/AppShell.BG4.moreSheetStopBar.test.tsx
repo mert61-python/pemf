@@ -51,8 +51,8 @@ const shell = async (ownButton = false) => {
   await act(async () => {});
   return u;
 };
-/** Kabuğun yüzen çubuğu (alt menünün üstünde durduğu için `bottomOffset` taşıyan). */
-const floatingBar = () => [...mockBar.mock.calls].reverse().map((c) => c[0]).find((p) => p.bottomOffset !== undefined);
+/** Kabuğun yüzen çubuğu: gizlenebilen yalnız odur (pencerenin çubuğu da klavye için `bottomOffset` taşır, GE-K1). */
+const floatingBar = () => [...mockBar.mock.calls].reverse().map((c) => c[0]).find((p) => p.gizle !== undefined);
 const reportHeight = (h: number) => act(() => floatingBar().onYukseklik?.(h));
 const press = async (el: Parameters<typeof fireEvent.press>[0]) => act(async () => void fireEvent.press(el));
 const sheetSpace = (u: Drawn) => Number(StyleSheet.flatten(u.getByTestId("kabuk-daha-fazla").props.style).paddingBottom);
