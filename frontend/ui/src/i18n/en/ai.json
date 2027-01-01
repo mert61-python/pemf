@@ -1898,6 +1898,7 @@
     "kayitBaslatilamadi": "Could not start recording (microphone?).",
     "kayitDurdurulamadi": "Could not stop recording.",
     "kayitIpucu": "Record for about 5 seconds, close to the cat and in a quiet place.",
+    "kayitKisa": "Short recording ({{sn}} s). For a more reliable result, record for about 5 seconds.",
     "kayitYok": "No audio recorded",
     "melEtiketi": "Generate sound heat map",
     "melGoster": "Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)",

@@ -1898,6 +1898,7 @@
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitIpucu": "Kediye yakın, sessiz ortamda yaklaşık 5 saniye kaydedin.",
+    "kayitKisa": "Kayıt kısa ({{sn}} sn). Daha güvenilir sonuç için yaklaşık 5 saniye kaydedin.",
     "kayitYok": "Ses kaydedilmedi",
     "melEtiketi": "Ses ısı haritası üret",
     "melGoster": "Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
