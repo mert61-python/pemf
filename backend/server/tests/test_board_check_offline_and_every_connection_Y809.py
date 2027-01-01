@@ -522,6 +522,20 @@ def test_KRITIK_Y809_internet_GELINCE_bir_kez_yeniden_denenir_yayina_ulasilamasa
     assert _bekle(lambda: len(tetik.karar) == 3), "ikinci kez gelen internet görülmedi"
 
 
+def test_KRITIK_denetim_SURERKEN_gelen_internet_de_haberdir_bir_kez_yinelenir(tetik):
+    """Denetim internetsiz başladı, o sürerken internet geldi: yoklama interneti zaten var görüyor, denetim 10 dk sonraya kalıyordu."""
+    tetik.sonuc = lambda: tetik.fm._kart_durumu_yaz("internet_bekleniyor", "internet")
+    tetik.dur = threading.Event()
+    tetik.kur()
+    tetik.tak()
+    assert _bekle(lambda: tetik.es == 1)
+    tetik.ls._live_state["internet"] = "online"
+    tetik.dur.set()
+    assert _bekle(lambda: len(tetik.karar) == 2), "denetim sürerken gelen internet görülmedi"
+    time.sleep(0.2)
+    assert len(tetik.karar) == 2, "internet var, yayına ulaşılamıyor → her yoklamada yeniden denendi"
+
+
 def test_KRITIK_Y809_internet_haberi_GELMESE_de_aralikla_denenir_uyumlu_kartta_DENENMEZ(tetik):
     tetik.mp.setattr(tetik.bs, "DONANIM_INTERNET_YEDEK_S", 0.2)
     tetik.sonuc = lambda: (

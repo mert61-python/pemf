@@ -7,8 +7,8 @@
     "win-x64": {
       "app": {
         "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.5/base-app.zip",
-        "sha256": "32954c970c1742dc753a56a0247d63af268734698c36e675790b4170fa0d3448",
-        "size": 97945853,
+        "sha256": "2bb976872609636da4659625aa21174917a5ba960d2826bce58ffabb0ac3091a",
+        "size": 97946567,
         "kind": "zip"
       },
       "deps": {
@@ -77,8 +77,8 @@
     "version": "2.4.5",
     "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.5/PEMFVetClient-Setup.exe",
     "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.5/PEMFVetClient-Setup-2.4.5.exe",
-    "sha256": "9448f0f0e810a85c042afa15e3a1dfa87f016bb30fe6692e16c671d68e0aa922",
-    "size": 302672967,
+    "sha256": "2529385a00e580c92f859a19355a806ec643da9dec398777cfc47e104017b70d",
+    "size": 302670930,
     "rollout": 100,
     "notes": "Program beklenmedik biçimde kapanırsa kendiliğinden yeniden açılır. İnternet yokken \"Çevrimdışı başlat\", o bilgisayarda daha önce giriş yapılmış hesapla programı açar.",
     "notes_en": "If the program closes unexpectedly, it reopens by itself. Without internet, \"Start offline\" opens the program for an account that has already signed in on that computer."
@@ -88,8 +88,8 @@
       "version": "2.4.5",
       "versionCode": 50,
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.5/PEMF_Vet_Mobil-2.4.5.apk",
-      "sha256": "27d84ec96256f7130ed937fb672ff6f786e50f146a5c4a2da19b853836cabca7",
-      "size": 130112720,
+      "sha256": "e9df630e680cb3036827a9cc88b6fb416c9a416e91c8dd9957cb4e8901a9cce2",
+      "size": 130113284,
       "notes": "Önce bilgisayardaki PEMF Vet'i 2.4.5'e güncelleyin, sonra telefonu. Alt çubuk yeniden dizildi: en çok kullanılan ekranlar altta, Geçmiş artık \"Daha Fazla\" içinde. Yapay zekâ ekranındayken geri tuşu analiz listesine döner. Yeni Simülasyon sekmesi telefonda da açılır. Canlı seansta hastanın adı ve hedef bölge telefonda da görünür. Kalan süre ACİL DURDUR'un arkasında kalmaz. Hızlı iki kez basınca ikinci basış alttaki ekrana gitmez; durdurma düğmeleri bu beklemeye girmez. Android telefonda ACİL DURDUR sayfa kayarken de ilk basışta çalışır; iPhone'da denenmedi, ilk dokunuş durdurmazsa bir kez daha basın. Telefonun yazı boyutunu değiştirince uygulama hemen uyar: yazılar kesilmez, düğmeler üst üste binmez. Bilgisayar kapalıyken açılamayan listeler, bilgisayar açılınca kendiliğinden yenilenir. Seans bitince izleme bildirimi kalkar. Ses kaydederken geçen süre görünür. Şifrenizi telefondan da değiştirebilir, hesabınızı silebilirsiniz. Bunlar bir Android telefonda denendi, bütün telefon markalarında denenmedi: süren seansı cihazın başında izleyin.",
       "notes_en": "Update PEMF Vet on the computer to 2.4.5 first, then the phone. The bottom bar is rearranged: the screens you use most are at the bottom, and History is now under \"More\". On an AI screen, the back button returns to the list of analyses. The new Simulation tab opens on the phone too. During a live session the phone also shows the patient's name and the target area. The remaining time is no longer hidden behind EMERGENCY STOP. If you tap twice quickly, the second tap does not reach the screen underneath; the stop buttons are never delayed by this. On an Android phone EMERGENCY STOP works on the first tap even while the page is scrolling; this was not tried on an iPhone, so if the first tap does not stop, tap it again. When you change the text size of the phone, the app follows at once: text is not cut off and buttons do not overlap. Lists that could not open while the computer was off refresh by themselves when it is back. The monitoring notification goes away when the session ends. The elapsed time is shown while recording sound. You can also change your password or delete your account from the phone. This was tested on one Android phone, not on every phone brand: watch a running session at the device."
     }
