@@ -69,9 +69,9 @@ beforeEach(() => {
 describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
   afterEach(() => { mockProfil = "veterinarian"; });
   const PROFILLER = [
-    ["researcher", "Örneği Sil", "Fantom A adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Örnek silindi.", "Seçili Örnekleri Sil", /^2 örnek kaydı KALICI/, "2 örnek silindi."],
-    ["pet_owner", "Hayvanı Sil", "Fantom A adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Hayvan silindi.", "Seçili Hayvanları Sil", /^2 hayvan kaydı KALICI/, "2 hayvan silindi."],
-    ["veterinarian", "Hasta Sil", "Fantom A adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Hasta silindi.", "Seçili Hastaları Sil", /^2 hasta kaydı KALICI/, "2 hasta silindi."],
+    ["researcher", "Örneği Sil", "Fantom A adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.", "Örnek silindi.", "Seçili Örnekleri Sil", /^2 örnek kaydı KALICI/, "2 örnek silindi."],
+    ["pet_owner", "Hayvanı Sil", "Fantom A adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Analizleri silinmez, Geçmiş'te kalır.", "Hayvan silindi.", "Seçili Hayvanları Sil", /^2 hayvan kaydı KALICI/, "2 hayvan silindi."],
+    ["veterinarian", "Hasta Sil", "Fantom A adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.", "Hasta silindi.", "Seçili Hastaları Sil", /^2 hasta kaydı KALICI/, "2 hasta silindi."],
   ] as const;
 
   it.each(PROFILLER)("KRİTİK: %s — toplu silme", async (profil, _b, _s, _t, baslik, govde, sonuc) => {
