@@ -43,6 +43,7 @@ import { CabinService, useKabinSurusuNedeni } from "@/components/domain/CabinSer
 import { tarihSaatMetni } from "@/utils/dateFormat";
 
 type Kip = "kalibrasyon" | "dogrulama";
+type MesajYeri = "isaret" | "taban" | "fantom" | null;
 interface Kare {
   kareKimligi: string;
   genislik: number;
@@ -172,6 +173,8 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const [lensOnay, setLensOnay] = useState(false);
   const [dogrulama, setDogrulama] = useState<Dogrulama | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
+  /** Hangi bölümün düğmesine basıldı: ileti orada çizilir, kartın dibinde değil (ekranın altında kalıp görülmüyordu). null = genel yer. */
+  const [mesajYeri, setMesajYeri] = useState<MesajYeri>(null);
   /** TE-14 (b): `mesaj` bir işaret denetiminin iletisiyse o denetimin sunucu zamanı (yoksa undefined) — daha yeni denetim gelince ileti kalkar. */
   const mesajDenetimZamaniRef = useRef<string | null | undefined>(undefined);
   const [mesgul, setMesgul] = useState(false);
@@ -314,11 +317,16 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
     return () => clearTimeout(id);
   }, [dogrulamaBitti]);
 
+  const yeniEylem = (yer: MesajYeri) => {
+    setMesaj(null);
+    setMesajYeri(yer);
+    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
+  };
+
   const kareAl = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Kare Al düğmeleri aynı koşulla pasif; baslat kareAl'ı yalnız bu koşul yanlışken çağırır */
     if (kilitli || aliniyor) return;
-    setMesaj(null);
-    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
+    yeniEylem(null);
     setDogrulama(null);
     setOlcum(bosOlcu());
     setAliniyor(true);
@@ -384,10 +392,9 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
     lensUyarisiniOnayla: lensOnay,
   });
 
-  const istek = async <T,>(yol: string, b: unknown, zaman = AI_TIMEOUT_MS) => {
+  const istek = async <T,>(yol: string, b: unknown, zaman = AI_TIMEOUT_MS, yer: MesajYeri = null) => {
     setMesgul(true);
-    setMesaj(null);
-    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
+    yeniEylem(yer);
     try {
       return await apiPost<T | null>(yol, b, null, { timeoutMs: zaman, silent: true, onHttpError: hataYakala });
     } finally {
@@ -438,7 +445,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       boyCm: gecerliSayi(fantom.boy) ? sayi(fantom.boy) : null,
       enCm: gecerliSayi(fantom.en) ? sayi(fantom.en) : null,
       ...(olcuSil ? { olcuSil: true } : {}),
-    });
+    }, AI_TIMEOUT_MS, "fantom");
     if (r?.durum) {
       // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (R4b-2: boş boy / en → sunucuda ölçü yok → kutular boş). R4b-F.2: yanıt YALNIZ
       // bu bölümün kutularını yazar — öteki bölümde silinmiş değer (taban uzaklığı, lens) geri gelmez
@@ -454,7 +461,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const tabanUygula = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Taban Uygula düğmesi bu koşulla (ve kilitliyken) pasif */
     if (mesgul || !gecerliSayi(tabanUzaklik)) return;
-    const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/taban", { lensUzaklikCm: sayi(tabanUzaklik) });
+    const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/taban", { lensUzaklikCm: sayi(tabanUzaklik) }, AI_TIMEOUT_MS, "taban");
     if (r?.durum) {
       if (r.durum.olculenLensTabanCm != null) {
         setTabanUzaklik(""); // R4-B.2: kutu sunucuda kayıtlı uzaklığı gösterir
@@ -478,8 +485,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const isaretDenetle = async () => {
     /* istanbul ignore if -- ULASILAMAZ: İşaretleri denetle düğmesi aynı koşulla pasif */
     if (kilitli || denetleniyor) return;
-    setMesaj(null);
-    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
+    yeniEylem("isaret");
     setDenetleniyor(true);
     try {
       const r = await apiPost<{
@@ -707,7 +713,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
     </Text>
   ) : null;
 
-  const isaretBolumu = (gunluk: boolean) => {
+  const isaretBolumu = (gunluk: boolean, ileti: ReactNode = null) => {
     const isaretGosterim = isaretKare ? olcek(gunluk ? genislik : pencereGenislik, isaretKare.w, isaretKare.h) : null;
     return (
       <>
@@ -722,6 +728,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
           />
         </View>
         {denetleniyor ? <Bekliyor metin={t("ai.kalibrasyon.isaret.denetleniyor")} testID="kabin-kalibrasyonu-isaret-araniyor" /> : null}
+        {ileti}
         {isaretKare && isaretGosterim ? (
           <>
             <Text style={[s.note, isaretKareEski && s.warn]} testID="kabin-kalibrasyonu-isaret-kare-saati">
@@ -774,12 +781,13 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   ) : null;
 
   // Örnek altlığı (taban yükseltmesi) — günlük "Örnek ayarları" katında ve kurulum sihirbazının 4. adımında (ikisi aynı anda açık değil).
-  const tabanBolumu = durum?.gecerli ? (
+  const tabanBolumu = (ileti: ReactNode) => durum?.gecerli ? (
     <Section
       title={t("ai.kalibrasyon.taban.baslik")}
       hint={durum.olculenLensTabanCm != null ? t("ai.kalibrasyon.taban.aciklama", { lens: cm(durum.olculenLensTabanCm) }) : undefined}
       testID="kabin-kalibrasyonu-taban"
     >
+      {ileti}
       {durum.olculenLensTabanCm != null ? (
         <>
           <View style={s.fields}>
@@ -840,8 +848,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
           testID="kabin-kurulum-isaret-govde"
           onLayout={(e) => setPencereGenislik(Math.round(e.nativeEvent.layout.width))}
         >
-          {isaretBolumu(false)}
-          {mesajSatiri}
+          {isaretBolumu(false, mesajSatiri)}
         </View>
       ),
     },
@@ -859,12 +866,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       baslik: t("ai.kalibrasyon.kurulum.altlik.baslik"),
       aciklama: t("ai.kalibrasyon.kurulum.altlik.aciklama"),
       durum: durum?.gecerli ? null : { metin: t("ai.kalibrasyon.kurulum.altlik.onceIsaret"), iyi: false },
-      govde: tabanBolumu ? (
-        <>
-          {tabanBolumu}
-          {mesajSatiri}
-        </>
-      ) : null,
+      govde: tabanBolumu(mesajSatiri),
     },
     {
       anahtar: "alan",
@@ -1137,6 +1139,14 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
     </View>
   );
 
+  // Günlük kart: ileti basılan düğmenin bölümünde; o bölüm şimdi çizilmiyorsa (kat kapatıldı, denetim sonucu eskidi) genel yerde.
+  const kartta = !servisAcik && !kurulumAcik;
+  const isaretAcik = kartta && (isaretGunluk || isaretSonucuTaze);
+  const numuneAcikMi = !!durum?.gecerli && numuneAcik && !kurulumAcik;
+  const bolumde = { isaret: isaretAcik, taban: numuneAcikMi, fantom: numuneAcikMi && model === "fantom" };
+  const iletiYeri = mesajYeri && bolumde[mesajYeri] ? mesajYeri : null;
+  const ileti = (yer: MesajYeri) => (kartta && iletiYeri === yer ? mesajSatiri : null);
+
   return (
     <View
       style={[s.card, !cercevesiz && s.framed]}
@@ -1152,8 +1162,9 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
           action={<Button variant="secondary" label={t("ai.kalibrasyon.kurulum.ac")} onPress={() => setKurulumAcik(true)} disabled={surus} testID="kabin-kurulum-ac" />}
         />
       ) : null}
-      {(isaretGunluk || isaretSonucuTaze) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
-      {(dogrulaGunluk || dogrulaGunlukte) && !kurulumAcik && !servisAcik ? dogrulaBolumu(true) : null}
+      {isaretAcik ? isaretBolumu(true, ileti("isaret")) : null}
+      {(dogrulaGunluk || dogrulaGunlukte) && kartta ? dogrulaBolumu(true) : null}
+      {ileti(null)}
 
       {/* UX-034: fantom kalınlığı yokken hazırlık 120 sn bekleyip "Kabin kalibrasyonu bölümünden girin" diyordu (alan kapalı
           katın içindeydi). Artık eksik ÖNCEDEN söylenir ve kat kendiliğinden açılır. */}
@@ -1162,9 +1173,9 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
           {t("ai.kalibrasyon.fantomEksik")}
         </Text>
       ) : null}
-      {durum?.gecerli && numuneAcik && !kurulumAcik ? (
+      {numuneAcikMi ? (
         <View style={s.sample} testID="kabin-kalibrasyonu-numune">
-          {tabanBolumu}
+          {tabanBolumu(ileti("taban"))}
           {model === "fantom" ? (
             <Section title={t("ai.kalibrasyon.fantom.baslik")} hint={t("ai.kalibrasyon.fantom.aciklama")} testID="kabin-kalibrasyonu-fantom">
               <View style={s.fields}>
@@ -1188,6 +1199,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
                   />
                 ))}
               </View>
+              {ileti("fantom")}
               <View style={s.buttons}>
                 <Button
                   variant="secondary" label={t("ai.kalibrasyon.fantom.kaydet")} onPress={() => void fantomKaydet()}
@@ -1199,7 +1211,6 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
         </View>
       ) : null}
 
-      {servisAcik || kurulumAcik ? null : mesajSatiri}
       <CabinService visible={servisAcik} onKapat={servisiKapat} notice={mesajSatiri}>
         {servisIcerigi}
       </CabinService>
