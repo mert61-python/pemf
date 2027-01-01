@@ -172,7 +172,7 @@ export function AiSpecApprovalModal({
   ) : null;
   /** Y860: döngü her ölçümde planı hedefin yeni yerine göre, AYNI dozla yeniden çözer (sunucu `_odak_predict`) → seansta görünen duty / faz buradakinden
    *  farklıdır; hekim bunu hata sanmasın. Değerlerin yazdığı yerin hemen altında, bir kez. */
-  const yenidenHesapNotu = <Text style={s.note} testID="ai-onay-yeniden-hesap">{t("ai.pro.onay.yenidenHesapNotu")}</Text>;
+  const yenidenHesapNotu = <Text style={s.note} testID="ai-onay-yeniden-hesap">{arastirma ? t("ai.pro.onay.yenidenHesapNotuArastirma") : t("ai.pro.onay.yenidenHesapNotu")}</Text>;
   /** UX-085: kirliyken bobin değerleri SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */
   const bobinSatirlari = (
     <View style={kirli && s.stale} testID="ai-onay-tablo">
@@ -215,7 +215,7 @@ export function AiSpecApprovalModal({
       onClose={kapat}
       maxWidth={genisligi}
       testID="ai-onay"
-      accessibilityLabel={t("ai.pro.onay.pencereEtiketi")}
+      accessibilityLabel={arastirma ? t("ai.pro.onay.pencereEtiketiArastirma") : t("ai.pro.onay.pencereEtiketi")}
       icon={<Focus />}
       title={arastirma ? t("ai.pro.onay.baslikArastirma", { modelAdi, hedefAdi: secimHedefi }) : t("ai.pro.onay.baslik")}
       contentStyle={s.body}
@@ -243,7 +243,7 @@ export function AiSpecApprovalModal({
                   <Text style={s.note}>{t("ai.pro.onay.altBaslik")}</Text>
                   {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen).
                       OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}
-                  {meta?.otomatik_secim && !kirli ? <Text style={s.note} testID="ai-onay-otomatik-muhur">{t("ai.pro.onay.otomatikMuhur", { hedefAdi })}</Text> : null}
+                  {meta?.otomatik_secim && !kirli ? <Text style={s.note} testID="ai-onay-otomatik-muhur">{arastirma ? t("ai.pro.onay.otomatikMuhurArastirma", { hedefAdi }) : t("ai.pro.onay.otomatikMuhur", { hedefAdi })}</Text> : null}
                 </View>
               </View>
             ) : null}
@@ -271,10 +271,10 @@ export function AiSpecApprovalModal({
                 ) : null}
                 {surusKapali ? (
                   // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
-                  <Button size="lg" label={t("ai.pro.onay.surusKapali")} accessibilityLabel={t("ai.pro.onay.surusKapaliEtiket")} disabled />
+                  <Button size="lg" label={t("ai.pro.onay.surusKapali")} accessibilityLabel={arastirma ? t("ai.pro.onay.surusKapaliEtiketArastirma") : t("ai.pro.onay.surusKapaliEtiket")} disabled />
                 ) : (
                   <Button
-                    size="lg" icon={<Play />} label={busy ? t("ai.pro.onay.baslatiliyor") : t("ai.pro.onay.onaylaBaslat")} accessibilityLabel={t("ai.pro.onay.onaylaEtiket")}
+                    size="lg" icon={<Play />} label={busy ? t("ai.pro.onay.baslatiliyor") : t("ai.pro.onay.onaylaBaslat")} accessibilityLabel={arastirma ? t("ai.pro.onay.onaylaEtiketArastirma") : t("ai.pro.onay.onaylaEtiket")}
                     onPress={() => { if (!withinTapGuard(vazgecildi.current)) onApprove(); }} loading={busy} disabled={onayPasif} testID="ai-onay-onayla"
                   />
                 )}
@@ -286,7 +286,9 @@ export function AiSpecApprovalModal({
     >
       {surusKapali ? <Notice tone="warn" text={surusKapali} testID="ai-onay-surus-kapali" /> : null}
       <Text style={s.lead}>
-        {surusKapali ? (
+        {surusKapali && arastirma ? (
+          <Trans i18nKey="ai.pro.onay.surusKapaliLeadArastirma" components={{ kalin: <Text style={s.bold} /> }} />
+        ) : surusKapali ? (
           <Trans i18nKey="ai.pro.onay.surusKapaliLead" components={{ kalin: <Text style={s.bold} /> }} />
         ) : arastirma ? (
           <Trans i18nKey="ai.pro.onay.leadDeney" components={{ kalin: <Text style={s.bold} /> }} />
@@ -306,7 +308,7 @@ export function AiSpecApprovalModal({
       {personLine ? <Text style={s.note} testID="ai-onay-seansi-yapan">{personLine}</Text> : null}
 
       {/* T3 · Y189: koşulsuz öneri onaylanmadan ÖNCE açıkça söylenir (doğrulanmamış konumla sürüş). */}
-      {specs.kosulsuz === true ? <Notice tone="warn" text={t("ai.pro.onay.kosulsuz")} testID="ai-onay-kosulsuz" /> : null}
+      {specs.kosulsuz === true ? <Notice tone="warn" text={arastirma ? t("ai.pro.onay.kosulsuzArastirma") : t("ai.pro.onay.kosulsuz")} testID="ai-onay-kosulsuz" /> : null}
       {kuyuAraligiUyarilari.map((u, i) => (
         <Notice key={`kapi-uyari-${i}`} tone="warn" text={t("ai.pro.onay.kuyuAraligiUyari", { sapma: ondalikMetni(100 * Number(u.sapma), 1) })} testID="ai-onay-kapi-uyarisi" />
       ))}

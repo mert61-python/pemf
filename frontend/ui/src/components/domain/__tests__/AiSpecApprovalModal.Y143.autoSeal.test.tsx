@@ -34,7 +34,7 @@ it("KRİTİK Y143: otomatik seçimden mühürlenen öneri, seans boyunca YALNIZ 
   const u = ac({ reliability: 0.9, method: "aruco_pnp", otomatik_secim: true });
   const satir = u.getByTestId("ai-onay-otomatik-muhur");
   const metin = Array.isArray(satir.props.children) ? satir.props.children.join("") : String(satir.props.children);
-  expect(metin).toContain("Otomatik seçilen hedef mühürlendi: seans boyunca yalnız");
+  expect(metin).toContain("Otomatik seçilen hedef mühürlendi: deney boyunca yalnız");
   expect(metin).toContain("Tümör 2");
   expect(metin).toContain("kaybolursa sürüş durur");
 });

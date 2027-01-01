@@ -204,11 +204,13 @@
   },
   "kart": {
     "aktifSeans": "AKTİF SEANS",
+    "aktifSeansArastirma": "AKTİF DENEY",
     "baslatmaBobin": "Başlatma: Bobin Ayarlarıyla Başlat",
     "baslatmaToplu": "Başlatma: Toplu Başlat",
     "basliyor": "BAŞLIYOR",
     "bayatBaglanti": "Bağlantı bayat/çevrimdışı — gösterilen süre ve değerler gerçek zamanlı doğrulanamıyor.",
     "durdurEtiketi": "Seansı durdur",
+    "durdurEtiketiArastirma": "Deneyi durdur",
     "frekans": "FREKANS",
     "gecen": "GEÇEN",
     "gecenSonBilinen": "GEÇEN · SON BİLİNEN",
@@ -218,12 +220,17 @@
     "kalanSonBilinen": "KALAN · SON BİLİNEN",
     "suresiz": "Süresiz",
     "tepe": "TEPE (seans)",
+    "tepeArastirma": "TEPE (deney)",
     "veriDogrulanmadi": "VERİ DOĞRULANMADI"
   },
   "yaridaKalan": {
     "adli": "{{kimin}} seansı yarıda kaldı, {{sure}} sürdü.",
+    "adliArastirma": "{{kimin}} deneyi yarıda kaldı, {{sure}} sürdü.",
     "adsiz": "Son seans yarıda kaldı, {{sure}} sürdü.",
+    "adsizArastirma": "Son deney yarıda kaldı, {{sure}} sürdü.",
     "eksiz": "{{ad}}: seans yarıda kaldı, {{sure}} sürdü.",
-    "kapat": "Yarıda kalan seans satırını kapat"
+    "eksizArastirma": "{{ad}}: deney yarıda kaldı, {{sure}} sürdü.",
+    "kapat": "Yarıda kalan seans satırını kapat",
+    "kapatArastirma": "Yarıda kalan deney satırını kapat"
   }
 }

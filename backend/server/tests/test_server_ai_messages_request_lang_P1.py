@@ -318,7 +318,7 @@ def test_termal_dogrulama_metinleri_yaprak_Turkcesiyle_AYNI():
     assert km.termal_dogrulama_cevir(kapali, "tr") == kapali  # TR bayt bayt (uyarı + yön notu)
     en = km.termal_dogrulama_cevir(kapali, "en")
     assert en["uyari"].startswith("The image type check is turned off") and en["yon_notu"].startswith(
-        "Make sure the palette"
+        "Check the color order"
     )
     assert (
         en["durum"] == kapali["durum"] and en["dogrulandi"] is False and en["olcum"] == kapali["olcum"]

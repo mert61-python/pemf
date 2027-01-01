@@ -58,7 +58,7 @@ const durum = async (ek: Record<string, unknown>) => { mockDurum = { ...mockDuru
 async function hazirlik(model: "petri" | "fantom") {
   render(<AiProPanel patientName="Örnek-1" secilebilirModeller={[model]} kullaniciKipi="researcher" />);
   await saniye(3);
-  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
   await durum({ hazirlikActive: true, model, method: "sabit_duzlem", subjectDetected: true });
 }
@@ -117,7 +117,7 @@ it("KRİTİK SIRA (B22): karanlıkta başlatılan ikinci hazırlık önceki haz�
   await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
   // Sunucu yeni hazırlıkta konum yöntemini boşaltır, ama ölçülmeyen (karanlık) ilk karede sağlayıcının ESKİ yöntemi geri gelir.
   await durum({ hazirlikActive: false, method: "", subjectDetected: false });
-  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom deneyi başlat")); });
   await durum({ hazirlikActive: true, method: "sabit_duzlem", kapiUyari: "Görüntü çok karanlık." });
   expect(satirlar().slice(1)).toEqual(["pending: Hedefin kabindeki yeri, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
   await durum({ kapiUyari: "", subjectDetected: true });
@@ -168,7 +168,7 @@ describe("KRİTİK YALNIZ GÖSTERİM: öneri, onay ve başlatma uyarıdan etkile
     await saniye(8);
     expect(istekler()).toEqual(["/ai/pro/hazirlik/baslat"]);
     expect(screen.queryByTestId("ai-onay-onayla")).toBeNull();
-    expect(screen.queryByLabelText("AI Pro otonom seansı başlat")).toBeNull();
+    expect(screen.queryByLabelText("AI Pro otonom deneyi başlat")).toBeNull();
     await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
     expect(istekler()).toContain("/ai/pro/hazirlik/durdur");
   });

@@ -12,6 +12,7 @@ import { StopSquare } from "@/components/ui/StopSquare";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useStopPress } from "@/hooks/useStopPress";
+import { inResearchProfile } from "@/services/activeProfile";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
@@ -184,7 +185,7 @@ export function SessionProgressCard({
               {stopped ? <StopSquare color={colors.text} size={d.type.small + 1} /> : <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />}
             </RNAnimated.View>
             <Text style={[styles.badgeText, (stale || starting) && styles.staleText, stopped && styles.stoppedText]}>
-              {stopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : t("seans.kart.aktifSeans")}
+              {stopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : (inResearchProfile() ? t("seans.kart.aktifSeansArastirma") : t("seans.kart.aktifSeans"))}
             </Text>
           </View>
           {subject}
@@ -240,7 +241,7 @@ export function SessionProgressCard({
               frekansı değiştirince düşmeyen bir "ölçüm" görürdü.
               ⚠️ Ölçüm yokken ÇİZİLMEZ: 0 göstermek "0 mT ölçtük" demektir. */}
           {measuredPeakMt != null && (
-            <Figure label={t("seans.kart.tepe")}>
+            <Figure label={inResearchProfile() ? t("seans.kart.tepeArastirma") : t("seans.kart.tepe")}>
               <Text style={styles.figure}>{`${ondalikMetni(measuredPeakMt, 2)} mT`}</Text>
             </Figure>
           )}
@@ -260,7 +261,7 @@ export function SessionProgressCard({
               ikinci basış yeni bir `/session/stop` gönderir (idempotent). Ortak `Button` çift basışı yuttuğu için burada kullanılmaz. */}
           <TouchableOpacity style={styles.stop} {...stopPress}
             accessibilityRole="button" accessibilityState={{ busy: loading }}
-            accessibilityLabel={t("seans.kart.durdurEtiketi")}>
+            accessibilityLabel={inResearchProfile() ? t("seans.kart.durdurEtiketiArastirma") : t("seans.kart.durdurEtiketi")}>
             <StopSquare color={colors.text} size={d.control.icon - 3} />
             <Text style={styles.stopText}>{loading ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}</Text>
           </TouchableOpacity>

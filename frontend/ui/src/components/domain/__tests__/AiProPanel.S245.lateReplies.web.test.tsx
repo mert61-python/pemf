@@ -76,7 +76,7 @@ const bekle = async (ms = 3000) => {
 };
 const sec = (h: SelectedPatient | null) => act(async () => { nav.setSelectedPatient(h); });
 const bas = (id: string) => act(async () => { fireEvent.press(screen.getByTestId(id)); });
-const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom deneyi başlat")); });
 const hazirlikta = () => screen.queryByTestId("ai-pro-hazirlik-durdur") !== null;
 const pencere = () => screen.queryByTestId("ai-onay-onayla") !== null;
 const ekran = () => JSON.stringify(screen.toJSON());
@@ -182,7 +182,7 @@ describe("onay penceresindeki istekler", () => {
     mockVision = { imageBase64: "QUJD", detected: true, target: { x: 1, y: 2, z: 3 } };
     mockDurum = { ...BOSTA, active: true, ownerClientId: "web-id" };
     await istek.yanitla({ ...OK, ownerClientId: "web-id" });
-    expect(screen.getByLabelText("AI Pro otonom seansı durdur")).toBeTruthy();
+    expect(screen.getByLabelText("AI Pro otonom deneyi durdur")).toBeTruthy();
     await bekle();
     mockDurum = { ...BOSTA };
     await bekle();
@@ -196,7 +196,7 @@ describe("onay penceresindeki istekler", () => {
     await bas("ai-onay-onayla");
     await sec(IKI);
     await istek.reddet(409, "ESKİ BAŞLATMA REDDİ");
-    expect(screen.queryByLabelText("AI Pro otonom seansı durdur")).toBeNull();
+    expect(screen.queryByLabelText("AI Pro otonom deneyi durdur")).toBeNull();
     await baslat();
     mockDurum = { ...HAZIR };
     await bekle(6000);

@@ -111,7 +111,7 @@ it("KRİTİK: AI Pro'da araştırma modeli seçilince Koşullu | Koşulsuz gör�
   expect(u.queryByTestId("ai-pro-kosul")).toBeNull();  // model seçilmeden yok
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
   expect(u.getByTestId("ai-pro-kosul")).toBeTruthy();
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   let c = (apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").pop();
   expect(c?.[1]).toMatchObject({ model: "petri", kosulsuz: false });
   // hazırlık sürerken kip KİLİTLİ (mühür karışmasın) → önce Vazgeç yerine yeni panel
@@ -121,7 +121,7 @@ it("KRİTİK: AI Pro'da araştırma modeli seçilince Koşullu | Koşulsuz gör�
   await act(async () => {});
   await act(async () => { fireEvent.press(u2.getByLabelText(/Fantom Tümör/)); });
   await act(async () => { fireEvent.press(u2.getByLabelText("Koşulsuz")); });
-  await act(async () => { fireEvent.press(u2.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u2.getByLabelText("AI Pro otonom deneyi başlat")); });
   c = (apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").pop();
   expect(c?.[1]).toMatchObject({ model: "fantom", kosulsuz: true });
   expect(u2.getByLabelText("Koşulsuz").props.accessibilityState?.disabled).toBe(true);

@@ -18,6 +18,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { closeAfterTapGuard } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { inResearchProfile } from "@/services/activeProfile";
 import { apiPost, platformAlert } from "@/services/apiClient";
 import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
@@ -146,7 +147,7 @@ export function ObservationNotesModal({
         // Y116: kimlik gerekli → not DURUR, operatör pencerenin içinde seçilir (aşağıda). Kimlik DB'si okunamıyorsa (Y113)
         // seçici gösterilmez — iletinin kendisi arızayı ve çareyi söyler.
         setKimlikDbArizasi(sunucuKodu === IDENTITY_DB_CODE);
-        setKimlikIstemi(sunucuGerekce || t("hasta.gozlem.kimlikIstemi", { secin: personTerm().select, tekil: personTerm().one }));
+        setKimlikIstemi(sunucuGerekce || (inResearchProfile() ? t("hasta.gozlem.kimlikIstemiArastirma", { secin: personTerm().select, tekil: personTerm().one }) : t("hasta.gozlem.kimlikIstemi", { secin: personTerm().select, tekil: personTerm().one })));
       } else if (sunucuDurumu !== null) {
         // Sunucu YANIT VERDİ ve reddetti → gerekçesini göster; not GİTMEDİ, modal açık kalır.
         platformAlert(
@@ -158,7 +159,7 @@ export function ObservationNotesModal({
         // seansı GÜNCELLER (idempotent), yani tekrar denemek çift kayıt ÜRETMEZ.
         platformAlert(
           t("hasta.gozlem.yanitYokBaslik"),
-          t("hasta.gozlem.yanitYok"),
+          inResearchProfile() ? t("hasta.gozlem.yanitYokArastirma") : t("hasta.gozlem.yanitYok"),
         );
       }
       return;

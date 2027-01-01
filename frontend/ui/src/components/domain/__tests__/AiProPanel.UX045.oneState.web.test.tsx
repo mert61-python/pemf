@@ -60,7 +60,7 @@ async function hazirlikta() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);
   return u;
@@ -72,7 +72,7 @@ const PARLAK = "Görüntü çok parlak (patlama / yansıma) — oda ışığın�
 async function petriHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0, method: "sabit_duzlem" };
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);

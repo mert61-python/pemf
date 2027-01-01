@@ -79,7 +79,7 @@ const bekle = async (ms = 3000) => {
   for (let t = 0; t < ms; t += 1000) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
 };
 const sec = (h: SelectedPatient | null) => act(async () => { nav.setSelectedPatient(h); });
-const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText(/^AI Pro otonom (seansı|deneyi) başlat$/)); });
 const hazirlikta = () => screen.queryByTestId("ai-pro-hazirlik-durdur") !== null;
 const onayPenceresi = () => screen.queryByTestId("ai-onay-onayla") !== null;
 const goruntu = () => JSON.stringify(screen.toJSON()).includes("data:image/jpeg;base64,");
@@ -475,7 +475,7 @@ describe("#34 — son görüntü, hedefler ve biten seans önceki hastanındır"
     await bekle();
     expect(cagrilar("/ai/pro/stop")).toHaveLength(0);
     expect(cagrilar("/ai/pro/hazirlik/durdur")).toHaveLength(0);
-    expect(screen.getByLabelText("AI Pro otonom seansı durdur")).toBeTruthy();
+    expect(screen.getByLabelText(/^AI Pro otonom (seansı|deneyi) durdur$/)).toBeTruthy();
     expect(goruntu()).toBe(true);
     mockDurum = { ...BOSTA };
     await bekle();
@@ -492,7 +492,7 @@ describe("#34 — son görüntü, hedefler ve biten seans önceki hastanındır"
     await bekle();
     await act(async () => { u.rerender(<Kabuk profil="researcher" />); });
     await bekle();
-    expect(screen.getByLabelText("AI Pro otonom seansı durdur")).toBeTruthy();
+    expect(screen.getByLabelText(/^AI Pro otonom (seansı|deneyi) durdur$/)).toBeTruthy();
     mockDurum = { ...BOSTA };
     await bekle();
     expect(goruntu()).toBe(false);

@@ -62,7 +62,7 @@ const HASTA: SelectedPatient = { id: "h-1", name: "Pamuk" };
 const bekle = async (ms = 3000) => {
   for (let t = 0; t < ms; t += 1000) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
 };
-const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText(/^AI Pro otonom (seansı|deneyi) başlat$/)); });
 const ekran = () => JSON.stringify(screen.toJSON());
 async function ac(profil: "veterinarian" | "researcher", model?: RegExp) {
   const u = render(<Kabuk profil={profil} />);

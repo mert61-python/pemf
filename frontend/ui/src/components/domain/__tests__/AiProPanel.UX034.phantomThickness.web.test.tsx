@@ -100,7 +100,7 @@ it("UX-034: fantom kalınlığı YOK → başlat PASİF + neden; basılsa da haz
   mockFantomEksik = true;
   const u = await panel();
   expect(u.queryByText(NEDEN)).not.toBeNull();
-  const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"));
+  const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma"));
   expect(dugme.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
   await act(async () => { fireEvent.press(dugme); });
   // INC-B-12 (BULGU-4): web hazırlığı /ai/pro/hazirlik/baslat ile başlar — eski "/calibrate GİTMEZ" iddiası web'de boştu
@@ -111,11 +111,11 @@ it("UX-034: fantom kalınlığı YOK → başlat PASİF + neden; basılsa da haz
 it("INC-B-12 GEÇ GELEN VERİ: kalınlık sonradan girilince (eksik → tamam) neden kalkar, başlat AÇILIR ve hazırlık başlar", async () => {
   mockFantomEksik = true;
   const u = await panel();
-  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
   mockFantomEksik = false;
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
   expect(u.queryByText(NEDEN)).toBeNull();
-  const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"));
+  const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma"));
   expect(dugme.props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
   await act(async () => { fireEvent.press(dugme); });
   expect((apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length).toBeGreaterThan(0);
@@ -126,11 +126,11 @@ it("KARŞIT UX-034: petri seçiliyken fantom eksikliği başlatmayı KAPATMAZ (y
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
   expect(u.queryByText(NEDEN)).toBeNull();
-  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
 });
 
 it("KARŞIT UX-034: kalınlık VAR → neden yok, başlat açık", async () => {
   const u = await panel();
   expect(u.queryByText(NEDEN)).toBeNull();
-  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
 });

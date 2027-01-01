@@ -102,7 +102,7 @@ async function hazirla() {
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
   return u;
 }
-const baslat = async (u: ReturnType<typeof render>) => act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+const baslat = async (u: ReturnType<typeof render>) => act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
 const durdur = async (u: ReturnType<typeof render>) => act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });
 
 describe("BG56 — öneri verilmeyince sunucunun nedeni", () => {

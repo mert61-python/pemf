@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { History } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { inResearchProfile } from "@/services/activeProfile";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -63,8 +64,8 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
   const ad = showName ? (session.patient_name ?? "").trim() : "";
   const kimin = genitive(ad);
   const metin = kimin
-    ? t("seans.yaridaKalan.adli", { kimin, sure })
-    : ad ? t("seans.yaridaKalan.eksiz", { ad, sure }) : t("seans.yaridaKalan.adsiz", { sure });
+    ? (inResearchProfile() ? t("seans.yaridaKalan.adliArastirma", { kimin, sure }) : t("seans.yaridaKalan.adli", { kimin, sure }))
+    : ad ? (inResearchProfile() ? t("seans.yaridaKalan.eksizArastirma", { ad, sure }) : t("seans.yaridaKalan.eksiz", { ad, sure })) : (inResearchProfile() ? t("seans.yaridaKalan.adsizArastirma", { sure }) : t("seans.yaridaKalan.adsiz", { sure }));
 
   const dismiss = () => {
     dismissedId.current = session.id;
@@ -77,7 +78,7 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
     <View style={styles.row} onLayout={measure} testID="yarida-kalan-seans" accessibilityLiveRegion="polite">
       <History color={colors.warn} size={d.control.icon} />
       <Text style={styles.text} testID="yarida-kalan-seans-metin">{metin}</Text>
-      <CloseButton onPress={dismiss} label={t("seans.yaridaKalan.kapat")} testID="yarida-kalan-seans-kapat" />
+      <CloseButton onPress={dismiss} label={inResearchProfile() ? t("seans.yaridaKalan.kapatArastirma") : t("seans.yaridaKalan.kapat")} testID="yarida-kalan-seans-kapat" />
     </View>
   );
 }

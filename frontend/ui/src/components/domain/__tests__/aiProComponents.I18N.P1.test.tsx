@@ -417,7 +417,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText(/Tumor Phantom/));
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
+      fireEvent.press(u.getByLabelText("Start the AI Pro autonomous experiment"));
     });
     const govde = (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").pop()?.[1];
     expect(govde?.model).toBe("fantom");
@@ -435,7 +435,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText(/Fantom Tümör/));
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat"));
+      fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat"));
     });
     await act(async () => {});
     // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
@@ -454,7 +454,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText(/Tumor Phantom/));
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
+      fireEvent.press(u.getByLabelText("Start the AI Pro autonomous experiment"));
     });
     await act(async () => {});
     mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
@@ -507,9 +507,9 @@ describe("AiSpecApprovalModal", () => {
   it("TR (araştırma): göç öncesiyle aynı başlık / lead / ölçüler / açıklama satırları", () => {
     const m = metin(ciz());
     for (const s of [
-      "Seans önerisi — Fantom Tümör · Tümör 1",
+      "Deney önerisi — Fantom Tümör · Tümör 1",
       "Araştırma amaçlı model tahmini",
-      "Deney seansı onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
+      "Deney onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
       "Örnek",
       "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
       "Süre",
@@ -519,7 +519,7 @@ describe("AiSpecApprovalModal", () => {
       "Konum (mm)",
       "x 1,5 · y 2,5 · z 3,0",
       "3B konum: kabin işaretiyle doğrulandı",
-      "Otomatik seçilen hedef mühürlendi: seans boyunca yalnız Tümör 1 sürülür; hedef kaybolursa sürüş durur.",
+      "Otomatik seçilen hedef mühürlendi: deney boyunca yalnız Tümör 1 sürülür; hedef kaybolursa sürüş durur.",
       "Lokalizasyon güveni düşük (%40) — konumu doğrulayın.",
       "Bobin duty (%)",
       "30 · 12,5 · 0",
@@ -540,9 +540,9 @@ describe("AiSpecApprovalModal", () => {
     const u = ciz();
     const m = metin(u);
     for (const s of [
-      "Session recommendation — Tumor Phantom · Tümör 1",
+      "Experiment recommendation — Tumor Phantom · Tümör 1",
       "Model estimate for research purposes",
-      "An experiment session does not start without approval. Review the values and approve, or reject with a reason.",
+      "An experiment does not start without approval. Review the values and approve, or reject with a reason.",
       "Sample",
       "— not selected (saved without being linked to a record)",
       "Duration",
@@ -552,7 +552,7 @@ describe("AiSpecApprovalModal", () => {
       "Position (mm)",
       "x 1.5 · y 2.5 · z 3.0",
       "3D position: verified with the cabin marker",
-      "The automatically selected target is sealed: only Tümör 1 is driven during the session; if the target is lost, driving stops.",
+      "The automatically selected target is sealed: only Tümör 1 is driven during the experiment; if the target is lost, driving stops.",
       "Localization confidence is low (40%) — verify the position.",
       "Coil duty (%)",
       "30 · 12.5 · 0",
@@ -564,9 +564,9 @@ describe("AiSpecApprovalModal", () => {
     for (const s of ["Estimated field", "training range", "Main dose determinants", "Unlearned input"]) {
       expect(m).not.toContain(s); // Y369 (TR kolu ile aynı)
     }
-    expect(u.getByLabelText("AI session recommendation approval dialog")).toBeTruthy();
+    expect(u.getByLabelText("AI experiment recommendation approval dialog")).toBeTruthy();
     expect(u.getByLabelText("Reject the recommendation")).toBeTruthy();
-    expect(u.getByLabelText("Approve the recommendation and start the session")).toBeTruthy();
+    expect(u.getByLabelText("Approve the recommendation and start the experiment")).toBeTruthy();
     expect(m).toContain("Approve and Start");
   });
 

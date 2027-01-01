@@ -70,7 +70,7 @@ it("KRİTİK INC-B-31 (DG-3): sürüş sürerken Durdur isteği beklenirken dü�
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await ilerle(3);
-  const etiket = i18n.t("ai.pro.dugme.durdurEtiket");
+  const etiket = i18n.t("ai.pro.dugme.durdurEtiketArastirma");
   expect(u.queryByLabelText(etiket)).not.toBeNull();
   const { apiPost } = jest.requireMock("@/services/apiClient") as { apiPost: jest.Mock };
   apiPost.mockImplementationOnce(() => new Promise(() => {})); // /ai/pro/stop beklemede (busy)

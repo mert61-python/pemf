@@ -69,7 +69,7 @@ const DRIVING = { ...IDLE, active: true, organId: 11, ownerClientId: "web-id" };
 const LATCH = { aktif: true, neden: "stm_kopma" };
 const ON = { stm: "online", estopMandali: { aktif: false } };
 const LOCKED = { stm: "online", estopMandali: LATCH };
-const RUNS = /Seans onaylanan hedefle sürüyor/;
+const RUNS = /Deney onaylanan hedefle sürüyor/;
 const STOPPING = "Durduruluyor…";
 const STOP = "AI Pro'yu Durdur";
 
@@ -187,7 +187,7 @@ describe("BG67 — onaylanan seans başlamadı", () => {
     mockStatus = { ...IDLE };
     u = await open();
     await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-    await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+    await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
     mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
     await pass(3000, 1000);
     mockStart = answer;
@@ -261,7 +261,7 @@ describe("BG67 — onaylanan seans başlamadı", () => {
 
 describe("2.4.5 #9 — cihaz kilitliyken AI Pro başlatma düğmeleri sönük, nedeni altında", () => {
   const REASON = () => i18n.t("kontrol.ekran.onceKilidiAcin", { dugme: i18n.t("guvenlik.mandal.sifirla") });
-  const START = "AI Pro otonom seansı başlat";
+  const START = "AI Pro otonom deneyi başlat";
   const off = (u: View, label: string) => u.getByLabelText(label).props.accessibilityState?.disabled === true;
 
   it("KRİTİK SIRA (geç gelen kilit): kilit gelince söner ve neden yazar, basınca istek gitmez; açılınca döner", async () => {

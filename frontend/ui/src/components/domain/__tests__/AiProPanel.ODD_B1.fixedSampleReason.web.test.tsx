@@ -63,7 +63,7 @@ afterEach(async () => {
 async function seansPaneli() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   for (let i = 0; i < 2; i++) await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
-  expect(u.queryByLabelText("AI Pro otonom seansı durdur")).toBeTruthy(); // ön-doğrulama: seans sürüyor
+  expect(u.queryByLabelText("AI Pro otonom deneyi durdur")).toBeTruthy(); // ön-doğrulama: seans sürüyor
   return u;
 }
 

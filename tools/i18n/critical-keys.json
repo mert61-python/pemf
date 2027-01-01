@@ -1362,6 +1362,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "seans.kart.aktifSeansArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
+   "aciklama": "araştırma profili (Y861): K-5 bekleyen: AKTİF SEANS"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "seans.kart.kalan",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
@@ -1376,10 +1383,24 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "seans.kart.tepeArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
+   "aciklama": "araştırma profili (Y861): K-5 bekleyen: TEPE (seans)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "seans.kart.durdurEtiketi",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
    "aciklama": "K-5 bekleyen: Seansı durdur"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "seans.kart.durdurEtiketiArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
+   "aciklama": "araştırma profili (Y861): K-5 bekleyen: Seansı durdur"
   },
   {
    "yuzey": "arayuz",
@@ -1677,6 +1698,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.dugme.durdurEtiketArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): AI Pro otonom seans durdur (erişim adı)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.dugme.analizOneriEtiket",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
@@ -1688,6 +1716,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "AI Pro otonom seans başlat (erişim adı)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.dugme.baslatEtiketArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): AI Pro otonom seans başlat (erişim adı)"
   },
   {
    "yuzey": "arayuz",
@@ -1887,6 +1922,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.uyari.gerekceKaydedilemediGovdeArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): öneri reddedildi, seans başlamadı; gerekçe yazılamadı"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.uyari.durdurulamadi",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
@@ -1898,6 +1940,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "durdurma komutu ulaşmadı; ACİL DURDUR yönlendirmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.uyari.durdurulamadiGovdeArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): durdurma komutu ulaşmadı; ACİL DURDUR yönlendirmesi"
   },
   {
    "yuzey": "arayuz",
@@ -1926,6 +1975,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "Bitir düğmesi erişim etiketi (R4-D.9)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.bitirEtiketArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): Bitir düğmesi erişim etiketi (R4-D.9)"
   },
   {
    "yuzey": "arayuz",
@@ -1971,10 +2027,24 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.pencereEtiketiArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
+   "aciklama": "araştırma profili (Y861): AI seans önerisi onay penceresi (erişim adı)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.onay.surusKapaliEtiket",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
    "aciklama": "sürüş kapalı — onay seansı başlatmaz (erişim adı)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.surusKapaliEtiketArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
+   "aciklama": "araştırma profili (Y861): sürüş kapalı — onay seansı başlatmaz (erişim adı)"
   },
   {
    "yuzey": "arayuz",
@@ -1999,6 +2069,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.onaylaEtiketArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
+   "aciklama": "araştırma profili (Y861): öneriyi onayla ve seansı başlat (erişim adı)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.onay.onaylaBaslat",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
@@ -2020,6 +2097,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.surusKapaliLeadArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
+   "aciklama": "araştırma profili (Y861): sürüş kapalı: bu ekrandan seans başlatılamaz"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.onay.leadDeney",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
@@ -2038,6 +2122,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
    "aciklama": "otomatik seçim hedefe mühürlendi; hedef kaybolursa sürüş durur"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.otomatikMuhurArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx",
+   "aciklama": "araştırma profili (Y861): otomatik seçim hedefe mühürlendi; hedef kaybolursa sürüş durur"
   },
   {
    "yuzey": "arayuz",
@@ -4012,6 +4103,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "TE-4 · Y521: görüntü dönse de bobinler kendiliğinden sürülmez; Sürdür / Bitir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.aciklamaArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "araştırma profili (Y861): TE-4 · Y521: görüntü dönse de bobinler kendiliğinden sürülmez; Sürdür / Bitir"
   },
   {
    "yuzey": "arayuz",

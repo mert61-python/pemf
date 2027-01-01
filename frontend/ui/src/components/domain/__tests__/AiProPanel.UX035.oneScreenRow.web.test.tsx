@@ -90,11 +90,11 @@ it("KRİTİK UX-035: araştırmada sahte adım göstergesi YOK; 'model yok' nede
 it("KRİTİK UX-035: ana düğme kamera görüntüsünden SONRA, canlı metriklerden ve hedef listesinden ÖNCE", async () => {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  const [frekans, baslat] = sira(u, ['"testID":"aipro-frek-', '"accessibilityLabel":"AI Pro otonom seansı başlat"']);
+  const [frekans, baslat] = sira(u, ['"testID":"aipro-frek-', '"accessibilityLabel":"AI Pro otonom deneyi başlat"']);
   expect(frekans).toBeGreaterThan(-1);
   expect(frekans).toBeLessThan(baslat);
   // görüntü ve ölçüm hazırlıkta
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(3000);
   const [kamera, dugme, metrik] = sira(u, ['"testID":"ai-pro-kamera-kutusu"', '"testID":"ai-pro-ana-dugme-kabi"', '"X (mm)"']);
