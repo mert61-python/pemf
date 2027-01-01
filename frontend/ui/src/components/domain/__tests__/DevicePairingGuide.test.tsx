@@ -35,6 +35,7 @@ jest.mock("@/services/netDiag", () => ({
 import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 
 // ⚠️ `await`: rehber açılışta tanıyı ASENKRON çalıştırır. Akıtmazsak `setTani` test gövdesinden
@@ -92,8 +93,27 @@ describe("eşleştirme rehberi", () => {
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
     fireEvent.press(u.getByText("Bağlan"));
-    await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
+    await waitFor(() => expect(u.getByText("mesaj")).toBeTruthy());
     expect(u.onClose).not.toHaveBeenCalled();
+  });
+
+  it("KRİTİK (B1): neden kutunun ALTINDA yazar, balon çıkmaz; yeni kod yazılınca silinir, bağlanınca yalnız başarı söylenir", async () => {
+    mockToast.mockClear();
+    mockCihazaBaglan.mockResolvedValue({ durum: "kod_gecersiz" });
+    const u = await setup();
+    const box = () => u.getByLabelText("Eşleştirme kodu");
+    const shown = () => [u.queryAllByTestId("eslesme-rehberi-hata").length, box().props["aria-invalid"] === true];
+    fireEvent.changeText(box(), "YANLIS");
+    fireEvent.press(u.getByText("Bağlan"));
+    await waitFor(() => expect(shown()).toEqual([1, true]));
+    expect(mockToast).not.toHaveBeenCalled();
+    fireEvent.changeText(box(), "MVPDDN");
+    expect(shown()).toEqual([0, false]);
+    mockCihazaBaglan.mockResolvedValue({ durum: "ok", url: "https://x", deviceId: "1" });
+    laterPress();
+    fireEvent.press(u.getByText("Bağlan"));
+    await waitFor(() => expect(u.onClose).toHaveBeenCalled());
+    expect(mockToast.mock.calls).toEqual([["mesaj", "success"]]);
   });
 
   it("kod BÜYÜK HARFE çevrilir (kullanıcı küçük yazsa da)", async () => {
@@ -157,7 +177,7 @@ describe("Y42 — rehberde kod reddi", () => {
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
     fireEvent.press(u.getByText("Bağlan"));
-    await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
+    await waitFor(() => expect(u.getByText("mesaj")).toBeTruthy());
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: false });
   });
 
@@ -167,7 +187,7 @@ describe("Y42 — rehberde kod reddi", () => {
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
     fireEvent.press(u.getByText("Bağlan"));
-    await waitFor(() => expect(mockToast).toHaveBeenCalled());
+    await waitFor(() => expect(u.getByText("mesaj")).toBeTruthy());
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true });
   });
 });

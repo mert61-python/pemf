@@ -57,7 +57,8 @@ it("KRİTİK: karekod okununca kod yazılır, HEMEN eşleştirilir ve kamera kap
   expect(mockPair.mock.calls).toEqual([["K7M2Q9XA"]]);
   expect(u.queryByTestId("eslesme-karekod-kamera")).toBeNull();
   expect(u.getByTestId("eslesme-rehberi-kod").props.value).toBe("K7M2Q9XA");
-  expect(mockToast).toHaveBeenCalledWith("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.", "error");
+  expect(u.getByText("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.")).toBeTruthy(); // B1: kutunun altında
+  expect(mockToast).not.toHaveBeenCalled();
   await press(u, "Karekodu okut"); // ret → yeniden okutulabilir
   await act(async () => camera(u as never).onBarcodeScanned({ data: "PEMFVET:N3W8K0DX" }));
   expect(mockPair).toHaveBeenLastCalledWith("N3W8K0DX");

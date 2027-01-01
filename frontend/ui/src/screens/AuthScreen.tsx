@@ -4,7 +4,7 @@
  * iki sütunlu panel. Eksik ve yanlış kutunun nedeni kutunun ALTINDA, sunucu hatası düğmenin üstünde yazar.
  */
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { BackHandler, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
+import { BackHandler, Image, Linking, Platform, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Check, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -22,9 +22,9 @@ import { Notice } from "@/components/ui/Notice";
 import { TextField, type TextFieldProps } from "@/components/ui/TextField";
 import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useResponsive } from "@/hooks/useResponsive";
 import { platformConfirm } from "@/services/apiClient";
@@ -415,9 +415,8 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
 
   return (
     <View style={s.root}>
-      {/* [S4 adım 6] Android 11+ (API 30) edge-to-edge pencerede aktivite klavyeyle DARALMAZ; manifest adjustResize tek başına yetmez → orada
-          da 'padding' gerekir. Karar tek kaynakta (hooks/useKeyboard.KAV_BEHAVIOR_PENCERE). */}
-      <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={s.columns}>
+      {/* [S4 adım 6] Kenardan kenara çizimde alan klavyeyle DARALMAZ; yeri `KeyboardRoom` açar (pencerelerle aynı). */}
+      <KeyboardRoom style={s.columns}>
         <ScrollView
           ref={scrollRef}
           {...scrollEvents}
@@ -461,7 +460,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
           {isRegister ? registerForm : signInForm}
         </ScrollView>
         {split ? <BrandPanel stopSpace={stopHeight && stopHeight + insets.bottom} /> : null}
-      </KeyboardAvoidingView>
+      </KeyboardRoom>
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
           kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, klavye açıkken klavyenin üstü (kabuk gibi); boyu bileşenin. */}
       <GlobalEmergencyStop bottomOffset={lift} onYukseklik={setStopHeight} />

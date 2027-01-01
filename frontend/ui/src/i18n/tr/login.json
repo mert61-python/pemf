@@ -96,8 +96,8 @@
   "sifirlama": {
     "aciklama": "E-postanıza bir sıfırlama bağlantısı göndereceğiz.",
     "baslik": "Şifre Sıfırlama",
-    "gonder": "Sıfırlama Linki Gönder",
-    "gonderildi": "Şifre sıfırlama bağlantısı e-postanıza gönderildi. Linke tıklayıp yeni şifrenizi belirleyin.",
+    "gonder": "Sıfırlama Bağlantısı Gönder",
+    "gonderildi": "Şifre sıfırlama bağlantısı e-postanıza gönderildi. Bağlantıya tıklayıp yeni şifrenizi belirleyin.",
     "gonderilemedi": "Gönderilemedi."
   },
   "sifremiUnuttum": "Şifremi unuttum?",

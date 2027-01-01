@@ -8,9 +8,12 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 jest.mock("@/services/netDiag", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), hazirlikSaatiniSifirla: jest.fn(), taniMesaji: () => null }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { Text } from "react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 
+/** Kodun neden kabul edilmediği: kutunun altındaki satır. */
+const failure = (u: ReturnType<typeof render>) => within(u.getByTestId("eslesme-rehberi-hata")).UNSAFE_getByType(Text).props.children;
 const submit = async (neden?: "change") => {
   const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden={neden} />);
   await act(async () => {});
@@ -28,16 +31,18 @@ it("KRİTİK: başlık ve giriş geçişi anlatır; aynı Wi-Fi kutusu ve ayraç
   // Sayıyla: düğümün kendisi karşılaştırılırsa test düşerken jest bütün ağacı yazdırmaya çalışıp takılıyor.
   expect(["eslesme-rehberi-ayni-wifi", "eslesme-rehberi-ayirac"].map((id) => u.queryAllByTestId(id).length)).toEqual([0, 0]);
   expect(mockPair).toHaveBeenCalledWith("N3W8K0DX");
-  expect(mockToast).toHaveBeenLastCalledWith(
-    "Bu kod bağlı olduğunuz cihazın değil. Başka bir cihazın koduysa telefonu internete bağlayıp yeniden deneyin; değilse o cihazın ekranındaki yeni kodu girin.", "error");
+  expect(failure(u)).toBe(
+    "Bu kod bağlı olduğunuz cihazın değil. Başka bir cihazın koduysa telefonu internete bağlayıp yeniden deneyin; değilse o cihazın ekranındaki yeni kodu girin.");
 });
 
 it("KARŞIT: internet varken ya da olağan eşleştirmede neden kod", async () => {
   mockPair.mockResolvedValue({ durum: "kod_gecersiz" });
-  await submit("change");
-  expect(mockToast).toHaveBeenLastCalledWith("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.", "error");
+  const first = await submit("change");
+  expect(failure(first)).toBe("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.");
+  first.unmount();
   mockPair.mockResolvedValue({ durum: "kod_gecersiz", cloudDown: true });
   const u = await submit();
-  expect(mockToast).toHaveBeenLastCalledWith("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.", "error");
+  expect(failure(u)).toBe("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.");
+  expect(mockToast).not.toHaveBeenCalled(); // B1: balon kutuyu örtüyor, bağlandıktan sonra da ekranda kalıyordu
   expect(u.getByTestId("eslesme-rehberi-ayni-wifi")).toBeTruthy();
 });

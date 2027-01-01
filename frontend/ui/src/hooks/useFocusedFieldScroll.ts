@@ -5,7 +5,7 @@
  *   const field = useFocusedFieldScroll(visible);
  *   <ScrollView ref={field.ref} {...field.events}>
  *
- * SIRA (SHP-5 dersi): `KeyboardAvoidingView` alt dolgusunu klavye olayından SONRA uygular. Olayda kaydırmak, daralmamış alana göre kaydırmaktır ve
+ * SIRA (SHP-5 dersi): klavyenin yeri, klavye olayından SONRA açılır. Olayda kaydırmak, daralmamış alana göre kaydırmaktır ve
  * kutu yine klavyenin altında kalır. Bu yüzden klavye olayı kaydırmayı yalnız BEKLETİR; iş, kaydırma alanı yeni boyunu alınca yapılır. Boyu
  * değişmezse yedek zamanlayıcı yapar. Android kutunun kendisini görünür alana alır ama çerçevesi ve altındaki uyarı kesik kalıyordu → pay.
  * Web'de klavye olayı yoktur: hiçbir şey bağlanmaz.

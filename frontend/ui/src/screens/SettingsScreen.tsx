@@ -384,6 +384,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     : bulutKayitRozeti(cloudRegistry);
   // Uzak cihaza bağlanmak için girilen kod/kimlik.
   const [remoteInput, setRemoteInput] = useState("");
+  /** Kodun neden kabul edilmediği kutunun altında (B1): bildirim balonu sonraki başarıyı da bastırıyordu. */
+  const [remoteFailure, setRemoteFailure] = useState("");
   const [connecting, setConnecting] = useState(false);
   // SHP-7: bulunulan yer — cihazın kendi ekranı (web + backend bu makinede) · telefon (yerel uygulama) · tarayıcıdan uzaktan erişim.
   const telefon = Platform.OS !== "web";
@@ -555,6 +557,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     /* istanbul ignore if -- ULASILAMAZ: Bağlan düğmesi kutu boşken pasif, kutu boşluk tutmaz */
     if (!input) return;
     setConnecting(true);
+    setRemoteFailure("");
     try {
       // ⚠️ Bağlantı kararı `services/pairing` içinde, TEK YERDE verilir (çözümleme sebebi →
       // health + kimlik doğrulama → token takası → kalıcı yazma). Buradaki iş yalnız arayüz.
@@ -571,7 +574,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       } else {
         setConnectionStatus("fail");
         // Y42: "bağlantı önceki cihazda kaldı" yalnız uygulama gerçekten bir cihaza bağlıyken
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }), "error");
+        setRemoteFailure(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }));
       }
     } finally {
       setConnecting(false);
@@ -937,12 +940,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <View style={s.connect}>
             <View style={s.connectField}>
               <TextField label={t("ayarlar.eslestirme.uzakBaglanBaslik")} accessibilityLabel={t("ayarlar.eslestirme.uzakBaglanEtiketi")} value={remoteInput}
-                onChangeText={(v) => setRemoteInput(v.replace(/\s+/g, "").toUpperCase())} placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
+                onChangeText={(v) => { setRemoteInput(v.replace(/\s+/g, "").toUpperCase()); setRemoteFailure(""); }} placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
+                invalid={!!remoteFailure}
                 autoCapitalize="characters" autoCorrect={false} />
             </View>
             <Button size="lg" icon={<Link2 />} label={connecting ? t("ayarlar.eslestirme.baglaniyor") : t("ayarlar.eslestirme.baglan")}
               onPress={() => void handleRemoteConnect()} disabled={connecting || !remoteInput} />
           </View>
+          {remoteFailure ? <Notice tone="danger" text={remoteFailure} live="assertive" testID="uzak-baglan-hata" /> : null}
           {/* SHP-7: tarama YALNIZ TELEFONDA (web kolu yalnız kendi kökenini yokluyordu — tarama değil). */}
           {telefon ? (
             <Button variant="secondary" size="lg" block icon={<RefreshCw />} label={searching ? t("ayarlar.baglanti.araniyor") : t("ayarlar.baglanti.yenidenTara")}

@@ -6,8 +6,10 @@
  * seans gözlem notu, CKD formu (14 alan), ayarlar ve bobin parametrelerinde klavye açılınca
  * odaklanılan giriş ve onun "Kaydet/Başlat" düğmesi klavyenin altında kalıyordu.
  *
- * TEK DAVRANIŞ, TEK KAYNAK: KAV_BEHAVIOR_PENCERE — ekranlar da RN `Modal` içindekiler de. iOS'ta ve Android 11+ (API 30)
- * kenardan kenara (edge-to-edge) pencerede alan klavyeyle DARALMAZ → 'padding' gerekir.
+ * TEK KURAL: uygulama kenardan kenara (edge-to-edge) çizilir; hiçbir pencere, RN `Modal`'ınki dahil, klavyeyle DARALMAZ → yer biz açarız.
+ * Kabuğun sayfaları `KeyboardAvoidingView` + KAV_BEHAVIOR_PENCERE ile, pencereler ve giriş ekranı `KeyboardRoom` ile.
+ * Android'in BÜTÜN sürümlerinde aynı (GE-2): React Native `setDecorFitsSystemWindows(false)`ı sürüm ayırmadan uygular; "Android 10 ve altı
+ * kendisi daralır" koşulu kenardan kenara çizimden önceydi. Pencere bir gün daralsa da 'padding' çift boşluk yapmaz: çakışan yeri ölçer.
  *
  * ⚠️ DÜZELTME (2.4.5 GE-K1, sahip telefonda gördü: S23 Ultra, Android 16): eskiden `Modal` için ayrı bir sabit vardı ve "Android'de Modal kendi
  * penceresini adjustResize ile daraltır" varsayıyordu. Kenardan kenara çizimde Modal penceresi de daralmaz: PIN kutusu ve
@@ -21,13 +23,8 @@
 import { useEffect, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 
-/** Ekranlar (AppShell içeriği, Auth) ve RN `Modal` pencereleri için KAV davranışı. */
-export const KAV_BEHAVIOR_PENCERE: "padding" | undefined =
-  Platform.OS === "ios"
-    ? "padding"
-    : Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 30
-      ? "padding"
-      : undefined;
+/** Kabuğun sayfaları (AppShell içeriği) için KAV davranışı. */
+export const KAV_BEHAVIOR_PENCERE: "padding" | undefined = Platform.OS === "web" ? undefined : "padding";
 
 export interface KlavyeDurumu {
   acik: boolean;
@@ -35,9 +32,13 @@ export interface KlavyeDurumu {
   yukseklik: number;
 }
 
+/** Klavye zaten açıkken çizilen parça da onu bilir (GE-3): yalnız sonraki haberi beklerse ACİL DURDUR klavyenin altında kalırdı. */
+const simdiki = (): KlavyeDurumu => Platform.OS !== "web" && Keyboard.isVisible()
+  ? { acik: true, yukseklik: Math.round(Keyboard.metrics()?.height ?? 0) } : { acik: false, yukseklik: 0 };
+
 /** Klavye açık mı ve ne kadar yer kaplıyor? (native; web'de sabit kapalı) */
 export function useKeyboard(): KlavyeDurumu {
-  const [durum, setDurum] = useState<KlavyeDurumu>({ acik: false, yukseklik: 0 });
+  const [durum, setDurum] = useState<KlavyeDurumu>(simdiki);
 
   useEffect(() => {
     if (Platform.OS === "web") return; // RNW Keyboard olayı yaymaz → abone olma
