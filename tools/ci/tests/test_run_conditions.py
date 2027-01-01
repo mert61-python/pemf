@@ -230,8 +230,12 @@ def test_KRITIK_yuk_sureci_kosu_olurse_kendisi_de_cikar(monkeypatch):
     monkeypatch.setenv(run_conditions.YUK, "1")
     ana = run_conditions.Kosullar()
     ana.pytest_sessionstart()
-    ana._yakicilar[0].stdin.close()  # ana süreç ölünce borunun ucu kapanır
-    assert ana._yakicilar[0].wait(60) == 0
+    (yakici,) = ana._yakicilar
+    try:
+        yakici.stdin.close()  # ana süreç ölünce borunun ucu kapanır
+        assert yakici.wait(60) == 0
+    finally:
+        yakici.kill()  # test kırmızıysa süreç sonsuza dek bir çekirdek yakardı
 
 
 _JS = r"""
