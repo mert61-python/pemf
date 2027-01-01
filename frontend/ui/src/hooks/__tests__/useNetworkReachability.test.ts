@@ -5,9 +5,9 @@
  * flapping'de fırtına olmamalı, aynı durum tekrarında tetiklenmemeli.
  */
 const mockAddEventListener = jest.fn<() => void, [(state: unknown) => void]>();
-jest.mock("@react-native-community/netinfo", () => ({
-  default: { addEventListener: mockAddEventListener },
-}));
+const mockInstalled = () => ({ default: { addEventListener: mockAddEventListener } });
+let mockOpen: () => unknown;
+jest.mock("@react-native-community/netinfo", () => mockOpen());
 
 import { renderHook } from "@testing-library/react-native";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
@@ -17,6 +17,8 @@ function lastListener(): (state: { isConnected: boolean }) => void {
 }
 
 beforeEach(() => {
+  jest.resetModules(); // kanca paketi her bağlanışta yeniden ister
+  mockOpen = mockInstalled;
   jest.useFakeTimers();
   mockAddEventListener.mockReset();
   mockAddEventListener.mockReturnValue(() => {});
@@ -74,8 +76,7 @@ it("paket açılamazsa (kurulu değil / yerel modül yok) kanca hata vermeden bo
   const open = jest.fn(() => {
     throw new Error("NativeModule.RNCNetInfo is null");
   });
-  jest.resetModules(); // kanca paketi her bağlanışta yeniden ister
-  jest.doMock("@react-native-community/netinfo", open);
+  mockOpen = open;
   renderHook(() => useNetworkReachability(onReconnect));
   expect(open).toHaveBeenCalledTimes(1);
   jest.advanceTimersByTime(5000);

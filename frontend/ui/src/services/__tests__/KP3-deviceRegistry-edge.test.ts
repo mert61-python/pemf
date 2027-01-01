@@ -13,12 +13,20 @@ const mockKurulum = jest.fn(() => {
 });
 jest.mock("@supabase/supabase-js", () => ({ createClient: () => mockKurulum() }));
 
-import { getRemoteUrlForDevice, uzakCihaziKimlikleCoz, uzakCihaziKodlaCoz } from "@/services/deviceRegistry";
-
-beforeEach(() => { mockRpc.mockReset(); mockKurulum.mockClear(); });
+// İstemci modülde bir kez kurulur: her test kendi kaydıyla, henüz istemci yokken başlar.
+let getRemoteUrlForDevice: typeof import("@/services/deviceRegistry").getRemoteUrlForDevice;
+let uzakCihaziKimlikleCoz: typeof import("@/services/deviceRegistry").uzakCihaziKimlikleCoz;
+let uzakCihaziKodlaCoz: typeof import("@/services/deviceRegistry").uzakCihaziKodlaCoz;
+beforeEach(() => {
+  mockRpc.mockReset();
+  mockKurulum.mockClear();
+  mockKurulumAtar = false;
+  jest.resetModules();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ({ getRemoteUrlForDevice, uzakCihaziKimlikleCoz, uzakCihaziKodlaCoz } = require("@/services/deviceRegistry") as typeof import("@/services/deviceRegistry"));
+});
 afterEach(() => jest.useRealTimers());
 
-// ⚠️ Sıra önemli: istemci modül düzeyinde önbelleğe alınır — "kurulamaz" senaryosu İLK test (henüz istemci yok).
 it("istemci kurulamazsa 'hata' (kod yanlış değil); sonraki çağrı kurmayı yeniden dener", async () => {
   mockKurulumAtar = true;
   expect(await uzakCihaziKodlaCoz("MVPDDN")).toEqual({ durum: "hata" });

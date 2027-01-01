@@ -14,8 +14,9 @@ const T = (k: string) => i18n.t(k as never) as unknown as string;
 const mockReconnect = jest.fn();
 const live = (stm: string, over: object = {}, snap: object = {}) => ({ snapshot: { coils: [], stm, ...snap }, connectionQuality: "live", haveRealData: true, reconnect: mockReconnect, ...over });
 
+beforeEach(() => { mockLive = live("offline", { haveRealData: false }); });
+
 it("KRİTİK SIRA (veri geç gelir): bekleniyor → cihaz bağlı → cihaz bağlı değil → çevrimdışı", () => {
-  mockLive = live("offline", { haveRealData: false });
   const u = render(<DeviceStatus showText />);
   expect(u.getByText(T("kabuk.baglanti.bekleniyor"))).toBeTruthy();
   mockLive = live("online");

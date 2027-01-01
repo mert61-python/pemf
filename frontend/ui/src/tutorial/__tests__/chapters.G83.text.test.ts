@@ -29,8 +29,8 @@ const dilde = async (dil: string, f: () => string) => {
 };
 const sozcuk = (m: string) => m.split(/\s+/).length;
 
-beforeAll(() => {
-  __bayrakTestiAyarla(true);
+beforeAll(() => __bayrakTestiAyarla(true));
+beforeEach(() => {
   defteriBosalt();
   gosterimiBosalt();
   for (const kaydet of [kaydetArastirma, kaydetEvSahibi, kaydetGosterim]) {
@@ -59,6 +59,7 @@ it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve 
 });
 
 describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) başlatılabilir", () => {
+  beforeEach(() => bolumleriKaydet());
   const listelenen = (os: "web" | "android" | "ios", cihaz: Cihaz) => {
     const eski = jest.replaceProperty(Platform, "OS", os);
     const l = bolumler("researcher", cihaz).map((b) => b.id);

@@ -103,7 +103,8 @@ beforeEach(async () => {
     return { ok: true, status: 200, json: async () => y, text: async () => JSON.stringify(y) };
   }) as unknown as typeof fetch;
 });
-afterEach(() => {
+afterEach(async () => {
+  await bekle(mockZc.gecikmeMs + 1); // hafif yoklama mDNS yanıtını beklemeden döner: süren tarama sonraki testin turuna yanıt vermesin
   while (geriYukle.length) geriYukle.pop()?.();
   (Platform as { OS: string }).OS = OS;
 });

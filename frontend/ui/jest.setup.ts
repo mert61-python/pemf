@@ -88,6 +88,33 @@ jest.mock("react-native-safe-area-context", () => {
 // beklenmez. Kuralı ölçen test gerçeğini kurar (windowTurn.S245); her pencerenin ona bağlı olduğunu envanter kapısı ölçer (INCD68).
 jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closing: boolean) => ({ visible: open || closing }) }));
 
+// 2.4.5 #TS (Y847): test, dosyadaki öteki testlerin bıraktığı duruma bağlı kalmasın; gece süit karışık sırada koşar (tools/testkit/README.md).
+// (1) Depo her testte boş başlar. Sahtesinin işlevleri `jest.fn`dir: `spyOn(AsyncStorage, …).mockRestore()` uygulamayı siler, depo dosyanın sonuna dek `undefined` döner.
+const mockStorage = require("@react-native-async-storage/async-storage") as Record<string, jest.Mock | undefined>;
+const storageMethods = Object.values(mockStorage).filter((f) => jest.isMockFunction(f)).map((f) => [f, f!.getMockImplementation()] as const);
+// (2) Çift basış koruması son ekran / pencere değişiminin anını modülde tutar: önceki testin sökülen ekranı bu testin Başlat'ını 0,5 sn yutuyordu.
+// Korumayı yükleyen dosyada her testten önce o an çok eskiye alınır (pencere kapanışı yalnız kancanın temizliğiyle yazılır).
+let mockTapGuard: typeof import("@/hooks/useTapGuard") | null = null;
+jest.mock("@/hooks/useTapGuard", () => (mockTapGuard = jest.requireActual("@/hooks/useTapGuard")));
+function forgetPresses(guard: typeof import("@/hooks/useTapGuard")): void {
+  const react = require("react") as { useLayoutEffect: unknown };
+  const [hook, clock] = [react.useLayoutEffect, Date.now];
+  react.useLayoutEffect = (effect: () => (() => void) | undefined) => effect()?.();
+  Date.now = () => 0;
+  try {
+    guard.useMarkOnClose(true);
+    guard.markWindowPress();
+  } finally {
+    Date.now = clock;
+    react.useLayoutEffect = hook;
+  }
+}
+beforeEach(async () => {
+  for (const [method, original] of storageMethods) method!.mockImplementation(original);
+  await mockStorage.clear!();
+  if (mockTapGuard) forgetPresses(mockTapGuard);
+});
+
 // 2.4.5 YE-1: yarım hasta formu ekran kapanınca bellekte kalır; bir testin yarım formu sonraki testte açılmasın.
 beforeEach(() => {
   const { dropHeldForm, keepHeldFormFor } = require("@/utils/heldPatientForm") as typeof import("@/utils/heldPatientForm");

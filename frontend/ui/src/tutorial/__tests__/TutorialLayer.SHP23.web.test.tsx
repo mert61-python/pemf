@@ -35,7 +35,10 @@ function oge(attr: Record<string, string>, rect = { left: 10, top: 20, width: 10
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });
-afterEach(() => s.sok());
+afterEach(async () => {
+  await s.sok();
+  document.body.replaceChildren(); // `oge` ile konan pencere ve düğmeler sonraki testte açık kalmasın
+});
 const webdeki = (id: string) => document.querySelector(`[data-testid="${id}"]`)!;
 
 it("INC-A-69 (7) · TD-3: ÇİZİLEN katman açık pencerelerin üstünde sabit durur (onay penceresi açıkken de balon ve [Tanıtımdan çık] görünür)", async () => {

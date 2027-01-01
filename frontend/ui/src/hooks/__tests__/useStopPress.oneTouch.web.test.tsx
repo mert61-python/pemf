@@ -41,6 +41,7 @@ beforeEach(() => {
   s = new Sahne();
 });
 afterEach(async () => {
+  await pass(SETTLE_MS); // bekleyen `click` yutucusu belgede kalıp sonraki testin sayımına girmesin
   await s.sok();
   jest.restoreAllMocks();
   jest.useRealTimers();

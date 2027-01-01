@@ -248,6 +248,7 @@ it("varsayılan modül (jest platformu Android değil) → hepsi sessiz no-op", 
 
 describe("bildirimKaldir (BLD-9, D:G6a2)", () => {
   const sirala: string[] = [];
+  beforeEach(() => { sirala.length = 0; });
   const kopru = (dismissNotificationAsync: jest.Mock) =>
     ({
       dismissNotificationAsync: async (id: string) => { sirala.push(`kaldir ${id}`); await dismissNotificationAsync(id); },
