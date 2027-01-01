@@ -14,6 +14,7 @@ import { act, renderHook } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { BLOCKED_WINDOW_MS, RETRY_MS, SETTLE_MS, TOLERANCE_SEC, useSessionEndNotice, WINDOW_MS } from "@/hooks/useSessionEndNotice";
+import { setActiveProfile } from "@/services/activeProfile";
 import { yerelTeyitsizDuyur } from "@/services/estopReasons";
 
 const SEANS = { isActive: true, durationSec: 600, elapsedSec: 100 };
@@ -51,13 +52,17 @@ afterEach(async () => {
   act(() => yerelTeyitsizDuyur(CUBUK, false));
   jest.useRealTimers();
   await i18n.changeLanguage("tr");
+  setActiveProfile(null);
   __bayrakTestiAyarla(null);
 });
 
 it.each([
-  ["tr", "Seans tamamlandı.", "Seans durduruldu."],
-  ["en", "Session completed.", "Session stopped."],
-])("KRİTİK (%s): süre dolduysa tamamlandı, dolmadan bittiyse durduruldu; bir kez, başarı türünde", async (dil, tamam, durdu) => {
+  ["tr", "Seans tamamlandı.", "Seans durduruldu.", "veterinarian"],
+  ["en", "Session completed.", "Session stopped.", "pet_owner"],
+  ["tr", "Deney tamamlandı.", "Deney durduruldu.", "researcher"],
+  ["en", "Experiment completed.", "Experiment stopped.", "researcher"],
+])("KRİTİK (%s): süre dolduysa tamamlandı, dolmadan bittiyse durduruldu; bir kez, başarı türünde; araştırmada «deney» (%s, %s, %s)", async (dil, tamam, durdu, profil) => {
+  setActiveProfile(profil);
   await act(async () => { await i18n.changeLanguage(dil); });
   ciz({ ...SEANS, elapsedSec: SEANS.durationSec - TOLERANCE_SEC });
   ciz(BITTI);

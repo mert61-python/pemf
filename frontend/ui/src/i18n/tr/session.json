@@ -5,7 +5,9 @@
   },
   "bitis": {
     "durduruldu": "Seans durduruldu.",
-    "tamamlandi": "Seans tamamlandı."
+    "durdurulduArastirma": "Deney durduruldu.",
+    "tamamlandi": "Seans tamamlandı.",
+    "tamamlandiArastirma": "Deney tamamlandı."
   },
   "denetim": {
     "baslatmaGeriAlindi": "Başlatma, uçuştayken verilen DURDUR ile geri alındı.",

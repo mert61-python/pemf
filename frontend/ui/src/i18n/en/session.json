@@ -5,7 +5,9 @@
   },
   "bitis": {
     "durduruldu": "Session stopped.",
-    "tamamlandi": "Session completed."
+    "durdurulduArastirma": "Experiment stopped.",
+    "tamamlandi": "Session completed.",
+    "tamamlandiArastirma": "Experiment completed."
   },
   "denetim": {
     "baslatmaGeriAlindi": "The start was canceled by a STOP issued while it was in flight.",

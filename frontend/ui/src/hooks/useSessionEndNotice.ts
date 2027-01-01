@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
+import { inResearchProfile } from "@/services/activeProfile";
 import { gecenSn } from "@/services/twinBridge";
 import type { ActiveTreatment } from "@/types/domain";
 
@@ -71,8 +72,10 @@ export function useSessionEndNotice(): void {
     if (!ended || !visible || latchedAt.current >= ended.at) return undefined; // bitişten sonra kilit görüldü → haber düşer
     let limit = WINDOW_MS;
     const tryShow = () => {
-      const blocked = Date.now() - ended.at <= limit
-        && showToast(ended.completed ? t("seans.bitis.tamamlandi") : t("seans.bitis.durduruldu"), "success") === false;
+      const text = inResearchProfile()
+        ? ended.completed ? t("seans.bitis.tamamlandiArastirma") : t("seans.bitis.durdurulduArastirma")
+        : ended.completed ? t("seans.bitis.tamamlandi") : t("seans.bitis.durduruldu");
+      const blocked = Date.now() - ended.at <= limit && showToast(text, "success") === false;
       if (!blocked) return setEnded(null);
       limit = BLOCKED_WINDOW_MS;
       id = setTimeout(tryShow, RETRY_MS);
