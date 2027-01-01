@@ -18,6 +18,7 @@ const mockGet = jest.fn();
 const mockPost = jest.fn();
 
 import { CabinCalibrationCard, ISARET_KARE_TAZE_MS } from "@/components/domain/CabinCalibrationCard";
+import { ScrollToProvider } from "@/context/ScrollToContext";
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 5.1, zaman: "2027-01-01T05:00:00", sonOynama: null, kalite: null };
 const HAZIR = {
@@ -191,6 +192,24 @@ it("YT-17: karttaki ileti Servis penceresine, pencerenin iletisi kapanınca kart
   e.rerender(<CabinCalibrationCard model="fantom" kilitli />);
   e.rerender(<CabinCalibrationCard model="fantom" />);
   expect(e.queryByTestId(MESAJ)).toBeNull();
+});
+
+it("YT-17: ileti görünen parçanın dışındaysa sayfa ona gider — her basışta bir kez; pencere açıkken arkadaki sayfa oynamaz", async () => {
+  const kaydir = jest.fn();
+  const e = render(<ScrollToProvider value={kaydir}><CabinCalibrationCard model="fantom" /></ScrollToProvider>);
+  await act(async () => {});
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
+  expect(kaydir).not.toHaveBeenCalled();
+  for (let n = 1; n <= 2; n++) {
+    await bas(e, "taban-uygula"); // ikinci basışta aynı metin gelir
+    expect(kaydir).toHaveBeenCalledTimes(n);
+  }
+  expect(kaydir).toHaveBeenLastCalledWith(expect.anything(), { ifHidden: true });
+  dusen = "/sahne-yenile";
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  await bas(e, "devam-et");
+  expect(e.getByTestId(MESAJ)).toBeTruthy();
+  expect(kaydir).toHaveBeenCalledTimes(2);
 });
 
 it("YT-17: pencere kapandıktan SONRA gelen yanıtın iletisi kartta görünür (kaybolmaz)", async () => {

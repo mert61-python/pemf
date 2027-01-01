@@ -18,7 +18,7 @@
  * penceresinde (`CabinService`, yeni rota yok); kabin kurulmamışsa "Kabini hazırla" → `CabinSetupWizard` (5 adım). İstekler, durum
  * ve iletiler bu kartta TEK kaynak.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Camera, ChevronDown, ChevronUp, Crosshair, RefreshCw, Ruler, ScanLine } from "lucide-react-native";
@@ -40,6 +40,7 @@ import { CabinCameraCard } from "@/components/domain/CabinCameraCard";
 import { kabinKamerasiKullanilir } from "@/components/domain/RunCondition";
 import { CabinSetupWizard, type KurulumAdimi } from "@/components/domain/CabinSetupWizard";
 import { CabinService, useKabinSurusuNedeni } from "@/components/domain/CabinService";
+import { useBringIntoView } from "@/context/ScrollToContext";
 import { tarihSaatMetni } from "@/utils/dateFormat";
 
 type Kip = "kalibrasyon" | "dogrulama";
@@ -174,7 +175,8 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const [dogrulama, setDogrulama] = useState<Dogrulama | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
   /** Hangi bölümün düğmesine basıldı: ileti orada çizilir, kartın dibinde değil (ekranın altında kalıp görülmüyordu). null = genel yer. */
-  const [mesajYeri, setMesajYeri] = useState<MesajYeri>(null);
+  const [eylem, setEylem] = useState<{ yer: MesajYeri }>({ yer: null }); // her basışta yeni nesne
+  const mesajYeri = eylem.yer;
   /** TE-14 (b): `mesaj` bir işaret denetiminin iletisiyse o denetimin sunucu zamanı (yoksa undefined) — daha yeni denetim gelince ileti kalkar. */
   const mesajDenetimZamaniRef = useRef<string | null | undefined>(undefined);
   const [mesgul, setMesgul] = useState(false);
@@ -208,6 +210,9 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
     setMesaj(null);
   }, []);
   const servisiKapat = useCallback(() => pencereyeGec(null), [pencereyeGec]);
+  const kartta = !servisAcik && !kurulumAcik;
+  // Düğme ekranın kenarındaysa sayfa iletiye kayar. Pencere açıkken kaymaz, sayfa arkadadır.
+  const iletiKutusu = useBringIntoView(useMemo(() => (kartta && mesaj ? { eylem } : null), [kartta, mesaj, eylem]));
   const [denetleniyor, setDenetleniyor] = useState(false);
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
   const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
@@ -322,7 +327,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
 
   const yeniEylem = (yer: MesajYeri) => {
     setMesaj(null);
-    setMesajYeri(yer);
+    setEylem({ yer });
     mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
   };
 
@@ -1140,12 +1145,11 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   );
 
   // Günlük kart: ileti basılan düğmenin bölümünde; o bölüm şimdi çizilmiyorsa (kat kapatıldı, denetim sonucu eskidi) genel yerde.
-  const kartta = !servisAcik && !kurulumAcik;
   const isaretAcik = kartta && (isaretGunluk || isaretSonucuTaze);
   const numuneAcikMi = !!durum?.gecerli && numuneAcik && !kurulumAcik;
   const bolumde = { isaret: isaretAcik, taban: numuneAcikMi, fantom: numuneAcikMi && model === "fantom" };
   const iletiYeri = mesajYeri && bolumde[mesajYeri] ? mesajYeri : null;
-  const ileti = (yer: MesajYeri) => (kartta && iletiYeri === yer ? mesajSatiri : null);
+  const ileti = (yer: MesajYeri) => (kartta && mesaj && iletiYeri === yer ? <View ref={iletiKutusu}>{mesajSatiri}</View> : null);
 
   return (
     <View
