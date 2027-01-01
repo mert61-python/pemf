@@ -25,6 +25,8 @@ describe("scrollDelta", () => {
 let listeners: Record<string, (() => void)[]>;
 const removed = jest.fn();
 let fieldY = 0;
+/** İçerik şu an bu kadar kaydırılmış. */
+let scrolled = 0;
 let viewHeight = 0;
 const realOS = Platform.OS;
 const show = () => act(() => listeners.keyboardDidShow.forEach((f) => f()));
@@ -36,8 +38,9 @@ function Form({ active = true, covered = 0 }: { active?: boolean; covered?: numb
 let scrollTo: jest.Mock;
 const open = (props = {}) => {
   const u = render(<Form {...props} />);
-  const view = u.UNSAFE_getByType(ScrollView).instance as unknown as { scrollTo: jest.Mock; getNativeScrollRef: () => unknown };
+  const view = u.UNSAFE_getByType(ScrollView).instance as unknown as { scrollTo: jest.Mock; getNativeScrollRef: () => unknown; getInnerViewRef: () => unknown };
   view.getNativeScrollRef = () => ({ measureInWindow: (f: (...n: number[]) => void) => f(0, 100, 360, viewHeight) });
+  view.getInnerViewRef = () => ({ measureInWindow: (f: (...n: number[]) => void) => f(0, 100 - scrolled, 360, 2000) });
   view.scrollTo = scrollTo = jest.fn();
   return u;
 };
@@ -54,6 +57,7 @@ beforeEach(() => {
   jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation((() => ({ measureInWindow: (f: (...n: number[]) => void) => f(0, 100 + fieldY, 360, 48) })) as never);
   fieldY = 260;
+  scrolled = 0;
   viewHeight = 600;
 });
 afterEach(() => {
@@ -74,9 +78,9 @@ it("KRİTİK SIRA: klavye olayında kaydırmaz (alan daha daralmadı); alan dara
   expect(scrollTo).toHaveBeenCalledTimes(1);
 });
 
-it("alanın boyu değişmezse yedek zamanlayıcı; şu anki kaydırmanın üstüne eklenir", () => {
+it("alanın boyu değişmezse yedek zamanlayıcı; şu anki kaydırmanın üstüne eklenir (yer ölçülür, olaydan izlenmez)", () => {
   open();
-  fireEvent.scroll(screen.getByTestId("box"), { nativeEvent: { contentOffset: { y: 70 } } });
+  scrolled = 70;
   viewHeight = 280;
   show();
   act(() => { jest.advanceTimersByTime(SETTLE_MS - 1); });
@@ -126,6 +130,6 @@ it("web'de hiçbir şey bağlanmaz", () => {
   (Platform as { OS: string }).OS = "web";
   const u = open();
   u.rerender(<Form covered={70} />);
-  const { onLayout, onScroll, onFocus } = screen.getByTestId("box").props;
-  expect([listeners, onLayout, onScroll, onFocus]).toEqual([{}, undefined, undefined, undefined]);
+  const { onLayout, onFocus } = screen.getByTestId("box").props;
+  expect([listeners, onLayout, onFocus]).toEqual([{}, undefined, undefined]);
 });

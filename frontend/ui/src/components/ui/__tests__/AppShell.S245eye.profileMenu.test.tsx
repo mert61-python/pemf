@@ -27,10 +27,10 @@ const mockOp = {
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp, AUTO_LOCK_MS: 600000 }));
 
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
+import { markWindowPress, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
 beforeEach(() => { jest.useFakeTimers(); mockMode = "researcher"; });
 afterEach(() => { jest.useRealTimers(); });
@@ -63,6 +63,20 @@ it("KRİTİK: satıra basınca pencere açılır, menü kapanır; pencere menü 
   await act(async () => { fireEvent.press(card.getByText("Kapat")); });
   await settle();
   expect(shown(u, "operator-penceresi")).toEqual([false]);
+});
+
+it.each([["operator-cipi", "operator-penceresi"], ["profil-menu-hesaplar", "hesap-menusu"]])("KRİTİK: menüden pencere (%s) açılır açılmaz menü görünmez; iki başlık ve iki X birlikte okunmaz", async (row, opened) => {
+  const u = await open();
+  const opacity = () => {
+    let n = u.queryByTestId("profil-menu-kart");
+    while (n && StyleSheet.flatten(n.props.style as never as object as { opacity?: number })?.opacity === undefined) n = n.parent;
+    return n ? (StyleSheet.flatten(n.props.style as never as object) as { opacity?: number }).opacity : null;
+  };
+  expect(opacity()).toBeNull();
+  await act(async () => { markWindowPress(); fireEvent.press(u.getByTestId(row)); }); // gerçek basış pencereyi yarım saniye tutar
+  expect([shown(u, opened, "profil-menu-kart"), opacity()]).toEqual([[true, true], 0]); // koruma sürer, menü görünmez
+  await settle();
+  expect(shown(u, opened, "profil-menu-kart")).toEqual([true, false]);
 });
 
 it("pencereden e-posta hesaplarına geçilir: biri kapanır, öteki açılır", async () => {

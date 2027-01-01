@@ -614,6 +614,7 @@
     }
   },
   "hastalik": {
+    "acilSolunum": "Breathing difficulty can be an emergency. Take your animal to a veterinarian without waiting.",
     "aciklama": {
       "astim": "Coughing attacks and shortness of breath",
       "bobrek": "Kidneys that do not work well",
@@ -714,11 +715,13 @@
     "sonuc": {
       "birdenCok": "The signs point to more than one possible condition; the highest is \"{{disease}}\" ({{olasilik}}). Since confidence is low, it should be clarified with a veterinarian's examination.",
       "digerOlasiliklar": "Other possibilities",
-      "enOlasi": "Most likely · {{olasilik}}",
+      "enOlasi": "Assessment: {{olasilik}}",
       "eslesmeYok": "No clear match found",
       "eslesmeYokMetin": "No high-probability disease matched your selected signs. You can try again by adding different or more signs; if the signs continue, you can consult a veterinarian.",
+      "eslesmeYokMetinAcil": "No high-probability disease matched your selected signs. This does not show that the breathing difficulty is unimportant — an examination by a veterinarian is needed.",
       "sinirliBelirti": "Estimate limited to the {{n}} selected signs — adding more signs makes the result clearer.",
       "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
+      "uyumluAcil": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — an examination by a veterinarian is needed.",
       "uzmanAdi": "({{disease}}) · {{olasilik}}",
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
@@ -742,6 +745,7 @@
   },
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
+    "aciklamaDosya": "Choose a photo of your furry friend's face and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain score",
     "belirtiKaydi": "Signs assessment",
     "ipucuIsik": "Use good lighting; eyes, ears and whiskers should be visible",
@@ -789,6 +793,7 @@
     "baskaTur": {
       "fantom": "This analysis is made for phantoms; selected sample: {{ad}} ({{tur}}).",
       "kedi": "This analysis is made for cats; selected patient: {{ad}} ({{tur}}).",
+      "kediSahip": "This analysis is made for cats. Do not rely on its result for {{ad}} ({{tur}}).",
       "petri": "This analysis is made for well plates; selected sample: {{ad}} ({{tur}})."
     },
     "baslik": "What shall we evaluate?",
@@ -1783,7 +1788,7 @@
       "kircYok": "No KIRC marker found",
       "kircYokMetin": "The samples were classified as not KIRC. This is a screening result and does not replace a definitive diagnosis."
     },
-    "surukleyenGenler": "Driver genes: {{genler}}",
+    "surukleyenGenler": "Genes that influenced the result: {{genler}}",
     "sutun": {
       "ornek": "Sample"
     }
@@ -2000,7 +2005,7 @@
     "isiHaritasiSaglikli": "Heat map — the regions that led the model to the “Healthy” decision (red = strong contribution to this decision)",
     "isiHaritasiUret": "Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map",
-    "kararSurukleyenler": "Decision drivers: {{metin}}",
+    "kararSurukleyenler": "What influenced the result: {{metin}}",
     "karsiYonde": "Pointing the other way: {{metin}}",
     "konturBaslik": "Where the model focused",
     "konturBaslikHasta": "Where the model focused — “at risk” decision",

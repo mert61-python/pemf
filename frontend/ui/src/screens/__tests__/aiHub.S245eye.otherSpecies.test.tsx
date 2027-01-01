@@ -48,6 +48,9 @@ it.each([
   ["veterinarian", "kediOrgan", "Dog", "kedi", "Köpek"],
   ["veterinarian", "yuzAgrisi", "Tavşan", "kedi", "Tavşan"],
   ["veterinarian", "segmentasyon", "Köpek", "kedi", "Köpek"],
+  ["veterinarian", "hastalik", "Köpek", "kedi", "Köpek"], // model 18 kedi hastalığını tanır (`inference_cat_disease.py`)
+  ["veterinarian", "termal", "Köpek", "kedi", "Köpek"],
+  ["veterinarian", "retikulosit", "Köpek", "kedi", "Köpek"],
   ["researcher", "petriKuyu", "Fantom", "petri", "Fantom"],
   ["researcher", "fantomTumor", "Petri", "fantom", "Petri"],
 ])("KRİTİK: %s · %s · seçili kayıt %s → analizin hangi tür için hazırlandığı yazar", async (mode, module, species, key, shown) => {
@@ -58,7 +61,6 @@ it.each([
 it.each([
   ["veterinarian", "kediSesi", "Kedi"],
   ["veterinarian", "kediSesi", undefined], // türü yazılmamış
-  ["veterinarian", "hastalik", "Köpek"], // tek türe bağlı olmayan analiz
   ["researcher", "petriKuyu", "Petri"],
   ["researcher", "petriKuyu", "HeLa hücresi"], // araştırmanın serbest türü: uymadığı bilinmiyor
 ])("KARŞIT: %s · %s · %s → uyarı yok", async (mode, module, species) => {

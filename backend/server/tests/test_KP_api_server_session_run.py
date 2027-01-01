@@ -16,6 +16,8 @@ import logging
 import sqlite3
 import types
 
+import pytest
+
 from pemf_testkit.shared.KP_api_server_session_run import GOVDE, o
 from pemf_testkit.topology import STM_BOBIN
 
@@ -204,3 +206,48 @@ def test_KRITIK_UX009_INCA10_seans_baslangic_bildirimi_DOSYA_YOLU_gostermez_biti
     assert en == "📄 Session started · ends 23:38", (  # INC-D-50 + INC-D-54 (Ana Ekran satırına sığar)
         f"EN bildirim yolu / eski metni taşıyor: {en}"
     )
+
+
+def test_KRITIK_PC4_durdurulan_seansin_zil_satiri_bitti_der_gercek_uclarla(o, monkeypatch, tmp_path):
+    """2.4.5 göz turu 2: seans 1-3 sn'de durdurulsa da zilde «Seans başladı · bitiş 12:52» duruyordu."""
+    import re
+
+    from pemf_backend.device import live_state as ls
+
+    monkeypatch.setitem(ls._live_state, "notifications", [])
+    monkeypatch.setattr(ls, "_cozum_bekleyen", {})
+    monkeypatch.setattr(o.api, "_push_notification", ls._push_notification)
+    monkeypatch.setattr(o.api._seans_alan, "seans_basladi", lambda *a, **k: tmp_path / "kayit.csv")
+    metinler = lambda: [n["message"] for n in ls._live_state["notifications"]]  # noqa: E731
+    assert o.c.post("/api/session/start", json=GOVDE).status_code == 200
+    assert [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
+    assert o.c.post("/api/session/stop").status_code == 200
+    assert not [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
+    assert len([m for m in metinler() if re.fullmatch(r"📄 Seans bitti · \d\d:\d\d – \d\d:\d\d", m)]) == 1, metinler()
+
+
+@pytest.mark.parametrize("an", ["satirdan_once", "satirdan_sonra"])
+def test_KRITIK_GC5_baslatma_surerken_durdurulan_seansin_satiri_da_bitti_der(o, monkeypatch, tmp_path, an):
+    """YARIŞ: durdurma, başlatma satırı yazmadan önce ya da yazar yazmaz gelir. Öncekinde kapatılacak satır henüz yoktur."""
+    from pemf_backend.device import live_state as ls
+
+    monkeypatch.setitem(ls._live_state, "notifications", [])
+    monkeypatch.setattr(ls, "_cozum_bekleyen", {})
+    durdur = lambda: o.api.update_live_session_state(False)  # noqa: E731  (bütün durdurma yollarının ortak ucu)
+
+    def _bildirim(*a, **k):
+        ls._push_notification(*a, **k)
+        if an == "satirdan_sonra" and a[0].startswith("📄 Seans başladı"):
+            durdur()
+
+    def _csv(*_a, **_k):
+        if an == "satirdan_once":
+            durdur()
+        return tmp_path / "kayit.csv"
+
+    monkeypatch.setattr(o.api, "_push_notification", _bildirim)
+    monkeypatch.setattr(o.api._seans_alan, "seans_basladi", _csv)
+    o.c.post("/api/session/start", json=GOVDE)
+    metinler = [n["message"] for n in ls._live_state["notifications"]]
+    assert not [m for m in metinler if m.startswith("📄 Seans başladı")], metinler
+    assert len([m for m in metinler if m.startswith("📄 Seans bitti · ")]) == 1, metinler

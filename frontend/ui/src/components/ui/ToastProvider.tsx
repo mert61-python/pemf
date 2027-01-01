@@ -10,7 +10,7 @@ import type { Design } from "@/theme/design";
 import { colors, radius, WRAP_LONG_PART } from "@/theme/tokens";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useKeyboard } from "@/hooks/useKeyboard";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { setToastHandler } from "@/services/toastBridge";
 import type { Olculebilir } from "@/utils/visibleArea";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // Açık pencere telefonda alttan gelir ya da ortadadır: ileti menünün başlığını, yazılan kutuyu örtüyordu → pencere varken üstte.
   const topWindow = useTopWindow();
   const altta = responsive.shellKind === "bottom" && topWindow === null;
-  const klavye = useKeyboard();
+  const typing = useKeyboardLift();
   // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (`STOP_BAR_GAP`) AŞMAZ — +20 tostu
   // çubuğun üst ≈ 8 px'ine bindiriyordu.
   const kayma = altta ? STOP_BAR_GAP : -20;
@@ -150,7 +150,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const inWindow = topWindow !== null && Platform.OS !== "web";
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
-  const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
+  const altPay = typing.open ? typing.lift : bottomMenuSpace(responsive.isShort);
   // Çubuğun yeri yalnız çubuk çiziliyken boş bırakılır: çizilmediğinde ileti ekranın ortasında, basılacak düğmenin üstünde duruyordu.
   const stopBar = useFloatingStopHeight();
   const altBosluk = insets.bottom + altPay + STOP_BAR_GAP + (stopBar > 0 ? stopBar + STOP_BAR_GAP : 0);

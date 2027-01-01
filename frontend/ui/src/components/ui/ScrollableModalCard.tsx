@@ -14,8 +14,8 @@
  *  · Gövde `ScrollView` (flexShrink:1) — Yoga'da çocuklar varsayılan `flexShrink:0` olduğu için
  *    maxHeight aşılınca taşıyorlardı; ekranB-10'un kök nedeni buydu.
  *  · `footer` ScrollView'in DIŞINDA → eylem satırı HER ZAMAN görünür (onay/iptal kaybolmaz).
- *  · KLAVYE (2.4.5 GE-K1): RN Modal penceresi klavyeyle DARALMAZ (kenardan kenara çizim) → `KeyboardAvoidingView` ekranlarla aynı kuralla
- *    (`KAV_BEHAVIOR_PENCERE`) yer açar, kartın tavanı kalan yerdir, yazılan kutu görünür alana kayar (`useFocusedFieldScroll`), eylem satırı
+ *  · KLAVYE (2.4.5 GE-K1): RN Modal penceresi klavyeyle DARALMAZ (kenardan kenara çizim) → yeri `KeyboardRoom` açar,
+ *    kartın tavanı kalan yerdir, yazılan kutu görünür alana kayar (`useFocusedFieldScroll`), eylem satırı
  *    klavyenin üstünde durur. Yer çok azsa başlık yazarken çizilmez ve boşluklar kısalır; yan çevrik telefonda eylemler gövdenin YANINDA,
  *    ACİL DURDUR kartın sağındadır (ikisi de alçak şeride alt alta sığmaz).
  *
@@ -32,9 +32,10 @@
  * `title` + `icon` + `onClose` verir, kendi başlığını çizmez; `align="auto"` telefonda alttan açılan YAPRAK, bilgisayarda ortada penceredir.
  */
 import { Children, ReactNode, useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { tintIcon } from "@/components/ui/tintIcon";
@@ -42,7 +43,6 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { STOP_BAR_COMPACT_WIDTH, STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -144,7 +144,7 @@ export function ScrollableModalCard({
   return (
     <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
       <TapGuardLayer closing={closing}>
-        <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_PENCERE}>
+        <KeyboardRoom style={s.area} testID={testID ? `${testID}-alan` : undefined}>
           {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
           <Pressable
             style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: stopBelow }, stopBeside ? { paddingRight: stopBeside } : null]}
@@ -194,7 +194,7 @@ export function ScrollableModalCard({
               {footer ? <View style={[s.footer, tight && s.footerTight, beside && s.footerBeside]}>{footer}</View> : null}
             </Pressable>
           </Pressable>
-        </KeyboardAvoidingView>
+        </KeyboardRoom>
       </TapGuardLayer>
       <ModalToast />
       <ModalEmergencyStop onHeight={setAltBosluk} />
@@ -219,7 +219,7 @@ const TIGHT_HEIGHT = 260;
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    kav: { flex: 1 },
+    area: { flex: 1 },
     backdrop: { flex: 1, backgroundColor: colors.scrim, paddingHorizontal: d.space.md },
     backdropCenter: { alignItems: "center", justifyContent: "center" },
     backdropSheet: { justifyContent: "flex-end", paddingHorizontal: 0 },

@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 100,
-   "dosyaSayisi": 91
+   "dosyaSayisi": 92
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 183
+   "dosyaSayisi": 185
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1073,6 +1073,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/KeyboardRoom.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-3 — metin yok"
+  },
   "frontend/ui/src/components/ui/MetricCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1830,6 +1841,20 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Şifre sıfırlama bağlantısı e-postanıza gönderildi. Linke tıklayıp yeni şifrenizi belirleyin.",
+     "sonra": [
+      "giris.sifirlama.gonderildi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 B3 (istem 161 GE): tek söz «bağlantı»"
+    },
+    {
+     "once": "Sıfırlama Linki Gönder",
+     "sonra": [
+      "giris.sifirlama.gonder"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 B3 (istem 161 GE): aynı ekranda «link» ve «bağlantı» vardı, tek söz «bağlantı»"
+    },
     {
      "once": "Lütfen ad, soyad, klinik adı, şehir ve ilçe alanlarını doldurun.",
      "sonra": [
@@ -9888,6 +9913,17 @@
    "birlesikIstisna": [],
    "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
   },
+  "frontend/ui/src/hooks/useFocusedFieldScroll.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-K1 — metin yok"
+  },
   "frontend/ui/src/hooks/useKeyboard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9898,6 +9934,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/hooks/useKeyboardLift.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-K1 — metin yok"
   },
   "frontend/ui/src/hooks/useModule.ts": {
    "yuzey": "arayuz",
