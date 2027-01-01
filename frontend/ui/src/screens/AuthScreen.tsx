@@ -22,7 +22,10 @@ import { Notice } from "@/components/ui/Notice";
 import { TextField, type TextFieldProps } from "@/components/ui/TextField";
 import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
+import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useResponsive } from "@/hooks/useResponsive";
 import { platformConfirm } from "@/services/apiClient";
 import { hasEdgeSpace, isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
@@ -67,6 +70,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const insets = useSafeAreaInsets();
   // Yüzen ACİL DURDUR çubuğu görünürken formun sonu altında kalmasın.
   const [stopHeight, setStopHeight] = useState(0);
+  const { ref: scrollRef, events: scrollEvents } = useFocusedFieldScroll(true, stopHeight && stopHeight + STOP_BAR_GAP);
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,7 +92,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const [error, setError] = useState("");                                      // sunucunun yanıtı
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});    // kutunun altında yazanlar
   const [notice, setNotice] = useState("");                                    // olumlu mesaj (yeşil)
-  const scrollRef = useRef<ScrollView>(null);
+  const { open: typing, lift } = useKeyboardLift();
   // Klavye "İleri" odak zinciri (ad → soyad → … → e-posta → şifre → tekrar; klinik → şehir → … → gönder).
   const lastNameRef = useRef<TextInput>(null);
   const titleRef = useRef<TextInput>(null);
@@ -416,10 +420,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={s.columns}>
         <ScrollView
           ref={scrollRef}
+          {...scrollEvents}
           style={s.grow}
           contentContainerStyle={[s.content, {
             paddingTop: insets.top + s.edge.paddingVertical,
-            paddingBottom: insets.bottom + s.edge.paddingVertical + stopHeight,
+            paddingBottom: (typing ? 0 : insets.bottom) + s.edge.paddingVertical + stopHeight,
             paddingLeft: Math.max(s.edge.paddingHorizontal, insets.left),
             paddingRight: Math.max(s.edge.paddingHorizontal, insets.right),
           }]}
@@ -458,8 +463,8 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
         {split ? <BrandPanel stopSpace={stopHeight && stopHeight + insets.bottom} /> : null}
       </KeyboardAvoidingView>
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
-          kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, boyu bileşenin. */}
-      <GlobalEmergencyStop onYukseklik={setStopHeight} />
+          kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, klavye açıkken klavyenin üstü (kabuk gibi); boyu bileşenin. */}
+      <GlobalEmergencyStop bottomOffset={lift} onYukseklik={setStopHeight} />
     </View>
   );
 }

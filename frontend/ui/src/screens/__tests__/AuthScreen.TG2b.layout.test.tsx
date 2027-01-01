@@ -14,7 +14,7 @@ jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null 
 let mockStop: ((h: number) => void) | undefined;
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: (p: { onYukseklik?: (h: number) => void }) => { mockStop = p.onYukseklik; return null; } }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
-jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => ({ acik: false, yukseklik: 0 }), KAV_BEHAVIOR_PENCERE: undefined, KAV_BEHAVIOR_MODAL: undefined }));
+jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => ({ acik: false, yukseklik: 0 }), KAV_BEHAVIOR_PENCERE: undefined }));
 let mockSize: { kind: "sahteTelefon" | "sahteMasaustu"; over?: object } = { kind: "sahteTelefon" };
 jest.mock("@/hooks/useResponsive", () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports

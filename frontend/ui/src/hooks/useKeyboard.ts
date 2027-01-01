@@ -6,11 +6,12 @@
  * seans gözlem notu, CKD formu (14 alan), ayarlar ve bobin parametrelerinde klavye açılınca
  * odaklanılan giriş ve onun "Kaydet/Başlat" düğmesi klavyenin altında kalıyordu.
  *
- * İKİ FARKLI DAVRANIŞ, TEK KAYNAK:
- *  · KAV_BEHAVIOR_PENCERE — normal ekranlar. iOS'ta ve Android 11+ (API 30) edge-to-edge
- *    pencerede aktivite klavyeyle DARALMAZ → 'padding' gerekir.
- *  · KAV_BEHAVIOR_MODAL — RN `Modal` içindekiler. Android'de Modal KENDİ penceresini açar ve
- *    adjustResize ile zaten daralır; üstüne padding eklemek ÇİFT boşluk yapar → yalnız iOS.
+ * TEK DAVRANIŞ, TEK KAYNAK: KAV_BEHAVIOR_PENCERE — ekranlar da RN `Modal` içindekiler de. iOS'ta ve Android 11+ (API 30)
+ * kenardan kenara (edge-to-edge) pencerede alan klavyeyle DARALMAZ → 'padding' gerekir.
+ *
+ * ⚠️ DÜZELTME (2.4.5 GE-K1, sahip telefonda gördü: S23 Ultra, Android 16): eskiden `Modal` için ayrı bir sabit vardı ve "Android'de Modal kendi
+ * penceresini adjustResize ile daraltır" varsayıyordu. Kenardan kenara çizimde Modal penceresi de daralmaz: PIN kutusu ve
+ * "Geçiş Yap" klavyenin altında kalıyordu (S-242.2'de yalnız eşleştirme rehberi düzeltilmişti).
  *
  * Web'de (RNW) Keyboard olayı yayılmaz ve KAV no-op'tur → masaüstü/LAN yüzeyleri etkilenmez.
  *
@@ -20,16 +21,13 @@
 import { useEffect, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 
-/** Normal ekranlar (AppShell içeriği, Auth) için KAV davranışı. */
+/** Ekranlar (AppShell içeriği, Auth) ve RN `Modal` pencereleri için KAV davranışı. */
 export const KAV_BEHAVIOR_PENCERE: "padding" | undefined =
   Platform.OS === "ios"
     ? "padding"
     : Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 30
       ? "padding"
       : undefined;
-
-/** RN `Modal` içindeki alt-sayfa/diyaloglar için KAV davranışı (Android kendi penceresini daraltır). */
-export const KAV_BEHAVIOR_MODAL: "padding" | undefined = Platform.OS === "ios" ? "padding" : undefined;
 
 export interface KlavyeDurumu {
   acik: boolean;

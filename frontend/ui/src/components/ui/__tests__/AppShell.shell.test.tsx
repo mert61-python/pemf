@@ -57,7 +57,6 @@ let mockKlavye = { acik: false, yukseklik: 0 };
 jest.mock("@/hooks/useKeyboard", () => ({
   useKeyboard: () => mockKlavye,
   KAV_BEHAVIOR_PENCERE: undefined,
-  KAV_BEHAVIOR_MODAL: undefined,
 }));
 
 let mockKabuk: "bottom" | "rail" | "sidebar" = "bottom";

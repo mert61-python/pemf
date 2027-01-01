@@ -8,10 +8,11 @@
 jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null) }));
 jest.mock("@/services/supabaseAuth", () => ({ signInUser: jest.fn(), signUpUser: jest.fn(), sendPasswordReset: jest.fn() }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
-let mockStop: { onYukseklik?: (h: number) => void } = {};
+let mockStop: { onYukseklik?: (h: number) => void; bottomOffset?: number } = {};
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: (p: object) => { mockStop = p; return null; } }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
-jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => ({ acik: false, yukseklik: 0 }), KAV_BEHAVIOR_PENCERE: undefined, KAV_BEHAVIOR_MODAL: undefined }));
+let mockKeyboard = { acik: false, yukseklik: 0 };
+jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => mockKeyboard, KAV_BEHAVIOR_PENCERE: undefined }));
 let mockWidth = 1366, mockHeight = 768;
 jest.mock("@/hooks/useResponsive", () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -49,7 +50,7 @@ const bar = (h: number) => act(() => mockStop.onYukseklik!(h));
 const cabins = (u: U) => u.UNSAFE_queryAllByType(CabinDrawing).map((c) => Math.round(c.props.maxWidth as number));
 const size = (w: number, h: number) => { mockWidth = w; mockHeight = h; };
 
-beforeEach(() => { size(1366, 768); mockBottomInset = 0; });
+beforeEach(() => { size(1366, 768); mockBottomInset = 0; mockKeyboard = { acik: false, yukseklik: 0 }; });
 
 it.each([
   ["1366 × 768", 768, 0, BAR],
@@ -104,8 +105,12 @@ it.each([[1366, 768, 495], [1920, 1080, 600], [2560, 1440, 809]])("KARŞIT: ACİ
   expect([cabins(u), below(u)]).toEqual([[cabin], w === 2560 ? 65 : 48]);
 });
 
-it("KARŞIT: düğmenin yeri, boyu ve görünürlüğü giriş ekranından değiştirilmez", () => {
-  render(<AuthScreen sessionEnded />);
+it("KARŞIT: düğmenin yeri, boyu ve görünürlüğü giriş ekranından değiştirilmez; yalnız klavye açıkken onun üstüne taşınır (sahip 04-09, GE-K1)", () => {
+  const u = render(<AuthScreen sessionEnded />);
   bar(BAR);
-  expect(Object.keys(mockStop)).toEqual(["onYukseklik"]);
+  expect([Object.keys(mockStop).sort(), mockStop.bottomOffset]).toEqual([["bottomOffset", "onYukseklik"], 0]);
+  mockBottomInset = 24;
+  mockKeyboard = { acik: true, yukseklik: 300 };
+  u.rerender(<AuthScreen sessionEnded />);
+  expect(mockStop.bottomOffset).toBe(300 - 24); // jest = iPhone: bildirilen yükseklik alt güvenli alanı sayar
 });

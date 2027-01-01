@@ -37,7 +37,6 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("@/hooks/useKeyboard", () => ({
   useKeyboard: () => ({ acik: false, yukseklik: 0 }),
   KAV_BEHAVIOR_PENCERE: undefined,
-  KAV_BEHAVIOR_MODAL: undefined,
 }));
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({

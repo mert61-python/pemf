@@ -14,7 +14,10 @@
  *  · Gövde `ScrollView` (flexShrink:1) — Yoga'da çocuklar varsayılan `flexShrink:0` olduğu için
  *    maxHeight aşılınca taşıyorlardı; ekranB-10'un kök nedeni buydu.
  *  · `footer` ScrollView'in DIŞINDA → eylem satırı HER ZAMAN görünür (onay/iptal kaybolmaz).
- *  · iOS'ta KeyboardAvoidingView (Android'de RN Modal kendi penceresini adjustResize ile daraltır).
+ *  · KLAVYE (2.4.5 GE-K1): RN Modal penceresi klavyeyle DARALMAZ (kenardan kenara çizim) → `KeyboardAvoidingView` ekranlarla aynı kuralla
+ *    (`KAV_BEHAVIOR_PENCERE`) yer açar, kartın tavanı kalan yerdir, yazılan kutu görünür alana kayar (`useFocusedFieldScroll`), eylem satırı
+ *    klavyenin üstünde durur. Yer çok azsa başlık yazarken çizilmez ve boşluklar kısalır; yan çevrik telefonda eylemler gövdenin YANINDA,
+ *    ACİL DURDUR kartın sağındadır (ikisi de alçak şeride alt alta sığmaz).
  *
  * ⚠️ Perde ve kart `Pressable`'dır ama DOKUNMA HEDEFİ DEĞİLDİR (dokunuş yutucu) —
  * dokunma-hedefi kapısı için muaf yorumları aşağıdadır.
@@ -37,7 +40,10 @@ import { ModalToast } from "@/components/ui/ModalToast";
 import { tintIcon } from "@/components/ui/tintIcon";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
-import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
+import { STOP_BAR_COMPACT_WIDTH, STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
+import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
+import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
@@ -97,7 +103,7 @@ export function ScrollableModalCard({
   animate = true,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
-  const { height } = useResponsive();
+  const { height, isShort } = useResponsive();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
@@ -108,7 +114,16 @@ export function ScrollableModalCard({
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
   // cihazlarda kartı ekran dışına taşırıyordu.
-  const maxHeight = Math.max(MIN_HEIGHT, height - insets.top - insets.bottom - 2 * d.space.md - altBosluk);
+  const room = height - insets.top - insets.bottom;
+  // Klavye açıkken kalan yer: alt sınır (`MIN_HEIGHT`) uygulanmaz, kart klavyenin altına taşardı.
+  const typing = useKeyboardLift();
+  const free = room - typing.lift - d.space.md;
+  const beside = typing.open && isShort && free < TIGHT_HEIGHT; // yan çevrik telefon
+  const tight = beside || (typing.open && free - altBosluk < TIGHT_HEIGHT);
+  const stopBelow = beside ? 0 : altBosluk;
+  const stopBeside = beside && altBosluk > 0 ? insets.right + STOP_BAR_COMPACT_WIDTH + 2 * STOP_BAR_GAP : undefined;
+  const maxHeight = typing.open ? free - stopBelow : Math.max(MIN_HEIGHT, room - 2 * d.space.md - altBosluk);
+  const { ref: bodyRef, events: bodyEvents } = useFocusedFieldScroll(turn.visible);
 
   // Kartın içinde başlayan basış (metin seçmek için sürükleme dahil) — perdeye düşen ilk `click` KAPATMAZ.
   const kartBasisi = useRef(false);
@@ -126,10 +141,10 @@ export function ScrollableModalCard({
   return (
     <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onRequestClose}>
       <TapGuardLayer closing={closing}>
-        <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
+        <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_PENCERE}>
           {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
           <Pressable
-            style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: altBosluk }]}
+            style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: stopBelow }, stopBeside ? { paddingRight: stopBeside } : null]}
             onPress={onBackdropPress ? perdeBasildi : undefined}
             testID={testID ? `${testID}-perde` : undefined}
           >
@@ -144,13 +159,14 @@ export function ScrollableModalCard({
               style={[
                 s.card,
                 sheet ? s.sheet : null,
-                { maxWidth: maxWidth ?? d.layout.dialog, maxHeight, paddingBottom: sheet ? insets.bottom : 0 },
+                { maxWidth: maxWidth ?? d.layout.dialog, maxHeight, paddingBottom: sheet && !typing.open ? insets.bottom : 0 },
                 cardStyle,
+                beside ? s.cardBeside : null,
               ]}
               testID={testID}
               accessibilityLabel={accessibilityLabel}
             >
-              {title ? (
+              {title && !tight ? (
                 <View style={[s.header, s.titleRow]}>
                   {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                   <Text style={s.title} accessibilityRole="header">{title}</Text>
@@ -158,19 +174,21 @@ export function ScrollableModalCard({
                   {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
                 </View>
               ) : null}
-              {header ? <View style={s.header}>{header}</View> : null}
+              {header && !tight ? <View style={s.header}>{header}</View> : null}
               <ScrollView
+                ref={bodyRef}
+                {...bodyEvents}
                 // Gövde testID'si karttan türetilir: yapısal testler "footer gövdenin DIŞINDA" iddiasını
                 // bununla ölçer (within(getByTestId(`${testID}-govde`)).queryByText(...) === null).
                 testID={testID ? `${testID}-govde` : undefined}
-                style={s.body}
-                contentContainerStyle={[s.bodyContent, contentStyle]}
+                style={[s.body, beside && s.bodyBeside]}
+                contentContainerStyle={[s.bodyContent, contentStyle, tight && s.bodyTight]}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
                 {children}
               </ScrollView>
-              {footer ? <View style={s.footer}>{footer}</View> : null}
+              {footer ? <View style={[s.footer, tight && s.footerTight, beside && s.footerBeside]}>{footer}</View> : null}
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
@@ -193,6 +211,8 @@ export function ModalActions({ children }: { children: ReactNode }) {
 
 /** Çok kısa pencerede bile başlık + eylem satırı sığar. */
 const MIN_HEIGHT = 240;
+/** Yazarken başlık + bir kutu + eylem satırı bu yükseklikten azına sığmaz. */
+const TIGHT_HEIGHT = 260;
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
@@ -224,6 +244,12 @@ const createStyles = (d: Design) =>
       borderTopWidth: 1,
       borderTopColor: colors.line,
     },
+    bodyTight: { paddingVertical: d.space.sm },
+    footerTight: { paddingVertical: d.space.sm },
+    // Yan çevrik telefonda yazarken: solda kutu, sağda düğmeler.
+    cardBeside: { maxWidth: "100%", flexDirection: "row", alignItems: "center" },
+    bodyBeside: { flex: 1, minWidth: "45%", alignSelf: "stretch" },
+    footerBeside: { flexShrink: 1, borderTopWidth: 0, paddingLeft: 0 },
     actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.md },
     actionsStacked: { alignItems: "stretch", gap: d.space.sm },
   });

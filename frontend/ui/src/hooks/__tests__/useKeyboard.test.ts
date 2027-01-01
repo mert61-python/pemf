@@ -7,13 +7,10 @@
  * pencerede aktivite klavyeyle DARALMAZ (gradle.properties edgeToEdgeEnabled=true; manifest
  * adjustResize tek başına yetmez) → Android'de hiçbir kaçınma olmuyordu.
  *
- * İKİ FARKLI DAVRANIŞ, TEK KAYNAK:
- *  · KAV_BEHAVIOR_PENCERE — normal ekranlar: iOS veya Android API ≥ 30 → 'padding'.
- *  · KAV_BEHAVIOR_MODAL   — RN Modal içi: YALNIZ iOS. Android'de Modal kendi penceresini açar ve
- *    adjustResize ile zaten daralır; padding eklemek ÇİFT boşluk yapar.
+ * TEK DAVRANIŞ, TEK KAYNAK: KAV_BEHAVIOR_PENCERE — ekranlar ve RN Modal pencereleri: iOS veya Android API ≥ 30 → 'padding'. 2.4.5'e dek Modal için
+ * Android'de kapalı ayrı bir sabit vardı ("Modal kendi penceresini daraltır"); S23 Ultra'da PIN kutusu klavyenin altında kaldı (GE-K1).
  *
- * ⚠️ MUTASYON: PENCERE sabitindeki Android dalı silinirse 2. vaka; MODAL sabitine Android eklenirse
- * 5. vaka; web dalı (abone olmama) kaldırılırsa 8. vaka KIRILIR.
+ * ⚠️ MUTASYON: sabitin Android dalı silinirse 2. vaka; web dalı (abone olmama) kaldırılırsa web vakası KIRILIR.
  */
 type Dinleyici = (e?: { endCoordinates?: { height?: number } }) => void;
 
@@ -73,10 +70,9 @@ afterEach(() => {
 });
 
 describe("KAV davranış sabitleri", () => {
-  it("iOS: pencere ve modal davranışı 'padding'", () => {
+  it("iOS: 'padding'", () => {
     const { mod } = yukle("ios");
     expect(mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
-    expect(mod.KAV_BEHAVIOR_MODAL).toBe("padding");
   });
 
   it("KRİTİK: Android 11+ (API 30) edge-to-edge pencerede de 'padding'", () => {
@@ -92,14 +88,13 @@ describe("KAV davranış sabitleri", () => {
     expect(yukle("android", "34").mod.KAV_BEHAVIOR_PENCERE).toBeUndefined();
   });
 
-  it("KRİTİK: Android'de MODAL davranışı undefined — Modal kendi penceresini daraltır", () => {
-    expect(yukle("android", 34).mod.KAV_BEHAVIOR_MODAL).toBeUndefined();
+  it("KRİTİK (GE-K1): pencereler için ayrı, Android'de kapalı bir sabit YOK — Modal da klavyeyle daralmaz", () => {
+    expect(Object.keys(yukle("android", 36).mod).filter((k) => k.startsWith("KAV"))).toEqual(["KAV_BEHAVIOR_PENCERE"]);
   });
 
-  it("web: her iki davranış da undefined", () => {
+  it("web: undefined", () => {
     const { mod } = yukle("web");
     expect(mod.KAV_BEHAVIOR_PENCERE).toBeUndefined();
-    expect(mod.KAV_BEHAVIOR_MODAL).toBeUndefined();
   });
 });
 
