@@ -5373,6 +5373,57 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "RNA-seq → KIRC sınıflandırma",
+     "sonra": [
+      "ai.modul.bobrekRna.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Klinik değerlerden CKD tahmini",
+     "sonra": [
+      "ai.modul.bobrekHastaligi.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Histopatoloji derece (grade 0–4)",
+     "sonra": [
+      "ai.modul.bobrekPatoloji.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Hücre segmentasyonu + kapanma metrikleri",
+     "sonra": [
+      "ai.modul.yaraKapanma.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Organ 3B lokalizasyon (10 organ)",
+     "sonra": [
+      "ai.modul.kediOrgan.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Grade 0 (en hafif)",
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
+     "sonra": [
+      "ai.patoloji.derece.g0"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Grade 4 (en ileri)",
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
+     "sonra": [
+      "ai.patoloji.derece.g4"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
      "once": "Sarı bant = ROI (yarayı içine alır) · kırmızı = maks gap hattı · mavi = ort. gap hattı",
      "sonra": [
       "ai.scratch.galeri.kapanma.not"

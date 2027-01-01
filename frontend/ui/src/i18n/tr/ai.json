@@ -1043,15 +1043,15 @@
       "ad": "Böbrek CT"
     },
     "bobrekHastaligi": {
-      "aciklama": "Klinik değerlerden CKD tahmini",
+      "aciklama": "Klinik değerlerden kronik böbrek hastalığı tahmini",
       "ad": "Böbrek Hastalığı"
     },
     "bobrekPatoloji": {
-      "aciklama": "Histopatoloji derece (grade 0–4)",
+      "aciklama": "Doku görüntüsünden derece (0–4)",
       "ad": "Böbrek Patoloji"
     },
     "bobrekRna": {
-      "aciklama": "RNA-seq → KIRC sınıflandırma",
+      "aciklama": "Gen ekspresyonundan böbrek kanseri (KIRC) tahmini",
       "ad": "Böbrek RNA"
     },
     "fantomTumor": {
@@ -1063,7 +1063,7 @@
       "ad": "Hastalık"
     },
     "kediOrgan": {
-      "aciklama": "Organ 3B lokalizasyon (10 organ)",
+      "aciklama": "10 organın 3B konumu",
       "ad": "Kedi Organ"
     },
     "kediSesi": {
@@ -1087,7 +1087,7 @@
       "ad": "Termal"
     },
     "yaraKapanma": {
-      "aciklama": "Hücre segmentasyonu + kapanma metrikleri",
+      "aciklama": "Çizik (scratch) testinde hücreler ve kapanma ölçüleri",
       "ad": "Yara Kapanma (Scratch)"
     },
     "yuzAgrisi": {
@@ -1180,15 +1180,15 @@
   "patoloji": {
     "aciklama": "Böbrek doku görüntüsünde derece sınıflandırması.",
     "derece": {
-      "g0": "Grade 0 (en hafif)",
-      "g1": "Grade 1",
-      "g2": "Grade 2",
-      "g3": "Grade 3",
-      "g4": "Grade 4 (en ileri)"
+      "g0": "Derece 0 (en hafif)",
+      "g1": "Derece 1",
+      "g2": "Derece 2",
+      "g3": "Derece 3",
+      "g4": "Derece 4 (en ileri)"
     },
     "guvenNotu": "“Güven”, modelin görüntüyü o dereceye atama olasılığıdır.",
     "ipucuBaslik": "Doku görüntü ipuçları",
-    "ipucuDerece": "Grade 0 = en hafif, Grade 4 = en ileri derece",
+    "ipucuDerece": "Derece 0 = en hafif, derece 4 = en ileri",
     "ipucuNet": "Net, tek kesitli bir mikroskop görüntüsü seçin",
     "isiHaritasiUret": "Isı haritası üret (dakikalar sürebilir)",
     "kararsizlikEtiketi": "Model kararsızlık haritası",
@@ -1770,7 +1770,7 @@
     "yuksek": "Görece yüksek retikülosit oranı, kemik iliğinin yeni kırmızı küre ürettiğini (rejeneratif yanıt — ör. kanamaya/anemiye tepki) düşündürebilir. Klinik bağlamla birlikte değerlendirin."
   },
   "rna": {
-    "aciklama": "Gen ekspresyon tablosundan KIRC sınıflandırması.",
+    "aciklama": "Gen ekspresyon tablosundan böbrek kanseri (KIRC) sınıflandırması.",
     "basarisiz": "Analiz başarısız. Dosyayı ve bağlantıyı kontrol edip tekrar deneyin.",
     "baskaCsv": "Başka CSV Seç",
     "csvBaslik": "CSV formatı",
