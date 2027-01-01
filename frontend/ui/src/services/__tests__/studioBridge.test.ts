@@ -76,7 +76,7 @@ describe("Elmer işleri", () => {
     expect(elmer({ is: "hesapla" })).toEqual({ kind: "refused", no: 3, why: "size" });
   });
 
-  it("ölçüsü yazılan kedinin biçimi: sunucununkiyle aynı sınırlar; fazladan alan sunucuya gitmez (Y848)", () => {
+  it("ölçüsü yazılan kedinin biçimi sınır içinde kalır; fazladan alan sunucuya gitmez (Y848; sınırların sunucuyla eşliği `test_simulation_own_cat.py`)", () => {
     for (const ok of [SHAPE, { scale: [0.5, 0.4, 0.4], shift: [-150, -150] }, { scale: [1.4, 1.9, 1.9], shift: [150, 150] }]) expect(catShape(ok)).toEqual(ok);
     expect(catShape({ ...SHAPE, hasta: "Pamuk", duty: 100 })).toEqual(SHAPE);
     for (const bad of [
@@ -84,9 +84,6 @@ describe("Elmer işleri", () => {
       { ...SHAPE, scale: [1, 1, "1"] }, { ...SHAPE, scale: "111" }, { ...SHAPE, shift: [0, 151] }, { ...SHAPE, shift: [0, null] }, { scale: SHAPE.scale }, null, [SHAPE],
     ]) expect(catShape(bad)).toBeNull();
     expect(elmer({ is: "hesaplaKedi", bicim: { ...SHAPE, scale: [2, 1, 1] } })).toEqual({ kind: "refused", no: 3, why: "shape" });
-    const server = fs.readFileSync(path.resolve(__dirname, "../../../../../backend/server/src/pemf_backend/simulation/own_cat.py"), "utf8");
-    expect(server).toContain("SCALE_LIMITS = ((0.5, 1.4), (0.4, 1.9), (0.4, 1.9))");
-    expect(server).toContain("SHIFT_LIMIT = 150.0");
   });
 });
 

@@ -92,7 +92,7 @@ Sekmede ölçü yazılınca (Y848) standart kedi biçimlendirilir ve elektrik al
 
 **Biçim.** Boy, yükseklik ve genişlik oranı `a`, `b`, `c`; gövdenin payı `f(x)` kedinin arkasından x = 20 mm'ye dek 1'dir, x = 170 mm'de 0'a iner:
 `x' = a·x`, `y' = taban + (a + (b − a)·f)·(y − taban)`, `z' = (a + (c − a)·f)·z`. Baş ve ön bacaklar boyla, gövde kilo ve sırtla büyür; karın hep aynı
-düzlemdedir. Kural iki yerdedir ve ortak örnekle eş tutulur: `src/own-cat.ts`, `pemf_backend/simulation/own_cat.py`.
+düzlemdedir. Kural iki yerdedir ve ortak örnekle eş tutulur: `frontend/dema-simulator/src/own-cat.ts`, `backend/server/src/pemf_backend/simulation/own_cat.py`.
 
 **Hangi ölçü sorulur.** Standart kedide, yedi bobin 1 A, ortalama alanın değişimi (ilk sayı kafes kirişlerinin, ikincisi alt bobinlerin üstünde):
 

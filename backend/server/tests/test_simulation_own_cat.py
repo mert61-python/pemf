@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -84,6 +85,19 @@ def test_shape_rule_is_the_one_the_page_uses():
 def test_shape_outside_the_limits_is_refused(body):
     with pytest.raises(ValueError):
         own_cat.cat_shape(body)
+
+
+def test_app_filters_the_page_with_the_same_limits():
+    """Sayfanın isteğini uygulama da süzer (`studioBridge.ts`): iki yanın sınırı aynıdır."""
+    text = (kok() / "frontend" / "ui" / "src" / "services" / "studioBridge.ts").read_text("utf-8")
+    limits = {
+        name: json.loads(re.search(rf"const {name} = (\[.*?\]) as const;", text)[1])
+        for name in ("SCALE_LIMITS", "SHIFT_LIMITS")
+    }
+    assert limits == {
+        "SCALE_LIMITS": [list(pair) for pair in own_cat.SCALE_LIMITS],
+        "SHIFT_LIMITS": [[-own_cat.SHIFT_LIMIT, own_cat.SHIFT_LIMIT]] * 2,
+    }
 
 
 def test_shape_keeps_only_the_known_fields():
