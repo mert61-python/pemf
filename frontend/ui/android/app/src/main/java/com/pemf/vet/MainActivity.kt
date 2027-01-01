@@ -13,6 +13,7 @@ import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.uimanager.DisplayMetricsHolder
+import com.facebook.react.views.modal.ReactModalHostView
 import com.swmansion.rnscreens.Screen
 
 import expo.modules.ReactActivityDelegateWrapper
@@ -48,11 +49,16 @@ class MainActivity : ReactActivity() {
 
   /**
    * `react-native-screens` sayfayı, yoğunluktan bağımsız birimle yazdığı boyda sabitler ve bu boyu yalnız PİKSEL boyu değişince yeniler. Yoğunluk tek
-   * başına değişince sayfa eski boyda kalırdı (gerçek telefon 01-01: 720 piksellik ekranın %53'ü). Kütüphanenin kendi yolu çağrılır; boy aynıysa bir şey
-   * yapmaz.
+   * başına değişince sayfa eski boyda kalırdı (gerçek telefon 01-01: 720 piksellik ekranın %53'ü). React Native'in açık duran penceresi de (`Modal`) boyunu
+   * öyle saklar (GE-8). İkisinin kendi yolu çağrılır: hiçbir şey yeniden kurulmaz, yazılanlar ve penceredeki ACİL DURDUR yerinde kalır.
    */
   private fun refreshScreens(view: View) {
     if (view is Screen && view.width > 0) view.updateState(view.width, view.height, view.top)
+    // Açık pencerenin kökü ağaçta görünmez (`getChildAt` onun çocuklarını verir), çocuğundan ulaşılır.
+    if (view is ReactModalHostView) {
+      val dialog = view.getChildAt(0)?.parent as? ReactModalHostView.DialogRootViewGroup
+      if (dialog != null && dialog.width > 0) dialog.updateState(dialog.width, dialog.height)
+    }
     if (view is ViewGroup) for (i in 0 until view.childCount) refreshScreens(view.getChildAt(i))
   }
 
