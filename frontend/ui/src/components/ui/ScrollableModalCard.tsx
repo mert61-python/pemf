@@ -46,6 +46,7 @@ import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useToastAvoids } from "@/components/ui/ownStops";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 
@@ -108,6 +109,8 @@ export function ScrollableModalCard({
   const s = useDesignStyles(createStyles);
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
+  const titleRow = useRef<View>(null);
+  useToastAvoids(titleRow, visible);
   const closing = useClosingWindow(visible);
   const turn = useWindowTurn(visible, closing);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
@@ -167,7 +170,7 @@ export function ScrollableModalCard({
               accessibilityLabel={accessibilityLabel}
             >
               {title && !tight ? (
-                <View style={[s.header, s.titleRow]}>
+                <View ref={titleRow} style={[s.header, s.titleRow]}>
                   {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                   <Text style={s.title} accessibilityRole="header">{title}</Text>
                   {actions}

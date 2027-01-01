@@ -66,7 +66,7 @@ describe("DA-10 — katlı seçici", () => {
     expect(u.toJSON()).toBeNull();
     act(() => { jest.advanceTimersByTime(3_100); });
     expect(u.getByTestId("surus-kipi-uyusmazlik")).toBeTruthy();
-    expect(u.queryByText("Hepsi Bipolar")).toBeNull();
+    expect(u.queryByText("Hepsi çift yönlü (Bipolar)")).toBeNull();
     u.rerender(<DriveModePicker coils={surus(false)} stmConnected katli />);
     expect(u.queryByTestId("surus-kipi-uyusmazlik")).toBeNull();
   });
@@ -76,7 +76,7 @@ describe("DA-10 — katlı seçici", () => {
     const u = render(<DriveModePicker coils={surus(true)} stmConnected katli />);
     act(() => { jest.advanceTimersByTime(3_100); });
     u.rerender(<DriveModePicker coils={surus(true)} stmConnected />);
-    expect(u.getByText("Hepsi Bipolar")).toBeTruthy();
+    expect(u.getByText("Hepsi çift yönlü (Bipolar)")).toBeTruthy();
     expect(u.getAllByTestId("surus-kipi-uyusmazlik")).toHaveLength(1);
   });
 });

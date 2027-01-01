@@ -18,7 +18,7 @@
  * Bant hiçbir şeyi KAPILAMAZ: ACİL DURDUR her koşulda erişilebilir kalır (Ö.4-Y8).
  */
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Lock } from "lucide-react-native";
 
 import { ExpandableText } from "@/components/ui/ExpandableText";
@@ -119,6 +119,9 @@ function useUnlockWait(): { waiting: boolean; accepts: () => boolean } {
   return { waiting: wait > 0, accepts };
 }
 
+/** Kutu kaydırılan alanın dışındadır: sağında sayfanın kaydırma çubuğu kadar yer bırakılmazsa ACİL DURDUR'dan 15 px geniş durur. */
+const SCROLLBAR_ROOM = { overflow: "hidden", scrollbarGutter: "stable" } as unknown as ViewStyle;
+
 export function EstopLatchBand() {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -165,28 +168,30 @@ export function EstopLatchBand() {
   // Onay penceresi KALIR (Y4). Kutunun ekrandaki yeri (Kontrol'de seans kartının yerinde) A:G5b-2'nin.
   // Bilgisayarda düğme yazının sağındadır: kutu alçalır, düğme sayfanın ortasındaki ACİL DURDUR'un eski yerine düşmez.
   return (
-    <View style={[s.band, !d.phone && s.bandWide]} accessibilityRole="alert" testID="estop-mandal-kutusu">
-      <View style={[s.row, !d.phone && s.rowWide]} testID="estop-mandal-metin-satiri">
-        <Lock color={colors.dangerText} size={s.icon.width} />
-        <View style={s.body}>
-          <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
-          {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
-              bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
-          {d.phone ? <ExpandableText satir={2} style={s.text} testID="estop-mandal-govde">{mandalGovdesi(mandal)}</ExpandableText> : <Text style={s.text}>{mandalGovdesi(mandal)}</Text>}
+    <View style={Platform.OS === "web" && SCROLLBAR_ROOM}>
+      <View style={[s.band, !d.phone && s.bandWide]} accessibilityRole="alert" testID="estop-mandal-kutusu">
+        <View style={[s.row, !d.phone && s.rowWide]} testID="estop-mandal-metin-satiri">
+          <Lock color={colors.dangerText} size={s.icon.width} />
+          <View style={s.body}>
+            <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
+            {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
+                bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
+            {d.phone ? <ExpandableText satir={2} style={s.text} testID="estop-mandal-govde">{mandalGovdesi(mandal)}</ExpandableText> : <Text style={s.text}>{mandalGovdesi(mandal)}</Text>}
+          </View>
         </View>
+        <Pressable
+          testID="estop-mandal-kilidi-ac"
+          onPress={() => { if (accepts()) void sifirla(); }}
+          disabled={mesgul || undefined}
+          style={[s.button, !d.phone && s.buttonWide, waiting && s.buttonWaiting]}
+          accessibilityRole="button"
+          aria-disabled={mesgul || waiting}
+          accessibilityLabel={t("guvenlik.mandal.sifirlaEtiketi")}
+          accessibilityHint={t("guvenlik.mandal.sifirlaIpucu")}
+        >
+          <Text style={s.buttonText}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
+        </Pressable>
       </View>
-      <Pressable
-        testID="estop-mandal-kilidi-ac"
-        onPress={() => { if (accepts()) void sifirla(); }}
-        disabled={mesgul || undefined}
-        style={[s.button, !d.phone && s.buttonWide, waiting && s.buttonWaiting]}
-        accessibilityRole="button"
-        aria-disabled={mesgul || waiting}
-        accessibilityLabel={t("guvenlik.mandal.sifirlaEtiketi")}
-        accessibilityHint={t("guvenlik.mandal.sifirlaIpucu")}
-      >
-        <Text style={s.buttonText}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
-      </Pressable>
     </View>
   );
 }

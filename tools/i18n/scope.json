@@ -3788,6 +3788,27 @@
       "kontrol.surus.kipDegismedi"
      ],
      "neden": "TR DEĞİŞTİ — göz bulgusu R1-12 / R2-16: cümle kendiyle çelişiyordu"
+    },
+    {
+     "once": "Tek yönlü sürüş bobinde DC bileşen oluşturur ve alan değerlerini değiştirir. Emin misiniz?",
+     "sonra": [
+      "kontrol.surus.tekYonluMetni"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-16 (Y859): devre dili yerine alanın yönü; «Bipolar / Unipolar» sunucu iletilerindeki ad olarak durur"
+    },
+    {
+     "once": "Hepsi Bipolar",
+     "sonra": [
+      "kontrol.surus.hepsiBipolar"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-16 (Y859): devre dili yerine alanın yönü; «Bipolar / Unipolar» sunucu iletilerindeki ad olarak durur"
+    },
+    {
+     "once": "Hepsi Unipolar",
+     "sonra": [
+      "kontrol.surus.hepsiUnipolar"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-16 (Y859): devre dili yerine alanın yönü; «Bipolar / Unipolar» sunucu iletilerindeki ad olarak durur"
     }
    ],
    "not": ""

@@ -89,6 +89,8 @@ it("bilgisayarda düğme yazının sağında, telefonda altında; telefonda yaz�
   render(<EstopLatchBand />);
   expect(style("estop-mandal-kutusu").flexDirection).toBe("row");
   expect(style("estop-mandal-kilidi-ac").alignSelf).toBe("center");
+  const around = () => StyleSheet.flatten(screen.getByTestId("estop-mandal-kutusu").parent!.parent!.props.style) as object | undefined;
+  expect(around() ?? {}).not.toHaveProperty("scrollbarGutter"); // telefon uygulamasında kaydırma çubuğu yer kaplamaz
   expect(Number(style("estop-mandal-kilidi-ac").minHeight)).toBeGreaterThanOrEqual(44);
   expect(screen.getByText(/^Neden: ACİL DURDUR düğmesi/).props.numberOfLines).toBeUndefined();
 });
