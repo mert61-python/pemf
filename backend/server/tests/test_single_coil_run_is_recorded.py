@@ -194,6 +194,37 @@ def test_emergency_stop(o):
     assert _durum(o) == [SEANS_DURUMU_ACIL_DURDURMA] and _acik_kosu(o, sid) == 0
 
 
+def _olc(bobin, t):
+    """Ölçüm döngüsünün biriktirdiği, henüz yazılmamış yarım dakika."""
+    api._minute_acc[bobin] = {
+        "t_sum": t,
+        "t_min": t,
+        "t_max": t,
+        "n": 1,
+        "t_n": 1,
+        "i_sum": 0,
+        "b_sum": 0,
+        "amb_sum": 0,
+    }
+
+
+def test_emergency_stop_writes_the_unfinished_minute_to_the_open_record(o):
+    """Son yarım dakikanın ölçümü koşu kapanmadan yazılır: acil durdurmadan hemen önceki sıcaklık kayıtta kalır."""
+    sid = _bas(o, 1)
+    _olc(1, 41.5)
+    o.c.post("/api/hardware/emergency_stop")
+    assert _bekle(lambda: _neden(o, sid) == "operator_acil")
+    assert [s["temperature_c"] for s in o.db.get_sensor_samples(sid)] == [41.5]
+
+
+def test_emergency_stop_without_an_open_record_leaves_the_measurements_alone(o):
+    _olc(1, 41.5)
+    o.c.post("/api/hardware/emergency_stop")
+    _kuyruk()
+    assert set(api._minute_acc) == {1} and api._sensor_sample_buffer == []
+    api._minute_acc.clear()
+
+
 def test_first_reason_stays(o):
     """ACİL DURDUR'dan sonra, kayıt kapanmadan kablo da çıktı."""
     sid = _bas(o, 1)
@@ -566,17 +597,8 @@ def test_record_that_cannot_be_closed_is_in_the_log(o, monkeypatch, caplog):
 # ── ölçümler ──
 def test_measurements_go_to_the_record_of_their_own_run(o):
     a, b = _bas(o, 1), _bas(o, 2, {"patient_name": "Boncuk"})
-    for bobin, t in ((1, 30.0), (2, 40.0)):
-        api._minute_acc[bobin] = {
-            "t_sum": t,
-            "t_min": t,
-            "t_max": t,
-            "n": 1,
-            "t_n": 1,
-            "i_sum": 0,
-            "b_sum": 0,
-            "amb_sum": 0,
-        }
+    _olc(1, 30.0)
+    _olc(2, 40.0)
     _dur(o, 1)
     assert [s["temperature_c"] for s in o.db.get_sensor_samples(a)] == [30.0]
     _dur(o, 2)
