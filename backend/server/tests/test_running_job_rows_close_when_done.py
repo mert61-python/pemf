@@ -118,7 +118,8 @@ def _seans_basladi(o):
     )
 
 
-def test_KRITIK_biten_seansin_satiri_surmez_iki_saati_yazar_telefona_gitmez(o):
+def test_KRITIK_biten_seansin_satiri_surmez_numarasini_iki_saati_yazar_telefona_gitmez(o, monkeypatch):
+    monkeypatch.setattr(o.api, "_satirdaki_seans_no", 41)
     _seans_basladi(o)
     o.ls.uyarilari_coz(durdu=True)  # kartın sıfır yanıtı seansı bitirmez
     assert _satirlar(o)[0]["message"] == "📄 Seans başladı · bitiş 12:52"
@@ -126,14 +127,14 @@ def test_KRITIK_biten_seansin_satiri_surmez_iki_saati_yazar_telefona_gitmez(o):
     assert _satirlar(o)[0]["message"] == "📄 Seans başladı · bitiş 12:52", "süren seansın satırı kapandı"
     o.api.update_live_session_state(False)
     satir = _satirlar(o)[0]
-    assert re.fullmatch(r"📄 Seans sona erdi · \d\d:\d\d – \d\d:\d\d", satir["message"]), satir
-    assert re.fullmatch(r"📄 Session ended · \d\d:\d\d – \d\d:\d\d", satir["mesajlar"]["en"]), satir
+    assert re.fullmatch(r"📄 Seans 41 sona erdi · \d\d:\d\d – \d\d:\d\d", satir["message"]), satir
+    assert re.fullmatch(r"📄 Session 41 ended · \d\d:\d\d – \d\d:\d\d", satir["mesajlar"]["en"]), satir
     assert not satir.get("cozuldu") and satir["level"] == "info"
     assert not [y for y in o.yayin if y["type"] == "cihaz_bildirimi"]
     yayin = len([y for y in o.yayin if y["type"] == "snapshot"])
     o.api.update_live_session_state(False)
     _seans_basladi(o)  # 2 sn içinde yeniden başlayan seans kapanmış satıra karışmaz
-    assert [n["message"][:14] for n in _satirlar(o)] == ["📄 Seans başlad", "📄 Seans sona e"]
+    assert [n["message"][:14] for n in _satirlar(o)] == ["📄 Seans başlad", "📄 Seans 41 son"]
     assert yayin >= 1
 
 
@@ -143,3 +144,10 @@ def test_KARSIT_satir_kapatilamazsa_durdurma_surer(o, monkeypatch):
     o.api.update_live_session_state(True, mode="Manuel")
     assert o.api.update_live_session_state(False) is True
     assert o.ls._live_state["activeTreatment"]["isActive"] is False
+
+
+def test_seans_numarasi_yoksa_satir_numarasiz_kapanir(o, monkeypatch):
+    monkeypatch.setattr(o.api, "_satirdaki_seans_no", None)
+    _seans_basladi(o)
+    o.api.update_live_session_state(False)
+    assert re.fullmatch(r"📄 Seans sona erdi · \d\d:\d\d – \d\d:\d\d", _satirlar(o)[0]["message"]), _satirlar(o)[0]
