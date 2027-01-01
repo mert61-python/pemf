@@ -38,7 +38,22 @@ function yukle(os: string, d: Durum) {
   return Kok!;
 }
 
-afterEach(() => jest.useRealTimers());
+/** Tarayıcının belgesi: kök, açık pencerenin arkasındaki ACİL DURDUR için gövdesini dinler (YT-20). */
+const belge = () => {
+  const dinlenen: string[] = [];
+  const body = {
+    addEventListener: (tur: string) => void dinlenen.push(tur),
+    removeEventListener: (tur: string) => void dinlenen.splice(dinlenen.indexOf(tur), 1),
+  };
+  (globalThis as { document?: unknown }).document = { body };
+  return dinlenen;
+};
+let dinlenen: string[];
+beforeEach(() => { dinlenen = belge(); });
+afterEach(() => {
+  jest.useRealTimers();
+  delete (globalThis as { document?: unknown }).document;
+});
 
 it("native: beklemeden kapı + yönlendirici; global Inter uygulanır", () => {
   const d: Durum = { fontYuklendi: false, inter: jest.fn() };
@@ -77,6 +92,21 @@ it("KRİTİK (2.4.5): ikinci parmakla durdurmanın dinleyicileri uygulamanın K�
   render(<Web />);
   expect(Object.keys(uygulama.kok!).sort()).toEqual(["onStartShouldSetResponderCapture", "onTouchCancel", "onTouchEnd", "onTouchStart"]);
   expect(web.kok).toEqual({});
+});
+
+it("KRİTİK (YT-20): tarayıcıda kök, pencerenin arkasındaki ACİL DURDUR'a basışı BİR kez dinler ve sökülünce bırakır; telefon uygulamasında dinlemez", () => {
+  const Web = yukle("web", { fontYuklendi: false, inter: jest.fn() });
+  const u = render(<Web />);
+  expect(dinlenen).toContain("click"); // yazı tipi beklenirken de
+  expect(new Set(dinlenen).size).toBe(dinlenen.length);
+  const ilk = [...dinlenen];
+  u.rerender(<Web />);
+  expect(dinlenen).toEqual(ilk);
+  u.unmount();
+  expect(dinlenen).toEqual([]);
+  const Uygulama = yukle("android", { fontYuklendi: true, inter: jest.fn() });
+  render(<Uygulama />);
+  expect(dinlenen).toEqual([]);
 });
 
 it("KRİTİK (2.4.5): ekran aynı süreçte yeniden kurulunca ikinci parmağın dinleyicisi çoğalmaz: durdurma iki kez gitmez", () => {
