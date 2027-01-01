@@ -753,7 +753,7 @@
     "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi",
     "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}}",
     "alanKaydiBitti": "📄 Seans bitti · {{baslangic}} – {{bitis}}",
-    "alanKaydiYazildi": "📄 Seans kaydı hazır (Seans CSV klasörü)",
+    "alanKaydiYazildi": "📄 Seans kaydı hazır",
     "analizHazir": {
       "bobrekCt": "Analiz hazır: Böbrek CT",
       "bobrekPatoloji": "Analiz hazır: Böbrek Patoloji",

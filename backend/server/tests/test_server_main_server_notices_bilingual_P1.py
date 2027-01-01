@@ -24,7 +24,7 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 # (anahtar, parametreler, ESKİ Türkçe çıktı — bayt bayt)
 BILDIRIMLER = [
-    ("bildirim.alanKaydiYazildi", {}, "📄 Seans kaydı hazır (Seans CSV klasörü)"),
+    ("bildirim.alanKaydiYazildi", {}, "📄 Seans kaydı hazır"),
     (
         "bildirim.alanKaydiBasladi",
         {"bitis": "23:38"},

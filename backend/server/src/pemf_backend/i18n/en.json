@@ -753,7 +753,7 @@
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}}",
     "alanKaydiBitti": "📄 Session ended · {{baslangic}} – {{bitis}}",
-    "alanKaydiYazildi": "📄 Session log ready (Session CSV folder)",
+    "alanKaydiYazildi": "📄 Session log ready",
     "analizHazir": {
       "bobrekCt": "Analysis ready: Kidney CT",
       "bobrekPatoloji": "Analysis ready: Kidney Pathology",
