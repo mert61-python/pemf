@@ -30,6 +30,9 @@ HP = {
 }
 
 
+OKUNAMADI = [None]  # aygıt listesi okunamadı (hiç kamera olmaması `[]`dır)
+
+
 def _liste(*aygitlar):
     return [dict(a, indeks=i) for i, a in enumerate(aygitlar)]
 
@@ -55,7 +58,9 @@ def ortam(monkeypatch, tmp_path):
     kok.mkdir()
     monkeypatch.setattr(kk, "_veri_koku", lambda: kok)
     aygitlar: list = []
-    monkeypatch.setattr(kamera_kimligi, "msmf_kameralar", lambda: [dict(a) for a in aygitlar])
+    monkeypatch.setattr(
+        kamera_kimligi, "msmf_kameralar", lambda: None if aygitlar == OKUNAMADI else [dict(a) for a in aygitlar]
+    )
     acilan: list = []
     monkeypatch.setattr(air.cv2, "VideoCapture", lambda *a: acilan.append(a) or _Kapali())
 
@@ -138,8 +143,8 @@ def test_KRITIK_kamera_TAKILI_DEGILKEN_model_YUKLENMEDEN_hemen_soylenir(ortam, m
     monkeypatch.setattr(hedef.SAGLAYICILAR["sahte"], "yukle", lambda: yuklenen.append(1), raising=False)
     aygitlar[:] = _liste(HP, PUSAT)
     kk.kamera_sec(1)
-    for bagli in (False, None, True):
-        aygitlar[:] = {False: _liste(HP), None: [], True: _liste(HP, PUSAT)}[bagli]
+    for bagli, liste in ((False, _liste(HP)), (False, []), (None, OKUNAMADI), (True, _liste(HP, PUSAT))):
+        aygitlar[:] = liste
         yuklenen.clear()
         assert c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 0, "model": "sahte"}).status_code == 200
         assert _bekle(lambda: air._ai_hazirlik_active is False and air._ai_hazirlik_hata_kodu != "")
@@ -184,6 +189,13 @@ def test_KRITIK_kalibrasyon_durumu_kameranin_takili_olup_olmadigini_soyler(ortam
     aygitlar[:] = _liste(HP)
     j = c.get("/api/ai/pro/kalibrasyon").json()
     assert j["var"] is False and j["kameraBagli"] is False and acilan == []
+    for liste, bagli in (
+        ([], False),
+        (OKUNAMADI, None),
+        (_liste(PUSAT), True),
+    ):  # tek kamera çıktı · okunamadı · geri takıldı
+        aygitlar[:] = liste
+        assert c.get("/api/ai/pro/kalibrasyon").json()["kameraBagli"] is bagli, liste
 
 
 def test_KARSIT_secim_HIC_YOKKEN_kod_ve_metin_SECILMEDI_kalir(ortam):
@@ -209,7 +221,9 @@ def test_KRITIK_ayar_ucu_secili_kameranin_BUGUN_BAGLI_olup_olmadigini_ve_GUNCEL_
     aygitlar[:] = _liste(PUSAT, HP)  # takıldı, MSMF sırası değişti
     j = c.get("/api/settings/kabin-kamerasi").json()
     assert j["bagli"] is True and j["guncelIndeks"] == 0, j
-    aygitlar[:] = []  # liste okunamadı → bilinmiyor (kart eski satırı gösterir)
+    aygitlar[:] = []  # tek kameralı kabin bilgisayarında kamera çıkarıldı (YT-22): bilinmiyor değil, takılı değil
+    assert c.get("/api/settings/kabin-kamerasi").json()["bagli"] is False
+    aygitlar[:] = OKUNAMADI  # liste okunamadı → bilinmiyor (kart eski satırı gösterir)
     j = c.get("/api/settings/kabin-kamerasi").json()
     assert j["bagli"] is None and j["guncelIndeks"] is None, j
     (kok / kk.KAMERA_DOSYASI).write_text(json.dumps({"indeks": 2}), encoding="utf-8")  # KD-2 öncesi kimliksiz seçim

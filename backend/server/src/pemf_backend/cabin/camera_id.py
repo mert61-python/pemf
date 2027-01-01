@@ -5,8 +5,8 @@
 OpenCV'nin MSMF arka ucu kamera İNDEKSİNİ `MFEnumDeviceSources(SOURCE_TYPE = VIDCAP)` sırasından verir; bu sıra DEĞİŞEBİLİR (KD-1'de
 Pusat indeks 1 → 0 oldu, dahili kamera yer değiştirdi). Burada AYNI çağrı (ctypes, aynı süreç) ile her indeksin Windows ADI ve
 sembolik bağlantısı (aygıt yolu; içinde VID/PID) okunur → seçim ve kalibrasyon KİMLİĞE bağlanır, "indeks N" varsayımı yok.
-Yöntem T2B'de (`DENETIM\\t2b\\betik\\t2b_kamera.py`) gerçek donanımda doğrulandı. Windows dışı / hata → boş liste (çağıran indekse düşer
-ve bunu günlüğe yazar; kimlik bilinmeyince karşılaştırma YAPILMAZ).
+Yöntem T2B'de (`DENETIM\\t2b\\betik\\t2b_kamera.py`) gerçek donanımda doğrulandı. Windows dışı / hata → None (çağıran indekse düşer
+ve bunu günlüğe yazar; kimlik bilinmeyince karşılaştırma YAPILMAZ); hiç kamera yoksa boş liste.
 """
 
 from __future__ import annotations
@@ -30,16 +30,17 @@ def kimlik(ad: str | None, aygit_yolu: str | None) -> dict:
     return {"ad": ad, "vidpid": vidpid(aygit_yolu), "aygit_yolu": aygit_yolu}
 
 
-def msmf_kameralar() -> list[dict]:
-    """[{"indeks", "ad", "vidpid", "aygit_yolu"}] — OpenCV MSMF indeks sırası. Windows dışı / hata → [] (günlük)."""
+def msmf_kameralar() -> list[dict] | None:
+    """[{"indeks", "ad", "vidpid", "aygit_yolu"}] — OpenCV MSMF indeks sırası. Hiç kamera yoksa [] · Windows dışı / hata → None (günlük):
+    «kamera yok» ile «bilinmiyor» karışırsa tek kameralı kabin bilgisayarında çıkarılan kamera söylenemez (YT-22)."""
     if sys.platform != "win32":
-        return []
+        return None
     with _kilit:
         try:
             return _msmf_kameralar()
         except Exception:
             logger.warning("kamera kimligi: MSMF aygit listesi okunamadi", exc_info=True)
-            return []
+            return None
 
 
 def _msmf_kameralar() -> list[dict]:  # pragma: no cover — DONANIM: gerçek Media Foundation sorgusu (tezgâhta)

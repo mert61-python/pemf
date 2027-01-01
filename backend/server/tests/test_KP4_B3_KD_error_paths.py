@@ -434,8 +434,8 @@ def test_kabin_kamerasi_AYGIT_YOLU_degisince_AD_VIDPID_ile_acilir_ve_gunluge_yaz
     assert any("aygit yolu degismis" in m.getMessage() for m in caplog.records)
 
 
-def test_msmf_kamera_listesi_WINDOWS_disinda_ve_HATADA_bos_SORGU_sonucunu_aynen_doner(monkeypatch, caplog):
-    # conftest `_kamera_kimligi_kapali` modüldeki `msmf_kameralar`ı boş listeyle DEĞİŞTİRİR → sarmalayıcı, aynı kaynak dosyanın taze
+def test_msmf_kamera_listesi_WINDOWS_disinda_ve_HATADA_None_SORGU_sonucunu_aynen_doner(monkeypatch, caplog):
+    # conftest `_kamera_kimligi_kapali` modüldeki `msmf_kameralar`ı «okunamadı» (None) ile DEĞİŞTİRİR → sarmalayıcı, aynı kaynak dosyanın taze
     # bir kopyasında ölçülür (kapsam dosya adına bağlı); gerçek Media Foundation sorgusu (`_msmf_kameralar`) burada da sahte.
     import importlib.util
 
@@ -446,16 +446,18 @@ def test_msmf_kamera_listesi_WINDOWS_disinda_ve_HATADA_bos_SORGU_sonucunu_aynen_
     spec.loader.exec_module(kmk)
     monkeypatch.setattr(kmk, "_msmf_kameralar", lambda: [{"indeks": 0, "ad": "Kam"}])
     monkeypatch.setattr(sys, "platform", "linux")
-    assert kmk.msmf_kameralar() == [], "Windows dışında Media Foundation sorgulandı"
+    assert kmk.msmf_kameralar() is None, "Windows dışında Media Foundation sorgulandı"
     monkeypatch.setattr(sys, "platform", "win32")
     assert kmk.msmf_kameralar() == [{"indeks": 0, "ad": "Kam"}]
+    monkeypatch.setattr(kmk, "_msmf_kameralar", lambda: [])
+    assert kmk.msmf_kameralar() == [], "hiç kamera yok, okunamadı DEĞİL (YT-22)"
 
     def _patlar():
         raise OSError("MFEnumDeviceSources başarısız")
 
     monkeypatch.setattr(kmk, "_msmf_kameralar", _patlar)
     with caplog.at_level(logging.WARNING):
-        assert kmk.msmf_kameralar() == []
+        assert kmk.msmf_kameralar() is None
     assert any("MSMF aygit listesi okunamadi" in m.getMessage() for m in caplog.records)
 
 

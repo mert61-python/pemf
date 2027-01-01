@@ -483,12 +483,12 @@ def _oto_firmware_kapali():
 @pytest.fixture(autouse=True)
 def _kamera_kimligi_kapali():
     """KD-2: `pemf_backend.cabin.camera_id.msmf_kameralar` GERÇEK Media Foundation aygıt listesini okur (Windows) — süit makinenin kameralarına
-    bağlanmasın: varsayılan BOŞ liste (= kimlik bilinmiyor, bugünkü indeks davranışı). Kimliği ölçen kapılar kendi sahtesini kurar
+    bağlanmasın: varsayılan None (= liste okunamadı, kimlik bilinmiyor: bugünkü indeks davranışı). Kimliği ölçen kapılar kendi sahtesini kurar
     (backend/server/tests/test_KD_camera_id.py). `monkeypatch` İSTENMEZ (yukarıdaki desen)."""
     from pemf_backend.cabin import camera_id as kamera_kimligi
 
     once = kamera_kimligi.msmf_kameralar
-    kamera_kimligi.msmf_kameralar = lambda: []
+    kamera_kimligi.msmf_kameralar = lambda: None
     try:
         yield
     finally:

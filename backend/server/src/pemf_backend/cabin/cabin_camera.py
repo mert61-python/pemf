@@ -133,7 +133,7 @@ def kamera_sec(indeks) -> dict:
     kimlik = next(
         (
             {k: a.get(k) for k in ("ad", "vidpid", "aygit_yolu")}
-            for a in kamera_kimligi.msmf_kameralar()
+            for a in kamera_kimligi.msmf_kameralar() or []
             if a.get("indeks") == i
         ),
         None,
@@ -331,9 +331,9 @@ def acilacak_indeks(secim: dict) -> int:
     if not k:
         return int(secim["indeks"])
     aygitlar = kamera_kimligi.msmf_kameralar()
-    if not aygitlar:
+    if not aygitlar:  # okunamadı ya da hiç kamera yok: saklı indeks denenir, açılamazsa çağıran söyler
         logging.getLogger(__name__).warning(
-            "kabin kamerasi: aygit listesi okunamadi — sakli indeks %s kullaniliyor", secim["indeks"]
+            "kabin kamerasi: aygit listesi bos ya da okunamadi — sakli indeks %s kullaniliyor", secim["indeks"]
         )
         return int(secim["indeks"])
     indeks, yol = kamera_kimligi.esle(k, aygitlar)
@@ -363,13 +363,13 @@ def secili_takili_mi() -> bool | None:
 
 def secim_baglanti(secim: dict | None) -> dict:
     """AP-23: seçili kameranın BUGÜN bağlı olup olmadığı — kamera AÇILMAZ (yalnız MSMF aygıt listesi; `acilacak_indeks`le aynı eşleme).
-    `bagli`: True / False (liste okundu, kimlik yok) / None (kimliksiz eski seçim, ortam değişkeni ya da liste okunamadı → bilinmiyor);
+    `bagli`: True / False (liste okundu, kimlik yok; hiç kamera yoksa da) / None (kimliksiz eski seçim, ortam değişkeni ya da liste okunamadı → bilinmiyor);
     `guncelIndeks`: kimliğin bugünkü MSMF indeksi (sıra değiştiyse saklı indeksten farklı) ya da None."""
     from pemf_backend.cabin import camera_id as kamera_kimligi
 
     k = (secim or {}).get("kimlik")
-    aygitlar = kamera_kimligi.msmf_kameralar() if k else []
-    if not aygitlar:
+    aygitlar = kamera_kimligi.msmf_kameralar() if k else None
+    if aygitlar is None:
         return {"bagli": None, "guncelIndeks": None}
     indeks, _yol = kamera_kimligi.esle(k, aygitlar)
     return {"bagli": indeks is not None, "guncelIndeks": None if indeks is None else int(indeks)}
@@ -773,7 +773,7 @@ def _kameralari_tara(cv2=None, sayi: int = TARAMA_INDEKS_SAYISI) -> list[dict]:
         import cv2
     from pemf_backend.cabin import camera_id as kamera_kimligi
 
-    adlar = {a["indeks"]: a for a in kamera_kimligi.msmf_kameralar()}
+    adlar = {a["indeks"]: a for a in kamera_kimligi.msmf_kameralar() or []}
     sonuc: list[dict] = []
     for i in range(max(0, int(sayi))):
         cap = cv2.VideoCapture(i)
