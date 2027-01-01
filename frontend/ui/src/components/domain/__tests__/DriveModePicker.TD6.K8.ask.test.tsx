@@ -34,7 +34,7 @@ const bobinler = (): CoilStatus[] =>
   }));
 
 const ciz = () => render(<DriveModePicker coils={bobinler()} stmConnected />);
-const K8 = "Tek yönlü sürüş bobinde DC bileşen oluşturur ve alan değerlerini değiştirir. Emin misiniz?";
+const K8 = "Tek yönlü sürüşte alan hep aynı yönde kalır ve ölçülen alan değerleri değişir. Geçilsin mi?"; // Y859
 
 beforeEach(() => {
   mockApiPost.mockReset().mockResolvedValue({ status: "success" });

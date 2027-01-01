@@ -308,7 +308,7 @@
    "anahtar": "kontrol.surus.tekYonluMetni",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/components/domain/DriveModePicker.tsx",
-   "aciklama": "tek yönlü sürüş DC bileşen oluşturur — onay gövdesi"
+   "aciklama": "tek yönlü sürüşte alan aynı yönde kalır — onay gövdesi"
   },
   {
    "yuzey": "arayuz",
