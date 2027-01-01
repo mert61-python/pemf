@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -11,6 +13,7 @@ import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.uimanager.DisplayMetricsHolder
+import com.swmansion.rnscreens.Screen
 
 import expo.modules.ReactActivityDelegateWrapper
 
@@ -29,7 +32,8 @@ class MainActivity : ReactActivity() {
    *
    * Ekran YOĞUNLUĞU değişince (Ekran yakınlaştırma, katlanan telefon) pencerenin piksel boyu aynı kalır, kök görünüm kendiliğinden yeniden ölçülmez:
    * yerleşim eski ende kalır, sağdaki simgeler ve alt sekmeler ekran dışına taşardı (YT-21). Ölçüler tazelenir ve kök bir kez yeniden ölçülür; JavaScript
-   * yeni boyu o yerleşimden öğrenir. Uygulama yeniden başlamaz. `post`: Expo `super` çağrısını kilitli bir eşyordamda sürdürür, bizimki ondan sonra koşar.
+   * yeni boyu o yerleşimden öğrenir; gezgin sayfalarının saklı boyu ayrıca tazelenir (`refreshScreens`). Uygulama yeniden başlamaz.
+   * `post`: Expo `super` çağrısını kilitli bir eşyordamda sürdürür, bizimki ondan sonra koşar.
    */
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
@@ -38,7 +42,18 @@ class MainActivity : ReactActivity() {
     root.post {
       DisplayMetricsHolder.initDisplayMetrics(this)
       root.requestLayout()
+      refreshScreens(root)
     }
+  }
+
+  /**
+   * `react-native-screens` sayfayı, yoğunluktan bağımsız birimle yazdığı boyda sabitler ve bu boyu yalnız PİKSEL boyu değişince yeniler. Yoğunluk tek
+   * başına değişince sayfa eski boyda kalırdı (gerçek telefon 01-01: 720 piksellik ekranın %53'ü). Kütüphanenin kendi yolu çağrılır; boy aynıysa bir şey
+   * yapmaz.
+   */
+  private fun refreshScreens(view: View) {
+    if (view is Screen && view.width > 0) view.updateState(view.width, view.height, view.top)
+    if (view is ViewGroup) for (i in 0 until view.childCount) refreshScreens(view.getChildAt(i))
   }
 
   /** Olay tüketilmez, değiştirilmez (`OtherFingers`). */

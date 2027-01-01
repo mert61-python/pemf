@@ -87,6 +87,24 @@ def test_KRITIK_yogunluk_degisince_kok_gorunum_yeniden_OLCULUR():
     assert "import com.facebook.react.uimanager.DisplayMetricsHolder" in kaynak
 
 
+def test_KRITIK_yogunluk_degisince_gezgin_SAYFASININ_sakli_boyu_tazelenir():
+    """YT-21 ikinci yarı (gerçek telefon 01-01, 720 x 1280 / 320): kök doğru ölçülse de `react-native-screens` sayfası eski boyda kalıyordu, çünkü
+    boyunu yalnız piksel değişince yazıyor. Kök yeniden ölçüldükten sonra, aynı kuyrukta, ağaçtaki HER sayfa kendi boyunu yeniden yazar."""
+    kuyruk = re.search(r"root\.post \{(.*?)\n    \}", _degisiklik_govdesi(), re.S)
+    assert kuyruk and "refreshScreens(root)" in kuyruk.group(1), "sayfalar kuyrukta tazelenmiyor"
+    assert kuyruk.group(1).find("root.requestLayout()") < kuyruk.group(1).find("refreshScreens(root)")
+    kaynak = _ETKINLIK.read_text(encoding="utf-8")
+    assert "import com.swmansion.rnscreens.Screen" in kaynak
+    govde = re.search(r"private fun refreshScreens\(view: View\) \{(.*?)\n  \}", kaynak, re.S)
+    assert govde, "refreshScreens yok"
+    assert re.search(
+        r"view is Screen && view\.width > 0\) view\.updateState\(view\.width, view\.height, view\.top\)", govde.group(1)
+    )
+    assert re.search(r"0 until view\.childCount\) refreshScreens\(view\.getChildAt\(i\)\)", govde.group(1)), (
+        "alt görünümlere inilmiyor"
+    )
+
+
 def test_KRITIK_ana_etkinlik_degisiklikte_KENDINI_yeniden_YARATMAZ():
     """`onConfigurationChanged` içinde `recreate()` / `finish()` olursa `configChanges` boşa çıkar (aynı belirti)."""
     kaynak = _ETKINLIK.read_text(encoding="utf-8")
