@@ -73,10 +73,10 @@ export function watchStopsBehindWindows(): () => void {
     from = e.target as Element;
     if (from.closest(WINDOW) && startedOnCard(from, document.body)) onCard = { el: from, at: spotOf(e) };
   };
-  // Fare inerken duran menü kalkarken sökülmüşse (`ActionMenu`) tarayıcı hiç `click` üretmez: beklenir, gelmezse basılır. Farenin `click`i geç
+  // Fare inerken duran menü kalkarken sökülmüşse (`ActionMenu`) tarayıcı hiç `click` üretmez: beklenir, gelmezse basılır (yalnız sol tuş). Farenin `click`i geç
   // gelmez, yutucu kurulmaz: hemen ardından gelen ikinci basış kaybolmasın. Parmağınkini aşağıdaki dokunma olayları izler.
   const onPointerUp = (e: PointerEvent) => {
-    const stop = e.pointerType === "touch" || !from || second(spotOf(e)) ? null : missedStop(from, from, spotOf(e));
+    const stop = e.pointerType === "touch" || e.button !== 0 || !from || second(spotOf(e)) ? null : missedStop(from, from, spotOf(e));
     if (stop) awaitClick(spotOf(e), () => press(stop), () => {});
   };
   // `body`de: `awaitClick` belgeyi daha önce dinler, tıklamadan önceki sayıyı o an alır.
