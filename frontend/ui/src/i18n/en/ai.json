@@ -252,23 +252,6 @@
     "oranOdak": "Target / surroundings = {{oran}} (concentrated on the target)",
     "oranOdakYok": "Target / surroundings = {{oran}} (no focus)"
   },
-  "goruntuUyarisi": {
-    "control_cancer_missed": "The dyed control well was not classified as cancer; do not use this plate's result.",
-    "control_healthy_flagged": "A healthy control well was marked as cancer; do not use this plate's result.",
-    "ecc_failed": "The plate grid could not be finely aligned; check the light and focus and retake it.",
-    "few_candidates": "The wells could not be verified well enough; retake it close up, straight on and in good light.",
-    "kuyu_araligi_sapti": "The well spacing was measured different from expected; place the plate flat on the glass base.",
-    "kuyu_skor_esigi": "No medium was visible in some wells; they were not counted as wells.",
-    "layout_mismatch": "The tumor layout does not match the expected phantom; do not use the result.",
-    "low_contrast_fallback": "The image contrast is low; check the result by eye.",
-    "low_resolution": "The image resolution is low; move closer and retake it.",
-    "marker_upside_down": "The cabin marker appears to be upside down; turn it so that its top edge faces the ceiling.",
-    "no_scale": "The image has no scale; positions are given in pixels, not millimeters.",
-    "oblique_view": "The camera was not perpendicular to the sample; retake it from directly above.",
-    "plate_cropped": "Part of the plate is outside the image; include the whole plate and retake it.",
-    "ring_oblique": "The green coil ring looks tilted; hold the camera directly above and retake it.",
-    "ring_partial": "Most of the green coil ring is outside the image; include the ring and retake it."
-  },
   "etiket": {
     "E_avg": "Average EM field",
     "E_cancer": "Cancer EM field",
@@ -635,6 +618,23 @@
     "yuzAgrisi": {
       "altBaslik": "Measures the pain-expression points on the face (ears, eyes, whiskers …)."
     }
+  },
+  "goruntuUyarisi": {
+    "control_cancer_missed": "The dyed control well was not classified as cancer; do not use this plate's result.",
+    "control_healthy_flagged": "A healthy control well was marked as cancer; do not use this plate's result.",
+    "ecc_failed": "The plate grid could not be finely aligned; check the light and focus and retake it.",
+    "few_candidates": "The wells could not be verified well enough; retake it close up, straight on and in good light.",
+    "kuyu_araligi_sapti": "The well spacing was measured different from expected; place the plate flat on the glass base.",
+    "kuyu_skor_esigi": "No medium was visible in some wells; they were not counted as wells.",
+    "layout_mismatch": "The tumor layout does not match the expected phantom; do not use the result.",
+    "low_contrast_fallback": "The image contrast is low; check the result by eye.",
+    "low_resolution": "The image resolution is low; move closer and retake it.",
+    "marker_upside_down": "The cabin marker appears to be upside down; turn it so that its top edge faces the ceiling.",
+    "no_scale": "The image has no scale; positions are given in pixels, not millimeters.",
+    "oblique_view": "The camera was not perpendicular to the sample; retake it from directly above.",
+    "plate_cropped": "Part of the plate is outside the image; include the whole plate and retake it.",
+    "ring_oblique": "The green coil ring looks tilted; hold the camera directly above and retake it.",
+    "ring_partial": "Most of the green coil ring is outside the image; include the ring and retake it."
   },
   "hastalik": {
     "aciklama": {
