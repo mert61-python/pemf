@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import date, datetime
 from types import SimpleNamespace
@@ -25,6 +26,7 @@ _KOSUL_ADLARI = (
     run_conditions.KAYMA,
     run_conditions.TOHUM,
     run_conditions.YUK,
+    run_conditions.GECICI,
     "TZ",
     "NODE_OPTIONS",
 )
@@ -32,6 +34,7 @@ _CONFTEST = f"""
 import sys
 sys.path[:0] = {cocuk_yollari()!r}
 from pemf_testkit import run_conditions
+run_conditions.geciciyi_kur()
 run_conditions.saati_kur()
 def pytest_configure(config):
     run_conditions.kur(config)
@@ -49,6 +52,8 @@ def test_gece_yarisi():
     once = date.today(); time.sleep(0.6); assert date.today() == once
 def test_yerel_saat():
     assert datetime.fromtimestamp(0).hour == 0
+def test_yol_sade(tmp_path):
+    assert {run_conditions.KULLANICI!r} not in str(tmp_path)
 def test_sira_1(): GORULEN.append(1)
 def test_sira_2(): assert GORULEN == [1]
 """
@@ -66,7 +71,14 @@ class _Test:
 
 def _ortam(**kosul: str) -> dict:
     """Dış koşunun koşulu iç koşuya geçmez; saat dilimi verilmediyse UTC."""
-    return {**{k: v for k, v in os.environ.items() if k not in _KOSUL_ADLARI}, "TZ": "UTC0", **kosul}
+    gecici = tempfile.gettempdir().partition(run_conditions.KULLANICI)[0]
+    return {
+        **{k: v for k, v in os.environ.items() if k not in _KOSUL_ADLARI},
+        "TZ": "UTC0",
+        "TEMP": gecici,
+        "TMP": gecici,
+        **kosul,
+    }
 
 
 def _kos(tmp_path, **kosul: str) -> tuple[set[str], str]:
@@ -83,7 +95,7 @@ def _kos(tmp_path, **kosul: str) -> tuple[set[str], str]:
         cwd=tmp_path,
         timeout=120,
     )
-    assert "5 passed" in s.stdout or " failed" in s.stdout, s.stdout + s.stderr
+    assert "6 passed" in s.stdout or " failed" in s.stdout, s.stdout + s.stderr
     return {r.split("::")[1].split(" ")[0] for r in s.stdout.splitlines() if r.startswith("FAILED")}, s.stdout
 
 
@@ -99,9 +111,10 @@ def test_KRITIK_kosulsuz_kosuda_orneklerin_hepsi_yesil(tmp_path):
         ({"TESTKIT_CLOCK": "+800d"}, {"test_gun_sabit_yazilmis"}),
         ({"TESTKIT_CLOCK": "BUGÜNT23:59:59.7@test"}, {"test_gece_yarisi"}),
         ({"TZ": "KIR-14"}, {"test_yerel_saat"}),
-        ({"TESTKIT_SEED": "2"}, {"test_sira_2"}),
+        ({"TESTKIT_SEED": "5"}, {"test_sira_2"}),
+        ({"TESTKIT_TEMP": "1"}, {"test_yol_sade"}),
     ],
-    ids=["gun", "gece-yarisi", "saat-dilimi", "sira"],
+    ids=["gun", "gece-yarisi", "saat-dilimi", "sira", "gecici-klasor"],
 )
 def test_KRITIK_her_kosul_kendi_bozuk_ornegini_kirmizi_yapar(tmp_path, kosul, beklenen):
     kosul = {ad: deger.replace("BUGÜN", date.today().isoformat()) for ad, deger in kosul.items()}

@@ -14,6 +14,7 @@ import pytest
 
 from pemf_testkit import run_conditions
 
+run_conditions.geciciyi_kur()
 run_conditions.saati_kur()  # ürün ve testler içe aktarılmadan ÖNCE; yalnız TESTKIT_CLOCK verildiyse
 
 # Import yolları (depo kökü, `backend/server/src/pemf_backend`, testkit, araç dizinleri) burada DEĞİL: pyproject `pythonpath` (C7).
@@ -42,6 +43,12 @@ if sys.platform == "win32":
         _ORJ_TESTCLIENT_INIT(self, *args, **kwargs)
 
     _starlette_tc.TestClient.__init__ = _testclient_selector_init
+
+
+# TS (Y847): her xdist işçisi torch'u makinenin BÜTÜN çekirdekleriyle açar; dolu makinede birbirini bekleyen iş parçacıkları çekirdeği boşa döndürür ve
+# 1 saniyelik ısı haritası testi 4 dakika sürüyordu (koşu 53062189936). Çekirdekler işçilere bölünür (torch yüklenmeden ÖNCE).
+if _isci_sayisi := int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "0")):
+    os.environ.setdefault("OMP_NUM_THREADS", str(max(1, (os.cpu_count() or 1) // _isci_sayisi)))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

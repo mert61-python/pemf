@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""Süiti başka koşullarda koşturan düzenek: başka gün, başka sıra, dolu işlemci. Ortam değişkeniyle açılır, varsayılan KAPALI.
+"""Süiti başka koşullarda koşturan düzenek: başka gün, başka sıra, dolu işlemci, başka kullanıcı adı. Ortam değişkeniyle açılır, varsayılan KAPALI.
 
     TESTKIT_CLOCK   "+366d" / "-2h" / "2028-02-29T10:00:00" (koşu o anda başlar) · sonuna "@test": her İKİNCİ test o anda, öteki 10 sn önce başlar
                     ("2027-12-31T23:59:59.7@test" → gövdenin ortasında gece yarısı olur)
     TESTKIT_SEED    tam sayı: dosyaların, sınıfların ve testlerin sırası bu tohumla karışır (aynı tohum = aynı sıra)
     TESTKIT_LOAD    tam sayı: koşu boyunca bu kadar süreç bir çekirdeği doldurur · YALNIZ GitHub'da (paylaşılan bilgisayarı kilitler)
+    TESTKIT_TEMP    "1": geçici klasörün yolu uzun, boşluklu ve Türkçe harfli olur (adı «Çağrı Işık Öztürkoğlu» olan kullanıcının bilgisayarı)
     TZ              Windows'ta POSIX yazımı: "UTC0", "NYC5EDT", "KIR-14" (C kitaplığı okur); arayüzde "America/New_York"
 
 Kırmızı koşunun sonunda aynı koşulu yineleyen satır yazılır. Arayüz eşi: `tools/testkit/js/clockShift.cjs`.
@@ -17,14 +18,18 @@ from __future__ import annotations
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
 SAAT, KAYMA, TOHUM, YUK = "TESTKIT_CLOCK", "TESTKIT_CLOCK_DELTA", "TESTKIT_SEED", "TESTKIT_LOAD"
+GECICI, KULLANICI = "TESTKIT_TEMP", "Çağrı Işık Öztürkoğlu"
 _BIRIM_SN = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 _YAKICI = (
     "import os, sys, threading\n"
@@ -56,6 +61,14 @@ def saati_kur() -> None:
     clock_shift.kaydir(float(os.environ[KAYMA]))
 
 
+def geciciyi_kur() -> None:
+    """Eklenti yüklenirken, üründen ÖNCE. Klasörü ana süreç kurar; xdist işçileri ve alt süreçler ortamdan alır."""
+    if os.environ.get(GECICI) and KULLANICI not in tempfile.gettempdir():
+        klasor = Path(tempfile.gettempdir()) / KULLANICI / "AppData" / "Yerel" / "Geçici dosyalar"
+        klasor.mkdir(parents=True, exist_ok=True)
+        os.environ["TEMP"] = os.environ["TMP"] = tempfile.tempdir = str(klasor)
+
+
 def karistir(testler: list, tohum: int) -> list:
     """Dosyalar, dosyadaki sınıflar, sınıftaki testler ayrı ayrı karışır: bir dosyanın testleri bitişik kalır (modül fikstürü bir kez kurulur).
     `dosya_sirasi` işaretli dosya kendi içinde karışmaz: bir testi, öncekinin iz bırakmadığını ölçer."""
@@ -84,11 +97,12 @@ class Kosullar:
         self._kayma = float(os.environ.get(KAYMA) or 0)
         self._tohum = (isci_girdisi or {}).get(TOHUM) or os.environ.pop(TOHUM, "")
         self._yuk = os.environ.pop(YUK, "")
+        self._gecici = os.environ.get(GECICI, "")
         if self._yuk and os.environ.get("GITHUB_ACTIONS") != "true":
             raise pytest.UsageError(
                 f"{YUK} yalnız GitHub'da açılır: bu bilgisayarda bütün çekirdekleri doldurup öteki işleri durdurur."
             )
-        acik = {SAAT: self._saat, TOHUM: self._tohum, YUK: self._yuk, "TZ": os.environ.get("TZ")}
+        acik = {SAAT: self._saat, TOHUM: self._tohum, YUK: self._yuk, GECICI: self._gecici, "TZ": os.environ.get("TZ")}
         self.ortam = " ".join(f"{ad}={deger}" for ad, deger in acik.items() if deger)
 
     @pytest.hookimpl(optionalhook=True)
@@ -109,6 +123,8 @@ class Kosullar:
         for y in self._yakicilar:
             y.kill()
             y.wait()
+        if self._gecici and not self._isci:
+            shutil.rmtree(Path(tempfile.gettempdir()).parents[2], ignore_errors=True)
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, items):
@@ -141,5 +157,5 @@ class Kosullar:
 
 def kur(config) -> None:
     girdi = getattr(config, "workerinput", None)
-    if any(os.environ.get(ad) for ad in (SAAT, TOHUM, YUK)) or (girdi or {}).get(TOHUM):
+    if any(os.environ.get(ad) for ad in (SAAT, TOHUM, YUK, GECICI)) or (girdi or {}).get(TOHUM):
         config.pluginmanager.register(Kosullar(girdi), "testkit-kosullar")

@@ -22,7 +22,7 @@ OLAGAN_ARAYUZ = "TESTKIT_CLOCK=+366d TZ=NYC5EDT"
 #: Windows'un C kitaplığı POSIX yazımını, node bölge adını okur.
 DILIMLER = {"UTC0": "UTC", "NYC5EDT": "America/New_York", "KIR-14": "Pacific/Kiritimati", "TRT-3": "Europe/Istanbul"}
 _KOSUL = re.compile(
-    r"TESTKIT_CLOCK=[\d:.TdhmsT+-]+(@test)?|TESTKIT_(SEED|LOAD)=\d+|TZ=[\w/+-]+|LC_ALL=[\w.-]+|PYTEST_XDIST_AUTO_NUM_WORKERS=\d+"
+    r"TESTKIT_CLOCK=[\d:.TdhmsT+-]+(@test)?|TESTKIT_(SEED|LOAD)=\d+|TESTKIT_TEMP=1|TZ=[\w/+-]+|LC_ALL=[\w.-]+|PYTEST_XDIST_AUTO_NUM_WORKERS=\d+"
 )
 
 
