@@ -105,7 +105,7 @@ export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false,
     const name = <Text style={[s.value, s.name]}>{t("kontrol.bobin.baslik", { id: c.id })}</Text>;
     if (!wide) {
       const details = c.running
-        ? [frequency(c), phase(c), applied(c), showField ? field(c) : null, fieldNote(c)]
+        ? [frequency(c), `${t("kontrol.bobin.duty")} ${percent(c.dutyCycle, 0)}`, phase(c), applied(c), showField ? field(c) : null, fieldNote(c)]
         : [c.connected ? null : sync(c), field(c) === "—" ? null : field(c), fieldNote(c)];
       const line = details.filter(Boolean).join(" · ");
       return (
@@ -115,8 +115,8 @@ export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false,
             {line ? <Text style={s.extra}>{line}</Text> : null}
           </View>
           {statusCell(c)}
-          {c.running ? cell(percent(c.dutyCycle, 0), s.narrowDuty) : null}
-          {cell(temperature(c), s.narrowTemperature)}
+          {/* Dar tabloda sütun başlığı yok: adsız "%20" ve "—" ne olduğu anlaşılmadan duruyordu. Ölçülen sıcaklık birimiyle yazar. */}
+          {temperature(c) === "—" ? null : cell(temperature(c), s.narrowTemperature)}
         </View>
       );
     }
@@ -187,6 +187,5 @@ const createStyles = (d: Design) =>
     missing: { color: colors.warn },
     narrowRow: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min, paddingVertical: d.space.xs, paddingHorizontal: d.layout.pad },
     narrowName: { flex: 1, minWidth: 0 },
-    narrowDuty: { minWidth: d.space.xxl },
     narrowTemperature: { minWidth: d.space.xxl * 2 },
   });
