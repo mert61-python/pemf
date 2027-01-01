@@ -65,7 +65,7 @@ import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
-import { pause } from "./controlScreenKit";
+import { pause, textOf } from "./controlScreenKit";
 
 const WIDE = { width: 1440, height: 900, scale: 1, fontScale: 1 };
 const PHONE = { width: 390, height: 844, scale: 1, fontScale: 1 };
@@ -125,6 +125,21 @@ describe("Sekmeler ve altındaki ilk içerik", () => {
     const u = await open();
     expect(u.getByText("Seans Hedefi")).toBeTruthy();
     expect(u.queryByLabelText("Seans Hedefi")).toBeNull();
+  });
+
+  it.each([
+    ["researcher", "Deney Hedefi", "Otomatik Deneyi Başlat", "Önce deney hedefini seçin.", /seans/i],
+    ["veterinarian", "Seans Hedefi", "Otomatik Seansı Başlat", "Önce seans hedefini seçin.", /deney/i],
+  ])("KRİTİK (Y861 · %s): ekran kendi işini profilin sözüyle anlatır; öteki profilin sözü hiçbir sekmede yok", async (mode, goal, start, reason, other) => {
+    mockMode = mode;
+    mockHasta = { id: "h0", name: "Pamuk" };
+    windowSize(WIDE);
+    const u = await open();
+    await press(u, "kontrol-sekme-automatic");
+    expect([u.getByText(goal), u.getByText(start), u.getByText(reason)]).toHaveLength(3);
+    expect(u.queryAllByText(other).map(textOf)).toEqual([]);
+    await press(u, "kontrol-sekme-manual");
+    expect(u.queryAllByText(other).map(textOf)).toEqual([]);
   });
 });
 
@@ -229,7 +244,7 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
   });
 
   it.each([
-    ["researcher", "Önce örnek ve seans hedefi seçin.", "Önce örnek seçin."],
+    ["researcher", "Önce örnek ve deney hedefi seçin.", "Önce örnek seçin."],
     ["pet_owner", "Önce hayvanınızı ve seans hedefini seçin.", "Önce hayvanınızı seçin."],
   ])("%s profilinin kendi sözcüğüyle", async (mode, both, one) => {
     mockMode = mode;

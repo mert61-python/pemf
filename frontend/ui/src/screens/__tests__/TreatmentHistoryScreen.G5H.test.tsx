@@ -115,7 +115,7 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     dolu.unmount();
     const arastirma = await ekran([], ARASTIRMA);
     expect(arastirma.queryByTestId("gecmis-bos-kontrol")).not.toBeNull(); // sahip kararı 2026-08-06: araştırma Kontrol'e girer
-    expect(arastirma.queryByText(i18n.t("kabuk.menu.deney"))).not.toBeNull(); // araştırma menüsündeki ad: "Deney (AI Pro)"
+    expect(arastirma.queryByText(i18n.t("kabuk.menu.deney"))).not.toBeNull(); // araştırma menüsündeki ad: "Deney"
     arastirma.unmount();
     const bos = await ekran([], SAHIP);
     expect(bos.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();

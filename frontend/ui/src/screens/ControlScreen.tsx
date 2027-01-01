@@ -198,9 +198,10 @@ export function ControlScreen() {
   // AP-B1 (S-AP.1): son sekme Kontrol belleğinden — AI Pro seansı sürerken Sensörler'e gidip dönen kullanıcı AI Pro sekmesine döner
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
   // UX-005: bellek varken (uygulama) ilk açılış "Hazır ayar (literatür)" — son kullanılan sekme AYNEN geri gelir; sağlayıcısız eski çizimler Manuel.
-  // DA-12 (INC-M-3 (1)): araştırmada menü adı "Deney (AI Pro)" → ilk açılış AI Pro. Belleğe yalnız SEÇİLEN sekme yazılır: varsayılan yazılsaydı
+  // DA-12 (INC-M-3 (1)): araştırmada menü adı "Deney" → ilk açılış AI Pro. Belleğe yalnız SEÇİLEN sekme yazılır: varsayılan yazılsaydı
   // veteriner profilinde açılan "Hazır ayar", araştırmaya geçince seçilmiş sekme sanılırdı.
   const { userMode } = useUserMode();
+  const deney = userMode === "researcher"; // Y861: araştırmada bu ekranın işi «deney», seans değil
   /** DS-07: seans kaydına yazılacak ad (hayvan sahibinde boş) — Başlat'ın yanında yazar, seansla ve AI Pro onayıyla gider. */
   const seansiYapan = sessionPerson(userMode, session?.profile, etkinHekim);
   // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfiles.MODELLER_PROFILE_GORE`
@@ -350,7 +351,7 @@ export function ControlScreen() {
   const [kartSuresi, setKartSuresi] = useState(masterDk ?? 20);
   if (masterDk !== null && masterDk !== kartSuresi) setKartSuresi(masterDk);
   /** Başlamayan seansın nedeni pencerede de yazar: kutu, basılan düğmeden uzakta kalmış olabilir. */
-  const baslatmaUyar = (neden: string, sonuc = t("kontrol.ekran.seansBaslamadi")) =>
+  const baslatmaUyar = (neden: string, sonuc = (deney ? t("kontrol.ekran.seansBaslamadiArastirma") : t("kontrol.ekran.seansBaslamadi"))) =>
     platformAlert(t("kontrol.ekran.gecersizDeger"), `${neden} ${sonuc}`);
 
   /** BG67: başlatma olmadı — cihaz kilitliyse pencere kilidin nedenini ve ne yapılacağını yazar, değilse sunucunun gerekçesini. */
@@ -542,7 +543,7 @@ export function ControlScreen() {
     setBaslatilanAd(patientName);
     // INC-B-46 (4): yanıt beklenirken ekrandan çıkıldıysa seansın başladığını bu ekran görmez → "yüklendi — BAŞLAMADI" bellekten burada silinir.
     kontrolHafizasinaYaz(kontrolHafizasi, "yuklenenAyar", null);
-    const message = t("kontrol.ekran.seansBasladi", { ad: patientName, dk });
+    const message = (deney ? t("kontrol.ekran.seansBasladiArastirma", { ad: patientName, dk }) : t("kontrol.ekran.seansBasladi", { ad: patientName, dk }));
     // GK6 YENİ-9: telefonda ileti seans kartındaki Durdur / ACİL DURDUR'un üstüne biniyordu. Kart ekrandayken başladığını o gösterir, ileti
     // yalnız ekran okuyucuya söylenir. Yanıt beklenirken ekrandan çıkıldıysa kart görünmez → ileti öteki ekranda çizilir.
     if (design.phone && !closed.current) announce(message);
@@ -568,12 +569,12 @@ export function ControlScreen() {
   const middleStop = useMiddleStopNeeded(isActive && !time.frozen && donanimBelirsiz !== true && !stopUnconfirmed);
   // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = coilsStopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : seansBayat
-    ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
-    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
+    ? (seansHastaAdi && !baglantiYok ? (deney ? t("kontrol.ekran.seansSuruyorBayatArastirma", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen })) : (deney ? t("kontrol.ekran.seansSuruyorBayatAdsizArastirma") : t("kontrol.ekran.seansSuruyorBayatAdsiz")))
+    : (seansHastaAdi ? (deney ? t("kontrol.ekran.seansSuruyorArastirma", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen })) : (deney ? t("kontrol.ekran.seansSuruyorAdsizArastirma") : t("kontrol.ekran.seansSuruyorAdsiz")));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <Notice tone={seansBayat && !coilsStopped ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
       action={durdurlu ? (
-        <Button variant="dangerOutline" stops icon={<StopSquare />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
+        <Button variant="dangerOutline" stops icon={<StopSquare />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : (deney ? t("kontrol.ekran.seansiDurdurArastirma") : t("kontrol.ekran.seansiDurdur"))}
           accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
       ) : undefined} />
   ) : null);
@@ -606,7 +607,7 @@ export function ControlScreen() {
       operatorEmail: operatorEmail,
       operatorName: seansiYapan,
     });
-    if (!ok) await baslamadiUyar(t("kontrol.ekran.seansBaslatilamadi"));
+    if (!ok) await baslamadiUyar((deney ? t("kontrol.ekran.seansBaslatilamadiArastirma") : t("kontrol.ekran.seansBaslatilamadi")));
     else basladiIletisi(p.duration);
   };
 
@@ -703,7 +704,7 @@ export function ControlScreen() {
       operatorEmail: operatorEmail,
       operatorName: seansiYapan,
     });
-    if (!ok) await baslamadiUyar(t("kontrol.ekran.manuelBaslatilamadi"));
+    if (!ok) await baslamadiUyar((deney ? t("kontrol.ekran.manuelBaslatilamadiArastirma") : t("kontrol.ekran.manuelBaslatilamadi")));
     else basladiIletisi(dk);
   };
   const handleStartToplu = () => handleStart("toplu");
@@ -750,12 +751,17 @@ export function ControlScreen() {
     const durmusEki = durmuslar.length === 0
       ? ""
       : isActive
-        ? t("kontrol.ekran.durmusBobinSeansta", {
+        ? (deney ? t("kontrol.ekran.durmusBobinSeanstaArastirma", {
           bobinler: durmuslar.join(", "),
           uygula: t("kontrol.ekran.parametreleriUygula"),
           durdur: t("kontrol.panel.durdur"),
           baslat: uygulaKaynagi === "toplu" ? t("kontrol.ekran.topluBaslat") : t("kontrol.ekran.bobinAyarlariylaBaslat"),
-        })
+        }) : t("kontrol.ekran.durmusBobinSeansta", {
+          bobinler: durmuslar.join(", "),
+          uygula: t("kontrol.ekran.parametreleriUygula"),
+          durdur: t("kontrol.panel.durdur"),
+          baslat: uygulaKaynagi === "toplu" ? t("kontrol.ekran.topluBaslat") : t("kontrol.ekran.bobinAyarlariylaBaslat"),
+        }))
         : t("kontrol.ekran.durmusBobinSeansDisi", {
           bobinler: durmuslar.join(", "),
           uygula: t("kontrol.ekran.parametreleriUygula"),
@@ -1086,7 +1092,7 @@ export function ControlScreen() {
     // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır, hangi bobinlerin farklı olduğu iletiye girmez (ikisinin tamamı satırda).
     const harfler = Array.from(s.ad);
     const kisa = { ad: harfler.length > ILETI_AD_SINIRI ? `${harfler.slice(0, ILETI_AD_SINIRI - 1).join("")}…` : s.ad, dugme: baslatDugmesi(s) };
-    emitToast(kipFarki(s).length > 0 ? t("kontrol.sablon.iletiKipFarkli", kisa) : t("kontrol.sablon.iletiYuklendi", kisa), "info");
+    emitToast(kipFarki(s).length > 0 ? (deney ? t("kontrol.sablon.iletiKipFarkliArastirma", kisa) : t("kontrol.sablon.iletiKipFarkli", kisa)) : (deney ? t("kontrol.sablon.iletiYuklendiArastirma", kisa) : t("kontrol.sablon.iletiYuklendi", kisa)), "info");
   };
   const kayitliAyarlar = useSavedSettings(etkinModul === null && activeTab === "sablon", {
     manuel: sablonGirdisi, kartlariAl: () => ({ ...panelDegerleriRef.current }), seansSuruyor: isActive, baglantiYok, onYukle: (s) => sablonYuklendi(s), research: userMode === "researcher",
@@ -1148,7 +1154,7 @@ export function ControlScreen() {
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
-    <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+    <LockReason text={deney ? t("kontrol.ekran.onceBaglaninArastirma") : t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
   ) : kilitMetni ? (
     <LockReason text={kilitMetni} testID="kontrol-once-kilit" />
   ) : kartYok ? (
@@ -1158,7 +1164,7 @@ export function ControlScreen() {
   const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (
     <LockReason text={hastaNedeni(t, userMode, hedefYok && !yanYana)} onPress={() => setHastaIstendi(true)} testID="kontrol-once-hasta" />
   ) : autoLoading || !dozBos ? null : (
-    <LockReason text={hedefYok ? (yanYana ? t("kontrol.ekran.onceHedef") : t("kontrol.ekran.onceHedefSecin")) /* yan yanayken açıklaması kutuların altında yazar */ : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
+    <LockReason text={hedefYok ? (yanYana ? (deney ? t("kontrol.ekran.onceHedefArastirma") : t("kontrol.ekran.onceHedef")) : (deney ? t("kontrol.ekran.onceHedefSecinArastirma") : t("kontrol.ekran.onceHedefSecin"))) /* yan yanayken açıklaması kutuların altında yazar */ : (deney ? t("kontrol.ekran.bosAlanlariDoldurunArastirma") : t("kontrol.ekran.bosAlanlariDoldurun"))} testID="kontrol-once-hedef" />
   ));
 
   const bobinKutulari = (
@@ -1173,7 +1179,7 @@ export function ControlScreen() {
 
   // ── Hazır ayar ──
   const hedefler = (
-    <View style={styles.wrap} accessibilityLabel={design.phone ? t("kontrol.ekran.seansHedefi") : undefined}>
+    <View style={styles.wrap} accessibilityLabel={design.phone ? (deney ? t("kontrol.ekran.seansHedefiArastirma") : t("kontrol.ekran.seansHedefi")) : undefined}>
       {AUTO_TARGETS.map((hedef, i) => (
         <Pressable
           key={hedef}
@@ -1189,7 +1195,7 @@ export function ControlScreen() {
     </View>
   );
   // Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir.
-  const hedefBolumu = design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>;
+  const hedefBolumu = design.phone ? hedefler : <Section title={deney ? t("kontrol.ekran.seansHedefiArastirma") : t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>;
   const sureHatasi = autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null;
   const dozKutulari = (
     <>
@@ -1210,7 +1216,7 @@ export function ControlScreen() {
             hata={sureHatasi} />
         </View>
       )}
-      {hedefYok && yanYana ? <InfoLine text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
+      {hedefYok && yanYana ? <InfoLine text={deney ? t("kontrol.ekran.onceHedefSecinArastirma") : t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
       {autoLoading && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturAliniyor")} />}
       {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
           INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
@@ -1248,7 +1254,7 @@ export function ControlScreen() {
         size="lg"
         block
         icon={<Play />}
-        label={t("kontrol.ekran.otomatikBaslat")}
+        label={deney ? t("kontrol.ekran.otomatikBaslatArastirma") : t("kontrol.ekran.otomatikBaslat")}
         onPress={handleStartAuto}
         disabled={loading || baslatKapali || hastaYok || autoLoading || elleDozBekliyor || dozBos}
         locked={seansKilidi}
@@ -1293,8 +1299,8 @@ export function ControlScreen() {
   // ── Manuel ──
   /** TE-14 (f): seans sürerken satırlar kilitli — neden ve gerçek yol (düğme adlarıyla) tablonun üstünde BİR kez; kaynak her çizimde seanstan okunur. */
   const kilitNedeni = uygulaKaynagi === "toplu"
-    ? t("kontrol.ekran.kartKilidiToplu", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") })
-    : t("kontrol.ekran.kartKilidiBobin", { uygula: t("kontrol.ekran.parametreleriUygula") });
+    ? (deney ? t("kontrol.ekran.kartKilidiTopluArastirma", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") }) : t("kontrol.ekran.kartKilidiToplu", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") }))
+    : (deney ? t("kontrol.ekran.kartKilidiBobinArastirma", { uygula: t("kontrol.ekran.parametreleriUygula") }) : t("kontrol.ekran.kartKilidiBobin", { uygula: t("kontrol.ekran.parametreleriUygula") }));
   /* ── BOBİNLER (1–7) — FAZ 4, sahip kararı 2026-09-10 ──────────────────
      Eskiden İKİ grup vardı: "🔌 STM32 Bobinler (1–5)" ve "📶 WiFi ESP
      Bobinler (6–8)". Bobin 6-7 ESP8266'dan STM32'ye taşındı (PE13 / PE15,
@@ -1405,7 +1411,7 @@ export function ControlScreen() {
                 <Button block variant="secondary" size="lg" icon={<RefreshCw />} label={t("kontrol.ekran.parametreleriUygula")} onPress={handleParametreGuncelle}
                   disabled={loading} testID="kontrol-parametreleri-uygula" />
                 {/* KT1b (Y402): Uygula'nın KAYNAĞI — seansı başlatan düğmeyle aynı (toplu → üst satır, bobin → kartlar). */}
-                <InfoLine text={uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
+                <InfoLine text={uygulaKaynagi === "toplu" ? (deney ? t("kontrol.ekran.uygulaKaynakTopluArastirma") : t("kontrol.ekran.uygulaKaynakToplu")) : t("kontrol.ekran.uygulaKaynakBobin")}
                   testID="kontrol-uygula-kaynagi" />
               </View>
             )}
@@ -1422,7 +1428,7 @@ export function ControlScreen() {
     >
       {yuklenen !== null && !isActive ? (
         <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" onLayout={loadedSpace.measure} testID="kontrol-sablon-yuklendi"
-          text={t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
+          text={deney ? t("kontrol.sablon.yuklendiArastirma", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) }) : t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
           action={<CloseButton onPress={() => { loadedSpace.hold(); setYuklenen(null); }} testID="kontrol-sablon-yuklendi-kapat" />}>
           {kipiFarkli.length > 0 ? <Text style={styles.warnText}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text> : null}
         </Notice>

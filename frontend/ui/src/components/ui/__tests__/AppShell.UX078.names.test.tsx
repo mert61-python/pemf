@@ -103,7 +103,7 @@ describe("UX-078 — menü ve sayfa başlığı 'Teşhis' demez", () => {
   // Onaylı tasarım (s. 8): başlık = menüdeki ad, alt başlık yok. SG.G1 / G2, karar #12: araştırmada klinik dili, ev sahibinde "Hasta" yok.
   it.each([
     ["veterinarian", ["Ana Ekran", "Seans", "Hastalar", "Yapay zekâ", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
-    ["researcher", ["Ana Ekran", "Deney (AI Pro)", "Örnekler", "Analizler", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
+    ["researcher", ["Ana Ekran", "Deney", "Örnekler", "Analizler", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
     ["pet_owner", ["Ana Ekran", "Seans", "Hayvanlarım", "Kedim", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
   ])("KRİTİK: %s — üst çubukta menüdeki ad", (kip, adlar) => {
     mockMod = kip;
