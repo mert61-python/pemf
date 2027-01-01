@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """INC-B-16 (R4a5-MET-2 / X1, Y644 + Y652 R4a6-X-2) — yapay zekâ metinleri kullanıcıya menüde OLMAYAN "Kontrol" ekranını / sekmesini
-tarif etmez; menüdeki GERÇEK adı söyler ("Seans" · araştırmada "Deney (AI Pro)").
+tarif etmez; menüdeki GERÇEK adı söyler ("Seans" · araştırmada "Deney").
 
-ÖLÇÜLEN (0693d1b5): UX-072 menüyü "Seans" / "Deney (AI Pro)" yaptı; ama arayüz `ai.kopru.etiket` / `ai.kopru.metin` ("Kontrol ekranına
+ÖLÇÜLEN (0693d1b5): UX-072 menüyü "Seans" / "Deney" yaptı; ama arayüz `ai.kopru.etiket` / `ai.kopru.metin` ("Kontrol ekranına
 git", "→ Kontrol"), sunucunun ODAK "sürülmedi" iletileri (`ai.pro.odak.engel.{modelKipUyumsuz, surusKipiDegisti, surusKipiKarma,
 tekYonluEgriBozuk, tekYonluEgriYok}` — "Kontrol sekmesinde Sürüş Kipi'nde …") ve kabin kurulum kılavuzu ("Kontrol → AI Pro") olmayan
-yolu söylüyordu. Y644 kararı: araştırmacıya özel metin "Deney (AI Pro)"; kişi ayrımı yoksa "Seans (araştırmada Deney) ekranı".
+yolu söylüyordu. Y644 kararı: araştırmacıya özel metin "Deney"; kişi ayrımı yoksa "Seans (araştırmada Deney) ekranı".
 
 KAPI: (1) arayüz `ai.json` (`gecmis.*` D'nin) + sunucu `ai.*` + `session.json` `aiProMod.*` içinde eski yol kalıbı geçen her anahtar
 YALNIZ aşağıdaki KRİTİK listede olabilir — liste YALNIZ KÜÇÜLÜR ve INC-D-79 (Y723) ile BOŞALDI (11 kritik metin D:G6b'de düzeldi). (2) düzeltilen anahtarlar menünün GERÇEK adını arayüz
@@ -89,7 +89,7 @@ def _eski_yol_gecenler(dil: str) -> set:
 
 
 def test_INCB16_kapinin_kendisi_korlesmez_menu_adlari_ve_kalip():
-    assert _menu("tr", "deney") == "Deney (AI Pro)" and _menu("en", "deney") == "Experiment (AI Pro)"
+    assert _menu("tr", "deney") == "Deney" and _menu("en", "deney") == "Experiment"
     assert _menu("tr", "seans") == "Seans" and _menu("en", "seans") == "Session"
     assert ESKI["tr"].search("bu düğme yalnız Kontrol ekranını açar")
     assert ESKI["tr"].search("Kontrol sekmesinde Sürüş Kipi")
@@ -154,11 +154,9 @@ def test_INCB16_ODAK_surulmedi_iletisi_GERCEK_ekran_adini_soyler(kod, dil):
 def test_INCB16_kabin_kurulum_kilavuzu_GERCEK_menu_adini_soyler():
     metin = (KOK / "backend/ai/src/pemf_ai" / "CABIN_SETUP_GUIDE.md").read_text(encoding="utf-8")
     assert "Kontrol → AI Pro" not in metin
-    assert metin.count("Deney (AI Pro) → AI Pro") >= 3, (
-        "ölçüm yordamı 2. adım + madde 5 + 6 menüdeki gerçek yolu söylemeli"
-    )
+    assert metin.count("Deney → AI Pro") >= 3, "ölçüm yordamı 2. adım + madde 5 + 6 menüdeki gerçek yolu söylemeli"
     adim2 = next(s for s in metin.splitlines() if s.startswith("2. ") and "Petri Kuyu" in s)
-    assert "Deney (AI Pro) → AI Pro" in adim2, (
+    assert "Deney → AI Pro" in adim2, (
         f"INC-B-36 X2 (Y691): ekran son sekmede açılır — sekme basamağı da yazılmalı: {adim2!r}"
     )
     assert "**Servis** ▸ **Kalibre et**" in metin and "**Kabini hazırla**" in metin, (

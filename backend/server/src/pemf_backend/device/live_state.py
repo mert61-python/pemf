@@ -583,6 +583,23 @@ def stm_red_ozeti() -> dict:
         }
 
 
+#: Bobinin sürücüdeki süre sınırını (`time.monotonic`, sn; yoksa None) OKUYAN işlev; `api_server` bağlar. Süreyi uygulayan sürücüdür.
+bobin_son_tarihi = None
+
+
+def _kalan_sureli(coil: dict) -> dict:
+    """Bobinin yayın kopyası + `remainingSec` (yalnız-ek): çalışan bobinin kendi süresinin bitmesine kalan sn; çalışmıyorsa ya da
+    bilinmiyorsa None. Saat değil süre gider: telefonun saati sunucununkinden kayık olabilir."""
+    kalan = None
+    if coil.get("running") and bobin_son_tarihi is not None:
+        try:
+            son = bobin_son_tarihi(coil["id"])
+            kalan = None if son is None else max(0, math.ceil(son - time.monotonic()))
+        except Exception:
+            logging.getLogger(__name__).warning("bobinin kalan süresi okunamadı", exc_info=True)
+    return {**coil, "remainingSec": kalan}
+
+
 def _sync_stm_coils_locked() -> list[dict]:
     """Bobin 1-7'yi canlı STM bağlantı durumundan türetir (faz 4: 5 → 7).
 
@@ -995,7 +1012,7 @@ def _build_ws_snapshot() -> dict:
     """Anlık durum özeti (WebSocket'e ilk bağlanıldığında gönderilir)."""
     with _live_state_lock:
         _sync_stm_coils_locked()
-        coils_list = [dict(_live_state["coils"][i]) for i in range(8)]
+        coils_list = [_kalan_sureli(_live_state["coils"][i]) for i in range(8)]
         return {
             "gateway": _live_state["gateway"],
             "mqtt": _live_state["mqtt"],
@@ -1177,7 +1194,7 @@ def update_live_coil_from_stm(
                 "stm32Driven": True,
             }
         )
-        snapshot = dict(coil)
+        snapshot = _kalan_sureli(coil)
     _ws_broadcast_sync({"type": "stm_coil_update", "coilId": coil_id, "data": snapshot})
 
 

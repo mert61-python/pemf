@@ -28,7 +28,7 @@
     "a4": "Sonuçta tümör sayısı, ölçek ve konumlar yazar. Tümör çoksa konumların listesi \"Tümörleri göster\" ile açılır.",
     "a5": "\"{{csv}}\" sonucu dosya olarak verir; \"{{kopyala}}\" ile makalenize yapıştırırsınız.",
     "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını açar. AI Pro deneyi cihazın bağlı olduğu bilgisayarda, yalnız siz onaylayınca başlar.",
-    "a7": "Biten deneyleri buradan topluca PDF ya da Excel olarak indirirsiniz. Bölüm bitti!",
+    "a7": "Biten deneyleri buradan topluca PDF ya da Excel dosyası (.csv) olarak indirirsiniz. Bölüm bitti!",
     "baslik": "Analiz ve dışa aktarma"
   },
   "a4": {

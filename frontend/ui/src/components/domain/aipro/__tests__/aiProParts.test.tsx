@@ -4,6 +4,7 @@ import { act, fireEvent, render, renderHook, screen } from "@testing-library/rea
 import { Check, ChevronDown, CircleDashed, Lock, TriangleAlert } from "lucide-react-native";
 import { StyleSheet } from "react-native";
 import { textOf } from "@/components/ui/__tests__/textOf";
+import { setActiveProfile } from "@/services/activeProfile";
 import { AiProSteps } from "../AiProSteps";
 import { ChoiceGrid } from "../ChoiceGrid";
 import { type AiProCoil, CoilRows } from "../CoilRows";
@@ -16,6 +17,13 @@ it("adım çizgisi: ekran okuyucu hangi adımda olunduğunu tek cümlede duyar",
   expect(u.getByTestId("ai-pro-adimlar").props.accessibilityLabel).toBe("AI Pro adımları: 2 / 4, Hazırlık");
   expect(u.getByTestId("ai-pro-adimlar-1-done")).toBeTruthy();
   expect(u.getByTestId("ai-pro-adimlar-4-next")).toBeTruthy();
+});
+
+it.each([["researcher", "Deney"], ["veterinarian", "Seans"]] as const)("son adım profilin sözüyle (Y861 · %s → %s)", (mode, last) => {
+  setActiveProfile(mode);
+  const u = render(<AiProSteps current={4} />);
+  expect(u.getByTestId("ai-pro-adimlar").props.accessibilityLabel).toBe(`AI Pro adımları: 4 / 4, ${last}`);
+  setActiveProfile(null);
 });
 
 describe("ChoiceGrid", () => {

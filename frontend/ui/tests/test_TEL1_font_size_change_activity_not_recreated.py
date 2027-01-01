@@ -105,6 +105,19 @@ def test_KRITIK_yogunluk_degisince_gezgin_SAYFASININ_sakli_boyu_tazelenir():
     )
 
 
+def test_KRITIK_yogunluk_degisince_ACIK_pencerenin_boyu_da_tazelenir():
+    """GE-8: React Native penceresi (`Modal`) boyunu yalnız piksel değişince yazar; yoğunluk değişirken açık duran pencere eski boyda kalıyordu.
+    Pencere yeniden kurulmaz (yazılanlar ve ACİL DURDUR yerinde kalır), kökünün `updateState`'i çağrılır. Kökü ağaçta görünmez, çocuğundan bulunur."""
+    kaynak = _ETKINLIK.read_text(encoding="utf-8")
+    assert "import com.facebook.react.views.modal.ReactModalHostView" in kaynak
+    govde = re.search(r"private fun refreshScreens\(view: View\) \{(.*?)\n  \}", kaynak, re.S)
+    assert govde, "refreshScreens yok"
+    pencere = re.search(r"if \(view is ReactModalHostView\) \{(.*?)\n    \}", govde.group(1), re.S)
+    assert pencere, "pencereye uğranmıyor"
+    assert "view.getChildAt(0)?.parent as? ReactModalHostView.DialogRootViewGroup" in pencere.group(1)
+    assert "dialog.updateState(dialog.width, dialog.height)" in pencere.group(1)
+
+
 def test_KRITIK_ana_etkinlik_degisiklikte_KENDINI_yeniden_YARATMAZ():
     """`onConfigurationChanged` içinde `recreate()` / `finish()` olursa `configChanges` boşa çıkar (aynı belirti)."""
     kaynak = _ETKINLIK.read_text(encoding="utf-8")

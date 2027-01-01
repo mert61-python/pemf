@@ -156,8 +156,8 @@ describe("Petri gelişmiş (araştırma) ayarları", () => {
   it("KRİTİK: girilen değerler DOĞRU alan adlarıyla gönderilir; plaka kipinde etkisiz eski alanlar YOK", async () => {
     const u = await petriAc();
     paneliAc(u);
-    expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();
-    expect(u.queryByLabelText("Örtüşme eşiği (IoU)")).toBeNull();
+    expect(u.queryByLabelText(/tespit güveni|\(conf\)/i)).toBeNull();
+    expect(u.queryByLabelText(/örtüşme|\(IoU\)/i)).toBeNull();
     expect(u.queryByLabelText("Denetim: güven ≥")).toBeNull();
     fireEvent.changeText(u.getByLabelText("Küçültme (uzun kenar, px)"), "960");
     fireEvent.changeText(u.getByLabelText("Kuyu skoru eşiği"), "0.4");

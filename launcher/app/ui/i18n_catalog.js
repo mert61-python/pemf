@@ -125,7 +125,7 @@ window.PEMF_I18N_KATALOG = {
      "who": "For veterinarians and clinics"
     },
     "p03": {
-     "does": "Well plate, histopathology, kidney and tumor phantom AI models; ‘Experiment (AI Pro)’ with the PEMF device; sample/data records and history.",
+     "does": "Well plate, histopathology, kidney and tumor phantom AI models; ‘Experiment’ with the PEMF device; sample/data records and history.",
      "key": "research",
      "use": {
       "u01": "Choose ‘Research Mode’ and sign in.",
@@ -446,7 +446,7 @@ window.PEMF_I18N_KATALOG = {
      "who": "Veteriner hekimler ve klinikler için"
     },
     "p03": {
-     "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney (AI Pro)’; örnek/veri kaydı ve geçmiş.",
+     "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney’; örnek/veri kaydı ve geçmiş.",
      "key": "research",
      "use": {
       "u01": "‘Araştırma Modu’ profilini seçip girin.",

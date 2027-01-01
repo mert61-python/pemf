@@ -62,7 +62,7 @@ it("KRİTİK (telefon): alt menü yuvaları eşit bölünmez — her yuva adın�
 it("KRİTİK (BG72, bilgisayar): kenar çubuğunda ad tam — sığmazsa ikinci satıra iner, kesilmez", () => {
   mockDar = false;
   const u = ciz();
-  const ad = u.getByText("Experiment (AI Pro)");
+  const ad = u.getByText("Experiment");
   expect(ad.props.numberOfLines).toBe(2);
   expect((StyleSheet.flatten(ad.props.style) as { flexShrink?: number }).flexShrink).toBe(1);
 });

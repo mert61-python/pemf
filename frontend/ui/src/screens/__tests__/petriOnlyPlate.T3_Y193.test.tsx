@@ -94,7 +94,7 @@ it("KRİTİK: kip seçici ve tekil kap alanları YOK; Gelişmiş'te yalnız plak
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
   expect(u.getByLabelText("Küçültme (uzun kenar, px)")).toBeTruthy();
   expect(u.getByLabelText("Kuyu skoru eşiği")).toBeTruthy();
-  for (const etiket of ["Tespit güveni (conf)", "Örtüşme eşiği (IoU)", "Denetim: dairesellik ≥", "Denetim: güven ≥", "Denetim: en büyük tespit ≤"]) {
+  for (const etiket of [/tespit güveni|\(conf\)/i, /örtüşme|\(IoU\)/i, "Denetim: dairesellik ≥", "Denetim: güven ≥", "Denetim: en büyük tespit ≤"]) {
     expect(u.queryByLabelText(etiket)).toBeNull();
   }
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });

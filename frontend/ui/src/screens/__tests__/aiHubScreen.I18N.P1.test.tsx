@@ -612,8 +612,8 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(tr.getByText("3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
     expect(tr.queryByText(/E_kanser|D1–D7/)).toBeNull();
     expect(tr.queryAllByText("D1")).toHaveLength(0);
-    const kopru = tr.getByLabelText("Bu tümör için AI Pro seansı: Deney (AI Pro) ekranına git");
-    expect(kopru.props.accessibilityHint).toBe("Seans onaydan sonra başlar; bu düğme yalnız Deney (AI Pro) ekranını açar");
+    const kopru = tr.getByLabelText("Bu tümör için AI Pro seansı: Deney ekranına git");
+    expect(kopru.props.accessibilityHint).toBe("Seans onaydan sonra başlar; bu düğme yalnız Deney ekranını açar");
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Fantom Tümör Analizi");
@@ -628,8 +628,8 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(rowLabels(en, "fantom-tumorler")).toEqual(["Tumor T1 · — · (1.0 / 2.0 / 3.0) mm", "Tumor T2 · — · (4.0 / 5.0 / 6.0) mm"]);
     expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
     expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
-    const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Experiment (AI Pro) screen");
-    expect(koprEn.props.accessibilityHint).toBe("The session starts only after approval; this button only opens the Experiment (AI Pro) screen.");
+    const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Experiment screen");
+    expect(koprEn.props.accessibilityHint).toBe("The session starts only after approval; this button only opens the Experiment screen.");
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -717,7 +717,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("Kuyu yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.")).toBeTruthy();
     expect(u.getByText("Kuyu skoru eşiği")).toBeTruthy();
     expect(u.getByLabelText("Kuyu skoru eşiği").props.placeholder).toBe("varsayılan 0,6");
-    expect(u.queryByText("Tespit güveni (conf)")).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
+    expect(u.queryByText(/tespit güveni|\(conf\)/i)).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
     expect(u.queryByText("Petri çapı (cm)")).toBeNull();
   });
 
@@ -748,7 +748,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("The plate geometry determines where the wells are. A field you leave empty stays at its default.")).toBeTruthy();
     expect(u.getByText("Well score threshold")).toBeTruthy();
     expect(u.getByLabelText("Well score threshold").props.placeholder).toBe("default 0.6");
-    expect(u.queryByText("Detection confidence (conf)")).toBeNull();
+    expect(u.queryByText(/detection confidence|\(conf\)/i)).toBeNull();
   });
 
   it("ayar doğrulama bildirimleri iki dilde (sayı değil / aralık dışı); alan etiketi tablodan çevrilir", async () => {
@@ -807,7 +807,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(rowLabels(tr, "petri-kuyular")).toEqual(["A1 · Kanser · — · (1,0 / 2,0 / 3,0) mm", "B2 · Sağlıklı · — · (4,0 / 5,0 / 6,0) mm"]); // UX-043
     // T3 · Y193: tespit güveni arayüzden ayarlanmıyor → "conf" satırda YOK
     expect(tr.getByText(/^Bu sonuç değiştirilmiş ayarlarla üretildi: küçültme 4032×3024 → 960×720 · denetim dairesellik .* · denetim KAPALI$/)).toBeTruthy();
-    expect(tr.getByLabelText("Bu kuyu için AI Pro seansı: Deney (AI Pro) ekranına git")).toBeTruthy();
+    expect(tr.getByLabelText("Bu kuyu için AI Pro seansı: Deney ekranına git")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Petri Kuyu Analizi");
@@ -827,7 +827,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(en.getByText("Scale 0.2 mm/px")).toBeTruthy();
     expect(rowLabels(en, "petri-kuyular")).toEqual(["A1 · Cancer · — · (1.0 / 2.0 / 3.0) mm", "B2 · Healthy · — · (4.0 / 5.0 / 6.0) mm"]);
     expect(en.getByText(/^This result was produced with changed settings: downscaling 4032×3024 → 960×720 · check circularity .* · check OFF$/)).toBeTruthy();
-    expect(en.getByLabelText("AI Pro session for this well: go to the Experiment (AI Pro) screen")).toBeTruthy();
+    expect(en.getByLabelText("AI Pro session for this well: go to the Experiment screen")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);

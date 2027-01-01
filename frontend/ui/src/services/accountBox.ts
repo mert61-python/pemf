@@ -25,6 +25,8 @@ export interface ParkHesap {
 }
 
 export const epostaAnahtari = (e: string | null | undefined): string => (e || "").trim().toLowerCase();
+/** CH1: hesabın anahtarı. Uygulama ağacı e-posta değişince onunla yeniden kurulur, hesaba ait yerel kayıtlar onunla ayrılır. */
+export const hesapAnahtari = (e: string | null | undefined): string => `hesap:${epostaAnahtari(e)}`;
 
 function gecerli(x: unknown): x is ParkHesap {
   const h = x as ParkHesap;

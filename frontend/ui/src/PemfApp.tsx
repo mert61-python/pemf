@@ -16,6 +16,7 @@ import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { markScreenChange } from "@/hooks/useTapGuard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { hesapAnahtari } from "@/services/accountBox";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AccessProvider } from "@/context/AccessContext";
@@ -203,7 +204,7 @@ function MainRouter() {
           {effectiveRoute === "gecmis" ? <HistoryScreen /> : null}
           {effectiveRoute === "patients" ? <PatientScreen /> : null}
           {effectiveRoute === "kpi" ? <KpiDashboardScreen /> : null}
-          {effectiveRoute === "simulator" ? <DemaSimulatorScreen /> : null}
+          {effectiveRoute === "simulator" ? <DemaSimulatorScreen account={hesapAnahtari(session?.email)} /> : null}
           {effectiveRoute === "ai" ? <AiHubScreen /> : null}
           {effectiveRoute === "settings" ? <SettingsScreen /> : null}
         </Suspense>
@@ -254,11 +255,6 @@ export function AuthGate() {
       )}
     </UserModeProvider>
   );
-}
-
-/** CH1: uygulama ağacının hesap anahtarı — e-posta değişince (geçiş) ağaç yeniden kurulur. */
-export function hesapAnahtari(eposta: string | null | undefined): string {
-  return `hesap:${(eposta || "").trim().toLowerCase()}`;
 }
 
 

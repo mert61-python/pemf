@@ -53,7 +53,8 @@ jest.mock("@/screens/AuthScreen", () => {
   return { AuthScreen: (p: { hesapEkleme?: boolean }) => <Text>{`EKRAN:auth${p.hesapEkleme ? ":ekleme" : ""}`}</Text> };
 });
 jest.mock("@/screens/ControlScreen", () => ({ ControlScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:control") }));
-jest.mock("@/screens/DemaSimulatorScreen", () => ({ DemaSimulatorScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:simulator") }));
+let mockStudioAccount: string | undefined;
+jest.mock("@/screens/DemaSimulatorScreen", () => ({ DemaSimulatorScreen: (p: { account?: string }) => { mockStudioAccount = p.account; return require("react").createElement(require("react-native").Text, null, "EKRAN:simulator"); } }));
 jest.mock("@/screens/KpiDashboardScreen", () => ({ KpiDashboardScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:kpi") }));
 jest.mock("@/screens/SensorMonitorScreen", () => ({ SensorMonitorScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:sensors") }));
 // Geçmiş'in sekmeleri açık ekranın araç satırındadır (`sections`).
@@ -105,6 +106,7 @@ describe("yönlendirici", () => {
       expect(await u.findByText(`EKRAN:${r}`)).toBeTruthy();
       expect(mockKabuk!.activeRoute).toBe(r);
     }
+    expect(mockStudioAccount).toBe(`hesap:${OTURUM.email}`); // Studio'nun son projeleri hesap başına saklanır
   });
 
   it("KRİTİK SIRA (BG27): tanıtım kullanıcının O ANKİ ekranını bilir (yarıda bırakılınca oraya dönülür)", async () => {

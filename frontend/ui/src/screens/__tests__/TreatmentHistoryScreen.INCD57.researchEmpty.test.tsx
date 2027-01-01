@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 D:G5b-4b — INC-D-57 (Y681, R4a-11 MET-4 / X-A-G5b1b-1): araştırma profilinde boş Geçmiş "Seans ekranından seans başlatabilirsiniz"
- * diyordu, hemen altındaki düğme "Deney (AI Pro)" (INC-A-35) — ileti düğmeyle ÇELİŞİYORDU. Araştırma kolu kendi (kritik) anahtarı:
+ * diyordu, hemen altındaki düğme "Deney" (INC-A-35) — ileti düğmeyle ÇELİŞİYORDU. Araştırma kolu kendi (kritik) anahtarı:
  * menüdeki gerçek adı (`kabuk.menu.deney`) söyler; veteriner metni AYNEN (`ana.kontrolPanelinden`).
  */
 jest.mock("react-native", () => {
@@ -45,7 +45,7 @@ async function ekran(kip: typeof VET) {
 }
 
 describe("INC-D-57 — boş Geçmiş ipucu düğmeyle aynı adı söyler", () => {
-  it("KRİTİK: araştırmada ipucu 'Deney (AI Pro)' ekranını anar ('Seans ekranı' DEMEZ); düğme de aynı ad", async () => {
+  it("KRİTİK: araştırmada ipucu 'Deney' ekranını anar ('Seans ekranı' DEMEZ); düğme de aynı ad", async () => {
     const u = await ekran(ARASTIRMA);
     const ipucu = T("seans.gecmis.bosArastirma");
     expect(u.queryByText(ipucu)).not.toBeNull();

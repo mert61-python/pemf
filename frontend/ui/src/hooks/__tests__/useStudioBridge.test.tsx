@@ -26,6 +26,7 @@ const realFetch = globalThis.fetch;
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  account = "hesap:a@x.com";
   await AsyncStorage.clear();
   answer = { status: 200, body: { durum: "yok" } };
   requests = [];
@@ -41,7 +42,8 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const hook = () => renderHook(() => useStudioBridge(page)).result.current;
+let account = "hesap:a@x.com";
+const hook = () => renderHook(() => useStudioBridge(page, account)).result.current;
 /** İletiyi verir, sayfaya giden yanıtları (varsa) döndürür. */
 async function say(message: object): Promise<Record<string, unknown>[]> {
   const replies: Record<string, unknown>[] = [];
@@ -134,8 +136,54 @@ describe("kayıt, bağlantı, sayfa", () => {
     await AsyncStorage.setItem("pemf_api_token", "gizli");
     expect((await say({ tur: "pemf.studio.depo", is: "oku", no: 1 }))[0].veri).toEqual({});
     await say({ tur: "pemf.studio.depo", is: "yaz", anahtar: "pemf-puzzle-v1", deger: '{"gun":1}' });
-    expect(await AsyncStorage.getItem("pemf.studio.pemf-puzzle-v1")).toBe('{"gun":1}');
+    expect(await AsyncStorage.getItem("pemf.studio.hesap:a@x.com/pemf-puzzle-v1")).toBe('{"gun":1}');
     expect((await say({ tur: "pemf.studio.depo", is: "oku", no: 1 }))[0].veri).toEqual({ "pemf-puzzle-v1": '{"gun":1}' });
+  });
+
+  const RECENT = "pemf-recent-v2";
+  const write = (deger: string) => say({ tur: "pemf.studio.depo", is: "yaz", anahtar: RECENT, deger });
+  const read = async () => (await say({ tur: "pemf.studio.depo", is: "oku", no: 1 }))[0];
+
+  it("KRİTİK gizlilik: son projeler hesabındır: başka hesap ve hesapsız kullanım görmez, aynı hesap dönünce kendi listesini bulur", async () => {
+    await write('[{"ad":"Mia Yılmaz"}]');
+    account = "hesap:b@x.com";
+    expect((await read()).veri).toEqual({});
+    await write('[{"ad":"B"}]');
+    account = "hesap:";
+    expect((await read()).veri).toEqual({});
+    await write('[{"ad":"hesapsız"}]');
+    account = "hesap:a@x.com";
+    const reply = await read();
+    expect(reply.veri).toEqual({ [RECENT]: '[{"ad":"Mia Yılmaz"}]' });
+    expect(JSON.stringify(reply)).not.toContain("a@x.com"); // hesabın kimliği sayfaya geçmez
+    account = "hesap:";
+    expect((await read()).veri).toEqual({ [RECENT]: '[{"ad":"hesapsız"}]' });
+  });
+
+  it("KRİTİK gizlilik: hesaba ayrılmadan önceki ortak liste kimseye gösterilmez ve silinir; silinemezse de gösterilmez", async () => {
+    await AsyncStorage.setItem(`pemf.studio.${RECENT}`, '[{"ad":"eski hesap"}]');
+    jest.spyOn(AsyncStorage, "multiRemove").mockRejectedValueOnce(new Error("kilitli"));
+    expect((await read()).veri).toEqual({});
+    expect(await AsyncStorage.getItem(`pemf.studio.${RECENT}`)).not.toBeNull();
+    expect((await read()).veri).toEqual({});
+    expect(await AsyncStorage.getItem(`pemf.studio.${RECENT}`)).toBeNull();
+  });
+
+  it("KRİTİK SIRA: hesap değişirken eski sayfadan geç gelen kayıt yeni hesaba yazılmaz", async () => {
+    const eski = hook(); // A'nın sayfası
+    account = "hesap:b@x.com";
+    await act(async () => { eski(JSON.stringify({ tur: "pemf.studio.depo", is: "yaz", anahtar: RECENT, deger: '[{"ad":"Mia"}]' }), () => {}); });
+    expect((await read()).veri).toEqual({});
+  });
+
+  it("KRİTİK SIRA: oturum geç gelirse (aynı ekran) yazılan kayıt gelen hesabındır", async () => {
+    const h = renderHook(({ kim }: { kim: string }) => useStudioBridge(page, kim), { initialProps: { kim: "hesap:" } });
+    h.rerender({ kim: "hesap:b@x.com" });
+    await act(async () => { h.result.current(JSON.stringify({ tur: "pemf.studio.depo", is: "yaz", anahtar: RECENT, deger: "[1]" }), () => {}); });
+    account = "hesap:";
+    expect((await read()).veri).toEqual({});
+    account = "hesap:b@x.com";
+    expect((await read()).veri).toEqual({ [RECENT]: "[1]" });
   });
 
   it("depo okunamaz / yazılamazsa sayfa boş listeyle açılır, hata çıkmaz", async () => {

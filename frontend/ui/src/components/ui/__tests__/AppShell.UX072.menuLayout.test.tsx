@@ -2,7 +2,7 @@
 /**
  * UX-072 (+109 / +111; Y562 karar 1 — taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`) KAPI — menü 10 → 6 + "Daha fazla".
  *  - Veteriner kenar çubuğu / ray: Ana Ekran · Seans · Hastalar · Yapay zekâ · Geçmiş · Ayarlar, seyrek ekranlar (Sensörler · Raporlar · Simülasyon;
- *    AI Geçmişi B4'ten beri Geçmiş'in sekmesi) "Daha fazla" ALTINDA (kapalı; etkin ekran içindeyse açık). Araştırma: Deney (AI Pro) · Örnekler · Analizler (rayda "Deney").
+ *    AI Geçmişi B4'ten beri Geçmiş'in sekmesi) "Daha fazla" ALTINDA (kapalı; etkin ekran içindeyse açık). Araştırma: Deney · Örnekler · Analizler (rayda "Deney").
  *  - Telefon alt menüsü (UX-111; Y806, sahip 30-12): Ana Ekran · Seans · Hastalar · Yapay zekâ + "Daha Fazla" (Geçmiş · Ayarlar · seyrekler · Çıkış).
  *    Araştırmada 4. yer «Analizler». Yan çevrik telefonun alçak rayı aynı sırayı izler.
  *  - Ev sahibi (UX-109): Kedim · Hayvanlarım · Geçmiş · Ayarlar — "Daha Fazla" YOK, başlıktaki Ayarlar dişlisi YOK; cihaz / seans ekranı menüde HİÇ yok.
@@ -106,18 +106,18 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
     expect(u.getByTestId("menu-kpi").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
   });
 
-  it("araştırma — Deney (AI Pro) · Örnekler · Analizler; rayda kısa 'Deney', sesli okuma tam ad", () => {
+  it("araştırma — Deney · Örnekler · Analizler; rayda kısa 'Deney', sesli okuma tam ad", () => {
     mockMod = "researcher";
     let u = ciz();
     expect(menuSirasi(u).slice(0, 6)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-gecmis", "menu-settings"]);
-    expect(ad(u, "control")).toBe("Deney (AI Pro)");
+    expect(ad(u, "control")).toBe("Deney");
     expect(ad(u, "patients")).toBe("Örnekler");
     expect(ad(u, "ai")).toBe("Analizler");
     u.unmount();
     mockKabuk = "rail";
     u = ciz();
     expect(ad(u, "control")).toBe("Deney");
-    expect(u.getByTestId("menu-control").props.accessibilityLabel).toBe("Deney (AI Pro)");
+    expect(u.getByTestId("menu-control").props.accessibilityLabel).toBe("Deney");
   });
 
   it("KRİTİK: ev sahibi — Kedim · Hayvanlarım · Geçmiş · Ayarlar · Çıkış; 'Daha fazla' ve cihaz / seans ekranı YOK", () => {

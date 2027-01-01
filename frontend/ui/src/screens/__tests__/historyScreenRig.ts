@@ -25,7 +25,7 @@ export async function pdfIndir(u: Ekran): Promise<void> {
   await disaAktarMenusunuAc(u);
   await bas(u, "gecmis-disa-pdf");
 }
-/** Menüden "Excel olarak indir · N seans" / "· tüm seanslar". */
+/** Menüden "Excel için indir (.csv) · N seans" / "· tüm seanslar". */
 export async function csvIndir(u: Ekran): Promise<void> {
   await disaAktarMenusunuAc(u);
   await bas(u, "gecmis-disa-csv");

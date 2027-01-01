@@ -9,7 +9,7 @@
  *    kalıyordu — hasta güvenliği düğmesi form doldururken erişilemez oluyordu.
  *  · Yatay telefonda (428 px yükseklik) başlık + alt başlık + alt bar ekranın yarısını yiyordu.
  *  · Alt bar etiketi 'Akıllı Teşhis' 5 slotta 320-360 px'te kırpılıyordu (UX-078'den beri menü adı "Yapay zekâ"; UX-072'den beri kısa ad
- *    sözleşmesi araştırmanın alt barındaki "Deney (AI Pro)" → "Deney" ile sınanır). Alt barın varlığı `kabuk-alt-menu` kimliğiyle sınanır
+ *    sözleşmesi araştırmanın alt barındaki "Deney" → "Deney" ile sınanır). Alt barın varlığı `kabuk-alt-menu` kimliğiyle sınanır
  *    (UX-072: kenar çubuğunda da "Daha Fazla" grubu var — etiket artık alt barın işareti değil).
  *
  * BURADA KİLİTLENEN SÖZLEŞME:
@@ -127,7 +127,7 @@ describe("kabuk türü", () => {
     mockMod = "researcher";
     const u = setup();
     expect(u.getByLabelText("Ana Ekran")).toBeTruthy(); // erişilebilirlik korunur
-    expect(u.getByLabelText("Deney (AI Pro)")).toBeTruthy(); // görünen "Deney", sesli okuma tam ad
+    expect(u.getByLabelText("Deney")).toBeTruthy(); // görünen "Deney", sesli okuma tam ad
   });
 
   it("sidebar (geniş PC): kenar çubuğu METİNLİ, alt bar yok", () => {
@@ -231,12 +231,11 @@ describe("kısa ekran (yatay telefon)", () => {
 });
 
 describe("alt bar etiketleri", () => {
-  it("KRİTİK: görünen metin KISALIR, ekran okuyucu etiketi TAM kalır", () => {
-    mockMod = "researcher"; // UX-072: alt barında "Deney (AI Pro)" var (veterinerin adları zaten kısa)
+  it("KRİTİK: araştırmada görünen ad ve ekran okuyucunun adı aynı: 'Deney' (Y861)", () => {
+    mockMod = "researcher";
     const u = setup();
-    expect(u.getByText("Deney")).toBeTruthy(); // 5 slotta sığan kısa ad
-    expect(u.queryByText("Deney (AI Pro)")).toBeNull();
-    expect(u.getByLabelText("Deney (AI Pro)")).toBeTruthy(); // sesli okuma tam ad
+    expect(u.getByText("Deney")).toBeTruthy();
+    expect(u.getByLabelText("Deney")).toBeTruthy();
   });
 
   it("kısa karşılığı olmayan rota tam adıyla yazılır", () => {

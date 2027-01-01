@@ -292,10 +292,15 @@ def _seans_satirini_kapat() -> None:
         logging.exception("biten seansın satırı kapatılamadı (durdurma etkilenmez)")
 
 
+#: Zildeki «Seans başladı» satırının seans numarası (satır hasta adı taşımaz: zil telefonun kilit ekranına da gider).
+_satirdaki_seans_no = None
+
+
 def _biten_seans_satiri(dil: str, satir: dict) -> str:
-    """Seansın başladığı satır bitince iki saati de yazar; başlangıç satırın kendi saatidir."""
+    """Seansın başladığı satır bitince numarasını ve iki saati de yazar; başlangıç satırın kendi saatidir."""
     bas = datetime.fromisoformat(satir["timestamp"]).strftime("%H:%M")
-    return ceviri.t("bildirim.alanKaydiBitti", dil=dil, baslangic=bas, bitis=datetime.now().strftime("%H:%M"))
+    no = "" if _satirdaki_seans_no is None else f" {_satirdaki_seans_no}"
+    return ceviri.t("bildirim.alanKaydiBitti", dil=dil, no=no, baslangic=bas, bitis=datetime.now().strftime("%H:%M"))
 
 
 # Headless Core State referansı (Singleton Bridge)
@@ -2658,6 +2663,14 @@ class APIState:
 
 
 state = APIState()
+
+
+def _bobin_son_tarihi(coil_id: int) -> float | None:
+    """Sürücünün bobin süre sınırı (`time.monotonic`) — yalnız okunur, kilit beklenmez (yayın yolu durdurmayı geciktirmez)."""
+    return None if state.hardware is None else state.hardware._coil_deadline.get(coil_id)
+
+
+live_state.bobin_son_tarihi = _bobin_son_tarihi
 
 # NOT (audit B-2.2): startup/shutdown mantığı yukarıdaki `lifespan` context-manager'ına taşındı
 # (deprecated @app.on_event kaldırıldı). Arka-plan thread'leri artık import anında DEĞİL, lifespan
@@ -5634,6 +5647,8 @@ async def start_session(payload: SessionStartPayload, request: Request):
             _bitis = datetime.fromtimestamp(
                 float(_active_session.get("started_epoch") or time.time()) + 60 * payload.duration_minutes
             ).strftime("%H:%M")
+            global _satirdaki_seans_no
+            _satirdaki_seans_no = _active_session.get("db_session_id")
             _bildir(
                 lambda d: ceviri.t("bildirim.alanKaydiBasladi", dil=d, bitis=_bitis),
                 "info",

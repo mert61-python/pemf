@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-E-23 (Y644, R4 ARTIMLI `R4a-5.md` R4a5-MET-2 → E:G5b-5) — "Geliştirici modülleri" açıklaması kullanıcıya yolu tarif ediyor
- * ("Açıkken Kontrol sekmesinde …"), ama A:G5b-1a menüde "Kontrol"ü veterinerde "Seans", araştırmada "Deney (AI Pro)" yaptı → menüde
+ * ("Açıkken Kontrol sekmesinde …"), ama A:G5b-1a menüde "Kontrol"ü veterinerde "Seans", araştırmada "Deney" yaptı → menüde
  * bulunmayan bir sekme adı. Kart profilden bağımsız çizildiği için metin iki adı birlikte söyler (Y644: "Seans (araştırmada Deney)
  * ekranında"); EN "Session (Experiment in research)" (terim sözlüğü: Seans → Session, Deney → Experiment). İkinci cümle 2.4.5'te kullanıcının diliyle yazıldı (göz PC 19).
  */

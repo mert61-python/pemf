@@ -67,13 +67,12 @@ describe("UX-108 — rayda simge + kısa ad", () => {
     expect(ray.queryByText("AI Geçmişi")).toBeNull();
   });
 
-  it("KRİTİK: rayda KISA ad görünür, sesli okuma TAM adı alır (araştırmanın 'Deney (AI Pro)'su → 'Deney')", () => {
+  it("KRİTİK: araştırmada rayda ve sesli okumada aynı ad: 'Deney' (Y861)", () => {
     mockMod = "researcher";
     const u = setup();
     const ray = within(u.getByTestId("kabuk-kenar-cubugu"));
     expect(ray.queryByText("Deney")).not.toBeNull();
-    expect(ray.queryByText("Deney (AI Pro)")).toBeNull();
-    expect(ray.queryByLabelText("Deney (AI Pro)")).not.toBeNull();
+    expect(ray.queryByLabelText("Deney")).not.toBeNull();
     fireEvent.press(u.getByTestId("menu-daha-fazla")); // alçak rayda (yan telefon) "Daha Fazla" grubunda
     expect(ray.queryByText("Analizler")).not.toBeNull();
   });

@@ -93,7 +93,7 @@ interface NavItem {
 // Görünürlük profile göre config/access (canAccess) ile filtrelenir; SIRA ve gruplama aşağıdaki MENU_DUZENI'nden (UX-072).
 // UX-078 (Y562 karar 8): menü "Teşhis" DEMEZ (uyarı "ön değerlendirmedir, kesin tanı değildir") — "Yapay zekâ"; ev sahibinde "Kedim".
 // Üst çubuktaki başlık da bu addır: menüde "Seans"a basan başlıkta da "Seans" görür (tasarım s. 8). Kapı: AppShell.UX078.names.test.tsx.
-// UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney (AI Pro)"), araştırmada Yapay zekâ → "Analizler", ev sahibinde Hastalar →
+// UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney"), araştırmada Yapay zekâ → "Analizler", ev sahibinde Hastalar →
 // "Hayvanlarım". B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK öğe "Geçmiş" (`gecmis`; sekmeleri HistoryScreen / config/access).
 const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean, kayitSimgesi = arastirma ? FlaskConical : PawPrint, aiSimgesi = evSahibi ? Cat : ScanSearch): NavItem[] => [
   { key: "dashboard", label: t("kabuk.menu.anaEkran"), icon: House },
@@ -134,14 +134,6 @@ function menuyuBol(ogeler: NavItem[], sira: RouteKey[]): { ana: NavItem[]; kalan
   return { ana, kalan: ogeler.filter((o) => !sira.includes(o.key)) };
 }
 
-/**
- * ALT BARDA / RAYDA GÖRÜNEN kısa etiketler (sahip kararı 2026-09-04).  [S6/kabuk-5]
- * ⚠️ Yalnız GÖRÜNEN metin kısalır: `accessibilityLabel` ve kenar çubuğu TAM adı kullanmaya devam eder (ekran okuyucu + mevcut testler).
- * UX-072'den beri adlar zaten kısa; tek uzun ad araştırmanın "Deney (AI Pro)"su → "Deney".
- */
-const kisaEtiketler = (t: TFunction, arastirma: boolean): Partial<Record<RouteKey, string>> =>
-  arastirma ? { control: t("kabuk.menu.kisaDeney") } : {};
-
 // Üst-bar profil-çipi/menüsü için profil meta.
 // NOT: buradaki eski `researchOnly` bayrağı ÖLÜ koddu (hiçbir yerde okunmuyordu) ve üstündeki
 // yorum ".edu şartı var" derken 30 satır aşağıdaki yorum "3 profil de açık" diyordu — gating'i
@@ -175,7 +167,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const evSahibi = userMode === "pet_owner";
   const allNavItems = navOgeleri(t, userMode === "researcher", evSahibi);
   const title = allNavItems.find((i) => i.key === activeRoute)?.label ?? "";
-  const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
   const navFit = useNavLabelFit();
@@ -452,8 +443,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // Dar telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner. YENİ-B19: 375 px'te bile «Simülasyon» ve
   // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
   const cipAltta = phone && responsive.width / fontScale < 390;
-  // YENİ-B12: çip adın yanındayken uzun ad (araştırma «Deney (AI Pro)») iki satıra bölünürdü → alt menüdeki kısa ad; ekran okuyucu tam adı söyler.
-  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage?.title ? KISA_ETIKET[activeRoute] : undefined;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -522,8 +511,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               <ShellNavButton
                 key={item.key}
                 label={item.label}
-                // UX-108: rayda simge + KISA ad (alt menünün kısa adı); tam kenar çubuğunda tam ad. Sesli okuma her zaman tam ad.
-                text={rail ? KISA_ETIKET[item.key] : undefined}
                 icon={item.icon}
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
@@ -548,7 +535,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               <ShellNavButton
                 key={item.key}
                 label={item.label}
-                text={rail ? KISA_ETIKET[item.key] : undefined}
                 icon={item.icon}
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
@@ -584,8 +570,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
-                onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{kisaBaslik ?? subPage?.title ?? title}</Text>
+              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={2} accessibilityRole="header"
+                onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>
@@ -764,7 +750,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             <ShellNavButton
               key={item.key}
               label={item.label}
-              text={KISA_ETIKET[item.key]}
               icon={item.icon}
               active={activeRoute === item.key}
               place="bottom"

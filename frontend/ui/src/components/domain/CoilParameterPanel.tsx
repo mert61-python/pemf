@@ -24,6 +24,7 @@ import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
+import { clockText } from "@/utils/clockText";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { measureText } from "@/utils/measureText";
 import type { CoilDeviceAck } from "@/types/domain";
@@ -52,6 +53,8 @@ interface Props {
   dutyCycle: number;
   /** Y69: kartın UYGULADIĞI duty (%, ACK `E=`); null/undefined = bildirilmedi ("-"), 0 = sürülmüyor. */
   dutyEtkin?: number | null;
+  /** Bobinin kendi süresinin bitmesine kalan sn (`CoilStatus.remainingSec`); yoksa kalan süre çizilmez. */
+  remainingSec?: number | null;
   magneticMt: number;
   currentA: number;
   defaultFreq?: number;
@@ -130,6 +133,7 @@ export function CoilParameterPanel({
   frequencyHz,
   dutyCycle,
   dutyEtkin,
+  remainingSec,
   magneticMt,
   currentA,
   defaultFreq = 50,
@@ -437,6 +441,7 @@ export function CoilParameterPanel({
      bildirdiğidir, giriş kutusu değil. */
   const okumalar = running ? (
     <View style={s.readings}>
+      {connected && typeof remainingSec === "number" ? <TimeLeft seconds={remainingSec} /> : null}
       <Reading label="Hz" value={frequencyHz > 0 ? measureText(frequencyHz) : "-"} />
       <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? yuzde(dutyCycle) : "-"} />
       <Reading label={t("kontrol.panel.uygYuzde")} value={yuzde(dutyEtkin, 1)} />
@@ -596,6 +601,20 @@ function Message({ text, testID, live = "assertive" }: { text: string; testID?: 
       <Text style={s.messageText} testID={testID} accessibilityRole="alert" accessibilityLiveRegion={live}>{text}</Text>
     </View>
   );
+}
+
+/** Kalan süre sunucudan saniye olarak gelir (saat değil: telefonun saati kayık olabilir); iki yayın arasında burada sayılır. Süreyi kart ve sunucu uygular. */
+function TimeLeft({ seconds }: { seconds: number }): ReactNode {
+  const { t } = useTranslation();
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    const end = Date.now() + seconds * 1000;
+    const tick = () => setLeft(Math.ceil((end - Date.now()) / 1000));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [seconds]);
+  return <Reading label={t("kontrol.panel.kalan")} value={clockText(left)} />;
 }
 
 function Reading({ label, value }: { label: string; value: string }): ReactNode {

@@ -368,7 +368,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
    * "Benim Seanslarım" olduğu için düğme aslında EKRANDA GÖRÜNEN alt kümeyi indiriyor —
    * sabit "Tümünü" yazısı o hâlde YALAN olurdu.
    *
-   * SHP-10 (Y550): "Görünenleri" sözcüğü kalktı — menü satırı KAÇ seansın ineceğini yazar ("Excel olarak indir · 27 seans");
+   * SHP-10 (Y550): "Görünenleri" sözcüğü kalktı — menü satırı KAÇ seansın ineceğini yazar ("Excel için indir (.csv) · 27 seans");
    * sunucu-tarafı tam döküm (Tüm klinik + aramasız) "· tüm seanslar" der (sayısı yüklü listeden bilinemez — uydurulmaz).
    *
    * ⚠️ KURAL `downloadCsv` İÇİNDEKİYLE BİREBİR AYNI KAYNAKTAN (`kapsamDaraltilmis`): ayrışırsa etiket bir şey der,
@@ -675,10 +675,10 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
                 : (searchQuery ? t("hasta.liste.aramaBos") : t("seans.gecmis.suzgecBos")))
             : t("seans.gecmis.kayitYok")}
           // UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (`config/access`). INC-D-57 (Y681): araştırmada ipucu düğmeyle AYNI
-          // adı söyler ("Deney (AI Pro)") — "Seans ekranı" demez (K-5 kritik eş).
+          // adı söyler ("Deney") — "Seans ekranı" demez (K-5 kritik eş).
           text={ilkSeansYolu ? (isResearcher ? t("seans.gecmis.bosArastirma") : t("ana.kontrolPanelinden")) : undefined}
           action={ilkSeansYolu ? (
-            // INC-A-35 (Y647): düğme menüdeki AYNI ad (UX-072: "Seans"; araştırmada "Deney (AI Pro)").
+            // INC-A-35 (Y647): düğme menüdeki AYNI ad (UX-072: "Seans"; araştırmada "Deney").
             <Button label={isResearcher ? t("kabuk.menu.deney") : t("kabuk.menu.seans")} icon={<SlidersHorizontal />} onPress={() => navigateTo("control")} testID="gecmis-bos-kontrol" />
           ) : undefined}
         />

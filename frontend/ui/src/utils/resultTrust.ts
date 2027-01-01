@@ -5,7 +5,8 @@
  */
 import { guvenBandi } from "@/utils/confBand";
 
-/** UX-017: bundan az hücrede oran ve yorum verilmez. */
+/** UX-017 (B6, G5b-4a): retikülosit oranı için en az sayılan hücre (eritrosit + retikülosit) — altında oran / yorum verilmez.
+ *  100 = önerilen değer ([SAHİBE] raporda; klinik pratikte retikülosit sayımı 1000 eritrosit üzerinden yapılır). */
 export const RETIKULOSIT_ASGARI_HUCRE = 100;
 type Counts = Record<string, number> | null | undefined;
 export const cellCount = (counts: Counts): number =>

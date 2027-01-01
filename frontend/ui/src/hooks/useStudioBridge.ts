@@ -9,11 +9,16 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { apiDelete, apiGet, apiPost, type ApiOpts } from "@/services/apiClient";
-import { STUDIO_KEYS, STUDIO_LINKS, studioRefusal, studioReply, studioRequest, type ElmerCall, type PagePart } from "@/services/studioBridge";
+import { hesapAnahtari } from "@/services/accountBox";
+import { STUDIO_KEYS, STUDIO_LINKS, studioRefusal, studioReply, studioRequest, type ElmerCall, type PagePart, type StudioKey } from "@/services/studioBridge";
 import { saveStudioFile } from "@/services/studioFiles";
 import { emitToast } from "@/services/toastBridge";
 
 const STORE = "pemf.studio.";
+/** Proje adını kullanıcı yazar, hasta adı olabilir: kayıtlar hesabındır, başka hesap görmez; hesapsız kullanım da kendi kaydını bulur. */
+const storeKey = (account: string, key: StudioKey) => `${STORE}${account}/${key}`;
+/** Hesaba ayrılmadan önceki ortak kayıt: kimin olduğu bilinmez, kimseye gösterilmez. Kullanıcının diske kaydettiği proje dosyası değildir. */
+const SHARED_KEYS = STUDIO_KEYS.map((key) => STORE + key);
 /** Sayfa yanıtı 30 sn bekler; isteğin iki denemesi ondan önce biter. */
 const TIMEOUT_MS = 12_000;
 
@@ -40,11 +45,14 @@ async function elmer(no: number, call: ElmerCall): Promise<string> {
   return refusal ?? studioRefusal(no, "baglanti", i18n.t("dema.elmerIstekBasarisiz"));
 }
 
-async function savedRecords(): Promise<Record<string, string>> {
+async function savedRecords(account: string): Promise<Record<string, string>> {
   const records: Record<string, string> = {};
+  AsyncStorage.multiRemove(SHARED_KEYS).catch(() => {}); // silinemese de okunmaz
   try {
-    for (const [key, value] of await AsyncStorage.multiGet(STUDIO_KEYS.map((k) => STORE + k))) {
-      if (value !== null) records[key.slice(STORE.length)] = value;
+    const saved = new Map(await AsyncStorage.multiGet(STUDIO_KEYS.map((key) => storeKey(account, key))));
+    for (const key of STUDIO_KEYS) {
+      const value = saved.get(storeKey(account, key));
+      if (typeof value === "string") records[key] = value;
     }
   } catch {
     // Depo okunamadı: sayfa boş listeyle açılır.
@@ -52,7 +60,13 @@ async function savedRecords(): Promise<Record<string, string>> {
   return records;
 }
 
-export function useStudioBridge(page: Page): StudioReceiver {
+/** Hesap SİLİNİNCE o hesabın kayıtları da cihazdan silinir (proje adında hasta adı olabilir). Çıkışta silinmez: aynı kişi dönünce bulur. */
+export const forgetStudioRecords = (email: string): void => {
+  AsyncStorage.multiRemove(STUDIO_KEYS.map((key) => storeKey(hesapAnahtari(email), key))).catch(() => {}); // depo kapalı: hesabın silinmesini durdurmaz
+};
+
+/** `account`: oturumdaki hesabın anahtarı (`hesapAnahtari`). Yalnız bu cihazın deposunda kullanılır; sayfaya ve adrese geçmez. */
+export function useStudioBridge(page: Page, account: string): StudioReceiver {
   const { t } = useTranslation();
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -75,10 +89,10 @@ export function useStudioBridge(page: Page): StudioReceiver {
           reply(studioRefusal(request.no, "sinir", request.why === "size" ? t("dema.olcuSiniri") : request.why === "shape" ? t("dema.bicimSiniri") : t("dema.dosyaKaydedilemedi")));
           return;
         case "read":
-          void savedRecords().then((records) => reply(studioReply(request.no, records)));
+          void savedRecords(account).then((records) => reply(studioReply(request.no, records)));
           return;
         case "write":
-          AsyncStorage.setItem(STORE + request.key, request.value).catch(() => {}); // depo dolu: kayıt bu oturumda sayfada kalır
+          AsyncStorage.setItem(storeKey(account, request.key), request.value).catch(() => {}); // depo dolu: kayıt bu oturumda sayfada kalır
           return;
         case "link":
           Linking.openURL(STUDIO_LINKS[request.id]).catch(() => emitToast(t("dema.baglantiAcilamadi"), "error"));
@@ -97,6 +111,6 @@ export function useStudioBridge(page: Page): StudioReceiver {
         default:
       }
     },
-    [t],
+    [t, account],
   );
 }

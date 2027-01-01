@@ -1051,11 +1051,11 @@
     "kaydedilmedi": "Bu sonuç geçmişte yok. Kaydetmek için kutuya dokunun."
   },
   "kopru": {
-    "etiket": "Bu {{hedef}} için AI Pro seansı: Deney (AI Pro) ekranına git",
+    "etiket": "Bu {{hedef}} için AI Pro seansı: Deney ekranına git",
     "hedefFantom": "tümör",
     "hedefPetri": "kuyu",
-    "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Deney (AI Pro) ekranını açar",
-    "metin": "Deney (AI Pro) ekranına git"
+    "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Deney ekranını açar",
+    "metin": "Deney ekranına git"
   },
   "kosul": {
     "etiket": "Analiz koşulları",
@@ -1177,7 +1177,7 @@
     "galeridenSec": "Galeriden Seç",
     "modelHazirlaniyor": "Model hazırlanıyor (ilk kullanım uzun sürebilir)…",
     "noktaGorunurluguUyarisi": "Bu model yüz noktalarının görünürlüğünü bildirmiyor: kulak, göz gibi bir bölge örtülüyse skor yanıltıcı olabilir — yüzün tamamen açık göründüğü bir fotoğraf kullanın.",
-    "otonomOnayArastirma": "Otonom Biofeedback onay gerektirir: Deney (AI Pro) → AI Pro sekmesinden öneriyi alıp onaylayın.",
+    "otonomOnayArastirma": "Otonom Biofeedback onay gerektirir: Deney → AI Pro sekmesinden öneriyi alıp onaylayın.",
     "otonomOnayHekim": "Otonom Biofeedback hekim onayı gerektirir: Seans → AI Pro sekmesinden öneriyi alıp onaylayın.",
     "piksel": "piksel",
     "sonuc": "Sonuç",
@@ -1344,7 +1344,8 @@
       "hazirlik": "Hazırlık",
       "hedef": "Hedef",
       "oneri": "Öneri",
-      "seans": "Seans"
+      "seans": "Seans",
+      "seansArastirma": "Deney"
     },
     "asama": {
       "araKabin": "hastayı yeşil halkaların içine alın",
@@ -1372,7 +1373,7 @@
     },
     "baslatKapali": {
       "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları",
-      "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın.",
+      "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Deney → AI Pro ekranını kullanın.",
       "modelYok": "Önce bir hedef modeli seçin."
     },
     "bobinAyrintisi": "Bobin ayrıntısı",
@@ -1570,7 +1571,7 @@
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {
       "arastirmaGiris": "Kamera hedefi bulur, 7 bobin için doz önerir; siz onaylamadan hiçbir bobin çalışmaz.",
-      "arastirmaMobil": "Bu modeller masaüstü kabin kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
+      "arastirmaMobil": "Bu modeller masaüstü kabin kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
       "kediMobilOneri": "Telefonun kamerasını hayvana doğrultun: kamera organı bulur ve bir plan önerir; bu cihazda sürüş kapalı, bobin çalışmaz.",
       "kediMobilSeans": "Telefonun kamerasını hayvana doğrultun: kamera organı bulur ve bir plan önerir; siz onaylamadan bobin çalışmaz.",
       "kediWebOneri": "Kamera organı bulur ve bir plan önerir; bu cihazda sürüş kapalı, bobin çalışmaz.",
@@ -1752,7 +1753,7 @@
       "hastasizGovdeOtonom": "Otonom seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
       "hedefDegistirilemedi": "Hedef değiştirilemedi",
       "kabinKamerasi": "Bu seans kabin kamerasıyla yapılır",
-      "kabinKamerasiGovde": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın.",
+      "kabinKamerasiGovde": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Deney → AI Pro ekranını kullanın.",
       "komutUlasmadi": "Komut sunucuya ulaşmadı — tekrar deneyin.",
       "konumlandirmaTamamlanamadi": "Konumlandırma tamamlanamadı",
       "konumlandirmaTamamlanamadiGovde": "Hayvan iki dakikadır kadrajda bulunamadı; kamera durduruldu (pil koruması). Ortamın ışığını artırın, telefonu 1-2 metre mesafeye getirin ve hayvanı kadraja tam alın, sonra tekrar başlatın.",
@@ -1907,6 +1908,7 @@
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitIpucu": "Kediye yakın, sessiz ortamda yaklaşık 5 saniye kaydedin.",
+    "kayitKisa": "Kayıt kısa ({{sn}} sn). Daha güvenilir sonuç için yaklaşık 5 saniye kaydedin.",
     "kayitYok": "Ses kaydedilmedi",
     "melEtiketi": "Ses ısı haritası üret",
     "melGoster": "Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
