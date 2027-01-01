@@ -7548,6 +7548,14 @@
    "kritik": false,
    "muaf": [
     {
+     "metin": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
+     "gerekce": "TR DEĞİŞTİ — Y861-2: yalnız araştırmada görünür, seans sözü deney oldu («Deney/hazırlık sürerken…»)"
+    },
+    {
+     "metin": "Bu seans kabin kamerasıyla yapılır",
+     "gerekce": "TR DEĞİŞTİ — Y861-2: yalnız araştırmada görünür, seans sözü deney oldu («Bu deney kabin kamerasıyla yapılır»)"
+    },
+    {
      "metin": "X (mm)",
      "gerekce": "eksen adı + birim (mm) — iki dilde aynı",
      "turler": [
@@ -7899,6 +7907,10 @@
    "metin": 51,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "Deney seansı ",
+     "gerekce": "TR DEĞİŞTİ — Y861-2: yalnız araştırmada görünür, seans sözü deney oldu («Deney»)"
+    },
     {
      "metin": "AI seans önerisi onay penceresi",
      "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"

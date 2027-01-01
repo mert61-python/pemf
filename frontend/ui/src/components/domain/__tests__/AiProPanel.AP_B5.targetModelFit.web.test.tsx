@@ -71,7 +71,7 @@ async function petriPaneli() {
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
   // 2.4.5 #34: adaylar yalnız bu ekranın kendi hazırlığından kalır → gerçek sıra: başlat, durdur, sonra kuyuyu seç
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
   return u;
@@ -91,7 +91,7 @@ it("B5 + B2: durdurma sonrası (etkin model kedi) AYNI modelin adayı seçilir �
   const u = await petriPaneli();
   await act(async () => { fireEvent.press(u.getByTestId("hedef-satir-11")); });
   expect(govde("/ai/pro/organ")).toMatchObject({ organ_id: 11, model: "petri" });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   expect(govde("/ai/pro/hazirlik/baslat")).toMatchObject({ organ_id: 11, model: "petri" });
 });
 

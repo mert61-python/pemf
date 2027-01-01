@@ -82,7 +82,7 @@ const summary = () => textOf(screen.getByTestId("ai-pro-son-seans"));
 it("KRİTİK: onaylanan seans bitince özet onaylanan hedefi ve dozu, son güveni, konumu ve süreyi yazar; bobinler istenince açılır", async () => {
   await open();
   await choosePetri();
-  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
   await seconds(4);
   await press("ai-onay-onayla");
@@ -162,7 +162,7 @@ it("adı boş kayıtlı hastayla (2.4.5 #17): özet hasta satırı çizmez, sean
   try {
     await open();
     await choosePetri();
-    await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+    await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom deneyi başlat")); });
     mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
     await seconds(4);
     await press("ai-onay-onayla");

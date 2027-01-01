@@ -1029,7 +1029,7 @@ export function AiProPanel({
     if (fantomKalinligiYokRef.current) return;
     // BG78: olmaz süre (0, eksi, ondalık, boş, harf) sessizce 20 dakikaya dönmez — hazırlık da başlamaz (Seans ekranıyla aynı ileti).
     if (sessionMinutes(duration) === null) {
-      platformAlert(i18n.t("kontrol.ekran.gecersizDeger"), `${i18n.t("kontrol.ekran.sureOlmaz")} ${i18n.t("kontrol.ekran.seansBaslamadi")}`);
+      platformAlert(i18n.t("kontrol.ekran.gecersizDeger"), `${i18n.t("kontrol.ekran.sureOlmaz")} ${arastirmaKipi ? i18n.t("kontrol.ekran.seansBaslamadiArastirma") : i18n.t("kontrol.ekran.seansBaslamadi")}`);
       return;
     }
     // DENETİM İZİ: AI Pro otonom tedavisi hiçbir hastaya BAĞLANMADAN başlatılabiliyordu —
@@ -1531,7 +1531,7 @@ export function AiProPanel({
     }
     // S-F2-1.2 (2-F incelemesi · Y123 · C2-1.14): pencere "Red gerekçesi (kayda geçer)" diyor — sunucu yazamadıysa hekim bilmeli.
     if (r && r.gerekceKaydedildi === false) {
-      platformAlert(i18n.t("ai.pro.uyari.gerekceKaydedilemedi"), i18n.t("ai.pro.uyari.gerekceKaydedilemediGovde"));
+      platformAlert(i18n.t("ai.pro.uyari.gerekceKaydedilemedi"), arastirmaKipiRef.current ? i18n.t("ai.pro.uyari.gerekceKaydedilemediGovdeArastirma") : i18n.t("ai.pro.uyari.gerekceKaydedilemediGovde"));
     }
   }, [proposal, operatorEmail]);
 
@@ -1546,7 +1546,7 @@ export function AiProPanel({
       setRunning(false);
       setMobileResult(null);
     } else {
-      platformAlert(i18n.t("ai.pro.uyari.durdurulamadi"), i18n.t("ai.pro.uyari.durdurulamadiGovde"), { guvenlik: true });
+      platformAlert(i18n.t("ai.pro.uyari.durdurulamadi"), arastirmaKipiRef.current ? i18n.t("ai.pro.uyari.durdurulamadiGovdeArastirma") : i18n.t("ai.pro.uyari.durdurulamadiGovde"), { guvenlik: true });
     }
     setBusy(false);
   }, []);
@@ -2345,14 +2345,14 @@ export function AiProPanel({
         title={kayipBaslamadi ? t("ai.pro.kayip.baslikBaslamadi", { neden: kayipNedenMetni }) : t("ai.pro.kayip.baslik", { neden: kayipNedenMetni })}
         // Y782: ölçüm yavaşsa kaybolan görüntü yok; yapılacağı sunucunun metni söylüyor, gelmediyse (telefon) burada yazar.
         // 2.4.5 #15: başka cihazın seansında Sürdür işe yaramaz → düğme yok, nereden sürdürüleceği yazar; Bitir her cihazda çalışır.
-        text={foreignSession ? t("ai.pro.kayip.baskaCihaz") : kayipNedeni === "yavas" ? stopReason || t("ai.pro.kayip.aciklamaYavas") : t("ai.pro.kayip.aciklama")}
+        text={foreignSession ? (arastirmaKipi ? t("ai.pro.kayip.baskaCihazArastirma") : t("ai.pro.kayip.baskaCihaz")) : kayipNedeni === "yavas" ? stopReason || (arastirmaKipi ? t("ai.pro.kayip.aciklamaYavasArastirma") : t("ai.pro.kayip.aciklamaYavas")) : (arastirmaKipi ? t("ai.pro.kayip.aciklamaArastirma") : t("ai.pro.kayip.aciklama"))}
         testID="aipro-kayip-duraklatildi"
         action={
           <View style={s.buttons}>
             {foreignSession ? null : (
               <Button label={t("ai.pro.kayip.surdur")} accessibilityLabel={t("ai.pro.kayip.surdurEtiket")} disabled={busy} onPress={surdur} testID="aipro-kayip-surdur" />
             )}
-            <Button variant="secondary" urgent label={t("ai.pro.kayip.bitir")} accessibilityLabel={t("ai.pro.kayip.bitirEtiket")} onPress={stop} testID="aipro-kayip-bitir" />
+            <Button variant="secondary" urgent label={t("ai.pro.kayip.bitir")} accessibilityLabel={arastirmaKipi ? t("ai.pro.kayip.bitirEtiketArastirma") : t("ai.pro.kayip.bitirEtiket")} onPress={stop} testID="aipro-kayip-bitir" />
           </View>
         }
       >
@@ -2457,7 +2457,7 @@ export function AiProPanel({
           loading={busy}
           icon={<StopSquare />}
           label={stopping ? t("kontrol.ekran.durduruluyor") : t("ai.pro.dugme.durdur")}
-          accessibilityLabel={t("ai.pro.dugme.durdurEtiket")}
+          accessibilityLabel={arastirmaKipi ? t("ai.pro.dugme.durdurEtiketArastirma") : t("ai.pro.dugme.durdurEtiket")}
           accessibilityHint={t("ai.pro.dugme.durdurIpucu")}
           onPress={stop}
         />
@@ -2478,7 +2478,7 @@ export function AiProPanel({
           block
           icon={<Focus />}
           label={arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}
-          accessibilityLabel={kediSurusKapali ? t("ai.pro.dugme.analizOneriEtiket") : t("ai.pro.dugme.baslatEtiket")}
+          accessibilityLabel={kediSurusKapali ? t("ai.pro.dugme.analizOneriEtiket") : (arastirmaKipi ? t("ai.pro.dugme.baslatEtiketArastirma") : t("ai.pro.dugme.baslatEtiket"))}
           accessibilityHint={
             baslatKapali
               ? baslatKapaliNedeni
@@ -2534,7 +2534,7 @@ export function AiProPanel({
       ) : null}
       {hazirlikNotu ? <Notice text={hazirlikNotu} testID="aipro-hazirlik-notu" /> : null}
       {/* BG68: ret sonrası ne olduğu yazar — pencere kapanınca ekranda hiçbir iz kalmıyordu. */}
-      {oneriReddedildi ? <Notice text={t("ai.pro.oneriReddedildi")} testID="aipro-oneri-reddedildi" /> : null}
+      {oneriReddedildi ? <Notice text={arastirmaKipi ? t("ai.pro.oneriReddedildiArastirma") : t("ai.pro.oneriReddedildi")} testID="aipro-oneri-reddedildi" /> : null}
       {modelButton ? <ModelChoiceCards {...modelProps} onSec={chooseModel} compact onExpand={() => setModelKartlariAcik(true)} /> : arastirmaKipi ? intro : null}
       {settings}
       <PermitBox red={izin.red} onKapat={izin.kapat} />

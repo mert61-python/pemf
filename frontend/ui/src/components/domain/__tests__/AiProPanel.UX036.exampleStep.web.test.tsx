@@ -73,7 +73,7 @@ it("KRİTİK UX-036: örneksizken akışın 1. adımı panelde; 'Örneksiz devam
   await act(async () => { fireEvent.press(u.getByTestId("aipro-orneksiz-devam")); });
   expect(u.queryByTestId("aipro-orneksiz-karar")).not.toBeNull();
   expect(u.queryByTestId("aipro-orneksiz-devam")).toBeNull();
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   expect(mockConfirm).not.toHaveBeenCalled();
   expect(baslatildi()).toBe(1);
 });
@@ -81,7 +81,7 @@ it("KRİTİK UX-036: örneksizken akışın 1. adımı panelde; 'Örneksiz devam
 it("KARŞIT UX-036: karar verilmediyse Başlat'taki örneksiz sorusu yedek olarak AYNEN (vazgeçince başlamaz)", async () => {
   mockConfirm.mockResolvedValueOnce(false);
   const u = await ciz(<AiProPanel patientName="" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   expect(mockConfirm).toHaveBeenCalledTimes(1);
   expect(baslatildi()).toBe(0);
 });
@@ -100,7 +100,7 @@ it("UX-036: [Örnek seçin] seçiciyi panelin İÇİNDE açar (liste + arama), s
 it("KARŞIT UX-036: örnek seçiliyken satır YOK ve soru yok; kedi ekranında satır YOK", async () => {
   const u = await ciz(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   expect(u.queryByTestId("aipro-ornek-adimi")).toBeNull();
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   expect(mockConfirm).not.toHaveBeenCalled();
   u.unmount();
   const k = await ciz(<AiProPanel patientName="" />);

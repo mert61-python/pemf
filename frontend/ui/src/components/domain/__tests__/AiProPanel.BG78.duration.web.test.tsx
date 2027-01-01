@@ -77,7 +77,7 @@ async function panel(memory?: Record<string, unknown>) {
 }
 type U = Awaited<ReturnType<typeof panel>>;
 const type = (u: U, value: string) => act(async () => { fireEvent.changeText(u.getByTestId("aipro-duration"), value); });
-const press = (u: U) => act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+const press = (u: U) => act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
 /** Hazırlıkta ayarlar değer satırı olarak durur; düğmesiyle açılır. */
 const openSettings = (u: U) => act(async () => { fireEvent.press(u.getByTestId("aipro-ayarlar-degistir")); });
 const localize = async () => {

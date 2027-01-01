@@ -1051,10 +1051,10 @@
     "kaydedilmedi": "Bu sonuç geçmişte yok. Kaydetmek için kutuya dokunun."
   },
   "kopru": {
-    "etiket": "Bu {{hedef}} için AI Pro seansı: Deney ekranına git",
+    "etiket": "Bu {{hedef}} için AI Pro deneyi: Deney ekranına git",
     "hedefFantom": "tümör",
     "hedefPetri": "kuyu",
-    "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Deney ekranını açar",
+    "ipucu": "Deney onaydan sonra başlar; bu düğme yalnız Deney ekranını açar",
     "metin": "Deney ekranına git"
   },
   "kosul": {
@@ -1412,9 +1412,11 @@
       "analizOneriIpucu": "Organı konumlar ve doz önerisi hazırlar; bobin sürmez",
       "baslat": "AI Pro Başlat ({{f}} Hz)",
       "baslatEtiket": "AI Pro otonom seansı başlat",
+      "baslatEtiketArastirma": "AI Pro otonom deneyi başlat",
       "baslatIpucu": "Kamera kapalı-döngüsüyle bobinleri otomatik sürer",
       "durdur": "AI Pro'yu Durdur",
       "durdurEtiket": "AI Pro otonom seansı durdur",
+      "durdurEtiketArastirma": "AI Pro otonom deneyi durdur",
       "durdurIpucu": "Bobinleri durdurur",
       "hazirlaniyor": "Hazırlanıyor…",
       "hazirligiBaslat": "Hazırlığı Başlat",
@@ -1474,7 +1476,7 @@
       "katli": "Hedefler ({{n}})",
       "numara": "Hedef {{sira}}",
       "otomatik": "otomatik seçildi",
-      "seansKilit": "Seans onaylanan hedefle sürüyor — hedefi değiştirmek için seansı durdurup yeni öneri alın."
+      "seansKilit": "Deney onaylanan hedefle sürüyor — hedefi değiştirmek için deneyi durdurup yeni öneri alın."
     },
     "hedefOrgan": "Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
@@ -1531,12 +1533,16 @@
     },
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
+      "aciklamaArastirma": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; deneyi bitirmek için Bitir.",
       "aciklamaYavas": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
+      "aciklamaYavasArastirma": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; deneyi bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
       "baskaCihaz": "Bu seansı başka bir cihaz başlattı; sürüşü yalnız o cihaz sürdürebilir. Sürdürmek için o cihazın ekranını kullanın, seansı bitirmek için Bitir'e basın.",
+      "baskaCihazArastirma": "Bu deneyi başka bir cihaz başlattı; sürüşü yalnız o cihaz sürdürebilir. Sürdürmek için o cihazın ekranını kullanın, deneyi bitirmek için Bitir'e basın.",
       "baslik": "Sürüş duraklatıldı — {{neden}}",
       "baslikBaslamadi": "Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
       "bitirEtiket": "Seansı bitir",
+      "bitirEtiketArastirma": "Deneyi bitir",
       "neden": {
         "bilinmiyor": "hedef ya da kamera kaybı",
         "hedef": "hedef görülmedi",
@@ -1568,7 +1574,7 @@
       "petriDozOnaylanamaz": "Petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.",
       "surusKapali": "AI Pro sürüşü bu cihazda kapalı — yalnız görüntüleme"
     },
-    "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
+    "modelKilitli": "Deney/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {
       "arastirmaGiris": "Kamera hedefi bulur, 7 bobin için doz önerir; siz onaylamadan hiçbir bobin çalışmaz.",
       "arastirmaMobil": "Bu modeller masaüstü kabin kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
@@ -1582,7 +1588,7 @@
       "ayrintilarAc": "Ayrıntılar — konum · hesap · bobin tablosu",
       "baslatiliyor": "Başlatılıyor…",
       "baslik": "Seans önerisi",
-      "baslikArastirma": "Seans önerisi — {{modelAdi}} · {{hedefAdi}}",
+      "baslikArastirma": "Deney önerisi — {{modelAdi}} · {{hedefAdi}}",
       "dutySatiri": "Bobin duty (%)",
       "fazSatiri": "Faz (°)",
       "gerekceZorunlu": "Reddetmek için gerekçeyi yazın.",
@@ -1596,8 +1602,9 @@
       "konumMm": "Konum (mm)",
       "konumTazelenemedi": "Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı. Örneğin yerinde durduğunu kontrol edip yeniden deneyin ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
       "kosulsuz": "KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız seans bu kipte sürer.",
+      "kosulsuzArastirma": "KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız deney bu kipte sürer.",
       "kuyuAraligiUyari": "Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / örnek tabanı yüksekliğini denetleyin.",
-      "leadDeney": "Deney seansı <kalin>onaylanmadan başlamaz</kalin>. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
+      "leadDeney": "Deney <kalin>onaylanmadan başlamaz</kalin>. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
       "leadOtonom": "Otonom seans <kalin>onaylanmadan başlamaz</kalin>. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
       "odak": {
         "amac": {
@@ -1667,9 +1674,12 @@
       },
       "onaylaBaslat": "Onayla ve Başlat",
       "onaylaEtiket": "Öneriyi onayla ve seansı başlat",
+      "onaylaEtiketArastirma": "Öneriyi onayla ve deneyi başlat",
       "oneriyiReddet": "Öneriyi reddet",
       "otomatikMuhur": "Otomatik seçilen hedef mühürlendi: seans boyunca yalnız {{hedefAdi}} sürülür; hedef kaybolursa sürüş durur.",
+      "otomatikMuhurArastirma": "Otomatik seçilen hedef mühürlendi: deney boyunca yalnız {{hedefAdi}} sürülür; hedef kaybolursa sürüş durur.",
       "pencereEtiketi": "Yapay zekâ seans önerisi onay penceresi",
+      "pencereEtiketiArastirma": "Yapay zekâ deney önerisi onay penceresi",
       "petriSinirli": "Kanserli/sağlıklı ayrımı bu modelde sınırlı doğrulanmıştır.",
       "redGerekcesiKayit": "Red gerekçesi (kayda geçer)",
       "redOrnek": "Örn. lokalizasyon hatalı, duty çok yüksek…",
@@ -1679,9 +1689,12 @@
       "surulenBobin": "Sürülen bobin",
       "surusKapali": "Sürüş kapalı",
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
+      "surusKapaliEtiketArastirma": "Sürüş kapalı — onay deneyi başlatmaz",
       "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>.",
+      "surusKapaliLeadArastirma": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>deney başlatılamaz</kalin>.",
       "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}",
-      "yenidenHesapNotu": "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır."
+      "yenidenHesapNotu": "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır.",
+      "yenidenHesapNotuArastirma": "Deney boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır."
     },
     "oneriKapali": {
       "goster": "Öneriyi göster",
@@ -1689,8 +1702,9 @@
       "not": "Öneri kapatıldı — canlı görüntü sürüyor. Hedefin konumu değişirse öneri yeniden açılır; şimdi görmek için 'Öneriyi göster'e basın."
     },
     "oneriReddedildi": "Öneri reddedildi, seans başlamadı. Yeni öneri için hazırlığı yeniden başlatın.",
+    "oneriReddedildiArastirma": "Öneri reddedildi, deney başlamadı. Yeni öneri için hazırlığı yeniden başlatın.",
     "orneksizDevam": "Örneksiz devam et",
-    "orneksizKarar": "Örneksiz devam edilecek: seans hiçbir kayda bağlanmadan kaydedilir; Başlat'ta yeniden sorulmaz. Örnek seçerseniz karar kalkar.",
+    "orneksizKarar": "Örneksiz devam edilecek: deney hiçbir kayda bağlanmadan kaydedilir; Başlat'ta yeniden sorulmaz. Örnek seçerseniz karar kalkar.",
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",
     "profil": {
       "fantom": {
@@ -1746,13 +1760,15 @@
     "uyari": {
       "durdurulamadi": "Durdurulamadı",
       "durdurulamadiGovde": "Otonom seans durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.",
+      "durdurulamadiGovdeArastirma": "Otonom deney durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.",
       "gerekceKaydedilemedi": "Gerekçe kaydedilemedi",
       "gerekceKaydedilemediGovde": "Öneri reddedildi ve seans BAŞLAMADI; ancak red gerekçesi cihazın kayıtlarına yazılamadı. Gerekçeyi hasta notuna ekleyin; sorun sürerse teknik desteğe bildirin.",
+      "gerekceKaydedilemediGovdeArastirma": "Öneri reddedildi ve deney BAŞLAMADI; ancak red gerekçesi cihazın kayıtlarına yazılamadı. Gerekçeyi örnek notuna ekleyin; sorun sürerse teknik desteğe bildirin.",
       "hastasizBaslik": "{{tekilKisa}} seçilmedi",
-      "hastasizGovdeDeney": "Deney seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
+      "hastasizGovdeDeney": "Deney hiçbir {{belirtme}} bağlanmadan kaydedilecek; geçmişte sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
       "hastasizGovdeOtonom": "Otonom seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
       "hedefDegistirilemedi": "Hedef değiştirilemedi",
-      "kabinKamerasi": "Bu seans kabin kamerasıyla yapılır",
+      "kabinKamerasi": "Bu deney kabin kamerasıyla yapılır",
       "kabinKamerasiGovde": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Deney → AI Pro ekranını kullanın.",
       "komutUlasmadi": "Komut sunucuya ulaşmadı — tekrar deneyin.",
       "konumlandirmaTamamlanamadi": "Konumlandırma tamamlanamadı",

@@ -75,7 +75,7 @@ async function petriHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
+  { const b = u.queryByLabelText("AI Pro otonom deneyi başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   return u;
 }
 
@@ -124,7 +124,7 @@ it("KRİTİK INC-B-19 (2): denetim sürerken model kartları ve 'Hazırlığı B
   await act(async () => { fireEvent.press(u.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
   mockDurum = { active: false, hazirlikActive: false, model: "petri", localized: false };
   await ilerle(1);
-  const baslat = u.queryByLabelText("AI Pro otonom seansı başlat");
+  const baslat = u.queryByLabelText("AI Pro otonom deneyi başlat");
   expect(baslat).not.toBeNull();
   expect(baslat!.props.accessibilityState?.disabled).toBe(true);
   // UX-092: kilitli model kartı dokunulabilir ama seçimi DEĞİŞTİRMEZ; kilidi ekran okuyucuya ipucu söyler
@@ -164,7 +164,7 @@ it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme KAPA
   await act(async () => { fireEvent.press(u.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
   mockDurum = { active: false, hazirlikActive: false, model: "petri", localized: false };
   await ilerle(1);
-  const baslat = u.queryByLabelText("AI Pro otonom seansı başlat");
+  const baslat = u.queryByLabelText("AI Pro otonom deneyi başlat");
   expect(baslat).not.toBeNull();
   expect(baslat!.props.accessibilityState?.disabled).toBe(true);
   // kapalı düğme sarı DEĞİL gri zeminde çizilir (tasarım: soluklaştırma yok)

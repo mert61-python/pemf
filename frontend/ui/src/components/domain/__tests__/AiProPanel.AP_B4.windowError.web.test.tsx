@@ -84,7 +84,7 @@ async function oneriPenceresi() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: true, hazirlikActive: true, model: "petri" };
   for (let i = 0; i < 3; i++) await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
   expect(u.getByTestId("odak-ozeti")).toBeTruthy(); // ön-doğrulama: onay penceresi açık
@@ -120,7 +120,7 @@ it("B4 → ODD B-3: konum 2 dk'dan eskiyse pencerede 'Konumu tazele ve yeniden h
 it("B4: başlatma reddi de pencerenin İÇİNDE; pencere kapatılınca hata temizlenir", async () => {
   mockStartRet = { durum: 409, detay: "Kabin kalibrasyonu yok — Kabin kalibrasyonu bölümünde plakayı iki konumda ölçerek kalibre edin." };
   const u = await oneriPenceresi();
-  await act(async () => { fireEvent.press(u.getByLabelText("Öneriyi onayla ve seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("Öneriyi onayla ve deneyi başlat")); });
   expect(sonOpts("/ai/pro/start")).toMatchObject({ silent: true });
   expect(textOf(u.getByTestId("ai-onay-hata"))).toContain("Kabin kalibrasyonu yok");
   await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });

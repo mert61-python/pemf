@@ -204,11 +204,13 @@
   },
   "kart": {
     "aktifSeans": "ACTIVE SESSION",
+    "aktifSeansArastirma": "ACTIVE EXPERIMENT",
     "baslatmaBobin": "Started with: Start with Coil Settings",
     "baslatmaToplu": "Started with: Bulk Start",
     "basliyor": "STARTING",
     "bayatBaglanti": "Connection is stale/offline — the time and values shown cannot be verified in real time.",
     "durdurEtiketi": "Stop the session",
+    "durdurEtiketiArastirma": "Stop the experiment",
     "frekans": "FREQUENCY",
     "gecen": "ELAPSED",
     "gecenSonBilinen": "ELAPSED · LAST KNOWN",
@@ -218,12 +220,17 @@
     "kalanSonBilinen": "REMAINING · LAST KNOWN",
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
+    "tepeArastirma": "PEAK (experiment)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"
   },
   "yaridaKalan": {
     "adli": "{{kimin}} session was cut short after {{sure}}.",
+    "adliArastirma": "{{kimin}} experiment was cut short after {{sure}}.",
     "adsiz": "The last session was cut short after {{sure}}.",
+    "adsizArastirma": "The last experiment was cut short after {{sure}}.",
     "eksiz": "{{ad}}: session was cut short after {{sure}}.",
-    "kapat": "Dismiss the interrupted session line"
+    "eksizArastirma": "{{ad}}: experiment was cut short after {{sure}}.",
+    "kapat": "Dismiss the interrupted session line",
+    "kapatArastirma": "Dismiss the interrupted experiment line"
   }
 }

@@ -72,7 +72,7 @@ async function ilerle(sn: number) {
 async function seansPaneli() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await ilerle(6);
-  expect(u.queryByLabelText("AI Pro otonom seansı durdur")).toBeTruthy(); // ön-doğrulama: seans sürüyor
+  expect(u.queryByLabelText("AI Pro otonom deneyi durdur")).toBeTruthy(); // ön-doğrulama: seans sürüyor
   return u;
 }
 
@@ -85,10 +85,10 @@ it("KRİTİK TE-4: duraklatma seans sürerken SONRADAN gelir → neden + açıkl
   const kutu = u.getByTestId("aipro-kayip-duraklatildi");
   expect(kutu.props.accessibilityRole).toBe("alert");
   expect(u.getByText("Sürüş duraklatıldı — hedef görülmedi")).toBeTruthy();
-  expect(u.getByText(i18n.t("ai.pro.kayip.aciklama"))).toBeTruthy();
-  expect(i18n.t("ai.pro.kayip.aciklama")).toContain("kendiliğinden sürülmez");
+  expect(u.getByText(i18n.t("ai.pro.kayip.aciklamaArastirma"))).toBeTruthy();
+  expect(i18n.t("ai.pro.kayip.aciklamaArastirma")).toContain("kendiliğinden sürülmez");
   expect(u.getByLabelText("Sürüşü sürdür (onayınızla)")).toBeTruthy();
-  expect(u.getByLabelText("Seansı bitir")).toBeTruthy();
+  expect(u.getByLabelText("Deneyi bitir")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(apiPost).toHaveBeenCalledWith("/ai/pro/surdur", { onay: true, client_id: "web-id" }, null);
   expect(u.queryByTestId("aipro-kayip-duraklatildi")).toBeNull();
@@ -132,8 +132,8 @@ it("TE-4: sabit numunede sunucunun ayrıntılı nedeni kutunun İÇİNDE; eski �
   expect(u.queryByTestId("aipro-surus-durdu-neden")).toBeNull();
   await act(async () => { await i18n.changeLanguage("en"); });
   expect(u.getByText("Driving paused — the plate could not be verified")).toBeTruthy();
-  expect(i18n.t("ai.pro.kayip.aciklama")).toContain("not driven automatically");
-  expect(u.getByText(i18n.t("ai.pro.kayip.aciklama"))).toBeTruthy();
+  expect(i18n.t("ai.pro.kayip.aciklamaArastirma")).toContain("not driven automatically");
+  expect(u.getByText(i18n.t("ai.pro.kayip.aciklamaArastirma"))).toBeTruthy();
   expect(u.getByText("Resume")).toBeTruthy();
   expect(u.getByText("End")).toBeTruthy();
   expect(u.getByLabelText("Resume driving (operator approval)")).toBeTruthy();

@@ -45,7 +45,7 @@ import React from "react";
 import { AiProPanel } from "../AiProPanel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
-const START = "AI Pro otonom seansı başlat";
+const START = /^AI Pro otonom (seansı|deneyi) başlat$/;
 async function open(models: ("kedi" | "petri" | "fantom")[], species?: string, card?: RegExp) {
   mockPatient = { id: "h1", name: "Duman", species };
   const u = render(<AiProPanel patientName="Duman" secilebilirModeller={models} kullaniciKipi={card ? "researcher" : "veterinarian"} />);

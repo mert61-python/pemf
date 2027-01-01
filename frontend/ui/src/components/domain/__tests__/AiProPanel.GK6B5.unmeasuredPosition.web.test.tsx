@@ -62,7 +62,7 @@ const yenile = async (sn = 3) => {
 async function hazirlik(model: "petri" | "kedi"): Promise<Ekran> {
   const u = render(model === "petri" ? <AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" /> : <AiProPanel patientName="Tekir" />);
   await yenile(1);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(/^AI Pro otonom (seansı|deneyi) başlat$/)); });
   mockDurum = { ...DURUM, model };
   return u;
 }

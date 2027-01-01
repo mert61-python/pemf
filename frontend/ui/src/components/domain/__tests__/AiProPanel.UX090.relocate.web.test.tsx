@@ -56,13 +56,13 @@ it.each([["fantom"], ["petri"]] as const)("UX-090: araştırma (%s) — 'Yeniden
   const u = await ciz(<AiProPanel patientName="Örnek-1" secilebilirModeller={[model]} kullaniciKipi="researcher" />);
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).toBeNull();
   expect(u.queryByText(i18n.t("ai.pro.yenidenKonumla.dugme"))).toBeNull();
-  expect(u.queryByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))).not.toBeNull();
+  expect(u.queryByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma"))).not.toBeNull();
 });
 
 it("KARŞIT UX-090: kedi ekranında 'Yeniden Konumla' hazırlıkta VAR (boşta ana düğmeyle aynı işi yapardı)", async () => {
   const u = await ciz(<AiProPanel patientName="Tekir" />);
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).toBeNull();
-  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma"))); });
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).not.toBeNull();
   expect(u.queryByText(i18n.t("ai.pro.yenidenKonumla.dugme"))).not.toBeNull();
 });
