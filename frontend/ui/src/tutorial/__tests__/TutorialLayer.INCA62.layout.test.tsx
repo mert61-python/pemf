@@ -440,6 +440,15 @@ describe("(6) hedef görünür alan dışında / açık pencerede", () => {
     expect(u.queryByTestId("ogretici-balon-yeri")).not.toBeNull();
   });
 
+  it("KARŞIT: adım, hedefi içeren pencere açıkken başlarsa balon beklemez", async () => {
+    pencere = { hedefIcinde: true, dugmeler: [] };
+    kaydet(adim("1", { hedef: "h" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    expect(u.queryByTestId("ogretici-vurgu")).not.toBeNull();
+    expect(u.queryByTestId("ogretici-balon-yeri")).not.toBeNull();
+  });
+
   it("KRİTİK (DG-5): hedef ≈ 1 sn boyunca ekranda yoksa [İleri] çıkar (takılma yok); sonradan gelirse yine dokunuş beklenir", async () => {
     hedefOlcumu = undefined;
     kaydet(adim("1", { hedef: "h", beklenen: "hedef" }), adim("2"));

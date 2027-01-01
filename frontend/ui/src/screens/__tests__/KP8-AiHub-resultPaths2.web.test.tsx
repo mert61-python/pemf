@@ -236,7 +236,7 @@ it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir en üstte; 'organ çık
   ], (i) => {
     const g = govdeMetni();
     if (i === 0) {
-      expect(g).toContain(T("ai.organ.bulundu", { count: 2 }));
+      expect(g).toContain(T("ai.organ.bulunduOlasi", { count: 2 }));
       expect(cubuk("organ-guvenleri", "KP8-A")).toBe(`KP8-A ${T("ai.ortak.yuzde", { deger: 0 })}`);
       expect(cubuk("organ-guvenleri", "KP8-B")).toBe(`KP8-B ${T("ai.ortak.yuzde", { deger: 40 })}`);
       expect(g.indexOf("KP8-B")).toBeLessThan(g.indexOf("KP8-A")); // en güvenilir önce

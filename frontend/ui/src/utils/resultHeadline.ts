@@ -64,8 +64,9 @@ export function petriOzeti(r: ArastirmaSonucu) {
   const dogrulanmamis = !!r.pemf_kapisi?.varsayimlar?.some((v) => v?.kod === "kanser_esikleri");
   // BG55: sonucu bilinen kontrol kuyucuğu yanlış sınıflandıysa kanser / sağlıklı sayıları bu plakada anlamsız → sayı başlıkta yazmaz.
   const kontrolYanlis = !!r.pemf_kapisi?.nedenler?.some((n) => n === "control_cancer_missed" || n === "control_healthy_flagged");
-  // Göz P3-2: ızgara görüntüden doğrulanamadıysa kuyular yanlış yerden okunmuş olabilir: «kanser bulgusu yok» denmez.
-  const izgaraSupheli = !kontrolYanlis && !!r.pemf_kapisi?.nedenler?.some((n) => n === "few_candidates" || n === "ecc_failed");
+  // Göz P3-2 / GA-4: ızgara görüntüden doğrulanamadıysa ya da plaka kadrajdan taşıyorsa kuyular yanlış yerden okunmuş, bir kısmı hiç
+  // görülmemiş olabilir: «kanser bulgusu yok» denmez.
+  const izgaraSupheli = !kontrolYanlis && !!r.pemf_kapisi?.nedenler?.some((n) => n === "few_candidates" || n === "ecc_failed" || n === "plate_cropped");
   const sayilar = { count, nc, n_healthy };
   const baslik = kontrolYanlis ? i18n.t("ai.petri.sonuc.baslikKontrolYanlis", { count })
     : izgaraSupheli ? i18n.t("ai.petri.sonuc.baslikIzgara", { count })
