@@ -106,11 +106,12 @@ it.each([
 });
 
 it("KRİTİK (2.4.5 göz R2-41): telefonda, sunucunun adresi daha bulunmamışken de (adres bu cihazı gösterir) klasör satırı yok", async () => {
-  jest.replaceProperty(Platform, "OS", "android");
+  const phone = jest.replaceProperty(Platform, "OS", "android");
   const u = await ekran();
   await disaAktarMenusunuAc(u);
-  expect([u.queryByTestId("gecmis-disa-pdf") !== null, u.queryByTestId("gecmis-klasor")]).toEqual([true, null]);
-  jest.restoreAllMocks();
+  const shown = ["gecmis-disa-pdf", "gecmis-klasor"].map((id) => u.queryByTestId(id) !== null);
+  phone.restore();
+  expect(shown).toEqual([true, false]);
 });
 
 it("telefon / uzak tarayıcıda klasör satırı yok", async () => {

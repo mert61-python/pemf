@@ -26,8 +26,9 @@ it.each(DURUMLAR)("silme sözleri: %s (%s)", async (_ad, dil, profil, kendi, ote
   // sahibinin Geçmiş'inde seans yoktur, yalnız analiz yazar.
   const keeps = _ad === "pet_owner" ? { tr: " Analizleri silinmez, Geçmiş'te kalır.", en: " Their analyses are not deleted; they stay in History." }[dil]
     : { tr: " Seansları ve analizleri silinmez, Geçmiş'te kalır.", en: " Their sessions and analyses are not deleted; they stay in History." }[dil];
-  expect(w.question("Zeytin (Ayşe)").endsWith(keeps)).toBe(true);
-  expect(w.question("Zeytin (Ayşe)").slice(0, -keeps.length)).toMatch(dil === "tr" ? /^Zeytin \(Ayşe\) adlı .* KALICI olarak silinecek\. Bu işlem geri alınamaz\.$/ : /record of Zeytin \(Ayşe\) will be PERMANENTLY deleted\. This cannot be undone\.$/); // BG12
+  const keepsOne = _ad === "researcher" ? keeps.replace("Their", "Its") : keeps; // GC-4: tek örnek
+  expect([w.question("Zeytin (Ayşe)").endsWith(keepsOne), w.selectedQuestion(1, " NOT").endsWith(`${keepsOne} NOT`)]).toEqual([true, true]);
+  expect(w.question("Zeytin (Ayşe)").slice(0, -keepsOne.length)).toMatch(dil === "tr" ? /^Zeytin \(Ayşe\) adlı .* KALICI olarak silinecek\. Bu işlem geri alınamaz\.$/ : /record of Zeytin \(Ayşe\) will be PERMANENTLY deleted\. This cannot be undone\.$/); // BG12
   expect(w.selectedQuestion(3, " NOT").endsWith(`${keeps} NOT`)).toBe(true);
   const hepsi = [w.title, w.question("Zeytin"), w.done, w.failed, w.selectedTitle, w.selectedQuestion(1, " NOT"), w.selectedQuestion(3, " NOT"), w.doneCount(1), w.doneCount(3), w.donePartly(1, 3)];
   expect(hepsi.filter((m) => !kendi.test(m) || oteki.test(m) || /\{\{|hasta\.sil/.test(m))).toEqual([]);

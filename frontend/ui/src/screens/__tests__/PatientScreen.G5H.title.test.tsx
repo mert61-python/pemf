@@ -97,7 +97,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
   it("KRİTİK (Y854, 2.4.5 göz R2-11): hepsini silme onayı kaç kaydın ve kimin silineceğini yazar; sayı arama ve kapsamla değişmez", async () => {
     const u = await ekran([HASTA("h1", "Mia"), HASTA("h2", "Duman", { operator_email: "b@x.com" }), HASTA("h3", "Tekir")]);
     await act(async () => { fireEvent.changeText(u.getByLabelText(profilSozlugu({ researcher: false }).araEtiketi), "Mia"); });
-    expect([u.queryByTestId("hasta-kart-h1") !== null, u.queryByTestId("hasta-kart-h3")]).toEqual([true, null]); // ekranda yalnız biri
+    expect(["h1", "h3"].map((id) => u.queryByTestId(`hasta-kart-${id}`) !== null)).toEqual([true, false]); // ekranda yalnız biri
     await act(async () => { fireEvent.press(u.getByText(i18n.t("hasta.liste.sec"))); });
     await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
     const govde = "Kliniğin bütün hasta kayıtları (3) KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.";
@@ -105,13 +105,33 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     expect(mockApiPost).not.toHaveBeenCalled(); // onay verilmedi
   });
 
+  it("KRİTİK (GC-3): liste açıkken başka cihazdan eklenen hasta da onaydaki sayıdadır; liste okunamazsa sorulmaz ve silinmez", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("hasta.liste.sec"))); });
+    liste([HASTA("h1", "Mia"), HASTA("h2", "Telefondan")]);
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
+    expect(jest.mocked(platformConfirm).mock.calls.map((c) => c[1])).toEqual([i18n.t("hasta.sil.tumuGovde", { count: 2 })]);
+    expect(u.queryByText(`${i18n.t("hasta.sil.tumunuSil")} (2)`)).not.toBeNull();
+    await ciftTikPayi();
+    let answer!: (v: unknown) => void;
+    mockApiGet.mockImplementation(() => new Promise((ok) => { answer = ok; }));
+    mockOnay = true;
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
+    const read = mockApiGet.mock.calls.length;
+    await ciftTikPayi();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); }); // okuma sürerken ikinci basış
+    expect(mockApiGet.mock.calls.length).toBe(read);
+    await act(async () => { answer({ status: "error", data: [] }); });
+    mockOnay = false;
+    expect([jest.mocked(platformConfirm).mock.calls.length, mockApiPost.mock.calls.length, u.queryByText(i18n.t("hasta.liste.yuklenemedi")) !== null]).toEqual([1, 0, true]);
+  });
+
   it("KRİTİK UX-079: 'Seç' kipindeyken liste BOŞALINCA (tümü silindi) 'Tüm Hastaları Sil' kalmaz", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
     expect(u.queryByTestId("hasta-hepsini-sil")).not.toBeNull();
     mockOnay = true;
-    mockApiPost.mockImplementationOnce(async () => ({ status: "success", vacuum_ok: true }));
-    liste([]); // silmeden sonraki yeniden yükleme boş döner (kip AÇIK kalır)
+    mockApiPost.mockImplementationOnce(async () => { liste([]); return { status: "success", vacuum_ok: true }; }); // silmeden sonraki okuma boş döner
     await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
     await act(async () => {});
     expect(mockApiPost).toHaveBeenCalledWith("/patients/delete_all", { confirm: "DELETE_ALL" }, { status: "error" });
@@ -125,8 +145,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
     mockOnay = true;
-    mockApiPost.mockImplementationOnce(async () => ({ status: "success", vacuum_ok: true }));
-    liste([]);
+    mockApiPost.mockImplementationOnce(async () => { liste([]); return { status: "success", vacuum_ok: true }; });
     await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
     await act(async () => {});
     mockOnay = false;
