@@ -8600,6 +8600,20 @@
       "ai.gecmis.kaydiSilGovde"
      ],
      "gerekce": "TR DEĞİŞTİ — TG2e (DA3 notu; seanstaki BG12 ile aynı): silme sorusu hangi kaydın silineceğini (modül · hasta · tarih) söyler"
+    },
+    {
+     "once": "Geçmişi sil",
+     "sonra": [
+      "ai.gecmis.gecmisiSilBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 GC-1 (istem 161 GC): yalnız yapay zekâ analizlerini siler; pencerenin başlığı düğmeyle aynı adı taşır"
+    },
+    {
+     "once": "Geçmişi Sil",
+     "sonra": [
+      "ai.gecmis.gecmisiSil"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-5 / R2-10 + GC-1 (istem 161 GC): seçilenleri siler sanılıyordu; ne sildiğini söyler"
     }
    ],
    "not": ""
@@ -21376,7 +21390,7 @@
      ]
     },
     {
-     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tüm Hastaları Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Tüm Geçmişi Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
+     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tüm Hastaları Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Tüm Analiz Geçmişini Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
      "gerekce": "`$(PEMF_…)` LangString BAŞVURUSU — metin değil; metin üretilmiş blokta (kaynak katalog nsis.*), dil kurulum diline göre seçilir",
      "turler": [
       "nsis"

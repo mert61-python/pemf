@@ -769,8 +769,8 @@ export function PatientScreen() {
 
   const satir = (p: Patient) => {
     const anahtar = kayitAnahtari(p);
-    // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğu.
-    const kaydeden = etkinScope === "all" && p.operator_email ? t("hasta.kart.kaydeden", { eposta: p.operator_email }) : "";
+    // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğu; kendi kaydında yazılmaz (her satırda yinelenen e-posta listeyi uzatıyordu).
+    const kaydeden = etkinScope === "all" && p.operator_email && p.operator_email.toLowerCase() !== myEmail ? t("hasta.kart.kaydeden", { eposta: p.operator_email }) : "";
     const bilgiler = sutunlar(p);
     const ortak = {
       title: p.name,

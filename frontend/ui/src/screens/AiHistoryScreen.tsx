@@ -367,7 +367,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   );
   const shown = useMemo(() => [...exact, ...similar], [exact, similar]);
 
-  // UX-076 (Y562): yıkıcı "Tüm Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
+  // UX-076 (Y562): yıkıcı "Tüm Analiz Geçmişini Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
   // görünen kayıtlara kapanır (`useMultiPick` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
   const secim = useMultiPick<number>(shown.map((x) => x.id));
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
@@ -557,7 +557,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   ];
   const secKipi = { label: t("hasta.liste.sec"), accessibilityLabel: t("ai.gecmis.secimKipiEtiketi"), icon: <ListChecks />, onPress: secim.secimModunuDegistir };
   const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void reload(), testID: "ai-yenile" };
-  // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Tüm Geçmişi Sil" yalnız Seç kipinde.
+  // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Tüm Analiz Geçmişini Sil" yalnız Seç kipinde.
   const aracSatiri = evSahibi ? (
     <View style={s.ownerBar}>
       <View style={s.ownerTabs}>

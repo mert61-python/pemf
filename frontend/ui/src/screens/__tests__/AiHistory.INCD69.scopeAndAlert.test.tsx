@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 D:G6a2 — INC-D-69 (6)(7) (erken inceleme D:G5b-4b PUI-6 / XS-3):
- * (6) 'Tüm Geçmişi Sil' düğmesinin yanındaki ipucu her kapsamda "sahipsiz kayıtlar dahil" diyordu; kayıtlı hekimli cihazda 'Benim' ve
+ * (6) 'Tüm Analiz Geçmişini Sil' düğmesinin yanındaki ipucu her kapsamda "sahipsiz kayıtlar dahil" diyordu; kayıtlı hekimli cihazda 'Benim' ve
  *     cihaz dışından 'Tüm Klinik' sahipsizleri SİLMEZ (backend `delete_ai_log_all`, LE1 S-LE.1). İpucu ile onay AYNI kapsamı söyler.
  * (7) Ev sahibinin geçmiş ayrıntısında "yüz noktalarının görünürlüğü bildirilmiyor" uyarısı yoktu (sonuç kartında var, D1.E09).
  */
@@ -43,7 +43,7 @@ async function ekran(ayrinti: unknown = {}) {
 }
 beforeEach(() => { mockOperatorler = []; mockKip = "veterinarian"; mockCihaz = true; mockOnay.mockClear(); });
 
-describe("INC-D-69 (6) — 'Tüm Geçmişi Sil' ipucu gerçek kapsamı söyler", () => {
+describe("INC-D-69 (6) — 'Tüm Analiz Geçmişini Sil' ipucu gerçek kapsamı söyler", () => {
   const BIR = [{ email: "a@x.com" }];
   it.each([
     ["hekim kayıtlı, 'Benim'", BIR, true, false, "ai.gecmis.kapsam.kendi", false],

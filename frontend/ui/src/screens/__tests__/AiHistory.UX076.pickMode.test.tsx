@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * R243 D:G5b-4b — UX-076 (Y562, K-A4): AI Geçmişi'nde yıkıcı "Tüm Geçmişi Sil" başlıkta 85×16 px yazıydı (HEPSİNİ siler) → "Seç" kipine
+ * R243 D:G5b-4b — UX-076 (Y562, K-A4): AI Geçmişi'nde yıkıcı "Tüm Analiz Geçmişini Sil" başlıkta 85×16 px yazıydı (HEPSİNİ siler) → "Seç" kipine
  * taşındı; onay AYNEN. Seç kipinde kayıt kartı SEÇER (ayrıntı açmaz), seçilenler yalnız KİMLİĞİN KENDİ kayıtlarıyla silinir (D2.20 · Y83);
- * kapsamın tamamını silen "Tüm Geçmişi Sil" (KVKK silme hakkı) Seç kipinde kalır; liste boşalınca kip kapanır.
+ * kapsamın tamamını silen "Tüm Analiz Geçmişini Sil" (KVKK silme hakkı) Seç kipinde kalır; liste boşalınca kip kapanır.
  */
 const mockApiGet = jest.fn();
 const mockApiPost = jest.fn();
@@ -58,8 +58,8 @@ beforeEach(() => {
   mockToast.mockClear();
 });
 
-describe("UX-076 — 'Tüm Geçmişi Sil' Seç kipinde", () => {
-  it("KRİTİK: başlıkta yıkıcı düğme YOK; 'Seç' ≥ 44 px; Seç kipinde 'Tüm Geçmişi Sil' onayla (AYNEN) kapsamı siler", async () => {
+describe("UX-076 — 'Tüm Analiz Geçmişini Sil' Seç kipinde", () => {
+  it("KRİTİK: başlıkta yıkıcı düğme YOK; 'Seç' ≥ 44 px; Seç kipinde 'Tüm Analiz Geçmişini Sil' onayla (AYNEN) kapsamı siler", async () => {
     const u = await ekran([kayit(1), kayit(2)]);
     expect(u.queryByLabelText(T("ai.gecmis.kendiSilEtiketi"))).toBeNull();
     expect(u.queryByText(T("ai.gecmis.gecmisiSil"))).toBeNull();

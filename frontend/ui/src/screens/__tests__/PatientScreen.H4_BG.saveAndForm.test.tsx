@@ -331,13 +331,16 @@ describe("liste", () => {
 
   it("araştırma örneğinde hiçbir bilgi yoksa boş koyu şerit ÇİZİLMEZ; grup ya da not varsa çizilir; klinikte hep var (kaydeden hekim adın altında)", async () => {
     const bos = { owner: "", vet_contact: "" };
-    mockListe = [HASTA("e1", "Petri-1", bos), HASTA("e2", "Petri-2", { ...bos, owner: "Deney" }), HASTA("e3", "Petri-3", { ...bos, vet_contact: "24 saat" })];
+    mockListe = [HASTA("e1", "Petri-1", bos), HASTA("e2", "Petri-2", { ...bos, owner: "Deney" }), HASTA("e3", "Petri-3", { ...bos, vet_contact: "24 saat" }),
+      HASTA("e4", "Petri-4", { ...bos, operator_email: "b@x.com" })];
     const u = await ciz(ARASTIRMA);
     const serit = (id: string) => u.queryByTestId(`hasta-bilgi-${id}`) !== null;
     expect(["e1", "e2", "e3"].map(serit)).toEqual([false, true, true]);
     await bas(u.getByText(new RegExp(`^${T("hasta.sozluk.arastirma.tumKapsam")} \\(`))); // kaydeden hekim adın altında yazar
     expect(serit("e1")).toBe(false);
-    expect(u.getAllByText(new RegExp(` · ${T("hasta.kart.kaydeden", { eposta: "a@x.com" })}$`)).length).toBe(3);
+    // 2.4.5 göz R1-17: yalnız BAŞKASININ kaydında yazar.
+    expect(u.getAllByText(new RegExp(` · ${T("hasta.kart.kaydeden", { eposta: "b@x.com" })}$`)).length).toBe(1);
+    expect(u.queryByText(new RegExp(T("hasta.kart.kaydeden", { eposta: "a@x.com" })))).toBeNull();
     u.unmount();
     mockListe = [HASTA("h1", "Mia", { ...bos, age: "", weight: "" })];
     const v = await ciz(VET);

@@ -109,7 +109,7 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     await s.bosalt(10);
     await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
-    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
+    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
     await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);
@@ -128,7 +128,7 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     kayit = await kurAi(s, "tek@klinik.com", []);
     await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
-    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
+    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
     await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
     await s.bosalt(10);
     expect(onaylar.join("\n")).toContain("Kliniğin TÜM AI analiz geçmişi");

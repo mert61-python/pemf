@@ -495,8 +495,8 @@
     "filtreKayitYok": "Bu filtre için kayıt yok. Farklı bir hasta/modül seçin ya da \"Tümü\"ye dönün.",
     "filtreKayitYokArastirma": "Bu filtre için kayıt yok. Başka bir örnek ya da analiz seçin; \"Tümü\" hepsini gösterir.",
     "filtreKayitYokSahip": "Bu filtre için kayıt yok. Başka bir hayvan ya da analiz seçin; \"Tümü\" hepsini gösterir.",
-    "gecmisiSil": "Tüm Geçmişi Sil",
-    "gecmisiSilBaslik": "Geçmişi sil",
+    "gecmisiSil": "Tüm Analiz Geçmişini Sil",
+    "gecmisiSilBaslik": "Tüm Analiz Geçmişini Sil",
     "gecmisiSilGovde": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
     "gecmisiSilGovdeArastirma": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nÖrnek kayıtları ve seans geçmişi ETKİLENMEZ.",
     "gecmisiSilGovdeSahip": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHayvan kayıtlarınız ETKİLENMEZ.",
@@ -785,6 +785,11 @@
   },
   "hub": {
     "acmakIcin": "Açmak için dokunun",
+    "baskaTur": {
+      "fantom": "Bu analiz fantomlar için hazırlandı; seçili örnek: {{ad}} ({{tur}}).",
+      "kedi": "Bu analiz kediler için hazırlandı; seçili hasta: {{ad}} ({{tur}}).",
+      "petri": "Bu analiz kuyulu plakalar (petri) için hazırlandı; seçili örnek: {{ad}} ({{tur}})."
+    },
     "baslik": "Ne değerlendirelim?",
     "baslikArastirma": "Hangi analiz?",
     "gelismis": "Gelişmiş",

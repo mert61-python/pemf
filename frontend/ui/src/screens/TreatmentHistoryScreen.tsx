@@ -4,7 +4,7 @@
  * dışa aktarma ekranda görüneni, seçim kipinde yalnız seçilenleri kapsar.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -175,8 +175,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     });
   // SHP-10: bilgisayarda kaydedilen dosya ekranda "Kaydedildi — [📂 Klasörü aç]" (telefonda paylaş penceresi / tarayıcı indirmesi AYNEN).
   const kaydedildi = (ad: string) => {
-    // Dosyanın adı ve [Klasörü aç] ekrandaki satırda; aynı cümle iki yerde yazınca iki dosya kaydedildi sanılıyordu.
-    showToast(t("seans.indir.raporlaraKaydedildiKisa"), "success");
+    // Yeşil satırın cümlesi burada yinelenmez (iki dosya kaydedildi sanılıyordu); ad kalır: listenin ortasındayken o satır görünmez.
+    showToast(t("seans.indir.raporlaraKaydedildiKisa", { ad }), "success");
     setSonKayit(ad);
   };
   const indir = (url: string, ad: string) => downloadFileWithAuth(url, ad, showToast, { kaydedildi });
@@ -496,7 +496,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // SHP-10: menü satırlarının sayısı — Seç kipinde seçilenler, değilse görünenler; Excel'in sunucu-tarafı tam dökümü sayısız.
   const pdfSayisi = secim.secimModu ? seciliSeanslar.length : filteredSessions.length;
   const csvSayisi = kapsamDaraltilmis ? pdfSayisi : null;
-  const bilgisayarda = backendBuMakinede();
+  // Telefonda sunucunun adresi bulunana dek bu cihazı gösterir (`config.ts`): klasör satırı yalnız bilgisayarın ekranında.
+  const bilgisayarda = Platform.OS === "web" && backendBuMakinede();
   const ilkSeansYolu = gecmisBos && Boolean(myEmail) && canAccess(userMode, "control"); // ev sahibi seans ekranına giremez → yalnız ileti
   const yanTelefon = useLandscapeList();
   const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;

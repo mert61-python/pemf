@@ -102,7 +102,7 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     async (mod, kapsam) => {
       await kur(mod, "sahip@ev.com", []);
       if (mod === "pet_owner") await s.testIdTikla("ai-suzgec"); // hayvan sahibinde "Seç" listenin "⋮" menüsünde
-      if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
+      if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
       await s.tikla("Kendi AI analiz geçmişimi sil");
       await s.bosalt(10);
       expect(onaylar.length).toBe(1);
@@ -118,7 +118,7 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     await kur("veterinarian", A, [{ email: A, display_name: "Dr. A" }, { email: "dr.b@klinik.com", display_name: "Dr. B" }]);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
-    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
+    if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
     await s.tikla("Kendi AI analiz geçmişimi sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);

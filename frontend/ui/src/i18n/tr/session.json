@@ -191,7 +191,7 @@
     "klasoruAcEtiketi": "Raporlar klasörünü bu bilgisayarda aç",
     "paylas": "Paylaş",
     "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar» menüsündeki «Klasörü aç» ile açın.",
-    "raporlaraKaydedildiKisa": "Raporlar klasörüne kaydedildi.",
+    "raporlaraKaydedildiKisa": "Kaydedildi: {{ad}}",
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi.",
     "sureDoldu": "{{dakika}} dakikadır yanıt gelmedi, beklemek bırakıldı. Bağlantıyı denetleyip yeniden deneyin.",
