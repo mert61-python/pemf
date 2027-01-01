@@ -24,6 +24,7 @@
 import React from "react";
 import { render } from "@testing-library/react-native";
 
+import { setActiveProfile } from "@/services/activeProfile";
 import { SessionProgressCard } from "../SessionProgressCard";
 
 const temel = {
@@ -87,6 +88,16 @@ test("KRITIK: ANLIK ile SEANS TEPESI AYRI rozetlerde gosterilir", () => {
   expect(u.getByText("1,84 mT")).toBeTruthy();
   expect(u.getByText("TEPE (seans)")).toBeTruthy();
   expect(u.getByText("3,26 mT")).toBeTruthy();
+});
+
+test("KRITIK (Y861): arastirmada kart kendi isine «deney» der: tepe, baslik ve durdurma dugmesi", () => {
+  const clear = setActiveProfile("researcher");
+  const u = render(<SessionProgressCard {...temel} measuredIntensityMt={1.84} measuredPeakMt={3.26} />);
+  expect(u.getByText("TEPE (deney)")).toBeTruthy();
+  expect(u.getByText("AKTİF DENEY")).toBeTruthy();
+  expect(u.getByLabelText("Deneyi durdur")).toBeTruthy();
+  expect(u.queryAllByText(/seans/i)).toHaveLength(0);
+  clear();
 });
 
 test("KRITIK: tepe YOKKEN rozet HIC cizilmez (0 gosterilmez)", () => {

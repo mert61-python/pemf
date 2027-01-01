@@ -243,7 +243,7 @@ export function AiSpecApprovalModal({
                   <Text style={s.note}>{t("ai.pro.onay.altBaslik")}</Text>
                   {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen).
                       OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}
-                  {meta?.otomatik_secim && !kirli ? <Text style={s.note} testID="ai-onay-otomatik-muhur">{arastirma ? t("ai.pro.onay.otomatikMuhurArastirma", { hedefAdi }) : t("ai.pro.onay.otomatikMuhur", { hedefAdi })}</Text> : null}
+                  {meta?.otomatik_secim && !kirli ? <Text style={s.note} testID="ai-onay-otomatik-muhur">{arastirma ? t("ai.pro.onay.otomatikMuhurArastirma", { hedefAdi }) : /* istanbul ignore next -- ULASILAMAZ: bu blok yalnız araştırmada çizilir */ t("ai.pro.onay.otomatikMuhur", { hedefAdi })}</Text> : null}
                 </View>
               </View>
             ) : null}

@@ -27,6 +27,7 @@ import i18n from "i18next";
 
 import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
+import { setActiveProfile } from "@/services/activeProfile";
 import { gelisDamgala } from "@/services/twinBridge";
 
 const T = (k: string, o?: object) => i18n.t(k as never, o as never) as unknown as string;
@@ -105,6 +106,19 @@ it.each([
   const u = render(<RunningSessionStrip />);
   expect(u.getByText(kind === "adli" ? T("kontrol.ekran.seansSuruyorBayat", { ad: "Boncuk (Ayşe)" }) : T("kontrol.ekran.seansSuruyorBayatAdsiz"))).toBeTruthy();
   expect(u.getByText(T("giris.hosGeldin.seansaDon"))).toBeTruthy();
+});
+
+it.each([
+  ["sürüyor", {}, {}, "Boncuk (Ayşe) için deney sürüyor"],
+  ["adı bilinmiyor", {}, { patient: null }, "Deney sürüyor"],
+  ["canlı veri eski", { telemetryStale: true }, {}, "Boncuk (Ayşe) için deney sürüyor olabilir — durum doğrulanamadı"],
+  ["bağlantı koptu", { wsConnected: false }, {}, "Deney sürüyor olabilir — durum doğrulanamadı"],
+])("KRİTİK (Y861, araştırma): %s → şerit «deney» der", (_name, over, snap, title) => {
+  const clear = setActiveProfile("researcher");
+  mockLive = live(session(), over, snap);
+  const u = render(<RunningSessionStrip />);
+  expect(u.getByText(title)).toBeTruthy();
+  clear();
 });
 
 it("tanıtımın örnek seansı değil, gerçek seans yazılır", () => {

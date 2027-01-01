@@ -9,6 +9,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import i18n from "i18next";
 
+import { setActiveProfile } from "@/services/activeProfile";
 import { apiPost } from "@/services/apiClient";
 import * as toastBridge from "@/services/toastBridge";
 import { serviceConfig } from "@/services/config";
@@ -68,14 +69,16 @@ it("KRİTİK TE-14 (d): 7 kart 0 Hz reddi (503 + gerekçe) → gerekçe YALNIZ l
   expect(result.current.isActive).toBe(false);
 });
 
-it("TE-14 (d): gerekçesiz 5xx reddi de iki yerde gösterilmez — pencere 'başlatılamadı' der, tost yok", async () => {
+it.each([["veterinarian", "Seans başlatılamadı."], ["researcher", "Deney başlatılamadı."]])("TE-14 (d) · %s: gerekçesiz 5xx reddi de iki yerde gösterilmez — pencere 'başlatılamadı' der, tost yok", async (profile, text) => {
+  const clear = setActiveProfile(profile);
   ag(() => yanit(500, {}));
   const { result } = renderHook(() => useSessionControl());
   await act(async () => {
     await result.current.startSession(START);
   });
-  expect(result.current.lastError()).toBe(i18n.t("kontrol.ekran.seansBaslatilamadi"));
+  expect(result.current.lastError()).toBe(text);
   expect(tostlar).toEqual([]);
+  clear();
 });
 
 const noReply = () => Promise.reject(Object.assign(new Error("abort"), { name: "AbortError" }));

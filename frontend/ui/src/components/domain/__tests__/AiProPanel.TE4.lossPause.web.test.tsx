@@ -43,7 +43,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import i18n from "@/i18n";
@@ -112,6 +112,31 @@ it("KRİTİK TE-4: Sürdür reddedilirse (yanıt yok / hata) kutu KALIR ve opera
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(platformAlert).toHaveBeenCalledTimes(2);
   expect(u.getByTestId("aipro-kayip-duraklatildi")).toBeTruthy();
+});
+
+it("KRİTİK (Y861): durdurma sunucuya ulaşmadıysa araştırmada «deney» diyen uyarı ACİL DURDUR'a yönlendirir", async () => {
+  const u = await seansPaneli();
+  mockPostYaniti = null;
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi durdur")); });
+  await ilerle(1);
+  expect(platformAlert).toHaveBeenLastCalledWith("Durdurulamadı",
+    "Otonom deney durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.", { guvenlik: true });
+});
+
+it("KRİTİK (Y861): veterinerde kutu «seans» der: hedef kaybı, yavaş ölçüm ve başka cihazın seansı; Bitir'in adı «Seansı bitir»", async () => {
+  const cat = (neden: string, ownerClientId = "web-id") => ({ active: true, model: "kedi", organId: 1, ownerClientId, kayipDuraklatma: { aktif: true, neden } });
+  mockDurum = cat("hedef");
+  const u = render(<AiProPanel patientName="Pamuk" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
+  await ilerle(6);
+  const box = (end: RegExp) => within(u.getByTestId("aipro-kayip-duraklatildi")).getByText(end);
+  expect(box(/kendiliğinden sürülmez.*seansı bitirmek için Bitir\.$/)).toBeTruthy();
+  expect(u.getByLabelText("Seansı bitir")).toBeTruthy();
+  mockDurum = cat("yavas");
+  await ilerle(3);
+  expect(box(/^Açık başka programları kapatın\..*seansı bitirmek için Bitir/)).toBeTruthy();
+  mockDurum = cat("yavas", "telefon-id");
+  await ilerle(3);
+  expect(box(/^Bu seansı başka bir cihaz başlattı/)).toBeTruthy();
 });
 
 it("KRİTİK TE-4: Bitir = Durdur (`/ai/pro/stop`, durdurma kipi) — kilitlenmez", async () => {

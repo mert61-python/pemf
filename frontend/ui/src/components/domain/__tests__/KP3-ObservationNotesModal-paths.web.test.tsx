@@ -21,6 +21,7 @@ jest.mock("react-native-safe-area-context", () => ({
 
 import React from "react";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { setActiveProfile } from "@/services/activeProfile";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { Sahne, sahteSunucu } from "../../../context/__tests__/operatorRig";
 
@@ -40,7 +41,8 @@ afterEach(async () => {
 });
 const notAlani = () => s.etiket("Gözlem notları") as HTMLTextAreaElement;
 
-it("yanıt yoksa ekran açık, not durur; 'kaydedilmiş olabilir, tekrar denemek güvenli' denir", async () => {
+it.each([["veterinarian", "aynı seans güncellenir"], ["researcher", "aynı deney güncellenir"]])("%s: yanıt yoksa ekran açık, not durur; 'kaydedilmiş olabilir, tekrar denemek güvenli' denir", async (profile, same) => {
+  const clear = setActiveProfile(profile);
   const ag = jest.fn(async () => { throw new TypeError("Failed to fetch"); });
   global.fetch = ag as unknown as typeof fetch;
   const kapat = jest.fn();
@@ -52,7 +54,8 @@ it("yanıt yoksa ekran açık, not durur; 'kaydedilmiş olabilir, tekrar denemek
   expect(notAlani().value).toBe(NOT);
   const uyarilar = uyari.mock.calls.map((c) => String(c[0])).join(" | ");
   expect(uyarilar).toContain("Sunucudan yanıt alınamadı");
-  expect(uyarilar).toContain("ikinci bir kayıt oluşmaz");
+  expect(uyarilar).toContain(`${same}, ikinci bir kayıt oluşmaz`);
+  clear();
 });
 
 it("tepki çipine ikinci basış seçimi kaldırır; notta yalnız seçili kalan tepki gider", async () => {

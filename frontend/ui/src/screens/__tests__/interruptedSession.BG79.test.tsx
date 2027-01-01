@@ -53,6 +53,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { dilSec } from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
+import { setActiveProfile } from "@/services/activeProfile";
 import { tanitimDeposu } from "@/tutorial/tourCard";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -193,6 +194,19 @@ describe.each([["Ana Ekran", DashboardScreen], ["Seans", ControlScreen]] as cons
     sunucu = { session: { id: 8, driven_seconds: 5 } }; // kayıtta ad yok
     const y = await ac();
     expect(metin(y)).toBe("Son seans yarıda kaldı, 5 sn sürdü.");
+  });
+
+  it("KRİTİK (Y861): araştırmada satır ve kapatma düğmesi «deney» der (adlı, eksiz, adsız)", async () => {
+    mockKip = "researcher";
+    const clear = setActiveProfile("researcher");
+    for (const [name, text] of [["Boncuk", "Boncuk'un deneyi yarıda kaldı, 41 sn sürdü."], ["Örnek 12", "Örnek 12: deney yarıda kaldı, 41 sn sürdü."], [undefined, "Son deney yarıda kaldı, 41 sn sürdü."]]) {
+      sunucu = { session: { ...YARIM, patient_name: name } };
+      const u = await ac();
+      expect(metin(u)).toBe(text);
+      expect(u.getByLabelText("Yarıda kalan deney satırını kapat")).toBeTruthy();
+      u.unmount();
+    }
+    clear();
   });
 });
 

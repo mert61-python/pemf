@@ -110,10 +110,13 @@ it("KARŞIT Y116 · Kural 2: operatörsüz klinikte not jetonsuz kaydedilir, ope
   expect(s.metin()).not.toContain("Hekim seçin");
 });
 
-it("#47: 428 gerekçesiz gelirse istem profilin kendi kişi adıyla yazılır", async () => {
-  await kur([AYSE], "researcher", {});
+it.each([
+  ["researcher", "Araştırmacı seçin — deney notunu kaydetmek için hangi araştırmacı olduğunuzu seçin."],
+  ["veterinarian", "Hekim seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin."],
+] as const)("#47 (%s): 428 gerekçesiz gelirse istem profilin kendi kişi adıyla yazılır", async (mode, prompt) => {
+  await kur([AYSE], mode, {});
   await s.yaz("Gözlem notları", NOT);
   await s.metneTikla("Kaydet");
   await s.bekle(TAP_GUARD_MS + 50);
-  expect(s.metin()).toContain("Araştırmacı seçin — deney notunu kaydetmek için hangi araştırmacı olduğunuzu seçin.");
+  expect(s.metin()).toContain(prompt);
 });

@@ -430,12 +430,15 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
     return String(mockTost.mock.calls[0][0]);
   };
   const YON = /aşağı|yukarı|alttaki|üstteki|below|above/i; // satırın yeri kaydırmaya bağlı: iletide yön sözcüğü yanlış olabilir
-  afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
+  afterEach(async () => { mockProfil = "veterinarian"; await act(async () => { await i18n.changeLanguage("tr"); }); });
 
-  it.each(["tr", "en"])("KRİTİK (%s): kip farklı olsa da ileti üçünü de söyler — hangi ayar yüklendi, seans BAŞLAMADI, hangi düğme; yön sözcüğü yok", async (dil) => {
+  it.each([
+    ["tr", "veterinarian", /^Seans BAŞLAMADI\./], ["en", "veterinarian", /^Session NOT started\./],
+    ["tr", "researcher", /^Deney BAŞLAMADI\./], ["en", "researcher", /^Experiment NOT started\./],
+  ] as const)("KRİTİK (%s · %s): kip farklı olsa da ileti üçünü de söyler — hangi ayar yüklendi, seans BAŞLAMADI, hangi düğme; yön sözcüğü yok", async (dil, profil, baslamadi) => {
+    mockProfil = profil;
     const u = await sekmeAc();
     await act(async () => { await i18n.changeLanguage(dil); });
-    const baslamadi = dil === "tr" ? /^Seans BAŞLAMADI\./ : /^Session NOT started\./;
     for (const [unipolar, tur, dugme, kip] of [
       [null, "toplu", "kontrol.ekran.topluBaslat", null],
       [[true, true, true, false, false, true, true], "bobin", "kontrol.ekran.bobinAyarlariylaBaslat", "1, 3"], // seçili 1, 3, 5

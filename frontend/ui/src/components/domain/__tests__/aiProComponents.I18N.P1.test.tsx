@@ -586,6 +586,16 @@ describe("AiSpecApprovalModal", () => {
     expect(u.getByLabelText("Driving is off — approval does not start a session").props.accessibilityState?.disabled).toBe(true);
   });
 
+  it.each([
+    ["fantom", "Sürüş kapalı — onay deneyi başlatmaz", "bu ekrandan deney başlatılamaz", "Onaylarsanız deney bu kipte sürer"],
+    ["kedi", "Sürüş kapalı — onay seansı başlatmaz", "bu ekrandan seans başlatılamaz", "Onaylarsanız seans bu kipte sürer"],
+  ])("KRİTİK (Y861 · %s): sürüş kapalıyken düğme ve giriş, koşulsuz önerinin uyarısı profilin sözüyle", (model, button, lead, warning) => {
+    const u = ciz({ surusKapali: "Neden metni", specs: { ...SPECS, model, kosulsuz: true }, meta: {} });
+    expect(u.getByLabelText(button).props.accessibilityState?.disabled).toBe(true);
+    expect(metin(u)).toContain(lead);
+    expect(metin(u)).toContain(warning);
+  });
+
   it("kedi (araştırma değil): lead 'Otonom seans' ve hasta etiketi; EN 'An autonomous session' / 'Patient'", async () => {
     let m = metin(ciz({ specs: { ...SPECS, model: "kedi", patient_name: "Tekir" }, meta: {} }));
     expect(m).toContain("Seans önerisi");
