@@ -68,6 +68,7 @@ import { korunanFetch } from "@/services/plainHttpGate";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
 import { sessionPersonLine } from "@/utils/reportIdentity";
+import { otherSpeciesWarning } from "@/utils/analysisSpecies";
 import { speciesLabel } from "@/utils/species";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
 import { ExpandableText } from "@/components/ui/ExpandableText";
@@ -2496,8 +2497,11 @@ export function AiProPanel({
 
   /** Ana düğmenin altı: neden kapalı, kalibrasyon yok, sürüş kapalı. ⚠️ Kapalı düğmenin SEBEBİ GÖRÜNÜR olmalı: yalnız erişilebilirlik ipucuna
    *  yazmak "düğme bozuk" izlenimi verirdi. */
+  // Veterinerin AI Pro'su kedi modelidir; araştırmada seçilen model. Yalnız söyler: hazırlık, onay ve sürüş bundan etkilenmez.
+  const otherSpecies = seciliHasta?.name ? otherSpeciesWarning(t, arastirmaKipi ? `em_${hedefModeli}` : "ai_pro", seciliHasta.name, seciliHasta.species) : "";
   const startNotes = running ? null : (
     <>
+      {otherSpecies ? <Notice tone="warn" text={otherSpecies} testID="ai-pro-baska-tur" /> : null}
       {baslatKapali || accessLock ? (
         <LockReason text={accessLock?.text ?? baslatKapaliNedeni} />
       ) : null}

@@ -25,7 +25,7 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { List } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
-import { speciesKey, speciesLabel } from "@/utils/species";
+import { otherSpeciesWarning } from "@/utils/analysisSpecies";
 import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
@@ -422,7 +422,7 @@ export function AiHubScreen() {
 
   const MODULES = modulTablosu(t).filter((m) => userMode != null && m.modes.includes(userMode));
   const acik = hasAiHub ? MODULES.find((m) => m.id === aktif) : undefined;
-  const baskaTur = acik && selectedPatient?.name ? baskaTurUyarisi(t, acik.id, selectedPatient.name, selectedPatient.species) : "";
+  const baskaTur = acik && selectedPatient?.name ? otherSpeciesWarning(t, acik.id, selectedPatient.name, selectedPatient.species) : "";
   useBackTarget(!!acik, () => setAktif(null)); // geri tuşu modülden listeye döner (2.4.5 #21)
 
   // pet_owner → basit ekran; veterinarian/researcher → modüler AI Hub (modüller profile göre filtreli).
@@ -566,20 +566,6 @@ function modulTablosu(t: TFunction): ModulTanimi[] {
     { id: "cell_scratch", label: t("ai.modul.yaraKapanma.ad"), desc: t("ai.modul.yaraKapanma.aciklama"), icon: Scissors, modes: ["researcher"] },
   ];
   return ALL_MODULES;
-}
-
-/** Yalnız tek türün görüntüsü / sesiyle çalışan analizler (kedi yüzü, kedi sesi, kedi gövdesi; kuyulu plaka; fantom). */
-const MODUL_TURU: Partial<Record<AiModule, "cat" | "petri" | "phantom">> = {
-  landmark: "cat", cat_sound: "cat", cat_organ: "cat", segmentation: "cat", em_petri: "petri", em_fantom: "phantom",
-};
-
-/** Seçili kaydın türü analizin türü değilse söylenir, analiz ENGELLENMEZ. Türü yazılmamış kayıtta ve araştırmanın serbest türlerinde ("Hücre") susar. */
-function baskaTurUyarisi(t: TFunction, id: AiModule, ad: string, species?: string): string {
-  const beklenen = MODUL_TURU[id];
-  const tur = speciesKey(species);
-  if (!beklenen || !species?.trim() || tur === beklenen || (beklenen !== "cat" && !tur)) return "";
-  const deger = { ad, tur: speciesLabel(t, species) };
-  return beklenen === "cat" ? t("ai.hub.baskaTur.kedi", deger) : beklenen === "petri" ? t("ai.hub.baskaTur.petri", deger) : t("ai.hub.baskaTur.fantom", deger);
 }
 
 /** "Yüz Ağrısı (FGS)" → "Yüz Ağrısı": sekmede ve dar satırda. */
