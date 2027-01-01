@@ -28,7 +28,7 @@
     "a4": "The result shows the tumor count, scale and positions. With many tumors, \"Show tumors\" opens the list of positions.",
     "a5": "\"{{csv}}\" gives you the result as a file; use \"{{kopyala}}\" to paste it into your paper.",
     "a6": "The AI Pro button below the result opens Experiment. AI Pro experiments start on the device's computer, only after approval.",
-    "a7": "Download finished experiments together from here as PDF or Excel. End of this part!",
+    "a7": "Download finished experiments together from here as PDF or an Excel file (.csv). End of this part!",
     "baslik": "Analysis and export"
   },
   "a4": {

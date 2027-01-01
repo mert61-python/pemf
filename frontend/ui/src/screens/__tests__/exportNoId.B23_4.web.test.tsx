@@ -86,7 +86,7 @@ async function kur(oturum: string, operatorler: SahteOperator[], sahipler: Recor
 // B2-3.4 (orkestratör sıkılaştırması): backend `export_csv` BOŞ `session_ids` için de TÜM kliniği verir ("Boş = tümü") →
 // "tüm klinik dökümü" = boş OLMAYAN id listesi taşımayan her istek (yalnız `session_ids=` parametresinin varlığı yetmez).
 const disaAktarimlar = () => kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/export"));
-/** "Dışa aktar › Excel olarak indir" (SHP-10; etiketi kapsamı izler). */
+/** "Dışa aktar › Excel için indir (.csv)" (SHP-10; etiketi kapsamı izler). */
 async function csvTikla() {
   // SHP-10 (Y550): Excel satırı "Dışa aktar" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
   if (!document.querySelector('[data-testid="gecmis-disa-aktar-menu"]')) await s.testIdTikla("gecmis-disa-aktar");
