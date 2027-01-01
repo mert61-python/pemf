@@ -24,7 +24,7 @@ jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel:
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
 import React from "react";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
@@ -33,6 +33,7 @@ import { kritikMetin } from "@/i18n/critical";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { clockText } from "@/utils/clockText";
+import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const coils = [1, 2, 3, 4, 5, 6, 7].map((id) => ({
@@ -68,6 +69,14 @@ const card = (id: string) => within(screen.getByTestId(id));
 const times = (id: string, elapsed: number) => [card(id).queryByText(clockText(elapsed)) !== null, card(id).queryByText(clockText(1800 - elapsed)) !== null];
 const known = (id: string) => [card(id).queryByText(T("seans.kart.gecenSonBilinen")) !== null, card(id).queryByText(T("seans.kart.kalanSonBilinen")) !== null];
 
+/** Son doğrulanan süre ekrandan ekrana taşınır: önceki testin seansı biter, yoksa bu testin seansı onun devamı sanılır. */
+const endPreviousSession = () => {
+  const session = { stale: false, awaitingFirstData: false, elapsedSec: 1, remainingSec: 0, sessionId: null };
+  const h = renderHook(useShownSessionTime, { initialProps: { ...session, active: true } });
+  h.rerender({ ...session, active: false });
+  h.unmount();
+};
+
 beforeEach(() => {
   jest.useFakeTimers({ now: 1_800_000_000_000 });
   jest.clearAllMocks();
@@ -75,6 +84,7 @@ beforeEach(() => {
   serverAt(600);
   live(600);
   jest.mocked(apiGet).mockImplementation((async (path: string, fallback: unknown) => (path === "/session/active" ? served() : fallback ?? null)) as never);
+  endPreviousSession();
 });
 afterEach(() => { cleanup(); jest.useRealTimers(); });
 

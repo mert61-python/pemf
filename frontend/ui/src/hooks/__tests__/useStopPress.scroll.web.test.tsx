@@ -30,6 +30,7 @@ beforeEach(() => {
   s = new Sahne();
 });
 afterEach(async () => {
+  await pass(SETTLE_MS); // bekleyen `click` yutucusu belgede kalıp sonraki testin ilk tıklamasını yutmasın
   await s.sok();
   jest.useRealTimers();
 });

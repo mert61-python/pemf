@@ -30,7 +30,7 @@ jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
-const mockFoto = jest.fn(async () => ({ uri: "file:///canli.jpg" }));
+const mockFoto = jest.fn();
 jest.mock("expo-camera", () => {
   const R = require("react");
   return {
@@ -69,7 +69,7 @@ jest.setTimeout(20000);
 
 beforeEach(() => {
   mockHastaId += 1;
-  mockFoto.mockClear();
+  mockFoto.mockReset().mockResolvedValue({ uri: "file:///canli.jpg" });
   mockToast.mockClear();
   global.fetch = jest.fn(async () => ({ ok: false, status: 422, json: async () => ({ detail: "Plaka bulunamadı." }) })) as any;
 });

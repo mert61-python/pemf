@@ -66,6 +66,11 @@ import { AuthGate } from "@/PemfApp";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { SETTLE_MS } from "@/hooks/useSessionEndNotice";
 
+beforeEach(() => {
+  for (const izler of [mockKurulum, mockBasisla]) for (const ad of Object.keys(izler)) delete izler[ad];
+  mockSeans = { isActive: false };
+});
+
 let sira = 0;
 const dokun = async (hedef: string) => {
   await act(async () => { mockDokun({ notification: { date: ++sira, request: { identifier: "pemf-x", content: { data: { hedef } } } } }); });
@@ -106,7 +111,7 @@ it("KRİTİK BG92: ekran değiştiren her basış işaretlenir (Kontrol'ün Baş
   const u = render(<ToastProvider><AuthGate /></ToastProvider>);
   fireEvent.press(u.getByText("Veteriner seç"));
   await act(async () => {});
-  await dokun("seans");
-  await act(async () => {});
+  expect(mockBasisla.dashboard).toBe(false);
+  await dokun("kontrol");
   expect(mockBasisla.control).toBe(true);
 });

@@ -87,6 +87,8 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
   });
 
   it("KRİTİK: tanıtımda eklenen hasta ve biten seans YALNIZ tanıtım listesinde; kapanınca SİLİNİR, gerçek liste gerçek sunucudan", async () => {
+    await apiPost("/session/start", {}, null, { silent: true }); // gerçekte başlamış iş: durdurma ona da gider (DA-32)
+    fetchMock.mockClear();
     tanitimDeposu.ac(null, DIL);
     await apiPost("/patients", { name: "Yeni Kedi", species: "Kedi" }, null, { silent: true });
     await apiPost("/session/start", { patient_name: "Yeni Kedi", mode: "Manuel", frequency: 10, duration_minutes: 5 }, null, { silent: true });

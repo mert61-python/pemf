@@ -8,8 +8,10 @@ const ACTIVE = { is_active: true, elapsed_sec: 100, remaining_sec: 500 };
 const flush = async (ms = 0) => {
   await jest.advanceTimersByTimeAsync(ms);
 };
+let now = 1_800_000_000_000;
 beforeEach(() => {
-  jest.useFakeTimers({ now: 1_800_000_000_000 });
+  now += 3_600_000; // ekranın son sorduğu an modülde kalır: her test bir saat sonra başlar
+  jest.useFakeTimers({ now });
   mockGet.mockReset().mockResolvedValue(ACTIVE);
 });
 afterEach(() => jest.useRealTimers());
@@ -23,7 +25,7 @@ it("ilk izleyenle okur ve bildirir; ikinci izleyen yeni istek açmaz; son izleye
   await flush();
   expect(mockGet.mock.calls).toEqual([["/session/active", null, { silent: true }]]);
   expect([a.mock.calls.length, b.mock.calls.length]).toEqual([1, 1]);
-  expect(sessionReading()).toEqual({ elapsedSec: 100, remainingSec: 500, ticking: true, at: 1_800_000_000 });
+  expect(sessionReading()).toEqual({ elapsedSec: 100, remainingSec: 500, ticking: true, at: now / 1000 });
   offA();
   await flush(READ_EVERY_MS);
   expect(mockGet).toHaveBeenCalledTimes(2);

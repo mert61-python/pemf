@@ -178,8 +178,9 @@ describe("BG9 — ondalık virgül", () => {
 describe("GK6 YENİ-1 — olası olmayan ateş sorulur (yazım yanlışı mı)", () => {
   beforeEach(() => { mockOnay.mockReset().mockResolvedValue(true); mockTost.mockClear(); mockPost.mockClear(); });
   const istekler = () => (mockPost.mock.calls as unknown[][]).filter((c) => c[0] === "/ai/disease");
+  let hasta = 0; // form hasta başına hatırlanır: aynı ateşi deneyen iki test aynı hastayı paylaşmasın
   const ates = async (yazilan: string) => {
-    const u = ac({ id: `a${yazilan}`, name: "Pamuk" });
+    const u = ac({ id: `a${++hasta}`, name: "Pamuk" });
     fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
     await degerlendir(u);
     return u;

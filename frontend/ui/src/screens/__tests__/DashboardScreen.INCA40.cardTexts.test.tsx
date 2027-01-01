@@ -74,7 +74,7 @@ const HASTALAR = [
 ];
 const SEANSLAR = [
   { id: 9, patient_name: "Fantom A", session_date: "2026-12-21", start_time: "23:19:00", treatment_mode: "Otomatik", duration_minutes: 20 },
-  { id: 8, patient_name: "", started_epoch: Date.UTC(2026, 11, 20, 12, 2) / 1000, treatment_mode: "Manuel", duration_minutes: null },
+  { id: 8, patient_name: "", started_epoch: new Date(2026, 11, 20, 15, 2).getTime() / 1000, treatment_mode: "Manuel", duration_minutes: null },
   { treatment_mode: "" }, // bozuk / eski satır: kimlik, tarih, mod yok — uydurulmaz
 ];
 const ANALIZLER = [{ id: 3, module_label: "Petri", patient_name: "Petri 24-1", created_at: "2026-12-21T23:22:00" }, { module_label: "Fantom", patient_name: "" }];
@@ -162,7 +162,7 @@ describe("G5b1b-8 — süresiz deney '0 dk' yazmaz", () => {
   it("KRİTİK: süre bilinmiyorsa süre parçası YOK; biliniyorsa AYNEN", async () => {
     const u = await ciz();
     expect(satir(u, "ana-son-deney-0")).toEqual(["Fantom A", "Otomatik · 20 dk", "21.12 · 23:19"]);
-    expect(satir(u, "ana-son-deney-1")).toEqual(["örnek seçilmedi", "Manuel", expect.stringMatching(/^20\.12 · \d\d:02$/)]);
+    expect(satir(u, "ana-son-deney-1")).toEqual(["örnek seçilmedi", "Manuel", "20.12 · 15:02"]);
     expect(satir(u, "ana-son-deney-2")).toEqual(["örnek seçilmedi", "—", "—"]);
   });
 });

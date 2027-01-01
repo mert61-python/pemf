@@ -6,6 +6,7 @@
  */
 const mockApiGet = jest.fn();
 let mockMode = "veterinarian";
+let mockPatient = { id: "h1", name: "Boncuk" };
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockApiGet(...a), apiPost: jest.fn(async () => null), authHeaders: jest.fn(() => ({})), platformAlert: jest.fn(),
   platformConfirm: jest.fn(async () => true), aiHataMesaji: jest.fn(() => "hata"), AI_TIMEOUT_MS: 120000,
@@ -26,7 +27,7 @@ jest.mock("@/context/OperatorContext", () => {
 });
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 jest.mock("@/context/AppNavContext", () => {
-  const nav = { selectedPatient: { id: "h1", name: "Boncuk" }, navigateTo: jest.fn(), setSelectedPatient: jest.fn() };
+  const nav = { get selectedPatient() { return mockPatient; }, navigateTo: jest.fn(), setSelectedPatient: jest.fn() };
   return { useAppNav: () => nav };
 });
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
@@ -77,9 +78,11 @@ const detail = (record: AnalysisRecord) => (
 const row = (record: AnalysisRecord, owner: boolean) => (
   <AnalysisHistoryRow record={record} owner={owner} deleting={false} onPress={jest.fn()} onPdf={jest.fn()} onDelete={jest.fn()} />
 );
+let hubNo = 0;
 async function hub(mode: string, record: AnalysisRecord) {
   mockMode = mode;
-  network(record);
+  mockPatient = { id: `hub${++hubNo}`, name: "Boncuk" }; // son sonuç hasta başına bellekte kalır: her test kendi hastasıyla
+  network({ ...record, patient_uuid: mockPatient.id });
   render(<AiHubScreen />);
   await settle();
 }

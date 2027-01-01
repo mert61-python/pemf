@@ -6,6 +6,7 @@
  */
 let mockMikrofon = false;
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
+let mockPatientId = 0;
 let mockResearch = true;
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
@@ -26,7 +27,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
+  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockPatientId, name: "Test Hasta" } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
@@ -63,6 +64,7 @@ import { AiHubScreen } from "@/screens/AiHubScreen";
 import { colors } from "@/theme/tokens";
 import { openSection } from "./aiHubNavigation";
 
+beforeEach(() => { mockPatientId += 1; }); // açık bölüm ve sonuç hasta başına bellekte kalır: her test kendi hastasıyla
 afterEach(async () => {
   mockMode = "veterinarian";
   mockMikrofon = false;

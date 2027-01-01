@@ -83,14 +83,14 @@ const gercekFetch = global.fetch;
 beforeAll(() => {
   // Hazirlik kare akisi 400 ms'lik interval — sahte zamanlayici olmadan ilerletilemez.
   jest.useFakeTimers();
-  global.fetch = jest.fn(async () => ({
-    ok: true,
-    json: async () => ({ status: "success", detected: true, catDetected: true, reliability: 0.9 }),
-  })) as unknown as typeof fetch;
 });
 afterAll(() => { global.fetch = gercekFetch; jest.useRealTimers(); });
 
 beforeEach(() => {
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    json: async () => ({ status: "success", detected: true, catDetected: true, reliability: 0.9 }),
+  })) as unknown as typeof fetch;
   (apiPost as jest.Mock).mockClear();
   mockDurum = { active: false };
 });

@@ -10,6 +10,8 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
+  // 2.4.5 #TS (Y847): sahte işlevin çağrı sayısı testten teste birikmez (uygulaması kalır).
+  clearMocks: true,
   testMatch: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"],
   // ⚠️ TEST BASINA ZAMAN ASIMI — varsayilan 5000 ms SOGUK CI'da YETMIYOR (2026-09-15, kosu
   // 34998091761). `AiProPanelResearch` dosyasinin ILK testi CI'da "Exceeded timeout of
