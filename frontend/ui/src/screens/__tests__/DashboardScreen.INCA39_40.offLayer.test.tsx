@@ -157,7 +157,7 @@ describe("G5b1b-5 + P8 — özet satırı", () => {
 
 describe("GY-3 — okunmamış hata bildirimi katlı kalmaz", () => {
   const HATA = { id: 5, message: "Durdurma onaylanamadı", level: "error", timestamp: "2026-12-24T05:00:00" };
-  it("KRİTİK: kat kapalı + okunmamış hata → bildirimler katın DIŞINDA, özet tehlike tonunda", async () => {
+  it("KRİTİK: kat kapalı + okunmamış hata → bildirimler katın DIŞINDA; «Cihaz hazır» satırı kırmızı uyarı olmaz (2.4.5 göz Y1)", async () => {
     const temiz = await ciz();
     const iyiRenk = ozetStili(temiz).color;
     temiz.unmount();
@@ -165,7 +165,8 @@ describe("GY-3 — okunmamış hata bildirimi katlı kalmaz", () => {
     const u = await ciz();
     expect(katAcik(u)).toBe(false);
     expect(u.queryByTestId("sahte-bildirimler")).not.toBeNull();
-    expect(ozetStili(u).color).not.toBe(iyiRenk);
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toMatch(/Cihaz hazır/);
+    expect(ozetStili(u).color).toBe(iyiRenk);
   });
 
   it("KARŞIT: okunmuş hata ya da bilgi bildirimi → kat dışında bildirim YOK", async () => {

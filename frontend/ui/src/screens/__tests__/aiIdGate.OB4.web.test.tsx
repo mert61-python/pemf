@@ -103,13 +103,13 @@ const aiIstekleri = () => kayit.filter((k) => k.yontem === "POST" && k.yol.start
 
 async function ucEylem() {
   await s.tikla("Mod0 kaydı");
-  await s.tikla("AI sonucunu onayla");
+  await s.tikla("Yapay zekâ sonucunu onayla");
   await s.bosalt(5);
   await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await s.tikla("Mod0 kaydını sil");
   await s.bosalt(5);
   if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-  await s.tikla("Kendi AI analiz geçmişimi sil");
+  await s.tikla("Kendi yapay zekâ analiz geçmişimi sil");
   await s.bosalt(5);
 }
 

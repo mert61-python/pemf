@@ -226,11 +226,31 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull();
   });
 
+  it("KRİTİK (2.4.5 göz PC 24): araştırmada deney yok ama kayıtlı örnek varsa ilk adım yapılmış görünür, «Örnek ekle» yazmaz; örnekler geç gelirse o an", async () => {
+    mockMod = "researcher";
+    yanitlar["/history/"] = [];
+    ertele.add("/patients");
+    const u = await ciz();
+    expect([u.queryByTestId("ana-karsilama-tamam"), u.queryByText("Örnek ekle") !== null]).toEqual([null, true]);
+    await act(async () => { bekleyen["/patients"]({ status: "success", data: HASTALAR }); });
+    expect([u.queryByTestId("ana-karsilama-tamam") !== null, u.queryByText("Örnek ekle")]).toEqual([true, null]);
+    expect(u.queryByText("Örneği kaydedin")).not.toBeNull();
+    expect(u.queryByText("Deney ekranına git")).not.toBeNull();
+  });
+
+  it("KARŞIT: deneyi olan araştırmada örnek listesi istenmez", async () => {
+    mockMod = "researcher";
+    await ciz();
+    expect(istenenler()).not.toContain("/patients");
+  });
+
   it("araştırma, deney listesi BOŞ → araştırma karşılaması (örnek dili); başlat → Kontrol › AI Pro", async () => {
     mockMod = "researcher";
     yanitlar["/history/"] = [];
+    yanitlar["/patients"] = { status: "success", data: [] };
     const u = await ciz();
     expect(u.queryByText("Hoş geldiniz — ilk deney 3 adımda")).not.toBeNull();
+    expect(u.queryByTestId("ana-karsilama-tamam")).toBeNull();
     expect(u.queryByText("Örneği kaydedin")).not.toBeNull();
     expect(u.queryByText("Örnek ekle")).not.toBeNull();
     expect(u.queryByText("Deney ekranına git")).not.toBeNull();

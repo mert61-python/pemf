@@ -8,7 +8,7 @@
     "seansEngeli": "Seans sürerken (bobinler çalışırken) e-posta hesabı değiştirilemez — önce seansı bitirin. ACİL DURDUR ekranda kalır."
   },
   "menu": {
-    "aciklama": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan {{cogul}} arasında geçmek için \"{{dugme}}\" (PIN) kullanılır.",
+    "aciklama": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, yapay zekâ geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan {{cogul}} arasında geçmek için \"{{dugme}}\" (PIN) kullanılır.",
     "aciklamaEvSahibi": "Hesap, giriş yaptığınız e-postadır. Birden çok hesap ekleyip aralarında tek dokunuşla geçebilirsiniz.",
     "cikilamadi": "Hesaptan çıkılamadı.",
     "cikisBaslik": "Hesaptan çık",
@@ -42,7 +42,7 @@
     "hesap": "Hesap",
     "kaydediliyor": "Kaydediliyor…",
     "kaydol": "Kaydol",
-    "kayitAciklama": "{{email}} olarak kaydolacaksınız. Bu cihazı başka {{cogulIle}} ortak kullanıyorsanız kaydolun: {{kayit}}, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir, {{cogul}} arasında PIN'le (internetsiz) geçilir. Kaydolunca cihaz çok kullanıcılı kipe geçer: kayıt yazan işlemler seçili {{tekil}} ister, {{tekil}} seçilmeden listeler kayıt göstermez ve {{dakika}} dk hareketsizlikte seçim düşer (seans sürerken düşmez).",
+    "kayitAciklama": "{{email}} olarak kaydolacaksınız. Bu cihazı başka {{cogulIle}} ortak kullanıyorsanız kaydolun: {{kayit}}, seans ve yapay zekâ kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir, {{cogul}} arasında PIN'le (internetsiz) geçilir. Kaydolunca cihaz çok kullanıcılı kipe geçer: kayıt yazan işlemler seçili {{tekil}} ister, {{tekil}} seçilmeden listeler kayıt göstermez ve {{dakika}} dk hareketsizlikte seçim düşer (seans sürerken düşmez).",
     "kayitSonucAd": "Yeni kayıtlar {{email}} adına yazılır.",
     "kayitSonucListe": "Kaydolduktan sonra {{tekil}} seçilmeden listeler boş görünür ve kayıt yazılamaz.",
     "kayitYapilamadi": "Kayıt yapılamadı. PIN 6 haneli olmalı.",
@@ -60,7 +60,7 @@
     "mevcutPinYer": "Mevcut PIN'iniz",
     "ortakKullanimAciklama": "Bu cihazı ortak kullanan {{cogul}} arasında PIN ile hızlı geçiş. E-posta hesabını değiştirmek ya da eklemek için \"E-posta hesapları\"nı açın.",
     "pasifAdPin": "Görünen adınızı yazın ve 6 haneli PIN belirleyin.",
-    "pasifKayitliYok": "Önce \"Bu cihaza kaydol\".",
+    "pasifKayitliYok": "Önce \"Bu cihaza kaydol\"a basın.",
     "pasifListedenSec": "Listeden {{tekil}} seçin ve 6 haneli PIN'i girin.",
     "pasifMevcutPin": "Mevcut 6 haneli PIN'inizi girin.",
     "pasifPinBelirle": "6 haneli PIN belirleyin.",

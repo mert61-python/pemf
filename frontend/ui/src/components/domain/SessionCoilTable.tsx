@@ -202,7 +202,7 @@ function NarrowList({ runs, cabin }: { runs: CoilRun[]; cabin: string | null }) 
               <View style={s.settings}>
                 <Text style={s.itemMuted}>{x.frequency}</Text>
                 <Text style={s.itemMuted}>·</Text>
-                <Text style={s.itemMuted}>{x.duty}</Text>
+                <Text style={s.itemMuted}>{`${t("kontrol.bobin.duty")} ${x.duty}`}</Text>
               </View>
               <Text style={[s.itemText, s.itemValue]}>{x.average === NONE ? NONE : t("seans.detay.derece", { deger: x.average })}</Text>
             </View>

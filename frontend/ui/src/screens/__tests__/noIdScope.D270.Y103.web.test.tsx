@@ -6,7 +6,7 @@
  * D2.70 · B-6.19 · Y103 — KİMLİKSİZKEN kayıt listeleri FAIL-CLOSED.
  * =================================================================
  * ÖLÇÜLEN KUSUR (DENETIM-06): `inScope(_, "mine", "")` → herkes `true`. Kimlik açılışta ve kilit sonrası düşüyor; o anda
- * ev sahibi (ve "Benim" sekmesindeki hekim) kliniğin TÜM hasta, seans ve AI kayıtlarını "Benim" diye görüyordu.
+ * ev sahibi (ve "Benim" sekmesindeki hekim) kliniğin TÜM hasta, seans ve yapay zekâ kayıtlarını "Benim" diye görüyordu.
  * `TreatmentHistoryScreen` ayrıca kuralın KENDİ kopyasını taşıyordu (`scope === "mine" && myEmail`) — aynı açık.
  *
  * SAHİP KARARI Y103: cihazda KAYITLI operatör varken kimse seçili değilse (ya da kilit sonrası) Hastalar, Seans Geçmişi

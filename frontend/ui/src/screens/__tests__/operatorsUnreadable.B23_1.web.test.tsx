@@ -199,7 +199,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
     const kart = document.querySelector('[aria-label^="ModulA kaydı"]');
     if (kart) {
       await s.tikla(kart.getAttribute("aria-label")!);
-      await s.tikla("AI sonucunu onayla");
+      await s.tikla("Yapay zekâ sonucunu onayla");
     }
     expect(istekler("POST", "/ai/log/review")).toEqual([]);
     expect(s.metin()).not.toContain("Hekim onayladı");

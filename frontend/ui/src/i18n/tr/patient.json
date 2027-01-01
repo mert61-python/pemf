@@ -23,7 +23,7 @@
     "grupDeney": "Deney grubu",
     "grupEtiketi": "Grup",
     "grupKontrol": "Kontrol grubu",
-    "grupYer": "Grup (ör. Deney grubu)",
+    "grupYer": "Grup (ör. Düşük doz grubu)",
     "guncellendi": "Hasta başarıyla güncellendi.",
     "hucreHattiEtiketi": "Hücre hattı / fantom kodu",
     "hucreHattiYer": "ör. HeLa ya da F-12",
@@ -166,7 +166,7 @@
   "kontrolePaneliArastirma": "{{name}} için Deney ekranı açılıyor.",
   "liste": {
     "araEtiketi": "Hasta veya sahip ara",
-    "araYer": "Hasta veya Sahip Ara...",
+    "araYer": "Hasta veya sahip ara...",
     "aramaBos": "Aramayla eşleşen kayıt yok.",
     "benzerYazilis": "Benzer yazılışlar",
     "bos": "Henüz hasta kaydı yok.",

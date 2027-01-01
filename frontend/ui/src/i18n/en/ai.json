@@ -614,7 +614,6 @@
     }
   },
   "hastalik": {
-    "acilSolunum": "Breathing difficulty can be an emergency. Take your animal to a veterinarian without waiting.",
     "aciklama": {
       "astim": "Coughing attacks and shortness of breath",
       "bobrek": "Kidneys that do not work well",
@@ -635,6 +634,7 @@
       "sackiran": "A fungus that causes round bald patches",
       "ustSolunum": "A cold-like illness of the nose and throat"
     },
+    "acilSolunum": "Breathing difficulty can be an emergency. Take your animal to a veterinarian without waiting.",
     "atesSor": {
       "baslik": "Is the temperature correct?",
       "devam": "It is correct, continue",
@@ -671,7 +671,7 @@
     },
     "olcumEkle": "Add heart rate and temperature",
     "olcumler": "Measurements",
-    "olcumlerNotu": "leave blank if you do not know",
+    "olcumlerNotu": "Leave blank if you do not know",
     "ortalama": {
       "ates": "temperature ~38.5 °C",
       "kilo": "weight ~4 kg",
@@ -1775,7 +1775,7 @@
     "csvLab": "The output of a sequencing laboratory — not a photo",
     "csvSatir": "Row = sample, column = 20531 genes (in the training order)",
     "csvSec": "Choose CSV",
-    "genleriGoster": "Show driver genes (up to 25 samples)",
+    "genleriGoster": "Show the genes that influenced the result (up to 25 samples)",
     "guven": "Confidence",
     "hastaSayisi": "Number of samples",
     "kircDegil": "Not KIRC",

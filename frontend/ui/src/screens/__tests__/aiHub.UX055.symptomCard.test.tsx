@@ -67,7 +67,7 @@ describe("UX-055 — belirti kartı metinleri", () => {
     expect(u.queryAllByText(/Kedi Hastalık Tahmini|\(XGBoost\)$/)).toHaveLength(0); // modül kartı açıklaması SHP-14 k'da
     expect(u.queryAllByText(/semptom/i)).toHaveLength(0);
     expect(u.queryAllByText(/spesifik hastalığa yönelir/)).toHaveLength(0);
-    for (const ipucu of ["En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "bilmiyorsanız boş bırakın"]) {
+    for (const ipucu of ["En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Bilmiyorsanız boş bırakın"]) {
       expect(u.queryAllByText(ipucu)).toHaveLength(1);
     }
   });

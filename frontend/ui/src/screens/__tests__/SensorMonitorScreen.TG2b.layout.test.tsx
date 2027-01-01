@@ -92,7 +92,7 @@ it("süren bobinin frekansı ve duty'si satırın altında, tablonun tam eninde:
   const u = await open([{ ...coil(1, ["objectTemp"]), running: true, frequencyHz: 100, dutyCycle: 25 }], true);
   const row = within(u.getByTestId("sensor-serit-1"));
   const line = (text: string) => { let n = row.getByText(text).parent; while (n && (StyleSheet.flatten(n.props.style) as { flexDirection?: string } | undefined)?.flexDirection !== "row" && n.props.testID !== "sensor-serit-1") n = n.parent; return n!.props.testID; };
-  expect([line("Bobin 1"), line("100 Hz · %25")]).toEqual([undefined, "sensor-serit-1"]);
+  expect([line("Bobin 1"), line("100 Hz · Duty %25")]).toEqual([undefined, "sensor-serit-1"]);
 });
 
 it("sürükleme ipucu yalnız fare varken", async () => {

@@ -66,7 +66,7 @@ it("ARAÇ KANITI: sayfa cihazın kendisinden (loopback) açık", () => {
   expect(window.location.hostname).toBe("127.0.0.1");
 });
 
-it("KARŞIT (Y112): cihaz ekranında kimlikli hekim 'Tüm Klinik' → onay 'Kliniğin TÜM AI analiz geçmişi' der, istek jetonla gider", async () => {
+it("KARŞIT (Y112): cihaz ekranında kimlikli hekim 'Tüm Klinik' → onay 'Kliniğin TÜM yapay zekâ analiz geçmişi' der, istek jetonla gider", async () => {
   mockOturum.eposta = A;
   const analizler = [A, "dr.b@klinik.com", ""].map((e, i) => ({
     id: 300 + i, created_at: "2026-10-01 10:00:00", mode: "veterinarian", module_id: `m${i}`, module_label: `Mod${i}`,
@@ -100,10 +100,10 @@ it("KARŞIT (Y112): cihaz ekranında kimlikli hekim 'Tüm Klinik' → onay 'Klin
   await s.testIdTikla("ai-suzgec");
   await s.tikla("Tüm klinik analizleri");
   if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-  await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
+  await s.tikla("Kliniğin tüm yapay zekâ analiz geçmişini sil");
   await s.bosalt(10);
   expect(onaylar.length).toBe(1);
-  expect(onaylar[0]).toContain("Kliniğin TÜM AI analiz geçmişi");
+  expect(onaylar[0]).toContain("Kliniğin TÜM yapay zekâ analiz geçmişi");
   const t = kayit.filter((k) => k.yontem === "POST" && k.yol === "/ai/log/delete_all");
   expect(t.length).toBe(1);
   expect(t[0].govde).toMatchObject({ confirm: "DELETE_ALL", all_operators: true });

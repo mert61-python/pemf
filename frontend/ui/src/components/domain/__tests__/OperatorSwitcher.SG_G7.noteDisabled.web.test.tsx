@@ -60,7 +60,7 @@ test("KRİTİK: liste BOŞKEN 'Geçiş yap' görünür biçimde PASİF ve NEDEN�
   expect(d.getAttribute("aria-disabled")).toBe("true");
   expect(window.getComputedStyle(d).backgroundColor).toBe(KAPALI); // sarı dolu değil: kapalı düğme gri zeminde (tasarım s. 5)
   // 2.4.5 #32: durum bir kez yazılır (gövdede), düğmenin yanında yalnız ne yapılacağı.
-  expect(metin("operator-pasif-nedeni")).toBe('Önce "Bu cihaza kaydol".');
+  expect(metin("operator-pasif-nedeni")).toBe('Önce "Bu cihaza kaydol"a basın.');
   expect(s.metin().split("Bu cihazda kayıtlı hekim yok")).toHaveLength(2);
 });
 
@@ -93,7 +93,7 @@ test("KRİTİK: 'Bu cihaza kaydol' amacını ve SONUCUNU söyler; ad alanı PIN 
   expect(metin("operator-aciklama")).toBe("");
   await s.testIdTikla("operator-ayrinti");
   const a = metin("operator-aciklama");
-  expect(a).toContain("Bu cihazı başka hekimlerle ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir");
+  expect(a).toContain("Bu cihazı başka hekimlerle ortak kullanıyorsanız kaydolun: hasta, seans ve yapay zekâ kayıtları adınıza işlenir");
   expect(a).toContain("kayıt yazan işlemler seçili hekim ister, hekim seçilmeden listeler kayıt göstermez ve 10 dk hareketsizlikte seçim düşer (seans sürerken düşmez)");
   const ad = s.etiket("Görünen ad");
   const pin = s.etiket("PIN");
@@ -108,7 +108,7 @@ test("KRİTİK: araştırma profilinde terim 'araştırmacı' (hekim DEĞİL —
   await s.tikla("Bu cihaza kaydol");
   await s.testIdTikla("operator-ayrinti");
   expect(metin("operator-aciklama")).toContain("başka araştırmacılarla ortak kullanıyorsanız");
-  expect(metin("operator-aciklama")).toContain("örnek, seans ve AI kayıtları adınıza işlenir");
+  expect(metin("operator-aciklama")).toContain("örnek, seans ve yapay zekâ kayıtları adınıza işlenir");
   // Listeye dönüp yeniden açınca ayrıntı kapalı başlar.
   await s.tikla("Listeye dön");
   await s.tikla("Bu cihaza kaydol");

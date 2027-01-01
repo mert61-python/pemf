@@ -7,7 +7,7 @@
  * ==========================================================================================
  * ÖLÇÜLEN KUSUR (DENETIM-06 g2a/g2b; aday İG-6.4/İG-6.18 ölçümleri): otomatik kilit yalnız `setActive(null)` yapıyordu →
  * ekranda "Hekim seçin" yazarken `apiClient` önceki hekimin jetonunu (`X-PEMF-Operator`) göndermeye devam ediyor,
- * seans ve AI kayıtları ve silme istekleri o hekime atfediliyordu (aday ölçümü: kilitten sonra 18 istekte önceki jeton).
+ * seans ve yapay zekâ kayıtları ve silme istekleri o hekime atfediliyordu (aday ölçümü: kilitten sonra 18 istekte önceki jeton).
  *
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher (PIN'le seçim), `useSessionControl`, `apiClient` (başlığı ürün
  * kurar). Sahte yalnız `fetch` (her isteği jetonla kaydeder) ve Supabase istemcisi; sahte zamanlayıcı.

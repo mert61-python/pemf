@@ -625,13 +625,13 @@ describe("AiSpecApprovalModal", () => {
 describe("AiReviewControls / ReviewBadge", () => {
   it("TR: değerlendirilmedi, düğmeler, form etiketleri; rozet etiketleri göç öncesiyle aynı", async () => {
     const u = render(<AiReviewControls onSubmit={jest.fn()} />);
-    expect(u.getByText("Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.")).toBeTruthy();
-    expect(u.getByLabelText("AI sonucunu onayla")).toBeTruthy();
+    expect(u.getByText("Bu yapay zekâ sonucu değerlendirilmedi. Klinik karar hekimindir.")).toBeTruthy();
+    expect(u.getByLabelText("Yapay zekâ sonucunu onayla")).toBeTruthy();
     expect(u.getByText("Onayla")).toBeTruthy();
     expect(u.getByText("Reddet")).toBeTruthy();
     expect(u.getByText("Düzelt")).toBeTruthy();
     await act(async () => {
-      fireEvent.press(u.getByLabelText("AI sonucunu reddet"));
+      fireEvent.press(u.getByLabelText("Yapay zekâ sonucunu reddet"));
     });
     expect(u.getByText("Red gerekçesi")).toBeTruthy();
     expect(u.getByPlaceholderText("Örn. klinik bulgularla uyuşmuyor")).toBeTruthy();

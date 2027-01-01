@@ -4,7 +4,7 @@
  *
  * ÖLÇÜLEN DAVRANIŞ: kayıt kartı açılıp "Düzelt"e basılınca "Doğru teşhis / düzeltme" kutusu
  * çıkıyor; kullanıcı YAZMAK İÇİN kutuya dokununca **kart kapanıyor** ve yazdığı metin kayboluyordu.
- * Yani hekim bir AI sonucunu düzeltemiyordu — kaydın yanına yazılacak klinik karar hiç girilemiyor.
+ * Yani hekim bir Yapay zekâ sonucunu düzeltemiyordu — kaydın yanına yazılacak klinik karar hiç girilemiyor.
  *
  * KÖK NEDEN (yapısal): genişletme dokunuşu KARTIN TAMAMINI sarıyordu
  * (`<TouchableOpacity onPress={toggle}>` → `<Card>` → başlık + gövde). `TextInput`e dokunmak
@@ -61,7 +61,7 @@ async function duzeltKipi() {
     fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı/));
   });
   await act(async () => {
-    fireEvent.press(u.getByLabelText("AI sonucunu düzelt"));
+    fireEvent.press(u.getByLabelText("Yapay zekâ sonucunu düzelt"));
   });
   return u;
 }
@@ -99,15 +99,15 @@ it("KRİTİK: başlığa dokunmak kartı hâlâ açıp kapatıyor (düzeltme ak�
 
   const kapali = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı/);
   expect(kapali.props.accessibilityState?.expanded).toBe(false);
-  expect(u.queryByLabelText("AI sonucunu düzelt")).toBeNull();
+  expect(u.queryByLabelText("Yapay zekâ sonucunu düzelt")).toBeNull();
 
   await act(async () => { fireEvent.press(kapali); });
-  expect(u.getByLabelText("AI sonucunu düzelt")).toBeTruthy();
+  expect(u.getByLabelText("Yapay zekâ sonucunu düzelt")).toBeTruthy();
 
   await act(async () => {
     fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı, açık/));
   });
-  expect(u.queryByLabelText("AI sonucunu düzelt")).toBeNull();
+  expect(u.queryByLabelText("Yapay zekâ sonucunu düzelt")).toBeNull();
 });
 
 it("KRİTİK: yazılan metin kutuda KALIR (arıza metni kaybediyordu)", async () => {

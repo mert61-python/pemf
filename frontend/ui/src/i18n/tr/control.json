@@ -13,8 +13,8 @@
       "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile yeniden alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — harita çizilemez. Yeni sürümle yapılmış kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
-      "modelBozuk": "Alan tablosu doğrulanamadı — AI model paketini yeniden kurun.",
-      "modelYok": "Alan tablosu AI model paketinde yok — AI model paketini kurun ya da güncelleyin.",
+      "modelBozuk": "Alan tablosu doğrulanamadı — yapay zekâ model paketini yeniden kurun.",
+      "modelYok": "Alan tablosu yapay zekâ model paketinde yok — yapay zekâ model paketini kurun ya da güncelleyin.",
       "sifir": "Çalışan bobin yok — alan sıfır.",
       "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. Manuel sekmesinde \"Gelişmiş ▸\" altındaki Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yeniden yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "tekYonluEgriYok": "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. Manuel sekmesinde \"Gelişmiş ▸\" altındaki Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür."
@@ -213,8 +213,8 @@
     "uygulandi": "Parametreler uygulandı",
     "uygulandiGovdeBobinBasina_one": "{{count}} bobin kendi satırındaki değerlerle güncellendi · {{duration}} dk",
     "uygulandiGovdeBobinBasina_other": "{{count}} bobin kendi satırındaki değerlerle güncellendi · {{duration}} dk",
-    "uygulandiGovde_one": "{{count}} bobin güncellendi: {{freq}} Hz · %{{duty}} · {{phase}}° · {{duration}} dk",
-    "uygulandiGovde_other": "{{count}} bobin güncellendi: {{freq}} Hz · %{{duty}} · {{phase}}° · {{duration}} dk",
+    "uygulandiGovde_one": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
+    "uygulandiGovde_other": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
     "yogunlukKayit": "Alan şiddeti (mT, yalnız kayıt)"
   },
   "emDoz": {

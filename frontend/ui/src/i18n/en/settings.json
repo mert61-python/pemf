@@ -290,7 +290,7 @@
     "unvan": "Title",
     "unvanOrnek": "e.g. Veterinarian",
     "veterinerTelefonu": "Your vet's phone number",
-    "veterinerTelefonuOrnek": "Called from the pain result"
+    "veterinerTelefonuOrnek": "If pain is found, the “Call Veterinary Clinic” button calls this number"
   },
   "ikizKamerasi": {
     "aciklama": "When on and the Simulation tab is visible, the cabin camera's live image is sent to the digital twin; the image is never recorded. While AI Pro is using the camera, AI Pro has priority.",

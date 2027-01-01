@@ -1204,7 +1204,7 @@
       "baslatmaToplu": "Toplu Başlat",
       "baslik": "Seans {{no}} - {{tarih}}",
       "bitisSaati": "Bitiş Saati",
-      "bobinAyarAraligi": "{{frekans}} Hz · %{{duty}} · {{faz}}° · {{sure}} dk",
+      "bobinAyarAraligi": "{{frekans}} Hz · Duty %{{duty}} · {{faz}}° · {{sure}} dk",
       "bobinAyari": "Bobin başına ayar",
       "bobinCalismalari": "Bobin Çalışmaları",
       "farkYuzde": "Fark (%)",

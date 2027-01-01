@@ -19,7 +19,7 @@ it("değerlendirme düğmelerinin üçü de en az 44 px", () => {
   expect(Math.min(...olcu)).toBeGreaterThanOrEqual(44);
 });
 
-it.each(["AI sonucunu reddet", "AI sonucunu düzelt"])("'%s' formunda Vazgeç ve Kaydet en az 44 px", (ac) => {
+it.each(["Yapay zekâ sonucunu reddet", "Yapay zekâ sonucunu düzelt"])("'%s' formunda Vazgeç ve Kaydet en az 44 px", (ac) => {
   const { getAllByRole, getByLabelText } = render(<AiReviewControls onSubmit={jest.fn()} />);
   fireEvent.press(getByLabelText(ac));
   const olcu = yukseklikler(getAllByRole("button"));
