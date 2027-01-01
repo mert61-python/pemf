@@ -79,8 +79,9 @@ const seeThrough = (color: unknown) => typeof color !== "string" || color === "t
 export function onWindowContent(target: unknown): boolean {
   try {
     const up = hosts(fiberOf(target));
-    const inside = up.slice(0, up.findIndex(isWindow));
-    return inside.some((u) => !seeThrough(StyleSheet.flatten(u.memoizedProps?.style)?.backgroundColor));
+    const modal = up.findIndex(isWindow);
+    if (modal < 0) throw new Error("pencerenin yerel öğesi bulunamadı (adı değişmiş olabilir)");
+    return up.slice(0, modal).some((u) => !seeThrough(StyleSheet.flatten(u.memoizedProps?.style)?.backgroundColor));
   } catch (e) {
     console.warn("[secondFingerStop] penceredeki öğe okunamadı; arkada görünen ACİL DURDUR'a ikinci basış gerekir:", e);
     return true;
@@ -97,16 +98,18 @@ function hitIn(from: Fiber, x: number, y: number): Fiber | null {
 
 /**
  * Düğme, üstündeki pencereler sayılmazsa noktada görünüyor mu. İsabet pencereden gelirse arama, pencereyle düğmenin ortak atasının düğme tarafındaki
- * çocuğundan yinelenir. Pencere olmayan bir öğe çıkarsa ya da nokta kırpılmışsa düğme örtülüdür.
+ * çocuğundan yinelenir. Pencere olmayan bir öğe çıkarsa ya da nokta kırpılmışsa düğme örtülüdür. Her tur düğmeye yaklaşır: isabet düğmenin KENDİ
+ * penceresinden geliyorsa (orada örtülü) arama aynı yere dönerdi, uygulama donardı → biter (GB-15).
  */
 function visibleUnderWindows(button: Fiber, x: number, y: number): boolean {
   const path = hosts(button);
-  for (let from = path.at(-1); from; ) {
-    const seen = hosts(hitIn(from, x, y));
+  let from = path.length;
+  for (let next = from - 1; next >= 0 && next < from; ) {
+    from = next;
+    const seen = hosts(hitIn(path[from], x, y));
     if (seen.some((u) => same(u, button))) return true;
     const cover = seen.slice(seen.findIndex(isWindow));
-    const shared = seen.some(isWindow) ? path.findIndex((u) => cover.some((c) => same(c, u))) : 0;
-    from = path[shared - 1];
+    next = seen.some(isWindow) ? path.findIndex((u) => cover.some((c) => same(c, u))) - 1 : -1;
   }
   return false;
 }
