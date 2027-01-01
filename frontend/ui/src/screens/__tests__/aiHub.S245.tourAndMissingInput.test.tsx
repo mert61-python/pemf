@@ -71,6 +71,7 @@ import i18n from "i18next";
 import { Lock } from "lucide-react-native";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import * as toastBridge from "@/services/toastBridge";
 import { colors } from "@/theme/tokens";
 
 const ucusYok = async () => ({ ok: false, status: 503, headers: { get: () => null }, json: async () => ({ detail: "Model paketi eksik." }), text: async () => "" });
@@ -138,5 +139,17 @@ describe("eksik form arıza gibi görünmez", () => {
     await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.hastalik.teshisiBaslat")).pop()!); });
     expect(kutu(u).getByText(TEKRAR())).toBeTruthy();
     expect(renk(u)).toBe(colors.dangerLine);
+  });
+
+  it.each([[true, undefined], [false, "alert"]])("zaman aşımını bildirim okuttuysa (%s) kutu ikinci kez okutulmaz", async (bildirildi, rol) => {
+    mockMode = "veterinarian";
+    const casus = jest.spyOn(toastBridge, "analysisErrorNoted").mockReturnValue(bildirildi);
+    global.fetch = jest.fn(async () => { throw new TypeError("Network request failed"); }) as unknown as typeof fetch;
+    const u = render(<Ekran />);
+    await act(async () => { fireEvent.press(u.getAllByLabelText(i18n.t("ai.modul.hastalik.ad"))[0]); });
+    for (const b of ["kusma", "ishal"] as const) fireEvent.press(u.getByText(i18n.t(`ai.hastalik.semptom.${b}`)));
+    await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.hastalik.teshisiBaslat")).pop()!); });
+    expect(kutu(u).getAllByText(/./)[0].props.accessibilityRole).toBe(rol);
+    casus.mockRestore();
   });
 });
