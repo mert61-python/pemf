@@ -124,7 +124,7 @@
     "baslatmaYanitGecikti": "Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız bu pencereyi kapatıp ACİL DURDUR'a basın.",
     "bazilariCevrimdisi": "Bazı bobinler çevrimdışı",
     "bobinAyarlariylaBaslat": "Bobin Ayarlarıyla Başlat",
-    "bobinAyarlariylaBaslatIpucu": "Her bobin kendi satırındaki frekans / duty / faz / süre ile; seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",
+    "bobinAyarlariylaBaslatIpucu": "Her bobin kendi satırındaki frekans ve süreyle (duty ve faz «Gelişmiş» açılınca satırda yazar); seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",
     "bobinDurdurulduGovde": "Frekansı 0 Hz girilen bobin durduruldu (0 Hz = DURDURMA): Bobin {{bobinler}}.",
     "bobinSecimEtiketi": "Bobin {{id}}, {{secim}}, {{baglanti}}",
     "bobinSecimi": "Bobin Seçimi",
@@ -168,7 +168,7 @@
     },
     "kanitDuzeyi": "Kanıt düzeyi: {{duzey}}",
     "kartKilidiBobin": "Satırlardaki Başlat / Uygula düğmeleri seans sürerken kilitli — değerleri bobinin satırında değiştirip \"{{uygula}}\" düğmesine basın.",
-    "kartKilidiToplu": "Satırlar kilitli — seans \"{{toplu}}\" ile başladı, satırlardaki değerler kullanılmıyor. Değiştirmek için toplu değerleri girip \"{{uygula}}\" düğmesine basın.",
+    "kartKilidiToplu": "Satırlar kilitli: seans \"{{toplu}}\" ile başladı, satırlarda çalışan değerler yazar. Değiştirmek için toplu değerleri girip \"{{uygula}}\" düğmesine basın.",
     "kartTazelenemedi": "Uygulandı — seans özeti güncellenemedi",
     "kartTazelenemediGovde": "Çalışan bobinler {{freq}} Hz'e geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
     "kartTazelenemediGovdeBobinBasina": "Çalışan bobinler yeni değerlerine geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
@@ -441,6 +441,7 @@
     "ozet": {
       "bilinmiyor": "bilinmiyor",
       "cift": "çift yönlü (bipolar)",
+      "ciftSabit": "çift yönlü (bobin {{liste}} hep tek yönlü)",
       "karisik": "karışık (tek yönlü: {{liste}})",
       "tek": "tek yönlü (unipolar)"
     },

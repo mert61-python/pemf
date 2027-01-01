@@ -61,8 +61,8 @@ export function useUntouchedValues(form: () => FormValues, coils: readonly Runni
   }, [running]);
 
   const text: Record<Field, (n: number) => string> = {
-    freq: (n) => `${measureText(n)} Hz`,
-    duty: (n) => `duty ${t("ai.ortak.yuzde", { deger: ondalikMetni(n, 0) })}`,
+    freq: (n) => t("kontrol.sablon.deger.frekansDegeri", { hz: measureText(n) }),
+    duty: (n) => `${t("kontrol.panel.dcYuzde")} ${t("ai.ortak.yuzde", { deger: ondalikMetni(n, 0) })}`,
     phase: (n) => `${t("kontrol.sinir.faz")} ${ondalikMetni(n, 0)}°`,
   };
   /** Gönderilebilir mi. `remainingMin`: seansın kalan süresi; seans yoksa verilmez. */

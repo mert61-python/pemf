@@ -1480,7 +1480,7 @@
     },
     "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. Press «Set up the cabin» on the Cabin calibration card (stop the preparation first if it is running).",
     "kamera": {
-      "baslatIpucu": "Start → the camera opens.",
+      "baslatIpucu": "The camera opens when you start AI Pro.",
       "baslik": "Cabin view",
       "baslikTelefon": "Camera view",
       "cevirEtiketi": "Flip the camera (front/back)",

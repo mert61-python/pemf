@@ -1480,7 +1480,7 @@
     },
     "kalibrasyonYok": "Kabin kalibre edilmedi — konum ölçülemez. Kabin kalibrasyonu kartında «Kabini hazırla»ya basın (hazırlık sürüyorsa önce durdurun).",
     "kamera": {
-      "baslatIpucu": "Başlat → kamera açılır.",
+      "baslatIpucu": "AI Pro'yu başlatınca kamera açılır.",
       "baslik": "Kabin görüntüsü",
       "baslikTelefon": "Kamera görüntüsü",
       "cevirEtiketi": "Kamerayı çevir (ön/arka)",

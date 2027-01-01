@@ -79,7 +79,11 @@ export function kipOzeti(coils: CoilStatus[]): string {
   const secilebilir = coils.filter((c) => c.id <= STM_BOBIN && c.bipolarYetenek === true);
   const tek = secilebilir.filter(kayitliKip).map((c) => c.id).sort((a, b) => a - b);
   if (secilebilir.length === 0) return i18n.t("kontrol.surus.ozet.bilinmiyor");
-  if (tek.length === 0) return i18n.t("kontrol.surus.ozet.cift");
+  if (tek.length === 0) {
+    // Yedi bobinin yedisi de çift yönlü sanılmasın: sürücüsü hep tek yönlü olanlar adıyla yazar (göz T3-12).
+    const sabit = coils.filter((c) => c.id <= STM_BOBIN && c.bipolarYetenek === false).map((c) => c.id).sort((a, b) => a - b);
+    return sabit.length ? i18n.t("kontrol.surus.ozet.ciftSabit", { liste: sabit.join(", ") }) : i18n.t("kontrol.surus.ozet.cift");
+  }
   if (tek.length === secilebilir.length) return i18n.t("kontrol.surus.ozet.tek");
   return i18n.t("kontrol.surus.ozet.karisik", { liste: tek.join(", ") });
 }
