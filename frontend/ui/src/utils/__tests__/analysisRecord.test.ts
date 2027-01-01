@@ -146,11 +146,11 @@ describe("GK6 YENİ-B8 — araştırma kaydı sonuç ekranının başlığıyla 
     const petri = (nc: number, pemf_kapisi?: object) => ozet("em_petri", { n_wells: 6, n_cancer: nc, n_healthy: 6 - nc, pemf_kapisi });
     const esik = { varsayimlar: [{ kod: "kanser_esikleri", metin: "" }] };
     expect([petri(1), petri(0), petri(1, esik), petri(0, esik)]).toEqual([
-      "6 kuyu · 1 kanser, 5 sağlıklı", "6 kuyu, hepsi sağlıklı", "6 kuyu · 1 olası kanser, 5 sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
-      "6 kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "6 kuyu · 1 kanser, 5 sağlıklı", "6 kuyu, hepsi sağlıklı", "6 kuyu · 1 olası kanser, 5 sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)",
+      "6 kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)",
     ]);
     for (const neden of ["control_cancer_missed", "control_healthy_flagged"]) {
-      expect(petri(1, { nedenler: [neden] })).toBe("6 kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın");
+      expect(petri(1, { nedenler: [neden] })).toBe("6 kuyu · kontrol kuyusu yanlış çıktı, bu sonucu kullanmayın");
     }
     expect(petri(0, { nedenler: ["baska"], varsayimlar: [null] })).toBe("6 kuyu, hepsi sağlıklı");
     expect(ozet("em_petri", { n_wells: 3, wells: [{ label: "cancer" }, { organ_id: 1 }, { label: "healthy" }] })).toBe("3 kuyu · 2 kanser, 1 sağlıklı");

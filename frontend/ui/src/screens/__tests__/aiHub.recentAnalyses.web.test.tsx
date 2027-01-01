@@ -160,7 +160,7 @@ describe("GK6 YENİ-B8 — araştırmada 'son analiz' sonuç ekranının başlı
     ["bobrekCt", "/ai/vision/kidney_ct", { n_detections: 1, class_counts: { "Kidney Stone": 1, Kidney: 1 }, detections: [tas(0.31)] }, "Olası böbrek taşı", "taş:1 kist:0"],
     ["bobrekRna", "/ai/rna/kidney", { n_patients: 2, predictions: [{ patient_id: "P1", prediction: "KIRC", confidence: 0.9 }, { patient_id: "P2", prediction: "Normal", confidence: 0.8 }] }, "1/2 örnekte KIRC işareti", "2 örnek"],
     ["petriKuyu", "/ai/vision/em_petri", { success: true, method: "plate_grid", n_wells: 2, n_cancer: 1, n_healthy: 1, wells: [kuyu("cancer"), kuyu("healthy")], pemf_kapisi: { varsayimlar: [{ kod: "kanser_esikleri", metin: "" }] } },
-      "2 kuyu · 1 olası kanser, 1 sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)", "2 kuyu (1 kanser)"],
+      "2 kuyu · 1 olası kanser, 1 sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)", "2 kuyu (1 kanser)"],
     ["fantomTumor", "/ai/vision/em_fantom", { success: true, method: "aruco_pnp", n_tumor: 2, tumor_regions: [] }, "2 tümör odağı", "2 tümör"], // ham özet başlığın da başı
     ["yaraKapanma", "/ai/vision/scratch", { n_cells: 120, closure: { closure_pct: 42.35, mean_gap_um: 300, max_gap_um: 500, gap_area_mm2: 1 } }, "Kapanma %42,35", "120 hücre"],
   ];

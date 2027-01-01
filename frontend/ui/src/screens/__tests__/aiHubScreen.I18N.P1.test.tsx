@@ -705,7 +705,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("Gelişmiş (araştırma) ayarları")).toBeTruthy();
     fireEvent.press(ayar);
     expect(u.getByLabelText("Gelişmiş araştırma ayarları").props.accessibilityState).toMatchObject({ expanded: true });
-    expect(u.getByText("Sağlıklı kontrol kuyucukları")).toBeTruthy();
+    expect(u.getByText("Sağlıklı kontrol kuyuları")).toBeTruthy();
     expect(u.getByPlaceholderText("ör. A1, D6")).toBeTruthy();
     expect(u.getByPlaceholderText("ör. B2")).toBeTruthy();
     expect(u.getByLabelText("A1 köşesi sol-üst")).toBeTruthy();
@@ -714,7 +714,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByPlaceholderText("varsayılan kapalı")).toBeTruthy();
     expect(u.getByLabelText("Petri değil denetimi")).toBeTruthy();
     expect(u.getByText("Varsayılanlara dön")).toBeTruthy();
-    expect(u.getByText("Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.")).toBeTruthy();
+    expect(u.getByText("Kuyu yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.")).toBeTruthy();
     expect(u.getByText("Kuyu skoru eşiği")).toBeTruthy();
     expect(u.getByLabelText("Kuyu skoru eşiği").props.placeholder).toBe("varsayılan 0,6");
     expect(u.queryByText("Tespit güveni (conf)")).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
