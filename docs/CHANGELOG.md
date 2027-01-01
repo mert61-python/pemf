@@ -142,7 +142,7 @@
 
 ## app 2.4.5 — 2027-01-01 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.5 bölümünde)
 
-Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `7e666d418a18` · içerik kimliği `ad94781aac9e`.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `4f1b4a170d53` · içerik kimliği `a50f55ce46f6`.
 Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (Veteriner client-app-v2.4.4, Araştırma client-app-v2.4.2; URL korunur — güncellemede yeniden inmez). Bağımlılık katmanı DEĞİŞMEDİ (`22a05053509a`, URL korunur).
 
 ## launcher 2.4.4 — 2026-12-30 · app 2.4.4 · mobile 2.4.4
