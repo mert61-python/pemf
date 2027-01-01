@@ -140,7 +140,9 @@ def test_retention_asks_only_for_the_irreversible_part(client, monkeypatch):
     assert client.post(url, json={"anonymize_acknowledge": True}).status_code == 200
 
 
-@pytest.mark.parametrize("path", ["/api/ikiz/kamera/baslat", "/api/simulation/cat-runs"])
+@pytest.mark.parametrize(
+    "path", ["/api/ikiz/kamera/baslat", "/api/simulation/cat-runs", "/api/simulation/own-cat-runs"]
+)
 def test_simulation_routes(client, monkeypatch, path):
     lock(monkeypatch, person({"simulasyon": "none"}))
     assert client.post(path, json={}).json()["detail"]["module"] == "simulasyon"

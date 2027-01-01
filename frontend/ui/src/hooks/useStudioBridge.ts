@@ -72,7 +72,7 @@ export function useStudioBridge(page: Page): StudioReceiver {
           return;
         }
         case "refused":
-          reply(studioRefusal(request.no, "sinir", request.why === "size" ? t("dema.olcuSiniri") : t("dema.dosyaKaydedilemedi")));
+          reply(studioRefusal(request.no, "sinir", request.why === "size" ? t("dema.olcuSiniri") : request.why === "shape" ? t("dema.bicimSiniri") : t("dema.dosyaKaydedilemedi")));
           return;
         case "read":
           void savedRecords().then((records) => reply(studioReply(request.no, records)));

@@ -1384,6 +1384,9 @@
   "simulasyon": {
     "neden": {
       "acilamadi": "Elmer kurulamadı. Virüs programı dosyayı engelliyor olabilir; izin verip yeniden İndir'e basın.",
+      "ag_yok": "Bu kurulumda hesabın dosyası eksik. Programı güncelleyin.",
+      "alan": "Elektrik alan hesaplanamadı. Yeniden deneyin; yine olmazsa programı kapatıp açın.",
+      "bicim": "Kedinin ölçüsü hesaplanabilen sınırların dışında. Ölçüleri kontrol edin.",
       "bitmedi": "Hesap henüz bitmedi. Biraz bekleyin.",
       "cozucu": "Hesap tamamlanamadı. Yeniden hesaplayın; yine olmazsa Elmer'i kaldırıp yeniden indirin.",
       "desteklenmiyor": "Elmer hesabı yalnız Windows bilgisayarda çalışır. Programı Windows yüklü bilgisayarda açın.",

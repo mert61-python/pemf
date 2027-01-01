@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import { installCabin } from "../src/cabin";
+import { type CatPanel, installCatPanel } from "../src/cat-panel";
 import { build, button } from "../src/dom";
 import { installHome, sessionLine } from "../src/home";
 import type { LiveCoil } from "../src/live";
@@ -11,11 +12,12 @@ import { installMapState } from "../src/map-state";
 import { createScene, type Scenario, type Scene } from "../src/scene";
 import { installViews, type Views } from "../src/views";
 import { assemble } from "../tools/studio-plugin";
+import { catSurface } from "./cat-surface";
 import { type Element, openPage } from "./page";
 
 const html = String(assemble(process.cwd()).get("index.html"));
 const PLACES = ["Alt, baş", "Alt, kuyruk", "Yan", "Üst, kuyruk", "Üst, baş", "Baş ucu", "Kuyruk ucu"];
-let page: Element, el: (id: string) => Element, views: Views, scene: Scene, home: ReturnType<typeof installHome>, cabin: ReturnType<typeof installCabin>;
+let page: Element, el: (id: string) => Element, views: Views, scene: Scene, home: ReturnType<typeof installHome>, cabin: ReturnType<typeof installCabin>, cats: CatPanel;
 let compare: Scenario | null, looks: object[], notices: string[], opened: string[], webgl: boolean, liveOpen: boolean;
 const g = globalThis as unknown as Record<string, unknown> & { currentPage: string; activeWorkspace: string; catView: string; window: { setPage(page: string): void } };
 const settled = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -26,10 +28,15 @@ const coils = () => fields().map(([on, current, phase]) => ({ on: on.checked, cu
 function draw(): void {
   if (!scene.visible()) return;
   const list = [coils(), ...(compare ? [compare.coils] : [])].map((all) => all.reduce((sum, coil) => sum + (coil.on ? coil.current : 0), 0) * 0.1);
-  scene.drawn([]);
+  scene.shown(state(), compare, cabinet, body);
+  scene.drawn(scene.drawing);
   for (const [region, share] of [["", 1], ["ear", 0.5], ["foreleg", 2]] as const) for (const value of list) scene.read(region, { mean: value * share, max: value * share * 2 });
+  cats?.drawn();
   cabin?.drawn();
 }
+const state = (): Scenario => ({ placement: el("cat-placement").value as Scenario["placement"], lower: "ring", coils: coils(), ...(scene.cat && { cat: scene.cat }) });
+const cabinet = JSON.parse(readFileSync("upstream/model/cabinet.json", "utf8"));
+const body = { points: [[0, -120, 0], [-150, -225, 55]], normals: [[0, 1, 0], [-1, 0, 0]], regions: ["torso", "hindleg"] };
 function setRows(next: { on: boolean; current: number; phase: number }[]): void {
   fields().forEach(([on, current, phase], i) => Object.assign(on, { checked: next[i].on }) && Object.assign(current, { value: String(next[i].current) }) && Object.assign(phase, { value: String(next[i].phase) }));
 }
@@ -52,7 +59,7 @@ beforeEach(() => {
   const catScene = {
     render: draw, works: () => webgl, look: (angle: object) => looks.push(angle), compared: () => compare,
     load: (next: Scenario["coils"], kept: Scenario | null) => { compare = kept; setRows(next); draw(); },
-    state: () => ({ placement: el("cat-placement").value, lower: "ring", coils: coils() }),
+    state,
   };
   Object.assign(globalThis, {
     currentPage: "home", activeWorkspace: "cat", projectName: "", catView: "3d", renderCat: draw, openResults: () => g.window.setPage("results"),
@@ -78,7 +85,8 @@ beforeEach(() => {
   el("solve-cat-field").before(build("div", { id: "elmer-panel" }) as unknown as Element);
   page.querySelector("body")!.append(build("footer", { id: "studio-credit" }, "PEMF / DEMA Studio · Adnan Kaya · MIT") as unknown as Element);
   installLayout();
-  cabin = installCabin(scene);
+  cats = installCatPanel(scene);
+  cabin = installCabin(scene, cats);
   views = installViews(scene, { get open() { return liveOpen; }, enter() { liveOpen = true; views.refresh(); }, leave() { liveOpen = false; views.refresh(); } });
   home = installHome(views.go, true);
   installMapState();
@@ -100,13 +108,13 @@ test("hocanın sayfasındaki hiçbir düğme, kutu ya da çizim kaybolmaz; kalka
   }
 });
 
-const SECTIONS = ["home-page", "cabin-view", "measure-view", "slices-view", "cat-results-page", "play-page", "work-page"];
+const SECTIONS = ["home-page", "cabin-view", "single-view", "slices-view", "cat-results-page", "play-page", "work-page"];
 const HINT = "Bir bobini kapatın ya da kedinin yerini değiştirin: ne değiştiği burada yazar.";
 const visible = () => SECTIONS.filter((id) => el(id).shown);
 
 test("her sekme yalnız kendi sayfasını açar, seçili sekme odur; başlangıçta geri düğmesi yoktur", () => {
   assert.deepEqual([visible(), el("nav-back").hidden], [["home-page"], true]);
-  for (const [tab, section] of [["nav-work", "cabin-view"], ["nav-measure", "measure-view"], ["nav-slices", "slices-view"], ["nav-play", "play-page"], ["nav-live", "cabin-view"], ["nav-home", "home-page"]]) {
+  for (const [tab, section] of [["nav-work", "cabin-view"], ["nav-measure", "cabin-view"], ["nav-slices", "slices-view"], ["nav-play", "play-page"], ["nav-live", "cabin-view"], ["nav-home", "home-page"]]) {
     el(tab).click();
     assert.deepEqual(visible(), [section], tab);
     const chosen = el("nav-home").parentElement!.children.filter((item) => item.getAttribute("aria-current") === "page").map((item) => item.id);
@@ -114,21 +122,22 @@ test("her sekme yalnız kendi sayfasını açar, seçili sekme odur; başlangı�
   }
 });
 
-test("başlangıçtaki iş düğmeleri: canlı, kabin, karşılaştırma örneği, ölçü, kesitler, oyun", () => {
-  for (const [job, view] of [["job-live", "live"], ["job-try", "cabin"], ["job-measure", "measure"], ["job-slices", "slices"], ["job-play", "play"]] as const) {
+test("başlangıçtaki iş düğmeleri: canlı, kabin, ölçü, karşılaştırma örneği, kesitler, oyun, tek bobinli hesap", () => {
+  for (const [job, view] of [["job-live", "live"], ["job-try", "cabin"], ["job-measure", "measure"], ["job-slices", "slices"], ["job-play", "play"], ["job-single", "single"]] as const) {
     el(job).click();
     assert.equal(views.current(), view, job);
     views.go("home");
   }
   el("job-compare").click();
   assert.deepEqual(opened, ["vet-placements"]);
+  assert.equal(el("job-single").shown, false, "araştırma hesabı kapalı «İleri» bölümündedir");
 });
 
-test("geri: haritadan ölçüye, ötekilerden başlangıca; düğmenin adı gittiği yeri söyler", () => {
+test("geri: haritadan tek bobinli hesaba, ötekilerden başlangıca; düğmenin adı gittiği yeri söyler", () => {
   views.go("map");
-  assert.deepEqual([visible(), el("nav-back").textContent], [["cat-results-page"], "Ölçüye dön"]);
+  assert.deepEqual([visible(), el("nav-back").textContent], [["cat-results-page"], "Tek bobinli hesaba dön"]);
   el("nav-back").click();
-  assert.deepEqual([visible(), el("nav-back").textContent], [["measure-view"], "Başlangıç"]);
+  assert.deepEqual([visible(), el("nav-back").textContent], [["single-view"], "Başlangıç"]);
   el("nav-back").click();
   assert.deepEqual(visible(), ["home-page"]);
 });
@@ -137,7 +146,7 @@ test("canlı görünümden başka sayfaya geçince canlı kapanır, sekmesi geri
   views.go("live");
   assert.deepEqual([liveOpen, views.current()], [true, "live"]);
   el("nav-measure").click();
-  assert.deepEqual([liveOpen, visible()], [false, ["measure-view"]]);
+  assert.deepEqual([liveOpen, views.current(), visible()], [false, "measure", ["cabin-view"]]);
   el("nav-live").click();
   el("nav-work").click();
   assert.deepEqual([liveOpen, views.current()], [false, "cabin"]);
@@ -155,7 +164,7 @@ test("hocanın kodunun göstermek istediği bölüm açılır: sayfası ve kapal
   views.go("cabin");
   assert.equal(el("cat-frequency").shown, false);
   views.reveal(el("cat-drive-settings") as unknown as globalThis.Element);
-  assert.deepEqual([visible(), el("cat-frequency").shown], [["measure-view"], true]);
+  assert.deepEqual([visible(), el("cat-frequency").shown], [["single-view"], true]);
   el("menu-new").click();
   assert.equal(el("new-work").open, true);
 });
@@ -173,6 +182,8 @@ test("sahne yalnız kabin sayfası açıkken çizilir", () => {
   views.go("cabin");
   assert.equal(scene.visible(), true);
   views.go("measure");
+  assert.equal(scene.visible(), true, "ölçü aynı sahnede yazılır");
+  views.go("single");
   assert.equal(scene.visible(), false);
 });
 
@@ -200,7 +211,7 @@ test("«En başa al» yerleşimi, akımları, karşılaştırmayı ve bakışı 
   first[1].value = "3";
   first[1].dispatchEvent({ type: "input" });
   await settled();
-  page.querySelectorAll(".choice")[1].click(); // kafes kirişlerinin üstünde
+  el("cabin-place").querySelectorAll(".choice")[1].click(); // kafes kirişlerinin üstünde
   await settled();
   assert.deepEqual([el("cat-placement").value, el("place-note").textContent !== ""], ["frame", true]);
   compare = { placement: "coils", lower: "ring", coils: coils() };
@@ -284,7 +295,7 @@ test("canlıda sonuç, seçili yatış yerine bağlı söylenir; alan yokken ya 
   const answer = () => String(el("cabin-answer").textContent);
   assert.match(answer(), /^Kedi alt bobinlerin üstünde yatıyorsa: Vücut ortalaması 0,700 mT\./);
   assert.deepEqual([el("cabin-before").textContent, el("place-note").textContent], ["", "Kedinin yerini cihaz bilmez: yatış yerini siz seçin."]);
-  page.querySelectorAll(".choice")[1].click();
+  el("cabin-place").querySelectorAll(".choice")[1].click();
   await settled();
   assert.match(answer(), /^Kedi kafes kirişlerinin üstünde yatıyorsa:/);
   assert.equal(el("cabin-undo").disabled, true);
@@ -299,8 +310,8 @@ test("ilk bakışta iki kabin örneği durur, ötekiler kapalı «İleri örnekl
   assert.deepEqual(el("example-more").querySelectorAll("button").map((card) => [card.textContent, card.shown]), [["cw-ft-50", false]]);
 });
 
-test("harita hazır olunca ölçü sayfasında düğmesi çıkar, ölçü değişince kalkar", () => {
-  views.go("measure");
+test("harita hazır olunca tek bobinli hesabın sayfasında düğmesi çıkar, ölçü değişince kalkar", () => {
+  views.go("single");
   assert.deepEqual([el("nav-results").hidden, el("map-state").textContent], [true, "Hesap bitince harita burada açılır."]);
   el("cat-field-result").hidden = false;
   assert.deepEqual([el("nav-results").hidden, el("nav-results").textContent, el("map-state").textContent], [false, "Haritayı aç", "Harita hazır."]);
@@ -324,4 +335,114 @@ test("KRİTİK: bobinlerin ne yaptığı bilinmiyorken sahne, tablo, sonuç cüm
   const hidden = rule![1].split(", ");
   for (const id of ["cat-scene", "scene-labels", "scene-summary", "cabin-answer", "scene-max"]) assert.ok(hidden.some((selector) => el(id).closest(selector)), id);
   assert.ok(!hidden.some((selector) => el("live-status").closest(selector)), "durum cümlesi görünür kalır");
+});
+
+/** Kutuya yazar; `leave`: kutudan çıkılır (beklemeden uygulanır). */
+function type(name: string, value: string, leave = true): void {
+  const field = el(`own-${name}`);
+  // Tarayıcı sayı olmayan yazıda kutunun değerini boş verir, yalnız `badInput` söyler.
+  Object.assign(field, { value: value === "abc" ? "" : value, validity: { badInput: value === "abc" } });
+  field.focus();
+  field.dispatchEvent({ type: "input" });
+  if (leave) field.dispatchEvent({ type: "change" });
+}
+const shownCat = () => String(el("cat-line").textContent);
+
+test("«Kedimin ölçüsü» aynı sahnede açılır: yazana dek standart kedi, yazınca o kedi; hangi kediye bakıldığı hep yazar", async () => {
+  views.onChange((view) => { if (view === "measure") cats.open(); });
+  views.go("cabin");
+  assert.deepEqual([shownCat(), el("own-cat").hidden, scene.cat], ["Gösterilen: standart kedi (30 cm, yaklaşık 4 kg).", true, undefined]);
+  views.go("measure");
+  assert.deepEqual([shownCat(), el("own-cat").shown, scene.cat], ["Gösterilen: standart kedi (30 cm, yaklaşık 4 kg). Boyunu ya da kilosunu yazın; o zamana dek standart kedi gösterilir.", true, undefined]);
+  type("length", "26");
+  await settled();
+  type("weight", "3");
+  await settled();
+  assert.deepEqual(scene.cat, { length: 26, weight: 3 });
+  assert.match(shownCat(), /^Gösterilen: kedinizin ölçüsü \(26 cm, 3 kg, sırt 13,9 cm kestirildi\)\. Ölçünüze göre biçimlendirilmiş model: organ ve kemik ayrımı yok, hastanızda ölçülmedi\.$/);
+  const [standard, own] = el("cabin-cat").querySelectorAll(".choice");
+  assert.deepEqual([standard.getAttribute("aria-pressed"), own.getAttribute("aria-pressed")], ["false", "true"]);
+  el("cabin-undo").click();
+  await settled();
+  assert.deepEqual([scene.cat, el("own-weight").value], [{ length: 26 }, ""], "geri al kutuları da döndürür");
+  standard.click();
+  assert.deepEqual([scene.cat, el("own-cat").hidden, el("own-length").value], [undefined, true, "26"], "yazılan ölçü saklanır");
+  own.click();
+  assert.deepEqual(scene.cat, { length: 26 });
+  el("cabin-reset").click();
+  await settled();
+  assert.deepEqual([scene.cat, el("own-cat").hidden], [undefined, true]);
+});
+
+test("yazarken beklenir: geçerli ölçü kısa, yarım yazılmış olabilecek ölçü uzun; aynı ölçü yeniden çizilmez", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  views.go("cabin");
+  cats.open();
+  let draws = 0;
+  const { drawn } = scene;
+  scene.drawn = (list) => { draws += 1; drawn(list); };
+  type("length", "3", false);
+  context.mock.timers.tick(900);
+  assert.deepEqual([draws, scene.cat], [0, undefined]);
+  type("length", "34", false);
+  context.mock.timers.tick(250);
+  assert.deepEqual([draws, scene.cat], [1, { length: 34 }]);
+  el("own-length").dispatchEvent({ type: "change" });
+  assert.equal(draws, 1);
+  type("length", "3", false);
+  context.mock.timers.tick(1000);
+  assert.deepEqual([draws, scene.cat], [2, { length: 3 }]);
+});
+
+test("KRİTİK: aralık dışı ya da sığmayan ölçüde sayı ve sahne kalmaz, yalnız nedeni; düzeltilince geri gelir", async () => {
+  views.go("cabin");
+  cats.open();
+  type("length", "45");
+  await settled();
+  const wrong = () => [el("cat-problem").textContent !== "", document.body.classList.contains("cat-blocked"), el("cabin-answer").textContent, el("cabin-before").textContent, shownCat()];
+  assert.deepEqual(wrong(), [true, true, "", "", ""]);
+  assert.match(String(el("cat-problem").textContent), /^Omuz–sağrı uzunluğu 18 ile 38 cm arasında olmalı/);
+  type("length", "abc");
+  await settled();
+  assert.deepEqual(wrong(), [true, true, "", "", ""], "sayı olmayan yazı da");
+  type("length", "28");
+  await settled();
+  assert.deepEqual([el("cat-problem").textContent, document.body.classList.contains("cat-blocked")], ["", false]);
+  assert.match(String(el("cabin-answer").textContent), /^Vücut ortalaması/);
+  const rule = /\.cat-blocked :is\((.+)\) \{ display: none; \}/.exec(readFileSync("src/studio.css", "utf8")), hidden = rule![1].split(", ");
+  for (const id of ["cat-scene", "scene-labels", "scene-summary", "cabin-answer", "scene-max", "scene-pin", "save-cat"]) assert.ok(hidden.some((selector) => el(id).closest(selector)), id);
+  for (const id of ["cat-problem", "own-length", "cabin-place", "scene-unpin", "cabin-undo", "live-status"]) assert.ok(!hidden.some((selector) => el(id).closest(selector)), `${id} görünür kalır`);
+});
+
+test("karşılaştırmada iki yanın kedisi de yazar; saklanan yan ölçülüyken uyarısı durur", async () => {
+  views.go("cabin");
+  compare = { placement: "coils", lower: "ring", coils: coils(), cat: { length: 26, weight: 3 } };
+  draw();
+  await settled();
+  assert.equal(shownCat(), "Gösterilen: A 26 cm, 3 kg, B Standart kedi. Ölçünüze göre biçimlendirilmiş model: organ ve kemik ayrımı yok, hastanızda ölçülmedi.");
+  compare = { placement: "frame", lower: "ring", coils: coils() };
+  draw();
+  await settled();
+  assert.equal(shownCat(), "Gösterilen: standart kedi (30 cm, yaklaşık 4 kg).");
+});
+
+test("kedinin yeri değiştiyse söylenir; dışarıdan gelen seçim (kayıt, geri al) kutulara yazılır", async () => {
+  views.go("cabin");
+  scene.cat = { length: 34, weight: 7, height: 17 };
+  scene.cats.know(cabinet, catSurface(JSON.parse(readFileSync("upstream/model/cat-sphinx.json", "utf8"))));
+  body.points = catSurface(JSON.parse(readFileSync("upstream/model/cat-sphinx.json", "utf8"))).points;
+  body.regions = catSurface(JSON.parse(readFileSync("upstream/model/cat-sphinx.json", "utf8"))).regions;
+  cats.sync();
+  assert.deepEqual([el("own-length").value, el("own-weight").value, el("own-height").value, cats.own], ["34", "7", "17", true]);
+  el("cabin-place").querySelectorAll(".choice")[1].click();
+  await settled();
+  assert.match(shownCat(), /Bobine değmesin diye \d,\d cm öne alındı\.$/);
+  el("cabin-place").querySelectorAll(".choice")[0].click();
+  scene.cat = { length: 38, weight: 9 };
+  draw();
+  await settled();
+  assert.match(shownCat(), /Kafese değmesin diye \d,\d cm geriye alındı\.$/);
+  scene.cat = undefined;
+  cats.sync();
+  assert.deepEqual([cats.own, el("own-cat").hidden], [false, true]);
 });

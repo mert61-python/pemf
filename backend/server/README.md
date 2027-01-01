@@ -8,7 +8,7 @@ Kod `src/pemf_backend/` altında, işe göre klasörlere ayrılır. Yanında: `c
 | `src/pemf_backend/ai/` | Yapay zekâ analizi ve AI Pro seansının iş mantığı |
 | `src/pemf_backend/cabin/` | Kabin kamerası, kalibrasyon ve sensör konumu |
 | `src/pemf_backend/field/` | Canlı alan haritası ve dijital ikiz |
-| `src/pemf_backend/simulation/` | Simülasyon sekmesinin kedi kesiti hesabı (Elmer) |
+| `src/pemf_backend/simulation/` | Simülasyon sekmesinin hesapları: ölçüsü yazılan kedinin elektrik alanı, kedi kesiti (Elmer) |
 | `src/pemf_backend/device/` | Kartla konuşma, bobin sürme, ACİL DURDUR, canlı ölçüm |
 | `src/pemf_backend/session/` | Süren seansın durumu ve kaydı |
 | `src/pemf_backend/security/` | Giriş, eşleştirme, yetki, jeton / abonelik, şifre ve anahtar |
@@ -68,13 +68,16 @@ Kendi README'si olanlar: [`api/`](src/pemf_backend/api/README.md) · [`common/`]
 | `twin_data.py` | Dijital ikize giden verinin biçimi |
 | `twin_feed.py` | Dijital ikizin canlı yayını |
 
-### `simulation/` — Simülasyon sekmesinin kedi kesiti hesabı (Elmer)
+### `simulation/` — Simülasyon sekmesinin hesapları
 
 | Dosya | Görev |
 |---|---|
 | `router.py` | `/api/simulation/…` uçları: Elmer'i indir / vazgeç / kaldır, hesabı başlat / izle / sonucu al. AI Pro çalışırken hesap başlamaz, süren hesap durur; olağan seansta serbesttir (ACİL DURDUR'u ve kart haberleşmesini geciktirmediği ölçüldü) |
+| `own_cat.py` | Ölçüsü yazılan kedide yedi bobinin elektrik alanı: paketteki ağ biçimlendirilir, iki yatış yerinin 14 alanı ayrı süreçte çözülür (`--alt-surec kedi-alani`; ~5 sn, en çok ~370 MB; Elmer istemez) |
+| `induced_field.py` | Bobinin kapalı biçim alanı ve kedinin içindeki sonlu eleman çözücüsü; standart kedinin alan dosyasını üreten betik de bunu kullanır |
+| `field_file.py` | Alan dosyasının (`unit-fields.bin` biçimi) yazan yanı |
 | `elmer_package.py` | Elmer paketi ilk kullanımda iner: adres, boyut ve sha256 kodda sabit; kopunca kaldığı yerden sürer, uymayan dosya açılmaz, her hesaptan önce kurulu dosyalar yeniden denetlenir |
-| `cat_runs.py` | Aynı anda tek hesap, en çok 5 bekleyen, 120 sn sınırı; çözücü düşük öncelikli, penceresiz ve tek iş parçacıklı koşar, geçici klasörü silinir |
+| `cat_runs.py` | İki hesabın ortak sırası: aynı anda tek hesap, en çok 5 bekleyen, 120 sn sınırı; çözücü düşük öncelikli, penceresiz ve tek iş parçacıklı koşar, geçici klasörü silinir |
 | `cat_field.py` | Hocanın eksenel simetrik bobin hesabı: ağ + Elmer girdisi yazılır, sonuç kedinin yandan ve üstten kesitine örneklenir (yalnız havadaki B) |
 | `job_guard.py` | Sunucu çökse de çözücü sürecinin kapanmasını sağlar (Windows iş nesnesi) |
 

@@ -1,24 +1,14 @@
 # Author: mertaygn, cglrgrkn
-"""Kedinin içindeki indüklenen elektrik alanı: ikinci derece dörtyüzlü sonlu eleman, yalnız kedi ağında.
+"""Kedinin gmsh ağı ve ağda nokta bulma (vtk). Çözücü ürünün modülüdür: `pemf_backend.simulation.induced_field`.
 
-Doku zayıf iletkendir (ω μ0 σ L² ~ 1e-6): içindeki akım bobinin vektör potansiyelini değiştirmez. Bu yüzden A bobinden kapalı biçimle gelir,
-bilinmeyen yalnız φ'dir:
-
-    E = −jω e,   e = A + ∇φ,   div e = 0 (düzgün iletkenlik),   e·n = 0 (deriden akım çıkmaz)
-
-`e` frekanstan ve iletkenlikten bağımsızdır (düzgün doku). Tam A-V Elmer çözümüyle (`elmer_check.py`) ve CST ile karşılaştırılır.
+Tam A-V Elmer çözümüyle (`elmer_check.py`) ve CST ile karşılaştırılır.
 """
 
 from __future__ import annotations
 
 import numpy as np
 from cat_model import cat_solid
-from scipy.sparse import coo_matrix, diags
-from scipy.sparse.linalg import cg
-
-EDGES = np.array([(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])
-RULE = np.full((4, 4), 0.1381966011250105)  # ikinci derece, dört nokta
-np.fill_diagonal(RULE, 0.5854101966249685)
+from pemf_backend.simulation import induced_field
 
 
 def mesh_cat(cat: dict, body: float, surface: float) -> tuple[np.ndarray, np.ndarray]:
@@ -54,44 +44,7 @@ def mesh_cat(cat: dict, body: float, surface: float) -> tuple[np.ndarray, np.nda
     return xyz.reshape(-1, 3)[used], tets.reshape(-1, 4)
 
 
-class Body:
-    def __init__(self, nodes_mm: np.ndarray, tets: np.ndarray):
-        self.nodes, self.tets = nodes_mm / 1000, tets
-        q = self.nodes[tets]
-        jacobian = q[:, 1:] - q[:, :1]
-        inverse = np.linalg.inv(jacobian)
-        self.volume = np.abs(np.linalg.det(jacobian)) / 6
-        #: köşe ağırlıklarının gradyanı [dörtyüzlü, köşe, 3]
-        self.slope = np.concatenate([-inverse.sum(2)[:, None], np.swapaxes(inverse, 1, 2)], 1)
-        edges, where = np.unique(np.sort(tets[:, EDGES].reshape(-1, 2), 1), axis=0, return_inverse=True)
-        self.dofs = np.concatenate([tets, len(nodes_mm) + where.reshape(-1, 6)], 1)
-        self.count = len(nodes_mm) + len(edges)
-        self.quadrature_mm = np.einsum("ql,tlc->tqc", RULE, q) * 1000
-        stiffness = np.zeros((len(tets), 10, 10))
-        for weights in RULE:
-            G = self._gradients(np.broadcast_to(weights, (len(tets), 4)))
-            stiffness += np.einsum("tic,tjc->tij", G, G) * (self.volume / 4)[:, None, None]
-        rows, columns = self.dofs.repeat(10, 1).ravel(), np.tile(self.dofs, (1, 10)).ravel()
-        self.matrix = coo_matrix((stiffness.ravel(), (rows, columns)), (self.count,) * 2).tocsr()
-
-    def _gradients(self, weights, cells=slice(None)):
-        """On ikinci derece şekil işlevinin gradyanı [dörtyüzlü, 10, 3]."""
-        g, (i, j) = self.slope[cells], EDGES.T
-        return np.concatenate(
-            [(4 * weights - 1)[..., None] * g, 4 * (weights[:, i, None] * g[:, j] + weights[:, j, None] * g[:, i])], 1
-        )
-
-    def solve(self, A: np.ndarray) -> np.ndarray:
-        """A: `quadrature_mm` noktalarında [dörtyüzlü, 4, 3] → φ."""
-        load = np.zeros(self.count)
-        for i, weights in enumerate(RULE):
-            G = self._gradients(np.broadcast_to(weights, (len(self.tets), 4)))
-            np.add.at(load, self.dofs, -np.einsum("tic,tc->ti", G, A[:, i]) * (self.volume / 4)[:, None])
-        phi, failed = cg(self.matrix, load - load.mean(), rtol=1e-9, maxiter=5000, M=diags(1 / self.matrix.diagonal()))
-        if failed:
-            raise ArithmeticError("φ yakınsamadı")
-        return phi
-
+class Body(induced_field.Body):
     def locate(self, points_mm) -> tuple[np.ndarray, np.ndarray]:
         """Noktanın dörtyüzlüsü ve köşe ağırlıkları; yüzlü derinin az dışında kalan nokta en yakın yere çekilir (`moved_mm`)."""
         import vtk
@@ -121,6 +74,3 @@ class Body:
         weights = np.einsum("tvc,tc->tv", self.slope[found], near - self.nodes[self.tets[found, 0]])
         weights[:, 0] += 1
         return found, weights
-
-    def gradient(self, phi, found, weights) -> np.ndarray:
-        return np.einsum("tic,ti->tc", self._gradients(weights, found), phi[self.dofs[found]])

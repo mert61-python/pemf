@@ -29,8 +29,10 @@
     "lead": "Bobinleri açıp kapatın, kedinin yerini değiştirin. Renk, alanın nerede güçlü olduğunu gösterir.",
     "less": "%{{percent}} azaldı",
     "liveLead": "Hastanızın değeri değildir: cihazın şu anki bobin ayarı, standart bir kedi modelinde (yaklaşık 4 kg). ACİL DURDUR düğmesi burada da çalışır.",
+    "liveLeadOwn": "Hastanızda ölçülmüş değer değildir: cihazın şu anki bobin ayarı, yazdığınız ölçüye göre biçimlendirilmiş kedi modelinde. ACİL DURDUR düğmesi burada da çalışır.",
     "liveTitle": "Canlı seans",
     "meaning": "Daha yüksek değer daha iyi demek değildir.",
+    "measureLead": "Kedinizin boyunu ve kilosunu yazın: yedi bobinin alanını o ölçüdeki kedide görün.",
     "more": "%{{percent}} arttı",
     "open": "Açık çalışma:",
     "place": "Kedi nerede yatıyor?",
@@ -55,6 +57,43 @@
     "unitE": "mV/m (metre başına milivolt), değişen manyetik alanın dokuda oluşturduğu elektrik alanın birimidir.",
     "views": "Bakış",
     "wait": "Renkler hesaplanıyor…"
+  },
+  "cat": {
+    "estimated": "{{value}} kestirildi",
+    "height": "Yatarken sırt",
+    "how": "Nasıl ölçülür?",
+    "howText": "Kedi patileri önde, yüzükoyun yatarken ölçün. Omuz–sağrı: omuz ucundan sağrı ucuna, düz (kuyruk ve baş hariç). Yatarken sırt: yattığı yerden sırtın en yüksek yerine. Bildiğinizi yazın, boş bıraktığınız ötekilerden kestirilir. Göğüs çevresi gerekmez: boy ve kilo bilinince sonucu değiştirmez.",
+    "length": "Omuz–sağrı",
+    "model": "Ölçünüze göre biçimlendirilmiş model: organ ve kemik ayrımı yok, hastanızda ölçülmedi.",
+    "movedBack": "Kafese değmesin diye {{cm}} cm geriye alındı.",
+    "movedForward": "Bobine değmesin diye {{cm}} cm öne alındı.",
+    "noRoomCoils": "Bu ölçüdeki kedi alt bobinlerin üstüne sığmıyor:",
+    "noRoomFrame": "Bu ölçüdeki kedi kafes kirişlerinin üstüne sığmıyor:",
+    "notText": "Baş ve bacaklar boyla, gövde kilo ve sırt yüksekliğiyle büyür. Yavrunun oransal büyük başı, kısa bacaklı ırk, gebelik ya da eksik bacak modelde yoktur. Kafes kirişlerinin üstünde kedinin 2 cm öne ya da arkaya kayması da ortalamayı %10–17 değiştirir.",
+    "own": "Kendi kedim",
+    "rangeHeight": "Bu boy ve kiloda sırt yüksekliği {{low}} ile {{high}} cm arasında olmalı. Yeniden ölçün ya da boş bırakın.",
+    "rangeLength": "Omuz–sağrı uzunluğu {{low}} ile {{high}} cm arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
+    "rangeNoLength": "Omuz–sağrı uzunluğunu da yazın: yalnız bu ölçülerden doğrulanan aralıkta ({{low}}–{{high}} cm) bir kedi kestirilemiyor.",
+    "rangeTall": "Bu boydaki kedide sırt yüksekliği {{low}} ile {{high}} cm arasında olmalı. Yeniden ölçün ya da boş bırakın.",
+    "rangeTogether": "Bu boy ve kilo birlikte olmuyor. İkisini yeniden ölçün ya da sırt yüksekliğini boş bırakın.",
+    "rangeWeight": "Bu boydaki kedide kilo {{low}} ile {{high}} kg arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.",
+    "region": {
+      "ear": "kulağı",
+      "foreleg": "ön bacağı",
+      "head": "başı",
+      "hindleg": "arka bacağı",
+      "neck": "boynu",
+      "torso": "gövdesi"
+    },
+    "shownBoth": "Gösterilen: A {{a}}, B {{b}}.",
+    "shownOwn": "Gösterilen: kedinizin ölçüsü ({{length}}, {{weight}}, sırt {{height}}).",
+    "shownStandard": "Gösterilen: standart kedi (30 cm, yaklaşık 4 kg).",
+    "standard": "Standart kedi",
+    "touchesCoil": "{{part}} {{coil}} numaralı bobine değiyor. Bu yüzden alan gösterilmiyor; öteki yatış yerini seçin.",
+    "touchesFrame": "{{part}} kafese değiyor. Bu yüzden alan gösterilmiyor; öteki yatış yerini seçin.",
+    "waiting": "Boyunu ya da kilosunu yazın; o zamana dek standart kedi gösterilir.",
+    "weight": "Kilo",
+    "which": "Hangi kedi?"
   },
   "coil": {
     "lead": "CW-FT-50: kabinde olmayan küçük bir bobinin hazır hesabı. Araştırmacılar içindir."
@@ -87,17 +126,19 @@
     "unsupported": "Bu bilgisayarda Elmer çalışmıyor. 3B sahne ve hazır örnekler çalışır."
   },
   "home": {
+    "advanced": "İleri: araştırma hesabı",
     "compare": "İki yatış yerini karşılaştır",
     "compareText": "Aynı bobin ayarında, iki ayrı yerdeki kediyi yan yana görün.",
     "examplesMore": "İleri örnekler: zamanlama (faz), başka bobin tipi, araştırma bobini",
-    "lead": "Kabindeki yedi bobinin oluşturduğu alanı, standart bir kedi modelinin üzerinde 3B ve renkli gösterir.",
+    "lead": "Kabindeki yedi bobinin oluşturduğu alanı, standart bir kedinin ya da ölçüsünü yazdığınız kedinin üzerinde 3B ve renkli gösterir.",
     "live": "Süren seansı gör",
     "liveNone": "Şu an çalışan bobin yok. Seans başlayınca alan burada görünür.",
     "liveRunning": "{{count}} bobin çalışıyor. Alanın kedinin neresine düştüğünü görün.",
-    "measureText": "Gövde uzunluğunu yazın; kedinin altındaki tek bir bobin için hesaplanır. Ek program ister.",
+    "measureText": "Boyunu ve kilosunu yazın; yedi bobinin alanı o ölçüdeki kedide hesaplanır.",
     "newWork": "Yeni çalışma başlat (ad ve yatış yeri seçerek)",
     "other": "Diğer",
     "playText": "Mola için: kediyi sevin ya da alan bulmacasını çözün.",
+    "singleText": "Yedi bobinli kabin değildir: kedinin altında duran tek bir bobin. Ek program ister.",
     "slicesText": "Bel omurgasından, dokuları renklerle ayrılmış kesitler.",
     "title": "Bobinlerin alanı kediye nasıl dağılıyor?",
     "try": "Bobinleri aç, kapat, dene",
@@ -128,22 +169,6 @@
     "unconfirmed": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın. Alan gösterilmiyor.",
     "waiting": "Uygulamadan veri bekleniyor. Bu görünüm henüz canlı değil."
   },
-  "measure": {
-    "back": "Ölçüye dön",
-    "expert": "İleri ayarlar: bobin, frekans, dalga biçimi",
-    "lead": "Kedinizin gövde ölçüsüne göre ayrı bir hesap: yedi bobinli kabin değil, kedinin altında duran tek bir bobin.",
-    "map": "3 · Haritaya bak",
-    "mapLead": "Renk, tek bobinin manyetik alanının kedinin gövdesinde nerede güçlü olduğunu gösterir. İdeal bobin hesabıdır, kabinde ölçülmedi.",
-    "mapReady": "Harita hazır.",
-    "mapTitle": "Alan haritası",
-    "mapWaiting": "Hesap bitince harita burada açılır.",
-    "openMap": "Haritayı aç",
-    "photo": "Boyu da fotoğraftan çıkar (isteğe bağlı)",
-    "run": "2 · Hesapla",
-    "size": "1 · Kedinin ölçüsü",
-    "sizeHelp": "Mezurayla omuz ucundan sağrı ucuna ölçün. Ölçünüz yoksa standart kediyle devam edin.",
-    "title": "Kedimin ölçüsüyle"
-  },
   "nav": {
     "back": "Başlangıç",
     "label": "Simülasyon bölümleri",
@@ -153,6 +178,15 @@
   },
   "notice": "Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı önermez.",
   "notice2": "Buradaki değişiklikler cihaza gitmez.",
+  "own": {
+    "cancel": "Vazgeç",
+    "failed": "Elektrik alan hesaplanamadı. Yeniden denemek için «Elektrik alan»a basın.",
+    "missing": "Bu sunucu sürümü ölçüsü yazılan kedinin elektrik alanını hesaplamıyor. Bilgisayardaki programı güncelleyin.",
+    "needsApp": "Ölçüsü yazılan kedinin elektrik alanı yalnız programın içinde hesaplanır.",
+    "progress": "Elektrik alan hesabının ilerlemesi",
+    "running": "Elektrik alan bu kedi için hesaplanıyor: %{{percent}}. O zamana dek manyetik alan gösterilir.",
+    "source": "Ölçünüze göre biçimlendirilmiş kedide yeniden çözüldü, standart kediden oranlanmadı."
+  },
   "play": {
     "lead": "Mola için küçük oyunlar. Cihazla ilgisi yoktur."
   },
@@ -167,6 +201,22 @@
   "scene": {
     "tiltDown": "Aşağı eğ",
     "tiltUp": "Yukarı eğ"
+  },
+  "single": {
+    "back": "Tek bobinli hesaba dön",
+    "expert": "İleri ayarlar: bobin, frekans, dalga biçimi",
+    "lead": "Yedi bobinli kabin değildir: kedinin altında duran tek bir bobinin manyetik alanı. Araştırma içindir; kedinize yedi bobinle bakmak için «Kedimin ölçüsü» sayfasını kullanın.",
+    "map": "3 · Haritaya bak",
+    "mapLead": "Renk, tek bobinin manyetik alanının kedinin gövdesinde nerede güçlü olduğunu gösterir. İdeal bobin hesabıdır, kabinde ölçülmedi.",
+    "mapReady": "Harita hazır.",
+    "mapTitle": "Alan haritası",
+    "mapWaiting": "Hesap bitince harita burada açılır.",
+    "openMap": "Haritayı aç",
+    "photo": "Boyu da fotoğraftan çıkar (isteğe bağlı)",
+    "run": "2 · Hesapla",
+    "size": "1 · Kedinin ölçüsü",
+    "sizeHelp": "Mezurayla omuz ucundan sağrı ucuna ölçün. Ölçünüz yoksa standart kediyle devam edin.",
+    "title": "Tek bobinin alan haritası (Elmer)"
   },
   "slices": {
     "lead": "Kedi omurgasının dokuları renklerle ayrılmış kesitleri. Yalnız bakmak içindir: hastanızın görüntüsü değildir ve alan hesabına katılmaz.",

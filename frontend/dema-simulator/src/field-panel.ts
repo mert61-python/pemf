@@ -1,6 +1,7 @@
 /** Sahnenin altındaki satır: |B| / |E| seçimi, |E| için frekans ve değerlerin nereden geldiği. */
 import { build, button } from './dom';
 import { DIL, t } from './i18n';
+import type { OwnFields } from './own-fields';
 import type { Quantity, Scene } from './scene';
 
 const DEFAULT_FREQUENCY = 100;
@@ -17,14 +18,18 @@ export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scen
   return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file!.header.conductivity) });
 }
 
-/** |E| neden seçilemiyor: alt bobinler SP-FT-180, dosya daha açılıyor ya da yok. Seçilebiliyorsa boş. */
-export function electricProblem(scene: Pick<Scene, 'electric' | 'fileComing' | 'torus'>): string {
+/** |E| neden seçilemiyor: alt bobinler SP-FT-180, dosya daha açılıyor ya da yok, ölçülü kedi için sunucu yok. Seçilebiliyorsa boş. */
+export function electricProblem(scene: Pick<Scene, 'canSolve' | 'cats' | 'drawing' | 'electric' | 'fileComing' | 'fileFits' | 'torus'>): string {
   if (scene.electric) return '';
   if (scene.torus) return t('source.noElectricTorus');
+  // Ölçüsü yazılan kedininki istenince çözülür; standart kedininki pakettedir.
+  const keys = scene.drawing.map(({ cat }) => scene.cats.key(cat));
+  if (keys.some(Boolean) && !scene.canSolve) return t('own.needsApp');
+  if (keys.length && (keys.every(Boolean) || scene.fileFits())) return '';
   return scene.fileComing ? t('source.electricComing') : t('source.noElectricFile');
 }
 
-export function installFieldPanel(scene: Scene): () => void {
+export function installFieldPanel(scene: Scene, own: OwnFields): () => void {
   const format = new Intl.NumberFormat(DIL, { maximumFractionDigits: 3 });
   const frequencyInput = el('cat-frequency');
   Object.defineProperty(scene, 'frequency', {
@@ -32,6 +37,7 @@ export function installFieldPanel(scene: Scene): () => void {
   });
   const choose = (quantity: Quantity) => () => {
     scene.wanted = quantity;
+    own.retry();
     renderCat();
   };
   const choices = { B: button(t('quantity.B'), choose('B'), ''), E: button(t('quantity.E'), choose('E'), '') };
@@ -47,22 +53,37 @@ export function installFieldPanel(scene: Scene): () => void {
   });
   const source = build('p', { id: 'field-source', className: 'muted' });
   source.setAttribute('role', 'status');
+  // Ölçülü kedinin hesabı: sürerken yüzde ve vazgeçme, olmadıysa nedeni.
+  const ownText = build('span', { id: 'own-status' }), ownBar = build('progress', { max: 100, id: 'own-progress' });
+  ownText.setAttribute('role', 'status');
+  ownBar.setAttribute('aria-label', t('own.progress'));
+  const ownStop = button(t('own.cancel'), () => {
+    own.cancel();
+    renderCat();
+  });
+  const ownRun = build('div', { id: 'own-run', hidden: true }, ownText, ownBar, ownStop);
   const why = build('p', { id: 'field-why', className: 'muted' });
   // Kaynağın tamamı kapalı bölümdedir; kabinde ölçülmemiş bobin varken nedeni açıkta yazar.
   const ideal = build('p', { id: 'field-ideal', className: 'muted' });
-  el('scene-summary').before(build('div', { id: 'field-panel', className: 'field-panel' }, tabs, frequencyRow, source, why, ideal));
+  el('scene-summary').before(build('div', { id: 'field-panel', className: 'field-panel' }, tabs, frequencyRow, ownRun, source, why, ideal));
   const caption = el('scene-summary').querySelector('caption') as HTMLElement, captionB = caption.textContent;
   frequencyInput.addEventListener('input', () => {
     if (scene.quantity === 'E' && !scene.live) renderCat();
   });
 
   return () => {
-    const problem = electricProblem(scene);
-    for (const [name, choice] of Object.entries(choices)) choice.setAttribute('aria-pressed', String(name === scene.quantity));
+    const problem = electricProblem(scene), solving = problem ? null : own.view();
+    ownRun.hidden = !solving;
+    ownBar.hidden = ownStop.hidden = solving?.percent == null;
+    ownBar.value = solving?.percent ?? 0;
+    if (ownText.textContent !== (solving?.text ?? '')) ownText.textContent = solving?.text ?? '';
+    for (const [name, choice] of Object.entries(choices)) choice.setAttribute('aria-pressed', String(name === (solving ? 'E' : scene.quantity)));
     choices.E.disabled = problem !== '';
     why.textContent = problem;
     ideal.textContent = scene.torus ? t('source.adjustedTorus') : '';
-    source.textContent = sourceText(scene, format);
+    const key = scene.cats.key(scene.drawing[0]?.cat), { frequency: hertz, live, quantity, torus } = scene;
+    const text = sourceText({ file: quantity === 'E' ? scene.fileFor(key) : scene.file, frequency: hertz, live, quantity, torus }, format);
+    source.textContent = key && quantity === 'E' ? `${text} ${t('own.source')}` : text;
     caption.textContent = scene.quantity === 'E' ? t('quantity.captionE') : captionB;
     frequencyRow.hidden = scene.quantity !== 'E' || scene.live !== null;
     if (document.activeElement !== frequency) frequency.value = String(scene.frequency);

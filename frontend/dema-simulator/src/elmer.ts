@@ -4,6 +4,7 @@
  */
 import { t } from './i18n';
 import type { Channel } from './channel';
+import type { Shape } from './own-cat';
 
 export type ElmerStatus = {
   durum?: string;
@@ -64,7 +65,7 @@ export const isMoving = (status: KnownStatus): boolean => status !== null && sta
 /** Durum kaç ms'de bir sorulur. Bu bölümü olmayan (eski) sunucu da seyrek sorulur: güncellenince sayfa kendiliğinden öğrenir. */
 export const pollEvery = (status: KnownStatus): number => (isMoving(status) ? 1000 : status === 'missing' ? 60_000 : 5000);
 
-export type RunStatus = { id?: string; durum?: string; onunde?: number; ileti?: string };
+export type RunStatus = { id?: string; durum?: string; onunde?: number; yuzde?: number; ileti?: string };
 export type Job = { state: 'running' | 'complete' | 'failed'; message: string };
 
 /** Sunucunun hesap durumu → hocanın beklediği iş nesnesi (`cat-photo.js` 750 ms'de bir sorar). */
@@ -86,6 +87,7 @@ export function jobFrom(run: RunStatus): Job {
 export type ElmerRequest =
   | { is: 'durum' | 'indir' | 'indirmeIptal' | 'kaldir' }
   | { is: 'hesapla'; olcu: unknown }
+  | { is: 'hesaplaKedi'; bicim: Shape }
   | { is: 'hesap' | 'sonuc' | 'hesapIptal'; id: string };
 
 export const askElmer = <T>(channel: Pick<Channel, 'request'>, request: ElmerRequest): Promise<T> => channel.request<T>({ tur: 'pemf.studio.elmer', ...request });
