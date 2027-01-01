@@ -25,6 +25,7 @@ import type { Design } from "@/theme/design";
 import { useLock } from "@/hooks/useLock";
 import { fillWrapRow } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
+import { otherSpeciesNote } from "@/utils/analysisSpecies";
 import { ownerResult, recordClock, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
 import { nameText } from "@/utils/removedValue";
 
@@ -63,6 +64,8 @@ export interface AnalysisHistoryRowProps {
   record: AnalysisRecord;
   /** Hayvan sahibinin listesi: günlük dil, her satırda tarih. */
   owner: boolean;
+  /** Hayvanın kartındaki tür; bilinmiyorsa yok. */
+  species?: string;
   /** Seçim kipi: verilirse satır onay kutusudur. */
   checked?: boolean;
   /** Ayrıntı satırın altında açılıyorsa: açık mı? Sağda açılıyorsa verilmez. */
@@ -77,13 +80,14 @@ export interface AnalysisHistoryRowProps {
   children?: ReactNode;
 }
 
-export function AnalysisHistoryRow({ record, owner, checked, expanded, selected = false, deleting, onPress, onPdf, onDelete, children }: AnalysisHistoryRowProps) {
+export function AnalysisHistoryRow({ record, owner, species, checked, expanded, selected = false, deleting, onPress, onPdf, onDelete, children }: AnalysisHistoryRowProps) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
   const module = recordModule(record, owner);
   const patient = nameText(t, record.patient_name);
   const summary = recordSummary(record);
+  const note = otherSpeciesNote(t, record.module_id, species, owner);
   const clock = recordClock(record.created_at);
   const Icon = (owner && record.module_id === "disease" ? ClipboardList : ICONS[record.module_id]) ?? ScanSearch;
   const choosing = checked !== undefined;
@@ -100,7 +104,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
       <View testID={`ai-satir-${record.id}`}>
         <ListRow
           title={owner ? ownerResult(record) : module}
-          subtitle={[patient, owner ? recordDateTime(record.created_at) : summary, reviewEtiketi(record.review_status ?? "")].filter(Boolean).join(" · ")}
+          subtitle={[patient, owner ? recordDateTime(record.created_at) : summary, note, reviewEtiketi(record.review_status ?? "")].filter(Boolean).join(" · ")}
           icon={<Icon />}
           meta={!owner && clock ? <Text style={s.clockAfter}>{clock}</Text> : undefined}
           chevron={!choosing}
@@ -130,7 +134,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
           <Icon color={colors.textSecondary} size={s.moduleIcon.width} />
           <View style={s.names}>
             <Text style={s.module}>{module}</Text>
-            {patient ? <Text style={s.quiet}>{patient}</Text> : null}
+            {patient || note ? <Text style={s.quiet}>{[patient, note].filter(Boolean).join(" · ")}</Text> : null}
           </View>
           {summary ? <Text style={s.summary}>{summary}</Text> : null}
           <ReviewBadge status={record.review_status} />

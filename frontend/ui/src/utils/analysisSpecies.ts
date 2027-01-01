@@ -19,3 +19,12 @@ export function otherSpeciesWarning(t: TFunction, module: string, ad: string, sp
   if (expected === "cat") return petOwner ? t("ai.hub.baskaTur.kediSahip", values) : t("ai.hub.baskaTur.kedi", values);
   return expected === "petri" ? t("ai.hub.baskaTur.petri", values) : t("ai.hub.baskaTur.fantom", values);
 }
+
+/** Aynı uyarının Geçmiş'teki hâli: sonradan bakan, köpeğin kaydındaki "Hafif rahatsızlık olabilir"i geçerli sanmasın. Satırda kısa, `ad` verilince
+ *  (ayrıntı) tam cümle. Yalnız kedi analizleri. */
+export function otherSpeciesNote(t: TFunction, module: string, species: string | null | undefined, petOwner: boolean, ad?: string): string {
+  if (MADE_FOR[module] !== "cat" || !otherSpeciesWarning(t, module, "", species)) return "";
+  const values = { ad, tur: speciesLabel(t, species) };
+  if (ad !== undefined) return petOwner ? t("ai.hub.baskaTur.kediSahip", values) : t("ai.gecmis.baskaTurAyrinti", values);
+  return petOwner ? t("ai.gecmis.baskaTurSahip", values) : t("ai.gecmis.baskaTur", values);
+}

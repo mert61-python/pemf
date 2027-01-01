@@ -71,6 +71,22 @@ const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend b
 /** Hayvan sahibinde sekme olabilecek en çok hayvan; fazlası süzgeç menüsünde (sekmeler listenin önünü kaplamasın). */
 const OWNER_TABS_MAX = 4;
 
+/** Analiz kaydında tür yazmaz; hayvanın kartından, kimliğiyle okunur. Liste bunu beklemez (uyarı gelince eklenir); okunamazsa ya da kart silinmişse
+ *  uyarı yazılmaz, liste yenilenince yeniden denenir. */
+function useSpeciesOf(items: AnalysisRecord[]): (record: AnalysisRecord) => string | undefined {
+  const [species, setSpecies] = useState<Map<string, string> | null>(null);
+  const needed = species === null && items.some((x) => x.patient_uuid);
+  useEffect(() => {
+    if (!needed) return undefined;
+    let live = true;
+    void apiGet<{ data?: { id?: string; species?: string | null }[] } | null>("/patients", null, { silent: true }).then((r) => {
+      if (live && Array.isArray(r?.data)) setSpecies(new Map(r.data.map((p) => [String(p.id ?? ""), p.species ?? ""])));
+    });
+    return () => { live = false; };
+  }, [needed, items]);
+  return (record) => (record.patient_uuid ? species?.get(record.patient_uuid) : undefined);
+}
+
 export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -91,6 +107,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const speciesOf = useSpeciesOf(items);
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1) — KİMLİK `session.email` DEĞİL, AKTİF OPERATÖRDÜR.
   // Bir kliniği 3-4 veteriner TEK Supabase hesabıyla paylaşıyor; kayıtlar `operatorEmail` ile
@@ -487,6 +504,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     <AnalysisDetail
       key={it.id}
       record={it}
+      species={speciesOf(it)}
       inline={inline}
       identity={myEmail}
       operator={hekimAdi(it.operator_email)}
@@ -512,6 +530,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
           <AnalysisHistoryRow
             key={it.id}
             record={it}
+            species={speciesOf(it)}
             owner={evSahibi}
             checked={secim.secimModu ? secim.secilimi(it.id) : undefined}
             expanded={beside ? undefined : open}

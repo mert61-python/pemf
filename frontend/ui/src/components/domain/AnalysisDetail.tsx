@@ -12,6 +12,7 @@ import { AiReviewControls, reviewEtiketi, type DegerlendirmeTaslagi, type Review
 import { AnalysisMenu } from "@/components/domain/AnalysisHistoryRow";
 import { Button } from "@/components/ui/Button";
 import { List } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
 import { Panel, Section } from "@/components/ui/Panel";
 import { ScoreScale } from "@/components/ui/ResultPanel";
 import { ValueRow } from "@/components/ui/ValueRow";
@@ -21,6 +22,7 @@ import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
+import { otherSpeciesNote } from "@/utils/analysisSpecies";
 import { clinicianResult, faceUnverified, ownerExpertName, ownerResult, recordDateTime, recordModule, recordPain, type AnalysisRecord } from "@/utils/analysisRecord";
 import { nameText } from "@/utils/removedValue";
 
@@ -32,6 +34,8 @@ export type EarlierReviews = EarlierReview[] | "yukleniyor" | EarlierReviewsErro
 
 export interface AnalysisDetailProps {
   record: AnalysisRecord;
+  /** Hayvanın kartındaki tür; bilinmiyorsa yok. */
+  species?: string;
   /** Satırın altında mı (sağdaki panelde değil)? */
   inline?: boolean;
   /** Etkin kimlik: değişince değerlendirme formu yeniden kurulur, önceki hekimin hatası kalmaz (B2-3.6). */
@@ -67,7 +71,7 @@ function useModeName(mode: string): string {
 }
 
 export function AnalysisDetail(props: AnalysisDetailProps) {
-  const { record, inline, menu, deleting, onDelete, onShare, saved } = props;
+  const { record, species, inline, menu, deleting, onDelete, onShare, saved } = props;
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const owner = useUserMode().userMode === "pet_owner";
@@ -96,7 +100,13 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
     />
   ) : null;
   const more = menu ? <AnalysisMenu record={record} owner={owner} label={t("ai.sonucKarti.digerIslemler")} deleting={deleting} onDelete={onDelete} /> : null;
-  const body = owner ? <OwnerBody record={record} /> : <ClinicianBody {...props} />;
+  const otherSpecies = otherSpeciesNote(t, record.module_id, species, owner, nameText(t, record.patient_name));
+  const body = (
+    <>
+      {otherSpecies ? <Notice tone="warn" text={otherSpecies} testID={`ai-baska-tur-${record.id}`} /> : null}
+      {owner ? <OwnerBody record={record} /> : <ClinicianBody {...props} />}
+    </>
+  );
 
   if (inline) {
     return (
