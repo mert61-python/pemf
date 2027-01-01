@@ -40,7 +40,10 @@ UYUMSUZ_METNI = (
     "Bu görüntü termal kamera görüntüsüne benzemiyor (renk paleti / sıcaklık eşlemesi yok). Termal kameradan çekin ya da "
     "termal görüntü yükleyin."
 )
-INFERNO_YON_NOTU = "Paletin kamera yönünde olduğundan emin olun (soğuk = siyah / mor, sıcak = sarı) — ters palette sonuç tersine dönebilir."
+INFERNO_YON_NOTU = (
+    "Renk sırasını denetleyin: soğuk = siyah / mor, sıcak = açık sarı / beyaz olmalı. "
+    "Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — ters renk sırasında sonuç tersine dönebilir."
+)
 
 
 def _oku(p: Path) -> np.ndarray:

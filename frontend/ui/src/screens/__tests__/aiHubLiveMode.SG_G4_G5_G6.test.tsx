@@ -193,7 +193,7 @@ it("KRİTİK G5: kedi organ canlıda 'bulunamadı' BİLGİSİ görünür (eskide
   expect(u.getByText(/Kedi bulunamadı/)).toBeTruthy();
 });
 
-const YON_NOTU = "Paletin kamera yönünde olduğundan emin olun (soğuk = siyah / mor, sıcak = sarı) — ters palette sonuç tersine dönebilir.";
+const YON_NOTU = "Renk sırasını denetleyin: soğuk = siyah / mor, sıcak = açık sarı / beyaz olmalı. Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — ters renk sırasında sonuç tersine dönebilir.";
 
 it("KRİTİK S-SGI.4: 'doğrulandı' termal sonuçta da palet YÖNÜ notu görünür (canlı kipte de); 'doğrulanamadı' uyarısı ÇIKMAZ", async () => {
   kuyruk = [yanit({

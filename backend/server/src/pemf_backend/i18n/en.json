@@ -699,7 +699,7 @@
       "uyumsuz": "This image does not look like a thermal camera image (no color palette / temperature mapping). Capture it with a thermal camera or upload a thermal image.",
       "yon": {
         "hot": "cold = black, hot = yellow / white",
-        "inferno": "cold = black / purple, hot = yellow",
+        "inferno": "cold = black / purple, hot = light yellow / white",
         "iron": "cold = black / purple, hot = yellow / white",
         "jet": "cold = blue, hot = red",
         "magma": "cold = black / purple, hot = light yellow / white",
@@ -708,7 +708,7 @@
         "turbo": "cold = blue / purple, hot = red",
         "varsayilan": "cold = dark / purple, hot = yellow / white"
       },
-      "yonNotu": "Make sure the palette is oriented as the camera shows it ({{ipucu}}) — with a reversed palette the result may be inverted."
+      "yonNotu": "Check the color order: it should be {{ipucu}}. If it is reversed, flip the camera's color setting and take the image again — with a reversed color order the result may be inverted."
     }
   },
   "ayarlar": {

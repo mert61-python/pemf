@@ -181,11 +181,11 @@ _TEKNIK_IZ = re.compile(r"\b[a-z]+_[a-z_]+\b")
                     "durum": "termal_paleti",
                     "dogrulandi": True,
                     "uyari": None,
-                    "yon_notu": "Paletin kamera yönünde olduğundan emin olun (soğuk = siyah / mor, sıcak = sarı).",
+                    "yon_notu": "Renk sırasını denetleyin: soğuk = siyah / mor, sıcak = açık sarı / beyaz olmalı.",
                     "olcum": {"palet": "inferno", "palet_uyumu": 0.98},
                 },
             },
-            ["Hasta (riskli)", "%97", "termal kamera görüntüsü olarak doğrulandı", "Paletin kamera yönünde"],
+            ["Hasta (riskli)", "%97", "termal kamera görüntüsü olarak doğrulandı", "Renk sırasını denetleyin"],
             ["Sick", "inferno", "palet_uyumu", "termal_paleti", "dogrulandi"],
         ),
         (  # retikülosit sayımı

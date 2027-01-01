@@ -12974,6 +12974,13 @@
      ]
     },
     {
+     "metin": "Renk sırasını denetleyin: {{ipucu}} olmalı. Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — ters renk sırasında sonuç tersine dönebilir.",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
      "metin": "Görüntü düz / boş görünüyor; hücre bulunamadı. Yara kapanma analizi için hücre kültürünün mikroskop kamerasıyla çekilmiş görüntüsünü yükleyin.",
      "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi)",
      "turler": [
