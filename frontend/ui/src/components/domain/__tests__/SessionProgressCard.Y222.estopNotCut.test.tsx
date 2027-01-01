@@ -67,7 +67,7 @@ it("KRİTİK (EN, 360 px): 'EMERGENCY STOP' tam metin, satır sınırı yok; bas
   await enYap();
   temel.onEmergencyStop.mockClear();
   const u = render(<SessionProgressCard {...temel} />);
-  kesilmez(u.getByText("EMERGENCY STOP — ALL COILS").props as MetinProps);
+  kesilmez(u.getByText("EMERGENCY STOP ALL COILS").props as MetinProps);
   fireEvent.press(u.getByLabelText("Emergency stop — stop all coils immediately"));
   expect(temel.onEmergencyStop).toHaveBeenCalledTimes(1);
 });
@@ -80,6 +80,6 @@ it("KRİTİK (EN): durdurulurken 'STOPPING…' de kesilmez", async () => {
 
 it("KRİTİK (TR, 360 px): 'ACİL DURDUR' tam metin, satır sınırı yok", () => {
   const u = render(<SessionProgressCard {...temel} />);
-  kesilmez(u.getByText("ACİL DURDUR — TÜM BOBİNLER").props as MetinProps);
+  kesilmez(u.getByText("ACİL DURDUR TÜM BOBİNLER").props as MetinProps);
   expect(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur")).toBeTruthy();
 });
