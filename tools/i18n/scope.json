@@ -4046,6 +4046,13 @@
       "kontrol.ekran.kartTazelenemedi"
      ],
      "neden": "TR DEĞİŞTİ — göz bulgusu R1-8: «kart» elektronik kart sanılıyordu"
+    },
+    {
+     "once": "Yoğunluk (mT, yalnız kayıt)",
+     "sonra": [
+      "kontrol.ekran.yogunlukKayit"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
     }
    ],
    "not": ""
@@ -4069,7 +4076,15 @@
    "metin": 4,
    "kritik": true,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Yoğunluk",
+     "sonra": [
+      "kontrol.sinir.yogunluk"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/utils/coilPower.ts": {
@@ -4125,7 +4140,36 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Yoğunluk (ölçülen)",
+     "sonra": [
+      "kontrol.yogunluk.olculen"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
+    },
+    {
+     "once": "Yoğunluk (kayıt)",
+     "sonra": [
+      "kontrol.yogunluk.kayit"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
+    },
+    {
+     "once": "YOĞUNLUK (ölçülen)",
+     "sonra": [
+      "kontrol.yogunluk.olculenBuyuk"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
+    },
+    {
+     "once": "YOĞUNLUK (kayıt)",
+     "sonra": [
+      "kontrol.yogunluk.kayitBuyuk"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R2-20 (Y562 UX-026: tek ad «Alan şiddeti»): Seans ve Ana Ekran Geçmiş'le aynı adı söyler"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/FieldSensorBand.tsx": {
@@ -8676,6 +8720,13 @@
      "gerekce": "TR KALDIRILDI — 2.4.5 S6: sunucu «kayıt yok» ile «size ait değil»i ayırmaz, 404'te onun cümlesi yazar",
      "turler": [
       "sabit"
+     ]
+    },
+    {
+     "metin": "Yoğunluk (kayıt)",
+     "gerekce": "UX-026 (tek ad «Alan şiddeti (kayıt)»): satırın özeti kendi dosyasında (`utils/sessionRow.ts`, `seans.gecmis.ozetSiddet`)",
+     "turler": [
+      "oznitelik"
      ]
     }
    ],

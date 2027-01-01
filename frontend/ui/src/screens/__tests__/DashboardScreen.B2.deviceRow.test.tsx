@@ -221,7 +221,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
     // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. satırı yakalamazdı.
-    expect(u.getAllByText(/^(Aktif Frekans|Bağlı Bobin|Yoğunluk.*)$/)).toHaveLength(3);
+    expect(u.getAllByText(/^(Aktif Frekans|Bağlı Bobin|Alan şiddeti.*)$/)).toHaveLength(3);
     expect(u.queryByText("Kalan Süre")).toBeNull();
     expect(olcumler).toBeTruthy();
   });

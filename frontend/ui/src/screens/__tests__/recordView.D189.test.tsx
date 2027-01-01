@@ -107,14 +107,14 @@ const olcumler = (u: ReturnType<typeof render>) => {
 describe("D1.89 — Ana Ekran (GERÇEK LiveDataProvider)", () => {
   it("KRİTİK: elle seansta ölçüm varken ÖLÇÜLEN gösterilir ve etiketi '(ölçülen)'", async () => {
     const u = await anaEkran(F.canliElle);
-    expect(olcumler(u)).toContain("Yoğunluk (ölçülen): 0,80 mT"); // Y306: TR virgül
+    expect(olcumler(u)).toContain("Alan şiddeti (ölçülen): 0,80 mT"); // Y306: TR virgül
   });
 
   it("KRİTİK: ölçüm henüz yokken reçete '(kayıt)' etiketiyle (etiketsiz 'Yoğunluk' YOK)", async () => {
     // Seans başlarken backend ölçümü SIFIRLAR (`measuredIntensityMt: null`) — ilk telemetriden önceki gerçek hâl.
     const u = await anaEkran({ ...F.canliElle, measuredIntensityMt: null, measuredPeakMt: null });
-    expect(olcumler(u)).toContain("Yoğunluk (kayıt): 1,5 mT"); // INC-D-2 (Y306): TR ondalık virgül
-    expect(olcumler(u).filter((x) => x.startsWith("Yoğunluk: "))).toEqual([]);
+    expect(olcumler(u)).toContain("Alan şiddeti (kayıt): 1,5 mT"); // INC-D-2 (Y306): TR ondalık virgül
+    expect(olcumler(u).filter((x) => x.startsWith("Alan şiddeti: "))).toEqual([]);
   });
 
   it("KRİTİK: AI Pro'da bobin 1 duty'si 'mT' DEĞİL — '%' ve duty etiketiyle", async () => {

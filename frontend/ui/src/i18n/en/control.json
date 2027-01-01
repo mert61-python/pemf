@@ -215,7 +215,7 @@
     "uygulandiGovdeBobinBasina_other": "{{count}} coils updated with the values in their own rows · {{duration}} min",
     "uygulandiGovde_one": "{{count}} coil updated: {{freq}} Hz · {{duty}}% · {{phase}}° · {{duration}} min",
     "uygulandiGovde_other": "{{count}} coils updated: {{freq}} Hz · {{duty}}% · {{phase}}° · {{duration}} min",
-    "yogunlukKayit": "Intensity (mT, record only)"
+    "yogunlukKayit": "Field strength (mT, record only)"
   },
   "emDoz": {
     "alanSatiri": "Area: {{alan}}",
@@ -411,7 +411,7 @@
     "faz": "Phase",
     "frekans": "Frequency",
     "sure": "Duration",
-    "yogunluk": "Intensity"
+    "yogunluk": "Field strength"
   },
   "surus": {
     "aciklama": "Two-way (Bipolar): the field alternates between both directions · One-way (Unipolar): the field stays in one direction",
@@ -459,13 +459,13 @@
   "yogunluk": {
     "duty": "Duty (AI plan, coil 1)",
     "dutyBuyuk": "DUTY (AI plan, coil 1)",
-    "kayit": "Intensity (record)",
-    "kayitBuyuk": "INTENSITY (record)",
+    "kayit": "Field strength (recorded)",
+    "kayitBuyuk": "FIELD STRENGTH (recorded)",
     "odak": "ODAK dose (target)",
     "odakBuyuk": "ODAK DOSE (target)",
     "odakDeger_one": "{{doz}} mT · {{count}} coil",
     "odakDeger_other": "{{doz}} mT · {{count}} coils",
-    "olculen": "Intensity (measured)",
-    "olculenBuyuk": "INTENSITY (measured)"
+    "olculen": "Field strength (measured)",
+    "olculenBuyuk": "FIELD STRENGTH (measured)"
   }
 }
