@@ -33,9 +33,10 @@ BOSTA_SN = 15 * 60
 @pytest.fixture()
 def ipd(monkeypatch):
     import pemf_ai.inference_scratch_assay.inference_scratch_assay as m
+    from pemf_ai import model_thread
 
     monkeypatch.setattr(m, "_PREDICTOR_CACHE", {})
-    monkeypatch.setattr(m, "_AYIRICI_BEKLEME_SN", 0.0)
+    monkeypatch.setattr(model_thread, "WAIT_S", 0.0)
     yield m
     if m._KILIT.locked():
         m._KILIT.release()
@@ -103,7 +104,7 @@ def test_birak_CUDA_yoksa_bosaltmaz_torch_yuklu_degilse_ICE_AKTARMAZ(ipd, monkey
 def test_birak_CUDA_hatasi_birakmayi_dusurmez(ipd, monkeypatch, caplog):
     _sahte_torch(monkeypatch, hata=True)
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    with caplog.at_level("WARNING", logger="pemf.scratch"):
+    with caplog.at_level("WARNING", logger="pemf.model"):
         assert ipd.birak() is True
     assert "cpn" not in ipd._PREDICTOR_CACHE
     assert any("CUDA" in r.getMessage() for r in caplog.records)
@@ -183,11 +184,11 @@ def test_KRITIK_birakinca_ayirici_bellegi_GERI_VERIR_kilit_DISINDA(ipd, monkeypa
 def test_KRITIK_birakmada_her_turdan_ONCE_beklenir_bellek_ancak_boyle_geri_doner(monkeypatch):
     """DA-60 (B-G7b-TD-5): ölçülen 3901 → 1540 MB inişi ancak "bekle + ayır" turlarıyla oluyor. Üretim değeri okunur (`ipd` fikstürü onu
     sıfırlıyor); uykunun silinmesi ya da sıfırlanması model bırakıldığı hâlde belleği süreçte bırakır."""
-    import pemf_ai.inference_scratch_assay.inference_scratch_assay as m
+    from pemf_ai import model_thread
 
     sira: list = []
     monkeypatch.setattr(time, "sleep", lambda sn: sira.append(("bekle", sn)))
-    m._ayiriciyi_bosalt(types.SimpleNamespace(empty=lambda boy: sira.append(("ayır", boy))))
+    model_thread.return_memory(types.SimpleNamespace(empty=lambda boy: sira.append(("ayır", boy))))
     assert sira == [("bekle", 1.0), ("ayır", 20_000_000)] * 4
 
 
@@ -219,17 +220,14 @@ class _SahteZamanlayici:
 
 @pytest.fixture()
 def air(monkeypatch, ipd):
+    from pemf_backend.ai import idle_models
     from pemf_backend.api import ai_router as m
 
     _SahteZamanlayici.kurulan = []
-    # `Timer` bütün sürecindir: önceki testten kalan iş parçacığının kurduğu zamanlayıcı gerçek kalır, sayılmaz (R3, tam koşuda bir kez kırmızı).
-    gercek, denetle = threading.Timer, m._scratch_bosta_denetle
-    monkeypatch.setattr(
-        m._ai_threading,
-        "Timer",
-        lambda sn, hedef, *a, **k: (_SahteZamanlayici if hedef is denetle else gercek)(sn, hedef, *a, **k),
-    )
-    monkeypatch.setattr(m, "_scratch_bosta", {"son": 0.0, "zamanlayici": None})
+    sahte = types.SimpleNamespace(Timer=_SahteZamanlayici, Lock=threading.Lock)  # yalnız bu modülün gördüğü `threading`
+    monkeypatch.setattr(idle_models, "threading", sahte)
+    bosta = idle_models.IdleModel("scratch", 3.3, m._scratch_yuklu, m._scratch_birak, m._donanim_suruluyor)
+    monkeypatch.setattr(m, "_scratch_bosta", bosta)
     monkeypatch.setattr(m, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(m, "_ai_loop_active", False)
     monkeypatch.setattr(m, "_ai_hazirlik_active", False)
@@ -282,7 +280,7 @@ def test_isit_model_YOKKEN_ayri_is_parcaciginda_isitir_sonra_HAZIR_ve_IDEMPOTENT
     r2 = _isit(client)
     assert r2.json()["durum"] == "hazir"
     assert isit_cagri == ["scratch-isit"], "yüklü modelde ikinci ısıtma YOK"
-    assert air._scratch_bosta["son"] > 0
+    assert air._scratch_bosta.last > 0
     assert len(_SahteZamanlayici.kurulan) == 1, "her kullanımda TEK boşta zamanlayıcısı"
     z = _SahteZamanlayici.kurulan[0]
     assert z.basladi and z.daemon and z.sn == BOSTA_SN
@@ -310,7 +308,7 @@ def test_isit_GPU_servisinde_MIKROSERVIS_paket_yoksa_KURULU_DEGIL(uc, air, kurul
     monkeypatch.setattr(iu, "find_spec", lambda ad, *a, **k: None if ad.endswith(".cell.cpn") else gercek(ad, *a, **k))
     assert _isit(client).json()["durum"] == "kurulu_degil"
     assert kurulan == []
-    assert air._scratch_bosta["son"] == 0.0, "ısıtılmayan modelde boşta zamanlayıcısı kurulmaz"
+    assert air._scratch_bosta.last == 0.0, "ısıtılmayan modelde boşta zamanlayıcısı kurulmaz"
 
 
 def test_isit_JSON_govdesiz_basit_POST_422_ve_yara_modulu_ister(uc, air, kurulan, monkeypatch):
@@ -327,41 +325,41 @@ def test_isit_JSON_govdesiz_basit_POST_422_ve_yara_modulu_ister(uc, air, kurulan
 # ── 3) boşta zamanlayıcısı ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_bosta_SURE_DOLUNCA_birakir(air, ipd):
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.last = time.monotonic() - BOSTA_SN - 1
+    air._scratch_bosta.check()
     assert "cpn" not in ipd._PREDICTOR_CACHE
     assert _SahteZamanlayici.kurulan == []
-    assert air._scratch_bosta["zamanlayici"] is None
+    assert air._scratch_bosta.timer is None
 
 
 def test_bosta_ARADA_KULLANILDIYSA_birakmaz_kalan_sureye_kurar(air, ipd):
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    air._scratch_bosta["son"] = time.monotonic() - 60
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.last = time.monotonic() - 60
+    air._scratch_bosta.check()
     assert "cpn" in ipd._PREDICTOR_CACHE
     assert len(_SahteZamanlayici.kurulan) == 1
     z = _SahteZamanlayici.kurulan[0]
     assert BOSTA_SN - 120 < z.sn <= BOSTA_SN - 60
-    assert z.basladi and air._scratch_bosta["zamanlayici"] is z
+    assert z.basladi and air._scratch_bosta.timer is z
 
 
 def test_bosta_KILIT_DOLUYSA_60_sn_sonra_yeniden_model_YOKSA_kurmaz(air, ipd):
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
+    air._scratch_bosta.last = time.monotonic() - BOSTA_SN - 1
     assert ipd._KILIT.acquire(blocking=False)
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.check()
     assert "cpn" in ipd._PREDICTOR_CACHE
     assert len(_SahteZamanlayici.kurulan) == 1, "kilit doluyken bırakma sonraya kurulmalı"
     assert _SahteZamanlayici.kurulan[0].sn == 60.0
     ipd._KILIT.release()
     ipd._PREDICTOR_CACHE.clear()
     _SahteZamanlayici.kurulan = []
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.check()
     assert _SahteZamanlayici.kurulan == []
 
 
 # INC-B-36 / INC-B-35 (1) GUV-1: bırakma (gc + büyük bellek boşaltma, GIL altında yüzlerce ms) sürüş SÜRERKEN yapılmaz — HTTP ACİL DURDUR'un
-# koştuğu olay döngüsünü ve STM canlılık yazımını duraklatmasın. Kilit de tutulmaz: olay döngüsü aynı kilidi alıyor (`_scratch_kullanildi`).
+# koştuğu olay döngüsünü ve STM canlılık yazımını duraklatmasın. Kilit de tutulmaz: olay döngüsü aynı kilidi alıyor (`IdleModel.used`).
 def _seans(air, monkeypatch):
     from pemf_backend.api import api_server
 
@@ -386,14 +384,13 @@ def _bobin(air, monkeypatch):
 )
 def test_KRITIK_SURUS_SURERKEN_birakma_ERTELENIR_bitince_birakir(air, ipd, monkeypatch, surus):
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
+    air._scratch_bosta.last = time.monotonic() - BOSTA_SN - 1
     with monkeypatch.context() as mp:
         surus(air, mp)
-        threading.Timer(30, print)  # başka testten kalan iş parçacığı gibi (başlatılmaz): sayılmamalı
-        air._scratch_bosta_denetle()
+        air._scratch_bosta.check()
         assert "cpn" in ipd._PREDICTOR_CACHE, "sürüş sürerken model bırakılmaz"
         assert [z.sn for z in _SahteZamanlayici.kurulan] == [60.0]
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.check()
     assert "cpn" not in ipd._PREDICTOR_CACHE
     assert len(_SahteZamanlayici.kurulan) == 1
 
@@ -425,17 +422,17 @@ def test_KRITIK_SURUS_SURERKEN_modul_acilinca_model_YUKLENMEZ_bitince_yuklenir(u
 
 def test_KRITIK_birakma_bosta_kilidi_DISINDA_arada_kullanildiysa_ikinci_zamanlayici_KURULMAZ(air, ipd, monkeypatch):
     ipd._PREDICTOR_CACHE["cpn"] = object()
-    air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
+    air._scratch_bosta.last = time.monotonic() - BOSTA_SN - 1
     gorulen = []
 
     def _birak():
-        gorulen.append(air._scratch_bosta_kilit.locked())
+        gorulen.append(air._scratch_bosta.lock.locked())
         if not gorulen[-1]:
-            air._scratch_kullanildi()  # olay döngüsü tam bu anda kullanım bildirir: beklemez, kendi zamanlayıcısını kurar
+            air._scratch_bosta.used()  # olay döngüsü tam bu anda kullanım bildirir: beklemez, kendi zamanlayıcısını kurar
         return False
 
     monkeypatch.setattr(ipd, "birak", _birak)
-    air._scratch_bosta_denetle()
+    air._scratch_bosta.check()
     assert gorulen == [False], "bırakma sırasında boşta kilidi tutulmamalı"
     assert [z.sn for z in _SahteZamanlayici.kurulan] == [BOSTA_SN], "tek zamanlayıcı: kullanımın kurduğu"
 
@@ -507,5 +504,5 @@ def test_gomulu_ANALIZ_son_kullanimi_yeniler(air, ipd, monkeypatch):
     client = TestClient(api_server.app, client=("127.0.0.1", 51234))
     r = client.post("/api/ai/vision/scratch", data={"image_base64": "x", "scratch_yonu": "dikey", "pixel_mm": "0.0016"})
     assert r.status_code == 200, r.text
-    assert air._scratch_bosta["son"] > 0
+    assert air._scratch_bosta.last > 0
     assert len(_SahteZamanlayici.kurulan) == 1

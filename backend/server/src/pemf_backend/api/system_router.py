@@ -12,6 +12,7 @@ davranış-koruyan ARTIMLI extraction için lazy-import deseni kullanılıyor.
 
 import asyncio
 import concurrent.futures
+import functools
 import hashlib
 import hmac
 import logging
@@ -533,6 +534,8 @@ async def health_check(request: Request):
         "atRestEncrypted": at_rest_encrypted,
         # Tıbbi kayıt yazılabilir mi. false → yeni seans REDDEDİLİR (bkz. /api/session/start).
         "dbReady": db_ready,
+        # Başlatıcı bunu `true` görünce eski sürümden kalan kedi organ modellerini (~209 MB) uygulama açıkken de siler; alan yoksa bekler.
+        "cekirdekModelPakette": (_cekirdek_modeller_pakette() if _loopback_only else None),
         # dbReady false iken nedeni (true iken null). Launcher yalnız `dbReady`e bakar.
         "dbSebep": db_sebep,
         # DENETIM P2: bulut cihaz-registry'sinin son yayin durumu. 'secret_mismatch' KALICI bir
@@ -578,6 +581,20 @@ def _saat_suphesi_metni(neden):
 
 _saglik_db_ucusta = None  # (anahtar, concurrent.futures.Future) — sürmekte olan TEK sağlık DB sorgusu
 _saglik_db_kilit = threading.Lock()
+
+
+@functools.lru_cache(maxsize=1)
+def _cekirdek_modeller_pakette() -> bool:
+    """`model_downloader.cekirdek_modeller_pakette`, süreç boyunca bir kez bakılır (paket çalışırken değişmez; sağlık sık sorulur)."""
+    try:
+        from pemf_backend.ai.model_downloader import cekirdek_modeller_pakette
+
+        return cekirdek_modeller_pakette()
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "çekirdek modellerin yeri okunamadı (eski kopyalar silinmez)", exc_info=True
+        )
+        return False
 
 
 def _saglik_db_durumu(_api) -> tuple:

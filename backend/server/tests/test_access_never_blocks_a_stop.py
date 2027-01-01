@@ -163,7 +163,8 @@ def test_running_session_is_not_asked_again(ortam, monkeypatch):  # noqa: F811
     asked = lock(monkeypatch, _BLOCKED)
     r = o.c.post("/api/coil/1/control", json={**_START, "duty": 40})
     assert r.status_code == 200 and _duty(o.hc)[0] == pytest.approx(0.40) and asked == []
-    assert o.c.post("/api/session/start", json=_govde(_COILS)).status_code == 403
+    asked = lock(monkeypatch, _NO_START)
+    assert o.c.post("/api/session/start", json=_govde(_COILS)).status_code == 403 and len(asked) == 1
 
 
 # ── AI Pro ──

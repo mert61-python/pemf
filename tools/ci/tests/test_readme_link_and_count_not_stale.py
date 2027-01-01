@@ -58,6 +58,9 @@ MUAF_ADLAR = (".env",)
 #: Y366-9: kurulu ürüne OLDUĞU GİBİ giren belgenin bağlantısı kurulum klasöründe çözülür (`licenses/`); depodaki karşılığı denetlenir.
 KURULUMDA_COZULEN = {"docs/licenses/THIRD_PARTY_LICENSES.md": ("licenses/", "")}
 
+#: Deponun ana sayfası (Y840: kökten `.github/`e taşındı; GitHub oradan gösterir).
+KOK_README = ".github/README.md"
+
 #: Dizin haritasında bilerek izlenmeyen (yalnız geliştirme makinesinde duran) dizinin işareti.
 YEREL_ISARETI = "**YEREL**"
 
@@ -145,7 +148,7 @@ def harita_girdileri(metin: str) -> list[tuple[str, bool]]:
 def harita_sorunlari(kok: Path = KOK) -> tuple[int, list[str]]:
     """(girdi sayısı, sorunlar) — izlenen girdi TEMİZ AĞAÇTA olmalı; YEREL girdi izlenMEMELİ ve gitignore'lu olmalı."""
     _, dizinler = _izlenen(str(kok))
-    girdiler = harita_girdileri((kok / "README.md").read_bytes().decode("utf-8", errors="replace"))
+    girdiler = harita_girdileri((kok / KOK_README).read_bytes().decode("utf-8", errors="replace"))
     sorunlar = []
     for girdi, yerel in girdiler:
         ad = girdi.rstrip("/")
@@ -266,7 +269,7 @@ def test_KARSIT_KANIT_harita_YEREL_isareti_DOGRULANIR(tmp_path):
     )
     kok = _sahte_depo(
         tmp_path,
-        {"README.md": harita, "docs/A.md": "a"},
+        {KOK_README: harita, "docs/A.md": "a"},
         {"yerel/x.txt": "y", "sir/x.txt": "s", "acik/x.txt": "a"},
         gitignore=b"# sirlar\r\nsir/\r\n\r\n# son\r\n",
     )

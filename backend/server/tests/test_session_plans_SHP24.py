@@ -315,7 +315,7 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
         "os",
         "secrets",
         "shutil",
-        "tempfile",
+        "pemf_backend.common.temp_files",  # yaprak: geçici dosya adı ve yer değiştirme
         "threading",
         "time",  # DS-14: bir anlık dosya kilidinde kısa yeniden deneme
         "unicodedata",
@@ -733,7 +733,7 @@ def test_KRITIK_INCE2_gecici_dosya_OLUSTURULAMAZSA_503_yazilamadi(ortam, monkeyp
     c, tmp_path, m = ortam
     _kaydet(c, ad="a")
     once = (tmp_path / _DOSYA_ADI).read_bytes()
-    monkeypatch.setattr(m.tempfile, "mkstemp", _patla)
+    monkeypatch.setattr(m, "new_temp_file", _patla)
     r = c.post(KOK, json={"ad": "b", "ayar": _ayar()})
     assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
     assert (tmp_path / _DOSYA_ADI).read_bytes() == once

@@ -256,6 +256,7 @@
       "dosyaBuyuk": "The file is too large (limit {{sinir}}). Choose a smaller file.",
       "durumGecersiz": "status must be 'approved', 'rejected' or 'corrected'.",
       "fantomAnaliz": "Phantom analysis error",
+      "fotografGelmedi": "The photo did not arrive or arrived damaged. Choose the photo again and retry.",
       "gecersizParametre": "Invalid parameter",
       "gecmiseYazilamadi": "The AI analysis could not be saved to the history (the record could not be written to the database — the disk may be full or the database locked). The result is still on screen; fix the problem and run the analysis again to evaluate it and create the report.",
       "genSutunSayisi": "The number of gene columns does not match: expected {{beklenen}} (training/TCGA order), received {{gelen}}. The first column must be the sample name.",
@@ -295,6 +296,7 @@
       "scratchYonu": "scratch_yonu must be 'dikey' or 'yatay'",
       "segmentasyon": "Segmentation error",
       "sesAnaliz": "Audio analysis error",
+      "sesGelmedi": "The sound did not arrive or arrived damaged. Choose the sound file again and retry.",
       "sesSessiz": "The recording is silent or too weak — the sound may not have been captured. Move the microphone closer and record again for ~5 seconds in a quiet place.",
       "termal": "Thermal model error",
       "xaiEnFazla25": "The explanation is produced for CSVs with at most 25 samples (IG cost).",
@@ -761,6 +763,7 @@
     "beklenmedikCalisiyordu": "⚠️ Coil {{coil}} was running unexpectedly — a safety stop was sent",
     "bobinAlarm": "🚨 Coil {{coil}} ALARM ({{atype}}) — the session was stopped for safety",
     "bobinBaglandi": "✅ Coil {{coil}} connected",
+    "bobinKaydaYazilamadi": "Coil {{coil}} is running, but this run could not be saved to the history. Write down its duration and settings.",
     "bobinKesildi": "⚠️ Coil {{coil}} disconnected",
     "dutyReddi": {
       "eylem": "Lower the duty to {{tavan}}% or below and start again{{secenek}}.",
@@ -863,8 +866,9 @@
       "korunmayacak": "will NOT be preserved",
       "kuruluGelecek": "will come back set (the file could not be updated)"
     },
-    "yazimBitmedi": " — the write did not finish in 2 s, the disk is not responding",
-    "yazimYazilamadi": "The lock file could not be written{{yer}} — after a restart the lock {{sonuc}}; fix the file permission."
+    "yazimSuruyor": "The lock file is not written yet: the disk is slow to respond and the write is still running.",
+    "yazimSuruyorSonuc": "The lock file is not written yet: the disk is slow to respond and the write is still running. If the program closes before it finishes, after a restart the lock {{sonuc}}.",
+    "yazimYazilamadi": "The lock file could not be written — after a restart the lock {{sonuc}}; fix the file permission."
   },
   "firmware": {
     "estopKartRed": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
@@ -966,6 +970,14 @@
       "bulunamadi": "Session or position entry not found — refresh the list and try again.",
       "gecersiz": "Invalid sensor position: left, front and height must be numbers between 0 and 100 cm (choose \"Free\" if the position is unknown); the note may be at most 200 characters.",
       "zamanDisi": "The position's start time must be within the session's start–end range."
+    },
+    "tepki": {
+      "endiseli": "Anxious",
+      "hareketEtti": "Moved around",
+      "rahatsizlik": "Discomfort",
+      "sakinlesti": "Calmed",
+      "tepkiYok": "No reaction",
+      "uyudu": "Slept"
     }
   },
   "guncelleme": {
@@ -1032,6 +1044,8 @@
     "cokIstek": "Too many requests, please wait a moment",
     "diskDolu": "The disk is full, so nothing was saved. Free up space on the computer and try again.",
     "gecersizIstek": "The request data is invalid.",
+    "istekOkunamadi": "The request could not be read. Update your app and try again.",
+    "klasoreYazilamiyor": "Could not write to the data folder, so nothing was saved. Close and reopen the program; if this continues, the folder may be write-protected. Contact support.",
     "sureEnAzBirDakika": "The duration must be a whole number of at least 1 minute. The session did not start."
   },
   "jeton": {

@@ -23,9 +23,9 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 | `src/PemfApp.tsx` | Kök uygulama bileşeni |
 | `src/screens/` | 13 ekran: Auth, Welcome, Dashboard (Ana Ekran — B2 iş kartları `src/components/domain/HomeCards.tsx`), Control, Patient, SensorMonitor, TreatmentHistory, KpiDashboard, Settings, AiHub, AiHistory, DemaSimulator, Gecmis (Geçmiş kabuğu: Seanslar + Yapay zekâ sekmeleri; içerik TreatmentHistory / AiHistory) |
 | `src/services/` | Backend/bulut istemcileri: `apiClient.ts`, `authApi.ts`, `supabaseAuth.ts`, `desktopSession.ts` (masaüstü client→app oturum devri; çift giriş yok), `wsClient.ts`, `discovery.ts` (mDNS), `deviceRegistry.ts`, `deviceData.ts` (başka cihaza geçince öncekinin hastası ve listeleri bırakılır), `installedProfiles.ts`, `therapyLimits.ts`, `updates.ts`, `config.ts` |
-| `src/components/` | `ui/` · `domain/` · `visual/` + `UpgradeModal.tsx` |
+| `src/components/` | `ui/` · `domain/` · `ai/` · `notice/` · `visual/` |
 | `src/tutorial/` | Tanıtım (öğretici) kipi: adım motoru, web'de ekran karartması, telefon uygulamasında düğmenin çevresinde halka, örnek kart, kayıt — cihazı sürmez |
-| `src/context/` | React context'leri: AppNav · Auth · Entitlement · LiveData · Operator · ShellLayout · UserMode *(tekil `context/`, `contexts/` değil)* |
+| `src/context/` | React context'leri: Access (klinik modülleri ve rol, 2.4.5) · AppNav · Auth · Entitlement · LiveData · Operator · ShellLayout · UserMode *(tekil `context/`, `contexts/` değil)* |
 | `src/hooks/`, `src/config/`, `src/theme/`, `src/types/`, `src/utils/` | Hook'lar, yapılandırma, tema (premium tasarım token'ları), tipler, yardımcılar |
 | `app/` | expo-router girişi (`_layout.tsx`, `index.tsx`) |
 | `android/` | **Tam native Android projesi** — APK build kökü (`build.gradle`, `gradlew`, `app/`) |
@@ -55,10 +55,10 @@ npm test / lint / typecheck # jest · eslint · tsc
 
 ## ⚠️ Dikkat
 
-- **Sürüm:** `frontend/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — kök [`../../versions.json`](../../versions.json) tek-kaynağından `tools/build/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
+- **Sürüm:** `frontend/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — [`tools/version/versions.json`](../../tools/version/versions.json) tek-kaynağından `tools/build/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
 - **`gradlew clean` YAPMA** → `react-native-async-storage` codegen bozulur. `build_apk.ps1` zaten clean yapmaz.
 - **APK MAX_PATH:** guii derin bir yolda → ninja/CMake ANSI-260 sınırını aşar. `build_apk.ps1` kaynağı kısa köke (`C:\pb`) aynalayıp orada derleyerek çözer (`LongPathsEnabled` tek başına yetmez).
 - **Web değişikliği** yalnız burada export edilir; `npm run export:web` yeniden koşmadıkça backend eski `frontend/ui/dist`'i sunar.
 
 ---
-İlgili: [proje geneli](../../README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../docs/BUILD.md)
+İlgili: [proje geneli](../../.github/README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../docs/BUILD.md)

@@ -190,6 +190,22 @@ fn db_hazir_mi_ile(port: u16, azami: Duration) -> Option<bool> {
     }
 }
 
+/// Eski sürümlerin kurulum klasörüne koyduğu kedi organ modellerini (~209 MB) çalışan bir backend kullanıyor OLABİLİR mi. 2.4.5'ten beri
+/// backend o modelleri yalnız program paketinden yükler ve bunu sağlık yanıtında söyler (`cekirdekModelPakette: true`). Alan yoksa (2.4.4 ve
+/// öncesi: yolu ilk ölçümde belleğe alır), `false` ise ya da yanıt gelmezse EVET: klasöre dokunulmaz, sonraki açılışta silinir.
+pub fn eski_kedi_modelini_tutabilir(port: u16) -> bool {
+    let govde = saglik_govdesi(port).and_then(|g| serde_json::from_str::<serde_json::Value>(&g).ok());
+    govde.and_then(|v| v.get("cekirdekModelPakette")?.as_bool()) != Some(true)
+}
+
+/// Bu kurulumun çalışan backend'i (yazılı portta dinleyen ya da sırrını kanıtlayan) için aynı soru; çalışan yoksa HAYIR.
+pub fn eski_kedi_modeli_kullanimda(install_root: &Path, varsayilan_port: u16) -> bool {
+    read_backend_port(install_root)
+        .filter(|p| !backend_is_definitely_gone(*p))
+        .or_else(|| detect_running_backend_with(install_root, varsayilan_port))
+        .is_some_and(eski_kedi_modelini_tutabilir)
+}
+
 /// `/api/health` gövdesi (200 dışı / ulaşılamaz → `None`). Tek istek, 3 sn.
 fn saglik_govdesi(port: u16) -> Option<String> {
     ureq::get(&health_url(port))
@@ -2359,6 +2375,44 @@ mod tests {
             dt < Duration::from_secs(3),
             "kisa timeout'a uyulmadi ({dt:?} >= 3s) — teardown son-yakalamasi 5 sn bloklanir"
         );
+    }
+
+    /// 2.4.5 ÖNCE-KIRMIZI: güncelleme sonunda yeni backend açıkken eski kedi organ modelleri (~209 MB) sonraki açılışa kalıyordu. Backend onları
+    /// paketten yüklediğini AÇIKÇA söylerse klasör serbesttir; alan yok (2.4.4), `false`, bozuk, hata ya da yanıtsızsa dokunulmaz.
+    #[test]
+    fn KRITIK_245_eski_kedi_modeli_YALNIZ_backend_paketten_yukluyorsa_SERBEST() {
+        for (yanit, tutabilir) in [
+            (Some((200, r#"{"cekirdekModelPakette":true}"#)), false),
+            (Some((200, r#"{"cekirdekModelPakette":false}"#)), true),
+            (Some((200, r#"{"cekirdekModelPakette":"true"}"#)), true),
+            (Some((200, r#"{"dbReady":true}"#)), true),
+            (Some((200, "bozuk")), true),
+            (Some((500, r#"{"cekirdekModelPakette":true}"#)), true),
+            (None, true),
+        ] {
+            let (port, _rx) = sahte_backend(vec![yanit]);
+            assert_eq!(eski_kedi_modelini_tutabilir(port), tutabilir, "{yanit:?}");
+        }
+    }
+
+    /// Kurulumun backend'i yazılı porttan bulunur: çalışan yoksa klasör serbest, çalışan 2.4.4 ise dolu, yeni sürümse serbest.
+    #[test]
+    fn KRITIK_245_eski_kedi_modeli_kurulumun_CALISAN_backendine_sorulur() {
+        let d = tempfile::tempdir().unwrap();
+        let bos = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port(); // hemen kapandı
+        assert!(!eski_kedi_modeli_kullanimda(d.path(), bos), "çalışan backend yokken klasör dolu sayıldı");
+        let yaz = |port: u16| std::fs::write(d.path().join("backend.port"), port.to_string()).unwrap();
+        yaz(bos);
+        assert!(!eski_kedi_modeli_kullanimda(d.path(), bos), "kapanmış backend'in port kaydı klasörü dolu gösterdi");
+        for (govde, beklenen) in [(r#"{"dbReady":true}"#, true), (r#"{"cekirdekModelPakette":true}"#, false)] {
+            let (port, _rx) = sahte_backend(vec![Some((200, govde)), Some((200, govde))]);
+            yaz(port);
+            assert_eq!(eski_kedi_modeli_kullanimda(d.path(), bos), beklenen, "{govde}");
+        }
+        // Port kaydı kaybolmuş, sırrını kanıtlayan (2.4.4) backend varsayılan portta çalışıyor.
+        std::fs::remove_file(d.path().join("backend.port")).unwrap();
+        std::fs::write(d.path().join(SAHIPLIK_DOSYASI), KANIT_SIRRI).unwrap();
+        assert!(eski_kedi_modeli_kullanimda(d.path(), kanitli_dinleyici(KANIT_SIRRI, None)), "port kaydı yokken çalışan backend görülmedi");
     }
 
     /// Sahte backend: her GERÇEK bağlantıya sıradaki yanıt (`None` = isteği okuyup YANITSIZ kapat → hızlı bağlantı hatası).

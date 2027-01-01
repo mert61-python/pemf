@@ -18,9 +18,11 @@ import { markScreenChange } from "@/hooks/useTapGuard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
+import { AccessProvider } from "@/context/AccessContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
 import { LaunchNoticeRow } from "@/components/ui/LaunchNotice";
+import { ClinicInvites } from "@/components/domain/team/ClinicInvites";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/lazyScreens";
@@ -32,6 +34,7 @@ import { TourRecommend } from "@/tutorial/TourRecommend";
 import { bolumleriKaydet } from "@/tutorial/sections";
 import { LeaveGuard } from "@/hooks/useBackKey";
 import { useNoticeTap } from "@/hooks/useNoticeTap";
+import { useOpenRoute } from "@/hooks/useOpenRoute";
 import { forgetDeviceData, onDeviceDataForgotten } from "@/services/deviceData";
 import { clearReportCache } from "@/services/reportCache";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
@@ -94,6 +97,7 @@ function LaunchNotices({ visible }: { visible: boolean }) {
   return (
     <LaunchNoticeRow>
       <RecoveryCodeBanner visible={visible} klavyeAcik={keyboardOpen} />
+      <ClinicInvites visible={visible} />
       <IlkAcilisSirasi visible={visible} />
     </LaunchNoticeRow>
   );
@@ -148,6 +152,7 @@ function MainRouter() {
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
   const goTo = useCallback((route: RouteKey) => { markScreenChange(); setActiveRoute(route); }, []);
+  const openRoute = useOpenRoute(activeRoute, setActiveRoute);
   // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
   // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
   const [istekNesli, setIstekNesli] = useState(0);
@@ -170,7 +175,7 @@ function MainRouter() {
   // Sabit bıraksaydık pet_owner erişemediği bir rotaya düşer ve BOŞ EKRAN görürdü.
   const acilis = varsayilanRota(userMode);
   const effectiveRoute =
-    activeRoute && canAccess(userMode, activeRoute) ? activeRoute : acilis;
+    openRoute && canAccess(userMode, openRoute) ? openRoute : acilis;
 
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
@@ -273,7 +278,10 @@ export function PemfApp() {
       <LiveDataProvider>
         <AuthProvider>
           <EntitlementProvider>
-            <AuthGate />
+            {/* 2.4.5: hesabın modül / rol hakları. Sunucuda kilit kapalıyken hiçbir şey sormaz ve hiçbir şeyi değiştirmez. */}
+            <AccessProvider>
+              <AuthGate />
+            </AccessProvider>
           </EntitlementProvider>
         </AuthProvider>
       </LiveDataProvider>

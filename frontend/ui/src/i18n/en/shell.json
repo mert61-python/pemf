@@ -9,7 +9,8 @@
     "gercekDegil": "Cannot connect to the device — the values shown are NOT REAL.",
     "otomatikEslesti": "Device paired automatically",
     "secenekleriAc": "Open device connection options",
-    "yenile": "Refresh connection"
+    "yenile": "Refresh connection",
+    "yenileniyor": "Refreshing the connection…"
   },
   "bildirim": {
     "baslik": "Notifications",
@@ -93,21 +94,6 @@
     "evcilSahibi": "Pet Owner",
     "veteriner": "Veterinarian",
     "veterinerKisa": "Vet"
-  },
-  "planModal": {
-    "abonelikYonet": "You can manage your subscription from your account.",
-    "anladim": "Got it",
-    "arastirma": {
-      "aciklama": "Cancer research models (tumor phantom, well plate, kidney RNA · CT · pathology · disease, wound closure/scratch) are unlocked with the Research add-on."
-    },
-    "bilgiEtiketi": "Plan upgrade information",
-    "gercekZamanli": {
-      "aciklama": "Instant, queue-free AI Pro closed-loop sessions are offered on the Pro+ plan. On the Pro plan, requests go into a shared queue.",
-      "baslik": "Real-time processing"
-    },
-    "mevcutPlan": "Current plan",
-    "otomatikAcilir": "This feature unlocks automatically when you upgrade your subscription.",
-    "ustPlan": "This feature requires a higher plan"
   },
   "profil": {
     "degistir": "Switch Profile",

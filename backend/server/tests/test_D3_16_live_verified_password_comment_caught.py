@@ -21,7 +21,7 @@ KOK = kok()
 
 
 def _kural_regex() -> re.Pattern:
-    toml = (KOK / ".gitleaks.toml").read_text(encoding="utf-8")
+    toml = (KOK / "tools/ci/gitleaks/.gitleaks.toml").read_text(encoding="utf-8")
     i = toml.index('id = "pemf-canli-dogrulanmis-parola-yorumu"')
     m = re.search(r"regex = '''(.*?)'''", toml[i:])
     assert m, "kuralın regex'i yok"

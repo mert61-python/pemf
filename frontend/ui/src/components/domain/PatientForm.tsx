@@ -15,6 +15,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useLock } from "@/hooks/useLock";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
@@ -76,6 +77,7 @@ export function PatientForm(p: PatientFormProps) {
   const s = useDesignStyles(createStyles);
   const { fields, values, errors, inputs } = p;
   const optional = t("hasta.form.istegeBagli");
+  const locked = useLock()({ permission: "patient.write" }); // form açıkken gelen kilit yazılanları silmez, yalnız kaydettirmez
   /** Çip alanının kutusu bu basışla açılıyor: çizilince imleç içine gelir. */
   const focusOther = useRef<PatientFieldName | null>(null);
 
@@ -105,7 +107,7 @@ export function PatientForm(p: PatientFormProps) {
         autoCorrect={f.eposta ? false : undefined}
         returnKeyType={last ? "done" : "next"}
         submitBehavior={last ? "blurAndSubmit" : "submit"}
-        onSubmitEditing={() => (last ? p.onSubmit() : next()?.focus())}
+        onSubmitEditing={() => (!last ? next()?.focus() : locked ? locked.explain() : p.onSubmit())}
       />
     );
   };
@@ -171,7 +173,7 @@ export function PatientForm(p: PatientFormProps) {
             <Button label={t("ayarlar.iptal")} variant="secondary" size="lg" onPress={p.onCancel} block />
           </View>
           <View style={s.submit}>
-            <Button label={p.submitLabel} icon={<Check />} onPress={p.onSubmit} disabled={p.saving} block />
+            <Button label={p.submitLabel} icon={<Check />} onPress={p.onSubmit} disabled={p.saving} locked={locked} block />
           </View>
         </>
       }
@@ -207,7 +209,7 @@ const createStyles = (d: Design) =>
     optional: { color: colors.textTertiary, fontWeight: "400" },
     errorRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm - 2 },
     errorIcon: { width: d.type.small + 3 },
-    error: { flexShrink: 1, color: colors.dangerText, fontSize: d.type.small },
+    error: { flex: 1, color: colors.dangerText, fontSize: d.type.small },
     // Birim seçimi kutunun hizasında durur: etiketin boyu kadar aşağıdan başlar.
     age: { flexDirection: "row", alignItems: "flex-start", gap: d.space.sm },
     ageBox: { flex: 1, minWidth: 0 },

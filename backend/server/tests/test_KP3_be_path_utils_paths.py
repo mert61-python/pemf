@@ -135,9 +135,9 @@ def test_kimlik_ve_eslestirme_kodu_yazilamasa_da_doner(monkeypatch, tmp_path):
 
 
 def test_surum_version_yoksa_frontend_surumunden(monkeypatch, tmp_path):
-    (tmp_path / "kok").mkdir()
-    (tmp_path / "kok" / "frontend_version.json").write_text(json.dumps({"version": " 1.9.54 "}), encoding="utf-8")
+    surum = tmp_path / "kok" / "tools" / "version"
+    surum.mkdir(parents=True)
+    (surum / "frontend_version.json").write_text(json.dumps({"version": " 1.9.54 "}), encoding="utf-8")
     monkeypatch.setattr(pu, "_APP_VERSION", None)
-    monkeypatch.setattr(pu, "packaged_resource_path", lambda *p: tmp_path / "paket" / p[-1])
     monkeypatch.setattr(pu, "kaynak_kokunu_bul", lambda dosya: tmp_path / "kok")
     assert pu.get_app_version() == "1.9.54"

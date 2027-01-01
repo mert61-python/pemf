@@ -72,18 +72,14 @@ export function zoomBasamaklari(girdi: MerdivenGirdisi): number[] {
   return [...TABAN_BASAMAKLAR];
 }
 
-/** Basamak listesinde bir sonraki (sarma YOK — sınırda kalır). */
+/** Basamak listesinde bir sonraki (sarma YOK — sınırda kalır). Tekerlek iki basamağın arasında bırakabilir: sıradaki BÜYÜK basamak. */
 export function sonrakiBasamak(basamaklar: number[], simdiki: number): number {
-  const i = basamaklar.findIndex((b) => Math.abs(b - simdiki) < BASAMAK_TOLERANSI);
-  if (i < 0) return basamaklar[0] ?? 1;
-  return basamaklar[Math.min(i + 1, basamaklar.length - 1)] ?? simdiki;
+  return basamaklar.find((b) => b > simdiki + BASAMAK_TOLERANSI) ?? basamaklar[basamaklar.length - 1];
 }
 
 /** Basamak listesinde bir önceki (sarma YOK). */
 export function oncekiBasamak(basamaklar: number[], simdiki: number): number {
-  const i = basamaklar.findIndex((b) => Math.abs(b - simdiki) < BASAMAK_TOLERANSI);
-  if (i < 0) return basamaklar[0] ?? 1;
-  return basamaklar[Math.max(i - 1, 0)] ?? simdiki;
+  return [...basamaklar].reverse().find((b) => b < simdiki - BASAMAK_TOLERANSI) ?? basamaklar[0];
 }
 
 /**

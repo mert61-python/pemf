@@ -34,6 +34,8 @@ import { useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useMarkOnClose, useTapGuard } from "@/hooks/useTapGuard";
+import { useLargeText } from "@/hooks/useLargeText";
+import { useLock } from "@/hooks/useLock";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { apiGet } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
@@ -92,6 +94,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const s = useDesignStyles(createStyles);
   const { setSelectedPatient, selectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
   const { isExpert, isResearcher } = useUserMode();
   const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
@@ -213,7 +216,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
           {liste !== "okunamadi" && waiting ? <ActivityIndicator color={colors.accent} testID="hasta-secici-kalan" /> : null}
           {incomplete ? <Notice tone="warn" text={t("hasta.kapi.kalaniOkunamadi")} action={retry} testID="hasta-secici-eksik" /> : null}
           <View style={s.actions}>
-            <Button variant="link" icon={<Plus />} label={S.ekle} onPress={hastalaraGit}
+            <Button variant="link" icon={<Plus />} label={S.ekle} onPress={hastalaraGit} locked={yazmaKilidi}
               accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
           </View>
         </>
@@ -226,11 +229,13 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
   // Kapı: screens/__tests__/Y469-ControlScreen-patient-pick-coil-settings.test.tsx.
-export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false }: {
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false, pickerElsewhere = false }: {
   children: ReactNode;
   soft?: boolean;
   /** Açık liste satırın altında değil, içerikteki `PatientPickerOutlet`te çizilir (Seans: ACİL DURDUR'un altı, tasarım s. 21). */
   pickerInContent?: boolean;
+  /** Seçim listesi sayfada zaten açık (Yapay zekâ: modüle basılınca): kapı ikincisini açmaz, düğmesini de çizmez. */
+  pickerElsewhere?: boolean;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
   /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
@@ -242,6 +247,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const s = useDesignStyles(createStyles);
   const { selectedPatient, setSelectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
+  const yazmaKilidi = useLock()({ permission: "patient.write" });
+  const large = useLargeText();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
@@ -281,6 +288,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const [acik, setAcik] = useState(false);
   useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
+  useEffect(() => { if (pickerElsewhere) setAcik(false); }, [pickerElsewhere]);
   const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
@@ -301,8 +309,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     // Telefonda Seans'ın hasta satırı tek sıra (tasarım s. 144): açıklama yazılmaz, "Hasta Ekle" açılan listenin altındadır.
     const kisa = soft && d.phone && !yalnizEkle && !karsilama;
     const pickerBelow = soft && pickerInContent && !seansSuruyor;
+    const stackActions = large && d.phone && !kisa; // büyük yazıda iki düğme yan yana sığmaz
     const ekle = (
-      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={d.phone && !yalnizEkle ? t("hasta.kapi.ekleKisa") : S.ekle} onPress={hastalaraGit} testID="kapi-ekle"
+      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={d.phone && !yalnizEkle ? t("hasta.kapi.ekleKisa") : S.ekle} onPress={hastalaraGit} locked={yazmaKilidi} testID="kapi-ekle"
         accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
     );
     const kart = (
@@ -324,11 +333,11 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
               )}
             </View>
           </View>
-          {acik ? null : (
+          {acik || pickerElsewhere ? null : (
             // Telefonda asıl düğme önde ve geniş, "Ekle" kısa (tasarım s. 153); bilgisayarda asıl düğme en sağda (s. 167).
-            <View style={[s.actions, d.phone && !kisa && s.actionsPhone]}>
+            <View style={[s.actions, d.phone && !kisa && s.actionsPhone, stackActions && s.actionsStacked]}>
               {kisa || d.phone ? null : ekle}
-              {yalnizEkle ? null : <Button grow={d.phone && !kisa} icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
+              {yalnizEkle ? null : <Button grow={d.phone && !kisa && !stackActions} icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
               {!kisa && d.phone ? ekle : null}
             </View>
           )}
@@ -349,6 +358,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
 
   const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
   const ayrinti = d.phone ? speciesLabel(t, selectedPatient.species) : animalDetails(t, selectedPatient);
+  // Büyük yazıda sahip adın altına iner; yanında durursa ikisi de ortadan bölünür.
+  const owner = sahip ? <Text style={[s.quiet, !large && s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null;
   // ── Seçili hasta var → üstte tek satır + içerik ─────────────────────────────
   return (
     <>
@@ -359,8 +370,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
           <Text style={[s.quiet, s.fill]}>
             <Text style={s.selectedName}>{selectedPatient.name}</Text>
             {ayrinti ? ` · ${ayrinti}` : null}
+            {large && owner ? <>{"\n"}{owner}</> : null}
           </Text>
-          {sahip ? <Text style={[s.quiet, s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null}
+          {large ? null : owner}
           {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
         </Pressable>
         {pickerInContent ? null : secici}
@@ -392,6 +404,7 @@ const createStyles = (d: Design) =>
     selectedName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, maxWidth: "100%" },
     actionsPhone: { width: "100%", flexWrap: "nowrap" },
+    actionsStacked: { flexDirection: "column", alignItems: "stretch" },
     picker: {
       gap: d.space.md,
       padding: d.space.md,

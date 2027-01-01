@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28):
   · `docs/VERIFICATION.md:71` wheel denetimini `myenv\\Scripts\\python -c "import sqlcipher3"` ile anlatıyordu;
-    `:99` testleri `py -3.10 -m pytest guii/tests` ile. Kök `README.md` ("Build Python'ı = gömülü") gömülü `python.exe`'nin
+    `:99` testleri `py -3.10 -m pytest guii/tests` ile. Kök README (`.github/README.md`, "Build Python'ı = gömülü") gömülü `python.exe`'nin
     TEK build yorumlayıcısı olduğunu, `myenv` ve sistem Python'ının KALDIRILDIĞINI söyler → iki komut temiz makinede çalışmaz
     (ya yok ya da başka bir Python'ın site-packages'ını ölçer — yanlış "wheel var/yok" sonucu).
 
@@ -36,7 +36,7 @@ def _cizgisiz(md: str) -> str:
 
 
 def test_izinli_bicim_KOK_READMEden():
-    s = [x for x in _oku("README.md").splitlines() if "Build Python'ı = gömülü" in x]
+    s = [x for x in _oku(".github/README.md").splitlines() if "Build Python'ı = gömülü" in x]
     assert len(s) == 1, "kök README'de 'Build Python'ı = gömülü' satırı tek olmalı (izinli biçimin kaynağı)"
     assert "python.exe" in s[0] and "myenv" in s[0] and "kaldırıldı" in s[0], (
         "kök README artık gömülü python.exe'yi tek build yorumlayıcısı diye anlatmıyor — bu kapıyı bilinçli güncelleyin"

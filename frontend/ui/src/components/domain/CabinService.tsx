@@ -69,7 +69,10 @@ export function usePencereSurusKorumasi(visible: boolean, onKapat: () => void): 
 /** Kabin servisi ve kurulum sihirbazının ortak genişliği: kare ve dört ölçü kutusu yan yana sığar. */
 export const CABIN_DIALOG_WIDTH = 720;
 
-export function CabinService({ visible, onKapat, children }: { visible: boolean; onKapat: () => void; children: ReactNode }) {
+/** `notice`: son eylemin sonucu. Kayan içeriğin DIŞINDA durur: en üstteki düğmenin yanıtı pencerenin görünmeyen dibinde kalıyordu (YE-9). */
+export function CabinService({ visible, onKapat, notice, children }: {
+  visible: boolean; onKapat: () => void; notice?: ReactNode; children: ReactNode;
+}) {
   const { t } = useTranslation();
   const acik = usePencereSurusKorumasi(visible, onKapat);
   return (
@@ -81,6 +84,7 @@ export function CabinService({ visible, onKapat, children }: { visible: boolean;
       testID="kabin-servisi"
       accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
       header={<CabinDialogHeader title={t("ai.kalibrasyon.servis.baslik")} hint={t("ai.kalibrasyon.servis.kim")} onClose={onKapat} closeTestID="kabin-servisi-kapat" />}
+      footer={notice}
     >
       {children}
     </ScrollableModalCard>

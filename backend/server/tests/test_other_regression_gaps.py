@@ -21,6 +21,7 @@ mutasyonlar düzeltme sanılmasın (taze bobine STOP göndermek de, süren seans
 silmek de klinik olarak gerçek zararlar).
 """
 
+import numpy as np
 import pytest
 
 from pemf_testkit.topology import TUM_ESP  # faz 4: literal bobin numarasi YASAK
@@ -583,23 +584,24 @@ class _SahteCv2:
     IMWRITE_JPEG_QUALITY = 1
 
     class _Cap:
-        def __init__(self, kare):
-            self._kare = kare
+        def __init__(self):
+            self._sayac = 0
 
         def isOpened(self):  # noqa: N802  (OpenCV adı)
             return True
 
         def read(self):
-            return True, self._kare
+            """Her okumada DEĞİŞEN kare: hep aynı kareyi veren kamera donmuş sayılır ve AI Pro'yu durdurur."""
+            self._sayac += 1
+            kare = np.zeros((48, 64, 3), dtype=np.uint8)
+            kare[:, :32] = 40 + self._sayac % 200
+            return True, kare
 
         def release(self):
             return None
 
-    def __init__(self, kare="kare"):
-        self._kare = kare
-
     def VideoCapture(self, *a, **k):  # noqa: N802  (OpenCV adı)
-        return self._Cap(self._kare)
+        return self._Cap()
 
     def imencode(self, *a, **k):
         return True, bytearray(b"jpeg")
@@ -679,6 +681,30 @@ def test_ai_pro_hedef_kaybinda_bobinler_DURDURULUR(ai_pro_loop_ortami):
     )
     durdurulan = set(izler["stop_session_coils"][0])
     assert durdurulan >= set(range(1, 8)), f"AI Pro'nun surdugu 1-7 bobininin tamami durdurulmadi: {durdurulan}"
+
+
+@pytest.mark.parametrize("nerede", ["yayin", "tur"])
+def test_ai_pro_dongusu_tek_turun_hatasiyla_OLMEZ(ai_pro_loop_ortami, api, monkeypatch, caplog, nerede):
+    """Döngü ölürse bobinler seans bitene dek son ayarda kalır. Ekrana yayın düşerse o tur sürer; tur düşerse sonraki tur sürer."""
+    ai_router, izler, kos = ai_pro_loop_ortami
+    dusen = []
+
+    def _patla(*_a, **_k):
+        dusen.append(1)
+        if nerede == "yayin" or len(dusen) == 1:
+            raise RuntimeError("sahte hata")
+        return {"aktif": False, "neden": ""}
+
+    monkeypatch.setattr(
+        *((api, "_ws_broadcast_sync") if nerede == "yayin" else (ai_router, "_duraklatma_yuku")), _patla
+    )
+    with caplog.at_level("ERROR"):
+        kos(4, hedef_var=True)
+    beklenen = (
+        "WS broadcast error in AI loop: sahte hata" if nerede == "yayin" else "AI Loop iteration error: sahte hata"
+    )
+    assert dusen and beklenen in caplog.text
+    assert izler["surus"], "hatadan sonra bobinler sürülmedi"
 
 
 def test_KARSIT_KANIT_TEK_kare_kaybinda_tedavi_KESILMEZ(ai_pro_loop_ortami):

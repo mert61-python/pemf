@@ -15,7 +15,8 @@ import requests
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 from pemf_backend.api import auth_router
 from pemf_backend.security import access_store as st
 from pemf_backend.security import module_gate as mg
@@ -504,3 +505,106 @@ def test_desktop_login_reads_the_right_only_while_the_lock_is_on(world, monkeypa
 def test_denied_answer_is_an_http_error_with_a_header(world):
     error = mg.decide(st.snapshot(request()), module="yara").error()
     assert isinstance(error, HTTPException) and error.headers["X-PEMF-Neden"] == "sign_in_required"
+
+
+# ── unutma: çıkış, şifre değişikliği, hesap silme (İNC SN-2) ──
+def _names(world) -> set:
+    return {p.name for p in world.folder.iterdir()} if world.folder.exists() else set()
+
+
+def test_forgotten_person_leaves_no_file_and_only_that_person(world):
+    other = bearer("u-2", email="baska@ornek.test")
+    st.refresh(bearer())
+    world.answer = access(user_id="u-2")
+    st.refresh(other)
+    st.forget(" VET@ornek.test ")
+    left = token.kimlik_ozeti("u-2")
+    assert _names(world) == {f"{n}{s}" for n in (left, "device") for s in (".seal", ".copy")}
+    world.restart()
+    world.offline()
+    assert modules(st.snapshot(request(other))) == dict.fromkeys(MODULES)
+    gone = st.snapshot(request(bearer()))
+    assert gone.signed_in and gone.access is None  # kim olduğu belli, hakkı bilinmiyor
+
+
+def test_same_account_on_a_phone_is_not_locked_in_the_middle_of_work(world):
+    """Bilgisayardan çıkmak, aynı hesapla bağlı telefonu durdurmaz: hak program kapanana dek bellekte, diskte değil."""
+    st.refresh(bearer())
+    world.offline()
+    st.forget(_MAIL)
+    assert modules(st.snapshot(request(bearer(), host="192.168.1.20"))) == dict.fromkeys(MODULES)
+    assert _names(world) == {"device.seal", "device.copy"}
+
+
+def test_phone_that_stays_signed_in_writes_its_own_copy_again(world):
+    """Telefonun hesabı duruyor: bir sonraki isteği hakkı hemen yeniden okur, saatlik sırayı beklemez."""
+    st.refresh(bearer())
+    st.forget(_MAIL)
+    st.snapshot(request(bearer(), host="192.168.1.20"))
+    assert len(world.background) == 1 and len(_names(world)) == 4
+
+
+def test_deleted_account_with_a_live_token_is_not_written_again(world):
+    """Belirteç hesap silindikten sonra da bir süre geçerlidir; veri tabanı ona boş yanıt verir."""
+    st.refresh(bearer())
+    st.forget(_MAIL)
+    world.answer = None
+    assert st.refresh(bearer()) is False and _names(world) == {"device.seal", "device.copy"}
+
+
+def test_offline_account_does_not_reach_the_forgotten_right(world, monkeypatch):
+    st.refresh(bearer())
+    monkeypatch.setattr(auth_router, "_desktop_session", {"cevrimdisi": True, "email": _MAIL})
+    assert st.snapshot(request()).access
+    st.forget(_MAIL)
+    assert st.snapshot(request()).access is None
+
+
+def test_reading_that_was_under_way_does_not_bring_the_file_back(world, monkeypatch):
+    """Çıkış anında süren yenileme dosyayı geri yazardı; çıkıştan SONRA başlayan (yeniden giriş) yazar."""
+    real = st._fetch
+
+    def _slow(token_):
+        answer = real(token_)
+        st.forget(_MAIL)
+        return answer
+
+    monkeypatch.setattr(st, "_fetch", _slow)
+    assert st.refresh(bearer()) is False and _names(world) == set()
+    monkeypatch.setattr(st, "_fetch", real)
+    assert st.refresh(bearer()) is True and len(_names(world)) == 4
+
+
+def test_forgetting_when_there_is_nothing_creates_nothing(world, caplog):
+    for mail in (_MAIL, "", "  "):
+        st.forget(mail)
+    assert not world.folder.exists() and not caplog.records
+
+
+def test_person_without_a_mail_is_not_forgotten_by_an_empty_one(world):
+    st.refresh(bearer(email=""))
+    st.forget("")
+    assert len(_names(world)) == 4
+
+
+def test_file_that_cannot_be_deleted_is_written_to_the_log_and_never_stops_the_exit(world, monkeypatch, caplog):
+    st.refresh(bearer())
+    monkeypatch.setattr(st.Path, "unlink", lambda *a, **k: (_ for _ in ()).throw(PermissionError("kilitli")))
+    st.forget(_MAIL)
+    assert "silinemedi" in caplog.text and _MAIL not in caplog.text
+
+
+@pytest.mark.parametrize("how", ["çıkış", "şifre ya da hesap silme"])
+def test_exit_and_account_deletion_reach_the_file(world, how):
+    app = FastAPI()
+    app.include_router(auth_router.router)
+    client = TestClient(app, client=("127.0.0.1", 5000))
+    session = {"access_token": "SAHTE", "refresh_token": "SAHTE-R", "email": _MAIL, "expires_at": 1}
+    assert client.post("/api/auth/desktop-session", json=session).status_code == 200
+    st.refresh(bearer())
+    if how == "çıkış":
+        assert client.delete("/api/auth/desktop-session").status_code == 200
+    else:
+        other = {**session, "email": "baska@ornek.test", "cevrimdisi_sil": _MAIL}
+        assert client.post("/api/auth/desktop-session", json=other).status_code == 200
+    assert _names(world) == {"device.seal", "device.copy"}

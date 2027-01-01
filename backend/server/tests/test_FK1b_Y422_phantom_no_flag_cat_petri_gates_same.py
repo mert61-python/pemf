@@ -23,7 +23,7 @@ from pemf_testkit.kd_calibration_helper import (
 )
 
 KOK = kok()
-BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
+BAYRAKLAR = ("PEMF_PETRI_AIPRO_SURUS", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 
 
 def _sag(ad: str):
@@ -72,7 +72,7 @@ def env(monkeypatch):
     for ad in BAYRAKLAR:
         monkeypatch.delenv(ad, raising=False)
     monkeypatch.setenv(
-        "PEMF_ARASTIRMA_AIPRO", "0"
+        "PEMF_PETRI_AIPRO_SURUS", "0"
     )  # petri KAPALI kol (Y805: ürün varsayılanı açık) — fantom ona bağlı olmamalı
 
     snap_cache = dict(air._ai_organ_cache)
@@ -152,7 +152,7 @@ def test_KRITIK_KEDI_kapatma_bayragini_FANTOM_ve_PETRI_bayraklari_ACMAZ(env):
     assert air._muhur_surulebilir_mi({"model": "kedi", "hedef": 0}) is False
     assert client.get("/api/ai/pro/status").json().get("kediAiProSurusAcik") is False
     mp.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")  # eski fantom bayrağı kediyi AÇMAZ
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")  # petri bayrağı kediyi AÇMAZ
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "1")  # petri bayrağı kediyi AÇMAZ
     assert air._muhur_surulebilir_mi({"model": "kedi", "hedef": 0}) is False
 
 
@@ -163,7 +163,7 @@ def test_KARSIT_PETRI_genel_bayraga_BAGLI_kalir(env):
     assert r.status_code == 409 and "bu cihazda kapalı" in r.json()["detail"], r.text[:200]
     mp.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     assert _oner(client, "petri").status_code == 409, "eski fantom bayrağı petri sürüşünü açtı"
-    mp.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    mp.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     r = _oner(client, "petri")
     assert r.status_code == 200 and r.json()["specs"]["model"] == "petri", r.text[:200]
 
@@ -190,7 +190,7 @@ def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_petri_
     atamalar = [s.strip() for s in satirlar if s.strip() and not s.lstrip().startswith("#")]
     assert not any(s.startswith("PEMF_ARASTIRMA_AIPRO_FANTOM=") for s in atamalar), atamalar
     # Y764 / Y805: kedi ve petri varsayılanı sunucuda (açık) — profil ikisine de değer yazmaz
-    assert not any(s.startswith(("PEMF_ARASTIRMA_AIPRO=", "PEMF_KEDI_AIPRO_SURUS=")) for s in atamalar), atamalar
+    assert not any(s.startswith(("PEMF_PETRI_AIPRO_SURUS=", "PEMF_KEDI_AIPRO_SURUS=")) for s in atamalar), atamalar
 
 
 def _json(*parca):

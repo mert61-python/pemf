@@ -74,7 +74,7 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str, tek: bool
         cozumlenmis_operator,
         kayitli_operator_epostalari,
         kimlik_db_okunamiyor,
-        kimliksiz_detayi,
+        kimliksiz_ret,
     )
 
     kayitlilar = kayitli_operator_epostalari()  # None = okunamadı (fail-closed)
@@ -85,7 +85,7 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str, tek: bool
         # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Hekim seçin" DEMEZ); iz nedeni ayırır.
         neden = "kimlik_db_okunamiyor" if kimlik_db_okunamiyor() else "kimliksiz"
         _iz.yaz(request, olay, scope=scope, item_count=0, outcome="reddedildi", detail={"neden": neden})
-        raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))
+        raise kimliksiz_ret(kimliksiz_detay())
     if cihazin_kendisinden_mi(request):
         return  # Y349: cihazın kendi ekranı + kimlikli hekim → tümü (iz uçta hekimin adına)
 

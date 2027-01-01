@@ -84,7 +84,7 @@ def test_KRITIK_kaynak_paket_tablosu_paket_yollari_ile_AYNI():
         ust = kaynak[0].rsplit("/", 1)[0]
         kaynak = [k if "/" in k else f"{ust}/{k}" for k in kaynak]
         tablo |= dict(zip(kaynak, paket))
-    beklenen = {v: k for k, v in {**py.KAYNAK_KARSILIGI, **py.KAYNAK_DIZINI}.items()}
+    beklenen = {v: k for k, v in {**py.KAYNAK_KARSILIGI, **py.KAYNAK_DIZINI, **py.KAYNAK_DOSYASI}.items()}
     beklenen |= {
         "backend/server/src/pemf_backend/i18n": py.I18N,
         "assets/models/ai_models": py.AI_MODELLERI,

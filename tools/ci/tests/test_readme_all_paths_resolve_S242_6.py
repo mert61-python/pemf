@@ -61,18 +61,21 @@ _STM_AYNA = "a280fa42 ile silindi (unipolar ayna projesi) — README silindiğin
 #: (README, parça) → (README'deki anış sayısı, gerekçe). Yalnız depoda OLMAMASI doğru olan anışlar (dış yol · üretilen çıktı · örnek ad · silindiğini söyleyen
 #: tarihî not); bayat yol buraya değil README'ye (düzelterek) gider. Üstü çizili (`~~…~~`) anış zaten tarihî sayılır, buraya girmez.
 ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
-    (".github/README.md", ".github/workflows/linux-backend.yml"): (
+    (".github/workflows/README.md", ".github/workflows/linux-backend.yml"): (
         1,
         "Y320 ile silinen iş akışını git geçmişinden bulan komut",
     ),
-    (".github/README.md", "frontend/ui/.github/"): (1, "yanlış yer ÖRNEĞİ — GitHub'ın yok saydığı konum anlatılıyor"),
-    ("README.md", "home.zip"): (1, _YAYIN_ZIP),
-    ("README.md", "vet.zip"): (1, _YAYIN_ZIP),
-    ("README.md", "research.zip"): (1, _YAYIN_ZIP),
-    ("README.md", "research-2.zip"): (1, _YAYIN_ZIP),
-    ("README.md", "base-app.zip"): (1, _TABAN_ZIP),
-    ("README.md", "base-deps.zip"): (2, _TABAN_ZIP),
-    ("README.md", "kabin_kalibrasyonu/alan_kalibrasyonu.json"): (
+    (".github/workflows/README.md", "frontend/ui/.github/"): (
+        1,
+        "yanlış yer ÖRNEĞİ — GitHub'ın yok saydığı konum anlatılıyor",
+    ),
+    (".github/README.md", "home.zip"): (1, _YAYIN_ZIP),
+    (".github/README.md", "vet.zip"): (1, _YAYIN_ZIP),
+    (".github/README.md", "research.zip"): (1, _YAYIN_ZIP),
+    (".github/README.md", "research-2.zip"): (1, _YAYIN_ZIP),
+    (".github/README.md", "base-app.zip"): (1, _TABAN_ZIP),
+    (".github/README.md", "base-deps.zip"): (2, _TABAN_ZIP),
+    (".github/README.md", "kabin_kalibrasyonu/alan_kalibrasyonu.json"): (
         1,
         "kurulumun VERİ KÖKÜNDE (makineye ait) — depoda değil",
     ),

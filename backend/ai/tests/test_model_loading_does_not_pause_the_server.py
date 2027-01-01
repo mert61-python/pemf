@@ -111,7 +111,7 @@ def test_releasing_the_model_frees_it_although_it_was_frozen(monkeypatch):
         model = _Cycle()
     gone = weakref.ref(model)
     monkeypatch.setattr(m, "_PREDICTOR_CACHE", {"cpn": model})
-    monkeypatch.setattr(m, "_ayiriciyi_bosalt", lambda torch: None)
+    monkeypatch.setattr("pemf_ai.model_thread.return_memory", lambda *_a: None)
     del model
     gc.collect()
     assert gone() is not None

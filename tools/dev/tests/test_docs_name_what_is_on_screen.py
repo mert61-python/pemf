@@ -49,13 +49,13 @@ def test_243_note_says_which_phone_and_where_it_is_not_shown(field, box, profile
     explanation = re.search(r"\((?:telefon|phone) = ([^)]*)\)", note).group(1)
     assert box in explanation and profile in explanation
     if field == "notes":
-        log = _read("CHANGELOG.md")
+        log = _read("docs/CHANGELOG.md")
         section = log[log.index("## launcher 2.4.3") : log.index("## launcher 2.4.2")]
         assert box in section and "veterinerin iletişim telefonu" in section
 
 
 def test_readme_describes_the_branches_without_a_commit_that_goes_stale():
-    readme = _read("README.md")
+    readme = _read(".github/README.md")
     section = readme[readme.index("## Depo düzeni") :].split("\n---\n", 1)[0]
     assert "`production-hardening`" in section and "`duzeltme/dalga-2`" in section
     assert not re.findall(r"`[0-9a-f]{7,40}`", section)

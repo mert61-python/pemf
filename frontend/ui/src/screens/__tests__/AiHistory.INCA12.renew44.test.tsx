@@ -9,6 +9,8 @@ jest.mock("@/services/apiClient", () => ({
   apiPost: jest.fn(async () => ({ status: "success" })),
   platformConfirm: jest.fn(async () => true),
 }));
+const mockToast = jest.fn();
+jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockToast(...a) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com" }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
@@ -32,4 +34,11 @@ it("KRİTİK INC-A-12: 'Yenile' ≥ 44 px (yükseklik ve genişlik tabanı), dik
   const once = mockApiGet.mock.calls.length;
   await act(async () => { fireEvent.press(d); });
   expect(mockApiGet.mock.calls.length).toBeGreaterThan(once);
+  // YE-6: liste aynı kalınca basıldığı anlaşılmıyordu; okunamazsa «güncellendi» denmez, nedenini liste yazar.
+  expect(mockToast.mock.calls).toEqual([["Güncellendi.", "success"]]);
+  mockApiGet.mockResolvedValue({ status: "error", data: [] });
+  await act(async () => { await new Promise((r) => setTimeout(r, 420)); }); // düğme 0,4 sn içindeki ikinci basışı saymaz
+  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.gecmis.yenileEtiketi"))); });
+  expect(mockApiGet.mock.calls.length).toBe(once + 2);
+  expect(mockToast).toHaveBeenCalledTimes(1);
 });

@@ -3,7 +3,7 @@
  * BG81 — istem dışı biten oturumda tutulan hasta formu: yalnız yazan hesabın o profildeki oturumunda, bir kez verilir. Ekran akışı
  * `src/__tests__/sessionEnd.BG81.formKept.test.tsx`'te; burada saklama kuralının kendisi ölçülür.
  */
-import { dropHeldForm, hasHeldForm, holdOpenForm, keepHeldFormFor, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
+import { dropHeldForm, hasHeldForm, holdFormOnLeave, holdOpenForm, keepHeldFormFor, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 
 const draft = (ad: string): PatientFormDraft => ({ identity: "a@x.com", key: {}, editingId: null, form: { name: ad }, baseline: {}, ageUnit: "yil", otherSpecies: false });
 const hold = (d: PatientFormDraft, account = "a@x.com") => {
@@ -58,4 +58,20 @@ it("KRİTİK SIRA: yeni ekran kaydolduktan SONRA kapanan eski ekran, yeni ekran�
   yeni();
   holdOpenForm("a@x.com"); // açık form kalmadı
   expect(hasHeldForm("a@x.com", "veterinarian")).toBe(false);
+});
+
+it.each([
+  ["6 aylık kayıt açıldı, dokunulmadı", { age: "6" }, "0.5", "ay", false],
+  ["ay 7 yapıldı", { age: "7" }, "0.5", "ay", true],
+  ["yaş silindi", { age: "" }, "0.5", "ay", true],
+  ["birim yıla çevrildi", { age: "6" }, "0.5", "yil", true],
+  ["yaşsız kayıtta yalnız birime basıldı", { age: "" }, "", "ay", false],
+  ["3 yaş, 36 ay diye yazıldı", { age: "36" }, "3", "ay", false],
+  ["3 yaş, dokunulmadı", { age: "3" }, "3", "yil", false],
+] as const)("KRİTİK YE-1: düzenlemede yalnız değişen form tutulur — %s", (_name, form, age, ageUnit, held) => {
+  keepHeldFormFor("a@x.com");
+  const release = registerOpenForm(() => ({ profile: "veterinarian", draft: { ...draft("Mia"), editingId: "h1", form: { name: "Mia", ...form }, baseline: { name: "Mia", age }, ageUnit } }));
+  holdFormOnLeave("a@x.com");
+  release();
+  expect(hasHeldForm("a@x.com", "veterinarian")).toBe(held);
 });

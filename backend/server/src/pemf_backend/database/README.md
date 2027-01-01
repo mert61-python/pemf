@@ -117,9 +117,9 @@ modülünde ise **satır yoksa alınmamıştır**. Sütun açıklamalarında da 
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|
-| `../../../../../infra/supabase/module_rights.sql` | On üç tablo · tek karar yeri `_member_access` (modül, analiz) ve `_may` (izin) · programın okuduğu `my_access()` · `team_*` («Ekibim»), `my_invites` / `invite_answer` (çağrı, 14 gün), `admin_*` (yalnız `platform_admins`) · SQL Editor için `panel_clinic_create`, `panel_module_open`, `panel_module_close`, `panel_rights`, `panel_platform_admin`, `panel_lock`. Her değişiklik ve her ret `module_grant_log`'a yazılır (yalnız eklenir; ad ve e-posta yazılmaz; bir kişinin bir saatte 200'den sonraki retleri yazılmaz) | Modül kilidi açılacaksa |
+| `../../../../../infra/supabase/module_rights.sql` | On üç tablo · tek karar yeri `_member_access` (modül, analiz) ve `_may` (izin) · programın okuduğu `my_access()` · `team_*` («Ekibim»), `my_invites` / `invite_answer` (çağrı: 14 gün, klinikte en çok 50 bekleyen; çağıranı kliniği artık yönetemeyen ya da çağrılanı hesabını silen çağrı silinir), `admin_*` (yalnız `platform_admins`) · SQL Editor için `panel_clinic_create`, `panel_module_open`, `panel_module_close`, `panel_rights`, `panel_platform_admin`, `panel_lock`. Her değişiklik ve her ret `module_grant_log`'a yazılır (yalnız eklenir; ad ve e-posta yazılmaz; bir kişinin bir saatte 200'den sonraki retleri yazılmaz) | Modül kilidi açılacaksa |
 | `../../../../../infra/supabase/module_rights_existing_users.sql` | BİR KEZ, satıştan önce: bugünkü her hesaba bir kişilik klinik kurar ve bütün modülleri süresiz açar; kilidi açmaz. Önce platform yöneticisi eklenmiş olmalı | Kilit açılmadan önce (`panel_lock(true)` bunsuz durur) |
-| `../../../../../infra/supabase/module_rights_revert.sql` | Geri alma: işlevleri ve tetikleri kaldırır; tablolar ve veri kalır | Yalnız geri dönüş gerekirse |
+| `../../../../../infra/supabase/module_rights_revert.sql` | Geri alma: işlevleri ve tetikleri (`auth.users`'taki dahil) kaldırır; tablolar ve veri kalır | Yalnız geri dönüş gerekirse |
 
 ## Şifreleme modeli (iki katman)
 1. **Tüm-DB SQLCipher** — `PEMF_ENCRYPT_AT_REST=1` ile; anahtar `<veri kökü>\pemf_secrets.json` → `auto.sqlcipher_key` (DPAPI `CRYPTPROTECT_LOCAL_MACHINE` — bu makineye bağlı; `sqlcipher_util.get_sqlcipher_key` → `security/secrets_manager`). Yedekler aynı anahtarla şifrelidir (A-13); makine dışında açmak için kurtarma kodu + `kurtarma-zarfi.enc` gerekir (`maintenance/backup_recovery.py`, [RUNBOOK](../../../../../docs/RUNBOOK.md) "Kurtarma kodu").
@@ -131,7 +131,7 @@ modülünde ise **satır yoksa alınmamıştır**. Sütun açıklamalarında da 
 - Gerçek DB dosyaları burada değil, app-data'dadır (`~/.pemf_gui` / `PEMF_DATA_DIR`, tipik `C:\ProgramData\PEMF_System\PEMF_GUI`).
 
 ---
-İlgili: [proje geneli](../../../../../README.md) · [servers/](../api/README.md) · [security/secrets_manager](../common/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)
+İlgili: [proje geneli](../../../../../.github/README.md) · [servers/](../api/README.md) · [security/secrets_manager](../common/README.md) · [mimari](../../../../../docs/ARCHITECTURE.md)
 
 ## ⚠️ Uygulama sırası GÜVENLİĞİ — `ON_ERROR_STOP` ŞART
 

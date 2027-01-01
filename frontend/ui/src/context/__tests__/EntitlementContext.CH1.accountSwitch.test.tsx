@@ -65,7 +65,7 @@ it("KRİTİK: A → B geçişte A'nın hakkı ANINDA düşer (B'nin okuması sü
   expect(u.getByTestId("tier").props.children).toBe("baslangic");
   expect(mockHeaders).toHaveBeenCalledWith(null);
   expect(mockBearer).toHaveBeenCalledWith(null);
-  expect(mockHeaders).not.toHaveBeenCalledWith("pro_plus", expect.anything());
+  expect(mockHeaders).not.toHaveBeenCalledWith("pro_plus");
 });
 
 it("KRİTİK SIRA (DA-38): ilk yanıt gelene dek 'hak bekleniyor'; yer tutucu plan hiçbir karede bilinen sayılmaz; yenilemede titremez", async () => {

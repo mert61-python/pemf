@@ -117,7 +117,7 @@ def _estop_beklemedi(o, sure: float) -> None:
 
 
 def _uyari_bildirimi(o, parca: str) -> list:
-    return [m for t, m in o.bildirimler if "Kilit dosyası yazılamadı" in m and parca in m]
+    return [m for t, m in o.bildirimler if m.startswith("⚠️ Kilit dosyası") and parca in m]
 
 
 def test_KRITIK_S1_salt_okunur_KURULU_dosya_Sifirla_yaniti_ve_bildirim_GERI_GELECEK_der(ortam):
@@ -131,9 +131,10 @@ def test_KRITIK_S1_salt_okunur_KURULU_dosya_Sifirla_yaniti_ve_bildirim_GERI_GELE
     assert md.get("yazilamadi") is True and "geri gelecek" in md.get("mesaj", ""), (
         f"Sıfırla yanıtı dosyanın YAZILAMADIĞINI ve yeniden başlatmada mandalın geri geleceğini söylemiyor: {r.json()}"
     )
-    assert str(o.dosya) in md.get("mesaj", ""), "Sıfırla yanıtı (kimlikli uç) dosya yolunu vermiyor"
+    assert md["mesaj"] == "Kilit dosyası yazılamadı — yeniden başlatmada kilit geri gelecek; dosya iznini düzeltin."
+    assert md["yol"] == str(o.dosya), "Sıfırla yanıtı (kimlikli uç) dosya yolunu teknik ayrıntı olarak vermiyor"
     assert _bekle(lambda: bool(_uyari_bildirimi(o, "geri gelecek"))), f"ekran bildirimi yok: {o.bildirimler}"
-    assert str(o.dosya) in _uyari_bildirimi(o, "geri gelecek")[0]
+    assert _uyari_bildirimi(o, "geri gelecek")[0] == "⚠️ " + md["mesaj"], "Y849: ekrandaki uyarıda dosya yolu yazmaz"
     o.olaylar.clear()
     sonuc, sure = _estop_olc(o)
     _estop_beklemedi(o, sure)
@@ -170,7 +171,7 @@ def test_KRITIK_S4_salt_okunur_bos_dosya_ESTOP_yaniti_ve_bildirim_KORUNMAYACAK_d
     sizan = [m for m in _metinler(sonuc) if str(o.veri) in m or _DOSYA in m]
     assert not sizan, f"auth-muaf E-stop yanıtı dosya YOLUNU sızdırıyor: {sizan}"
     assert _bekle(lambda: bool(_uyari_bildirimi(o, "KORUNMAYACAK"))), f"ekran bildirimi yok: {o.bildirimler}"
-    assert str(o.dosya) in _uyari_bildirimi(o, "KORUNMAYACAK")[0]
+    assert _DOSYA not in _uyari_bildirimi(o, "KORUNMAYACAK")[0]
 
 
 def test_KARSIT_S2_okunamayan_ama_YAZILABILIR_dosya_Sifirla_UYARMAZ(ortam, monkeypatch):
@@ -271,10 +272,15 @@ def test_KRITIK_asili_diskte_Sifirla_yaniti_TEMIZ_DEMEZ_mandal_yine_KALKAR(ortam
     assert asili.bekleyen >= 1, "aparat: yazım asılı diske ulaşmadı"
     assert r.status_code == 200 and o.mandal.mandalli_mi() is False, f"Y56: Sıfırla mandalı kaldırmalı: {r.text[:200]}"
     md = r.json().get("mandalDosyasi") or {}
-    assert md.get("yazilamadi") is True and "bitmedi" in md.get("mesaj", ""), (
+    assert md.get("yazilamadi") is True, (
         f"yazım 2 sn'de BİTMEDİ ama Sıfırla yanıtı dosyanın güncellendiğini varsayıyor: {md}"
     )
-    assert _bekle(lambda: bool(_uyari_bildirimi(o, "bitmedi"))), f"ekran bildirimi yok: {o.bildirimler}"
+    # YE-10: yazım sürüyor; «yazılamadı, dosya iznini düzeltin» yanlış neden ve yanlış çareydi.
+    assert md["mesaj"] == (
+        "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor. "
+        "Bitmeden program kapanırsa yeniden başlatmada kilit geri gelecek."
+    )
+    assert _bekle(lambda: _uyari_bildirimi(o, "") == ["⚠️ " + md["mesaj"]]), f"ekran bildirimi yok: {o.bildirimler}"
 
 
 def test_KRITIK_asili_diskte_tekrarli_Sifirla_ACIL_DURDURu_BEKLETMEZ(ortam, monkeypatch):

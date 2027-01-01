@@ -64,6 +64,8 @@ describe('kayıt satırı', () => {
     ['rol', { role: 'technician' }, null, 'Teknisyen → yok'],
     ['rol izni', { role: 'technician', allowed: false }, { role: 'technician', allowed: true }, 'Teknisyen, kapalı → Teknisyen, açık'],
     ['kişi izni kaldırıldı', { allowed: true }, { allowed: null }, 'açık → rolündeki'],
+    ['kişiye özel izinler', { role: 'technician', exceptions: { 'record.delete': false, yeni: true } }, null, 'Teknisyen, kişiye özel izinler: Kayıt silme: kapalı, yeni: açık → yok'],
+    ['özel izni yok', { role: 'technician', exceptions: {} }, null, 'Teknisyen → yok'],
     ['modül açıldı', null, { state: 'open', until: '2027-06-30' }, 'yok → açık, 30 Haziran 2027'],
     ['modül kapandı', { state: 'open', until: null }, { state: 'closed', until: null }, 'açık, süresiz → kapalı'],
     ['klinik durumu', { active: true }, { active: false }, 'Etkin → Kapalı'],

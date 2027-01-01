@@ -17,10 +17,11 @@ export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scen
   return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file!.header.conductivity) });
 }
 
-/** |E| neden seçilemiyor: dosya yok ya da alt bobinler SP-FT-180. Seçilebiliyorsa boş. */
-export function electricProblem(scene: Pick<Scene, 'electric' | 'torus'>): string {
+/** |E| neden seçilemiyor: alt bobinler SP-FT-180, dosya daha açılıyor ya da yok. Seçilebiliyorsa boş. */
+export function electricProblem(scene: Pick<Scene, 'electric' | 'fileComing' | 'torus'>): string {
   if (scene.electric) return '';
-  return scene.torus ? t('source.noElectricTorus') : t('source.noElectricFile');
+  if (scene.torus) return t('source.noElectricTorus');
+  return scene.fileComing ? t('source.electricComing') : t('source.noElectricFile');
 }
 
 export function installFieldPanel(scene: Scene): () => void {
@@ -47,7 +48,9 @@ export function installFieldPanel(scene: Scene): () => void {
   const source = build('p', { id: 'field-source', className: 'muted' });
   source.setAttribute('role', 'status');
   const why = build('p', { id: 'field-why', className: 'muted' });
-  el('scene-summary').before(build('div', { id: 'field-panel', className: 'field-panel' }, tabs, frequencyRow, source, why));
+  // Kaynağın tamamı kapalı bölümdedir; kabinde ölçülmemiş bobin varken nedeni açıkta yazar.
+  const ideal = build('p', { id: 'field-ideal', className: 'muted' });
+  el('scene-summary').before(build('div', { id: 'field-panel', className: 'field-panel' }, tabs, frequencyRow, source, why, ideal));
   const caption = el('scene-summary').querySelector('caption') as HTMLElement, captionB = caption.textContent;
   frequencyInput.addEventListener('input', () => {
     if (scene.quantity === 'E' && !scene.live) renderCat();
@@ -58,6 +61,7 @@ export function installFieldPanel(scene: Scene): () => void {
     for (const [name, choice] of Object.entries(choices)) choice.setAttribute('aria-pressed', String(name === scene.quantity));
     choices.E.disabled = problem !== '';
     why.textContent = problem;
+    ideal.textContent = scene.torus ? t('source.adjustedTorus') : '';
     source.textContent = sourceText(scene, format);
     caption.textContent = scene.quantity === 'E' ? t('quantity.captionE') : captionB;
     frequencyRow.hidden = scene.quantity !== 'E' || scene.live !== null;

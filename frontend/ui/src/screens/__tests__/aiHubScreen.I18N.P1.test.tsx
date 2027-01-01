@@ -1,17 +1,16 @@
 // Author: mertaygn, cglrgrkn
 /**
  * I18N-P1 · AI Hub (AiHubScreen) iki dilde: her modülün ekran metni TR ve EN HARFİ HARFİNE; AI geçmişine giden kayıt dilden bağımsız.
- * Bölüm 1: modül listesi (ad / açıklama), karşılama, erişim etiketleri, araştırma eklentisi kapısı, semptom listesi.
+ * Bölüm 1: modül listesi (ad / açıklama), karşılama, erişim etiketleri, semptom listesi.
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
-let mockResearch = true;
 let mockFetchCevap: unknown = null;
 let mockCompact: boolean | null = null; // null = gerçek kanca; true / false = düzen zorlanır
 let mockHastaNo = 0; // her testte YENİ hasta kimliği → modül önbelleği (resetAiCachesForOwner) temizlenir
 const mockApiPost = jest.fn(async (..._a: unknown[]): Promise<unknown> => null);
 const mockShowToast = jest.fn();
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async (yol: string) => (yol === "/system/info" ? { moduleLockEnforced: true } : null)), // DS-11: kilidi uygulayan sunucu
+  apiGet: jest.fn(async () => null),
   apiPost: (...a: unknown[]) => mockApiPost(...a),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -28,7 +27,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 // UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsAutonomous.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
 jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
-jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
+jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ realtime: false }) }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaNo, name: "Test Hasta" } }),
 }));
@@ -79,7 +78,6 @@ const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o
 
 beforeEach(() => {
   mockMode = "veterinarian";
-  mockResearch = true;
   mockHastaNo += 1;
   mockCompact = null;
   mockFetchCevap = null;
@@ -129,21 +127,6 @@ describe("bölüm 1 — modül listesi ve karşılama", () => {
     expect(u.getByText("3D organ localization (10 organs)")).toBeTruthy();
     fireEvent.press(u.getByRole("button", { name: "Facial Pain (FGS)" }));
     expect(u.getByTestId("modul-geri").props.accessibilityLabel).toBe("Facial Pain (FGS) — back to the module list");
-  });
-
-  it("araştırma modu, eklenti yok: kapı etiketi ve rozet iki dilde (TR bayt bayt aynı)", async () => {
-    mockMode = "researcher";
-    mockResearch = false;
-    const tr = render(<AiHubScreen />);
-    expect(await tr.findByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
-    expect(tr.getAllByText("Kilitli").length).toBeGreaterThan(0); // UX-049
-    expect(tr.getAllByLabelText("Araştırma eklentisi gerekli").length).toBeGreaterThan(0);
-    tr.unmount();
-    await enYap();
-    const en = render(<AiHubScreen />);
-    expect(await en.findByLabelText("Tumor Phantom — research add-on required")).toBeTruthy();
-    expect(en.getAllByText("Locked").length).toBeGreaterThan(0);
-    expect(en.getAllByLabelText("Research add-on required").length).toBeGreaterThan(0);
   });
 });
 

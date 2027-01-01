@@ -219,3 +219,23 @@ it("KARŞIT: hayvan seçiliyken ve klinik profilinde tanıtım kartları YOK", a
   const v = await ciz();
   expect(v.queryByTestId("ev-sahibi-tanitim")).toBeNull();
 });
+
+describe("YE-5: hayvan listesi bir kez çizilir", () => {
+  const lists = (u: Awaited<ReturnType<typeof ciz>>) => u.queryAllByLabelText(T("hasta.kapi.secEtiketi", { name: "Mia" })).length;
+
+  it.each([
+    ["pet_owner", (u: Awaited<ReturnType<typeof ciz>>) => within(u.getByTestId("tanitim-yuz")).getByLabelText(T("ai.hayvanSahibi.yuzBaslik")), "hasta.sozluk.sahip.secKisa"],
+    ["veterinarian", (u: Awaited<ReturnType<typeof ciz>>) => u.getAllByLabelText(/^Hastalık/)[0], "hasta.sozluk.klinik.secKisa"],
+  ] as const)("KRİTİK: %s — kapının listesi açıkken modüle basınca ve modül açıkken tek liste; kapının «seçin» düğmesi yok, kapanınca döner", async (profile, module, choose) => {
+    mockKip = profile;
+    const u = await ciz();
+    const gate = () => u.queryAllByText(T(choose)).length;
+    const before = gate();
+    await bas(u.getByLabelText(T(choose)));
+    expect(lists(u)).toBe(1);
+    await bas(module(u));
+    expect([lists(u), u.queryAllByLabelText(T(choose)).length]).toEqual([1, 0]);
+    await bas(u.getAllByLabelText(T("ortak.kapat"))[0]);
+    expect([lists(u), gate()]).toEqual([0, before]); // kapının eski listesi kendiliğinden geri açılmaz
+  });
+});

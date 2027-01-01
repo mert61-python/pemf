@@ -9,7 +9,7 @@ import { AppError, createChannel } from "../src/channel";
 import { filePayload, linkId } from "../src/downloads";
 import { bytes, elmerView, jobFrom, pollEvery, studioApi } from "../src/elmer";
 import { t, translate } from "../src/i18n";
-import { turnsScene } from "../src/phone";
+import { turnsScene } from "../src/frame";
 import { installShims, localizedNumberFormat, MemoryStorage, studioFetch, workerSource } from "../src/shims";
 
 type Sent = { data: string; target?: string };

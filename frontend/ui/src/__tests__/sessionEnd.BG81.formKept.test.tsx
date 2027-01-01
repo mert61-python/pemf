@@ -56,7 +56,10 @@ jest.mock("react", () => {
 });
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
-jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: () => null }));
+let mockAddFromHome: () => void = () => {};
+jest.mock("@/screens/DashboardScreen", () => ({
+  DashboardScreen: () => { mockAddFromHome = require("@/hooks/useOpenNewRecord").useOpenNewRecord(true); return null; },
+}));
 jest.mock("@/screens/AiHubScreen", () => ({ AiHubScreen: () => null }));
 jest.mock("@/hooks/useSessionEndNotice", () => ({ useSessionEndNotice: () => {} }));
 jest.mock("@/hooks/useNoticeTap", () => ({ useNoticeTap: () => {} }));
@@ -240,4 +243,64 @@ it("kayıtlı oturum açılışta reddedilirse de neden yazar; ileti iki dilde",
   await olay("SIGNED_IN", oturum("a@x.com"));
   await act(async () => { await mockSignOut(); });
   expect(u.getByTestId(NEDEN)).toBeTruthy();
+});
+
+describe("YE-1: menüden başka bölüme geçince", () => {
+  const go = (route: string) => act(async () => { mockGit(route); });
+
+  it("KRİTİK SIRA: yarım form dönünce olduğu gibi açılır, bir kez; kaydedilince ya da boşsa geri gelmez", async () => {
+    const u = await kur();
+    await yarimForm(u);
+    await go("dashboard");
+    expect(kutu(u)).toBeUndefined();
+    await go("patients");
+    expect(form(u)).toEqual(["Mia", "Ayşe"]);
+    await kaydet(u);
+    expect(mockPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ id: "h1", owner: "Ayşe" }), expect.anything(), expect.anything());
+    await go("dashboard");
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+    await act(async () => void fireEvent.press(u.getByText("Yeni Hasta Kayıt"))); // açıldı, hiçbir şey yazılmadı
+    expect(kutu(u)).toBe("");
+    await go("dashboard");
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
+
+  it("KRİTİK: başka ekrandan «Hasta ekle» → kaydedince o ekrana dönülür; kaydedilen form Hastalar'da yeniden açılmaz", async () => {
+    mockPost.mockResolvedValue({ status: "success", id: "h2" });
+    const u = await kur();
+    await gir(u);
+    await act(async () => { mockAddFromHome(); });
+    act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.adEtiketi")), "Boncuk"));
+    await bas(u, "hasta-tur-kedi");
+    await act(async () => void fireEvent.press(u.getByText(T("ayarlar.kaydet"))));
+    expect([mockPost.mock.calls.length, mockRota]).toEqual([1, "dashboard"]);
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
+
+  it("KRİTİK SIRA: yarım DÜZENLEME varken başka ekrandan «Hasta ekle» boş yeni form açar; düzenleme kaybolmaz, sonraki gelişte açılır", async () => {
+    mockPost.mockResolvedValue({ status: "success", id: "h2" });
+    const u = await kur();
+    await yarimForm(u);
+    await go("dashboard");
+    await act(async () => { mockAddFromHome(); });
+    expect(kutu(u)).toBe("");
+    act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.adEtiketi")), "Boncuk"));
+    await bas(u, "hasta-tur-kedi");
+    await act(async () => void fireEvent.press(u.getByText(T("ayarlar.kaydet"))));
+    expect(mockPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Boncuk" }), expect.anything(), expect.anything());
+    await go("patients");
+    expect(form(u)).toEqual(["Mia", "Ayşe"]);
+  });
+
+  it("KRİTİK: form ekrandayken bilerek çıkılırsa saklanmaz; aynı hesap yeniden girince boş", async () => {
+    const u = await kur();
+    await yarimForm(u);
+    await act(async () => { await mockCikis(); });
+    await gir(u);
+    await go("patients");
+    expect(kutu(u)).toBeUndefined();
+  });
 });

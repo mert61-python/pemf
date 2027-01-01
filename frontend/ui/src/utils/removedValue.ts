@@ -4,6 +4,7 @@
  * sorusuna ve dosya adına çıkmaz: kişi ne olduğunu okur. Kayıttaki değer değişmez.
  */
 import type { TFunction } from "i18next";
+import { translateReactions } from "@/utils/sessionReaction";
 
 const MARKS = ["[REDACTED]", "[ANONIM]"];
 type Value = string | null | undefined;
@@ -16,5 +17,5 @@ export const valueOr = (value: Value, fallback: string): string => (value && !is
 /** Hastanın, örneğin ya da operatörün adı; bilinmiyorsa "". */
 export const nameText = (t: TFunction, value: Value): string => (isRemoved(value) ? t("hasta.kart.adSilindi") : (value ?? "").trim());
 
-/** Seansın notu; yoksa "". */
-export const noteText = (t: TFunction, value: Value): string => (isRemoved(value) ? t("hasta.gozlem.notSilindi") : (value ?? "").trim());
+/** Seansın notu, hasta tepkisi etkin dilde; yoksa "". */
+export const noteText = (t: TFunction, value: Value): string => (isRemoved(value) ? t("hasta.gozlem.notSilindi") : translateReactions(t, (value ?? "").trim()));

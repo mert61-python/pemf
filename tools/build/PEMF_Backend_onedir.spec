@@ -57,7 +57,7 @@ _uretilen_eksik = _ps.uretilen_eksikler(project_path)
 if _uretilen_eksik:
     print(f"[UYARI] C0: URETILEN girdi yok -> bu derleme YAYINLANAMAZ (paket yol tabani KIRMIZI verir): {_uretilen_eksik}")
 
-version_file = os.path.join(project_path, 'VERSION')
+version_file = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.SURUM_DOSYASI])
 app_version = open(version_file, encoding='utf-8').read().strip() if os.path.exists(version_file) else '0.0.0'
 
 print("=" * 80)
@@ -241,7 +241,7 @@ datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 
 # Dağıtım profilleri (infra/deploy/device.env, infra/deploy/server.env) → setup_services.ps1 -Mode okur
 deploy_dir = os.path.join(project_path, 'infra', 'deploy')
-datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/deploy`)
+# C0: zorunlu (APP kökü `_internal/deploy`); dosyaları aşağıda, filter_bloat'tan SONRA eklenir (oradaki `.md` süzgeci README'yi atardı)
 
 # Y809 (2.4.5): kart yazılımı uyum kuralı + önerilen imaj → `_internal/board_firmware` (APP kökü; `update/firmware_manager.paket_kurali`).
 # C0: ikisi de zorunlu. Kural ↔ imaj (SHA) kapısı: tools/build/tests/test_board_firmware_in_app_layer_Y809.py
@@ -278,10 +278,10 @@ if os.path.exists(frontend_dir):
 # düşüyordu ve bu değer exe kanalının latest.json'ıyla (1.9.x) KARŞILAŞTIRILIYORDU. İki dosya da
 # bundle edilir; okuma sırası backend/server/src/pemf_backend/update/update_manager.py::_version_paths()'te VERSION önceliklidir.
 # C0: ikisi de zorunlu (başlatıcı `install::kurulu_surum` → `_internal/VERSION`).
-ver_txt = os.path.join(project_path, _ps.PY.SURUM_DOSYASI)
+ver_txt = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.SURUM_DOSYASI])
 datas.append((ver_txt, '.'))
 
-ver_json = os.path.join(project_path, _ps.PY.FRONTEND_SURUM_DOSYASI)
+ver_json = _ps.kaynak(project_path, _ps.PY.KAYNAK_DOSYASI[_ps.PY.FRONTEND_SURUM_DOSYASI])
 datas.append((ver_json, '.'))
 
 # I18N-0 (Y157): sunucu çeviri katalogları — `common/translate.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA
@@ -465,6 +465,8 @@ def filter_bloat(items):
 
 datas = filter_bloat(datas)
 binaries = filter_bloat(binaries)
+# Y840: `.env.example` aynı klasörde duran geliştirici örneğidir, pakete girmez; ötekiler README ile birlikte bugünkü gibi girer
+datas += [(os.path.join(deploy_dir, ad), _ps.PY.DEPLOY) for ad in sorted(os.listdir(deploy_dir)) if ad != '.env.example']
 print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---

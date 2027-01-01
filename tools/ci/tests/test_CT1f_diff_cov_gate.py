@@ -153,7 +153,11 @@ def test_CRITICAL_released_commit_record_is_real():
     kayit = json.loads((KOK / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))["yayindaki_uc"]
     assert fk.yayindaki_uc() == kayit["sha"]
     assert fk.birlesme_tabani(kayit["sha"]) == kayit["sha"], "kayıt HEAD'in atası değil"
-    assert json.loads(_g(KOK, "show", f"{kayit['sha']}:versions.json"))["backend"] == kayit["surum"]
+    # Yayındaki commit hangi yerleşimdeyse oradan (sürüm dosyaları 2.4.5'te kökten tools/version/ altına geçti, Y840)
+    (yer,) = [
+        s for s in _g(KOK, "ls-tree", "-r", "--name-only", kayit["sha"]).splitlines() if s.endswith("versions.json")
+    ]
+    assert json.loads(_g(KOK, "show", f"{kayit['sha']}:{yer}"))["backend"] == kayit["surum"]
 
 
 def test_silinen_dosya_ve_calisma_agaci_degisikligi(depo, capsys):

@@ -36,9 +36,9 @@ import hashlib
 import json
 import math
 import os
-import tempfile
 import threading
 import time
+import uuid
 from pathlib import Path
 
 import cv2
@@ -857,9 +857,10 @@ def butunluk(d: dict) -> str:
 
 def _atomik_yaz(yol: Path, veri: bytes) -> None:
     yol.parent.mkdir(parents=True, exist_ok=True)
-    fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
+    # `mkstemp(dir=…)` DEĞİL: yazma izni olmayan klasörde Windows'ta sonsuza dek yeniden dener (`pemf_backend.common.temp_files`).
+    gecici = str(yol.parent / f"{uuid.uuid4().hex}.tmp")
     try:
-        with os.fdopen(fd, "wb") as f:
+        with open(gecici, "xb") as f:
             f.write(veri)
             f.flush()
             os.fsync(f.fileno())

@@ -63,8 +63,11 @@ Klinikleri, modülleri, analizleri, kişileri ve rolleri yönetir; son değişik
 
 - **Yalnız sistem yöneticisi görür.** Öteki herkes, girişsiz kişi ve SQL canlıya alınmadan önce herkes olağan «Sayfa bulunamadı»yı görür. Adres menüde ve
   `sitemap.xml`'de yoktur, `BILINEN_YOLLAR`'a eklenmez: başlığı ve `noindex` etiketi bilinmeyen adresinkiyle aynıdır. Asıl denetim sunucudadır: her çağrıda yetkiye yeniden bakar.
+- Sayfanın kodu ve yazıları ayrı dosyadır, siteyi gezen indirmez (ölçen: `src/__tests__/admin-not-in-main-file.test.ts`). Bu yüzden `admin.*` anahtarını kullanan
+  modül `i18n`'i `src/i18n/adminResources.ts`'ten alır. Adresin kendisi (`/admin`) ana dosyada okunabilir; gizli sayılmaz.
 - İlk yönetici SQL Editor'den eklenir: `select panel_platform_admin('<e-posta>');`
 - Ekranda yalnız sunucudan okunan değer durur; değişiklikten sonra yeniden okunur ve sonuç sunucunun yanıtından yazılır. Yeni düğme `panel.run(...)` ile çağırır.
+- Birden çok kişiyi etkileyen değişiklik (kliniği ya da modülü kapatma, kişiyi çıkarma, rolün izni) önce sorar: `ConfirmButton` / `ConfirmBox`.
 - Analiz ve modül listesinde `null` = tamamı (sonradan eklenenler de), `[]` = hiçbiri. İkisi ayrı düğmedir.
 - SQL'e yeni bir işlev, ret kodu ya da kayıt işlemi eklenirse sayfada karşılığı istenir (`frontend/web/tests/test_admin_page_sql_contract.py`).
 

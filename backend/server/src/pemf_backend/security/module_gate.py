@@ -8,7 +8,7 @@ KİLİT KAPALI DOĞAR (`KIP`): kapı ilk satırda döner; hak okunmaz, ağa çı
 PDF / CSV ve yedek bu kapıya GİRMEZ. Bobin sürenlerde `estop_latch.baslatma_engeli`nden SONRA gelir.
 ⚠️ YANLIŞ KİLİTLEMEK YANLIŞ AÇMAKTAN KÖTÜDÜR: kapı ya da hak kaynağı istisna atarsa istek geçer, günlüğe yazılır.
 
-SIRA: 1 kimsin (401) · 2 kliniğin etkin mi (403) · 3 iznin var mı (403) · 4 modül açık mı (402) · 5 kayıt senin mi (404, ucun kendi işi) ·
+SIRA: 1 kimsin (401) · 2 kliniğin etkin mi (403; herkese açık modülde sorulmaz) · 3 iznin var mı (403) · 4 modül açık mı (402) · 5 kayıt senin mi (404, ucun kendi işi) ·
 6 parça açık mı (402). Hakkın nereden geldiğini kapı bilmez: `access_store.snapshot`."""
 
 from __future__ import annotations
@@ -145,7 +145,8 @@ def decide(
     """TEK KARAR İŞLEVİ (saf). None = geçebilir.
 
     İzin yalnız klinik üyesinde sorulur. Kliniği olmayan kişinin (ev sahibi) rolü yoktur: kendi hastasını kaydeder, herkese açık modülü
-    kullanır, ötekilerde neden "klinikte yok"tur. Hakkı hiç okunamamış kişide de izin sorulmaz; modülde neden `unknown`."""
+    kullanır, ötekilerde neden "klinikte yok"tur. Hakkı hiç okunamamış kişide de izin sorulmaz; modülde neden `unknown`. Kapatılmış kliniğin
+    çalışanı herkese açık modülde girişsiz kişi gibidir: çıkış yapınca başlatabildiği seansı girişliyken de başlatır."""
 
     def no(status: int, code: str, reason: str | None = None, until=None, read_only=None) -> Denial:
         return Denial(status, code, reason, module, part, permission, until, read_only)
@@ -160,7 +161,7 @@ def decide(
         return None if free or module is None else no(402, "module_not_licensed", "unknown")
     clinic = access.get("clinic")
     if clinic and clinic.get("active") is False:
-        return no(403, "clinic_inactive")
+        return None if free else no(403, "clinic_inactive")
     if permission and clinic and permission not in (access.get("permissions") or []):
         return no(403, "forbidden")
     if free or module is None:

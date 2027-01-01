@@ -12,7 +12,7 @@ from pathlib import Path
 from pemf_testkit import gitleaks_binary, kok
 
 _KOK = kok()
-_CONFIG = _KOK / ".gitleaks.toml"
+_CONFIG = _KOK / "tools/ci/gitleaks/.gitleaks.toml"
 
 
 def _bulgu_sayisi(tmp_path: Path, icerik: str) -> int:

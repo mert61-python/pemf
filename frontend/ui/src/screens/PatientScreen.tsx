@@ -20,9 +20,10 @@ import { useSidePanel } from "@/hooks/useSidePanel";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { ageLabel, ageYears, yearsFromMonths } from "@/utils/ageRecord";
 import { decimalText } from "@/utils/driveInputs";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
-import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
+import { dropHeldForm, holdFormOnLeave, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 import type { Patient, RouteKey } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
@@ -50,6 +51,7 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { splitBySearch } from "@/utils/searchTier";
+import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
@@ -84,23 +86,22 @@ export function kiloMetni(kilo: string | undefined): string {
   return i18n.t("hasta.kart.kiloDeger", { kilo: Number.isFinite(n) ? ondalik(n) : kilo });
 }
 
-/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); sayı değilse (eski kayıt) aynen. */
+/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); okunamayan eski kayıt aynen. */
 export function yasMetni(yas: string | undefined): string {
-  if (!yas) return "";
-  const n = Number(String(yas).replace(",", "."));
-  if (!Number.isFinite(n) || n < 0) return yas;
-  if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
-  return i18n.t("hasta.kart.yasYil", { count: n, n: ondalik(n) });
+  return ageLabel(i18n.t, yas, ondalik);
 }
 
 /** INC-E-25 (2) (E-G5H-2 / PUI-5): düzenleme formu kayıtlı yaşı KARTLA AYNI birimde açar — 1 yıldan küçük ve ay karşılığı BİREBİR geri
  *  dönen değer (`0.33` ↔ 4 ay) "4 + ay"; dönmeyen eski değer (ör. 0.4) ve 1 yaş üstü YIL kalır (kaydetmede sessizce yuvarlanmasın).
- *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu. */
+ *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu.
+ *  Birimiyle yazılmış eski kayıt ("2 yıl") sayısıyla açılır: kutunun yanında birim zaten yazar, metin "yaş aralığı" hatasıyla kaydı kilitliyordu. */
 export function kayitliYasFormu(yas: string): { deger: string; birim: AgeUnit } {
-  const n = Number(String(yas).replace(",", "."));
-  if (!yas || !Number.isFinite(n) || n <= 0 || n >= 1) return { deger: yas, birim: "yil" };
+  const n = ageYears(yas);
+  if (n === null) return { deger: yas, birim: "yil" };
+  const deger = Number.isFinite(Number(yas.replace(",", "."))) ? yas : String(n);
+  if (n <= 0 || n >= 1) return { deger, birim: "yil" };
   const ay = Math.round(n * 12);
-  return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger: yas, birim: "yil" };
+  return ay >= 1 && yearsFromMonths(ay) === n ? { deger: String(ay), birim: "ay" } : { deger, birim: "yil" };
 }
 
 /** Bu en ve üstünde listede bilgi sütunları (Sahip · Kilo · Yaş) durur; altında satır ad + türden ibarettir, bilgiler hastanın sayfasında. */
@@ -159,11 +160,16 @@ export function PatientScreen() {
   const lockDraft = useRef<PatientFormDraft | null>(null);
   const returnTo = useRef<{ key: object; route: RouteKey } | null>(null);
   const listTaps = useTapGuard();
+  const account = useRef(session?.email);
+  account.current = session?.email;
   useEffect(() => {
     const route = yeniKayitDonusu?.();
     if (route) returnTo.current = { key: formKey.current, route };
     yeniKayitIste?.(false);
-    return () => { formKey.current = {}; };
+    return () => {
+      holdFormOnLeave(account.current); // YE-1: açık form okuyucusu bu etkiden SONRA kayıtlıdır, sökülürken hâlâ yerindedir
+      formKey.current = {};
+    };
     // Yalnız açılışta: istek tek kullanımlık.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -263,14 +269,19 @@ export function PatientScreen() {
     setIsAdding(true);
   };
   // BG81: oturum istem dışı biterse o ANKİ form okunur (tanıtımın örnek formu değil).
-  useEffect(() => registerOpenForm(() => {
-    const draft = tanitimDeposu.durum().acik ? null : openForm() ?? lockDraft.current;
-    return draft && { profile: userMode, draft };
-  }));
+  useEffect(() => {
+    const drawn = formKey.current;
+    return registerOpenForm(() => {
+      // Kaydedilip kapanan form, ekran yeniden çizilmeden sökülürse açık sayılmaz.
+      const draft = tanitimDeposu.durum().acik ? null : (formKey.current === drawn ? openForm() : null) ?? lockDraft.current;
+      return draft && { profile: userMode, draft };
+    });
+  });
   useEffect(() => {
     // Oturum bitince yarım kalan form: yazanın kimliği gelince açılır (operatörlü cihazda PIN'den sonra; aşağıdaki kimlik etkisi).
     const back = takeHeldForm(session?.email, userMode);
-    if (back?.identity === myEmail) openDraft(back);
+    // «Yeni kayıt» istenerek gelindiyse yarım DÜZENLEME öne geçmez, sırasını bekler.
+    if (back?.identity === myEmail && !(isAdding && back.editingId)) openDraft(back);
     else lockDraft.current = back;
     // Yalnız açılışta: tutulan form bir kez verilir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -328,7 +339,7 @@ export function PatientScreen() {
     // Validasyon — TR ondalık virgülünü kabul et (3,5 → 3.5).
     const ageN = Number(String(form.age).replace(",", "."));
     // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
-    const yasYil = yasBirimi === "ay" ? Math.round((ageN / 12) * 100) / 100 : ageN;
+    const yasYil = yasBirimi === "ay" ? yearsFromMonths(ageN) : ageN;
     const weightN = Number(String(form.weight).replace(",", "."));
     // INC-E-25 (4) (E-G5H-R1): denetim yalnız formda ÇİZİLEN alanlar için — araştırma ÖRNEK formu yaş / kilo / e-posta göstermez; kayıtlı
     // değeri geçersiz eski örnek ("2 yaş") ekranda olmayan bir kutu yüzünden hiç düzenlenemiyordu (değişmeyen gizli alan zaten gönderilmez).
@@ -414,19 +425,19 @@ export function PatientScreen() {
       name: p.name || "",
       species: p.species || "",
       breed: p.breed || "",
-      age: p.age || "",
-      weight: p.weight || "",
+      age: String(p.age || ""), // eski önbellekte sayı olabilir
+      weight: String(p.weight || ""),
       owner: p.owner || "",
       vet_contact: p.vet_contact || "",
       owner_email: p.owner_email || ""
     };
-    // INC-E-25 (2): yaş kartla aynı birimde (ay kipinde baseline HAM kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
+    // INC-E-25 (2): yaş kartla aynı birimde (ay kipinde karşılaştırma yıl karşılığıyla yapılır; değişmeyen yaş gitmez, eski "6 ay" metni kayıtta kalır).
     const yasFormu = kayitliYasFormu(loaded.age);
     // 2.4.5 #5: kutuda ondalık ayracı dilinki ("4,2"); karşılaştırma aynı yazımla yapılır → dokunulmayan yaş / kilo gönderilmez.
     const shown = { ...loaded, age: decimalText(yasFormu.deger), weight: decimalText(loaded.weight) };
     formKey.current = {};
     setForm(shown);
-    setEditBaseline({ ...shown, age: yasFormu.birim === "ay" ? loaded.age : shown.age });  // orijinal snapshot → kaydetmede diff için
+    setEditBaseline({ ...shown, age: yasFormu.birim === "ay" ? String(ageYears(loaded.age)) : shown.age });  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
     setDigerAlan(null);
     setHatalar({});
@@ -445,17 +456,17 @@ export function PatientScreen() {
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
     if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
-    // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
-    // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
-    const hata = { durum: 0, detay: "" };
+    // ⚠️ Y108 (S-B.5): 404 → bilgi + liste yenilenir (seans kartıyla aynı — D2.43). Sunucu «kayıt yok» ile «size ait değil»i ayırmaz, cümle
+    // onundur. Diğer hatalarda sunucunun gerekçesi (428 kimlik, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
+    const hata = { yok: false, detay: "" };
     const res = await apiPost<{ status: string }>(`/patients/${id}/delete`, {}, { status: "error" },
-      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
+      { silent: true, onHttpError: (_durum, detay, _govde, error) => { hata.yok = error.kind === "notFound"; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
       showToast(deletion.done, "success");
       dropDeleted([id]);
       loadPatients();
-    } else if (hata.durum === 404) {
-      showToast(deletion.alreadyDeleted, "info"); // Y108: sunucu 404 (başka cihazda / sekmede silinmiş) → bilgi; liste yenilenir
+    } else if (hata.yok) {
+      showToast(hata.detay, "info"); // Y108: başka cihazda / sekmede silinmiş olabilir → bilgi; liste yenilenir
       dropDeleted([id]);
       loadPatients();
     } else {
@@ -698,6 +709,8 @@ export function PatientScreen() {
 
   const secimiAc = () => { setAcikHasta(null); secim.secimModunuDegistir(); };
   const formuAc = () => setIsAdding(true);
+  const lockOf = useLock();
+  const yazmaKilidi = lockOf({ permission: "patient.write" });
   const kucuk = contentWidth < TOOLBAR_COMPACT;
   const yanTelefon = useLandscapeList();
   /** Kayıt hiç yok: araç satırında ekleme düğmesi durmaz, boş ekranın tek düğmesi odur (UX-079, s. 167). */
@@ -838,7 +851,7 @@ export function PatientScreen() {
                   eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
                   SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
               {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
-                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} />
+                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} locked={lockOf({ permission: "record.delete" })} />
               )}
             </SelectBar>
           ) : (
@@ -869,7 +882,7 @@ export function PatientScreen() {
               actions={
                 <>
                   {listeDolu ? <ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={secimiAc} disabled={isAdding} /> : null}
-                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} />}
+                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} />}
                 </>
               }
             />
@@ -896,7 +909,7 @@ export function PatientScreen() {
                 icon={<PawPrint />}
                 title={!myEmail ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor) : search ? t("hasta.liste.aramaBos") : SK.bosListe}
                 text={kayitYok && !search ? (evSahibi ? t("hasta.liste.bosIpucuSahip") : arastirmaProfili ? t("hasta.liste.bosIpucuArastirma") : t("hasta.liste.bosIpucu")) : undefined}
-                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} /> : undefined}
+                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} locked={yazmaKilidi} /> : undefined}
               />
             ) : yarilar ? (
               <View style={s.halves} testID="hasta-iki-sutun">
@@ -922,7 +935,7 @@ export function PatientScreen() {
                 block
               />
             )}
-            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} block /> : null}
+            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} locked={yazmaKilidi} block /> : null}
           </View>
           {suzulmus ? null : sayac}
           {arastirmaProfili && listeDolu ? <Notice icon={<Lightbulb />} text={t("hasta.liste.ornekIpucu")} /> : null}

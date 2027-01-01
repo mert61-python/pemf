@@ -2023,7 +2023,7 @@
    "anahtar": "ai.pro.model.petriDozOnaylanamaz",
    "tur": "seans",
    "kaynak": "frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx",
-   "aciklama": "Y422 · Y805: cihaz petri dozunu bilerek kapattı (PEMF_ARASTIRMA_AIPRO=0), fantom açık"
+   "aciklama": "Y422 · Y805: cihaz petri dozunu bilerek kapattı (PEMF_PETRI_AIPRO_SURUS=0), fantom açık"
   },
   {
    "yuzey": "arayuz",
@@ -3266,7 +3266,14 @@
   },
   {
    "yuzey": "sunucu",
-   "anahtar": "estop.yazimBitmedi",
+   "anahtar": "estop.yazimSuruyor",
+   "tur": "estop",
+   "kaynak": "backend/server/src/pemf_backend/device/estop_latch.py",
+   "aciklama": "mandal yazımı 2 sn'de bitmedi"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "estop.yazimSuruyorSonuc",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/device/estop_latch.py",
    "aciklama": "mandal yazımı 2 sn'de bitmedi"

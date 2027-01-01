@@ -40,11 +40,11 @@ def _h(b: bytes) -> str:
 def _kucuk_kok(tmp_path: Path) -> Path:
     """Kendi küçük kilitleri olan sahte depo: a-1.0 (tekerlek) + b-2.0 (kaynak paket)."""
     k = tmp_path / "depo"
-    (k / "tools" / "python").mkdir(parents=True)
-    (k / "tools/python/requirements-lock.txt").write_text(f"a==1.0 --hash=sha256:{_h(b'A10')}\n", encoding="utf-8")
-    (k / "tools/python/requirements-test.txt").write_text(f"b==2.0 --hash=sha256:{_h(b'B20')}\n", encoding="utf-8")
-    (k / "tools/python/requirements-dev.txt").write_text("", encoding="utf-8")
-    (k / "tools/python/requirements-build.txt").write_text("", encoding="utf-8")
+    (k / "tools" / "python" / "lock").mkdir(parents=True)
+    (k / "tools/python/lock/runtime.txt").write_text(f"a==1.0 --hash=sha256:{_h(b'A10')}\n", encoding="utf-8")
+    (k / "tools/python/lock/test.txt").write_text(f"b==2.0 --hash=sha256:{_h(b'B20')}\n", encoding="utf-8")
+    (k / "tools/python/lock/dev.txt").write_text("", encoding="utf-8")
+    (k / "tools/python/lock/build.txt").write_text("", encoding="utf-8")
     s = {"python": "3.10.2"}
     for alan, ad, icerik in (
         ("gomulu_zip", "python-3.10.2-embed-amd64.zip", b"ZIP"),
@@ -221,8 +221,8 @@ def test_git_ucu(cp, tmp_path):
 @pytest.fixture
 def gercek_kilitli_kok(tmp_path: Path) -> Path:
     k = tmp_path / "gk"
-    for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
-              "tools/python/requirements-build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
+    for g in ("tools/python/lock/runtime.txt", "tools/python/lock/test.txt", "tools/python/lock/dev.txt",
+              "tools/python/lock/build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
               "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt", "tools/ci/ci_contract.json",
               "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (k / g).parent.mkdir(parents=True, exist_ok=True)
@@ -262,7 +262,7 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
     assert pj["kilitsha8"] == sha8 and pj["pypi_disi"] == [] and pj["yalniz_kaynak_paket"] == ["grad-cam"]
     assert pj["icerik"] == {"python": {"x.zip": "ağ"}, "tekerlek": 1, "npm": ["frontend/ui"], "cargo": "3 crate"}
     assert set(pj["kilitler"]) == {
-        *(f"requirements-{g}.txt" for g in ("lock", "test", "dev", "build")),
+        *(f"{g}.txt" for g in ("runtime", "test", "dev", "build")),
         "npm-ui",
         "npm-web",
         "npm-dema",
@@ -279,7 +279,7 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
 
 
 def test_uret_kilit_kurala_uymazsa_DURUR(cp, gercek_kilitli_kok, tmp_path):
-    y = gercek_kilitli_kok / "tools/python/requirements-build.txt"
+    y = gercek_kilitli_kok / "tools/python/lock/build.txt"
     s = y.read_text(encoding="utf-8")
     assert s.count("\nsetuptools==") == 1, "mutant uygulanamadı"
     y.write_text(s.replace("\nsetuptools==", "\nsetuptoolsx=="), encoding="utf-8")

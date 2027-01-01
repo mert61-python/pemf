@@ -33,6 +33,7 @@ logger = logging.getLogger("ai_router")
 # (A9) modul-duzeyi `import threading` KALDIRILDI: _model_lock artik pemf_backend.ai.heavy_import._KILIT.
 import time
 
+from pemf_backend.ai.idle_models import IdleModel, make_room
 from pemf_backend.ai.model_downloader import ModelButunlukHatasi, download_model_sync, modul_yani_yolu
 from pemf_backend.ai.sound_quality import guvenilir_mi as ses_guvenilir_mi
 from pemf_backend.ai.sound_quality import normalize_entropi as ses_normalize_entropi
@@ -120,7 +121,12 @@ def _ai_fail(label, e: Exception) -> HTTPException:
     hatası" görüp NEDENİNİ öğrenemiyordu. Tek noktada düzeltildi (10 uçta tekrar gerekmez)."""
     # I18N-P1: `label` metin YA DA `dil → metin` (`lambda d: ceviri.t("…", dil=d)`): günlük HER ZAMAN Türkçe, yanıt istek dilinde.
     if isinstance(e, HTTPException):
+        if e.status_code >= 500:  # 4xx kullanıcının girdisidir, arıza değil: destek paketinde yanlış iz bırakmaz
+            logger.warning("%s → %s %s", label("tr") if callable(label) else label, e.status_code, e.detail)
         return e
+    if isinstance(e, user_errors.NoMedia):  # istemci göndermedi / bozuk gönderdi: arıza değil, hata dökümü yazılmaz
+        logger.info("%s — girdi gelmedi ya da çözülemedi", label("tr") if callable(label) else label)
+        return user_errors.as_http(e)
     # D3.48 · Y18 (sahip): model bütünlük reddi → 503 + AÇIK uyarı (hangi dosya); manuel seans ve ACİL DURDUR etkilenmez. Modüller
     # indirme / yükleme hatasını sarabildiği için zincire ve iletiye bakılır (ör. em_kedi `MODEL_DOWNLOAD_ERROR` metni).
     # BG58 / BG88 / BG89: kullanıcının çaresine bakabileceği hata (paket kurulu değil, dosya bozuk, disk dolu) kendi iletisiyle döner.
@@ -232,12 +238,17 @@ def _get_or_load_model(key: str, loader_fn):
     Model daha önce yüklendiyse direk döner.
     Yükleme sırasında kilidi tutar, hata olursa cache'i temizler.
     """
-    if key in _models:
-        return _models[key]
+    if key in _bosta_modeller:
+        _bosta_modeller[key].used()
+    # Tek okuma: boşta kalan model «var mı» sorusu ile okuma arasında bırakılabilir (DZ-6).
+    if (model := _models.get(key)) is not None:
+        return model
+    if key in _bosta_modeller:
+        _yer_ac(_bosta_modeller[key])
     with _model_lock:
         # Double-check after acquiring lock
-        if key in _models:
-            return _models[key]
+        if (model := _models.get(key)) is not None:
+            return model
         logger.info(f"Model yükleniyor: {key}")
         try:
             model = loader_fn()
@@ -267,6 +278,13 @@ def _goruntu_cok_buyuk() -> user_errors.FileTooLarge:
     )
 
 
+def _b64_coz(veri: str, tur: str = "image") -> bytes:
+    try:
+        return base64.b64decode(veri)
+    except ValueError as e:  # binascii.Error
+        raise user_errors.NoMedia(tur) from e
+
+
 async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     """UploadFile veya base64'ten BGR görüntü çöz. İki yaygın hatayı TEK yerde, tutarlı ele alır:
       (1) girdi yok, (2) 'görüntü yerine HTML geldi' (React fallback index.html gönderdi).
@@ -280,14 +298,14 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
             raise user_errors.FileTooLarge(
                 f"Görüntü çok büyük (base64 girdi > {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).", _bayt_siniri()
             )
-        return await asyncio.to_thread(lambda: _gorsel_coz(base64.b64decode(image_base64), label))
+        return await asyncio.to_thread(lambda: _gorsel_coz(_b64_coz(image_base64), label))
     if file:
         # UploadFile.read(N): en fazla N bayt oku → tüm dosyayı RAM'e almadan sınırı aşanı reddet.
         content = await file.read(_MAX_IMAGE_BYTES + 1)
         if len(content) > _MAX_IMAGE_BYTES:
             raise _goruntu_cok_buyuk()
         return await asyncio.to_thread(_gorsel_coz, content, label)
-    raise ValueError("Görüntü verisi bulunamadı.")
+    raise user_errors.NoMedia("image")
 
 
 def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
@@ -339,6 +357,7 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
         _imgdom.check(img, label)
     except _ImgDomainMismatch as _dm:
         _kod = GORUNTU_KARANLIK if isinstance(_dm, _imgdom.GoruntuKaranlik) else GORUNTU_TURU  # 2.4.5 #20
+        _kod = TERMAL_UYUMSUZ if isinstance(_dm, _imgdom.TermalUyumsuz) else _kod
         raise _nedenli_ret(422, _kod, ai_gate_text.alan_ret_metni(_dm)) from None
     except HTTPException:
         raise
@@ -424,7 +443,7 @@ async def _kapili_devret(name: str, label: str = None, *, file=None, image_base6
         b64 = image_base64
     else:
         if file is None:
-            raise ValueError("Görüntü verisi bulunamadı.")
+            raise user_errors.NoMedia("image")
         content = await file.read(_MAX_IMAGE_BYTES + 1)
         if len(content) > _MAX_IMAGE_BYTES:
             raise _goruntu_cok_buyuk()
@@ -575,7 +594,6 @@ async def analyze_disease(data: DiseaseInput):
                 yanit["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")
         return yanit
     except Exception as e:
-        logger.error(f"Disease inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.hastalikAnalizi", dil=d), e)
 
 
@@ -713,7 +731,6 @@ async def analyze_landmark(
             }
         )
     except Exception as e:
-        logger.error(f"Landmark inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.landmark", dil=d), e)
 
 
@@ -1557,9 +1574,10 @@ _ai_hedef_yerel = _ai_threading.local()
 #: kapatır. Fantom bayraktan BAĞIMSIZ açıktır (FK1b · Y422); kedinin kendi bayrağı var. Kapalıyken analiz ve önizleme çalışır, öneri /
 #: başlatma / sürüş 409 (kapı BACKEND'de: AI Pro uçları auth-muaf, düğmeyi gizlemek yetmez).
 #: Taşıyıcılar kendiliğinden değer YAZMAZ (`infra/deploy/device.env`, başlatıcı `install.rs`), yalnız operatörünkini geçirir.
-#: ⚠️ 2.4.4 ve öncesi başlatıcı "0" gönderir: yalnız sunucu paketi yenilenmişse petri, başlatıcı güncellenene dek kapalı kalır.
+#: Eski ad `PEMF_ARASTIRMA_AIPRO` OKUNMAZ: 2.4.4 ve öncesinde "0" kimsenin seçimi değil, ürünün kendi varsayılanıydı (servis kurulumu onu
+#: servisin ortamına yazdı, başlatıcı her açılışta gönderdi) ve güncellemeden sonra petriyi kapalı tutardı.
 #: Kapılar: test_petri_ai_pro_drive_default.py (varsayılan + taşıyıcı) · test_ai_pro_research_flag.py (kapalı kol).
-ARASTIRMA_AIPRO_BAYRAGI = "PEMF_ARASTIRMA_AIPRO"
+ARASTIRMA_AIPRO_BAYRAGI = "PEMF_PETRI_AIPRO_SURUS"
 ARASTIRMA_AIPRO_VARSAYILAN_ACIK = True
 
 
@@ -1597,6 +1615,8 @@ NEDEN_BASLIGI = "X-PEMF-Neden"
 HEDEF_UYMUYOR = "hedef_uymuyor"
 #: #20: fotoğraf analizi uçlarının 422'si — fotoğraf karanlık / modülün beklediği türde değil
 GORUNTU_KARANLIK, GORUNTU_TURU = "goruntu_karanlik", "goruntu_turu"
+#: Termal ekrana termal olmayan görüntü. Cümle değişmez: sahadaki eski telefon uygulaması canlı kipte onu metninden tanır.
+TERMAL_UYUMSUZ = "thermal_mismatch"
 
 
 def _nedenli_ret(status: int, kod: str, metin: str) -> HTTPException:
@@ -2625,6 +2645,7 @@ def _ai_hazirlik_loop(dur=None, onceki=None):
     # KA KP4: ardışık okuma hatası (kopuk kamera iletisi + yeniden açma; hazırlıkta STOP yok — sürüş yok)
     _okuma_hatasi = 0
     _acma = {"son": 0.0}
+    _donma = cabin_camera.FrozenPictureGuard()
     # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez); TE-5: sabit odakta bulanık kalırsa otomatik odak
     _izci = cabin_camera.KararlilikIzci(cap=cap)
     # UX-080: hazırlık başına kendiliğinden işaret denetimi — INC-B-20: kesin sonuca dek, en çok _HAZIRLIK_ISARET_AZAMI_DENEME
@@ -2636,7 +2657,7 @@ def _ai_hazirlik_loop(dur=None, onceki=None):
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
                 logger.info("Hazırlık tavanı (%s sn) doldu — önizleme kendiliğinden duruyor.", _AI_HAZIRLIK_TAVAN_S)
                 break
-            ret, frame = cap.read()
+            ret, frame = _donma.read(cap)
             if not ret:
                 _okuma_hatasi += 1
                 if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
@@ -3007,6 +3028,7 @@ def _ai_pro_loop(dongu_muhru=None):
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
     _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     _acma = {"son": 0.0}  # KA KP4: kopuk kamerayı yeniden açma kısıtı (döngüye yerel)
+    _donma = cabin_camera.FrozenPictureGuard()  # donmuş görüntü = kare yok
     _izci = cabin_camera.KararlilikIzci(cap=cap)  # KA KP5: açılış kararlılığı (TE-5: odak yedeği)
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
@@ -3049,7 +3071,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 "AI Pro loop: seans durum kontrolü hatası (yok sayıldı)", logger=logger, seviye=logging.DEBUG
             )
         try:
-            ret, frame = cap.read()
+            ret, frame = _donma.read(cap)
         except Exception:
             # GB-B1 kol 2 (GI3): sürücü istisnası (cv2.error / OSError) = okuma hatası. Eskiden `read()` iç `try`ın DIŞINDAYDI →
             # döngü iş parçacığı ölüyor, teardown (STOP, seans kapanışı, `_ai_loop_active`) HİÇ koşmuyordu.
@@ -5164,7 +5186,6 @@ async def ai_pro_frame(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"AI Pro frame error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.aiProKare", dil=d), e)
 
 
@@ -5220,7 +5241,6 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
             ),
         }
     except Exception as e:
-        logger.error(f"Segmentation inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.segmentasyon", dil=d), e)
 
 
@@ -5337,7 +5357,6 @@ async def analyze_thermal(
             "girdi_dogrulama": girdi_dogrulama,
         }
     except Exception as e:
-        logger.error(f"Thermal inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.termal", dil=d), e)
 
 
@@ -5408,7 +5427,6 @@ async def analyze_reticulocytes(
             **_xai_alanlari,
         }
     except Exception as e:
-        logger.error(f"Reticulocytes inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.retikulosit", dil=d), e)
     finally:
         # reticulocytes-finally fix: temp dosyayı hata olsa da MUTLAKA sil (diğer uçlarla tutarlı).
@@ -5522,7 +5540,6 @@ async def analyze_em_fantom(
             **_pemf,
         }
     except Exception as e:
-        logger.error(f"em_fantom inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.fantomAnaliz", dil=d), e)
 
 
@@ -5730,7 +5747,6 @@ async def analyze_em_petri(
             **_pemf,
         }
     except Exception as e:
-        logger.error(f"em_petri inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.petriAnaliz", dil=d), e)
 
 
@@ -5777,6 +5793,10 @@ async def analyze_kidney_rna(
     Foto DEĞİL — bir sekans laboratuvarı çıktısı. Tümü <5MB → model EXE'ye gömülü.
     """
     try:
+        try:
+            tablo = _b64_coz(csv_base64) if csv_base64 else None
+        except user_errors.NoMedia as e:
+            raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvYok")) from e
         if ai_service_enabled():
             try:
                 return await delegate_infer(
@@ -5787,8 +5807,8 @@ async def analyze_kidney_rna(
                 )
             except Exception as devir_hatasi:
                 raise _rna_devir_hatasi(devir_hatasi) from devir_hatasi
-        if csv_base64:
-            content = base64.b64decode(csv_base64)
+        if tablo is not None:
+            content = tablo
         elif file:
             # Audit P2: sınırsız file.read() → GB dosya OOM/temp-disk dolumu (Starlette max_part_size
             # yalnız non-file form alanlarını sınırlar; file part sınır-kontrolsüz spool edilir). RNA CSV ~60MB.
@@ -5854,7 +5874,6 @@ async def analyze_kidney_rna(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"kidney_rna inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.rnaAnaliz", dil=d), e)
 
 
@@ -5951,7 +5970,6 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput):
                 yanit["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")
         return yanit
     except Exception as e:
-        logger.error(f"kidney_disease inference error: {e}", exc_info=True)
         # B5 (2026-09-03): 500 yolu — mesaj EYLEME dönük olsun (ham "analiz hatası" operatörü
         # kör bırakıyordu). `_ai_fail` exc_info'yu zaten loglar; Türkçe olduğu için aiDetayCumlesi aynen gösterir.
         raise _ai_fail(lambda d: ceviri.t("ai.hata.bobrekHastalik", dil=d), e)
@@ -5978,7 +5996,7 @@ async def analyze_cat_sound(
     tmp_wav = None
     try:
         if audio_base64:
-            content = base64.b64decode(audio_base64)
+            content = _b64_coz(audio_base64, "sound")
         elif file:
             # Audit P2: sınırsız file.read() → GB ses OOM/temp-disk dolumu; ffmpeg tüm girdiyi transcode
             # eder. Ses üst-sınırı ~25MB.
@@ -5986,7 +6004,7 @@ async def analyze_cat_sound(
             if len(content) > 25 * 1024 * 1024:
                 raise user_errors.FileTooLarge("Ses dosyası çok büyük (> 25 MB sınırı).", "25 MB")
         else:
-            raise ValueError("Ses verisi bulunamadı.")
+            raise user_errors.NoMedia("sound")
         if len(content) < 200:
             raise user_errors.DamagedFile(f"Ses verisi boş/çok küçük ({len(content)} bytes).")
 
@@ -6125,7 +6143,6 @@ async def analyze_cat_sound(
             **_xai_alanlari,
         }
     except Exception as e:
-        logger.error(f"cat_sound inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.sesAnaliz", dil=d), e)
     finally:
         for _p in (tmp_in, tmp_wav):
@@ -6216,7 +6233,6 @@ async def analyze_kidney_ct(
             **_xai_alanlari,
         }
     except Exception as e:
-        logger.error(f"kidney_ct inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.bobrekCt", dil=d), e)
 
 
@@ -6271,6 +6287,8 @@ async def analyze_histopath(
                 try:
                     from pemf_ai.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
 
+                    if not _patoloji_aciklama_yuklu():
+                        await asyncio.to_thread(_yer_ac, _patoloji_aciklama_bosta)
                     _x = await asyncio.to_thread(_irh.xai_histopat_isi_haritasi, tmp.name)
                     _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
                     _xai_alanlari["xai_disagreement_base64"] = _x["xai_disagreement_base64"]
@@ -6280,6 +6298,7 @@ async def analyze_histopath(
                 except Exception as xe:
                     logger.warning("Histopat XAI üretilemedi (analiz etkilenmedi): %s", xe, exc_info=True)
                     _xai_alanlari["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")
+                _patoloji_aciklama_bosta.used()
         finally:
             try:
                 os.unlink(tmp.name)
@@ -6295,7 +6314,6 @@ async def analyze_histopath(
             **_xai_alanlari,
         }
     except Exception as e:
-        logger.error(f"histopath inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.histopatoloji", dil=d), e)
 
 
@@ -6354,11 +6372,11 @@ async def analyze_scratch(
                     if kod == 429:
                         raise HTTPException(status_code=429, detail=ceviri.t("ai.hata.scratchMesgul")) from devir_hatasi
                     if kod == 422:
-                        try:
-                            detay = devir_hatasi.response.json().get("error") or ceviri.t("ai.hata.gecersizParametre")
-                        except Exception:
-                            detay = ceviri.t("ai.hata.gecersizParametre")
-                        raise HTTPException(status_code=422, detail=detay) from devir_hatasi
+                        # Yön, yöntem, ölçek ve görüntü türü yukarıda kullanıcının diliyle denetlendi; buraya kalan, servisin iç iletisidir.
+                        logger.warning("Yara kapanma servisi isteği reddetti: %s", devir_hatasi.response.text[:300])
+                        raise HTTPException(
+                            status_code=422, detail=ceviri.t("ai.hata.gecersizParametre")
+                        ) from devir_hatasi
                 raise
 
         # Gömülü yol (karar 0.1: celldetection frozen'da). Girdi 25MB/50MP kapısından
@@ -6376,6 +6394,8 @@ async def analyze_scratch(
 
             # K-b49 (DOG-1): beklemeden ÖNCEKİ durum da saklanır — ısıtma 5 sn'lik kilit beklemesi dolarken bitmiş olabilir.
             hazirlaniyordu = _ipd.durum() == "hazirlaniyor"
+            if not _scratch_yuklu():
+                await asyncio.to_thread(_yer_ac, _scratch_bosta)
             try:
                 sonuc = await asyncio.to_thread(
                     _ipd.scratch_analiz,
@@ -6415,7 +6435,7 @@ async def analyze_scratch(
                 os.unlink(tmp.name)
             except Exception:
                 pass
-            _scratch_kullanildi()
+            _scratch_bosta.used()
         if sonuc.get("yon_supheli"):
             sonuc["closure_uyari"] = ceviri.t("ai.scratch.yonSupheli")
         if sonuc.get("uyari"):
@@ -6423,30 +6443,6 @@ async def analyze_scratch(
         return {"status": "success", **sonuc}
     except Exception as e:
         raise _ai_fail(lambda d: ceviri.t("ai.hata.yaraKapanma", dil=d), e)
-
-
-#: INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): yara modeli (CPN, ~2,5 GB özel bellek) son kullanımdan bu kadar sonra bellekten
-#: bırakılır (`inference_scratch_assay.birak`). Kullanım = ısıtma isteği ya da gömülü yolda analiz; her kullanım saati yeniler.
-SCRATCH_BOSTA_BIRAK_SN = 15 * 60
-_scratch_bosta = {"son": 0.0, "zamanlayici": None}
-_scratch_bosta_kilit = _ai_threading.Lock()
-
-
-def _scratch_kullanildi() -> None:
-    """Son kullanım saatini yenile + boşta-bırakma zamanlayıcısını (tek, daemon) kur."""
-    with _scratch_bosta_kilit:
-        _scratch_bosta["son"] = time.monotonic()
-        if _scratch_bosta["zamanlayici"] is None:
-            _scratch_bosta_zamanla(SCRATCH_BOSTA_BIRAK_SN)
-
-
-def _scratch_bosta_zamanla(sn: float) -> None:
-    """(kilit altında çağrılır) `sn` saniye sonra `_scratch_bosta_denetle`."""
-    z = _ai_threading.Timer(sn, _scratch_bosta_denetle)
-    z.daemon = True
-    z.name = "scratch-bosta-birak"
-    _scratch_bosta["zamanlayici"] = z
-    z.start()
 
 
 def _donanim_suruluyor() -> bool:
@@ -6462,26 +6458,70 @@ def _donanim_suruluyor() -> bool:
         return any(c.get("running") for c in _api._live_state["coils"].values())
 
 
-def _scratch_bosta_denetle() -> None:
-    """Zamanlayıcı: boşta süre dolduysa modeli bırak; dolmadıysa (arada kullanıldı), analiz ya da SÜRÜŞ sürüyorsa yeniden kur.
+def _scratch_yuklu() -> bool:
+    _ipd = sys.modules.get("pemf_ai.inference_scratch_assay.inference_scratch_assay")  # hiç kullanılmadıysa yüklenmez
+    return _ipd is not None and _ipd.durum() != "yok"
 
-    INC-B-36 (GUV-1): bırakma ağırdır (gc + GB'larca boşaltma, GIL altında) → bobin sürülürken yapılmaz ve `_scratch_bosta_kilit`
-    TUTULMADAN çağrılır (olay döngüsü aynı kilidi `_scratch_kullanildi`de alır; ACİL DURDUR ucu o döngüde koşar)."""
+
+def _scratch_birak() -> bool:
     from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
-    with _scratch_bosta_kilit:
-        _scratch_bosta["zamanlayici"] = None
-        kalan = SCRATCH_BOSTA_BIRAK_SN - (time.monotonic() - _scratch_bosta["son"])
-        if kalan > 0:
-            _scratch_bosta_zamanla(kalan)
-            return
-    if _ipd.durum() == "yok":
-        return
-    if _donanim_suruluyor() or not _ipd.birak():
-        # Bobin sürülüyor ya da analiz / ısıtma sürüyor (tek-iş kilidi) → sonra yeniden dene; kullanım bitince saat zaten yenilenir.
-        with _scratch_bosta_kilit:
-            if _scratch_bosta["zamanlayici"] is None:
-                _scratch_bosta_zamanla(60.0)
+    return _ipd.birak()
+
+
+def _onbellekten_birak(key: str) -> bool:
+    """`_models[key]` bırakılır; model yükleniyorsa beklenmez → False. Süren analiz modeli kendi tutar, bitince bellekten çıkar."""
+    if not _model_lock.acquire(blocking=False):
+        return False
+    try:
+        vardi = _models.pop(key, None) is not None
+    finally:
+        _model_lock.release()
+    if vardi:
+        from pemf_ai import loading_gc
+
+        if key == "cat_organ":  # hattın üç modeli kendi modülünde durur
+            from pemf_ai.inference_cat_organ.lib import runners
+
+            runners.release()
+        loading_gc.collect()
+        logger.info("Model boşta kaldığı için bellekten bırakıldı: %s", key)
+    return vardi
+
+
+def _patoloji_aciklama_yuklu() -> bool:
+    _irh = sys.modules.get("pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc")
+    return _irh is not None and "kmc" in _irh._XAI_PT_CACHE
+
+
+def _patoloji_aciklama_birak() -> bool:
+    from pemf_ai.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
+
+    return _irh.xai_birak()
+
+
+#: Boşta kalınca bırakılan modeller (`ai/idle_models`) ve ölçülen belleği (GB). Yarada kullanım = ısıtma isteği ya da gömülü analiz. Ötekiler
+#: 0,1–0,3 GB: yüklü kalır, ilk analiz beklemez.
+_scratch_bosta = IdleModel("scratch", 3.3, _scratch_yuklu, _scratch_birak, _donanim_suruluyor)
+_patoloji_aciklama_bosta = IdleModel(
+    "patoloji-aciklama", 3.4, _patoloji_aciklama_yuklu, _patoloji_aciklama_birak, _donanim_suruluyor
+)
+_bosta_modeller = {
+    ad: IdleModel(ad, boy, lambda ad=ad: ad in _models, lambda ad=ad: _onbellekten_birak(ad), _donanim_suruluyor)
+    for ad, boy in (("histopath", 1.7), ("em_petri_cv", 0.6), ("cat_organ", 0.6))
+}
+
+
+def _yer_ac(yuklenecek: IdleModel) -> None:
+    """Büyük model yüklenmeden önce, bellek azsa ötekilere yer açtırır. En büyükten başlar."""
+    make_room((_patoloji_aciklama_bosta, _scratch_bosta, *_bosta_modeller.values()), yuklenecek)
+
+
+def _scratch_isit() -> None:
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
+
+    _yer_ac(_scratch_bosta)
+    _ipd.isit()
 
 
 class ScratchIsitIstegi(BaseModel):
@@ -6492,7 +6532,7 @@ class ScratchIsitIstegi(BaseModel):
 async def scratch_isit(_istek: ScratchIsitIstegi):
     """INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): Yara Kapanma modülü AÇILINCA modeli arka planda ısıt (idempotent).
 
-    Model açılışta değil modül açılınca belleğe girer; son kullanımdan `SCRATCH_BOSTA_BIRAK_SN` sonra bırakılır.
+    Model açılışta değil modül açılınca belleğe girer; son kullanımdan `idle_models.IDLE_S` sonra bırakılır.
     Yanıt `durum`: "hazir" (yüklü) · "hazirlaniyor" (yükleniyor ya da ilk analiz yükleyecek — arayüz o analizde "Model hazırlanıyor…" der) ·
     "kurulu_degil" (cell paketi yok) · "mikroservis" (GPU servisi kendi ısıtır). Isıtma ayrı daemon iş parçacığında
     (`isit` → A9 içe aktarma kilidi + tek-iş kilidi); varsayılan yürütücü (E-stop'un to_thread'i) İŞGAL EDİLMEZ.
@@ -6505,13 +6545,13 @@ async def scratch_isit(_istek: ScratchIsitIstegi):
         return {"status": "success", "durum": "kurulu_degil"}
     from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
-    _scratch_kullanildi()
+    _scratch_bosta.used()
     durum = _ipd.durum()
     if durum == "yok":
         # INC-D-75 (10): ilk yükleme sürerken ACİL DURDUR'un STOP'u 281 ms'ye dek gecikti (ölçü; yüksüz ≤ 31 ms) → bobin sürülürken yalnız
         # modül açıldı diye yüklenmez.
         if not _donanim_suruluyor():
-            _ai_threading.Thread(target=_ipd.isit, daemon=True, name="scratch-isit").start()
+            _ai_threading.Thread(target=_scratch_isit, daemon=True, name="scratch-isit").start()
         durum = "hazirlaniyor"
     return {"status": "success", "durum": durum}
 
@@ -6660,7 +6700,6 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
             "kabin_uyarisi": _cat_kabin_uyarisi(result),
         }
     except Exception as e:
-        logger.error(f"cat_organ inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.kediOrgan", dil=d), e)
 
 

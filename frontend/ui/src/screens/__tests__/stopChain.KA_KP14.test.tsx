@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * KA KP14 (istem 112 · Y476): durma nedeni ZİNCİRİ — plaka kaydı / doğrulanamadı / hedef kaybı durdurmasından SONRA operatör seansı Durdur'la
- * kapattıysa geçmiş kartında ve detayda "Durduruldu (plaka kaydı → operatör durdurdu)" (backend `session_parameters.kapanis_nedeni`, PDF / CSV
+ * kapattıysa geçmiş kartında ve detayda "Durduruldu (plaka kaydı → kullanıcı durdurdu)" (backend `session_parameters.kapanis_nedeni`, PDF / CSV
  * ile AYNI kaynak ve etiket). Kapanış yoksa bugünkü metin AYNEN; bilinmeyen kapanış kodu zincire eklenmez. ⚠️ Beklenen metinler BURADA sabit.
  */
 jest.mock("react-native", () => {
@@ -76,8 +76,8 @@ const KAYIT = (id: number, ek: Record<string, unknown> = {}) => ({
 
 describe("nedenliDurum zinciri", () => {
   it("KRİTİK: kapanış 'operator' → zincir; kapanış yok / bilinmeyen → bugünkü metin; nedensiz → yalın", () => {
-    expect(nedenliDurum(i18n.t, "Durduruldu", "plaka_kaydi", "operator")).toBe("Durduruldu (plaka kaydı → operatör durdurdu)");
-    expect(nedenliDurum(i18n.t, "Durduruldu", "hedef_kaybi", "operator")).toBe("Durduruldu (hedef kaybı → operatör durdurdu)");
+    expect(nedenliDurum(i18n.t, "Durduruldu", "plaka_kaydi", "operator")).toBe("Durduruldu (plaka kaydı → kullanıcı durdurdu)");
+    expect(nedenliDurum(i18n.t, "Durduruldu", "hedef_kaybi", "operator")).toBe("Durduruldu (hedef kaybı → kullanıcı durdurdu)");
     for (const yok of [undefined, null, "", "uydurma"]) {
       expect(nedenliDurum(i18n.t, "Durduruldu", "plaka_kaydi", yok)).toBe("Durduruldu (plaka kaydı)");
     }
@@ -99,9 +99,9 @@ describe("TreatmentHistoryScreen kartı", () => {
     return u;
   };
 
-  it("KRİTİK TR: kart 'Durduruldu (plaka kaydı → operatör durdurdu)'; kapanışsız seans AYNEN", async () => {
+  it("KRİTİK TR: kart 'Durduruldu (plaka kaydı → kullanıcı durdurdu)'; kapanışsız seans AYNEN", async () => {
     const u = await ekran();
-    expect(u.getAllByText("Durduruldu (plaka kaydı → operatör durdurdu)").length).toBe(1);
+    expect(u.getAllByText("Durduruldu (plaka kaydı → kullanıcı durdurdu)").length).toBe(1);
     expect(u.getAllByText("Durduruldu (plaka kaydı)").length).toBe(1);
     expect(u.getAllByText("Tuhaf_durum").length).toBe(1); // bilinmeyen durum ham (baş harfi büyük) — zincir eklenmez
   });
@@ -130,7 +130,7 @@ describe("SessionDetailModal", () => {
   };
 
   it("KRİTİK TR: detay durumu zincirli; kapanışsız AYNEN", async () => {
-    expect((await ac("operator")).getAllByText("Durduruldu (hedef kaybı → operatör durdurdu)").length).toBe(1);
+    expect((await ac("operator")).getAllByText("Durduruldu (hedef kaybı → kullanıcı durdurdu)").length).toBe(1);
     expect((await ac(null)).getAllByText("Durduruldu (hedef kaybı)").length).toBe(1);
     expect((await ac("operator", "tuhaf_durum")).getAllByText("Tuhaf_durum").length).toBe(1); // bilinmeyen durum ham
   });

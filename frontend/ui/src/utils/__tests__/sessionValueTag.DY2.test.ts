@@ -25,7 +25,7 @@ describe("DY-2 ACİL DURDUR kesinti nedeni", () => {
     await dilSec("tr", depo);
     expect(nedenliDurum(t, "Acil Durduruldu", "kart_koptu")).toBe("Acil Durduruldu (kart bağlantısı koptu)");
     expect(nedenliDurum(t, "Acil Durduruldu", "kart_zaman_asimi")).toBe("Acil Durduruldu (kart güvenlik zaman aşımı)");
-    expect(nedenliDurum(t, "Acil Durduruldu", "operator_acil")).toBe("Acil Durduruldu (operatör)");
+    expect(nedenliDurum(t, "Acil Durduruldu", "operator_acil")).toBe("Acil Durduruldu (kullanıcı)");
     expect(nedenliDurum(t, "Acil Durduruldu", "kart_reddetti")).toBe("Acil Durduruldu (kart reddetti)"); // BG67
     expect(nedenliDurum(t, "Acil Durduruldu", "cikista")).toBe("Acil Durduruldu (çıkışta)"); // BG91
     expect(nedenliDurum(t, "Durduruldu", "olcum_yavas")).toBe("Durduruldu (konum ölçümü çok uzun sürdü)"); // Y782

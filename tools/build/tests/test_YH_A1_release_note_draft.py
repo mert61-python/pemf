@@ -62,7 +62,7 @@ def test_KRITIK_bir_sonraki_yayinin_TASLAK_notu_IKI_dilde_ve_iddiasiz(kanal):
 
 @pytest.mark.parametrize("kanal", sorted(TASLAK))
 def test_taslak_surum_YAYINDAKINDEN_kucuk_degil(kanal):
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
     yayindaki = {"app": v["backend"], "launcher": v["launcher"], "mobile": v["mobile"]["name"]}[kanal]
     assert _surum(TASLAK[kanal]) >= _surum(yayindaki), f"{kanal}: taslak {TASLAK[kanal]} < versions.json {yayindaki}"
 

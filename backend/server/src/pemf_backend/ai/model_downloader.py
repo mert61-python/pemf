@@ -196,6 +196,25 @@ def _candidate_model_roots():
     return unique_roots
 
 
+#: Program paketinin İÇİNDE gelen modeller (`tools/build/make_base_zip.py::CORE_MODELS`): AI Pro'nun kedi organ konumu.
+CEKIRDEK_MODEL_KLASORU = "ai_hub/inference_cat_organ/"
+
+
+def _cekirdek_yolu(goreli: str) -> Path | None:
+    """Çekirdek modelin program paketindeki dosyası; çekirdek değilse ya da pakette yoksa None."""
+    if not goreli.startswith(CEKIRDEK_MODEL_KLASORU):
+        return None
+    yol = Path(resource_path(AI_MODELLERI)) / goreli
+    return yol if yol.is_file() else None
+
+
+def cekirdek_modeller_pakette() -> bool:
+    """Çekirdek modellerin HEPSİ program paketinden mi yükleniyor. Başlatıcı `True` görünce kurulum klasöründe eski sürümden kalan kopyaları bu
+    süreç çalışırken de siler: onlara artık hiç bakılmaz."""
+    adlar = [ad for ad in _manifest_ozetleri() if ad.startswith(CEKIRDEK_MODEL_KLASORU)]
+    return bool(adlar) and all(_cekirdek_yolu(ad) for ad in adlar)
+
+
 _MODEL_MIN_BYTES = {".onnx": 100_000, ".pt": 100_000, ".pth": 100_000, ".pkl": 200, ".bin": 1000}
 
 
@@ -215,11 +234,11 @@ def find_installed_model(repo_path: str):
     basename = normalized.name
     goreli = normalized.as_posix()
 
-    for root in _candidate_model_roots():
-        candidates = [
-            root / normalized,
-            root / basename,
-        ]
+    # 2.4.5: çekirdek model önce paketten; kurulum klasöründeki eski sürüm kopyası ne kullanılır ne de paketteki sağlam modeli engeller.
+    aranan = [[y] for y in [_cekirdek_yolu(goreli)] if y] + [
+        [k / normalized, k / basename] for k in _candidate_model_roots()
+    ]
+    for candidates in aranan:
         for candidate in candidates:
             if not (candidate.exists() and candidate.is_file()):
                 continue

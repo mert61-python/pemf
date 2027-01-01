@@ -30,11 +30,11 @@ adda kalır. Kapı: `tools/ci/english_names_gate.py`.
 ## Çalıştırma
 ```bash
 ..\python.exe -m pytest -q -rfEs                      # süitin tamamı (guii kökünden, gömülü build Python'ıyla; çıplak `pytest` PATH'te YOK)
-..\python.exe -m pytest backend/server/tests -q       # tek alan  (ya da .\test.ps1 -Alan backend)
+..\python.exe -m pytest backend/server/tests -q       # tek alan  (ya da .\tools\dev\test.ps1 -Alan backend)
 # CI: parçalara bölünmüş (tools/ci/ci_part.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...
 ```
 Dal push'larında (main / master / production-hardening / feature/** / fix/** / duzeltme/**) ve her PR'da CI çalıştırır
-([`.github/`](../../.github/README.md) `tests.yml`).
+([`.github/`](../../.github/workflows/README.md) `tests.yml`).
 
 ## Yazma kuralları (kapı: [`test_C7_testkit_root_isolation.py`](../ci/tests/test_C7_testkit_root_isolation.py))
 - Depo kökü `from pemf_testkit import kok` → `kok()` (dosya derinliğinden DEĞİL: dosya taşınınca kök kayar, kapı boş kümeyle yeşil kalır).
@@ -106,4 +106,4 @@ Arayüz (`npx jest`) ve site (`npx vitest run`) aynı `TESTKIT_CLOCK`u okur; sı
 Parçalar: `run_conditions.py`, `clock_shift.py`, `js/clockShift.cjs` · kapı [`test_run_conditions.py`](../ci/tests/test_run_conditions.py).
 
 ---
-İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/README.md)
+İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/workflows/README.md)

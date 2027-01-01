@@ -106,7 +106,7 @@ def test_KRITIK_model_VERI_adlari_ai_hub_KALIR():
 
 
 #: Model düzenindeki KLASÖR adları (dosya adı çağıran tarafta eklenir); model kökü altında aranır, kod yolu değildir.
-MODEL_KLASORLERI = {"ai_hub/odak/veri", "ai_hub/inference_cat_organ/models"}
+MODEL_KLASORLERI = {"ai_hub/odak/veri", "ai_hub/inference_cat_organ/", "ai_hub/inference_cat_organ/models"}
 
 
 def _model_adi_mi(ad: str) -> bool:
@@ -212,7 +212,7 @@ def test_KRITIK_oneri_lint_tip_ve_SUNUCU_kapsaminda_digerleri_ACIKCA_disarida():
     rapor = {d for d in t["coverage"]["report"]["omit"] if "pemf_ai" in d}
     tek_dosyalar = {
         f"*/pemf_ai/{p.name}" for p in (KOK / AI).glob("*.py")
-    }  # `__init__.py`, `loading_gc.py` (DS2): AI tabanında
+    }  # `__init__.py`, `loading_gc.py` (DS2), `model_thread.py` (YT-16): AI tabanında
     assert "*/pemf_ai/__init__.py" in tek_dosyalar
     assert rapor == {f"*/pemf_ai/{m}/*" for m in moduller} | tek_dosyalar, "kapsam listesi ↔ AI klasörleri ayrıştı"
     tip_disi = re.compile(t["mypy"]["exclude"])

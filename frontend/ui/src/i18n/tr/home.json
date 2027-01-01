@@ -71,6 +71,7 @@
     "ortSure": "Ort. süre",
     "sonYediGun": "Son 7 gün — seans sayısı",
     "sonYediGunKisa": "Son 7 gün",
+    "suruyor": "({{n}} sürüyor)",
     "tamamlanmaOrani": "Tamamlanma",
     "tekModSatiri_one": "{{mod}} · {{count}} seans",
     "tekModSatiri_other": "{{mod}} · {{count}} seans",

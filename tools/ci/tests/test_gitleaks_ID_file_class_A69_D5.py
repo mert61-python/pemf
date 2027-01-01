@@ -16,7 +16,7 @@ from pathlib import Path
 from pemf_testkit import gitleaks_binary, kok
 
 KOK = kok()
-_CONFIG = KOK / ".gitleaks.toml"
+_CONFIG = KOK / "tools/ci/gitleaks/.gitleaks.toml"
 _JSON_KURAL = "pemf-kimlik-dosyasi-json-deger"
 _MOSQ_KURAL = "pemf-mosquitto-parola-dosyasi"
 

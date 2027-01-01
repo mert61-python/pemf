@@ -125,10 +125,10 @@ def test_KRITIK_hata_govdesi_cagirana_TASINIR():
     """`onHttpError` yalniz `detail` dizesini gecirseydi, cagiran yapisal bobin listesini
     METINDEN ayristirmak zorunda kalirdi (kirilgan)."""
     api = (_KOK / "frontend" / "ui" / "src" / "services" / "apiClient.ts").read_text(encoding="utf-8", errors="replace")
-    assert re.search(r"onHttpError\?:\s*\(status: number, detail\?: string, govde\?: unknown\)", api), (
-        "onHttpError hata GOVDESINI tasimiyor"
-    )
-    assert "onHttpError?.(response.status, detail, govdeHam)" in api, "govde cagirana gecirilmiyor"
+    assert re.search(
+        r"onHttpError\?:\s*\(status: number, detail: string \| undefined, govde: unknown, error: ApiError\)", api
+    ), "onHttpError hata GOVDESINI tasimiyor"
+    assert "onHttpError?.(response.status, error.text ?? undefined, body, error)" in api, "govde cagirana gecirilmiyor"
 
 
 def test_KRITIK_surum_farki_bandi_BLOKLAMAZ():

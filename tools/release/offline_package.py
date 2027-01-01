@@ -78,7 +78,8 @@ def python_dosyalari(kok: Path, hedef: Path, onbellek: Path | None, acici=urllib
 
 
 def kilit_yollari(kok: Path) -> list[Path]:
-    return [kok / "tools" / "python" / f"requirements-{g}.txt" for g in lock_hash.KILITLER]
+    y = lock_hash.yollar(kok)
+    return [y[g] for g in lock_hash.KILITLER]
 
 
 def tekerlekler(

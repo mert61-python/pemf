@@ -33,6 +33,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.row_id import MAX_ROW_ID
 from pemf_backend.common.turkish_text import arama_katla
 
 # ⚠️ SQLCipher + sqlite3 istisna demetleri TEK KAYNAKTAN. Bu adlar MODUL DUZEYIDIR ve
@@ -752,7 +753,7 @@ class SeansKarisimi:
                 kimlikler.append(int(x))
             except (TypeError, ValueError):
                 continue
-        kimlikler = sorted(set(kimlikler))
+        kimlikler = sorted({k for k in kimlikler if abs(k) <= MAX_ROW_ID})  # daha büyüğü hiçbir kayda ait olamaz
         if not kimlikler:
             return {}
         yer = ",".join("?" for _ in kimlikler)

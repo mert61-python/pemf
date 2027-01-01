@@ -10,6 +10,7 @@ import { Unplug, WifiOff } from "lucide-react-native";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { emitToast } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { cihazYok } from "@/utils/homeView";
@@ -42,6 +43,12 @@ export function DeviceDot({ state }: { state: DeviceState }) {
   return <View style={[s.dot, { backgroundColor: DOT[state] }]} testID={`device-dot-${state}`} />;
 }
 
+/** «Bağlantıyı yenile»: bağlantı zaten sağlamsa ekranda bir şey değişmez, basıldığı söylenir (YE-6). */
+export function pressReconnect(t: TFunction, reconnect: () => void): void {
+  reconnect();
+  emitToast(t("kabuk.baglanti.yenileniyor"), "info");
+}
+
 export function DeviceStatus({ showText }: { showText: boolean }) {
   const { t } = useTranslation();
   const { reconnect } = useLiveData();
@@ -51,7 +58,7 @@ export function DeviceStatus({ showText }: { showText: boolean }) {
   const Icon = state === "offline" ? WifiOff : state === "missing" ? Unplug : null;
   return (
     <Pressable
-      onPress={reconnect}
+      onPress={() => pressReconnect(t, reconnect)}
       style={s.button}
       accessibilityRole="button"
       accessibilityLabel={t("kabuk.baglanti.yenile")}

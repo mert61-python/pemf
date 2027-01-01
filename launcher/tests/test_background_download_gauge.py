@@ -94,7 +94,7 @@ def test_ilerleme_yazicisi_KURULUMLA_ayni_kaynak(rs, kabuk):
     )
     assert "fn snapshot_yazici" in rs, "ortak yazıcı tanımlı değil"
     # Kurulum yolu da aynı yazıcıyı kullanmalı ki iki akış ayrışmasın.
-    rep = re.search(r"fn progress_reporter\((.*?)\n}", kabuk, re.S)  # kurulum yolunun yazıcısı S kabuğunda
+    rep = re.search(r"fn ilerleme_yazici\((.*?)\n    }", kabuk, re.S)  # kurulum yolunun yazıcısı S kabuğunda
     assert rep and "snapshot_yazici(" in rep.group(1), "kurulum yolu ortak yazıcıyı kullanmıyor"
 
 

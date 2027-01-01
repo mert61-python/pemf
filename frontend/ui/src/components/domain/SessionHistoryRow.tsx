@@ -9,6 +9,7 @@ import { Check, EllipsisVertical, FileText, LineChart, NotebookPen, Pencil, Tras
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { useLock } from "@/hooks/useLock";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { TOOLBAR_COMPACT } from "@/components/ui/ListToolbar";
@@ -120,9 +121,10 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
     </View>
   ) : null;
 
+  const deleteLock = useLock()({ permission: "record.delete" });
   const ownMenu: MenuAction[] = [
     { key: "note", label: t("seans.gecmis.notDuzenle"), icon: <Pencil />, onPress: onNote, accessibilityLabel: t("seans.gecmis.notDuzenleEtiketi", { ad: x.name }), testID: `gecmis-not-${id}` },
-    { key: "delete", label: t("ortak.sil"), icon: <Trash2 />, danger: true, onPress: onDelete, accessibilityLabel: t("seans.gecmis.kaydiSilEtiketi", { ad: x.name }), testID: `gecmis-sil-${id}` },
+    { key: "delete", label: t("ortak.sil"), icon: <Trash2 />, danger: true, locked: deleteLock, onPress: onDelete, accessibilityLabel: t("seans.gecmis.kaydiSilEtiketi", { ad: x.name }), testID: `gecmis-sil-${id}` },
   ];
   const menu: MenuAction[] = !compact ? ownMenu : [
     { key: "details", label: t("seans.gecmis.ayrinti"), icon: <LineChart />, onPress: onDetails, testID: `gecmis-ayrinti-${id}` },

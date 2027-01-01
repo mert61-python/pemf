@@ -194,6 +194,17 @@ def test_KRITIK_Y809_seans_bobin_ya_da_KILIT_varken_yakma_BASLAMAZ(o, cihaz, eng
     assert o.ekran() == _ekran("guncellenecek", eylem) and o.fm.bekleme_nedeni() == o.fm.BK_MESGUL
 
 
+def test_KRITIK_Y809_yakicinin_kapisi_MESGUL_derse_ekran_seansi_bitirmeyi_soyler_denetim_yeniden_kosar(o, cihaz):
+    """Engel ilk denetimlerden sonra, yakıcı karta dokunmadan hemen önce doğdu."""
+    mesgul = o.sy.Sonuc(o.sy.DONANIM_MESGUL, "sahte: seans tam o anda başladı")
+    cihaz.mp.setattr(o.sy, "yakma_akisi", lambda *_a, **_k: mesgul)
+    o.internet = True
+    d = _ac(o)
+    assert o.kart.yazilan == [] and d["uygulandi"] is False
+    assert d["hata"] == f"[{o.sy.DONANIM_MESGUL}] sahte: seans tam o anda başladı"
+    assert o.ekran() == _ekran("guncellenecek", "seansi_bitir") and o.fm.bekleme_nedeni() == o.fm.BK_MESGUL
+
+
 def test_KRITIK_Y809_engel_IMAJ_alinirken_dogarsa_da_YAZILMAZ(o, cihaz):
     gercek = o.fm._ikili_al
 

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Y812 (2.4.5) — öğreticinin Simülasyon bölümü: veteriner ve araştırma profilinde, bilgisayarda ve telefonda listelenir; ev sahibinde yok
- * (sekmeye erişemez). Balonlar TR + EN dolu, farklı, ≤ 20 sözcük; andığı düğme sayfada O ADLA vardır; cihaza komut gitmediğini ve
+ * (sekmeye erişemez). Balonlar TR + EN dolu, farklı, ≤ 20 sözcük; andığı sekme sayfada O ADLA vardır; cihaza komut gitmediğini ve
  * değerlerin hesaplandığını söyler.
  */
 import * as fs from "fs";
@@ -49,11 +49,12 @@ it("başlık ve balonlar iki dilde dolu, farklı ve kısa", async () => {
   expect(problems).toEqual([]);
 });
 
-it.each(["tr", "en"])("balonlar ürünün kendi adlarını söyler: menüdeki yer, sayfadaki düğme, sayfadaki uyarı (%s)", async (lang) => {
+it.each(["tr", "en"])("balonlar ürünün kendi adlarını söyler: menüdeki yer, sayfadaki sekme, sayfadaki uyarı (%s)", async (lang) => {
   await i18n.changeLanguage(lang);
   expect(text("sim.a1")).toContain(`"${i18n.t("kabuk.menu.dahaFazla")}"`);
   expect(text("sim.a1")).toContain(`"${i18n.t("kabuk.menu.simulasyon")}"`);
-  expect(text("sim.a4")).toContain(`"${page(lang).live.open}"`);
+  expect(text("sim.a4")).toContain(`"${page(lang).nav.live}"`); // sekmenin ve sayfanın adı
+  expect(text("sim.a3")).toContain(`"${page(lang).cabin.title}"`);
   expect(text("sim.a3")).toMatch(lang === "tr" ? /Cihaza komut gitmez/ : /No command goes to the device/);
   expect(text("sim.a5")).toMatch(lang === "tr" ? /cihaz ölçümü değildir/ : /not device measurements/);
 });

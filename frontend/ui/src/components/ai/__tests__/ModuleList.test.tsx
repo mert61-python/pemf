@@ -5,7 +5,7 @@ const mockWindow: { now: Partial<Responsive> } = { now: {} };
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now }));
 
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Cat, Thermometer } from "lucide-react-native";
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
 
@@ -16,17 +16,16 @@ const phone = { width: 390, height: 844, shellKind: "bottom" as const, contentWi
 beforeEach(() => { mockWindow.now = desktop; });
 const flat = (style: unknown) => StyleSheet.flatten(style as object) as Record<string, unknown>;
 
-const unlock = jest.fn();
 const items: ModuleItem<"fgs" | "termal">[] = [
   { id: "fgs", label: "Yüz Ağrısı", desc: "Yüz ifadesinden ağrı puanı", icon: Cat, accessibilityLabel: "Yüz Ağrısı (FGS)" },
-  { id: "termal", label: "Termal", desc: "Termal anormallik analizi", icon: Thermometer, lock: { label: "Pro", accessibilityLabel: "Termal kilidini aç", onPress: unlock } },
+  { id: "termal", label: "Termal", desc: "Termal anormallik analizi", icon: Thermometer },
 ];
 const onOpen = jest.fn();
 const list = (columns: 1 | 3 | 4) => <ModuleList items={items} columns={columns} hint="Modülü açar" onOpen={onOpen} testID="moduller" />;
 /** Kartın kaplayacağı en, satırdaki kart sayısına göre. */
 const cellWidths = () => screen.getByTestId("moduller").children.map((c: Node | string) => typeof c === "string" ? c : flat(c.props.style).width);
 
-beforeEach(() => { onOpen.mockClear(); unlock.mockClear(); });
+beforeEach(() => { onOpen.mockClear(); });
 
 it.each([
   ["geniş pencere, dört sütun istenir", 1150, 4, "25%"],
@@ -49,16 +48,6 @@ it.each([["geniş ekran", desktop], ["telefon", phone]])("%s: modül okunan adı
     expect(screen.getByText(label).props.numberOfLines).toBeUndefined();
     expect(screen.getByText(desc).props.numberOfLines).toBeUndefined();
   }
-});
-
-it.each([["geniş ekran", desktop], ["telefon", phone]])("%s: kilit ayrı düğmedir, basınca modül açılmaz; kilitsiz modülde düğme yok", (_ad, size) => {
-  mockWindow.now = size;
-  render(list(4));
-  const locks = screen.getAllByText("Pro");
-  expect(locks).toHaveLength(1);
-  act(() => { fireEvent.press(screen.getByRole("button", { name: "Termal kilidini aç" })); });
-  expect(unlock).toHaveBeenCalledTimes(1);
-  expect(onOpen).not.toHaveBeenCalled();
 });
 
 it("kart ne yapacağını ekran okuyucuya söyler", () => {

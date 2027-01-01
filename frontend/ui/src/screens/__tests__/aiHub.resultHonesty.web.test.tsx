@@ -43,7 +43,6 @@ jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
-jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),
@@ -115,9 +114,9 @@ async function analizEt(kip: typeof mockKip, modul: string, baslat: string, uc: 
   await metneBas(s, T(baslat));
   await s.bosalt(6);
 }
-async function evFotografi(yanit: unknown, durum = 200) {
+async function evFotografi(yanit: unknown, durum = 200, basliklar?: Record<string, string>) {
   mockKip = "pet_owner";
-  ozel = (y) => (y === "/ai/vision/landmark" ? [durum, yanit] : undefined);
+  ozel = (y) => (y === "/ai/vision/landmark" ? [durum, yanit, basliklar] : undefined);
   await ekraniCiz(s);
   web.dosyaSiradaki = new File(["KARE"], "kedi.jpg", { type: "image/jpeg" });
   await metneBas(s, T("ai.ortak.dosyaSec"));
@@ -198,9 +197,29 @@ describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", ()
   });
 
   it("ev sahibi: görüntü türü reddi sade cümleye çevrilir, genel öneri eklenmez", async () => {
-    await evFotografi({ detail: "Bu modül renkli kedi fotoğrafı bekliyor; bu görüntü gri tonlamalı tıbbi görüntü (CT / röntgen)." }, 422);
+    await evFotografi({ detail: "Bu modül renkli kedi fotoğrafı bekliyor; bu görüntü gri tonlamalı tıbbi görüntü (CT / röntgen)." }, 422, { "X-PEMF-Neden": "goruntu_turu" });
     expect(kutu()?.textContent).toContain(T("ai.hayvanSahibi.renkliFotograf"));
     expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
+  });
+
+  it("cihazdaki eski sürüm bu analizi tanımıyorsa ne yapılacağı yazar (404: uç yok), genel öneri eklenmez", async () => {
+    await analizEt(...TERMAL, { detail: "Not Found" }, 404);
+    expect(kutu()?.textContent).toContain(T("ortak.hata.ucYok"));
+    expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
+  });
+
+  it.each<[string, [number, unknown], string]>([
+    ["başarısız sonuç, nedeni `error` alanında", [200, { status: "error", error: "Hücre katmanı bulunamadı." }], "Hücre katmanı bulunamadı."],
+    ["nedensiz başarısız sonuç", [200, { status: "error" }], "ai.hata.analizSirasinda"],
+    ["modeli hazırlanmayan 429", [429, { detail: "Başka analiz sürüyor, bitmesini bekleyin." }], "Başka analiz sürüyor, bitmesini bekleyin."],
+  ])("yara kapanma: %s", async (_n, yanit, metin) => {
+    mockDosyaAdi = "yara.png";
+    ozel = (y) => (y === "/ai/vision/scratch" ? yanit : undefined);
+    await modulAc("researcher", "ai.modul.yaraKapanma.ad");
+    await metneBas(s, T("ai.scratch.dosyaSec"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
+    await s.bosalt(6);
+    expect(kutu()?.textContent).toContain(metin.startsWith("ai.") ? T(metin) : metin);
   });
 
   it("yara kapanma: bozuk dosyanın nedeni tek başına", async () => {

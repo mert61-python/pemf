@@ -87,7 +87,7 @@ it("KRİTİK: internet GELİNCE gerçek hak kendiliğinden görünür (yeniden b
     await Promise.resolve();
   });
   await waitFor(() => expect(rozet(u)).toBe("Pro"));
-  expect(basliklar).toHaveBeenLastCalledWith("pro", []);
+  expect(basliklar).toHaveBeenLastCalledWith("pro");
 });
 
 it("KARŞIT: hak BİLİNİYORKEN ağ düşerse bilinen hak korunur (D1.63), 'doğrulanamadı' DENMEZ", async () => {

@@ -176,7 +176,7 @@ def test_KRITIK_depoda_eski_ACIK_parola_YOK_yalniz_CHANGELOG_tarihcesi():
     bulunan = []
     for d in filter(None, dosyalar):
         p = REPO / d
-        if d == "CHANGELOG.md" or not p.is_file() or p.stat().st_size > 5_000_000:
+        if d == "docs/CHANGELOG.md" or not p.is_file() or p.stat().st_size > 5_000_000:
             continue
         try:
             if ESKI.encode() in p.read_bytes():

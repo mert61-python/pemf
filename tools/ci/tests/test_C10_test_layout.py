@@ -33,9 +33,8 @@ KOKLER = suit_yollari()
 _TEST_ADI = re.compile(r"(^|/)(test_[^/]*|[^/]*_test)\.py$")
 #: Tarihli belge / üretilmiş taban: o günün yolunu taşır, düzeltilmez.
 TARIHLI = (
-    "CHANGELOG.md",
     "docs/",
-    ".gitleaksignore",
+    "tools/ci/gitleaks/.gitleaksignore",
     "tools/ci/package_path_base.json",  # üçüncü taraf paketlerin kendi `tests/` yolları
 )
 
@@ -160,7 +159,7 @@ def test_KRITIK_hizli_kume_HER_alanin_kendi_testini_bulur():
 
 
 def test_KRITIK_test_ps1_alanlari_testpaths_ile_AYNI():
-    metin = (KOK / "test.ps1").read_text(encoding="utf-8-sig")
+    metin = (KOK / "tools/dev/test.ps1").read_text(encoding="utf-8-sig")
     tablo = re.search(r"\$AlanKok = @\{(.*?)\n\}", metin, re.S)[1]
     alanlar = dict(re.findall(r"^\s*(\w+)\s*=\s*@\(([^)]*)\)", tablo, re.M))
     yollar = [y.replace("\\", "/") for v in alanlar.values() for y in re.findall(r"'([^']+)'", v)]

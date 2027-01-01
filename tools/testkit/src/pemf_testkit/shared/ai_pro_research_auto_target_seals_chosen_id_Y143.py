@@ -86,7 +86,7 @@ def o(monkeypatch, tmp_path):
     cache = {"cls": _Hat, "cfg": _Cfg(), "predictor": ns.doz, "yolo": None, "yolo_path": "y.onnx"}
     monkeypatch.setattr(ns.air, "_get_or_load_model", lambda ad, y: cache)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)  # her kare yeniden lokalize (kare yolu)
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")  # Y145: ürün varsayılanı KAPALI — kapı açık kolla sınar
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")  # Y145: ürün varsayılanı KAPALI — kapı açık kolla sınar
     # T-f (Y195): FANTOM sürüşü AYRI bayrakta (varsayılan KAPALI) — bu kapı fantomla sınar, açık kol.
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     tekil = hedef.SAGLAYICILAR["fantom"]

@@ -79,12 +79,12 @@ def test_2_4_olu_conda_calisma_alani_geri_gelmez():
 # ---------------------------------------------------------------- #5 pre-commit kancası (gerçek bash)
 def test_5_pre_commit_yapilandirmasi_GECERLI_YAML():
     """Plain YAML skaler içinde ': ' kancayı değil BÜTÜN pre-commit'i kırar (C1'de yakalandı)."""
-    c = yaml.safe_load((KOK / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    c = yaml.safe_load((KOK / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8"))
     assert any(h["id"] == "gitleaks" for r in c["repos"] for h in r["hooks"])
 
 
 def _kanca() -> str:
-    c = yaml.safe_load((KOK / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    c = yaml.safe_load((KOK / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8"))
     (h,) = [h for r in c["repos"] for h in r["hooks"] if h["id"] == "changelog-surum-kapisi"]
     m = re.fullmatch(r"bash -c '(.*)'", h["entry"], re.S)
     assert m, h["entry"]
@@ -178,7 +178,10 @@ def test_7_9_build_backend_exe_olu_myenv_yok_PEMF_PYTHON_ve_EYLEM():
     blok = s[s.index("# --- 1. Yorumlayıcı seç") : s.index("Info \"Yorumlayıcı: $PY\"")]
     assert "myenv" not in blok.split("\n", 2)[2], "ölü myenv adayı geri geldi"
     assert "if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }" in blok
-    assert '$cands += (Join-Path $EmbRoot "python.exe")' in blok and "EYLEM: depo kökünden .\\setup.ps1" in blok
+    assert (
+        '$cands += (Join-Path $EmbRoot "python.exe")' in blok
+        and "EYLEM: depo kökünden .\\tools\\dev\\setup.ps1" in blok
+    )
 
 
 def test_11_build_installer_olu_aday_ve_PATH_python_yok():

@@ -27,6 +27,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
+import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -35,6 +36,7 @@ import { useSidePanel } from "@/hooks/useSidePanel";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { deleteAiRecords } from "@/services/aiRecordDelete";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { serviceConfig } from "@/services/config";
 import { isDesktopHost } from "@/services/desktopSession";
 import { downloadFileWithAuth } from "@/services/downloadFile";
@@ -63,8 +65,8 @@ import { takipSerisiKur } from "@/utils/followSeries";
 /** 2-F incelemesi §10 #11 (D5): önceki değerlendirmeler NEDEN yüklenemedi — eskiden hepsi "hekim seçin" diyordu (503 / ağ hatasında
  *  yanlış eylem). 428 = kimlik gerekli (Y113 gövdesiyle: kimlik veritabanı okunamıyor) · başka HTTP hatası = sunucu (503 kayıt DB'si vb.)
  *  · yanıt yok = ağ. Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx */
-const oncekiHatasi = (durum: number, detay: string, yanitVar: boolean): EarlierReviewsError =>
-  durum === 428 ? (kimlikDbArizaMi(detay) ? "hataKimlikDb" : "hataKimlik") : durum || yanitVar ? "hataSunucu" : "hataAg";
+const oncekiHatasi = (durum: number, detay: string, neden: string | null, yanitVar: boolean): EarlierReviewsError =>
+  durum === 428 ? (neden === IDENTITY_DB_CODE || kimlikDbArizaMi(detay) ? "hataKimlikDb" : "hataKimlik") : durum || yanitVar ? "hataSunucu" : "hataAg";
 
 const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend before_id keyset-pagination'a hazır)
 /** Hayvan sahibinde sekme olabilecek en çok hayvan; fazlası süzgeç menüsünde (sekmeler listenin önünü kaplamasın). */
@@ -199,7 +201,10 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       setHasMore(data.length === AI_HISTORY_LIMIT); // tam sayfa → daha fazlası olabilir
     } else setError(true);
     setLoading(false);
+    return res.status === "success";
   }, []);
+  /** «Yenile»: liste aynı kalınca basıldığı anlaşılmıyordu (YE-6). Okunamazsa nedenini liste yazar. */
+  const reload = async () => { if (await load()) emitToast(t("ortak.guncellendi"), "success"); };
   const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti
   useRetryOnReconnect(error, load);
 
@@ -220,6 +225,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ? t("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni })
     : isResearcher ? t("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }) : t("ai.gecmis.gecmisiSilGovde", { kapsamMetni });
 
+  const silmeKilidi = useLock()({ permission: "record.delete" });
   const tumunuSil = useCallback(async () => {
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
@@ -438,12 +444,13 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     // 2-F §10 #11 (D5): durum kodu ve gerekçe hatanın NEDENİNİ ayırır (428 / Y113 / sunucu / ağ) — bkz. `oncekiHatasi`.
     let durum = 0;
     let detay = "";
+    let neden: string | null = null;
     void apiGet<{ data?: { review_history?: EarlierReview[] } } | null>(`/ai/log/${id}`, null, {
       silent: true,
-      onHttpError: (kod, d) => { durum = kod; detay = d || ""; },
+      onHttpError: (kod, d, _govde, error) => { durum = kod; detay = d || ""; neden = error.code; },
     }).then((r) => setGecmisler((g) => ({
       ...g,
-      [id]: Array.isArray(r?.data?.review_history) ? r!.data!.review_history! : oncekiHatasi(durum, detay, r != null),
+      [id]: Array.isArray(r?.data?.review_history) ? r!.data!.review_history! : oncekiHatasi(durum, detay, neden, r != null),
     })));
   }, [openId, items, gecmisler]);
   // 2-F §10 #11 (D5): hata önbellekte KALICI değil — kart kapanıp açılınca yeniden denenir (503 / ağ hatası geçicidir; eylem metni
@@ -551,7 +558,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ...(modullerMenude ? secenekler("module", modulSecenekleri, filter, setFilter) : []),
   ];
   const secKipi = { label: t("hasta.liste.sec"), accessibilityLabel: t("ai.gecmis.secimKipiEtiketi"), icon: <ListChecks />, onPress: secim.secimModunuDegistir };
-  const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void load(), testID: "ai-yenile" };
+  const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void reload(), testID: "ai-yenile" };
   // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Geçmişi Sil" yalnız Seç kipinde.
   const aracSatiri = evSahibi ? (
     <View style={s.ownerBar}>
@@ -633,6 +640,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
               icon={<Trash2 />}
               variant="dangerOutline"
               onPress={() => void tumunuSil()}
+              locked={silmeKilidi}
               testID="ai-gecmisi-sil"
             />
           </View>

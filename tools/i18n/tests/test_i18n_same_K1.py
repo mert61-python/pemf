@@ -37,12 +37,18 @@ def test_K1_katalog_dosyalari_kanonik():
 
 @pytest.mark.parametrize("yuzey", ["arayuz", "site"])
 def test_K1_kaynaklar_ts_her_ad_alanini_iki_dilde_iceri_alir(yuzey):
-    ts = (KOK / ortak.KATALOGLAR[yuzey]["kok"] / "resources.ts").read_text(encoding="utf-8")
+    # `adminResources.ts` (site): yönetim sayfasının yazıları o sayfayla iner; ana dosyada olmadığını admin-not-in-main-file.test.ts ölçer
+    dosyalar = sorted((KOK / ortak.KATALOGLAR[yuzey]["kok"]).glob("*esources.ts"))
+    assert [p.name for p in dosyalar] == {"arayuz": ["resources.ts"], "site": ["adminResources.ts", "resources.ts"]}[
+        yuzey
+    ]
+    ts = "\n".join(p.read_text(encoding="utf-8") for p in dosyalar)
     for dil in ortak.DILLER:
         for ad, yol in ortak.katalog_dosyalari(yuzey, dil).items():
             # C12: anahtar kökü (`hasta`) ile dosya (`patient.json`) ayrı adlı olabilir → içe aktarılan ad doğru kök anahtara bağlı mı
             m = re.search(rf"""import\s+(\w+)\s+from\s+["']\./{dil}/{re.escape(yol.name)}["']""", ts)
             assert m, f"{yuzey}: resources.ts {dil}/{yol.name}'u içe aktarmıyor"
+            assert ts.count(f"./{dil}/{yol.name}") == 1, f"{yuzey}: {dil}/{yol.name} iki yerden içe aktarılıyor"
             assert re.search(rf"(?m)^\s*{ad}: {m[1]},", ts), (
                 f"{yuzey}: resources.ts {yol.name}'u `{ad}` ad alanına bağlamıyor"
             )

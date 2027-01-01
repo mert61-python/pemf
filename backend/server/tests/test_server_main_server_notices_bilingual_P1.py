@@ -36,7 +36,7 @@ BILDIRIMLER = [
     (
         "bildirim.aiProPlandanCikti",
         {"coil": 3},
-        "Bobin 3 AI Pro planından çıkarıldı — operatör durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
+        "Bobin 3 AI Pro planından çıkarıldı — kullanıcı durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
     ),
     (
         "bildirim.telemetriYanitYokStop",

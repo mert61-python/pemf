@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 import pytest
 from pemf_backend.api import ai_router as air
+from pemf_backend.common.user_errors import NoMedia
 
 import pemf_testkit
 
@@ -114,7 +115,7 @@ def test_wound_analysis_writes_its_temporary_image_off_the_loop_thread(monkeypat
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(air, "_decode_image", _decode)
     monkeypatch.setattr(air, "_gecici_gorsel_yaz", lambda p, i: seen.setdefault("write", threading.get_ident()))
-    monkeypatch.setattr(air, "_scratch_kullanildi", lambda: None)
+    monkeypatch.setattr(air._scratch_bosta, "used", lambda: None)
     monkeypatch.setattr(ipd, "scratch_analiz", lambda *a, **k: {"ok": 1})
     r, loop = _run(
         lambda: air.analyze_scratch(
@@ -157,5 +158,5 @@ def test_no_async_function_writes_the_temporary_image_directly():
 
 
 def test_a_request_without_an_image_is_refused():
-    with pytest.raises(ValueError, match="Görüntü verisi bulunamadı"):
+    with pytest.raises(NoMedia, match="^image$"):
         asyncio.run(air._decode_image(None, None, label="landmark"))

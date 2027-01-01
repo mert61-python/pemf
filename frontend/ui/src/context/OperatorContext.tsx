@@ -22,6 +22,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { StyleSheet, View } from "react-native";
 
 import { apiGet, apiPost, setOperatorToken } from "@/services/apiClient";
+import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { useAuth } from "@/context/AuthContext";
 import { kimlikDbArizaMi } from "@/utils/patientScope";
 
@@ -106,10 +107,11 @@ export function OperatorProvider({
   const refresh = useCallback(async () => {
     let durum = 0;
     let detay = "";
+    let neden: string | null = null;
     const r = await apiGet<{ ok?: boolean; data?: Operator[] } | null>("/operators", null, {
-      silent: true, onHttpError: (s, d) => { durum = s; detay = d || ""; } });
+      silent: true, onHttpError: (s, d, _govde, error) => { durum = s; detay = d || ""; neden = error.code; } });
     if (!Array.isArray(r?.data)) {
-      if (durum === 503 && kimlikDbArizaMi(detay)) setKimlikDbOkunamiyor(true);
+      if (durum === 503 && (neden === IDENTITY_DB_CODE || kimlikDbArizaMi(detay))) setKimlikDbOkunamiyor(true);
       return;
     }
     setKimlikDbOkunamiyor(false);

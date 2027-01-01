@@ -36,7 +36,7 @@ def ortam(monkeypatch, tmp_path):
     from pemf_backend.cabin import cabin_camera as kk
     from pemf_backend.cabin import cabin_marker_pos as kik
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: False)
     monkeypatch.setattr(kk, "secili_kamera", lambda: {"indeks": 0, "kimlik": None, "kaynak": "ayar"})

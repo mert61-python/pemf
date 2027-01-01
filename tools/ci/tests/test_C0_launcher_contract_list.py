@@ -15,6 +15,7 @@ import importlib.util
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -131,7 +132,8 @@ _R244_BASLATICI = {
 }
 
 #: 2.4.5 #V1: Tauri'nin her derlemede yazdığı izin şeması (kullanılabilecek izinlerin listesi). Yetki VERMEZ: yetkiler `capabilities` klasöründen
-#: gelir, o klasör yok (`capabilities.json` = `{}`). Eski kalırsa derleme ağacı kirletir, yayın derlemesi durur.
+#: gelir (tek dosya, `_YETKI`). Eski kalırsa derleme ağacı kirletir, yayın derlemesi durur.
+_YETKI = "launcher/app/capabilities/launcher-window.json"
 _R245_SEMA = {
     f"launcher/app/gen/schemas/{ad}.json": "#V1: kilitteki Tauri 2.12.7'nin ürettiği izin şeması (ikiliye yetki eklemez)"
     for ad in ("acl-manifests", "capabilities", "desktop-schema", "windows-schema")
@@ -143,6 +145,7 @@ _R245_BASLATICI = {
     "launcher/core/src/offline_account.rs",  # #40 (yeni): internetsiz açılan hesabın yerel doğrulama kaydı
     "launcher/core/src/retired_models.json",  # #56 (yeni): eski sürümlerin silinebilecek model dosyaları (ad, boyut, özet)
     "launcher/core/src/secret_store.rs",  # #40: DPAPI yardımcıları çekirdek içinden kullanılır (yalnız görünürlük)
+    _YETKI,  # YT-14 (yeni): başlatıcının kendi sayfası olay dinleyebilir, başka hiçbir şey
     *_R245_SEMA,
 }
 
@@ -234,8 +237,19 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
 def test_KRITIK_V1_izin_semasi_YETKI_vermez():
     """Şema dosyaları listede olduğu için başlatıcıya yetki ekleyen değişiklik onların arkasına saklanamasın."""
     app = KOK / "launcher" / "app"
-    assert json.loads((app / "gen" / "schemas" / "capabilities.json").read_text(encoding="utf-8")) == {}
-    assert not (app / "capabilities").exists(), "yetki dosyası eklendi: gerekçesiyle dar listeye yaz"
+    verilen = json.loads((app / "gen" / "schemas" / "capabilities.json").read_text(encoding="utf-8"))
+    assert [p.name for p in (app / "capabilities").iterdir()] == [Path(_YETKI).name], (
+        "yetki dosyası eklendi: gerekçesiyle dar listeye yaz"
+    )
+    kaynak = json.loads((KOK / _YETKI).read_text(encoding="utf-8"))
+    assert list(verilen) == [kaynak["identifier"]], "derlenmiş şema yetki dosyasıyla ayrışmış (başlatıcıyı derleyin)"
+    for y in (verilen["launcher-window"], kaynak):
+        assert y["windows"] == ["main"] and "remote" not in y and "webviews" not in y, (
+            "yetki yalnız başlatıcının kendi penceresine"
+        )
+        assert y["permissions"] == ["core:event:allow-listen", "core:event:allow-unlisten"], (
+            "yetki yalnız olay dinlemek"
+        )
 
 
 #: INC-C-25 (R4a-2 R4a2-TD-3): yukarıdaki kapı 1.9.54'ten beri BİRİKİMLİ (listelerin birleşimi) — 2.4.3'te değişen dosyaların hepsi önceki
@@ -325,6 +339,7 @@ _R245_KENDI_TABANINDAN = {
     "launcher/core/src/flow.rs": "#41: iptal edilebilir başlatma",
     "launcher/core/src/install.rs": "#55 (Y805): petri bayrağı tanımsızken «0» yazılmaz",
     "launcher/core/src/lib.rs": "#40 · #41: yeni modüllerin kaydı",
+    "launcher/core/src/manifest.rs": "Y840: yalnız test bölümü (sürüm dosyasının yeni yolu, `tools/version/`)",
     "launcher/core/src/model_list.rs": "#56: hiçbir pakette olmayan eski ürün modelleri silinir",
     "launcher/core/src/offline_account.rs": "#40 (yeni): çevrimdışı açma kaydı",
     "launcher/core/src/retired_models.json": "#56 (yeni): silinebilecek eski model dosyalarının tablosu",
@@ -333,6 +348,7 @@ _R245_KENDI_TABANINDAN = {
     "launcher/Cargo.lock": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/README.md": "BAYATLAMA: yeni modüller ve komutlar (belge)",
+    _YETKI: "YT-14 (yeni): başlatıcının kendi sayfası olay dinleyebilir (pencere açıldı, kart yazılıyor); başka yetki yok",
     **_R245_SEMA,
 }
 

@@ -301,7 +301,7 @@ def aipro(istemci, monkeypatch):
     from pemf_backend.ai import ai_pro_target as hedef
     from pemf_backend.api import ai_router as air
 
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+    monkeypatch.setenv("PEMF_PETRI_AIPRO_SURUS", "1")
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)
     monkeypatch.setattr(air, "_predict_and_drive", lambda x, y, z, o: ([0.3] * 7, [0.0] * 7, 0.5))
     ap.clear()

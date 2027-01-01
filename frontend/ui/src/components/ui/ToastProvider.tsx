@@ -145,7 +145,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // GK6 YENİ-A4: telefon uygulamasında pencere açıkken ileti en üstteki pencerenin içinde çizilir.
-  const inWindow = useTopWindow() !== null && Platform.OS !== "web";
+  const topWindow = useTopWindow();
+  const inWindow = topWindow !== null && Platform.OS !== "web";
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
@@ -166,7 +167,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (current) setLifted({ id: toastId, by: liftOverStops({ top: box.top + liftRef.current, height: box.height }, stops, STOP_BAR_GAP, insets.top) });
     });
     return () => { current = false; };
-  }, [toastId, altBosluk, tostYukseklik, insets.top]);
+  }, [toastId, altBosluk, tostYukseklik, insets.top, topWindow]); // pencere açılınca / kapanınca yeniden: soru, ileti dururken de gelebilir
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
   // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın
@@ -204,7 +205,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         accessibilityRole="alert"
         accessibilityLiveRegion={toast.type === "error" ? "assertive" : "polite"}
       >
-        <tone.Icon color={tone.symbol} size={s.icon.width} />
+        <View style={s.fixed}><tone.Icon color={tone.symbol} size={s.icon.width} /></View>
         {/* DA-28: satır sınırı YOK — dördüncü satırdan sonrası (çoğu kez ne yapılacağı) kesiliyordu. Tost dokunuş almaz, altındaki düğme basılır. */}
         <Text style={s.message}>{withoutLeadingSymbol(toast.message)}</Text>
       </View>
@@ -240,6 +241,7 @@ const createStyles = (d: Design) =>
       backgroundColor: colors.surfaceAlt,
     },
     icon: { width: d.control.icon + 3 },
+    fixed: { flexShrink: 0 }, // uzun cümlede simge ezilmesin
     // Balonun eni yazıdan gelir: bölünmeyen dosya yolu balonu ekrandan geniş yapıyordu (GK6 YENİ-6).
     message: { flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600", ...WRAP_LONG_PART },
   });

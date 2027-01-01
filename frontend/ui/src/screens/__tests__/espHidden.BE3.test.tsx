@@ -123,18 +123,25 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     expect(u.queryByText("İnternet Bağlantısı")).not.toBeNull();
   });
 
-  it.each([
-    ["ESP kapalı", false, "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin." /* BG80 */],
-    ["ESP açık", true, "Seçili bobinler için aktif bağlantı yok (STM32/WiFi çevrimdışı)."],
-  ])("KRİTİK: Kontrol 'Bağlantı yok' uyarısı — %s (espEtkin=%s) → %s", async (_ad, esp, govde) => {
+  const startAll = async (esp: boolean) => {
     mockSnap = snap(esp, "warning");
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {
       fireEvent.press(u.getByText("Toplu Başlat"));
     });
-    const uyari = mockAlert.mock.calls.find((c) => c[0] === "Bağlantı yok");
-    expect(uyari).toBeDefined();
-    expect(uyari![1]).toBe(govde);
+    return { u, warning: mockAlert.mock.calls.find((c) => c[0] === "Bağlantı yok")?.[1] };
+  };
+
+  it("KRİTİK: Kontrol, ESP kapalıyken kart yoksa Başlat'ın nedeni ekranda yazar; basılınca uyarı açılmaz (YE-3, BG80)", async () => {
+    const { u, warning } = await startAll(false);
+    expect(u.getByTestId("kontrol-cihaz-yok")).toHaveTextContent("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
+    expect(warning).toBeUndefined();
+  });
+
+  it("KRİTİK: Kontrol, ESP açıkken 'Bağlantı yok' uyarısı kartla birlikte Wi-Fi'yi de söyler", async () => {
+    const { u, warning } = await startAll(true);
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    expect(warning).toBe("Seçili bobinler için aktif bağlantı yok (STM32/WiFi çevrimdışı).");
   });
 });

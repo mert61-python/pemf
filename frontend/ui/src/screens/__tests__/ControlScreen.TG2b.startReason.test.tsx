@@ -101,6 +101,17 @@ describe("Sekmeler ve altındaki ilk içerik", () => {
     return text.indexOf(`"testID":"${a}"`) < text.indexOf(`"testID":"${b}"`);
   };
 
+  it("KRİTİK: yazı büyütülmüş telefonda hedefler alt alta durur, uzun ad düğmesinden taşmaz; bilgisayarda ve normal yazıda yan yana", async () => {
+    const whole = async (size: typeof WIDE) => {
+      windowSize(size);
+      const u = await open();
+      const basis = StyleSheet.flatten(u.getByTestId("kontrol-hedef-0").props.style).flexBasis;
+      u.unmount();
+      return basis === "100%";
+    };
+    expect([await whole(PHONE), await whole({ ...PHONE, fontScale: 2 }), await whole({ ...WIDE, fontScale: 2 })]).toEqual([false, true, false]);
+  });
+
   it("KRİTİK: telefonda Manuel'de sekmeler 'Toplu Uygulama'nın ÜSTÜNDE kalır; hedeflerin başlığı yalnız sesli okumada", async () => {
     const u = await open();
     expect(u.queryByText("Seans Hedefi")).toBeNull();
@@ -256,7 +267,7 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.getByTestId("kontrol-cihaz-yok")).toBeTruthy();
   });
 
-  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, takılınca kalkar; düğmenin kilidi değişmez", async (sekme) => {
+  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, düğme sönüktür (YE-3: basınca «Hasta seçilmedi» deyip asıl engeli gizliyordu); takılınca ikisi de kalkar", async (sekme) => {
     mockMemory.current = { sekme };
     mockHasta = { id: "h9", name: "Tarçın" };
     const u = await open();
@@ -267,10 +278,11 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     mockSnap.stm = "warning";
     u.rerender(<ControlScreen />);
     expect(u.getByTestId("kontrol-cihaz-yok")).toHaveTextContent("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
-    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(true);
     mockSnap.stm = "online";
     u.rerender(<ControlScreen />);
     expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
   });
 
   it("KARŞIT: Manuel'de Başlat açık kalır; hasta yokken basınca uyarı ve hızlı seçim (UX-031 AYNEN)", async () => {

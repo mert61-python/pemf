@@ -9,7 +9,9 @@
 --
 -- NE SİLİNİR: auth.users satırı → e-posta, şifre özeti, kayıt bilgileri, bütün oturumlar; ona `on delete cascade` ile bağlı subscriptions,
 --   token_balances, token_ledger; hesabın giriş günlüğündeki satırları (e-posta içerir).
--- NE KALIR: account_deletions'ta yalnız hesap numarası + tarih, 3 yıl (Y810 H-S4). devices / patients / treatment_sessions cihaz kimliğine
+--   Kişiye yazılmış klinik çağrılarını (e-posta içerir) module_rights.sql'in tetiği siler.
+-- NE KALIR: account_deletions'ta yalnız hesap numarası + tarih, 3 yıl (Y810 H-S4); klinikte çalıştıysa erişim hakları kaydında
+--   (module_grant_log) hesap numarası, ad ve e-posta olmadan. devices / patients / treatment_sessions cihaz kimliğine
 --   bağlıdır, hesaba değil → dokunulmaz (Y810 H-S1).
 --
 -- GÜVENLİK

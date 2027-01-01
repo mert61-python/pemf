@@ -93,6 +93,8 @@ export function CabinCalibrationPack({
   const s = useDesignStyles(createStyles);
   const [mesgul, setMesgul] = useState<Mesgul>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
+  /** Son iş özetin düğmesinden mi başladı: ileti basılan düğmenin hemen üstünde durur, pencerenin görünmeyen dibinde değil (YE-9). */
+  const [ozetten, setOzetten] = useState(false);
   const [paket, setPaket] = useState<{ b64: string; ozet: PaketOzeti } | null>(null);
   const [kimlikOnay, setKimlikOnay] = useState(false);
 
@@ -106,6 +108,7 @@ export function CabinCalibrationPack({
   const istek = async <T,>(tur: Mesgul, yol: string, govde: unknown) => {
     setMesgul(tur);
     setMesaj(null);
+    setOzetten(tur === "ice");
     try {
       return await apiPost<T | null>(yol, govde, null, { timeoutMs: AI_TIMEOUT_MS, silent: true, onHttpError: hataYakala });
     } finally {
@@ -149,6 +152,7 @@ export function CabinCalibrationPack({
       try {
         b64 = await dosyaB64(f);
       } catch {
+        setOzetten(false);
         setMesaj(t("ai.kalibrasyon.paket.okunamadi"));
         return;
       }
@@ -180,6 +184,7 @@ export function CabinCalibrationPack({
   };
 
   const oz = paket?.ozet;
+  const ileti = mesaj ? <Text style={s.status} testID="kabin-kalibrasyonu-paket-mesaj">{mesaj}</Text> : null;
   const dosyaSatiri = (d: PaketOzeti["dosyalar"][number]) => {
     const p = { ad: d.ad, kb: kb(d.boyut) };
     if (!d.mevcutVar) return t("ai.kalibrasyon.paket.dosyaYeni", p);
@@ -201,6 +206,7 @@ export function CabinCalibrationPack({
       {kimlik?.durum === "farkli" && !kimlik.onaylandi ? (
         <Button variant="secondary" label={t("ai.kalibrasyon.kimlik.onayla")} onPress={() => void kimlikOnayla()} disabled={kilitli || mesgul !== null} testID="kabin-kalibrasyonu-kimlik-onayla" />
       ) : null}
+      {oz && ozetten ? null : ileti}
       <View style={s.row}>
         <Button variant="secondary" icon={<Download />} label={t("ai.kalibrasyon.paket.disaAktar")} onPress={() => void disaAktar()} disabled={mesgul !== null} testID="kabin-kalibrasyonu-disa-aktar" />
         <Button variant="secondary" icon={<Upload />} label={t("ai.kalibrasyon.paket.iceAktar")} onPress={dosyaSec} disabled={kilitli || mesgul !== null} testID="kabin-kalibrasyonu-ice-aktar" />
@@ -252,16 +258,12 @@ export function CabinCalibrationPack({
               </View>
             </>
           ) : null}
+          {ozetten ? ileti : null}
           <View style={s.row}>
             <Button label={t("ai.kalibrasyon.paket.onayla")} onPress={() => void iceAktar()} disabled={kilitli || mesgul !== null || (oz.onayGerekli && !kimlikOnay)} testID="kabin-kalibrasyonu-paket-onayla" />
             <Button variant="secondary" label={t("ortak.vazgec")} onPress={() => setPaket(null)} testID="kabin-kalibrasyonu-paket-vazgec" />
           </View>
         </View>
-      ) : null}
-      {mesaj ? (
-        <Text style={s.status} testID="kabin-kalibrasyonu-paket-mesaj">
-          {mesaj}
-        </Text>
       ) : null}
     </Section>
   );

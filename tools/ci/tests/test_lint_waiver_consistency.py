@@ -22,7 +22,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 PYPROJECT = KOK / "pyproject.toml"
-PRECOMMIT = KOK / ".pre-commit-config.yaml"
+PRECOMMIT = KOK / "tools/ci/pre-commit-config.yaml"
 
 
 def _pyproject_muafiyetleri() -> set[str]:
@@ -82,7 +82,7 @@ def test_KARSIT_KANIT_D5_32_exclude_bicimleri_OKUNUR():
 
 
 def _precommit_ruff_muafiyetleri() -> set[str]:
-    """`.pre-commit-config.yaml`'daki ruff/ruff-format hook'larının `exclude:` regex'leri.
+    """`tools/ci/pre-commit-config.yaml`'daki ruff/ruff-format hook'larının `exclude:` regex'leri.
 
     YAML ayrıştırıcı bağımlılığı eklememek için hedefli okuma: ruff hook bloğu içindeki
     `exclude: '<regex>'` satırlarından yol adlarını çıkarır (`^(a|b)/` → {a, b}).
@@ -105,7 +105,7 @@ def test_KRITIK_precommit_ruff_muafiyeti_pyprojectte_de_VAR():
     """pre-commit'te muaf ama pyproject'te değil → CI kırmızı, yerel yeşil."""
     eksik = sorted(_precommit_ruff_muafiyetleri() - _pyproject_muafiyetleri())
     assert not eksik, (
-        f"Bu yollar .pre-commit-config.yaml'da ruff'tan muaf ama pyproject.toml'da DEĞİL: {eksik}. "
+        f"Bu yollar tools/ci/pre-commit-config.yaml'da ruff'tan muaf ama pyproject.toml'da DEĞİL: {eksik}. "
         "CI `ruff check .` komutunu pyproject ile koşar → yerelde geçen commit CI'da KIRMIZI döner "
         "(2026-08-18'de tam bu oldu). Muafiyeti önce pyproject.toml `[tool.ruff] extend-exclude`'a "
         "yazın."

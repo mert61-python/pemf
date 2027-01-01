@@ -22,6 +22,7 @@ import { TOOLBAR_COMPACT } from "@/components/ui/ListToolbar";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
+import { useLock } from "@/hooks/useLock";
 import { fillWrapRow } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 import { ownerResult, recordClock, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
@@ -38,6 +39,7 @@ export function AnalysisMenu({ record, owner, label, deleting, onDelete }: { rec
   const s = useDesignStyles(createStyles);
   const button = useRef<View>(null);
   const [open, setOpen] = useState(false);
+  const locked = useLock()({ permission: "record.delete" });
   return (
     <View ref={button} collapsable={false}>
       <IconButton label={label} onPress={() => setOpen(!open)} expanded={open} testID={`ai-diger-${record.id}`}>
@@ -49,7 +51,7 @@ export function AnalysisMenu({ record, owner, label, deleting, onDelete }: { rec
         anchor={button}
         title={[recordModule(record, owner), nameText(t, record.patient_name)].filter(Boolean).join(" · ")}
         items={[{
-          key: "delete", label: deleting ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil"), icon: <Trash2 />, danger: true, disabled: deleting, onPress: onDelete,
+          key: "delete", label: deleting ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil"), icon: <Trash2 />, danger: true, disabled: deleting, locked, onPress: onDelete,
           accessibilityLabel: t("ai.gecmis.kaydiSilEtiketi", { ad: recordModule(record, owner) }),
         }]}
       />

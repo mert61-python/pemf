@@ -403,15 +403,18 @@ def test_backend_pytest_kosar():
 
 
 # ── SIR TARAMASI (2026-08-09 denetimi, Tier 3) ──────────────────────────────
-# `.pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama `pre-commit install` hiç
+# `pre-commit-config.yaml` gitleaks hook'unu TANIMLIYORDU ama `pre-commit install` hiç
 # çalıştırılmamıştı (`.git/hooks` boştu) → kapı bir kez bile açılmadı. Depo PUBLIC ve geçmişinde
 # canlı sır bulunmuş bir depo. Hook yalnız onu kuran kişiyi korur; CI işi herkesi korur.
+
+
+_SIR_BETIGI = "tools/ci/secret_scan.py"  # gitleaks'i deponun ayarıyla koşar (Y840)
 
 
 def test_KRITIK_gitleaks_CIDA_kosar():
     isler = _yukle("tests.yml")["jobs"]
     hepsi = " ".join(_adimlar(i) for i in isler)
-    assert "gitleaks" in hepsi.lower(), "hicbir CI isi sir taramasi yapmiyor"
+    assert _SIR_BETIGI in hepsi, "hicbir CI isi sir taramasi yapmiyor"
 
 
 def test_KRITIK_gitleaks_isi_BLOKLAYICI():
@@ -419,11 +422,11 @@ def test_KRITIK_gitleaks_isi_BLOKLAYICI():
     isler = _yukle("tests.yml")["jobs"]
     for ad, is_ in isler.items():
         adimlar = is_.get("steps", [])
-        if not any("gitleaks" in str(a.get("uses", "")).lower() for a in adimlar):
+        if not any(_SIR_BETIGI in str(a.get("run", "")) for a in adimlar):
             continue
         assert is_.get("continue-on-error") is not True, f"{ad} isi bloklamiyor"
         for a in adimlar:
-            if "gitleaks" in str(a.get("uses", "")).lower():
+            if _SIR_BETIGI in str(a.get("run", "")):
                 assert a.get("continue-on-error") is not True, f"{ad}/gitleaks adimi bloklamiyor"
         return
     pytest.fail("gitleaks adimi bulunamadi")
@@ -434,7 +437,7 @@ def test_gitleaks_GECMISI_de_tarar():
     girdiyse tarama onu HİÇ görmez — bu deponun somut geçmişi tam olarak budur."""
     for is_ in _yukle("tests.yml")["jobs"].values():
         adimlar = is_.get("steps", [])
-        if not any("gitleaks" in str(a.get("uses", "")).lower() for a in adimlar):
+        if not any(_SIR_BETIGI in str(a.get("run", "")) for a in adimlar):
             continue
         checkout = next((a for a in adimlar if "actions/checkout" in str(a.get("uses", ""))), None)
         assert checkout, "gitleaks isinde checkout yok"
@@ -442,11 +445,12 @@ def test_gitleaks_GECMISI_de_tarar():
             "gitleaks yalniz son commit'i tariyor — gecmisteki sir gorunmez"
         )
         return
+    pytest.fail("gitleaks adimi bulunamadi")
 
 
 def test_pre_commit_YAPILANDIRMASI_gitleaks_iceriyor():
     kok = pemf_testkit.kok()
-    cfg = (kok / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    cfg = (kok / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8")
     assert "gitleaks" in cfg, "pre-commit yapilandirmasinda gitleaks yok"
     assert "detect-private-key" in cfg, "ozel anahtar kapisi yok"
 
@@ -566,7 +570,7 @@ BLOKLAYICI_ISLER = {
     ("tests.yml", "backend-parca"): _TEST_ADIMI,  # CH2: süit parça işinde
     ("tests.yml", "backend"): "ci_junit_merge.py birlestir",  # CH2: birleştirme + test sayısı denetimi
     ("tests.yml", "launcher"): "cargo test",
-    ("tests.yml", "sir-taramasi"): "gitleaks",
+    ("tests.yml", "sir-taramasi"): "tools/ci/secret_scan.py",
     ("lint.yml", "ruff"): "ruff check",
     ("site.yml", "site"): "npm test",
     ("frontend.yml", "test"): "tsc --noEmit",

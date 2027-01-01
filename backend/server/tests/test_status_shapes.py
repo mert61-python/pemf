@@ -97,6 +97,10 @@ GOLDEN_SHAPES = {
         # SQLite orada guvenilir degil; arayuz bandi bu alani gosterir. Yalniz bayrak (yol gunlukte); yerel/LAN'a bool,
         # tunel istemcisine None. Bkz. backend/server/tests/test_data_root_net_share_alert_Y118.py.
         "veriKokuAgda",
+        # 2.4.5 (BILINCLI sekil degisikligi): kedi organ modelleri program paketinden mi yukleniyor. Baslatici true gormeden eski
+        # kopyalari (~209 MB) silmez (launcher/core backend.rs). Yalniz bu bilgisayara; uzak istemciye None.
+        # Bkz. backend/server/tests/test_core_models_in_package_health_field.py.
+        "cekirdekModelPakette",
     },
     "/api/discovery": {"capabilities", "localIp", "port", "service", "tunnelUrl", "version"},
     "/api/system/info": {

@@ -355,14 +355,16 @@ describe("gösterim kipi: tek bölümde seçim ekranı yok → düğme Ayarlar'd
     await openSettings();
     expect(byId("ayar-bolumu-hesap")!.contains(demoButton())).toBe(true);
     await click(demoButton());
+    const steps = GOSTERIM.masaustu.adimlar.filter((a) => a.profil === mode).map((a) => a.metin());
     const seen: string[] = [];
-    while (byId("ogretici-balon-metni") && seen.length < 9) {
+    while (byId("ogretici-balon-metni") && seen.length < steps.length) {
       seen.push(byId("ogretici-balon-metni")!.textContent!);
       expect([tanitimDeposu.acikMi(), demoButton()]).toEqual([true, null]);
       laterPress();
       await click(byId("ogretici-ileri"));
     }
-    expect(seen).toEqual(GOSTERIM.masaustu.adimlar.filter((a) => a.profil === mode).map((a) => a.metin()));
+    expect(seen).toEqual(steps);
+    await until("son basıştan sonra balon kapanır", () => !byId("ogretici-balon-metni"));
     await until("Ayarlar'a dönüş", () => byId("ayar-bolum-listesi"));
     expect([...state(), tanitimDeposu.acikMi(), tanitimDeposu.durum().hastalar]).toEqual([...inside(mode), false, []]);
   });

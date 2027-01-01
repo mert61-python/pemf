@@ -118,6 +118,6 @@ const createStyles = (d: Design) =>
     unit: { color: colors.textTertiary, fontSize: d.type.small, fontWeight: "500" },
     errorRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm - 2 },
     errorIcon: { width: d.type.small + 3 },
-    error: { flexShrink: 1, color: colors.dangerText, fontSize: d.type.small },
+    error: { flex: 1, color: colors.dangerText, fontSize: d.type.small },
     hint: { color: colors.textTertiary, fontSize: d.type.small },
   });

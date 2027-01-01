@@ -54,6 +54,20 @@ YASLAR = [
     ("12.25", "12,25 yaş", "12.25 years"),  # yuvarlanmaz
     ("0", "0 yaş", "0 years"),
     (" 3 ", "3 yaş", "3 years"),
+    # Y806: birimiyle yazılmış eski kayıt (arayüzde `ageRecord.test.ts` ile AYNI tablo)
+    ("2 yıl", "2 yaş", "2 years"),
+    ("2 YIL", "2 yaş", "2 years"),
+    ("2,5 yıl", "2,5 yaş", "2.5 years"),
+    ("2yil", "2 yaş", "2 years"),
+    ("1 yaş", "1 yaş", "1 year"),
+    ("3 yaşında", "3 yaş", "3 years"),
+    ("4 years old", "4 yaş", "4 years"),
+    ("6 ay", "6 ay", "6 months"),
+    ("18 ay", "1,5 yaş", "1.5 years"),
+    ("1 yıl 6 ay", "1,5 yaş", "1.5 years"),
+    ("yaklaşık 2 yıl", "yaklaşık 2 yaş", "yaklaşık 2 yaş"),
+    ("2-3 yıl", "2-3 yaş", "2-3 yaş"),
+    ("2 yıldır bizde", "2 yıldır bizde", "2 yıldır bizde"),
 ]
 
 
@@ -62,7 +76,7 @@ def test_INCE22_yas_arayuz_karti_gibi_AY_ya_da_YAS(kayit, tr, en):
     assert (_yas("tr", kayit), _yas("en", kayit)) == (tr, en)
 
 
-@pytest.mark.parametrize("kayit", ["yaklaşık 3", "-1", "inf", "nan"])
+@pytest.mark.parametrize("kayit", ["yaklaşık 3", "-1", "inf", "nan", "yavru", "ay", ","])
 def test_INCE22_sayi_olmayan_ya_da_negatif_yas_AYNEN(kayit):
     assert _yas("tr", kayit) == kayit and _yas("en", kayit) == kayit
 

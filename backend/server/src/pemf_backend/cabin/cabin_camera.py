@@ -35,10 +35,11 @@ import base64
 import json
 import logging
 import os
-import tempfile
 import threading
 import time
 from pathlib import Path
+
+from pemf_backend.common.temp_files import new_temp_file, replace_when_free
 
 KAMERA_DOSYASI = "kabin_kamerasi.json"
 ORTAM_DEGISKENI = "PEMF_KABIN_KAMERASI"
@@ -139,11 +140,11 @@ def kamera_sec(indeks) -> dict:
     )
     kok = _veri_koku()
     kok.mkdir(parents=True, exist_ok=True)
-    fd, gecici = tempfile.mkstemp(dir=str(kok), suffix=".tmp")
+    fd, gecici = new_temp_file(kok)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump({"indeks": i, **({"kimlik": kimlik} if kimlik else {})}, f, ensure_ascii=False)
-        os.replace(gecici, kok / KAMERA_DOSYASI)
+        replace_when_free(gecici, kok / KAMERA_DOSYASI)
     except Exception:
         try:
             os.unlink(gecici)
@@ -414,6 +415,38 @@ KARE_ISINMA = 5
 KARE_KARARLILIK_SN = 4.0
 KARARLILIK_KARE = 3
 KARARLILIK_ORANI = 0.03
+
+
+#: Görüntü bu kadar süre birebir aynı kalırsa kamera donmuştur (2.4.5). Gerçek algılayıcıda gürültü yüzünden iki kare aynı olmaz.
+FROZEN_AFTER_SN = 2.0
+
+
+class FrozenPictureGuard:
+    """HASTA GÜVENLİĞİ: kamera okunuyor ama hep AYNI kareyi veriyorsa (sürücü / USB donması) okuma BAŞARISIZ sayılır → AI Pro kamera kaybındaki
+    gibi durur. Eskiden son görülen yere doz verilmeyi sürdürüyordu. Yalnız kopma ve karanlık denetleniyordu.
+
+    Karşılaştırma 8 pikselde bir alınan KOPYAYLA (çağıran karenin üstüne çizebilir). Düz renkli kare (kapalı objektif) sayılmaz: iki kez aynı
+    olabilir ve nedenini karanlık / parlaklık denetimi doğru söyler. Kopup aynı kareyle dönen kamera donmuş kalır (sayaç silinmez)."""
+
+    def __init__(self, clock=time.monotonic):
+        self._clock = clock
+        self._sample = None
+        self._since = 0.0
+
+    def read(self, cap) -> tuple:
+        ok, frame = cap.read()
+        if not ok or frame is None:
+            return False, None
+        sample = frame[::8, ::8]
+        if (
+            self._sample is None
+            or sample.shape != self._sample.shape
+            or (sample != self._sample).any()
+            or sample.min() == sample.max()
+        ):
+            self._sample, self._since = sample.copy(), self._clock()
+            return True, frame
+        return (False, None) if self._clock() - self._since >= FROZEN_AFTER_SN else (True, frame)
 
 
 class KararlilikIzci:

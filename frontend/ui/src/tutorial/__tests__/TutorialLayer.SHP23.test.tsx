@@ -28,6 +28,7 @@ import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { OgreticiProvider, useOgretici } from "@/tutorial/TutorialContext";
 import { TutorialLayer } from "@/tutorial/TutorialLayer";
+import { screenJustChanged, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { olcucusuz, type HedefOlcucu } from "@/tutorial/gauge";
 import { TourRecommend } from "@/tutorial/TourRecommend";
 import { bolumKaydet, defteriBosalt, kaydiOku, OGRETICI_KAYIT_ONEKI } from "@/tutorial/registry";
@@ -87,6 +88,8 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
+/** Turu bitiren basıştan sonra balon `TAP_GUARD_MS` yerinde kalır. */
+const guardPasses = () => act(async () => { await new Promise((r) => setTimeout(r, TAP_GUARD_MS + 30)); });
 const bas = async (u: ReturnType<typeof render>, id: string) => {
   await act(async () => {
     fireEvent.press(u.getAllByTestId(id)[0]);
@@ -285,6 +288,10 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
     await bas(u, "ogretici-ileri");
     expect(dugmeYazisi(u, "ogretici-ileri")).toBe(i18n.t("ogretici.bitir"));
     await bas(u, "ogretici-ileri");
+    // Çift basışın ikincisi balonda kalır: düğmeleri basılmaz, altındaki sayfaya da geçmez.
+    expect(u.getByTestId("ogretici-balon").props.pointerEvents).toBe("box-only");
+    await guardPasses();
+    expect(screenJustChanged()).toBe(true); // sayfa şimdi açıldı: oradaki Başlat yarım saniye basış almaz
     expect(u.queryByTestId("ogretici-katmani")).toBeNull();
     expect(tanitimDeposu.acikMi()).toBe(false);
     expect((await kaydiOku("veterinarian")).goruldu).toEqual(["deneme"]);
@@ -304,7 +311,9 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
       o!.baslat();
     });
     expect(u.getByTestId("ogretici-balon-metni").props.children).toBe(i18n.t("ogretici.serit"));
+    expect(u.getByTestId("ogretici-balon").props.pointerEvents).toBe("auto");
     await bas(u, "ogretici-atla");
+    await guardPasses();
     const k = await kaydiOku("veterinarian");
     expect(k.goruldu).toEqual(["deneme"]);
     expect(k.kaldigi).toBeNull();

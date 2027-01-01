@@ -446,7 +446,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
                 <IconButton
                   label={t("kabuk.gorsel.uzaklastir")}
                   onPress={() => zoomla(oncekiBasamak(basamaklar, zoomRef.current))}
-                  disabled={basamaklar.length < 2}
+                  disabled={oncekiBasamak(basamaklar, zoom) >= zoom}
                   testID={`${testID}-uzaklastir`}
                 >
                   <Minus color={colors.text} size={control.icon} />
@@ -457,7 +457,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
                 <IconButton
                   label={t("kabuk.gorsel.yakinlastir")}
                   onPress={() => zoomla(sonrakiBasamak(basamaklar, zoomRef.current))}
-                  disabled={basamaklar.length < 2}
+                  disabled={sonrakiBasamak(basamaklar, zoom) <= zoom}
                   testID={`${testID}-yakinlastir`}
                 >
                   <Plus color={colors.text} size={control.icon} />

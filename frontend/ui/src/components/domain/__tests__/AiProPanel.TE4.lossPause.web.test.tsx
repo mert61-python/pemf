@@ -87,7 +87,7 @@ it("KRİTİK TE-4: duraklatma seans sürerken SONRADAN gelir → neden + açıkl
   expect(u.getByText("Sürüş duraklatıldı — hedef görülmedi")).toBeTruthy();
   expect(u.getByText(i18n.t("ai.pro.kayip.aciklama"))).toBeTruthy();
   expect(i18n.t("ai.pro.kayip.aciklama")).toContain("kendiliğinden sürülmez");
-  expect(u.getByLabelText("Sürüşü sürdür (operatör onayı)")).toBeTruthy();
+  expect(u.getByLabelText("Sürüşü sürdür (onayınızla)")).toBeTruthy();
   expect(u.getByLabelText("Seansı bitir")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(apiPost).toHaveBeenCalledWith("/ai/pro/surdur", { onay: true, client_id: "web-id" }, null);

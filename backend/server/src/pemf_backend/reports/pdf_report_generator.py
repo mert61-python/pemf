@@ -169,14 +169,33 @@ def _agirlik_metni(deger):
     return deger if sayi is None else f"{_sayi_yazimi(sayi)} kg"
 
 
+_YAS_SAYISI = r"(\d+(?:[.,]\d+)?)"
+#: Eski kayıtta birimiyle yazılmış yaş; arayüzün `utils/ageRecord.ts` kuralıyla AYNI.
+_BIRIMLI_YAS = re.compile(
+    rf"(?:{_YAS_SAYISI}\s*(?:yıl|yil|yaş|yas|yaşında|yasinda|yıllık|yillik|sene|years?|yrs?)(?:\s+old)?)?[\s,]*"
+    rf"(?:{_YAS_SAYISI}\s*(?:ay|aylık|aylik|months?|mos?)(?:\s+old)?)?"
+)
+
+
+def _yas_yili(deger) -> float | None:
+    """Kayıttaki yaş, YIL olarak: sayı ya da birimiyle yazılmış metin ("2 yıl", "6 ay", "1 yıl 3 ay"). Okunamayan / negatif → None."""
+    n = _kayitli_sayi(deger)
+    if n is None:
+        m = _BIRIMLI_YAS.fullmatch(deger.strip().lower()) if isinstance(deger, str) else None
+        if m and any(m.groups()):
+            yil, ay = (float((g or "0").replace(",", ".")) for g in m.groups())
+            n = math.floor((yil + ay / 12) * 100 + 0.5) / 100
+    return None if n is None or n < 0 else n
+
+
 def _yas_metni(deger):
     """INC-E-22 (Y639, E:G5-H K-e22 (a)): yaş kayıtta YIL (ondalık; UX-012'nin ay girişi yıla çevrilir, 4 ay → "0.33") — PDF arayüzün
     kartıyla AYNI okunur (`PatientScreen.yasMetni`): 1 yaşından küçük "4 ay" (yıl × 12, yarım YUKARI — JS `Math.round` eşi, en az 1),
-    değilse "2,5 yaş" (Y806; İngilizcesi "2.5 years"); sayı olmayan / negatif (eski serbest metin) ve boş AYNEN. Eskiden ham "0.33" /
-    birimsiz "3"."""
-    n = _kayitli_sayi(deger)
-    if n is None or n < 0:
-        return deger
+    değilse "2,5 yaş" (Y806; İngilizcesi "2.5 years"); okunamayan / negatif (eski serbest metin) ve boş AYNEN, içindeki "2 yıl" yine
+    "2 yaş" okunur. Eskiden ham "0.33" / birimsiz "3"."""
+    n = _yas_yili(deger)
+    if n is None:
+        return re.sub(r"(\d\s*)y[ıi]l(?!\w)", r"\1yaş", deger, flags=re.IGNORECASE) if isinstance(deger, str) else deger
     if 0 < n < 1:
         return ceviri.t("pdf.yas.ay", count=max(1, math.floor(n * 12 + 0.5)))
     return ceviri.t("pdf.yas.yil", count=n, n=_sayi_yazimi(n))
@@ -654,6 +673,8 @@ class PDFReportGenerator:
             self._add_patient_treatment_history(story, patient_sessions)
             self._add_footer(story, arastirma=arastirma)
             return self._build_pdf(story, output_path, "Hasta raporu")
+        except (NoSessions, AmbiguousPatient):
+            raise  # arıza değil: ucun yanıtı nedenini yazar
         except Exception as e:
             self.logger.error(f"Hasta raporu oluşturma hatası: {e}")
             raise
@@ -933,7 +954,7 @@ class PDFReportGenerator:
             saniye=_seans_saniyesi(details),
         )
 
-        session_table = _tablo(rows, colWidths=[4 * cm, 6 * cm])
+        session_table = _tablo(self._uzunlari_sar(rows, 9, 7 * cm), colWidths=[4 * cm, 7 * cm])
         session_table.setStyle(
             TableStyle(
                 [
@@ -1422,7 +1443,9 @@ class PDFReportGenerator:
         ilk_sutun = max(
             [3 * cm] + [pdfmetrics.stringWidth(s[0], kalin, 11) + self._HUCRE_DOLGUSU for s in patient_info]
         )
-        patient_table = _tablo(patient_info, colWidths=[ilk_sutun, 7 * cm])
+        # Izgarasız tablo ortadadır: sağdaki boşluk sayfanın kenar boşluğuna kadar yazı taşır, ötesi kesiliyordu.
+        sagda = (17 * cm - ilk_sutun - 7 * cm) / 2
+        patient_table = _tablo(self._uzunlari_sar(patient_info, 11, 7 * cm + sagda), colWidths=[ilk_sutun, 7 * cm])
         patient_table.setStyle(
             TableStyle(
                 [
@@ -1437,6 +1460,18 @@ class PDFReportGenerator:
 
         story.append(patient_table)
         story.append(Spacer(1, 20))
+
+    def _uzunlari_sar(self, satirlar, punto: int, en: float) -> list:
+        """İki sütunlu bilgi tablosunda `en`e sığmayan değer alt satıra iner (uzun hasta adı hücreden taşıp sayfa kenarında kesiliyordu)."""
+        yazi = self.unicode_font
+        stil = ParagraphStyle('BilgiDegeri', fontName=yazi, fontSize=punto, leading=punto * 1.2)
+        return [
+            [etiket, Paragraph(_esc(deger), stil)]
+            if isinstance(deger, str)
+            and pdfmetrics.stringWidth(_basilabilir(deger), yazi, punto) + self._HUCRE_DOLGUSU > en
+            else [etiket, deger]
+            for etiket, deger in satirlar
+        ]
 
     def _add_patient_statistics(self, story, sessions, kitle: str = profil.VETERINER):
         """Hasta istatistiklerini ekle (INC-E-36: araştırma kaydında başlık "ÖRNEK İSTATİSTİKLERİ"; BG43: hayvan sahibinde "HAYVANIN …")."""

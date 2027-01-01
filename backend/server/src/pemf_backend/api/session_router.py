@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.row_id import BodyRowId, RowId
 
 router = APIRouter(tags=["session"])
 
@@ -35,7 +36,7 @@ class SessionNotesPayload(BaseModel):
     operator_email: str = ""  # klinik-içi sahiplik (eski alan; D1.78'den beri yeni satır AÇILMAZ)
     #: D1.66 (B-1.2): notun yazılacağı seansın DB kimliği (`/api/session/start` yanıtı `session.db_session_id`).
     #: Eski istemci (APK 2.3.34) göndermez → geriye uyum dalı (`_not_hedefi`).
-    session_id: int | None = None
+    session_id: BodyRowId | None = None
 
 
 @router.get("/api/session/active")
@@ -175,7 +176,7 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
     Kapı: backend/server/tests/test_old_client_note_registered_clinic_needs_id_Y120.py"""
     from pemf_backend.api import api_server as _api
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_ret
 
     db = _api._get_treatment_db()
     if db is None:
@@ -189,11 +190,8 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
             item_count=0,
             outcome="reddedildi",
         )
-        raise HTTPException(
-            status_code=428,
-            detail=kimliksiz_detayi(
-                ceviri.t("seans.kimlik.notKaydet") + (ceviri.t("seans.kimlik.guncelleEki") if eski_istemci else "")
-            ),
+        raise kimliksiz_ret(
+            ceviri.t("seans.kimlik.notKaydet") + (ceviri.t("seans.kimlik.guncelleEki") if eski_istemci else "")
         )
     with _api._session_lock:
         bellek = dict(_api._active_session)
@@ -449,7 +447,7 @@ def interrupted_session(request: Request):
 
 
 @router.post("/api/session/interrupted/{session_id}/seen")
-def interrupted_session_seen(session_id: int, payload: InterruptionSeenPayload):
+def interrupted_session_seen(session_id: RowId, payload: InterruptionSeenPayload):
     """BG79: kullanıcı satırı kapattı → bir daha söylenmez (kayıt Geçmiş'te durur)."""
     from pemf_backend.api import api_server as _api
 

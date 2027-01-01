@@ -1112,7 +1112,6 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
         />
       </View>
       {surus ? surusEngeli("kabin-servisi-surus-engeli", true) : null}
-      {mesajSatiri}
     </View>
   );
 
@@ -1201,7 +1200,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       ) : null}
 
       {servisAcik || kurulumAcik ? null : mesajSatiri}
-      <CabinService visible={servisAcik} onKapat={servisiKapat}>
+      <CabinService visible={servisAcik} onKapat={servisiKapat} notice={mesajSatiri}>
         {servisIcerigi}
       </CabinService>
       <CabinSetupWizard visible={kurulumAcik} adimlar={kurulumAdimlari} onKapat={kurulumuKapat} />

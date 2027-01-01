@@ -120,7 +120,7 @@ def test_KRITIK_MT1_A2_STM_kopmasi_yolu_da_KALICI_mandal_kurar(ortam):
     assert o.mandal.durum()["bostaKapanis"] is False
 
 
-def test_MT1_A2_sifirla_yazimi_BITMEZSE_bildirim_YOLU_ve_IKI_DILI_tasir(ortam, monkeypatch):
+def test_MT1_A2_sifirla_yazimi_BITMEZSE_bildirim_IKI_DILDE_yol_GUNLUKTE(ortam, monkeypatch, caplog):
     o = ortam
     o.mandal.mandalla("manual")
     asili: cf.Future = cf.Future()  # hiç tamamlanmayan yazım (asılı disk)
@@ -130,9 +130,9 @@ def test_MT1_A2_sifirla_yazimi_BITMEZSE_bildirim_YOLU_ve_IKI_DILI_tasir(ortam, m
     uyari = [(m, dil) for m, seviye, dil in o.bildirimler if seviye == "error" and m.startswith("⚠️")]
     assert uyari, f"yazım bitmediği halde bildirim yok: {o.bildirimler}"
     mesaj, diller = uyari[-1]
-    assert str(o.yol) in mesaj, "kimlikli Sıfırla bildirimi mandal dosyasının YOLUNU söyler (Y59)"
+    assert o.yol.name not in mesaj and str(o.yol) in caplog.text, "Y849: yol ekranda değil günlükte"
     assert set(diller) >= {"tr", "en"} and diller["en"] != diller["tr"], f"EN bildirim Türkçe kaldı: {diller}"
-    assert str(o.yol) in diller["en"]
+    assert "still running" in diller["en"] and o.yol.name not in diller["en"]
 
 
 @pytest.mark.parametrize("calisiyor", [False, True])

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """GERÇEK gitleaks ikilisini bulur — özel kuralları ölçen testlerin TEK bulucusu (D3.02 · B-10.48 · A-69, 2026-10-10).
 
-🔴 ÖLÇÜLEN DURUM: özel kuralları (`.gitleaks.toml` [2.2]) gerçek gitleaks'le ölçen testler yalnız `shutil.which("gitleaks")`
+🔴 ÖLÇÜLEN DURUM: özel kuralları (`tools/ci/gitleaks/.gitleaks.toml` [2.2]) gerçek gitleaks'le ölçen testler yalnız `shutil.which("gitleaks")`
 ya da `Path.home()/.cache/pre-commit` arıyordu. Geliştirme makinesinde ikili pre-commit önbelleğinde (`…/golangenv-*/bin/`)
 duruyor ama PATH'te değil; CI'ın pytest işi hiç kurmuyordu; yalıtılmış koşucularda HOME sahte → üç ortamda da SKIP. Bu yüzden
 `.gitleaks.toml`'daki config.json kuralının `path`ini bozan mutant (`data`→`veri`: gerçek gitleaks'te yakalama 2 → 0) hiçbir
 kapıyı kırmızı yapmıyordu.
 
 Arama sırası (İNDİRME YOK): `PEMF_GITLEAKS` (açık yol — bozuksa bulunamadı sayılır, sessizce başka ikiliye düşülmez) → PATH →
-pre-commit önbellekleri (`PRE_COMMIT_HOME`, `XDG_CACHE_HOME/pre-commit`, `~/.cache/pre-commit`). Sürüm: `.pre-commit-config.yaml`
+pre-commit önbellekleri (`PRE_COMMIT_HOME`, `XDG_CACHE_HOME/pre-commit`, `~/.cache/pre-commit`). Sürüm: `tools/ci/pre-commit-config.yaml`
 `rev` (CI aynı rev'i `pre-commit install-hooks` ile kaynaktan kurar). İkili yoksa varsayılan kipte ATLA; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`
 ya da `PEMF_GITLEAKS_ZORUNLU=1` (CI) ise DÜŞ.
 """
@@ -42,11 +42,11 @@ _GITLEAKS_DEPO = "https://github.com/gitleaks/gitleaks"
 
 
 def _yapilandirilmis_rev() -> str | None:
-    """`.pre-commit-config.yaml`daki gitleaks `rev`i (CI aynı rev'i kurar)."""
+    """`tools/ci/pre-commit-config.yaml`daki gitleaks `rev`i (CI aynı rev'i kurar)."""
     import re
 
     try:
-        cfg = (pemf_testkit.kok() / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+        cfg = (pemf_testkit.kok() / "tools/ci/pre-commit-config.yaml").read_text(encoding="utf-8")
     except OSError:
         return None
     m = re.search(r"repo:\s*https://github\.com/gitleaks/gitleaks\s+rev:\s*(\S+)", cfg)

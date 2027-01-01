@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { COIL_MAP, currentSource, type DeviceStatus, drive, fieldKnown, frequencyCount, liveCoils, liveState, pulse, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
-import { LiveFeed, liveText, shouldRedraw } from "../src/live-panel";
+import { LiveFeed, liveNote, liveText, shouldRedraw } from "../src/live-panel";
 
 const coil = (bobin: number, over = {}) => ({ bobin, aktif: true, frekansHz: 50, dutyYuzde: 25, fazDerece: 0, surusKipi: "cift" as const, ...over });
 const status = (bobinler = [1, 2, 3, 4, 5, 6, 7].map((no) => coil(no)), over = {}): DeviceStatus => ({ cihazBagli: true, acilDurdur: false, bobinler, ...over });
@@ -89,14 +89,13 @@ test("durma doğrulanmadan bobinler kapalı sayılmaz: teyit beklenirken ve gelm
 });
 
 test("yalnız bobinlerin durduğu biliniyorsa alanın sıfır olduğu yazılır", () => {
-  const coils = liveCoils(null, [], "waiting");
-  for (const state of ["estop", "stopped"] as const) assert.match(liveText(state, coils), /alan sıfır/);
+  for (const state of ["estop", "stopped"] as const) assert.match(liveText(state), /alan sıfır/);
   for (const state of ["waiting", "stale", "offline", "stopping", "unconfirmed"] as const) {
-    assert.doesNotMatch(liveText(state, coils), /alan sıfır|kapalı/, state);
+    assert.doesNotMatch(liveText(state), /alan sıfır|kapalı/, state);
     assert.equal(fieldKnown(state), false, state);
   }
   assert.ok((["running", "estop", "stopped"] as const).every(fieldKnown));
-  assert.match(liveText("unconfirmed", coils), /hâlâ çalışıyor olabilir/);
+  assert.match(liveText("unconfirmed"), /hâlâ çalışıyor olabilir/);
 });
 
 test("akış: son değer 3 sn sonra canlı sayılmaz, veri gelince geri döner; eski akım ölçümü kullanılmaz", () => {
@@ -129,11 +128,12 @@ test("yeniden hesap: açılıp kapanma hemen, oynama en çok saniyede bir, küç
 test("ekran yazısı yalnız çalışırken 'Canlı' der ve akımın kaynağını söyler", () => {
   const coils = liveCoils(status([coil(1), coil(2, { frekansHz: 100 })]), [], "running");
   assert.equal(frequencyCount(coils), 2);
-  const running = liveText("running", coils);
-  assert.match(running, /^Canlı: /);
-  assert.match(running, /hesaplanır \(\*\)/);
-  assert.match(running, /kareler toplamıyla/);
-  for (const state of ["waiting", "stale", "offline", "estop", "stopped"] as const) assert.doesNotMatch(liveText(state, coils), /^Canlı/);
+  assert.match(liveText("running"), /^Canlı: /);
+  assert.match(liveNote("running", coils), /^\* Akım.*hesaplanır; şu an ölçülmüyor\..*karelerinin toplamıyla/);
+  for (const state of ["waiting", "stale", "offline", "estop", "stopped"] as const) {
+    assert.doesNotMatch(liveText(state), /^Canlı/);
+    assert.equal(liveNote(state, coils), "", state);
+  }
 });
 
 test("tepe akım: sıfır doluluk, tek yönde sürekli iletim, çift yönde yarı periyot sınırı", () => {

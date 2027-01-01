@@ -26,7 +26,7 @@ TASINAN = {
 }
 #: O günün durumunu anlatan tarihî kayıtlar.
 TARIHI = re.compile(
-    r"^(?:CHANGELOG\.md|docs/(?:audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
+    r"^(?:docs/(?:CHANGELOG|audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
     r"xai-integration-plan)\.md)$"
 )
 #: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad): dosya → satırda geçen parça.
@@ -45,7 +45,7 @@ PAKET_ICI = {
 }
 BU_DOSYA = "tools/ci/tests/test_moved_root_files_old_path_gone.py"
 _AD = r"(requirements(?:-dev|-test)?\.txt|BUILD\.md|THIRD_PARTY_LICENSES\.md)(?![\w-])"
-#: Önünde yol parçası olmayan ad depo kökünü gösterir; `myenv-requirements.txt` ve `tools/python/requirements-test.txt` başka dosyadır.
+#: Önünde yol parçası olmayan ad depo kökünü gösterir; `myenv-requirements.txt` ve `tools/python/lock/test.txt` başka dosyadır.
 YALIN = re.compile(r"(?<![\w./\\*-])" + _AD)
 GORELI = re.compile(r"(?<![\w./\\])((?:\.\.?/)+)" + _AD)
 
@@ -58,8 +58,7 @@ def _izlenen() -> list[str]:
 
 
 def _komsu_mu(kok: Path, rel: str, ad: str) -> bool:
-    """Aynı ya da üst klasörde (depo kökü hariç) o adda dosya varsa yalın ad onu gösterir: `docs/` içinde `BUILD.md`, `tools/python/`
-    içindeki hash'li kilitler. `upstream/` altındaki üst kaynak kopyası kendi deposunun yollarını anar."""
+    """Aynı ya da üst klasörde (depo kökü hariç) o adda dosya varsa yalın ad onu gösterir: `docs/` içinde `BUILD.md`. `upstream/` altındaki üst kaynak kopyası kendi deposunun yollarını anar."""
     return "/upstream/" in rel or any((kok / ust / ad).is_file() for ust in Path(rel).parents if ust != Path("."))
 
 
@@ -122,14 +121,14 @@ def test_old_path_forms_are_caught(rel, satir):
     ("rel", "satir"),
     [
         (".github/workflows/tests.yml", "pip install -r tools/python/pins/requirements-test.txt"),
-        ("setup.ps1", r'Join-Path $Depo "tools\python\requirements-test.txt"'),
+        ("tools/dev/setup.ps1", r'-r "tools\python\pins\requirements-test.txt"'),
         ("tools/dev/bootstrap.ps1", r"-r tools\build\myenv-requirements.txt"),
         ("docs/README.md", "Rehber: [`BUILD.md`](BUILD.md)"),
         ("tools/README.md", "Rehber: [docs/BUILD.md](../docs/BUILD.md)"),
         ("launcher/app/tauri.conf.json", '"../../docs/licenses/THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",'),
         ("launcher/core/tests/upgrade_drill.rs", '    "PEMF_Backend/THIRD_PARTY_LICENSES.md",'),
         ("tools/build/make_base_zip.py", "LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md']"),
-        ("tools/python/lock_hash.py", '    "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",'),
+        ("tools/python/lock_hash.py", '    "test": "pins/requirements-test.txt kapanışının kilit DIŞI kısmı",'),
         ("frontend/dema-simulator/upstream/README.md", "python -m pip install -r requirements.txt"),
     ],
 )

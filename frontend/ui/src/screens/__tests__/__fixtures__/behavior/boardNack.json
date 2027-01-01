@@ -216,7 +216,11 @@
         "duty": 60,
         "phase": 90,
         "duration": 480,
-        "start": true
+        "start": true,
+        "patient_id": "p-dt-1",
+        "patient_name": "Pamuk",
+        "operator_name": "",
+        "operator_email": "vet@klinik.test"
       }
     },
     "mandal_aktif": false,

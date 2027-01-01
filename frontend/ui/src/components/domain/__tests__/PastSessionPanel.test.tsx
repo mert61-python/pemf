@@ -36,7 +36,7 @@ it("düğmeler: Not, PDF, CSV ve bobin ayrıntısı kendi işini yapar", () => {
 it("KARŞIT: bilinmeyen alanın satırı yok; süren seansta bitiş saati uydurulmaz", () => {
   draw({ id: 8, patient_name: "Mia", session_date: "2026-12-26", start_time: "16:40", session_status: "active" });
   expect(has("16:40")).toBe(1);
-  for (const key of ["kontrol.sinir.sure", "seans.detay.mod", "seans.detay.baslatma", "seans.detay.bobinAyari", "seans.detay.surusAmaci", "seans.detay.operator", "hasta.gozlem.notlar"]) expect([key, has(T(key))]).toEqual([key, 0]);
+  for (const key of ["kontrol.sinir.sure", "seans.detay.mod", "seans.detay.baslatma", "seans.detay.bobinAyari", "seans.detay.surusAmaci", "hesap.terim.hekim.baslik", "hasta.gozlem.notlar"]) expect([key, has(T(key))]).toEqual([key, 0]);
 });
 
 it("bobin ayarlı ve AI Pro seansın başlatma adı, bobin ayarı ve sürüş amacı", () => {

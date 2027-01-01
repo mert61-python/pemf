@@ -8,6 +8,9 @@ Sunucu 503 / 428 / 422 gövdesi İSTEK DİLİNDE gelir (`X-PEMF-Dil`). Arayüz i
   * `TERMAL_UYUMSUZ_IZI` (+ `_EN`) — "termal kamera görüntüsüne benzemiyor" (canlı kare 422): tanınmazsa "termal kamerayı seçin" ipucu düşer.
 Bu kapı, arayüzün iki dildeki işaretçilerinin sunucu ve arayüz kataloglarının İKİ DİLDEKİ değerleriyle HÂLÂ eşleştiğini kilitler: bir katalog
 metni (ya da işaretçi) değişirse kırmızı olur. ⚠️ Beklenen dizgiler BURADA sabittir (üründen okunmaz).
+
+2.4.5: yeni arayüz `X-PEMF-Neden` koduna bakar (`identity_db`, `thermal_mismatch`). Cümleler ve bu kapı yine de KALIR: sahadaki eski telefon
+uygulaması iletiyi metninden tanır.
 """
 
 from __future__ import annotations
@@ -89,3 +92,38 @@ def test_arayuz_tanima_islevleri_iki_dilde_kullanilir_ham_TR_on_ek_karsilastirma
     assert "kimlikDbArizaMi(kimlikIstemi)" in om and "kimlikIstemi.startsWith(KIMLIK_DB_ARIZA_ONEKI)" not in om
     ck = _ts("frontend/ui/src/utils/liveFrame.ts")
     assert "detay.includes(TERMAL_UYUMSUZ_IZI) || detay.includes(TERMAL_UYUMSUZ_IZI_EN)" in ck
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_termal_uyumsuz_reddi_makine_kodu_da_tasir(monkeypatch, dil):
+    """Cümle (eski uygulama) ve kod (yeni arayüz) aynı yanıtta; öteki tür uyuşmazlıklarının kodu değişmez."""
+    import cv2
+    import numpy as np
+    from fastapi import HTTPException
+    from pemf_backend.ai import image_domain
+    from pemf_backend.api import ai_router
+    from pemf_backend.common import translate as ceviri
+
+    _, png = cv2.imencode(".png", np.full((32, 32, 3), 128, np.uint8))
+    gelen = {}
+    for ad, hata in (
+        ("termal", image_domain.TermalUyumsuz({})),
+        ("tur", image_domain.DomainMismatch("disease", "grayscale", {"color"}, {})),
+    ):
+        monkeypatch.setattr(image_domain, "check", lambda *_a, _h=hata: (_ for _ in ()).throw(_h))
+        isaret = ceviri.istek_dili_var.set(dil)
+        try:
+            with pytest.raises(HTTPException) as r:
+                ai_router._gorsel_coz(png.tobytes(), "x")
+        finally:
+            ceviri.istek_dili_var.reset(isaret)
+        gelen[ad] = (r.value.status_code, r.value.headers["X-PEMF-Neden"], r.value.detail)
+    assert gelen["termal"][:2] == (422, "thermal_mismatch") and (TR_IZ if dil == "tr" else EN_IZ) in gelen["termal"][2]
+    assert gelen["tur"][:2] == (422, "goruntu_turu")
+
+
+def test_kimlik_reddi_tek_yerden_verilir():
+    """Kod yalnız `auth.kimliksiz_ret`te konur: 428'i kendi kuran uç kodsuz kalırdı."""
+    kokler = sorted((KOK / "backend/server/src").rglob("*.py"))
+    kullanan = {p.name for p in kokler if "kimliksiz_detayi(" in p.read_text(encoding="utf-8")}
+    assert kullanan == {"auth.py"}

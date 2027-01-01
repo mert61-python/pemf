@@ -5,7 +5,7 @@
 # Stil kuralları (E501/whitespace/annotation modernizasyonu) 28k satırlık olgun
 # kodda 2200+ ihlal → BİLİNÇLİ olarak enforce EDİLMEZ; aşağıda kademeli açma yolu var.
 # mypy = lenient (kademeli tipleme; kod büyük ölçüde untyped → CI'da ZORUNLU DEĞİL).
-# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install
+# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install -c tools/ci/pre-commit-config.yaml
 # Çalıştır:  ruff check .   |   ruff format .   |   mypy backend/server/src/pemf_backend
 # ============================================================================
 
@@ -19,7 +19,7 @@
 # gerekir.
 #
 # ⚠️ SÜRÜM BURAYA YAZILMAZ. `version = "1.9.50"` yazmak, sürümü DÖRDÜNCÜ bir yere
-# koymak olurdu: versions.json (tek kaynak) → VERSION → CHANGELOG → pyproject.
+# koymak olurdu: tools/version/versions.json (tek kaynak) → VERSION → CHANGELOG → pyproject.
 # Bu depo tam bu tuzağa README'de ÜÇ kez düştü. Zincir tek yönlü kalır:
 #     versions.json  --sync_versions.ps1-->  VERSION  --dynamic-->  pyproject
 #
@@ -40,7 +40,7 @@ requires-python = ">=3.11,<3.12"
 dynamic = ["version"]
 
 [tool.setuptools.dynamic]
-version = { file = "VERSION" }
+version = { file = "tools/version/VERSION" }
 
 [tool.setuptools]
 # ⚠️ ELLE liste — otomatik keşif bu ağaçta çalışmaz (yukarıdaki nota bakın).
@@ -89,7 +89,7 @@ line-length = 120
 src = [".", "src", "tools/testkit/src"]
 # Vendored / üretilmiş / build çıktısı DENETLENMEZ (bizim kaynağımız değil).
 # ⚠️ TEK KAYNAK: CI `ruff check .` ile burayı okur; pre-commit'in ruff hook'u da
-# `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ .pre-commit-config.yaml'a
+# `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ tools/ci/pre-commit-config.yaml'a
 # yazmak YETMEZ — 2026-08-18'de tam bunu yaptım ve CI `lint` işi kırmızı döndü (ca280ea):
 # yerelde commit geçti, CI'da 10 hata. Yeni bir muafiyet gerekiyorsa ÖNCE buraya.
 # ⚠️ C5 (istem 91): `tools/build/` KAYNAKTIR. Çapasız "build" her derinlikte eşleşir ve ruff'ın KENDİ varsayılan `exclude` listesinde de vardır →
@@ -244,7 +244,7 @@ show_missing = false
 # C9: `pemf_ai/recommendation` (eski `ai`) bu toplamda KALIR → dışarıdakiler tek tek yazılır; yeni alt klasör buraya eklenmezse sunucu toplamına
 # girer ve %100 taban onu görür. Kapı: tools/ci/tests/test_C9_ai_tree_one_spot.py
 omit = [
-    "*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/__init__.py", "*/pemf_ai/loading_gc.py",
+    "*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/__init__.py", "*/pemf_ai/loading_gc.py", "*/pemf_ai/model_thread.py",
     "*/pemf_ai/cat_disease/*", "*/pemf_ai/cat_landmark/*", "*/pemf_ai/cat_segmentation/*", "*/pemf_ai/cat_thermal/*",
     "*/pemf_ai/cv_common/*", "*/pemf_ai/feline_reticulocytes/*", "*/pemf_ai/inference_cat_organ/*", "*/pemf_ai/inference_cat_sound/*",
     "*/pemf_ai/inference_em_phantom/*", "*/pemf_ai/inference_human_kidney_ct/*", "*/pemf_ai/inference_human_kidney_disease/*",

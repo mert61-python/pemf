@@ -225,11 +225,17 @@ def test_KRITIK_DERINLIKTEN_BAGIMSIZ():
     assert kaynak_kokunu_bul(f4_yolu) == KOK, "F4 taşımasından sonra kök KAYIYOR"
 
 
+def _isaretle(dizin: Path) -> None:
+    for ad in KOK_ISARETLERI:
+        (dizin / ad).parent.mkdir(parents=True, exist_ok=True)
+        (dizin / ad).write_text("x", encoding="utf-8")
+
+
 def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
     """🔴 KOD KORUMASINI KIRAN HATA (2026-09-18'de ölçüldü, build kapısı yakaladı).
 
     NE OLDU: `kaynak_kokunu_bul` donmuş EXE'de de işaret arıyordu. Paketin içinde `VERSION`
-    VAR ama `pyproject.toml`/`versions.json` YOK → yürüyüş paketi geçip **depo köküne** çıktı.
+    VAR ama depo işaretleri (`KOK_ISARETLERI`) YOK → yürüyüş paketi geçip **depo köküne** çıktı.
     Çağıran (`api/ai_router.py`) o kökü `sys.path`e ekliyor ve depo kökünde `pemf_ai/`
     **düz kaynak** olarak durduğu için paketlenmiş `.pyd`/`.pyenc` GÖLGELENDİ.
 
@@ -242,8 +248,7 @@ def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
     sahte_paket = tmp_path / "_internal"
     sahte_paket.mkdir()
     # Paketin ÜSTÜNDE tam bir "depo kökü" kur — yürüyüş olsaydı BURAYI bulurdu.
-    for ad in KOK_ISARETLERI:
-        (tmp_path / ad).write_text("x", encoding="utf-8")
+    _isaretle(tmp_path)
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(sahte_paket), raising=False)
@@ -284,15 +289,13 @@ def test_KARSIT_KANIT_carpisan_dizin_yuruyusu_ERKEN_DURDURUR(tmp_path):
     sahte_kok = tmp_path / "depo"
     ic = sahte_kok / "alt" / "paket"
     ic.mkdir(parents=True)
-    for ad in KOK_ISARETLERI:
-        (sahte_kok / ad).write_text("x", encoding="utf-8")
+    _isaretle(sahte_kok)
 
     # Çarpışma yokken: gerçek kök bulunur.
     assert kaynak_kokunu_bul(ic / "modul.py") == sahte_kok
 
     # Alt dizin de TÜM işaretleri taşırsa yürüyüş ORADA durur — kök yanlışlanır.
-    for ad in KOK_ISARETLERI:
-        (ic / ad).write_text("x", encoding="utf-8")
+    _isaretle(ic)
     assert kaynak_kokunu_bul(ic / "modul.py") == ic, (
         "yürüyüş çarpışan dizinde durmuyor — tarama testinin koruduğu şey bu davranıştır"
     )
@@ -348,7 +351,7 @@ def test_packaged_resource_path_URUNDE_dogru_cozuyor():
     """Tek kaynak gerçekten çalışıyor: kaynak ağacında VERSION bulunabilmeli."""
     yol = Path(packaged_resource_path("VERSION"))
     assert yol.exists(), f"packaged_resource_path VERSION'ı bulamıyor: {yol}"
-    assert yol.parent == KOK, f"kök yanlış: {yol.parent}"
+    assert yol == KOK / "tools" / "version" / "VERSION", f"kök yanlış: {yol}"
     # Kaynak dalı sabit derinlik KULLANMAMALI (F4'te kayar) — kaynağı da ölç.
     kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "common" / "path_utils.py").read_text(
         encoding="utf-8"

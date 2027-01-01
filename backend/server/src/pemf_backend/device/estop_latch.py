@@ -75,7 +75,7 @@ NESIL_MESAJI = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sü
 
 KAYIP_MESAJI = "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi."
 
-DURAKLATMA_MESAJI = "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez."
+DURAKLATMA_MESAJI = "AI Pro sürüşü kayıp nedeniyle duraklatıldı — siz Sürdür'e basmadan bobin sürülmez."
 
 KAPANIS_MESAJI = "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor)."
 
@@ -279,9 +279,10 @@ def yazim_hatasi_kancasi_bagla(fn) -> None:
 
 
 def yazim_durumu(yol_dahil: bool = False, bitmedi: bool = False, acilis: bool = False) -> dict:
-    """Y59: mandal dosyası yazılamıyorsa operatör metni + yeniden başlatmadaki sonuç. Yol yalnız `yol_dahil` ile (ACİL
-    DURDUR ucu auth-muaf — yanıtında dosya yolu olmaz; kimlikli bildirim ve Sıfırla yanıtı yolu verir).
-    `bitmedi`: Sıfırla'nın yazımı süresinde BİTMEDİ (asılı disk) — dosya güncellenmemiş sayılır (1-F inceleme B-1.1).
+    """Y59: mandal dosyası yazılamıyorsa kullanıcı metni + yeniden başlatmadaki sonuç. Metinde dosya yolu YOK (Y849: klinikte anlamsız);
+    `yol_dahil` onu ayrı `yol` alanında verir (teknik ayrıntı: günlük, kimlikli Sıfırla yanıtı; ACİL DURDUR ucu auth-muaf, vermez).
+    `bitmedi`: Sıfırla'nın yazımı süresinde BİTMEDİ (asılı disk) — dosya güncellenmemiş sayılır (1-F inceleme B-1.1) ama «yazılamadı»
+    denmez, yazım sürüyordur (YE-10); önceki yazım hatası biliniyorsa o söylenir.
     `acilis` (Y64): açılış yoklamasının ÖNGÖRÜSÜ — diskte kurulu (ya da okunamayan) mandal Sıfırla'yla silinemeyeceği için
     her açılışta "geri gelecek"; kurulu değilse ACİL DURDUR'un mandalı yazılamayacağı için "KORUNMAYACAK"."""
     yol = _kalici_yol
@@ -290,6 +291,7 @@ def yazim_durumu(yol_dahil: bool = False, bitmedi: bool = False, acilis: bool = 
     with _kilit:
         hedef = bool(_durum["aktif"])
     disk = bool(_yazim["disk_kurulu"])
+    suruyor = bitmedi and not _yazim["yazilamadi"]
     if acilis:
         sonuc_kodu = "gelecek" if disk else "korunmayacak"
     elif disk and not hedef:
@@ -311,10 +313,12 @@ def yazim_durumu(yol_dahil: bool = False, bitmedi: bool = False, acilis: bool = 
         return ceviri.t("estop.sonuc.gelmeyecek", dil=dil)
 
     def mesaj_uret(dil: str) -> str:
-        yer = f" ({yol})" if yol_dahil else ""
-        if bitmedi:
-            yer += ceviri.t("estop.yazimBitmedi", dil=dil)
-        return ceviri.t("estop.yazimYazilamadi", dil=dil, yer=yer, sonuc=sonuc_metni(dil))
+        # Kilit ne diskte ne istekte: yazım yarım kalsa da değişen bir şey yok.
+        if suruyor and sonuc_kodu == "gelmeyecek":
+            return ceviri.t("estop.yazimSuruyor", dil=dil)
+        if suruyor:
+            return ceviri.t("estop.yazimSuruyorSonuc", dil=dil, sonuc=sonuc_metni(dil))
+        return ceviri.t("estop.yazimYazilamadi", dil=dil, sonuc=sonuc_metni(dil))
 
     # `mesaj` + `yenidenBaslatmada` Türkçe KALIR (yanıt alanları / eski istemci); İngilizcesi YALNIZ-EK `mesajlar` ile (ekran bildirimi iki dilli).
     mesajlar = {dil: mesaj_uret(dil) for dil in ceviri.DILLER}
@@ -323,6 +327,7 @@ def yazim_durumu(yol_dahil: bool = False, bitmedi: bool = False, acilis: bool = 
         "yenidenBaslatmada": sonuc_metni("tr"),
         "mesaj": mesajlar["tr"],
         "mesajlar": mesajlar,
+        **({"yol": str(yol)} if yol_dahil else {}),
     }
 
 

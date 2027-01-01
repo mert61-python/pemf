@@ -289,8 +289,12 @@ def _collect_from_dir(d: Path) -> list[str]:
 # icindeki _init_pytorch'tan gelir (Audit P3 korunur).
 import threading as _xai_threading
 
+from pemf_ai.model_thread import ModelThread as _ModelThread
+
 _XAI_KILIT = _xai_threading.Lock()
 _XAI_PT_CACHE: dict = {}
+#: Açıklama modeli burada yüklenir, koşar ve bırakılır; bellek ancak böyle işletim sistemine döner (`model_thread`).
+_XAI_MODEL = _ModelThread("patoloji-aciklama")
 
 # Backbone -> HiRes-CAM hedef katmani (KMCTrio yapisina pinli).
 _KMC_TRIO_TARGET_LAYERS = {
@@ -332,7 +336,7 @@ def xai_histopat_isi_haritasi(image_path: str, pt_path: str | None = None,
 
             pt_path = pt_coz("ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt")
 
-    with _XAI_KILIT:
+    def _cams() -> tuple:
         clf = _XAI_PT_CACHE.get("kmc")
         if clf is None:
             clf = RenalHistopathClassifier(model_path=pt_path, backend="pytorch")
@@ -351,6 +355,10 @@ def xai_histopat_isi_haritasi(image_path: str, pt_path: str | None = None,
             expl = GradCAMExplainer(clf.model, layer_fn(clf.model),
                                      method=method, device=str(clf.device))
             cams.append(expl.explain(x_t, class_idx=top1_idx))
+        return cams, img_np
+
+    with _XAI_KILIT:
+        cams, img_np = _XAI_MODEL.run(_cams)
 
     avg = mean_cam(cams)
     dis = ensemble_disagreement_map(cams, mode="std", olcek="mutlak")
@@ -368,6 +376,11 @@ def xai_histopat_isi_haritasi(image_path: str, pt_path: str | None = None,
         "xai_disagreement_max": round(float(dis.max()), 4),
         "method": "hirescam-ensemble",
     }
+
+
+def xai_birak() -> bool:
+    """Boşta kalan açıklama modelini (858 MB ağırlık, yüklüyken ~3,3 GB) bırakır; açıklama sürüyorsa ya da model yoksa False."""
+    return _XAI_MODEL.release(_XAI_PT_CACHE, "kmc", _XAI_KILIT)
 
 
 def main():

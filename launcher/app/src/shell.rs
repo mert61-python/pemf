@@ -7,23 +7,6 @@
 // dosyada, burada S olmayan işlev YOK, S sayısı SABİT, her S gerekçeli, güvenlik / güncelleme kararı S OLAMAZ.
 // ⚠️ Buraya YENİ işlev ekleme: test edilebilen mantık main.rs / çekirdekte kalır; buraya yalnız ince kabuk girer (kapı sayar).
 
-fn progress_reporter(
-    app: tauri::AppHandle,
-    store: std::sync::Arc<Mutex<Option<serde_json::Value>>>,
-) -> impl FnMut(flow::Progress) {
-    // Throttle + son-parça kuralı ORTAK yazıcıda (tek kaynak) — ön-indirme ile ayrışmasın.
-    // Buradaki tek fark `emit`: bazı ortamlarda çalışır, zararsız; UI polling'e dayanır.
-    let mut yaz = snapshot_yazici(store, 80);
-    // BG97: olay da görüntüyle AYNI alanları taşır (toplam yüzde) — yoksa iki kaynak çubukta iki ayrı yüzde çizerdi.
-    let mut overall = pemf_launcher_core::overall_progress::OverallProgress::default();
-    move |p: flow::Progress| {
-        yaz(p.clone());
-        if let Some(v) = overall.annotate(&p) {
-            let _ = app.emit("install://progress", &v);
-        }
-    }
-}
-
 /// Backend başladıktan sonra: child+port'u ATOMİK sakla, port'u diske yaz (uninstaller E-stop
 /// okuyabilsin), tarayıcıyı aç. install/start/repair'in ortak son adımı.
 fn on_backend_ready(
@@ -732,7 +715,7 @@ fn yedek_hedefi_sec_blocking() -> Result<serde_json::Value, String> {
 }
 
 fn main() {
-    let ctx = tauri::generate_context!();
+    let ctx = app_context();
     // I18N: etkin dil (Rust iletileri + arayüzün açılış dili) — bayrak kapalıyken tr. Okuma hatası açılışı DURDURMAZ (tr'de kalır).
     pemf_launcher_core::lang::baslat();
     // [GÜNCELLEME EKRANI] bilgilendirme penceresi kipi: normal açılışın hiçbiri koşmaz.
@@ -1063,7 +1046,7 @@ async fn prefetch_runtime_update(
 /// KP-6 D4: `KomutOrtami`nın ÜRETİM bağı — her yöntem tek bir Tauri / pencere / gerçek akış çağrısını sarar; karar YOK (gövdeler `*_ile`).
 impl KomutOrtami for tauri::AppHandle {
     fn ilerleme_yazici(&self, store: Arc<Mutex<Option<serde_json::Value>>>) -> Box<dyn FnMut(flow::Progress) + Send> {
-        Box::new(progress_reporter(self.clone(), store))
+        Box::new(snapshot_yazici(store, 80))
     }
     fn oturumu_devret<'a>(
         &'a self,
@@ -1362,7 +1345,7 @@ fn check_runtime_update_blocking(manifest_raw: String) -> Result<serde_json::Val
     let root = install::default_install_root(&home_dir());
     let plan = check_runtime_update_ile(&root, manifest_raw.clone());
     // #56: ilk seferde yüzlerce MB'ın özeti hesaplanır → arayüzün yanıtını bekletmez.
-    std::thread::spawn(move || acilista_eski_modelleri_sil(&root, &manifest_raw, &|| backend::detect_running_backend(&root).is_some()));
+    std::thread::spawn(move || acilista_eski_modelleri_sil(&root, &manifest_raw, &|| backend::eski_kedi_modeli_kullanimda(&root, install::DEFAULT_PORT)));
     plan
 }
 

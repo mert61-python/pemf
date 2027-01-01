@@ -27,6 +27,9 @@ export interface SessionReport {
 
 const amount = (v: unknown): number => Math.max(0, Number(v) || 0);
 
+/** Şu an süren seans: toplamda vardır, ne tamamlandı ne durduruldu. Durdurulanlar bilinmiyorsa 0 (iddia edilmez). */
+export const runningSessions = (r: SessionReport): number => (r.stopped === null ? 0 : Math.max(0, r.total - r.completed - r.stopped));
+
 export function modeShares(distribution: unknown): ModeShare[] {
   if (!distribution || typeof distribution !== "object") return [];
   const entries = Object.entries(distribution).map(([mode, n]) => ({ mode, count: amount(n) }));

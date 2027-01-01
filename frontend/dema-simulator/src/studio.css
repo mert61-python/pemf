@@ -1,67 +1,339 @@
-/* Uygulamanın Studio'ya ekleri. Hocanın stil dosyası (upstream/web/style.css) değişmez. */
+/*
+ * Simülasyon sayfasının programa uyan görünümü. Hocanın stil dosyası (upstream/web/style.css) değişmez, renkleri derlemede programınkine çevrilir
+ * (tools/theme.ts); ölçüler programın tasarım basamağıdır (frontend/ui/src/theme/design.ts): denetim 44 px, boşluk 4 · 8 · 12 · 16 · 24, yazı 13 / 15 / 17 / 20 / 24.
+ * Yükseklik `vh` ile verilmez: çerçeve içerik boyundadır, `vh` sayfanın tamamı demek olurdu.
+ */
+@font-face { font-family: Inter; font-weight: 400 500; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
 
-/* Dokunmatik ekranda tuvaller sayfa kaydırmayı kilitlemez; döndürülen iki sahne yatay sürüklemeyi alır. */
-canvas { touch-action: auto; }
-#cat-scene, #plot { touch-action: pan-y; }
-/* Parmakla pencereye dosya bırakılamaz; dosya «Dosya aç…» düğmesiyle açılır. */
+:root { --raised: #123336; --selected: #1a4144; --edge: #4f8583; --warn: #ffb98a; --small: 13px; --body: 15px; --row: 17px; font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+/* Yerleşim betikle kurulur: eski düzen bir an görünmesin; betik koşamazsa sayfa yine açılır. */
+html:not(.ready) body { visibility: hidden; animation: unhide 0s 5s forwards; }
+@keyframes unhide { to { visibility: visible; } }
+
+/* Ortak parçalar ------------------------------------------------------------------------------------------------------------------------ */
+main { padding: 16px 0 24px; max-width: 1640px; }
+.home-page { max-width: none; padding-top: 16px; }
+body { overflow-x: hidden; }
+h1, .page-head h1, .project-heading h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: 0; }
+h2 { font-size: var(--row); line-height: 1.35; font-weight: 600; }
+.lead { margin: 4px 0 0; max-width: 78ch; color: var(--muted); }
+/* En küçük yazı 13 px (telefonda 14): hocanın daha küçük yazdıkları da. */
+:is(.muted, .field-help, .photo-note, .caption, legend, .setup-details, .input-unit span, .voxel-labels li, #puzzle-number, #puzzle-tries li, #probe),
+:is(#cat-placement-detail, #voxel-plane-label, #voxel-credit), .metrics :is(span, small), .voxel-info p, #studio-credit pre { font-size: var(--small); }
+label, legend, .fields label { font-size: var(--small); }
+.page-head, .project-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin: 0 0 12px; }
+.page-head > div:first-child { flex: 1 1 320px; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.eyebrow { display: none; }
+.panel { border-radius: 14px; }
+.panel-header { padding: 12px 16px; }
+
+.quiet, .choice, .tabs button, .text-button, .primary, .nav-button, .nav-back, .cat-export-menu summary { min-height: 44px; padding: 8px 14px; border-radius: 10px; font-size: var(--body); font-weight: 600; }
+.quiet, .choice, .nav-back { border: 1px solid var(--edge); color: var(--ink); background: transparent; white-space: normal; }
+.quiet:hover:not(:disabled), .choice:hover, .nav-back:hover, .nav-button:hover { background: var(--selected); }
+.cat-export-menu summary { display: flex; align-items: center; }
+.primary { width: auto; min-height: 48px; padding-inline: 20px; }
+/* Kapalı düğme soluklaşmaz: okunur yazı, sönük zemin (programdaki gibi). */
+button:disabled { opacity: 1; color: var(--muted); border-color: var(--line); background: var(--raised); }
+.choice[aria-pressed="true"], .tabs button[aria-pressed="true"] { color: var(--ink); background: var(--selected); border-color: var(--accent); }
+.tabs { gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); }
+.tabs button { font-weight: 500; }
+select, input[type="number"], input:not([type]) { min-height: 46px; border: 1px solid var(--edge); border-radius: 10px; font-size: var(--body); }
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+input[type="range"] { min-height: 44px; }
+input[type="file"] { width: 100%; min-width: 0; min-height: 44px; font-size: var(--small); color: var(--muted); }
+input[type="file"]::file-selector-button { min-height: 44px; margin-right: 12px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: transparent; font: 600 15px Inter, "Segoe UI", sans-serif; cursor: pointer; }
+summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "›"; width: 14px; flex: none; color: var(--accent); font-size: 20px; line-height: 1; text-align: center; transition: rotate .15s; }
+details[open] > summary::before { rotate: 90deg; }
+.cat-export-menu summary::before, .cat-export-menu summary > span { display: none; }
+.cat-export-menu summary::after { content: "▾"; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { summary::before { transition: none; } }
+.notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); color: var(--ink); }
+.notice.error { border-color: var(--warn); color: var(--warn); }
+.fold { margin: 0; padding: 0 16px; border-top: 1px solid var(--line); color: var(--ink); }
+.fold[open] { padding-bottom: 16px; }
+
+/* Üst satır: sekmeler ya da dar ekranda yalnız geri düğmesi --------------------------------------------------------------------------- */
+.topbar { padding: 4px; gap: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.main-nav { flex: 1; flex-wrap: wrap; gap: 4px; margin: 0; }
+#nav-home, #nav-work, #nav-results, #nav-play, #file-menu { --tab: var(--muted); }
+.nav-button { color: var(--muted); font-weight: 500; }
+.nav-button[aria-current="page"] { color: var(--ink); background: var(--selected); box-shadow: none; font-weight: 600; }
+#file-menu { border-color: var(--edge); color: var(--ink); }
+.nav-back { display: none; }
+.nav-back::before { content: "‹ "; color: var(--accent); }
+.file-anchor { margin-left: auto; }
+.file-actions { left: auto; right: 0; width: min(320px, 86vw); border-color: var(--edge); border-radius: 14px; background: var(--raised); }
+.file-actions button { min-height: 44px; font-size: var(--body); }
+kbd { font-size: var(--small); }
+@media (pointer: coarse) { kbd { display: none; } }
+/* Seans sürerken sekmede nokta: hangi sayfada olursa olsun görünür. */
+body[data-session="running"] #nav-live::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: #8fe3ab; }
+#studio-notice { margin: 8px 0 0; padding: 8px 14px; border: 1px solid #b06a3b; border-radius: 10px; font-size: var(--small); color: var(--warn); background: #3a2416; }
+#studio-notice strong { font-weight: 600; }
+#studio-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--small); }
+#studio-credit .identity { min-width: 44px; min-height: 44px; justify-content: center; font-size: var(--small); color: var(--muted); }
+#studio-credit .identity > span:last-child { display: none; }
+#studio-credit .brand { width: 32px; height: 32px; }
+#studio-credit details { margin: 0; }
+#studio-credit summary { font-weight: 500; color: var(--muted); }
+#studio-credit details[open] { flex-basis: 100%; }
+#studio-credit pre { max-width: 80ch; max-height: none; margin: 8px 0 0; white-space: pre-wrap; }
+
+/* Başlangıç --------------------------------------------------------------------------------------------------------------------------- */
+.home-page { display: flex; flex-direction: column; gap: 16px; }
+.home-page > * { margin: 0; }
+/* Kayıtlı çalışma yokken bölümü örneklerin altında durur. */
+#recent-projects:has(.recent-list:empty) { order: 1; }
+.home-page > .home-panel:not(#recent-projects, .examples) { order: 2; }
+#new-work { order: 3; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.job { display: grid; align-content: start; gap: 6px; min-height: 104px; padding: 16px; border: 1px solid var(--edge); border-radius: 14px; text-align: left; color: var(--ink); background: var(--raised); }
+.job strong { font-size: 20px; line-height: 1.3; font-weight: 700; }
+.job span { color: var(--muted); }
+.job:hover { border-color: var(--accent); background: var(--selected); }
+#job-live[data-state="running"] { border-color: var(--accent); background: var(--accent); color: #1d1600; }
+#job-live[data-state="running"] span { color: #1d1600; }
+#job-live:is([data-state="stopping"], [data-state="unconfirmed"]) { border-color: var(--warn); }
+#job-live:is([data-state="stopping"], [data-state="unconfirmed"]) span { color: var(--warn); }
+.jobs.small { margin-top: 12px; }
+.jobs.small .job { min-height: 0; background: transparent; }
+.jobs.small strong { font-size: var(--row); font-weight: 600; }
+.home-panel { padding: 16px; }
+.home-panel h2 { font-size: var(--row); }
+.example-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.example-list button { padding: 14px; border-radius: 12px; border-color: var(--line); }
+.example-list button:hover { border-color: var(--accent); background: var(--selected); }
+.example-list small { font-size: var(--small); color: var(--muted); }
+.example-list strong { font-size: var(--body); font-weight: 600; }
+.example-list span { font-size: var(--small); }
+.examples > .fold { margin: 12px -16px -16px; }
+.recent-list button { min-height: 56px; border-radius: 10px; }
+#recent-projects :is(small, p), .examples > p { font-size: var(--small); }
+#new-work { padding: 0; border: 1px solid var(--line); border-radius: 14px; }
+#new-work > summary { padding: 0 16px; }
+#new-project { padding-top: 0; border: 0; background: none; }
+#new-project h2 { display: none; }
+.home-panel fieldset { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.template-option { align-items: center; min-height: 56px; padding: 10px 12px; }
+.template-option small { font-size: var(--small); }
+/* Parmakla pencereye dosya bırakılamaz; dosya «Dosyadan aç…» düğmesiyle açılır. */
 @media (pointer: coarse) { .drop-hint { display: none; } }
 
-#studio-notice { margin: 0; padding: 8px 16px; text-align: center; font-size: .87rem; color: #ffd9a8; background: #2b2417; border-bottom: 1px solid #55441f; }
-#studio-credit { padding: 14px 16px 18px; text-align: center; color: var(--muted); font-size: .8rem; }
-#studio-credit summary { cursor: pointer; }
-#studio-credit pre { max-width: 80ch; max-height: none; margin: 10px auto 0; text-align: left; white-space: pre-wrap; }
+/* Kabin ------------------------------------------------------------------------------------------------------------------------------- */
+.cabin-stage { display: flex; flex-direction: column; }
+.cabin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 420px); gap: 16px; align-items: start; }
+.cabin-open { margin-top: 4px; color: var(--muted); font-size: var(--small); }
+.page-head .cabin-open h1 { display: inline; font-size: var(--small); font-weight: 600; color: var(--ink); }
+.cabin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; }
+.cabin-row .muted { flex-basis: 100%; }
+.cabin-row p:empty { display: none; }
+.row-label { min-width: 62px; color: var(--muted); font-size: var(--small); font-weight: 600; }
+#place-label { min-width: 0; }
+#cat-scene { height: clamp(330px, 34vw, 380px); }
+.scene-tools { top: calc((100% - var(--legend)) / 2); right: 8px; translate: 0 -50%; flex-direction: column; }
+.scene-tools button { width: 44px; padding: 0; font-size: 18px; background: #0c2628e6; }
+.scene-check { min-height: 44px; margin-left: auto; font-size: var(--small); cursor: pointer; }
+/* Renk ölçeği sahnenin altında kendi şeridinde: bobinlerin üstüne binmez. */
+#cat-scene-box { --legend: 32px; }
+#scene-titles { pointer-events: none; }
+.scene-legend { position: static; height: var(--legend); padding: 0 16px; font-size: var(--small); }
+.scene-legend i { flex: 0 1 180px; }
+#scene-titles:not(.stacked)::after { bottom: var(--legend); }
+#scene-titles.stacked::after { top: calc((100% - var(--legend)) / 2); }
+#scene-titles.stacked span + span { top: calc((100% - var(--legend)) / 2 + 8px); }
+#scene-titles span { line-height: 1.3; font-size: var(--small); white-space: pre-line; }
+#scene-titles span::first-line { font-weight: 700; color: var(--accent); }
+#scene-labels span { min-width: 24px; font-size: var(--small); }
+.chips { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 6px; flex: 1 1 340px; }
+.coil-chip { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 4px 2px; border: 1px solid var(--edge); border-radius: 10px; color: var(--muted); background: transparent; }
+.coil-chip b { font-size: var(--row); }
+.coil-chip small { font-size: var(--small); line-height: 1.15; }
+.coil-chip[aria-pressed="true"] { color: #22170d; border-color: #e89e60; background: #e89e60; }
+.coil-chip[aria-pressed="false"] b { text-decoration: line-through; }
+#cabin-answer, #cabin-before, #cabin-meaning { margin: 0; padding: 0 16px 6px; }
+#cabin-answer { font-size: var(--row); font-weight: 600; line-height: 1.4; }
+#cabin-before { color: var(--muted); font-size: var(--small); }
+#cabin-before.changed { color: var(--accent); font-size: var(--body); font-weight: 600; }
+#cabin-answer:empty, #cabin-before:empty { display: none; }
+/* Karşılaştırmada iki kedi ekranı doldurur: sonuç cümlesi onların üstünde. */
+.cabin-stage:has(#scene-titles:not([hidden])) :is(#cabin-answer, #cabin-meaning) { order: -1; }
+.cabin-stage:has(#scene-titles:not([hidden])) #cabin-answer { padding-top: 12px; }
+/* Geniş ekranda sonuç hep kedinin üstünde; iki satırlık yeri sabittir, bobine basınca sahne oynamaz. */
+@media (min-width: 961px) {
+  .cabin-stage > #cabin-place { order: -2; }
+  .cabin-stage > :is(#cabin-answer, #cabin-before, #cabin-meaning) { order: -1; }
+  .cabin-stage > #cabin-before { min-height: 28px; line-height: 22px; }
+  .cabin-stage > #cabin-answer { font-size: var(--body); }
+  #cat-scene { height: 340px; }
+}
+.cabin-side .field-panel { padding: 12px 16px 0; }
+.scene-summary { font-size: var(--body); }
+.scene-summary caption, .scene-summary thead th { font-size: var(--small); }
+.scene-summary th, .scene-summary td { padding: 2px 8px; }
+.scene-summary tbody th button { min-height: 32px; }
+/* Çubuk: bölgenin ortalaması, en yüksek ortalamaya göre. */
+#region-rows tr { background: linear-gradient(90deg, #1f4b4e 0 var(--share, 0%), transparent var(--share, 0%)); }
+#region-rows tr.selected { box-shadow: inset 3px 0 var(--accent); }
+#cabin-compare { padding: 12px 16px; border-top: 1px solid var(--line); }
+#cabin-compare p { margin: 4px 0 8px; }
+.compare-actions { margin: 0; }
+#cabin-expert form { padding: 0; }
+#cat-coils input[type="number"] { width: 100%; min-width: 72px; min-height: 44px; }
+#cat-coils input[data-refused] { border-color: var(--warn); }
+#cat-coils table { table-layout: auto; }
+#cat-coils th, #cat-coils p, #cat-coils td label { font-size: var(--small); }
+#cat-coils td label { min-height: 44px; }
+#cabin-refused { margin: 0 0 8px; color: var(--warn); font-weight: 600; }
+#cabin-refused:empty, #place-note:empty, #coils-help:empty { display: none; }
+.cabin-drawing .tabs { margin-top: 8px; width: fit-content; }
+#cat-caption { flex-basis: 100%; color: var(--muted); font-size: var(--small); }
+#cabin-sources p { margin: 0 0 8px; font-size: var(--small); }
+/* Ölçekli çizimde alan yoktur: bobin düğmeleri ve sonuç cümlesi de görünmez. */
+#cabin-view:has(#cat-canvas:not([hidden])) :is(#cabin-coils, #cabin-answer, #cabin-before, #cabin-meaning, .scene-check, #cabin-sources) { display: none; }
+
+.field-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.field-panel p { margin: 0; font-size: var(--small); }
+.field-panel:has(~ #scene-summary[hidden]), #cat-page:has(#scene-status:not(:empty)) :is(.field-panel, #scene-summary, .scene-legend, #cabin-coils, .scene-tools) { display: none; }
+#field-why, #field-ideal { flex-basis: 100%; }
+#field-why:empty, #field-ideal:empty, #puzzle-source:empty { display: none; }
+.field-frequency { display: flex; align-items: center; gap: 8px; }
+.field-frequency input { width: 96px; }
+#puzzle-source { margin: 0; padding: 0 16px 12px; text-align: center; font-size: var(--small); }
+
+/* Bu ende sonuç cümlesi iki satırdır: yeri baştan ayrılır, ilk hesap bitince bobin düğmeleri kaymaz. */
+@media (min-width: 961px) and (max-width: 1100px) { .cabin-stage > #cabin-answer { min-height: 48px; } }
+
+/* Canlı seans: durum cümlesi sahnenin üstünde, elle ayarın düğmeleri kapalı; çıkınca olduğu gibi geri gelir. */
+body:not(.live-session) #live-status { display: none; }
+#live-status { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; background: var(--raised); }
+body[data-session="running"] #live-status { box-shadow: inset 4px 0 #8fe3ab; }
+body:is([data-session="estop"], [data-session="stale"], [data-session="stopping"], [data-session="unconfirmed"], [data-session="offline"]) #live-status { box-shadow: inset 4px 0 var(--warn); color: var(--warn); }
+#live-panel { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); }
+#live-note { margin: 8px 0 0; font-size: var(--small); }
+#live-note:empty { display: none; }
+.live-table { width: 100%; margin: 0; font-size: var(--small); }
+.live-table th, .live-table td { padding: 6px 4px; }
+/* Canlıda önce durum ve sonuç, sonra kedi; yatış yeri sahnenin altına iner. */
+.live-session .cabin-stage > :is(#live-status, #cabin-answer, #cabin-meaning) { order: -1; }
+.live-session #cabin-answer { padding-top: 10px; }
+.live-session .cabin-stage > #cabin-place { order: 1; }
+.live-session #cabin-lead { color: var(--ink); }
+.live-session #cabin-views { order: 2; }
+/* Sekme ve başlangıç düğmesi zaten götürür: başlıktaki düğme yalnız canlıdayken, çıkış için görünür. */
+body:not(.live-session) #live-toggle { display: none; }
+.live-session :is(#cabin-coils, #cabin-steps, #cabin-compare, #cabin-expert, .cabin-open, #save-cat) { display: none; }
+/* Bobinlerin ne yaptığı bilinmiyorken sahne de çizilmez: gri bobin «kapalı» gibi okunurdu. Yalnız durum cümlesi kalır. */
+.live-unknown :is(.field-panel, #scene-summary, #cabin-answer, #cabin-meaning, #cabin-place, #cabin-views, .cabin-stage > .plot), .live-session #cabin-before { display: none; }
+.live-unknown #live-status { border-bottom: 0; font-size: var(--row); }
+
+/* Kedimin ölçüsü ---------------------------------------------------------------------------------------------------------------------- */
+#cat-field-form { display: grid; gap: 16px; padding: 0; max-width: 900px; }
+.step { padding: 16px; }
+.step > * + * { margin-top: 10px; }
+.step .fold { margin: 12px -16px -16px; }
+.step .input-unit { max-width: 220px; }
+#cat-length { font-size: 20px; font-weight: 600; }
+#photo-canvas, #top-photo-canvas { height: 330px; }
+#elmer-panel { display: grid; gap: 10px; }
+#elmer-panel p { margin: 0; font-size: var(--body); }
+#elmer-panel progress { width: 100%; accent-color: var(--accent); }
+#elmer-panel :is(.quiet, .primary) { justify-self: start; }
+#cat-field-map { height: clamp(260px, 40vw, 420px); }
+.cat-result-metrics, .cat-result-limits p { font-size: var(--small); }
+#cat-results-page .project-heading, #work-page .project-heading, #play-page .project-heading { margin-bottom: 4px; }
+main > .lead { margin: 0 0 16px; }
+
+/* Omurga kesitleri, bobin örneği ------------------------------------------------------------------------------------------------------- */
+#cat-voxels { margin: 0; }
+/* Sayfanın başlığı aynı adı taşır; bu başlık sesli okuma ve odak içindir. */
+#cat-voxel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#voxel-slice { height: clamp(280px, 34vw, 380px); }
+#voxel-letters { margin-top: 8px; }
+/* Örnek kendiliğinden açılır; düğme yalnız açılamadıysa ya da kapandıysa öne çıkar. */
+#voxel-label-source:has(~ #voxel-status:empty ~ #voxel-view[hidden]) #voxel-example { min-height: 52px; color: #1d1600; border-color: var(--accent); background: var(--accent); }
+#plot { height: clamp(330px, 42vw, 470px); }
 
 /* Durumu uygulama yazar (Elmer bölümü); hocanın sunucu rozeti, günlük bağlantıları ve CW-FT-50 çöz düğmesi görünmez. */
 #solver, #solve, #cat-field-log, #cat-result-log, #log-box { display: none !important; }
 body:not(.elmer-ready) #solve-cat-field { display: none; }
 
-#elmer-panel { display: grid; gap: 8px; margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
-#elmer-panel p { margin: 0; }
-#elmer-panel progress { width: 100%; accent-color: var(--accent); }
-#elmer-panel .quiet { justify-self: start; }
-#solve-cat-field + .quiet { margin-top: 8px; }
+/* Oyun: düğmeler programınki, resimler hocanın. */
+.play-hint { font-size: clamp(13px, 2vw, 15px); }
+.play-score span { font-size: var(--small); }
+.play-choice label span, #play-form .play-pet-choices button { min-height: 44px; }
 
-.field-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px 0; }
-.field-panel p { margin: 0; font-size: .83rem; }
-/* Alan satırı 3B sahneye aittir: öteki görünümlerde ve WebGL açılamadığında boş bölümler görünmez. */
-.field-panel:has(~ #scene-summary[hidden]), #cat-page:has(#scene-status:not(:empty)) :is(.field-panel, #scene-summary, .scene-legend) { display: none; }
-#field-source { flex: 1 1 260px; }
-#field-why { flex-basis: 100%; }
-#field-why:empty, #puzzle-source:empty { display: none; }
-.field-frequency { display: flex; align-items: center; gap: 8px; }
-.field-frequency input { width: 96px; padding: 5px 8px; }
-/* Hocanın ipucu yazısı dar çerçevede 10 px'e iniyordu. */
-.play-hint { font-size: clamp(.72rem, 2vw, .85rem); }
-#puzzle-source { margin: 0; padding: 0 16px 10px; text-align: center; font-size: .83rem; }
+/* Dokunmatik ekranda tuvaller sayfa kaydırmayı kilitlemez; döndürülen iki sahne yatay sürüklemeyi alır. */
+canvas { touch-action: auto; }
+#cat-scene, #plot { touch-action: pan-y; }
 
-#live-toggle::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--muted); }
-#live-toggle[aria-pressed="true"]::before { background: #ff9f43; }
-#live-panel { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
-#live-panel[data-state="running"] { border-color: var(--accent); }
-#live-panel:is([data-state="estop"], [data-state="stale"], [data-state="stopping"], [data-state="unconfirmed"]) { border-color: #ffba95; }
-#live-panel[data-state="unconfirmed"] #live-status { font-weight: 650; }
-#live-panel p { margin: 0; font-size: .87rem; }
-#live-panel p.muted { font-size: .8rem; }
-.live-table { width: 100%; margin: 8px 0; }
-/* Canlı seans görünümünde elle ayarın bobin tablosu ve başka görünümler kapalıdır; çıkınca olduğu gibi geri gelir. */
-.live-session #cat-coils, .live-session #cat-page .panel-header .tabs:has([data-cat-view]) { display: none; }
-/* Bobinlerin ne yaptığı bilinmiyorken sıfır alan da yazılmaz. */
-.live-unknown #cat-page :is(.field-panel, #scene-summary, .scene-legend) { display: none; }
-
+/* Sekmeler tek satıra sığmıyorsa yerlerini geri düğmesi alır; işler başlangıç sayfasındadır. -------------------------------------------- */
+@media (max-width: 960px) {
+  .main-nav { display: none; }
+  .nav-back:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; }
+  /* Başlangıçta geri dönülecek yer, kaydedilecek iş yoktur; dosya açma «Kayıtlı çalışmalarım»dadır. */
+  .topbar:has(.nav-back[hidden]) { display: none; }
+  #studio-notice { margin-top: 0; }
+  .topbar:not(:has(.nav-back[hidden])) + #studio-notice { margin-top: 8px; }
+  /* Canlı seans görünümünden «‹ Başlangıç» ile çıkılır: başlık kısalır, kedi ilk ekrana sığar. */
+  #cabin-view .head-actions { display: none; }
+  .live-session #cabin-answer { font-size: var(--body); }
+  /* Karşılaştırmanın altı sütunu dar yan sütuna ve telefona sığar. */
+  .scene-summary:has(th:nth-child(6)) { width: calc(100% - 16px); margin-inline: 8px; font-size: var(--small); }
+  .scene-summary:has(th:nth-child(6)) :is(th, td) { padding: 2px 3px; }
+  #cabin-place { display: grid; grid-template-columns: 1fr 1fr; }
+  #cabin-place > :is(.row-label, .muted) { grid-column: 1 / -1; }
+  .cabin-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); }
+}
+/* Dar ekran: tek sütun; öteki işler uzun örnek listesinden önce gelir. */
+@media (max-width: 760px) {
+  .home-page > .examples { order: 3; }
+  #recent-projects:has(.recent-list:empty) { order: 4; }
+  #new-work { order: 5; }
+  .cabin-grid, .workspace, .cat-results-grid, .voxel-layout, .play-layout { grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-template-areas: "viewer" "setup" "result"; }
+  .workspace:has(#pulse-summary:not([hidden])) { grid-template-areas: "viewer" "setup" "pulse" "result"; }
+  .cat-results-grid { grid-template-areas: "map" "drive" "info"; }
+}
 @media (max-width: 540px) {
-  .live-table th, .live-table td { padding: 4px 3px; font-size: .78rem; }
+  h1, .page-head h1, .project-heading h1 { font-size: 22px; }
+  .page-head > div:first-child { flex-basis: 100%; }
+  .cabin-row { padding: 8px 10px; }
+  .row-label { flex-basis: 100%; }
+  .choice { flex: 1 1 auto; padding-inline: 10px; }
+  /* Büyütme ve eğme düğmeleri bobinlerin üstünde değil, renk ölçeğinin yanında. */
+  #cat-scene-box { --legend: 52px; display: flex; flex-wrap: wrap; align-items: center; }
+  #cat-scene { flex: 0 0 100%; height: 320px; }
+  .scene-legend { order: 1; flex: 1; min-width: 0; padding: 0 8px 0 10px; }
+  .scene-legend i { flex: 1 1 16px; width: auto; }
+  .scene-legend span { white-space: nowrap; }
+  .scene-tools { order: 2; position: static; translate: none; flex-direction: row; gap: 4px; padding-right: 6px; }
+  .chips { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 4px; }
+  .coil-chip { min-height: 48px; }
+  .coil-chip small { display: none; }
+  .scene-check { margin-left: 0; }
+  /* Karşılaştırmada iki kedi üst üste çizilir: sahne uzar. */
+  #cat-scene-box:has(#scene-titles:not([hidden])) #cat-scene { height: 520px; }
+  .metrics { grid-template-columns: 1fr; }
+  .metrics div + div { border-left: 0; padding-left: 0; }
 }
 
-/* Telefon: WebView içerik boyunda, `vh` sayfanın tamamı demek olur; yükseklikler sabit. */
-.phone { overflow: hidden; }
-.phone :is(button, select, summary, .button, input:not([type="range"], [type="checkbox"], [type="radio"])) { min-height: 44px; }
-.phone canvas { height: 330px; }
-.phone #cat-scene { height: 380px; }
-.phone #cat-field-map { height: 300px; }
-.phone #photo-canvas, .phone #top-photo-canvas, .phone #voxel-slice { height: 290px; }
-.phone #cat-wave-plot { height: 100px; }
-.phone #cat-result-wave { height: 110px; }
+/* Uygulamanın içinde sayfa kaymaz, uygulamanınki kayar; iletişim kutusu dokunulan yerde açılır. */
+.framed { overflow: hidden; }
+.framed dialog { position: absolute; margin-top: var(--touched, 80px); }
+
+/* Telefon: programın telefon basamağı. */
+.phone { --small: 14px; --body: 16px; }
+.phone :is(button, select, summary, input:not([type="range"], [type="checkbox"], [type="radio"])) { min-height: 48px; }
+.phone .scene-tools button { min-height: 44px; }
 .phone #puzzle-canvas { height: auto; }
 .phone #play-front { height: 100%; }
 .phone #play-cat { height: 81.17%; }
-.phone dialog { position: absolute; margin-top: var(--touched, 80px); }
+@media (max-width: 330px) {
+  .scene-summary:has(th:nth-child(6)) { width: calc(100% - 8px); margin-inline: 4px; letter-spacing: -.02em; }
+  .scene-summary:has(th:nth-child(6)) :is(th, td) { padding: 2px 1px; }
+}
