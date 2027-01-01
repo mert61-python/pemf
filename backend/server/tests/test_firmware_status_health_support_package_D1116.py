@@ -29,11 +29,15 @@ GEREKCE = "1H-D1116 kapisi: manifest okunamadi (sahte)"
 def fm():
     m = importlib.import_module("pemf_backend.update.firmware_manager")
     onceki = m.durum()
-    m._durum_yaz(kontrol_edildi=True, eylem="bekle", gerekce=GEREKCE, uygulandi=False, hata="")
+    yaz = m._durum_yaz
+    yaz(kontrol_edildi=True, eylem="bekle", gerekce=GEREKCE, uygulandi=False, hata="")
+    # Aynı süreçte önceki testin açtığı sunucunun arka plan denetimi hâlâ sürüyor olabilir; gerçek sonucunu araya yazıyordu (GitHub, 01-01-2027).
+    m._durum_yaz = lambda **_: None
     try:
         yield m
     finally:
-        m._durum_yaz(**onceki)
+        m._durum_yaz = yaz
+        yaz(**onceki)
 
 
 def _saglik(api, basliklar=None):
