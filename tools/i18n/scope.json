@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 183
+   "dosyaSayisi": 185
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -24657,7 +24657,7 @@
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
-   "not": "2.4.5 çift basış — metin yok"
+   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
   },
   "frontend/ui/src/components/ui/InfoLine.tsx": {
    "yuzey": "arayuz",
@@ -25386,17 +25386,6 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y832 menü altı çubuğun çizildiği bilgisi — ekran metni yok"
-  },
-  "frontend/ui/src/components/ui/stopBehindWindow.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
   },
   "frontend/ui/src/tutorial/sections/stopTargets.ts": {
    "yuzey": "arayuz",
