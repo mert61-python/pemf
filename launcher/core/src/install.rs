@@ -1502,14 +1502,17 @@ pub fn app_roots_path(install_root: &Path) -> PathBuf {
 /// (üzerine-yazma moduna düşer): bilinmeyen bir sınırla dosya silmek, bayat dosya bırakmaktan
 /// çok daha tehlikelidir.
 pub fn read_app_roots(install_root: &Path) -> Vec<String> {
+    std::fs::read_to_string(app_roots_path(install_root)).map(|s| app_koklerini_coz(&s)).unwrap_or_default()
+}
+
+/// Sınır dosyasının metni → kökler (bozuksa boş).
+pub(crate) fn app_koklerini_coz(metin: &str) -> Vec<String> {
     #[derive(serde::Deserialize)]
     struct R {
         #[serde(default)]
         roots: Vec<String>,
     }
-    std::fs::read_to_string(app_roots_path(install_root))
-        .ok()
-        .and_then(|s| serde_json::from_str::<R>(&s).ok())
+    serde_json::from_str::<R>(metin)
         .map(|r| r.roots)
         .unwrap_or_default()
         .into_iter()

@@ -86,10 +86,10 @@ it("KRİTİK UX-095: 'Kalibre etmeden devam et' günlük kartta YOK; Kabin servi
   expect(within(e.getByTestId("kabin-servisi-govde")).queryByTestId("kabin-kalibrasyonu-mesaj")).toBeNull();
   fireEvent.press(e.getByTestId("kabin-servisi-kapat"));
   expect(e.queryByTestId("kabin-servisi")).toBeNull();
-  // kalibrasyon ESKİ (devam edildi) → günlük kartta uyarının çaresi Doğrula görünür, pencere kapalıyken ileti kartta
+  // kalibrasyon ESKİ (devam edildi) → günlük kartta uyarının çaresi Doğrula görünür; pencerede okunan ileti kartta yinelenmez (YT-17)
   expect(e.getByTestId("kabin-kalibrasyonu-eski")).toBeTruthy();
   expect(e.queryByTestId("kabin-kalibrasyonu-dogrula-baslat")).not.toBeNull();
-  expect(e.getByTestId("kabin-kalibrasyonu-mesaj")).toBeTruthy();
+  expect(e.queryByTestId("kabin-kalibrasyonu-mesaj")).toBeNull();
 });
 
 it("KRİTİK UX-094: elle (cetvelle) kalibrasyon Kabin servisinde katlı — açılınca Kalibre et (aynı kare ucu)", async () => {

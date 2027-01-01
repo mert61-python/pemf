@@ -33,14 +33,15 @@ fn sha_hex(bayt: &[u8]) -> String {
     format!("{:x}", h.finalize())
 }
 
-/// Girdi haritasından zip üret (deterministik sıra).
+/// Girdi haritasından zip üret (deterministik sıra; sınır dosyası EN SONDA — `make_base_zip` de öyle yazar).
 fn zip_uret(girdiler: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
     let mut tampon = std::io::Cursor::new(Vec::new());
     {
         let mut z = zip::ZipWriter::new(&mut tampon);
         let ayar: zip::write::SimpleFileOptions =
             zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-        for (ad, veri) in girdiler {
+        let sinir = "PEMF_Backend/_app_roots.json";
+        for (ad, veri) in girdiler.iter().filter(|(ad, _)| *ad != sinir).chain(girdiler.get_key_value(sinir)) {
             z.start_file(ad.clone(), ayar).unwrap();
             z.write_all(veri).unwrap();
         }
@@ -294,6 +295,53 @@ fn KRITIK_app_yukseltmesi_geri_alininca_v1_BIREBIR_doner() {
         !install::app_backup_dir(kok).exists(),
         "geri almadan sonra `_app_yedek` diskte kaldi"
     );
+}
+
+/// R3-1 (2.4.4 → 2.4.5 provasında ölçüldü): yeni sürümle İLK KEZ gelen kök (`board_firmware`) geri almada yerinde kalıyordu. Karşıt aynı
+/// kurulumda: bağımlılık katmanından uygulama katmanına geçen klasör de yeni listededir ve eskisinde yoktur, ama takastan önce diskteydi;
+/// silinirse dönülen sürüm o dosyasız kalır.
+/// İki yol da ölçülür: sağlık kapısı düştü · açma yarıda kesildi (canlı ağaçta yeni sınır dosyası henüz yokken).
+#[test]
+fn KRITIK_yeni_surumle_gelen_kok_geri_almada_KALMAZ_katman_degistiren_klasor_KALIR() {
+    const YENI: &str = "PEMF_Backend/_internal/board_firmware";
+    const TASINAN: &str = "PEMF_Backend/_internal/paket3";
+    for yarida in [false, true] {
+        let d = tempfile::tempdir().unwrap();
+        let kok = d.path();
+        let (deps1, _app1) = v1_kur(kok);
+        let eski: Vec<&str> = APP_ROOTS.iter().copied().filter(|r| *r != YENI).collect();
+        fs::write(install::app_roots_path(kok), format!(r#"{{"roots":{}}}"#, serde_json::to_string(&eski).unwrap())).unwrap();
+        let rt = install::runtime_dir(kok);
+        let v1_izi = agac_parmak_izi(&rt);
+        assert!(v1_izi.keys().any(|k| k.starts_with(TASINAN)) && !v1_izi.keys().any(|k| k.starts_with(YENI)), "aparat");
+
+        let mut agac = app_agaci("v2", 0, true);
+        agac.insert(format!("{YENI}/imaj/kart.bin"), vec![7; 4096]);
+        agac.insert(format!("{YENI}/uyum.json"), b"{}".to_vec());
+        let yeni: Vec<&str> = APP_ROOTS.iter().copied().chain([TASINAN]).collect();
+        agac.insert("PEMF_Backend/_app_roots.json".into(), format!(r#"{{"roots":{}}}"#, serde_json::to_string(&yeni).unwrap()).into_bytes());
+        let app2 = Paket::yeni(zip_uret(&agac), "base-app.zip");
+        app2.onbellege_koy(kok, "app");
+        let gorulen = std::cell::Cell::new(false);
+        let kes = || {
+            gorulen.set(gorulen.get() || rt.join(YENI).join("imaj/kart.bin").is_file());
+            if yarida && gorulen.get() { pemf_launcher_core::net::Control::Cancel } else { pemf_launcher_core::net::Control::Continue }
+        };
+        let sonuc = flow::update_installed(&manifest(&deps1, &app2), kok, &mut sessiz(), &kes);
+        assert!(gorulen.get(), "aparat: yeni klasör hiç açılmadı");
+        if yarida {
+            sonuc.expect_err("iptal edilen güncelleme başarılı döndü");
+        } else {
+            let geri = sonuc.unwrap();
+            assert!(geri.app_yedegi && rt.join(YENI).is_dir(), "v2 açılmadı: {geri:?}");
+            flow::guncellemeyi_geri_al(kok, &geri).unwrap();
+        }
+
+        let geri_izi = agac_parmak_izi(&rt);
+        let fazla: Vec<_> = geri_izi.keys().filter(|k| !v1_izi.contains_key(*k)).collect();
+        assert_eq!(geri_izi, v1_izi, "yarida={yarida} fazla: {fazla:?}");
+        assert!(!rt.join(YENI).exists(), "yarida={yarida}: boş klasör kaldı");
+    }
 }
 
 #[test]
@@ -1122,8 +1170,8 @@ fn y2_geri_alma_sonrasi_bayat_kalir_mi(kok: &Path, ileri_kok_var: bool) -> bool 
     assert!(rt.join("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd").is_file(), "Y2 açılmadı");
     flow::guncellemeyi_geri_al(kok, &geri).unwrap();
     assert_eq!(install::kurulu_surum(kok), "v1", "geri alma Y1'i getirmedi");
-    // 5b KIRILMA NOKTASI (bilinen, PLAN-C): geri alma yalnız YEDEKTEKİ kökleri geri koyar → yeni-yalnız `pemf_ai` diskte KALIR.
-    assert!(rt.join("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd").is_file(), "tatbikat varsayımı: geri alma pemf_ai'ye dokunmaz");
+    // Kök eski sınırda yazılıysa (ileri kök) geri alma ona dokunmaz; sınırda yoksa ve takastan önce diskte değilse siler (R3-1).
+    assert_eq!(rt.join("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd").is_file(), ileri_kok_var, "tatbikat varsayımı");
     assert!(rt.join("PEMF_Backend/_internal/ai_hub/model0.onnx").is_file(), "Y1 ai_hub geri gelmedi");
 
     let app3 = Paket::yeni(zip_uret(&y2_app_agaci("y3", false)), "base-app.zip");
@@ -1147,16 +1195,13 @@ fn KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR() {
     );
 }
 
-/// KARŞIT (C0 öncesi sınır, 1.9.53): ileri kök yoksa aynı akışta bayat modül sınırın DIŞINDA kalır ve Y3'ten sonra da diskte yaşar —
-/// ileri kökün var olma sebebi. Bu test yeşilken yukarıdaki test kırmızıya dönerse ileri kök sınırdan düşmüştür.
+/// C0 öncesi sınır (1.9.53, ileri kök yok): bayat modül eskiden sınırın DIŞINDA kalıp Y3'ten sonra da diskte yaşıyordu. R3-1'den beri geri
+/// almanın kendisi yeni gelen klasörü kaldırır. İleri kök yine gerekli: geri almayı yapan başlatıcı eski sürümse klasörü silmez.
 #[test]
 #[allow(non_snake_case)]
-fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR() {
+fn C0_ileri_kok_YOKKEN_de_bayat_pemf_ai_KALMAZ() {
     let d = tempfile::tempdir().unwrap();
-    assert!(
-        y2_geri_alma_sonrasi_bayat_kalir_mi(d.path(), false),
-        "ileri kök yokken bayat modül temizlendi — tatbikat 5b kırılma noktasını ölçmüyor"
-    );
+    assert!(!y2_geri_alma_sonrasi_bayat_kalir_mi(d.path(), false), "ileri kök yokken Y2'nin bayat modülü Y3'ten sonra diskte KALDI");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

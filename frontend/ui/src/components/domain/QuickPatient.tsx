@@ -6,7 +6,7 @@
  * KAPSAM: seçicinin kuralı AYNEN — `effectiveScope` + `inScope` (D2.68 · Y103 fail-closed · Y115); yapısal kapı `/patients` okuyan her dosyada
  * `inScope(` arar (frontend/ui/tests/test_scope_ownership.py).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { Plus, RefreshCw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useLock } from "@/hooks/useLock";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { useOperatorOptional } from "@/context/OperatorContext";
+import { useBringIntoView } from "@/context/ScrollToContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -51,6 +52,8 @@ export function QuickPatient({ onKapat }: { onKapat: () => void }) {
   // INC-A-53 (3) (DG-5): "okunamadı" BOŞ liste DEĞİL (503 "DB açılamadı" → "Kayıtlı hasta yok" + [Hasta ekle] = ÇİFT kart; D2-3.1 / D2.66).
   const [liste, setListe] = useState<Hasta[] | "okunamadi" | null>(null);
   const [deneme, setDeneme] = useState(0);
+  // Üstteki uzun hasta listesi bununla yer değiştirince içerik yukarı kayar; kayıtlar gelince de kutu büyür → görünmüyorsa sayfa ona gider.
+  const kutu = useBringIntoView(useMemo(() => ({ liste }), [liste]));
 
   useEffect(() => {
     let iptal = false;
@@ -63,40 +66,42 @@ export function QuickPatient({ onKapat }: { onKapat: () => void }) {
   const son = (Array.isArray(liste) ? liste : []).filter((h) => inScope(h, kapsam, myEmail)).slice(0, HIZLI_SECIM_SAYISI);
 
   return (
-    <Panel testID="kontrol-hasta-hizli" flush>
-      <View style={s.head}>
-        <Text style={s.title}>{t("hasta.kapi.hizliBaslik")}</Text>
-        <CloseButton onPress={onKapat} testID="kontrol-hasta-hizli-kapat" />
-      </View>
-      {liste === null ? (
-        <View style={s.block}><ActivityIndicator color={colors.accent} /></View>
-      ) : liste === "okunamadi" ? (
-        <View style={s.block} testID="kontrol-hasta-hizli-okunamadi">
-          <Text style={s.note}>{t("hasta.kapi.hizliOkunamadi")}</Text>
-          <Button variant="secondary" icon={<RefreshCw />} label={t("ortak.tekrarDene")} onPress={() => { setListe(null); setDeneme((n) => n + 1); }}
-            testID="kontrol-hasta-hizli-yeniden" />
+    <View ref={kutu}>
+      <Panel testID="kontrol-hasta-hizli" flush>
+        <View style={s.head}>
+          <Text style={s.title}>{t("hasta.kapi.hizliBaslik")}</Text>
+          <CloseButton onPress={onKapat} testID="kontrol-hasta-hizli-kapat" />
         </View>
-      ) : son.length === 0 ? (
-        <View style={s.block}>
-          <Text style={s.note}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
+        {liste === null ? (
+          <View style={s.block}><ActivityIndicator color={colors.accent} /></View>
+        ) : liste === "okunamadi" ? (
+          <View style={s.block} testID="kontrol-hasta-hizli-okunamadi">
+            <Text style={s.note}>{t("hasta.kapi.hizliOkunamadi")}</Text>
+            <Button variant="secondary" icon={<RefreshCw />} label={t("ortak.tekrarDene")} onPress={() => { setListe(null); setDeneme((n) => n + 1); }}
+              testID="kontrol-hasta-hizli-yeniden" />
+          </View>
+        ) : son.length === 0 ? (
+          <View style={s.block}>
+            <Text style={s.note}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
+          </View>
+        ) : (
+          <List>
+            {son.map((h) => {
+              const sahip = sahipYazisi(t, h.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner"); // BG2
+              return (
+                <ListRow key={h.id} title={h.name} subtitle={[speciesLabel(t, h.species), sahip].filter(Boolean).join(" · ")}
+                  icon={isResearcher ? <SampleIcon hint={h.species} /> : <SpeciesIcon species={h.species} />}
+                  accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
+                  onPress={() => { setSelectedPatient(secilenHasta(h)); onKapat(); }} />
+              );
+            })}
+          </List>
+        )}
+        <View style={s.foot}>
+          <Button variant="link" icon={<Plus />} label={S.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} locked={yazmaKilidi} testID="kontrol-hasta-hizli-ekle" />
         </View>
-      ) : (
-        <List>
-          {son.map((h) => {
-            const sahip = sahipYazisi(t, h.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner"); // BG2
-            return (
-              <ListRow key={h.id} title={h.name} subtitle={[speciesLabel(t, h.species), sahip].filter(Boolean).join(" · ")}
-                icon={isResearcher ? <SampleIcon hint={h.species} /> : <SpeciesIcon species={h.species} />}
-                accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
-                onPress={() => { setSelectedPatient(secilenHasta(h)); onKapat(); }} />
-            );
-          })}
-        </List>
-      )}
-      <View style={s.foot}>
-        <Button variant="link" icon={<Plus />} label={S.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} locked={yazmaKilidi} testID="kontrol-hasta-hizli-ekle" />
-      </View>
-    </Panel>
+      </Panel>
+    </View>
   );
 }
 

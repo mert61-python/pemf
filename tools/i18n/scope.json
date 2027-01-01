@@ -20698,6 +20698,13 @@
    "kritik": false,
    "muaf": [
     {
+     "metin": "geri alma: yeni surumun klasoru silinemedi: {{kok}} ({{e}})",
+     "gerekce": "başlatıcının oturum günlüğü (destek için); ekranda gösterilmez",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
      "metin": "app:{{deger1}}|deps:{{deger2}}",
      "gerekce": "önbellek anahtarı (`app:…|deps:…`) — makine verisi",
      "turler": [
