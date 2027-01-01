@@ -325,6 +325,7 @@
     "fazDerece": "Phase (°)",
     "frekansHz": "Frequency (Hz)",
     "guncelleEtiketi": "Update coil parameters",
+    "kalan": "left",
     "kayitsizHasta": "No patient selected, so this run is not saved.",
     "kayitsizOrnek": "No sample selected, so this run is not saved.",
     "komutGonderilemedi": "Command could not be sent",
