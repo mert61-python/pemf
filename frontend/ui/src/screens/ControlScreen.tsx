@@ -733,8 +733,8 @@ export function ControlScreen() {
    * bir sürüş olurdu.
    */
   const untouched = useUntouchedValues(
-    () => ({ bulk: { freq: masterFreq, duty: masterDuty, phase: masterPhase, duration: masterDuration }, cards: uygulaKaynagi === "bobin" ? { ...panelDegerleriRef.current } : {} }),
-    snapshot.coils ?? [], (snapshot.coils ?? []).some((c) => c?.running),
+    () => ({ bulk: { freq: masterFreq, duty: masterDuty, phase: masterPhase, duration: masterDuration }, cards: { ...panelDegerleriRef.current } }),
+    snapshot.coils ?? [], (snapshot.coils ?? []).some((c) => c?.running), dbSessionId ?? null, kontrolHafizasi,
   );
   const handleParametreGuncelle = async () => {
     const calisanlar = (snapshot.coils ?? []).filter((c) => c?.running).map((c) => c.id);
@@ -748,7 +748,12 @@ export function ControlScreen() {
     const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi, false);
     if (!okunan) return;
     const { p, bobinler } = okunan;
-    if (!(await untouched.confirm(bobinler, isActive ? Math.ceil(remainingSec / 60) : undefined))) return;
+    const devam = await untouched.confirm(bobinler, {
+      remainingMin: isActive ? Math.ceil(remainingSec / 60) : undefined,
+      bulkOnly: uygulaKaynagi === "toplu",
+      stopNow: (ids) => void apiPost("/coil/batch", { coil_ids: ids, freq: 0, duty: 0, phase: 0, duration: 0, start: false }, null, { durdurma: true }),
+    });
+    if (!devam) return;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
     // TE-14 (e) (tezgâh 15-12, NOTLAR 19:34): seçili + bağlı ama DURMUŞ bobin bu düğmeyle başlamaz (tasarım: yalnız çalışan bobinler) —
     // kullanıcı B5'in döneceğini sandı. Sonuç penceresi durmuş bobini ve GERÇEK yeniden başlatma yolunu (düğme adlarıyla) söyler. Durum
