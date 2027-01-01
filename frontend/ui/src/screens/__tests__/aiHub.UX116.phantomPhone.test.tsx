@@ -88,7 +88,7 @@ async function fantom(n: number) {
   await waitFor(() => expect(u.queryByTestId("pemf-kapisi")).not.toBeNull());
   return u;
 }
-const KOPRU = /AI Pro seansı/;
+const KOPRU = /AI Pro deneyi/;
 /** Aç / kapat düğmesine bas. `Button` aynı düğmenin 400 ms içindeki ikinci basışını yutar → saat ileri alınır. */
 let kayma = 0;
 const gercekSimdi = Date.now.bind(Date);
@@ -110,9 +110,9 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
     const u = await fantom(8);
     katKapali(u, 8);
     const json = JSON.stringify(u.toJSON());
-    expect(json.indexOf("AI Pro seansı")).toBeGreaterThan(-1);
-    expect(json.indexOf("AI Pro seansı")).toBeLessThan(json.indexOf("Tümörleri göster"));
-    expect(json.indexOf('"pemf-kapisi"')).toBeLessThan(json.indexOf("AI Pro seansı")); // K-b22 #14: önce geçerlilik hükmü, sonra eylem
+    expect(json.indexOf("AI Pro deneyi")).toBeGreaterThan(-1);
+    expect(json.indexOf("AI Pro deneyi")).toBeLessThan(json.indexOf("Tümörleri göster"));
+    expect(json.indexOf('"pemf-kapisi"')).toBeLessThan(json.indexOf("AI Pro deneyi")); // K-b22 #14: önce geçerlilik hükmü, sonra eylem
     expect(u.queryAllByLabelText(KOPRU)).toHaveLength(1);
     acKapat(u, "fantom-tumorler-ac");
     expect(rowLabels(u, "fantom-tumorler")).toHaveLength(8);
