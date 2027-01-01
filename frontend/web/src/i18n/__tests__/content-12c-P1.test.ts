@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "30 Ara 2026",
+  "releaseDate": "1 Oca 2027",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,11 +242,11 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "30 Ara 2026",
+  "date": "1 Oca 2027",
   "notes": [
-   "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
+   "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Kendi kedinizin ölçüsünü yazınca yedi bobinin alanı o ölçüdeki kedide görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
    "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. Daha önce giriş yaptığınız bilgisayarda internet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
-   "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
+   "Kontrol kartının yazılımı (v2.7) programla birlikte gelir ve program boştayken kendiliğinden yenilenir; o sırada USB kablosunu çıkarmayın. Petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
    "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin; cihazın Wi-Fi şifresi de bir kez değişir."
   ]
  },
