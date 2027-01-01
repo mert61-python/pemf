@@ -3,7 +3,7 @@
  * SessionProgressCard — süren seansın kartı (tasarım s. 12, 91, 141, 146): kalan süre en büyük yazı, altında Durdur ve ACİL DURDUR; geniş
  * ekranda sağda çalışan bobinlerin çizimi. Ana Ekran ve Seans aynı kartı çizer.
  */
-import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing } from "react-native";
+import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing, useWindowDimensions } from "react-native";
 import { useEffect as useEff, useRef as useR, type ReactNode, type RefObject } from "react";
 import { Radio } from "lucide-react-native";
 import { CabinDrawing, type CabinDrawingProps } from "@/components/ui/CabinDrawing";
@@ -14,6 +14,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useStopPress } from "@/hooks/useStopPress";
 import { inResearchProfile } from "@/services/activeProfile";
 import type { Design } from "@/theme/design";
+import { longestWordWidth } from "@/theme/fonts";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
 import { frekansDegeri } from "@/utils/frequencyText";
@@ -124,10 +125,13 @@ export function SessionProgressCard({
   const d = useDesign();
   const styles = useDesignStyles(createStyles);
   const { contentWidth, width } = useResponsive();
+  const { fontScale } = useWindowDimensions();
   const narrow = d.phone && width < NARROW_PHONE;
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
   const stopPress = useStopPress(onStop);
   const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef, true);
+  // Telefonda seçilen yazı tipi genişse «EMERGENCY» düğmeden taşardı: düğme en uzun sözcükten dar olmaz (yalnız büyür, Y221).
+  const emergencyMin = d.phone ? { minWidth: longestWordWidth(kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme"), d.type.body, fontScale) + 2 * d.space.xs } : null;
   // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
@@ -267,7 +271,7 @@ export function SessionProgressCard({
           </TouchableOpacity>
           {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. Eni ve boyu eski düğmeden
               küçük olamaz (Y221, Y551). */}
-          <TouchableOpacity ref={acilDurdurRef} style={[styles.emergency, d.phone && styles.emergencyPhone]} {...emergencyPress}
+          <TouchableOpacity ref={acilDurdurRef} style={[styles.emergency, d.phone && styles.emergencyPhone, emergencyMin]} {...emergencyPress}
             accessibilityRole="button" accessibilityState={{ busy: stopping }}
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
             {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. */}

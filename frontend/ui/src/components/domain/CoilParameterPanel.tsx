@@ -425,13 +425,15 @@ export function CoilParameterPanel({
   const readyLabel = stopPending ? t("kontrol.panel.durumDurduruluyorEtiketi") : t("kontrol.panel.durumHazirEtiketi");
   const durum = (
     <View style={s.status}>
-      <View style={[s.dot, running ? s.dotRunning : (!connected || unconfirmed) && s.dotMissing]} accessibilityElementsHidden importantForAccessibility="no" />
-      <Text
-        style={[s.quiet, running ? s.running : (!connected || unconfirmed) && s.warm]}
-        accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : unconfirmed ? t("kontrol.panel.durumDogrulanamadiEtiketi") : connected ? readyLabel : t("kontrol.panel.durumCevrimdisiEtiketi")}
-      >
-        {running ? t("ayarlar.sistemDurumu.aktif") : unconfirmed ? t("kontrol.bobin.dogrulanamadi") : connected ? readyText : cihazBaglantisiYok ? t("kontrol.bobin.offline") : t("kontrol.panel.bobinBagliDegil")}
-      </Text>
+      <View style={s.state}>
+        <View style={[s.dot, running ? s.dotRunning : (!connected || unconfirmed) && s.dotMissing]} accessibilityElementsHidden importantForAccessibility="no" />
+        <Text
+          style={[s.quiet, running ? s.running : (!connected || unconfirmed) && s.warm]}
+          accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : unconfirmed ? t("kontrol.panel.durumDogrulanamadiEtiketi") : connected ? readyLabel : t("kontrol.panel.durumCevrimdisiEtiketi")}
+        >
+          {running ? t("ayarlar.sistemDurumu.aktif") : unconfirmed ? t("kontrol.bobin.dogrulanamadi") : connected ? readyText : cihazBaglantisiYok ? t("kontrol.bobin.offline") : t("kontrol.panel.bobinBagliDegil")}
+        </Text>
+      </View>
       {sicaklik}
     </View>
   );
@@ -653,6 +655,8 @@ const createStyles = (d: Design) =>
     boxSelected: { borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.accentSoft },
     boxText: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     status: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.sm },
+    /** Nokta yazısından ayrılmaz: dar yerde yazı kendi içinde sarar. */
+    state: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: d.space.sm },
     dot: { width: d.space.sm, height: d.space.sm, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.textSecondary },
     dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
     dotMissing: { borderColor: colors.warn },

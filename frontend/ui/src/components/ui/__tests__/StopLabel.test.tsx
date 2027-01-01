@@ -15,6 +15,11 @@ it("KRİTİK: yazı olduğu gibi, satır sınırı yok; simge yazının satır y
   expect(JSON.stringify(u.toJSON())).toContain('"width":23'); // 20 × 1,15 < satır yüksekliği (≈ 24)
 });
 
+it("KRİTİK (Y871): satır yüksekliği seçili yazı tipinden gelmez: düğme hangi yazı tipi seçilirse seçilsin aynı boyda", () => {
+  const lineOf = (style: object) => StyleSheet.flatten(render(<StopLabel text="ACİL DURDUR" textStyle={style} />).getByText("ACİL DURDUR").props.style).lineHeight;
+  expect([15, 16, 20].map((fontSize) => lineOf({ fontSize }))).toEqual([19, 20, 24]);
+});
+
 it("KRİTİK (GB-4): dar düğmede ad tireden iki satıra bölünür, hiçbir sözcük düşmez; en dar telefonda simge çizilmez", () => {
   const text = (props: object) => render(<StopLabel text="ACİL DURDUR — TÜM BOBİNLER" textStyle={{ fontSize: 16 }} {...props} />);
   expect(text({ stacked: true }).getByText(/DURDUR/).props.children).toBe("ACİL DURDUR\nTÜM BOBİNLER");

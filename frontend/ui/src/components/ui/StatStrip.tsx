@@ -48,7 +48,8 @@ const createStyles = (d: Design) =>
     strip: { flexDirection: "row", flexWrap: "wrap" },
     cell: { minWidth: 0, gap: d.space.xs, paddingHorizontal: d.phone ? d.layout.pad : d.space.xl, paddingVertical: d.phone ? d.space.md : d.space.lg },
     cellWide: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
-    cellHalf: { width: "50%" },
+    // Sağ boşluk yazıya kalır: 320 px'te en büyük yazıda "Tamamlanma" ortadan bölünmez.
+    cellHalf: { width: "50%", paddingRight: 0 },
     divided: { borderLeftWidth: 1, borderLeftColor: colors.line },
     label: { color: colors.textSecondary, fontSize: d.type.body },
     value: { color: colors.text, fontSize: d.phone ? d.type.section + d.space.sm : d.type.figure, fontWeight: "700", letterSpacing: -0.4, fontVariant: ["tabular-nums"] },

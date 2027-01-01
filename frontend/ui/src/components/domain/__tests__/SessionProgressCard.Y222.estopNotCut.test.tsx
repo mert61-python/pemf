@@ -78,6 +78,24 @@ it("KRİTİK (EN): durdurulurken 'STOPPING…' de kesilmez", async () => {
   kesilmez(u.getByText("STOPPING…").props as MetinProps);
 });
 
+it("KRİTİK (Y871): düğmenin boyu yazı tipine bağlı değildir; en uzun sözcükten dar olmaz, telefonda payı ve yüksekliği eskisi gibi kalır", async () => {
+  const button = (width: number, fontScale: number) => {
+    jest.spyOn(jest.requireActual("react-native"), "useWindowDimensions").mockReturnValue({ width, height: 772, scale: 2, fontScale });
+    const u = render(<SessionProgressCard {...temel} />);
+    const style = StyleSheet.flatten(u.getByLabelText(/Acil durdurma|Emergency stop/).props.style) as { flex: number; minHeight: number; minWidth: number };
+    u.unmount();
+    return style;
+  };
+  expect(button(360, 1)).toMatchObject({ flex: 1.3, minHeight: 62 });
+  // 360 px telefonda düğmenin payı 150 px'ten çoktur: en küçük en yerleşimi değiştirmez
+  expect(button(360, 1).minWidth).toBeLessThan(150);
+  await enYap();
+  expect(button(360, 1).minWidth).toBeLessThan(150);
+  // 320 px + en büyük yazı: «EMERGENCY» Verdana Bold'da yazı boyunun 6,9 katı; yazı ve iç boşluk sığar, tavanın üstündeki ayar büyütmez
+  expect(button(320, 1.2).minWidth).toBeGreaterThanOrEqual(Math.ceil(6.9 * 15 * 1.2) + 2 * 4);
+  expect(button(320, 2).minWidth).toBe(button(320, 1.2).minWidth);
+});
+
 it("KRİTİK (TR, 360 px): 'ACİL DURDUR' tam metin, satır sınırı yok", () => {
   const u = render(<SessionProgressCard {...temel} />);
   kesilmez(u.getByText("ACİL DURDUR TÜM BOBİNLER").props as MetinProps);

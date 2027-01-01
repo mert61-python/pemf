@@ -1,6 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle } from "react-native";
 import { CircleX } from "lucide-react-native";
+import { lineHeightFor } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 /** Her ACİL DURDUR düğmesinin içinde bulunur: pencerenin arkasında kalan düğme bununla tanınır (`stopBehindWindow`). */
@@ -16,7 +17,7 @@ export function StopLabel({ text, textStyle, stacked, bare, ...rest }: { text: s
   return (
     <View style={s.row} testID={STOP_LABEL_ID}>
       {bare ? null : <CircleX color={colors.onStop} size={Math.round(fontSize * 1.15)} />}
-      <Text style={[textStyle, s.text]} {...rest}>{stacked ? text.replace(" — ", "\n") : text}</Text>
+      <Text style={[textStyle, { lineHeight: lineHeightFor(fontSize) }, s.text]} {...rest}>{stacked ? text.replace(" — ", "\n") : text}</Text>
     </View>
   );
 }

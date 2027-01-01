@@ -61,7 +61,7 @@ export function CoilReadings({ coils, history, narrow, showCurrent, stale }: {
       <View style={[s.row, s.head]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="report-coils-head">
         <Text style={[narrow ? s.nameNarrow : s.name, s.headText]}>{t("ai.pro.tablo.bobin")}</Text>
         {narrow ? null : <Text style={[s.status, s.headText]}>{t("seans.detay.durum")}</Text>}
-        {columns.map((c) => <Text key={c.key} style={[s.value, narrow && s.valueNarrow, s.headText]}>{c.label}</Text>)}
+        {columns.map((c) => <Text key={c.key} style={[s.value, narrow ? s.valueNarrow : c.key === "temperature" && s.valueWide, s.headText]}>{c.label}</Text>)}
       </View>
       {gorunurBobinler(coils).map((c) => {
         const r = read(c);
@@ -78,7 +78,7 @@ export function CoilReadings({ coils, history, narrow, showCurrent, stale }: {
             {columns.map(({ key, label }) => (
               <Text
                 key={key}
-                style={[s.text, s.value, narrow && s.valueNarrow, key === "temperature" && r.hot && s.hot, !c.connected && s.faded, faded]}
+                style={[s.text, s.value, narrow ? s.valueNarrow : key === "temperature" && s.valueWide, key === "temperature" && r.hot && s.hot, !c.connected && s.faded, faded]}
                 accessibilityLabel={`${label}: ${r[key]}`}
               >
                 {r[key]}
@@ -106,6 +106,8 @@ const createStyles = (d: Design) =>
     strong: { fontWeight: "600" },
     value: { flex: 2, minWidth: 0, textAlign: "right", fontVariant: ["tabular-nums"] },
     valueNarrow: { flex: 0, minWidth: 80 },
+    /** «Temperature» geniş bir yazı tipinde de sözcük ortasından bölünmez (`CoilTable` ile aynı en). */
+    valueWide: { minWidth: d.type.small * 7.6 },
     dot: { width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.textTertiary },
     dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
     dotFaded: { opacity: 0.5 },

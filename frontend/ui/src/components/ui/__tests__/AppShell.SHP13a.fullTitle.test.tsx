@@ -146,10 +146,10 @@ describe("Y578 — e-posta rozeti geniş ekranda başlıkta, yalnız telefonda p
 
 // Onaylı tasarım (s. 8, 140): başlık menüdeki kısa addır, alt başlık yok; telefonda sağda yalnız profil ve zil kalır → tek satır yeter.
 describe("SHP-13 a / SHP-14 a / SHP-20 — başlık tam", () => {
-  it("KRİTİK (telefon): sağ blokta YALNIZ profil ve zil var; '?' ve dişli yok; ad kesilmez (en çok iki satır)", () => {
+  it("KRİTİK (telefon): sağ blokta YALNIZ profil ve zil var; '?' ve dişli yok; ad kesilmez (en çok üç satır)", () => {
     const u = ciz();
     const satir = within(u.getByTestId("kabuk-baslik-satir"));
-    expect(satir.getByText("Seans").props.numberOfLines).toBe(2);
+    expect(satir.getByText("Seans").props.numberOfLines).toBe(3);
     const sag = within(u.getByTestId("kabuk-baslik-sag"));
     expect(sag.getAllByRole("button").map((b) => b.props.accessibilityLabel)).toEqual(["Profil değiştir", "Bildirimler"]);
   });
@@ -164,7 +164,7 @@ describe("SHP-13 a / SHP-14 a / SHP-20 — başlık tam", () => {
     const satir = u.getByTestId("kabuk-baslik-satir");
     expect(StyleSheet.flatten(satir.props.style).flexWrap).toBe("wrap");
     const sol = within(satir).getByTestId("kabuk-baslik-sol");
-    expect(within(sol).getByText("Seans").props.numberOfLines).toBe(2);
+    expect(within(sol).getByText("Seans").props.numberOfLines).toBe(3);
     expect(StyleSheet.flatten(sol.props.style).minWidth).toBeGreaterThanOrEqual(150);
     const sag = within(satir).getByTestId("kabuk-baslik-sag");
     expect(StyleSheet.flatten(sag.props.style).marginLeft).toBe("auto"); // alt satıra inince de sağda

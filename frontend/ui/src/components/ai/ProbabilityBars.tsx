@@ -4,6 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { NumberBadge } from "@/components/ai/NumberedFindings";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { widthInEm } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 export interface ProbabilityItem {
@@ -23,7 +24,7 @@ export function ProbabilityBars({ items, title, testID }: { items: ProbabilityIt
   const { type } = useDesign();
   const large = useWindowDimensions().fontScale > 1.3; // büyük yazıda ad çubuğun üstüne biner: ad kendi satırında
   // "%1'in altında" gibi uzun yazı yalnız kendi satırının çubuğunu kısaltmasın: sütun en uzun yazıya göre, çubuklar aynı boyda.
-  const percentWidth = Math.round(type.body * Math.max(3, 0.52 * Math.max(...items.map((i) => i.text.length))));
+  const percentWidth = Math.round(type.body * Math.max(3, ...items.map((i) => widthInEm(i.text))));
   return (
     <View style={s.list} testID={testID}>
       {title ? <Text style={s.title}>{title}</Text> : null}
