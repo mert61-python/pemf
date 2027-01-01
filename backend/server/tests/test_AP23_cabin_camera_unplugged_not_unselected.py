@@ -150,6 +150,27 @@ def test_KRITIK_kamera_TAKILI_DEGILKEN_model_YUKLENMEDEN_hemen_soylenir(ortam, m
     assert len(acilan) >= 1
 
 
+def test_KRITIK_model_yuklenirken_kamera_CIKARILIR_ya_da_secim_SILINIRSE_dongu_nedeniyle_biter(ortam, monkeypatch):
+    """Ön denetim geçtikten sonra (model yüklenirken) değişen durum da aynı iletiyle söylenir; kamera açılmaz."""
+    import pemf_backend.ai.ai_pro_target as hedef
+
+    air, kk, aygitlar, acilan, c, kok = ortam
+    for olay, kod in (("cikar", "kamera_bulunamadi"), ("sil", "kamera_secilmedi")):
+        aygitlar[:] = _liste(HP, PUSAT)
+        kk.kamera_sec(1)
+
+        def yukle(olay=olay):
+            if olay == "cikar":
+                aygitlar[:] = _liste(HP)
+            else:
+                (kok / kk.KAMERA_DOSYASI).unlink()
+
+        monkeypatch.setattr(hedef.SAGLAYICILAR["sahte"], "yukle", yukle, raising=False)
+        assert c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 0, "model": "sahte"}).status_code == 200
+        assert _bekle(lambda: air._ai_hazirlik_active is False and air._ai_hazirlik_hata_kodu != "")
+        assert (air._ai_hazirlik_hata_kodu, acilan) == (kod, []), olay
+
+
 def test_KRITIK_kalibrasyon_durumu_kameranin_takili_olup_olmadigini_soyler(ortam, monkeypatch):
     """Kart işaretleri «görünüyor» der; o bilgi SON denetimindir. Alan kalibrasyon varken de yokken de gelir."""
     from pemf_backend.cabin import cabin_calibration as kal
