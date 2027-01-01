@@ -19,6 +19,7 @@ import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableMod
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
+import { activeProfile } from "@/services/activeProfile";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
 import type { Design } from "@/theme/design";
@@ -115,6 +116,9 @@ export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dos
             {halves(kod.kod).map((part) => <Text key={part} style={HALF}>{part}</Text>)}
           </Text>
           <Text style={s.not}>{talimat}</Text>
+          {/* İki ayrı sır: kod otomatik yedeklerin zarfını açar, Ayarlar'dan alınan dosya yalnız kendi parolasıyla açılır (`data_export`). Ev sahibinde o
+              yedek yok, sözü de edilmez. */}
+          {activeProfile() === "pet_owner" ? null : <Text style={s.not}>{t("bant.kurtarma.parolaliYedek")}</Text>}
           {dosyaYolu ? <Text style={s.not} selectable>{t("bant.kurtarma.dosyaYolu", { yol: dosyaYolu })}</Text> : null}
           <View style={s.satir}>
             <Button label={t("bant.kurtarma.yazdir")} icon={<Printer />} variant="secondary" grow

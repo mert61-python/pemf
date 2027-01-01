@@ -241,7 +241,7 @@
     "yenidenDene": "Try Again"
   },
   "gelistiriciModulleri": {
-    "aciklama": "When on, developers' control modules can be selected on the Session screen (Experiment in research). Keep this off in the product as sold. EMERGENCY STOP always stops running modules too.",
+    "aciklama": "When on, developers' control modules can be selected on the Session screen (Experiment in research). Keep this off in daily use; only the installer turns it on. EMERGENCY STOP always stops running modules too.",
     "anahtar": "Show developer modules",
     "baslik": "Developer modules",
     "hata": "The setting could not be saved — try again."
@@ -377,6 +377,7 @@
     "anonimSoru": "Delete the identity details permanently?",
     "baslik": "Data Retention Period",
     "bekleyenOkunamadi": "The number of session records waiting to be masked could not be read — check the session database. Approval cannot be given without seeing the number; no record is touched until approval.",
+    "durum": "Data retention: when records pass {{gun}} days (5 years), your approval is asked here. No record is changed without it.",
     "henuzTurYok": " No anonymization run yet.",
     "kapsam": "The retention period applies to ALL session records on this device (clinical and research).",
     "kararBekliyor": "Waiting for your approval",
@@ -479,7 +480,7 @@
     "ozet": "Patient records, session history and AI results in a single encrypted file.",
     "ozetArastirma": "All records on this device (clinical and research) in a single encrypted file.",
     "panelBaslik": "Backup",
-    "parolaUyarisi": "It is restored on the new computer with the same password. The file cannot be opened without the password — if you lose the password, the backup cannot be recovered.",
+    "parolaUyarisi": "It is restored on the new computer with the same password. The file cannot be opened without the password — if you lose the password, the backup cannot be recovered. Your backup key (recovery code) does not open this file; it is for the automatic backups.",
     "tekSatir": "Back up / restore",
     "yedekOlustur": "Create Encrypted Backup",
     "yukleniyor": "Loading…"

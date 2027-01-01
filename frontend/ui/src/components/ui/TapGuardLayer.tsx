@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Pencerenin içeriği (2.4.5 çift basış sınıfı): içerideki basışı işaretler; pencere o basışla kapanınca `useTapGuard.TAP_GUARD_MS` dolana dek
- * son içeriğiyle, soluk ve basış almadan yerinde kalır. Çift basışın ikincisi altındaki sekmeye ya da sayfaya düşmez.
+ * son içeriğiyle, soluk ve basış almadan yerinde kalır. Çift basışın ikincisi altındaki sekmeye ya da sayfaya düşmez. Üstüne başka pencere açıldıysa
+ * yerinde kalır ama görünmez: yarım saniye iki başlık ve iki X birden okunuyordu (göz R1).
  *
  *   const closing = useClosingWindow(visible);
  *   const turn = useWindowTurn(visible, closing);
@@ -12,6 +13,7 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { Platform, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { useTopWindow } from "@/components/ui/openWindows";
 import { createWindowTap } from "@/components/ui/stopBehindWindow";
 import { markWindowPress, useHeldAfterPress, useMarkOnClose } from "@/hooks/useTapGuard";
 
@@ -23,7 +25,13 @@ export function useClosingWindow(visible: boolean): boolean {
 
 export function TapGuardLayer({ closing, children }: { closing: boolean; children: ReactNode }) {
   const last = useRef(children);
-  if (!closing) last.current = children;
+  const top = useTopWindow();
+  const own = useRef(top);
+  if (!closing) {
+    last.current = children;
+    own.current = top;
+  }
+  const covered = closing && top !== null && top !== own.current;
   const [tap] = useState(createWindowTap);
   /** Telefonda arkada görünen ACİL DURDUR'a basış (YT-20); tarayıcıda belge dinlenir (`watchStopsBehindWindows`). */
   const touch = (read: (e: GestureResponderEvent, closing: boolean) => void) => (e: GestureResponderEvent) => {
@@ -32,7 +40,7 @@ export function TapGuardLayer({ closing, children }: { closing: boolean; childre
   };
   return (
     <View
-      style={[s.layer, closing && s.closing]}
+      style={[s.layer, closing && s.closing, covered && s.covered]}
       // Beklerken içindekiler basış almaz; telefonda katmanın kendisi dokunuşu görür.
       pointerEvents={!closing ? "auto" : Platform.OS === "web" ? "none" : "box-only"}
       // Telefon uygulaması dokunma, tarayıcı işaretçi olayı verir. Kaldırma anı da yazılır: uzun basışta süre oradan başlar.
@@ -46,4 +54,4 @@ export function TapGuardLayer({ closing, children }: { closing: boolean; childre
   );
 }
 
-const s = StyleSheet.create({ layer: { flex: 1 }, closing: { opacity: 0.6 } });
+const s = StyleSheet.create({ layer: { flex: 1 }, closing: { opacity: 0.6 }, covered: { opacity: 0 } });
