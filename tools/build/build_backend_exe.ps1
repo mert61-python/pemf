@@ -72,7 +72,7 @@ if ($Python) { $cands += $Python }
 if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }
 $cands += (Join-Path $EmbRoot "python.exe")          # embeddable
 $PY = $cands | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $PY) { Die "Build için Python bulunamadı ($EmbRoot\python.exe). EYLEM: depo kökünden .\setup.ps1 ya da -Python / PEMF_PYTHON verin." }
+if (-not $PY) { Die "Build için Python bulunamadı ($EmbRoot\python.exe). EYLEM: depo kökünden .\tools\dev\setup.ps1 ya da -Python / PEMF_PYTHON verin." }
 Info "Yorumlayıcı: $PY"
 & $PY --version
 
@@ -203,7 +203,7 @@ if ($SkipWeb) {
 
     # C6: eski aynaya yazılan `version.json` KALKTI (okuyanı yoktu; pakete girmiyordu — frontend\ui\dist'e yazılsaydı base-app'e
     # yeni bir dosya olarak GİRERDİ).
-    $VersionFile = Join-Path $GuiRoot "VERSION"
+    $VersionFile = Join-Path $GuiRoot "tools\version\VERSION"
     $AppVersion = if (Test-Path $VersionFile) { (Get-Content -Path $VersionFile -Raw).Trim() } else { "0.0.0" }
     Info "Web export tamamlandı ve doğrulandı → frontend\ui\dist (sürüm $AppVersion)."
 }

@@ -28,7 +28,7 @@ def test_KRITIK_en_ustteki_buildId_sahadaki_kimlikle_AYNI():
     manifest = json.loads((KOK / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     saha_buildid = manifest["layers"]["win-x64"]["app"]["sha256"][:12]
 
-    ch = (KOK / "CHANGELOG.md").read_text(encoding="utf-8", errors="replace")
+    ch = (KOK / "docs/CHANGELOG.md").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"Paket kimliği \(`buildId`[^)]*\):\s*`([0-9a-f]{12})`", ch)
     assert m, "CHANGELOG'da 'Paket kimliği (buildId...)' satırı bulunamadı — biçim değişti, kapıyı güncelle"
     assert m.group(1) == saha_buildid, (

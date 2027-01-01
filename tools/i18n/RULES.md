@@ -1,7 +1,7 @@
 # I18N KURALLARI — çok dillilik (TR + EN)
 
 Bu dosya, bu depoda kullanıcıya görünen METİN ekleyen ya da değiştiren HER işin bağlayıcı kılavuzudur (göç partileri `13-I18N-PARTI` ve
-sonrası). Sahip kararları Y157–Y161. Kısa özet kökteki `CLAUDE.md`'de. Örnekler I18N-0 pilotlarından (gerçek kod).
+sonrası). Sahip kararları Y157–Y161. Kısa özet `.claude/CLAUDE.md`'de. Örnekler I18N-0 pilotlarından (gerçek kod).
 
 ## 0. Altın kurallar
 

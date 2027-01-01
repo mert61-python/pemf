@@ -70,8 +70,7 @@ ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
     ("backend/server/bin/mosquitto", PY.MOSQUITTO),
     ("backend/server/bin/nssm", PY.NSSM),
     (KORUMALI_KAYNAK, KORUMALI_PAKET),
-    ("VERSION", "."),
-    ("frontend_version.json", "."),
+    *((kaynak_rel, ".") for kaynak_rel in PY.KAYNAK_DOSYASI.values()),  # sürüm dosyaları: `_internal/` kökü (Y840)
     ("assets/release/firmware_uyum.json", PY.KART_YAZILIMI),
     ("assets/release/firmware-images", PY.KART_YAZILIMI + "/firmware-images"),
 )

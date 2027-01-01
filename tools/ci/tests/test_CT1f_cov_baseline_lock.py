@@ -253,7 +253,7 @@ def test_konsol_utf8():
 
 
 def test_KRITIK_CLAUDE_md_KALICI_kural_bolumu_tabani_isaret_eder():
-    t = (KOK / "CLAUDE.md").read_text(encoding="utf-8")
+    t = (KOK / ".claude/CLAUDE.md").read_text(encoding="utf-8")
     bas = t.index("## Test kapsamı — kalıcı kural")
     b = t[bas:]
     for ifade in (

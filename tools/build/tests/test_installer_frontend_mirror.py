@@ -71,7 +71,8 @@ def _kos(kok: Path, betik: Path, *, atla: bool) -> subprocess.CompletedProcess:
     (kok / "frontend" / "ui").mkdir(parents=True, exist_ok=True)
     (kok / "frontend" / "ui" / "package.json").write_text("{}", encoding="utf-8")
     (kok / "frontend" / "ui" / "package-lock.json").write_text("{}", encoding="utf-8")
-    (kok / "VERSION").write_text("9.9.9\n", encoding="utf-8")
+    (kok / "tools" / "version").mkdir(parents=True, exist_ok=True)
+    (kok / "tools" / "version" / "VERSION").write_text("9.9.9\n", encoding="utf-8")
     girdi = f"$GuiRoot = $ProjectRoot = '{kok}'\n$AppVersion = '9.9.9'\n$SkipWeb = ${str(atla).lower()}\n"
     surucu = kok / "surucu.ps1"
     surucu.write_text(_SURUCU + girdi + _blok(betik) + "\nexit 0\n", encoding="utf-8-sig")

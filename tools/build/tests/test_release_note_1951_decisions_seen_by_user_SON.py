@@ -25,7 +25,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-CHANGELOG = KOK / "CHANGELOG.md"
+CHANGELOG = KOK / "docs/CHANGELOG.md"
 SURUM = "1.9.51"
 _BASLIK = re.compile(r"^##[^\n—]*\bapp\s+" + re.escape(SURUM) + r"\b")
 

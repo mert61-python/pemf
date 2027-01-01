@@ -6,7 +6,7 @@
 ÖLÇÜLEN DURUM (2026-09-13)
 ===============================================================================
 `tools/build/PEMF_Backend_Setup.iss` → `MyAppVersion "1.9.33"`
-`guii/VERSION`                       → `1.9.50`
+`VERSION`                            → `1.9.50`
 **17 sürüm sessizce ayrışmıştı.**
 
 ===============================================================================
@@ -41,7 +41,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-VERSION_DOSYASI = KOK / "VERSION"
+VERSION_DOSYASI = KOK / "tools" / "version" / "VERSION"
 ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 #: `#define MyAppVersion   "1.9.50"` — satır başında (yorum `;` ile başlar, elenir).
@@ -87,7 +87,7 @@ def test_KRITIK_iss_surumu_VERSION_ile_AYNI(surumler):
 def test_surum_bicimi_GECERLI(surumler):
     """Karşıt kanıt: kural "ikisi de boş olsun" diye geçilemesin."""
     version, iss = surumler
-    for ad, deger in (("VERSION", version), (".iss", iss)):
+    for ad, deger in (("VERSION dosyası", version), (".iss", iss)):
         assert re.fullmatch(r"\d+\.\d+\.\d+", deger), f"{ad} surumu gecersiz bicimde: {deger!r}"
 
 
@@ -101,7 +101,7 @@ def test_KRITIK_ciplak_ISCC_koridoru_UYARILI():
         ".iss basligi ciplak-ISCC koridorunun surum etiketini ATLADIGINI soylemiyor -> "
         "o yolu kullanan kisi sessizce yanlis etiketli kurulum uretir"
     )
-    assert "VERSION" in metin
+    assert "tools\\version\\VERSION" in metin, "uyarı, sürümün okunacağı dosyayı göstermiyor"
 
 
 def test_build_installer_HALA_senkronluyor():

@@ -82,6 +82,9 @@ regexes = [
 #   config.json → boş "" (yalnız firmware'in data/config.json yolunda geçerli)
 # Kilit: tools/build/tests/test_secrets_backup_git_guard.py (izlenen içerik yeşil + gerçek-görünümlü
 # kırmızı; mutasyonla doğrulandı).
+#
+# Desende YAKALAYAN parantez yok (`(?:…)`): gitleaks ilk yakalanan parçayı sır sayar ve `--redact` yalnız onu gizler. Değişken adını
+# yakalayan parantez yüzünden kanca ve herkese açık CI günlüğü değerin kendisini basıyordu (Y840). Kilit: test_secret_scan_Y840.py
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 
 # D3.16 (B-6.24 · A-18): kaynak YORUMUNA yazılmış "canlı doğrulanmış" kimlik bilgisi — `Canlı doğrulandı: "<değer>" 200` biçimi.
@@ -97,7 +100,7 @@ keywords = ["doğrulandı", "dogrulandi", "doğrulandi", "dogrulandı"]
 [[rules]]
 id = "pemf-firmware-secrets-h-gercek-deger"
 description = "firmware Secrets.h icinde placeholder olmayan WiFi/bulut-MQTT degeri (dusuk-entropili sinif)"
-regex = '''(WIFI_SSID_CONST|WIFI_PASS_CONST|DEFAULT_CLOUD_MQTT_HOST|DEFAULT_CLOUD_MQTT_USER|DEFAULT_CLOUD_MQTT_PASS)\s*=\s*"[^"<]+"'''
+regex = '''(?:WIFI_SSID_CONST|WIFI_PASS_CONST|DEFAULT_CLOUD_MQTT_HOST|DEFAULT_CLOUD_MQTT_USER|DEFAULT_CLOUD_MQTT_PASS)\s*=\s*"[^"<]+"'''
 keywords = ["WIFI_SSID_CONST", "WIFI_PASS_CONST", "DEFAULT_CLOUD_MQTT_HOST", "DEFAULT_CLOUD_MQTT_USER", "DEFAULT_CLOUD_MQTT_PASS"]
 
 [[rules]]
@@ -111,7 +114,7 @@ description = "firmware data/config.json icinde bos olmayan wifi/mqtt degeri"
 # beri HIC TARAMADI (pre-commit hook ve CI ayni config'i okur; ikisi de sessizce olmustu).
 # 2026-08-22 yayininda commit dusunce yakalandi. Kilit: tools/ci/tests/test_gitleaks_config_compiles.py
 path = '''firmware[/\\].*[/\\]data[/\\]config\.json'''
-regex = '''"(wifi_ssid|wifi_pass|mqtt_server|mqtt_user|mqtt_pass)"\s*:\s*"[^"]+"'''
+regex = '''"(?:wifi_ssid|wifi_pass|mqtt_server|mqtt_user|mqtt_pass)"\s*:\s*"[^"]+"'''
 keywords = ["wifi_pass", "mqtt_pass", "wifi_ssid", "mqtt_user", "mqtt_server"]
 
 # D5 devri (DUZELTME-D4A §6 #6 · A-69 kalanı): kimlik bilgisi DOSYASI sınıfı — `credentials.json`, `hivemq_users.json`, mosquitto
@@ -123,7 +126,7 @@ keywords = ["wifi_pass", "mqtt_pass", "wifi_ssid", "mqtt_user", "mqtt_server"]
 id = "pemf-kimlik-dosyasi-json-deger"
 description = "credentials.json / hivemq_users.json icinde yer tutucu olmayan parola / sir / jeton degeri"
 path = '''(^|[/\\])(credentials|hivemq_users)\.json$'''
-regex = '''(?i)"(password|passwd|pass|secret|client_secret|token|access_token|refresh_token|private_key|api_key|apikey)"\s*:\s*"[^"<{\s][^"]*"'''
+regex = '''(?i)"(?:password|passwd|pass|secret|client_secret|token|access_token|refresh_token|private_key|api_key|apikey)"\s*:\s*"[^"<{\s][^"]*"'''
 keywords = ["password", "passwd", "pass", "secret", "token", "private_key", "api_key", "apikey"]
 
 [[rules]]

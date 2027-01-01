@@ -1,5 +1,5 @@
 # PEMF Backend — pre-commit (audit B-2.1: statik analiz/format hook'u yoktu).
-# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install
+# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install -c tools/ci/pre-commit-config.yaml
 # Commit'te YALNIZ değişen dosyalarda çalışır → olgun kodu tek-seferde reformat etmeden
 # kademeli iyileştirme sağlar. Ruff config'i pyproject.toml'dan okur (enforced = F + E9).
 repos:
@@ -46,6 +46,8 @@ repos:
     rev: v8.24.0
     hooks:
       - id: gitleaks
+        # Ayar kökte değil: açık yol verilmezse gitleaks sessizce varsayılan kurallarla tarar (Y840). CI eşi: tools/ci/secret_scan.py
+        args: [--config, tools/ci/gitleaks/.gitleaks.toml, --gitleaks-ignore-path, tools/ci/gitleaks/.gitleaksignore]
 
   # ── CHANGELOG KAPISI (2026-08-18) ──────────────────────────────────────────
   # NEDEN: kapi CI'da zaten var (test_version_visibility) ama ilk yakalayisi
@@ -59,9 +61,9 @@ repos:
     hooks:
       - id: changelog-surum-kapisi
         name: CHANGELOG surum kapisi (versions.json)
-        entry: bash -c 'P="${PEMF_PYTHON:-}"; for a in ../python.exe ../../python.exe; do [ -n "$P" ] || { [ -x "$a" ] && P="$a"; }; done; [ -n "$P" ] || { [ -n "${CI:-}" ] && P=python; }; [ -n "$P" ] || { echo "Python yok (PEMF_PYTHON verin ya da depo kokunden .\setup.ps1)"; exit 1; }; "$P" tools/ci/changelog_version.py'
+        entry: bash -c 'P="${PEMF_PYTHON:-}"; for a in ../python.exe ../../python.exe; do [ -n "$P" ] || { [ -x "$a" ] && P="$a"; }; done; [ -n "$P" ] || { [ -n "${CI:-}" ] && P=python; }; [ -n "$P" ] || { echo "Python yok (PEMF_PYTHON verin ya da depo kokunden .\tools\dev\setup.ps1)"; exit 1; }; "$P" tools/ci/changelog_version.py'
         language: system
-        files: ^versions\.json$
+        files: ^tools/version/versions\.json$
         pass_filenames: false
       # YS1d · Y320 (4): frontend-ci ESLint'i (audit B-10.1) zincir kapilarinda KOSMUYORDU -> 48 HATA birikti, 25-11 CI kirmizisi.
       # Commit'te DEGISEN frontend/ui dosyalarinda YALNIZ HATA duzeyi: ESLint 9 `--quiet` uyari kurallarini hic kosmaz (1 479 uyari

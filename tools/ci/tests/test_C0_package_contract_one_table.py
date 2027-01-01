@@ -53,6 +53,11 @@ BUGUNKU = {
     "CLOUDFLARED": "bin/cloudflared",
     "NSSM": "bin/nssm",
     "STATIK_PAROLA": "_static_password.py",
+    # Y840: paket kökündeki sürüm dosyaları → kaynaktaki yeri (paket HEDEFİ değişmez)
+    "KAYNAK_DOSYASI": {
+        "VERSION": "tools/version/VERSION",
+        "frontend_version.json": "tools/version/frontend_version.json",
+    },
     # C6: paket içi yol → kaynaktaki derleme çıktısı (yalnız kaynaktan koşu + derleme okur; donmuş EXE kullanmaz)
     "KAYNAK_KARSILIGI": {
         "frontend/dist": "frontend/ui/dist",
@@ -92,8 +97,8 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
         "backend/server/bin/mosquitto": "bin/mosquitto",
         "backend/server/bin/nssm": "bin/nssm",
         "backend/ai/src/pemf_ai": "pemf_ai",
-        "VERSION": ".",
-        "frontend_version.json": ".",
+        "tools/version/VERSION": ".",
+        "tools/version/frontend_version.json": ".",
         "assets/release/firmware_uyum.json": "board_firmware",
         "assets/release/firmware-images": "board_firmware/firmware-images",
     }
@@ -109,15 +114,16 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
 
 def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
     (tmp_path / "backend" / "server" / "config").mkdir(parents=True)
-    (tmp_path / "VERSION").write_text("1\n", encoding="utf-8")
+    (tmp_path / "tools" / "version").mkdir(parents=True)
+    (tmp_path / "tools" / "version" / "VERSION").write_text("1\n", encoding="utf-8")
     eksik = ps.zorunlu_eksikler(tmp_path)
-    assert "backend/server/config" not in eksik and "VERSION" not in eksik
+    assert "backend/server/config" not in eksik and "tools/version/VERSION" not in eksik
     assert {
         "infra/deploy",
         "backend/server/bin/mosquitto",
         "backend/server/bin/nssm",
         "backend/ai/src/pemf_ai",
-        "frontend_version.json",
+        "tools/version/frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
     } <= set(eksik)
     (tmp_path / "backend" / "server" / "bin" / "cloudflared").mkdir(parents=True)

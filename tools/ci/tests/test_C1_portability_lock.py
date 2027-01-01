@@ -1,4 +1,4 @@
-"""C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — HASH'Lİ KİLİTLER: `tools/python/requirements-{lock,test,dev,build}.txt` + `lock_hash.py`.
+"""C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — HASH'Lİ KİLİTLER: `tools/python/lock/{runtime,test,dev,build}.txt` + `lock_hash.py`.
 
 NEDEN: gömülü Python + site-packages depoya GİRMEZ (Y365); yeni makine yalnız kilitten kurulur. 04-12 ölçümü: kurulu 296 paket = kurtarma
 kilidi 236 + kilitsiz 60 — `Cython` (compile_pyd kod koruması) HİÇBİR kilitte yoktu; `mediapipe 0.10.9` (base-deps'e girer) PyPI'den
@@ -40,8 +40,8 @@ def kh():
 @pytest.fixture
 def sahte_kok(tmp_path: Path) -> Path:
     """Gerçek dosyaların kopyası (kilitler + kaynaklar + sürüm + CI sözleşmesi) — mutantlar bunun üstünde."""
-    for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
-              "tools/python/requirements-build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
+    for g in ("tools/python/lock/runtime.txt", "tools/python/lock/test.txt", "tools/python/lock/dev.txt",
+              "tools/python/lock/build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
               "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt", "tools/ci/ci_contract.json",
               "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (tmp_path / g).parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +95,7 @@ def test_pip_hedefi_ve_isaretler_python_surumu_jsondan(kh):
 
 
 def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
-    y = sahte_kok / "tools/python/requirements-dev.txt"
+    y = sahte_kok / "tools/python/lock/dev.txt"
     lf = y.read_bytes().replace(
         b"\r\n", b"\n"
     )  # başlangıç satır sonu depo ayarına bağlı olmasın (autocrlf klonu zaten CRLF)
@@ -166,10 +166,10 @@ def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
 @pytest.mark.parametrize(
     ("dosya", "eski", "yeni", "beklenen"),
     [
-        ("tools/python/requirements-lock.txt", "Cython==", "Cythonx==", "cython ZORUNLU"),
-        ("tools/python/requirements-build.txt", "setuptools==", "setuptoolsx==", "setuptools ZORUNLU"),
-        ("tools/python/requirements-dev.txt", "pre-commit==", "precommitx==", "pre-commit ZORUNLU"),
-        ("tools/python/requirements-lock.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
+        ("tools/python/lock/runtime.txt", "Cython==", "Cythonx==", "cython ZORUNLU"),
+        ("tools/python/lock/build.txt", "setuptools==", "setuptoolsx==", "setuptools ZORUNLU"),
+        ("tools/python/lock/dev.txt", "pre-commit==", "precommitx==", "pre-commit ZORUNLU"),
+        ("tools/python/lock/runtime.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
         (
             "tools/build/myenv-requirements.txt",
             "numpy==1.26.4",
@@ -218,17 +218,17 @@ def test_MUTANT_denetle_KIRMIZI(kh, sahte_kok, dosya, eski, yeni, beklenen):
 
 
 def test_MUTANT_hashsiz_ve_cift_satir_KIRMIZI(kh, sahte_kok):
-    y = sahte_kok / "tools/python/requirements-test.txt"
+    y = sahte_kok / "tools/python/lock/test.txt"
     s = y.read_text(encoding="utf-8")
     y.write_text(s + "ekstra-paket==1.0\n", encoding="utf-8")
     assert any("ekstra-paket==1.0 hash'siz" in h for h in kh.denetle(sahte_kok))
-    b = sahte_kok / "tools/python/requirements-build.txt"
+    b = sahte_kok / "tools/python/lock/build.txt"
     b.write_text(b.read_text(encoding="utf-8") + f"pymupdf==1.28.0 --hash=sha256:{H1}\n", encoding="utf-8")
     assert any("pymupdf hem test hem build" in h for h in kh.denetle(sahte_kok))
 
 
 def test_MUTANT_aralikli_satir_ve_iki_kez_okunamaz(kh, sahte_kok):
-    y = sahte_kok / "tools/python/requirements-dev.txt"
+    y = sahte_kok / "tools/python/lock/dev.txt"
     y.write_text("pre-commit>=4.0\n", encoding="utf-8")
     assert any("dev: okunamadı" in h and "sabit olmayan" in h for h in kh.denetle(sahte_kok))
     y.write_text(f"pre-commit==4.6.1 --hash=sha256:{H1}\npre-commit==4.6.1 --hash=sha256:{H1}\n", encoding="utf-8")
@@ -236,10 +236,10 @@ def test_MUTANT_aralikli_satir_ve_iki_kez_okunamaz(kh, sahte_kok):
 
 
 def test_MUTANT_hashli_kilitte_fazla_ve_eksik_kilit_dosyasi(kh, sahte_kok):
-    y = sahte_kok / "tools/python/requirements-lock.txt"
+    y = sahte_kok / "tools/python/lock/runtime.txt"
     y.write_text(y.read_text(encoding="utf-8") + f"fazla-paket==1.0 --hash=sha256:{H1}\n", encoding="utf-8")
     assert any("fazla-paket hash'li kilitte fazla" in h for h in kh.denetle(sahte_kok))
-    (sahte_kok / "tools/python/requirements-build.txt").unlink()
+    (sahte_kok / "tools/python/lock/build.txt").unlink()
     assert any(h.startswith("build: okunamadı") for h in kh.denetle(sahte_kok))
 
 
@@ -283,6 +283,7 @@ def _kurulu() -> dict:
 def _uretim_kok(tmp_path: Path) -> Path:
     k = tmp_path / "depo"
     (k / "tools" / "python" / "pins").mkdir(parents=True)
+    (k / "tools" / "python" / "lock").mkdir()
     (k / "tools" / "build").mkdir(parents=True)
     (k / "tools" / "build" / "myenv-requirements.txt").write_text("# kilit\nA==1.0  # not\n", encoding="utf-8")
     (k / "tools/python/pins/requirements-test.txt").write_text("pytest==9.0\na==1.0\n", encoding="utf-8")
@@ -310,20 +311,20 @@ def test_uret_sahte_pip_ile_dort_kilit(kh, tmp_path):
     sayilar = kh.uret(k, tek, "py", _kurulu(), tmp_path / "yerel", kosucu=sahte_pip)
     assert sayilar == {"lock": 1, "test": 4, "dev": 4, "build": 3}
     assert all("--find-links" in c and "--prefer-binary" in c and "--only-binary=:all:" not in c for c in cagrilar)
-    test = kh.hashli_oku(k / "tools/python/requirements-test.txt")
+    test = kh.hashli_oku(k / "tools/python/lock/test.txt")
     assert set(test) == {"pytest", "iniconfig", "colorama", "tomli"}, (
         "işaretler (win32 / 3.11) değerlendirilmeli, linux ve 3.11 öncesi dalı atlanmalı"
     )
-    dev = kh.hashli_oku(k / "tools/python/requirements-dev.txt")
+    dev = kh.hashli_oku(k / "tools/python/lock/dev.txt")
     assert "ekbag" in dev and "mypy" not in dev, (
         "ek (extra) bağımlılığı alınmalı; kurulu olmayan mypy dev kökünden düşmeli"
     )
-    assert set(kh.hashli_oku(k / "tools/python/requirements-build.txt")) == {
+    assert set(kh.hashli_oku(k / "tools/python/lock/build.txt")) == {
         "cython",
         "setuptools",
         "wheel",
     }
-    satir = (k / "tools/python/requirements-lock.txt").read_text(encoding="utf-8")
+    satir = (k / "tools/python/lock/runtime.txt").read_text(encoding="utf-8")
     assert "A==1.0 \\\n    --hash=sha256:" in satir and satir.startswith("# ÜRETİLDİ")
 
 

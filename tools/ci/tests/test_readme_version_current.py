@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """README'DEKI SURUM SAYILARI BAYATLAYAMAZ (2026-09-16).
 
-OLCULEN ARIZA — UCUNCU TEKRAR. `README.md` elle yazilmis bir "Yayindaki surumler" satiri
+OLCULEN ARIZA — UCUNCU TEKRAR. Kok README (`.github/README.md`) elle yazilmis bir "Yayindaki surumler" satiri
 tasiyordu:
 
     Backend/App 1.9.5 · Launcher 1.9.9 · Mobil 2.3.3 (versionCode 10)
@@ -33,8 +33,8 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-_README = KOK / "README.md"
-_SURUMLER = KOK / "versions.json"
+_README = KOK / ".github/README.md"
+_SURUMLER = KOK / "tools" / "version" / "versions.json"
 
 #: Satiri TARIHSEL ilan eden isaretler. Biri varsa o satirdaki eski surumler serbesttir.
 # ⚠️ ASCII yazımları da ŞART: depo Türkçe karakterli ve karaktersiz yazımı karışık

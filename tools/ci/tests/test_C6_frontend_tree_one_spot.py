@@ -67,7 +67,7 @@ def test_npm_projesi_listeleri_AYNI_uc_agac():
         tanim.loader.exec_module(modul)
         return modul
 
-    kur = (KOK / "setup.ps1").read_text(encoding="utf-8-sig")
+    kur = (KOK / "tools/dev/setup.ps1").read_text(encoding="utf-8-sig")
     denetim = (KOK / ".github/workflows/security.yml").read_text(encoding="utf-8")
     listeler = {
         "setup.ps1 npm": {y.replace("\\", "/") for y in re.findall(r"@\{ Yol = '([^']+)'; Ek", kur)},
@@ -97,7 +97,7 @@ def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu
     (tmp_path / paket_ici).mkdir(parents=True)  # eski kök ayna diskte dursa da SUNULMAZ
     assert path_utils.packaged_resource_path(paket_ici) == tmp_path / kaynakta
     assert path_utils.packaged_resource_path(ust, alt) == tmp_path / kaynakta, "iki parçalı çağrı da çevrilmeli"
-    assert path_utils.packaged_resource_path("VERSION") == tmp_path / "VERSION"
+    assert path_utils.packaged_resource_path("VERSION") == tmp_path / "tools/version/VERSION"
     assert (
         path_utils.packaged_resource_path("frontend", "digital-twin", "dist")
         == tmp_path / "frontend" / "digital-twin" / "dist"
@@ -249,7 +249,7 @@ def test_KRITIK_dependabot_dizinleri_VAR():
 # ---------------------------------------------------------------- belgeler
 #: O günün kaydı (taşımadan önceki adlarla anlatır).
 _TARIHI_BELGE = (
-    "CHANGELOG.md",
+    "docs/CHANGELOG.md",
     "docs/FAULT-LIST.md",
     "docs/REPO-AUDIT-2026-09-15.md",
     "docs/FOLDER-LAYOUT-PLAN.md",

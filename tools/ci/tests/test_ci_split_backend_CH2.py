@@ -192,7 +192,7 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
         (
             "pre-commit / gitleaks önbelleği (yapılandırma özeti)",
             "~/.cache/pre-commit",
-            "pre-commit-v1-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}",
+            "pre-commit-v1-${{ runner.os }}-${{ hashFiles('tools/ci/pre-commit-config.yaml') }}",
         ),
     ],
 )

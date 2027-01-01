@@ -96,9 +96,9 @@ _NOP = '__asm volatile("nop");'
 
 
 def derleyici_kos(komut: list[str], dizin: Path, sinir_sn: float = 300) -> subprocess.CompletedProcess:
-    """Derleme komutunu koşar; `stdout` derleyicinin bütün çıktısıdır. Çıktı boruya değil dosyaya yazılır: vcvars64.bat arka planda
-    PowerShell, cl.exe `vctip.exe` bırakır; boruyu devralan süreç yaşadıkça `subprocess.run` derleme bittiği hâlde bekliyordu (dolu
-    makinede 300 sn, dört dosya, 83 test). vcvars'ın kullanım ölçümü ayrıca kapatılır."""
+    """Derleme komutunu koşar; `stdout` derleyicinin bütün çıktısıdır. Çıktı boruya değil dosyaya yazılır: vcvars64.bat PowerShell, cl.exe
+    `vctip.exe` başlatır; geride kalan süreç boruyu tutarsa `subprocess.run` biten derlemeyi beklerdi. vcvars'ın kullanım ölçümü kapalı.
+    ⚠️ Bu, GitHub'da işlemci 8 doldurucuyla doluyken görülen 300 sn'lik takılmayı ÇÖZMEDİ (01.01.2027, koşu 53049972951); nedeni açık."""
     gunluk = dizin / "derleyici.log"
     with gunluk.open("wb") as cikis:
         r = subprocess.run(

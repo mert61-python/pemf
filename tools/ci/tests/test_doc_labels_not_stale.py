@@ -35,7 +35,7 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-_FRONTEND_SURUM = KOK / "frontend_version.json"
+_FRONTEND_SURUM = KOK / "tools" / "version" / "frontend_version.json"
 _SYNC = KOK / "tools" / "build" / "sync_versions.ps1"
 _INDEKS = KOK / "docs" / "README.md"
 _RUNBOOK = KOK / "docs" / "RUNBOOK.md"
@@ -66,7 +66,7 @@ def test_KRITIK_frontend_surum_dosyasinda_BAKIMSIZ_alan_YOK():
 def test_KRITIK_surum_alani_versions_json_ILE_UYUMLU():
     """Izinli alan da bayatlayabilir — zinciri dogrula."""
     d = json.loads(_FRONTEND_SURUM.read_text(encoding="utf-8"))
-    beklenen = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["frontendOta"]
+    beklenen = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["frontendOta"]
     assert d.get("version") == beklenen, (
         f"frontend_version.json version={d.get('version')!r} ama versions.json "
         f"frontendOta={beklenen!r} -> `tools/build/sync_versions.ps1` calistirin"
@@ -117,7 +117,7 @@ def test_KARSIT_KANIT_sync_GERCEKTEN_version_alanini_yaziyor():
     Yazmiyorsa "izinli" demek anlamsiz olur ve o alan da bayatlar.
     """
     ps = _SYNC.read_text(encoding="utf-8")
-    assert "frontend_version.json" in ps, "sync_versions.ps1 bu dosyaya hic dokunmuyor"
+    assert r'-Path "tools\version\frontend_version.json"' in ps, "sync_versions.ps1 bu dosyaya hic dokunmuyor"
     m = re.search(r'frontend_version\.json.*?\n.*?Pattern\s+\'([^\']+)\'', ps, re.S)
     assert m, "sync'in kullandigi desen okunamadi -> izinli-alan iddiasi dogrulanamiyor"
     assert '"version"' in m.group(1), (

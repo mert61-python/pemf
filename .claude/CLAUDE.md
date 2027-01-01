@@ -2,7 +2,8 @@
 
 ## Dosya nereye konur — kalıcı kural (C planı, Y364)
 
-1. **Düzen ve "yeni dosya nereye" tablosu:** `docs/FOLDER-LAYOUT-PLAN.md`. Kökte yeni klasör açılmaz.
+1. **Düzen ve "yeni dosya nereye" tablosu:** `docs/FOLDER-LAYOUT-PLAN.md`. Kökte yeni klasör ve dosya açılmaz; orada yalnız
+   `.gitignore`, `.gitattributes`, `pyproject.toml`, `conftest.py` durur (kapı `tools/ci/tests/test_repo_root_stays_empty_Y840.py`).
 2. **Test, ölçtüğü kodun yanındaki `tests/` klasörüne** (`tools/testkit/README.md` «Yeni test nereye»). Kök dışındaki testi pytest
    TOPLAMAZ; eski bir daldan gelen test de taşınır (kapı `tools/ci/tests/test_C10_test_layout.py`).
 3. **Depo kökü dosya derinliğinden hesaplanmaz:** testte `pemf_testkit.kok()`, üründe `kaynak_kokunu_bul()`.

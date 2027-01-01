@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $Depo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Py = if ($env:PEMF_PYTHON) { $env:PEMF_PYTHON } else { Join-Path (Split-Path -Parent $Depo) 'python.exe' }
 if (-not (Test-Path $Py)) {
-    Write-Host "[HATA] Python yok: $Py. EYLEM: once depo kokunden .\setup.ps1 calistirin (ya da PEMF_PYTHON verin)." -ForegroundColor Red
+    Write-Host "[HATA] Python yok: $Py. EYLEM: once depo kokunden .\tools\dev\setup.ps1 calistirin (ya da PEMF_PYTHON verin)." -ForegroundColor Red
     exit 1
 }
 $env:PYTHONIOENCODING = 'utf-8'

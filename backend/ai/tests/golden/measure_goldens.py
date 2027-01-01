@@ -14,7 +14,9 @@ import platform
 import sys
 from pathlib import Path
 
-KOK = next(p for p in Path(__file__).resolve().parents if (p / "versions.json").is_file())  # derinlikten DEĞİL (C10)
+KOK = next(
+    p for p in Path(__file__).resolve().parents if (p / "tools/version/versions.json").is_file()
+)  # derinlikten DEĞİL (C10)
 for _yol in (KOK, KOK / "backend" / "server" / "src", KOK / "backend" / "ai" / "src", KOK / "backend" / "ai" / "tests"):
     sys.path.insert(0, str(_yol))
 os.chdir(KOK)

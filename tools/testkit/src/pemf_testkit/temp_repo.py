@@ -32,6 +32,7 @@ def kur(hedef: Path, *yardimcilar: str) -> Path:
     for ad in ("__init__", *yardimcilar):
         shutil.copy2(TESTKIT_YOLU / "pemf_testkit" / f"{ad}.py", paket / f"{ad}.py")
     for isaret in ISARETLER[:-1]:
+        (hedef / isaret).parent.mkdir(parents=True, exist_ok=True)
         (hedef / isaret).write_text("{}" if isaret.endswith(".json") else "", encoding="utf-8")
     (hedef / "pytest.ini").write_text(PYTEST_INI, encoding="utf-8")
     return hedef

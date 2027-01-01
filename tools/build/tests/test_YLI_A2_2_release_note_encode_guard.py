@@ -76,7 +76,7 @@ def _arac(tmp_path: Path, girdiler: list[str], belgeli: bool = False) -> dict:
         str(c),
     ]
     if belgeli:
-        surum = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
+        surum = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
         komut += [
             "-Py",
             sys.executable,
@@ -198,7 +198,7 @@ def test_KRITIK_koruma_iki_notu_da_SUITTEN_ve_KIMLIKTEN_ONCE_durdurur(tmp_path):
 
 def test_KRITIK_belgeli_kullanim_VARSAYILAN_kod_sayfasinda_ya_dogru_ya_KORUMAYA_takilir(tmp_path):
     s = _arac(tmp_path, [], belgeli=True)
-    surum = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
+    surum = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
     n = json.loads(NOTLAR.read_text(encoding="utf-8"))["mobile"][surum]
     for b in s["belgeli"]:
         beklenen = n["notes" if b["dil"] == "tr" else "notes_en"]

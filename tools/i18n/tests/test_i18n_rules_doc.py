@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N · KALICI KURAL BELGELERİ (T17) — kökte `CLAUDE.md` (her oturumun ilk okuduğu) iki dil kuralını söyler ve ayrıntıya
+"""I18N · KALICI KURAL BELGELERİ (T17) — `.claude/CLAUDE.md` (her oturumun ilk okuduğu) iki dil kuralını söyler ve ayrıntıya
 (`tools/i18n/RULES.md`) bağlanır; `RULES.md` var olan HER i18n kapı dosyasını anar ve var olmayan dosyaya atıf yapmaz (belge kapılarla
 sürüklenmesin: yeni kapı eklenince kılavuza da girer)."""
 
@@ -13,7 +13,7 @@ KOK = kok()
 
 
 def test_CLAUDE_md_iki_dil_kuralini_soyler_ve_KURALLARa_baglanir():
-    claude = (KOK / "CLAUDE.md").read_text(encoding="utf-8")
+    claude = (KOK / ".claude/CLAUDE.md").read_text(encoding="utf-8")
     assert "tr` + `en` BİRLİKTE" in claude, "yeni anahtarın iki dilde BİRLİKTE ekleneceği kural yok"
     assert "BAYT BAYT" in claude and "critical-keys.json" in claude and "terms.json" in claude
     assert "tools/i18n/RULES.md" in claude and (KOK / "tools" / "i18n" / "RULES.md").is_file()

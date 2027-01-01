@@ -22,7 +22,7 @@ LE2_TEST_DERLEMESI_VC = 44
 
 
 def _versions_vc() -> int:
-    v = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))
+    v = json.loads((KOK / "tools" / "version" / "versions.json").read_text(encoding="utf-8"))
     return int(v["mobile"]["androidVersionCode"])
 
 

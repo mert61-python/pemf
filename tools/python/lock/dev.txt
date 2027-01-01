@@ -1,6 +1,6 @@
 # ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/lock_hash.py uret --tekerlek-dizini <dizin>
-# Grup: dev · kaynak: requirements-dev.txt (kurulu olanlar) kapanışı
-# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-dev.txt
+# Grup: dev · kaynak: pins/requirements-dev.txt (kurulu olanlar) kapanışı
+# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/lock/dev.txt
 #   (çevrimiçi: --extra-index-url https://download.pytorch.org/whl/cpu · çevrimdışı: --no-index --find-links <paket>\tekerlekler)
 cfgv==3.5.0 \
     --hash=sha256:a8dc6b26ad22ff227d2634a65cb388215ce6cc96bbcc5cfde7641ae87e8dacc0

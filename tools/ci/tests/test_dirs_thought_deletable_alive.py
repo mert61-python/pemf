@@ -364,7 +364,7 @@ def test_D6_38_manifestte_OLAN_paket_YETIM_denmez():
 @pytest.mark.parametrize(
     "yol,yasak",
     [
-        ("README.md", re.compile(r"profil zip'lerine girmez", re.I)),
+        (".github/README.md", re.compile(r"profil zip'lerine girmez", re.I)),
         ("docs/CLEAN-MACHINE.md", re.compile(r"Releases zip'lerinde de YOK", re.I)),
         (
             "docs/scratch-integration-plan.md",

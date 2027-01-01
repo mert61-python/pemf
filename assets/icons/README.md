@@ -12,4 +12,4 @@ Dağınık asset toplama: [`../../tools/dev/organize_resources.py`](../../tools/
 Kurumsal görseller (EXE simgesi, kılavuz): [`../brand/`](../README.md).
 
 ---
-İlgili: [frontend/ui/](../../frontend/ui/README.md) · [launcher/](../../launcher/README.md) · [proje geneli](../../README.md)
+İlgili: [frontend/ui/](../../frontend/ui/README.md) · [launcher/](../../launcher/README.md) · [proje geneli](../../.github/README.md)

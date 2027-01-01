@@ -2,11 +2,11 @@
   test.ps1 — PEMF Vet testlerini CI ile AYNI bayraklarla koşar (C1 · istem 91 · PLAN-C §e). Bayraklar tools\ci\ci_contract.json'dan
   (`pytest_bayraklari`, `cargo_test`) — CI (tests.yml) ile tek kaynak; kapı tools\ci\tests\test_C1_portability_setup.py.
 
-    .\test.ps1                 # = -Tam: pytest (bütün test kökleri) + jest (frontend\ui) + vitest (frontend\web) + cargo test (launcher)
-    .\test.ps1 -Hizli          # CI hızlı kümesi (tools\ci\ci_quick_set.py — değişen dosyalara göre pytest alt kümesi)
-    .\test.ps1 -Alan launcher  # alanın kendi pytest'leri (aşağıda $AlanKok) + launcher → cargo · frontend → jest + vitest · firmware → kart
-                               # yazılımı koşum takımını kullanan öteki testler
-    .\test.ps1 -Kuru           # komutları YAZ, koşma
+    .\tools\dev\test.ps1                 # = -Tam: pytest (bütün test kökleri) + jest (frontend\ui) + vitest (frontend\web) + cargo test (launcher)
+    .\tools\dev\test.ps1 -Hizli          # CI hızlı kümesi (tools\ci\ci_quick_set.py — değişen dosyalara göre pytest alt kümesi)
+    .\tools\dev\test.ps1 -Alan launcher  # alanın kendi pytest'leri (aşağıda $AlanKok) + launcher → cargo · frontend → jest + vitest · firmware → kart
+                                         # yazılımı koşum takımını kullanan öteki testler
+    .\tools\dev\test.ps1 -Kuru           # komutları YAZ, koşma
   Test, ölçtüğü kodun yanında durur (<alan>\tests); hedefsiz pytest = pyproject testpaths = bütün kökler (C10; tools\testkit\README.md).
   cargo adımı PROGRAMDATA'yı geçici dizine çevirir (testler gerçek C:\ProgramData\PEMF_System'e yazmasın).
   Çıkış: 0 hepsi yeşil · 1 en az bir adım kırmızı.
@@ -22,7 +22,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
-$Depo = $PSScriptRoot
+$Depo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Py = if ($env:PEMF_PYTHON) { $env:PEMF_PYTHON } else { Join-Path (Split-Path -Parent $Depo) 'python.exe' }
 if (-not (Test-Path $Py) -and (Test-Path (Join-Path $Depo '.git') -PathType Leaf)) {
     $ust = Join-Path (Split-Path -Parent (Split-Path -Parent $Depo)) 'python.exe'   # worktree KÖK\is\<ad> (TK1)
@@ -55,7 +55,7 @@ function Kos([string]$Ad, [string]$Dizin, [string]$Exe, [string[]]$Argv) {
 }
 
 if (-not ($Hizli -or $Alan)) { $Tam = $true }
-if (-not $Kuru -and -not (Test-Path $Py)) { Write-Host "[KIRMIZI] Python yok: $Py. EYLEM: .\setup.ps1" -ForegroundColor Red; exit 1 }
+if (-not $Kuru -and -not (Test-Path $Py)) { Write-Host "[KIRMIZI] Python yok: $Py. EYLEM: .\tools\dev\setup.ps1" -ForegroundColor Red; exit 1 }
 
 if ($Hizli) {
     $kume = Join-Path ([IO.Path]::GetTempPath()) ("pemf-hizli-kume-{0}.txt" -f $PID)

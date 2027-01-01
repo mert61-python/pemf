@@ -214,14 +214,14 @@ def test_f_ruff_surum_pini_DORT_yerde_AYNI():
     myenv = _tek(r"^ruff==(\d+\.\d+\.\d+)", _oku("tools/build/myenv-requirements.txt"), "myenv ruff").group(1)
     pc = _tek(
         r"repo:\s*https://github\.com/astral-sh/ruff-pre-commit\s*\n\s*rev:\s*v?(\d+\.\d+\.\d+)",
-        _oku(".pre-commit-config.yaml"),
+        _oku("tools/ci/pre-commit-config.yaml"),
         "pre-commit ruff rev",
     ).group(1)
     pinler = {
         "lint.yml": lint,
         "tools/python/pins/requirements-dev.txt": dev,
         "myenv-requirements.txt": myenv,
-        ".pre-commit-config.yaml": pc,
+        "pre-commit-config.yaml": pc,
     }
     assert len(set(pinler.values())) == 1, f"ruff pini ayristi: {pinler}"
 
