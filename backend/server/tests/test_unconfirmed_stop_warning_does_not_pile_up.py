@@ -73,6 +73,16 @@ def test_another_sentence_and_a_second_cable_pull_keep_their_own_rows(o, clock):
     assert len(_rows(o)) == 4  # tek olayın iletileri arayüzde toplanır; ikinci çekiliş ayrı olaydır
 
 
+def test_two_confirmed_stops_are_two_events(o, clock, monkeypatch):
+    """«ACİL DURDUR uygulandı» durum değil olaydır: iki basış iki satır (INC-D-46)."""
+    now = [900.0]
+    monkeypatch.setattr(o.ls, "_bildirim_saati", lambda: now[0])
+    for _ in range(2):
+        now[0] += 5
+        o.yaz("bildirim.acilDurdurUygulandi", "ACIL-DURDUR")
+    assert len(_rows(o)) == 2 and "tekrar" not in _rows(o)[0]
+
+
 def test_cleared_list_starts_again(o, clock):
     clock()
     _rows(o).clear()
