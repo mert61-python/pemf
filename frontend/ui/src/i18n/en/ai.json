@@ -323,7 +323,7 @@
     "n_organs": "Localized organs",
     "n_patients": "Number of samples",
     "n_tumor": "Tumor count",
-    "n_wells": "Well count",
+    "n_wells": "Number of wells",
     "n_wells_cancer": "Cancerous wells",
     "name": "Name",
     "nokta_gorunurlugu_dogrulanmadi": "Landmark visibility not verified",
@@ -789,7 +789,7 @@
     "baskaTur": {
       "fantom": "This analysis is made for phantoms; selected sample: {{ad}} ({{tur}}).",
       "kedi": "This analysis is made for cats; selected patient: {{ad}} ({{tur}}).",
-      "petri": "This analysis is made for well plates (Petri); selected sample: {{ad}} ({{tur}})."
+      "petri": "This analysis is made for well plates; selected sample: {{ad}} ({{tur}})."
     },
     "baslik": "What shall we evaluate?",
     "baslikArastirma": "Which analysis?",
@@ -1218,8 +1218,6 @@
     "a1Notu": "The A1 corner is not read from the image (laboratory item): automatic = top-left for a horizontal plate, top-right for a vertical one. If the plate was rotated 180°, choose the opposite corner.",
     "aciklama": "Finds the wells and classifies each one.",
     "adNotu": "Each well shows its name; wells classified as cancer are outlined (none in this photo). In the other images, red = cancer, green = healthy.",
-    "advNotPlaka": "In plate mode the plate geometry determines where the wells are; detection confidence and the \"not a petri dish\" thresholds do not change the result in this mode (they are shown only in single-dish mode). A field you leave empty stays at its default.",
-    "advNotTekil": "If wells cannot be found, the first two levers to try: lowering detection confidence and turning on downscaling. A field you leave empty stays at its default.",
     "advNotYalnizPlaka": "The plate geometry determines where the wells are. A field you leave empty stays at its default.",
     "aralikDisi": "{{etiket}}: must be between {{alt}} and {{ust}} (entered: {{ham}}).",
     "ayar": {
@@ -1242,17 +1240,8 @@
       "resizeMax": {
         "etiket": "Downscaling (long side, px)",
         "ipucu": "The model input is FIXED at 640 px; wells vanish in a very large photo. 0 = off. The scale is not affected (mm/px comes from the well diameter or the cabin marker)."
-      },
-      "yoloConf": {
-        "etiket": "Detection confidence (conf)",
-        "ipucu": "Lowering it finds more wells (measured: 0.25 → 0.05 ⇒ 3 wells instead of 1); the risk of false detections increases."
-      },
-      "yoloIou": {
-        "etiket": "Overlap threshold (IoU)",
-        "ipucu": "Raise it if adjacent wells merge into a single detection."
       }
     },
-    "ayarNotu": "From the advanced (research) settings, lower the detection confidence (0.25 → 0.05 ⇒ 3 wells instead of 1) or turn on downscaling (e.g. 960).",
     "ayrinti": "Details — well positions and areas",
     "baslik": "Well Plate Analysis",
     "boyaliKontrol": "Stained (cancer) control wells",
@@ -1286,15 +1275,12 @@
     "ipucuKenar": "Keep the plate edges in the frame; make sure light reflections do not fall in the middle of a well",
     "ipucuKontrol": "In every experiment, photograph one known stained and one known healthy control well",
     "ipucuUst": "Photograph the plate from directly above, upright and close — the plate should fill at least half of the frame",
-    "kadrajNotu": "Framing test measured: moving closer to the plate raised the count from 1 well to 5 wells.",
     "kanser": "Cancer",
     "kapali": "off",
     "kipEtiketi": "Well plate analysis mode",
-    "kipPlaka": "24-well plate",
     "kipTekil": "Single petri dishes",
     "kontrolNotu": "Cancer thresholds were validated only with artificial dye (laboratory item): the control wells adjust the thresholds to this plate; if a control is misclassified, the result is not used.",
     "kuyu": "Wells",
-    "kuyucukYok": "Wells not detected",
     "nokta1": "Red = cancer, green = healthy classification.",
     "olcekGirdisi": "the petri diameter (cm)",
     "ornekA1D6": "e.g. A1, D6",
@@ -1321,7 +1307,6 @@
       "kanserYok": "No cancer finding was classified in the wells.",
       "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
-    "tekilKipNotu": "If the image shows single petri dishes rather than a 24-well plate, choose the \"Single petri dishes\" mode.",
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",
     "varsayilan": "default {{vars}}",
     "varsayilanaDon": "Reset settings to default",

@@ -79,7 +79,7 @@ function sonForm(): Record<string, string> {
 }
 
 const LAYOUT = "Tümör yerleşimi referansla uyuşmuyor (yanlış tespit ya da farklı fantom) — sonuç kullanılamaz; doğru fantomu kadraja alın.";
-const KONTROL = "Boyalı (kanser) kontrol kuyucuğu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz.";
+const KONTROL = "Boyalı (kanser) kontrol kuyusu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz.";
 const kuyu = (id: string, label = "healthy") => ({
   well_id: id, label, organ_id: label === "cancer" ? 1 : 0, centroid_cabin_mm: [19.3, 0, 0], D: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
   E_cancer: 0.1, E_healthy: 0.1, area_mm2: 150, cancer_reasons: [],
@@ -152,7 +152,7 @@ describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () 
     expect(simgeler(u)).toEqual({ onay: 0, yasak: 1 });
   });
 
-  it("KRİTİK petri: geçerli çerçeve AMA kontrol kuyucuğu kaçırıldı → başlık '… geçerli' DEMEZ", async () => {
+  it("KRİTİK petri: geçerli çerçeve AMA kontrol kuyusu kaçırıldı → başlık '… geçerli' DEMEZ", async () => {
     mockYanit = PETRI_ENGELLI;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");

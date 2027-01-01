@@ -97,25 +97,31 @@ describe("geniş", () => {
 describe("dar", () => {
   it("çalışan bobinin ayrıntısı adın altında; duran bağlı bobinde yalnız ad ve durum", () => {
     const u = measure(render(<CoilTable coils={seven((id) => ({ running: id === 1, dutyEtkin: 36, ...(id === 1 ? { magneticMt: 1.5, measuredFields: ["magneticMt"] } : {}) }))} />), 340);
-    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · 120° · uygulanan %36,0 · 1,50 mT", "Çalışıyor", "%40", "—"]);
-    expect(row(u, 2)).toEqual(["Bobin 2", "Hazır", "—"]);
+    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · Duty %40 · 120° · uygulanan %36,0 · 1,50 mT", "Çalışıyor"]);
+    expect(row(u, 2)).toEqual(["Bobin 2", "Hazır"]);
     expect(u.queryByText("Frekans", { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("KRİTİK (2.4.5 göz R2-22): dar satırda adsız değer yok: yüzdenin adı yazar, sıcaklık yalnız ölçülünce birimiyle çıkar", () => {
+    const u = measure(render(<CoilTable coils={[coil(1, { running: true, dutyEtkin: 40, objectTemp: 31.2, measuredFields: ["objectTemp"] }), coil(2, { running: true, dutyEtkin: 40 })]} />), 340);
+    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · Duty %40 · 120°", "Çalışıyor", "31,2 °C"]);
+    expect(row(u, 2)).toEqual(["Bobin 2", "15 Hz · Duty %40 · 120°", "Çalışıyor"]);
   });
 
   it("bağlı olmayan bobinin nedeni yazar; ölçülen alan boşta da görünür", () => {
     const u = measure(render(<CoilTable coils={[coil(1, { connected: false }), coil(6, { magneticMt: 1.5, measuredFields: ["magneticMt"] })]} />), 340);
-    expect(row(u, 1)).toEqual(["Bobin 1", "Veri bekleniyor", "Bağlı değil", "—"]);
-    expect(row(u, 6)).toEqual(["Bobin 6", "1,50 mT", "Hazır", "—"]);
+    expect(row(u, 1)).toEqual(["Bobin 1", "Veri bekleniyor", "Bağlı değil"]);
+    expect(row(u, 6)).toEqual(["Bobin 6", "1,50 mT", "Hazır"]);
   });
 
   it("istenen duty okunamıyor ama uygulanan ölçüldüyse uygulanan değer saklanmaz", () => {
     const u = measure(render(<CoilTable coils={[{ ...coil(1), running: true, dutyCycle: undefined, dutyEtkin: 24.9 } as never]} />), 340);
-    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · 120° · uygulanan %24,9", "Çalışıyor", "—", "—"]);
+    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · Duty — · 120° · uygulanan %24,9", "Çalışıyor"]);
   });
 
   it("KRİTİK: sayı olmayan değer çizgi olur, tablo çökmez", () => {
     const u = measure(render(<CoilTable coils={[{ ...coil(1), running: true, frequencyHz: undefined, dutyCycle: "x", phase: null, dutyEtkin: Number.NaN } as never]} />), 340);
-    expect(row(u, 1)).toEqual(["Bobin 1", "— · — · uygulanan —", "Çalışıyor", "—", "—"]);
+    expect(row(u, 1)).toEqual(["Bobin 1", "— · Duty — · — · uygulanan —", "Çalışıyor"]);
   });
 });
 

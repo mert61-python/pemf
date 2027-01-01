@@ -60,6 +60,8 @@ const aim = (over: Element | null, under: string) => {
   document.elementsFromPoint = () => [...new Set([...up(over).filter((e) => e !== document.body && e !== document.documentElement && !silent(e)), ...up(leaf)])];
 };
 
+const down = (el: Element, x = 100, y = 100) => act(async () => { el.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: x, clientY: y })); });
+
 let root: Root;
 let off: () => void;
 const close = jest.fn(() => void calls.push("kapat"));
@@ -183,23 +185,122 @@ describe("dokunmatik ekran", () => {
   });
 });
 
-it("KRİTİK: pencere kapanırken de durdurur; kapanan kartın altında kalan düğmeye çift basışın ikincisi gitmez", async () => {
+it("KRİTİK: pencere kapanırken, solan kartın altında kalan yerde de durdurur; kapatan çift basışın aynı yere düşen ikincisi durdurmaz", async () => {
   function Closing() {
     const [open, setOpen] = React.useState(true);
-    return <MenuPopup visible={open} onClose={() => setOpen(false)} title="Menü"><MenuItem testID="satir" icon={Bell} label="Satır" onPress={() => setOpen(false)} /></MenuPopup>;
+    return <MenuPopup visible={open} onClose={() => setOpen(false)} title="Menü"><MenuItem testID="satir" icon={Bell} label="Satır" selected onPress={() => setOpen(false)} /></MenuPopup>;
   }
   await show(<Closing />);
-  const [shade, box] = [veil(), card()];
-  await act(async () => { for (const type of ["pointerdown", "pointerup"]) byId("satir").dispatchEvent(new MouseEvent(type, { bubbles: true })); byId("satir").click(); });
+  const [shade, row] = [veil(), byId("satir")];
+  await down(row, 100, 100);
+  await click(row);
   const outer = document.querySelector('[aria-modal="true"]')!;
   aim(shade, "acil");
-  const place = jest.spyOn(box, "getBoundingClientRect");
-  place.mockReturnValue({ left: 0, right: 300, top: 0, bottom: 300 } as DOMRect);
-  await click(outer);
+  await down(outer, 120, 110);
+  await click(outer, 120, 110);
+  await tapWhileScrolling(outer);
   expect(calls).toEqual([]);
-  place.mockReturnValue({ left: 0, right: 90, top: 0, bottom: 300 } as DOMRect);
-  await click(outer);
+  await show(<Closing key="2" />);
+  await down(byId("satir"), 100, 100);
+  await click(byId("satir"));
+  const again = document.querySelector('[aria-modal="true"]')!;
+  aim(again, "acil");
+  await down(again, 100, 140);
+  await click(again, 100, 140);
   expect(calls).toEqual(["acil"]);
+});
+
+
+
+it("KRİTİK (GB-1): yazı seçerken fare ACİL DURDUR'un üstünde bırakılırsa durdurmaz; perdede başlayan basış durdurur", async () => {
+  await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+  aim(veil(), "acil");
+  await down(card().querySelector("div")!);
+  await click(veil());
+  expect(calls).toEqual([]);
+  await down(veil());
+  await click(veil());
+  expect(calls).toEqual(["acil"]);
+});
+
+it("KRİTİK (GB-1): pencere yokken sayfada seçim yapıp düğmenin üstünde bırakmak da basış değildir", async () => {
+  await show(null);
+  aim(null, "acil");
+  await down(byId("baslat"));
+  await click(document.body); // tarayıcı `click`i iki yerin ortak kabına verir
+  expect(calls).toEqual([]);
+});
+
+describe("GB-5: pencere, basışın inişi ile kalkışı arasında kalkıyor", () => {
+  const upAt = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, clientX: 100, clientY: 100 })); });
+
+  it("KRİTİK: `click` ortak kaba düşse de durdurur, bir kez", async () => {
+    await show(WINDOWS["MenuPopup.tsx"][0]);
+    await down(veil());
+    aim(null, "acil"); // katman dokunuş almaz oldu: noktanın en üstünde artık düğme var
+    await upAt(byId("acil"));
+    await click(document.body);
+    await pass(CLICK_WAIT_MS + SETTLE_MS);
+    expect(calls).toEqual(["acil"]);
+  });
+
+  it("KRİTİK: menü sökülmüş, `click` hiç gelmiyor: yine durdurur, bir kez; kartta başlamışsa durdurmaz", async () => {
+    await show(WINDOWS["ActionMenu.tsx"][0]);
+    await down(veil());
+    await show(null);
+    aim(null, "acil");
+    await upAt(byId("acil"));
+    expect(calls).toEqual([]);
+    await pass(CLICK_WAIT_MS);
+    expect(calls).toEqual(["acil"]);
+    await down(byId("acil"));
+    await click(byId("acil")); // hemen ardından gelen ikinci basış kaybolmaz
+    expect(calls.splice(1)).toEqual(["acil"]);
+    await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+    await down(card());
+    aim(veil(), "acil");
+    await upAt(veil());
+    await pass(CLICK_WAIT_MS);
+    expect(calls).toEqual(["acil"]);
+  });
+
+  it("KARŞIT: düğmede başlayan olağan basış ve parmağın işaretçi olayı ayrıca göndermez; inişi bilinmeyen kalkış sayılmaz", async () => {
+    await show(null);
+    aim(null, "acil");
+    await upAt(byId("acil"));
+    await down(byId("acil"));
+    await upAt(byId("acil"));
+    await click(byId("acil"));
+    await pass(CLICK_WAIT_MS + SETTLE_MS);
+    expect(calls).toEqual(["acil"]);
+    await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+    aim(veil(), "acil");
+    await down(veil());
+    await act(async () => { veil().dispatchEvent(Object.assign(new MouseEvent("pointerup", { bubbles: true }), { pointerType: "touch" })); });
+    await pass(CLICK_WAIT_MS);
+    expect(calls).toEqual(["acil"]);
+  });
+});
+
+it("GB-6: noktada öğe yoksa (ekran dışındaki öğeye klavyeyle basış) hata düşmez", async () => {
+  await show(null);
+  document.elementsFromPoint = () => [];
+  const errors: string[] = [];
+  const onError = (e: ErrorEvent) => { errors.push(e.message); e.preventDefault(); };
+  window.addEventListener("error", onError);
+  await click(byId("baslat"));
+  window.removeEventListener("error", onError);
+  expect([errors, calls]).toEqual([[], ["baslat"]]);
+});
+
+it("KRİTİK (GB-2): pencere açıkken tarayıcının gösterdiği geçerlidir: kartın ya da görünmeyen satırının ölçüsü basışı yutmaz", async () => {
+  await show(WINDOWS["MenuPopup.tsx"][0]);
+  for (const el of [card(), ...card().querySelectorAll("*")]) jest.spyOn(el, "getBoundingClientRect").mockReturnValue({ left: 0, right: 300, top: 0, bottom: 300 } as DOMRect);
+  aim(veil(), "acil");
+  await down(card()); // az önce aynı yerde karta basılmış olsa da pencere açık: çift basış değil
+  await down(veil());
+  await click(veil());
+  expect(calls).toEqual(["acil", "kapat"]);
 });
 
 it("ENVANTER: uygulamadaki her <Modal> ortak katmandan geçer ve yukarıda denenir; dinleyici uygulamanın kökünde bir kez başlar", () => {

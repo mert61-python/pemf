@@ -76,7 +76,7 @@ function sonForm(): Record<string, string> {
 }
 
 const LAYOUT = "Tümör yerleşimi referansla uyuşmuyor (yanlış tespit ya da farklı fantom) — sonuç kullanılamaz; doğru fantomu kadraja alın.";
-const KONTROL = "Boyalı (kanser) kontrol kuyucuğu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz.";
+const KONTROL = "Boyalı (kanser) kontrol kuyusu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz.";
 const kuyu = (id: string, label = "healthy") => ({
   well_id: id, label, organ_id: label === "cancer" ? 1 : 0, centroid_cabin_mm: [19.3, 0, 0], D: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
   E_cancer: 0.1, E_healthy: 0.1, area_mm2: 150, cancer_reasons: [],
@@ -137,7 +137,7 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
 
   it("SONDA plaka kipinde 422 iletisi görünür; ileti tekil kipe YÖNLENDİRMEZ ve kip seçici YOK (T3 · Y193)", async () => {
     const u = await modulAc("Petri Kuyu", "Değerlendir");
-    const RED = "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.";
+    const RED = "24 kuyulu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.";
     (global.fetch as jest.Mock).mockImplementationOnce(async () => ({ ok: false, json: async () => ({ detail: RED }) }));
     const f1 = await analizEt(u, "Değerlendir");
     expect(f1.plate_type).toBeUndefined();

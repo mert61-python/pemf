@@ -22,7 +22,7 @@
     "canli": "While the coils run, the page opens in \"Live session\": the running coils and the field on the cat.",
     "deger": "These values are calculated, not device measurements. They do not suggest session settings.",
     "olcu": "\"My cat’s size\": enter length and weight to see the same field on a cat of that size.",
-    "sahne": "Tap \"Switch coils on and off\": the field is drawn on a cat model. Drag sideways to turn the scene.",
+    "sahne": "Tap \"Switch coils on and off\" (scroll to find it): the field appears on a cat model. Drag to turn.",
     "yer": "You reach the \"{{ad}}\" page from the \"{{dugme}}\" menu."
   },
   "olcuSiniri": "Check the measurements: length 150–600 mm, height 60–300 mm, width 50–300 mm.",

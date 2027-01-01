@@ -1218,14 +1218,12 @@
     "a1Notu": "A1 köşesi görüntüden okunmaz (laboratuvar maddesi): otomatik = yatay plakada sol-üst, dikeyde sağ-üst. Plaka 180° çevrildiyse karşı köşeyi seçin.",
     "aciklama": "Kuyuları bulur ve her birini sınıflandırır.",
     "adNotu": "Kuyuların üstünde adları yazar; kanser olarak sınıflanan kuyu çerçevelenir (bu fotoğrafta yok). Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
-    "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
-    "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
     "advNotYalnizPlaka": "Kuyu yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
     "aralikDisi": "{{etiket}}: {{alt}} – {{ust}} aralığında olmalı (girilen {{ham}}).",
     "ayar": {
       "kuyuSkorEsigi": {
         "etiket": "Kuyu skoru eşiği",
-        "ipucu": "Izgara hücresinin skoru (\"02 – YOLO Kuyu Tespiti\" panelindeki sayı: hücrede besiyeri ya da boya kaplayan alanın oranı) bu değerin altındaysa hücre kuyu sayılmaz. 0 = kapalı. Yükseltmek plakadan taşan ya da boş hücreleri eler; çok yükseltmek az dolu gerçek kuyuları da eler."
+        "ipucu": "Izgara hücresinin skoru (\"02 – YOLO Kuyucuk Tespiti\" panelindeki sayı: hücrede besiyeri ya da boya kaplayan alanın oranı) bu değerin altındaysa hücre kuyu sayılmaz. 0 = kapalı. Yükseltmek plakadan taşan ya da boş hücreleri eler; çok yükseltmek az dolu gerçek kuyuları da eler."
       },
       "plausAreaFrac": {
         "etiket": "Denetim: en büyük tespit ≤",
@@ -1242,17 +1240,8 @@
       "resizeMax": {
         "etiket": "Küçültme (uzun kenar, px)",
         "ipucu": "Model girdisi 640 px'e SABİT; çok büyük fotoğrafta kuyular kaybolur. 0 = kapalı. Ölçek etkilenmez (mm/px kuyu çapından ya da kabin işaretinden gelir)."
-      },
-      "yoloConf": {
-        "etiket": "Tespit güveni (conf)",
-        "ipucu": "Düşürmek daha çok kuyucuk bulur (ölçüldü: 0,25 → 0,05 ⇒ 1 kuyu yerine 3), yanlış tespit riski artar."
-      },
-      "yoloIou": {
-        "etiket": "Örtüşme eşiği (IoU)",
-        "ipucu": "Bitişik kuyucuklar tek tespide birleşiyorsa yükseltin."
       }
     },
-    "ayarNotu": "Gelişmiş (araştırma) ayarlarından tespit güvenini düşürün (0,25 → 0,05 ⇒ 1 yerine 3 kuyucuk) ya da küçültmeyi açın (ör. 960).",
     "ayrinti": "Ayrıntı — kuyu konumları ve alanları",
     "baslik": "Petri Kuyu Analizi",
     "boyaliKontrol": "Boyalı (kanser) kontrol kuyuları",
@@ -1286,15 +1275,12 @@
     "ipucuKenar": "Plaka kenarları kadrajda kalsın; ışık yansıması kuyunun ortasına düşmesin",
     "ipucuKontrol": "Her deneyde bilinen bir boyalı ve bir sağlıklı kontrol kuyusu çekin",
     "ipucuUst": "Plakayı tam tepeden, dik ve yakın çekin — plaka karenin en az yarısını kaplasın",
-    "kadrajNotu": "Kadraj denemesi ölçüldü: plakaya yaklaşmak 1 kuyucuktan 5 kuyucuğa çıkardı.",
     "kanser": "Kanser",
     "kapali": "kapalı",
     "kipEtiketi": "Petri analiz kipi",
-    "kipPlaka": "24 kuyucuklu plaka",
     "kipTekil": "Tekil petri kapları",
     "kontrolNotu": "Kanser eşikleri yalnız yapay boyayla doğrulandı (laboratuvar maddesi): kontrol kuyuları eşikleri bu plakaya göre ayarlar; kontrol yanlış sınıflanırsa sonuç kullanılmaz.",
     "kuyu": "Kuyu",
-    "kuyucukYok": "Kuyucuk tespit edilemedi",
     "nokta1": "Kırmızı = kanser, yeşil = sağlıklı sınıflandırma.",
     "olcekGirdisi": "petri çapını (cm)",
     "ornekA1D6": "ör. A1, D6",
@@ -1321,7 +1307,6 @@
       "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
       "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyusu yanlış sınıflandı; öteki kuyuların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyularını ve ışığı denetleyip yeniden çekin."
     },
-    "tekilKipNotu": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",
     "varsayilan": "varsayılan {{vars}}",
     "varsayilanaDon": "Ayarları varsayılana döndür",
