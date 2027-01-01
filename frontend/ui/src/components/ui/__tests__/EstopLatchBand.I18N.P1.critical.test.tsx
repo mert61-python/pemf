@@ -53,7 +53,7 @@ it("Türkçe: bant, neden ve 'Sıfırla' göç öncesiyle aynı", () => {
   const u = render(<EstopLatchBand />);
   expect(u.getByText("ACİL DURDUR KİLİTLİ — yeni başlatma kapalı")).toBeTruthy();
   expect(
-    u.getByText('Neden: ACİL DURDUR düğmesi. Bobinlerin durduğunu cihazda kontrol edin. Yeniden başlatmak için önce "Kilidi aç"a basın; kilidi açmak bobinleri başlatmaz. ACİL DURDUR\'a her an basabilirsiniz.'),
+    u.getByText('Neden: ACİL DURDUR düğmesi. Bobinlerin durduğunu cihazda kontrol edin. Yeniden başlatmak için önce "Kilidi aç"a basın; kilidi açmak bobinleri başlatmaz. Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder.'),
   ).toBeTruthy();
   expect(u.getByLabelText("Acil durdurma kilidini aç")).toBeTruthy();
   expect(u.getByText("Kilidi aç")).toBeTruthy();
@@ -65,7 +65,7 @@ it("İngilizce: bant / neden / düğme İngilizce; sıfırlama AYNI uç + AYNI g
   const u = render(<EstopLatchBand />);
   expect(u.getByText("EMERGENCY STOP LOCKED — new starts are disabled")).toBeTruthy();
   expect(
-    u.getByText('Reason: EMERGENCY STOP button. Check on the device that the coils have stopped. To start again, press "Unlock" first; unlocking does not start the coils. You can press EMERGENCY STOP at any time.'),
+    u.getByText('Reason: EMERGENCY STOP button. Check on the device that the coils have stopped. To start again, press "Unlock" first; unlocking does not start the coils. The lock only blocks new starts; EMERGENCY STOP keeps working.'),
   ).toBeTruthy();
   expect(u.queryByText("Unlock")).not.toBeNull(); // UX-011: düğme adı (eski "Reset" → assert ile kırmızı)
   fireEvent.press(u.getByLabelText("Unlock the emergency stop"));
@@ -82,7 +82,7 @@ it("makine-okur alan (eylemSifirlaSoyler) önce: İngilizce sunucu eylem metni '
   await enYap();
   mockSnapshot = mandal({ neden: "stm_komut_reddi", eylem: "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir. Then press Reset.", eylemSifirlaSoyler: true });
   const u = render(<EstopLatchBand />);
-  expect(u.getByText(/Unlocking does not start the coils\. You can press EMERGENCY STOP at any time\.$/)).toBeTruthy();
+  expect(u.getByText(/Unlocking does not start the coils\. The lock only blocks new starts; EMERGENCY STOP keeps working\.$/)).toBeTruthy();
   expect(u.queryByText(/To start again, press "Unlock" first/)).toBeNull();
 });
 

@@ -2,7 +2,7 @@
 /**
  * Y853 · göz bulguları R1 24, R2 15, R2 42 (2.4.5). Kilidi açma onayı profilin sözcüğüyle konuşur: ev sahibinde Başlat düğmesi yoktur, araştırmada
  * «hasta» yazmaz; veterinerde cümle aynen. Anlam üçünde de aynı: kilidi açmak bobinleri başlatmaz. «ACİL DURDUR KİLİTLİ» başlığı düğmenin
- * çalışmadığı sanılmasın diye bant ona her an basılabildiğini söyler.
+ * çalışmadığı sanılmasın diye bant kilidin yalnız başlatmayı kapattığını söyler; düğme her ekranda çizilmediğinden «basın» demez (İNC GD-2).
  */
 const mockPost = jest.fn();
 const mockConfirm = jest.fn();
@@ -54,8 +54,8 @@ describe.each([
     });
 });
 
-it.each([["tr", /KİLİTLİ — yeni başlatma kapalı/, /ACİL DURDUR'a her an basabilirsiniz\.$/], ["en", /LOCKED — new starts are disabled/, /You can press EMERGENCY STOP at any time\.$/]])(
-  "KRİTİK (%s): bant kilitlenenin başlatma olduğunu, ACİL DURDUR'a basılabildiğini yazar", async (lang, title, works) => {
+it.each([["tr", /KİLİTLİ — yeni başlatma kapalı/, /Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder\.$/], ["en", /LOCKED — new starts are disabled/, /The lock only blocks new starts; EMERGENCY STOP keeps working\.$/]])(
+  "KRİTİK (%s): bant kilitlenenin başlatma olduğunu, ACİL DURDUR'un çalıştığını yazar", async (lang, title, works) => {
     await act(async () => { await i18n.changeLanguage(lang); });
     const u = render(<EstopLatchBand />);
     expect(u.getByText(title)).toBeTruthy();

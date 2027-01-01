@@ -16,7 +16,7 @@
     "tumBobinlerEtiketi": "Tüm bobinleri acil durdur"
   },
   "mandal": {
-    "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}} ACİL DURDUR'a her an basabilirsiniz.",
+    "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}} Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder.",
     "baslik": "ACİL DURDUR KİLİTLİ — yeni başlatma kapalı",
     "dosyaOkunamadi": "kilit dosyası okunamadı",
     "eylem": {

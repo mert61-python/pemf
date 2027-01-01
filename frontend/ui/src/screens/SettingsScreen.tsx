@@ -841,8 +841,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </List>
           {passwordOpen ? <ChangePasswordDialog email={session.email} onClose={() => setPasswordOpen(false)} /> : null}
           {deleteOpen ? (
-            <DeleteAccountDialog email={session.email} keptRecords={evSahibi ? t("hesap.sil.kalanKayitSahip", { ekran: t("kabuk.menu.hayvanlarim") })
-              : isResearcher ? t("hesap.sil.kalanKayitArastirma", { ekran: t("kabuk.menu.ornekler") }) : t("hesap.sil.kalanKayit", { ekran: t("kabuk.menu.hastalar") })}
+            <DeleteAccountDialog email={session.email} keptRecords={evSahibi ? t("hesap.sil.kalanKayitSahip", { ekran: t("kabuk.menu.hayvanlarim"), gecmis: t("kabuk.menu.gecmis") })
+              : isResearcher ? t("hesap.sil.kalanKayitArastirma", { ekran: t("kabuk.menu.ornekler"), gecmis: t("kabuk.menu.gecmis") })
+                : t("hesap.sil.kalanKayit", { ekran: t("kabuk.menu.hastalar"), gecmis: t("kabuk.menu.gecmis") })}
               onClose={() => setDeleteOpen(false)} />
           ) : null}
         </Panel>
