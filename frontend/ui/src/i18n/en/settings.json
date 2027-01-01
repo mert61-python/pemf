@@ -378,6 +378,7 @@
     "baslik": "Data Retention Period",
     "bekleyenOkunamadi": "The number of session records waiting to be masked could not be read — check the session database. Approval cannot be given without seeing the number; no record is touched until approval.",
     "durum": "Data retention: when records pass {{gun}} days (5 years), your approval is asked here. No record is changed without it.",
+    "durumOnayli": "Data retention: with the approval you gave, patient and veterinarian names in session records older than {{gun}} days (5 years) are masked automatically; session data is kept.",
     "henuzTurYok": " No anonymization run yet.",
     "kapsam": "The retention period applies to ALL session records on this device (clinical and research).",
     "kararBekliyor": "Waiting for your approval",

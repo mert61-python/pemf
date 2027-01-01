@@ -148,16 +148,26 @@ it("KRİTİK (PC 20): «Yedek ve veri saklama» karar yokken de veri saklamayı 
   bilgisayarPenceresi();
   const shown = () => ["veri-saklama-durum", "veri-saklama"].map((id) => document.querySelectorAll(`[data-testid="${id}"]`).length);
   const seen: number[][] = [];
-  for (const r of [null, { days: 1825, acknowledged: true, pending: 0 }, { days: 1825, acknowledged: false, pending: 3, needsDecision: true }]) {
+  const asks = "Veri saklama: 1825 günü (5 yıl) dolan kayıt olunca onayınız burada istenir.";
+  const masks = "Veri saklama: verdiğiniz onayla, 1825 günden (5 yıl) eski seans kayıtlarındaki hasta ve hekim adları kendiliğinden maskelenir";
+  const said: boolean[][] = [];
+  for (const r of [
+    null,
+    { days: 1825, acknowledged: false, pending: 0 },
+    { days: 1825, acknowledged: true, pending: 0 }, // GE-6: onay süresiz, artık sorulmaz
+    { days: 1825, acknowledged: true, approvalStale: true, pending: 0 },
+    { days: 1825, acknowledged: false, pending: 3, needsDecision: true },
+  ]) {
     retention = r;
     await s.sok();
     s = new Sahne();
     await open();
     await s.testIdTikla("ayar-bolum-yedek");
     seen.push(shown());
-    if (r && !("needsDecision" in r)) expect(s.metin()).toContain("Veri saklama: 1825 günü (5 yıl) dolan kayıt olunca onayınız burada istenir.");
+    said.push([asks, masks].map((x) => s.metin().includes(x)));
   }
-  expect(seen).toEqual([[0, 0], [1, 0], [0, 1]]);
+  expect(seen).toEqual([[0, 0], [1, 0], [1, 0], [1, 0], [0, 1]]);
+  expect(said).toEqual([[false, false], [true, false], [false, true], [true, false], [false, false]]);
 });
 
 it("bilgisayarda sekmenin adı «Servis»: dört sekme tek satıra sığsın; kimin kullandığı telefondaki satırda yazar", async () => {
