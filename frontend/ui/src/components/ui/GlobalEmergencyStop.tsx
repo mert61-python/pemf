@@ -148,7 +148,7 @@ export function GlobalEmergencyStop({
       else platformAlert(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), { guvenlik: true });
     }
   };
-  const stopPress = useStopPress(onPress);
+  const stopPress = useStopPress(onPress, true, undefined, true);
 
   if (gizle) return null;
   if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;

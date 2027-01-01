@@ -9,20 +9,20 @@
  *  · Kaydırma basış değildir: parmakla birlikte düğmenin KENDİSİ de yer değiştirdiyse sayfa kaydırılmıştır. Yalnız parmağın oynaması yetmez (titreyen
  *    parmak durdurur), sabit düğme hiç etkilenmez, yeri okunamayan düğme durdurur.
  *  · Açık pencere (`Modal`) ayrı sistem penceresidir: yerler onun kabına göre sayılır ve yalnız kendi parmaklarını bildirir. Düğme, parmağın
- *    bulunduğu pencerede aranır; arkada kalan düğmeye basılmaz.
+ *    bulunduğu pencerede aranır; arkada kalan düğmeye basılmaz (perdeye basışta arkadaki ACİL DURDUR: `emergencyStopBehind`).
  *  · Android'de sayfa kayarken ya da ilk parmağın öğesi ekrandan kalkınca React Native öteki parmağı HİÇ bildirmez. Etkinlik (`OtherFingers.kt`)
  *    öteki parmakların inişini ve kalkışını ayrıca söyler (`otherFinger`). İki haber ayrı yoldan gelir, sıraları kesin değildir: aynı dokunuş iniş
  *    anıyla tanınır (iki yolda da aynı `MotionEvent`in saati), basış bir kez olur. React Native dokunuşu iptal ettiyse etkinliğin haberi geçerlidir.
  *    iPhone'da gerekmez: dokunuşları kök görünümün kendi tanıyıcısı okur, kaydırma onu durdurmaz (`RCTSurfaceTouchHandler`).
  */
-import { DeviceEventEmitter, type GestureResponderEvent } from "react-native";
+import { DeviceEventEmitter, StyleSheet, type GestureResponderEvent, type ViewStyle } from "react-native";
 import { isStopTarget, placeOf, stopsAt, type StopTarget } from "@/components/ui/coastingStopTap";
 
 /** Parmak da düğme de bundan çok yer değiştirdiyse (dp) sayfa kaydırılmıştır. */
 const SCROLLED = 24;
 
 /** React'in çizim ağacındaki düğüm; belgelenmiş arayüz değildir → okunamazsa dinleyici hiçbir şey yapmaz, basış bugünkü gibi kalır. */
-interface Fiber { type: unknown; return: Fiber | null; alternate: Fiber | null; stateNode: { node?: unknown } | null }
+interface Fiber { type: unknown; return: Fiber | null; alternate: Fiber | null; stateNode: { node?: unknown } | null; memoizedProps?: { style?: ViewStyle } | null }
 interface HitTest { findNodeAtPoint: (node: unknown, x: number, y: number, cb: (hit: Fiber | null) => void) => void }
 interface Spot { x: number; y: number }
 /** Yer kök koordinatı (dp); `gesture`: ilk parmağın inişinden son parmağın kalkışına dek aynı sayı; `at`: olayın saati. */
@@ -62,6 +62,25 @@ function visibleStop(window: Fiber | undefined, x: number, y: number): StopTarge
     console.warn("[secondFingerStop] noktadaki öğe okunamadı; ikinci parmakla durdurma çalışmaz:", e);
     return null;
   }
+}
+
+const seeThrough = (color: unknown) => typeof color !== "string" || color === "transparent" || /^rgba\(.*,\s*0?\.\d+\)$/.test(color);
+
+/** Dokunulan öğe pencerenin dolu zemininin içinde mi (kart), yoksa saydam perde mi. Okunamazsa kart sayılır: arkadaki düğmeye basılmaz. */
+export function onWindowContent(target: unknown): boolean {
+  try {
+    const hosts = chain(fiberOf(target)).filter((u) => typeof u.type === "string");
+    const inside = hosts.slice(0, hosts.findIndex((u) => u.type === "RCTModalHostView"));
+    return inside.some((u) => !seeThrough(StyleSheet.flatten(u.memoizedProps?.style)?.backgroundColor));
+  } catch (e) {
+    console.warn("[secondFingerStop] penceredeki öğe okunamadı; arkada görünen ACİL DURDUR'a ikinci basış gerekir:", e);
+    return true;
+  }
+}
+
+/** Açık pencerenin arkasındaki sayfada o noktada görünen ACİL DURDUR (`stopBehindWindow`). */
+export function emergencyStopBehind(x: number, y: number): StopTarget | null {
+  return stopsAt(x, y).find((stop) => stop.emergency && visibleStop(windowOf(stop.node.current), x, y) === stop) ?? null;
 }
 
 function land(window: Fiber | undefined, x: number, y: number, at: number): Landing | null {

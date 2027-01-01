@@ -10,8 +10,9 @@
  *
  * ⚠️ `ModalEmergencyStop` katmanın DIŞINDA durur: ACİL DURDUR bu bekleyişte de basılır ve pencereyi bekletmez.
  */
-import { useRef, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { Platform, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { createWindowTap } from "@/components/ui/stopBehindWindow";
 import { markWindowPress, useHeldAfterPress, useMarkOnClose } from "@/hooks/useTapGuard";
 
 /** Pencere basışla kapandı ve hâlâ yerinde duruyor mu. */
@@ -23,13 +24,20 @@ export function useClosingWindow(visible: boolean): boolean {
 export function TapGuardLayer({ closing, children }: { closing: boolean; children: ReactNode }) {
   const last = useRef(children);
   if (!closing) last.current = children;
+  const [tap] = useState(createWindowTap);
+  /** Telefonda arkada görünen ACİL DURDUR'a basış (YT-20); tarayıcıda belge dinlenir (`watchStopsBehindWindows`). */
+  const touch = (read: (e: GestureResponderEvent, closing: boolean) => void) => (e: GestureResponderEvent) => {
+    if (!closing) markWindowPress();
+    if (Platform.OS !== "web") read(e, closing);
+  };
   return (
     <View
       style={[s.layer, closing && s.closing]}
-      pointerEvents={closing ? "none" : "auto"}
+      // Beklerken içindekiler basış almaz; telefonda katmanın kendisi dokunuşu görür.
+      pointerEvents={!closing ? "auto" : Platform.OS === "web" ? "none" : "box-only"}
       // Telefon uygulaması dokunma, tarayıcı işaretçi olayı verir. Kaldırma anı da yazılır: uzun basışta süre oradan başlar.
-      onTouchStart={markWindowPress}
-      onTouchEnd={markWindowPress}
+      onTouchStart={touch(tap.start)}
+      onTouchEnd={touch(tap.end)}
       onPointerDown={markWindowPress}
       onPointerUp={markWindowPress}
     >

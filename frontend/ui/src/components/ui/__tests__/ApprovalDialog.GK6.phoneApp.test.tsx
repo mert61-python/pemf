@@ -36,6 +36,8 @@ import { uygulamaIciOnay } from "@/services/okBridge";
 import { kritikMetin } from "@/i18n/critical";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 
+/** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
+const FINGER = { target: null, nativeEvent: { touches: [{}], pageX: 10, pageY: 10 } };
 const realOS = Platform.OS;
 let now = 0;
 /** Az önce açılan sorunun ve yerine geçen pencerenin basış almadığı süre dolar (H4T4, 2.4.5). */
@@ -101,7 +103,7 @@ it("KRİTİK: soru açılır açılmaz ve basışla kapanırken ACİL DURDUR bek
   expect(mockStop).toHaveBeenCalledTimes(1);
   settle();
   const cancel = screen.getByTestId("onay-penceresi-vazgec");
-  fireEvent(cancel, "touchEnd");
+  fireEvent(cancel, "touchEnd", FINGER);
   await act(async () => void fireEvent.press(cancel));
   await expect(answer).resolves.toBe(false);
   expect(screen.getByTestId("onay-penceresi")).toBeTruthy(); // pencere hâlâ parmağın altında

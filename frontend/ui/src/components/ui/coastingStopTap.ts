@@ -16,8 +16,8 @@ const STILL_PX = 8;
 const STILL_SPEED = 0.2;
 
 interface Measurable { measure?: (cb: (x: number, y: number, w: number, h: number, pageX: number, pageY: number) => void) => void }
-/** `presses`: düğmeye olağan yoldan kaç kez basıldı (aynı basış ikinci kez sayılmasın). */
-export interface StopTarget { node: { readonly current: unknown }; press: () => void; presses: () => number }
+/** `presses`: düğmeye olağan yoldan kaç kez basıldı (aynı basış ikinci kez sayılmasın). `emergency`: ACİL DURDUR. */
+export interface StopTarget { node: { readonly current: unknown }; press: () => void; presses: () => number; emergency?: boolean }
 
 const targets = new Set<StopTarget>();
 
