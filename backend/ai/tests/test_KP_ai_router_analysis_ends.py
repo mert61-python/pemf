@@ -1007,6 +1007,11 @@ def _petri_modullerini_birak():
         if a not in onceki and a.startswith(("pemf_ai.inference_em_petri", "pemf_ai.inference_petri_dish"))
     ]:
         del sys.modules[ad]
+        ust, _, son = ad.rpartition(".")
+        if ust in sys.modules:
+            vars(sys.modules[ust]).pop(
+                son, None
+            )  # bağ kalırsa `from <üst> import <modül>` eski kopyayı verir, yama ürüne işlemez
 
 
 def _petri_hatti(monkeypatch, isit_hatasi=None):

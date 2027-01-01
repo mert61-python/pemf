@@ -6,7 +6,7 @@
                     ("2027-12-31T23:59:59.7@test" → gövdenin ortasında gece yarısı olur)
     TESTKIT_SEED    tam sayı: dosyaların, sınıfların ve testlerin sırası bu tohumla karışır (aynı tohum = aynı sıra)
     TESTKIT_LOAD    tam sayı: koşu boyunca bu kadar süreç bir çekirdeği doldurur · YALNIZ GitHub'da (paylaşılan bilgisayarı kilitler)
-    TESTKIT_TEMP    "1": geçici klasörün yolu uzun, boşluklu ve Türkçe harfli olur (adı «Çağrı Işık Öztürkoğlu» olan kullanıcının bilgisayarı)
+    TESTKIT_TEMP    "1": geçici klasörün yolu uzun, boşluklu ve Türkçe harfli olur (adı «Gönül Üçöz» olan kullanıcının bilgisayarı)
     TZ              Windows'ta POSIX yazımı: "UTC0", "NYC5EDT", "KIR-14" (C kitaplığı okur); arayüzde "America/New_York"
 
 Kırmızı koşunun sonunda aynı koşulu yineleyen satır yazılır. Arayüz eşi: `tools/testkit/js/clockShift.cjs`.
@@ -28,7 +28,10 @@ from pathlib import Path
 import pytest
 
 SAAT, KAYMA, TOHUM, YUK = "TESTKIT_CLOCK", "TESTKIT_CLOCK_DELTA", "TESTKIT_SEED", "TESTKIT_LOAD"
-GECICI, KULLANICI = "TESTKIT_TEMP", "Çağrı Işık Öztürkoğlu"
+GECICI = "TESTKIT_TEMP"
+#: Harfleri hem Türkçe (cp1254) hem İngilizce (cp1252) Windows'un kod sayfasında vardır. «ğ ı ş İ» İngilizce Windows'a sığmaz; orada makensis, MSI
+#: aracı ve mosquitto o yolu hiç açamaz, koşu ürünü değil o araçları ölçerdi.
+KULLANICI = "Gönül Üçöz"
 _BIRIM_SN = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 _YAKICI = (
     "import os, sys, threading\n"

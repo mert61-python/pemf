@@ -145,7 +145,7 @@ def test_UCTAN_UCA_oturum_bitince_TEMPte_pemf_test_veri_kalmaz(tmp_path):
     once, sonra, sonuc = _ic_oturum(tmp_path)
     assert sonuc.returncode == 0, f"iç oturum düştü:\n{sonuc.stdout[-3000:]}\n{sonuc.stderr[-3000:]}"
     assert "IC_KOK=" in sonuc.stdout, "iç test koşmadı (kök gerçekten kullanılmadı)"
-    ic_kok = sonuc.stdout.split("IC_KOK=", 1)[1].split()[0]
+    ic_kok = sonuc.stdout.split("IC_KOK=", 1)[1].splitlines()[0].strip()
     assert Path(ic_kok).parent.resolve() == (tmp_path / "temp").resolve(), (
         f"iç oturum kökü özel TEMP'te değil: {ic_kok}"
     )

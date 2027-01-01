@@ -29,7 +29,10 @@ BU = Path(__file__).relative_to(KOK).as_posix()
 
 
 #: Okuyan testi SABIT kümede olan dosya: test her hızlı kümede zaten koşar. {dosya: test}
-SABITTE_OKUNAN = {"tools/ci/english_names_gate.json": "tools/ci/tests/test_C12_english_names_gate.py"}
+SABITTE_OKUNAN = {
+    "tools/ci/english_names_gate.json": "tools/ci/tests/test_C12_english_names_gate.py",
+    "tools/ci/robust_tests_base.json": "tools/ci/tests/test_robust_tests_gate.py",
+}
 
 
 def _sabit(kok: Path) -> set[str]:

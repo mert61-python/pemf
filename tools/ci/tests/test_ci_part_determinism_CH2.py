@@ -190,7 +190,7 @@ def test_KRITIK_bol_CLI_bos_parca_0_testli_junit_ve_BOS_bayragi(tmp_path, capsys
         env.write_text("", encoding="utf-8")
         argv = ["bol", "--parca", str(n), "--toplam", "3", "--kume", str(kume), "--cikti", str(cikti)]
         assert cp.main([*argv, "--bos-junit", str(junit), "--github-env", str(env)]) == 0
-        sonuc[n] = (cikti.read_text(encoding="utf-8").split(), env.read_text(encoding="utf-8"))
+        sonuc[n] = (cikti.read_text(encoding="utf-8").splitlines(), env.read_text(encoding="utf-8"))
     # CH3: yalnız dosya hedefi → test kökleri + süzgeç seçeneği (liste `<çıktı>_dosyalar.txt`; tools/ci/tests/test_ci_part_filter_CH3.py)
     liste = cikti.with_name("p_dosyalar.txt")
     assert sonuc[1] == ([*suit_yollari(), f"--ci-parca-dosyalari={liste.resolve()}"], "CI_PARCA_BOS=0\n")

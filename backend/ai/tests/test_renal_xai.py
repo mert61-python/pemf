@@ -101,7 +101,7 @@ def _hne_benzeri_goruntu(tmp_path: Path) -> str:
         )
     img = np.clip(img + rng.normal(0, 6, img.shape), 0, 255).astype(np.uint8)
     p = tmp_path / "kesit.jpg"
-    cv2.imwrite(str(p), img)
+    p.write_bytes(cv2.imencode(".jpg", img)[1].tobytes())  # `imwrite` ASCII dışı yola yazamaz ve yalnız False döner
     return str(p)
 
 

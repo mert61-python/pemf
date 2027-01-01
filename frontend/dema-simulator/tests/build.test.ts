@@ -1,6 +1,6 @@
 /** Derleme kapısı: hocanın dosyaları değişmemiş, yamalar tutuyor, her ekran metni sözlükte, ürüne girmeyecek bağlantı kalmamış. */
 import assert from "node:assert/strict";
-import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -23,7 +23,12 @@ const near = (got: number[], wanted: number[]) => got.forEach((value, i) => asse
 /** Hocanın dosyalarının kopyası; test onu bozar, ağaçtaki dosyaya dokunmaz. */
 function copyOf(change: (folder: string) => void): string {
   const folder = mkdtempSync(path.join(tmpdir(), "studio-"));
-  for (const name of ["upstream", "src"]) cpSync(path.join(root, name), path.join(folder, name), { recursive: true });
+  // `cpSync` Node 22'de ASCII dışı hedef yola kopyalamıyor (kullanıcı adı Türkçe harfliyse geçici klasör öyledir).
+  for (const name of ["upstream", "src"]) for (const entry of readdirSync(path.join(root, name), { recursive: true, withFileTypes: true })) {
+    const target = path.join(folder, path.relative(root, path.join(entry.parentPath, entry.name)));
+    if (entry.isDirectory()) mkdirSync(target, { recursive: true });
+    else { mkdirSync(path.dirname(target), { recursive: true }); copyFileSync(path.join(entry.parentPath, entry.name), target); }
+  }
   change(folder);
   return folder;
 }

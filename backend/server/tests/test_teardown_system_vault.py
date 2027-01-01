@@ -248,13 +248,17 @@ def _kos(
     kabuk: str,
     senaryo: str,
     hedefler: list[str],
-    zaman: int = 2,
+    zaman: int | None = None,
     sahte: str | None = None,
     kok: str | None = None,
 ) -> _Sonuc:
     """Sürücüyü çalıştır. senaryo: mutlu | create_fail | run_ignore | yukseltilmemis | dry |
     sahte_sonuc (sahte=sonuc.txt içeriği; kasa.ps1 koşmaz) | stderr_warn (EAP=Stop + /Create stderr uyarısı).
-    kok: $script:PemfKimlikTemizlikKoku (çalışma dizini kökü) gölgesi."""
+    kok: $script:PemfKimlikTemizlikKoku (çalışma dizini kökü) gölgesi.
+    zaman: görevin sonuç için bekleneceği süre (sn). Yalnız süre aşımını ölçen kol (`run_ignore`) kısa bekler; ötekilerde sonuç gelince
+    bekleme biter, dolu makinede PowerShell'in açılışı 2 sn'yi aşabiliyor."""
+    if zaman is None:
+        zaman = 2 if senaryo == "run_ignore" else 45
     kim = uuid.uuid4().hex[:8]
     kayit = tmp_path / f"kayit_{kim}.txt"
     kasa_yolu = tmp_path / f"kasayolu_{kim}.txt"

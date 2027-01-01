@@ -199,7 +199,8 @@ def kos(exe: Path, senaryo: str, dizin: Path, ad: str = "senaryo", sinir_sn: int
     yol = dizin / f"{ad}.txt"
     yol.write_text(senaryo, encoding="ascii")
     r = subprocess.run(
-        [str(exe), str(yol), str(sinir_sn)],
+        [str(exe), yol.name, str(sinir_sn)],  # C'nin `fopen`ı yolu kod sayfasıyla okur: ad göreli ve ASCII
+        cwd=dizin,
         capture_output=True,
         text=True,
         encoding="utf-8",

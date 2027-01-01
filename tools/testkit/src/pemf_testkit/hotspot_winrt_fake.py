@@ -19,6 +19,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 from pemf_testkit import kok
@@ -211,6 +212,17 @@ def sahte_betik(hedef: Path, kaynak: str | None = None) -> Path:
     return hedef
 
 
+def _derleyici_gecicisi() -> dict[str, str]:
+    """PS 5.1 `Add-Type` sahteyi TEMP'te derler ve derleyiciye yolu makinenin kod sayfasıyla verir; kullanıcı adı o sayfaya sığmıyorsa (İngilizce
+    Windows'ta «Işık») sahte yüklenmez. O hâlde ortak kullanıcı klasörü (`C:\\Windows\\Temp`te derleyici kaynağı okuyamıyor). Ürün betikleri C# derlemez."""
+    try:
+        tempfile.gettempdir().encode("mbcs", "strict")
+        return {}
+    except UnicodeEncodeError:
+        klasor = os.environ.get("PUBLIC", r"C:\Users\Public")
+        return {"TEMP": klasor, "TMP": klasor}
+
+
 class SahteMakine:
     """Sahte ProgramData / LOCALAPPDATA kökleri + sahte WinRT; `kos` betiği PS 5.1'de tam koşturur."""
 
@@ -259,6 +271,7 @@ class SahteMakine:
         ortam.update(
             {"PROGRAMDATA": str(self.pd), "LOCALAPPDATA": str(self.lad), "SAHTE_BACKEND": "1" if backend else "0"}
         )
+        ortam.update(_derleyici_gecicisi())
         ortam.update(ortam_ek or {})
         for anahtar in ("PROGRAMDATA", "LOCALAPPDATA"):
             assert Path(ortam[anahtar]).resolve().is_relative_to(self.tmp.resolve()), (anahtar, ortam[anahtar])

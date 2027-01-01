@@ -39,7 +39,7 @@ KURALLAR = {
 }
 _MUAF = re.compile(r"sağlam:\s*([\w-]+)\s*[—-]\s*\S.{9,}")
 _URUN_KODU = re.compile(r"\.(py|tsx?|rs|kt|java|c|h|cpp|ino|ps1|nsi|nsh)[\"'`]")
-_DEPO = re.compile(r"\bkok\(\)|__file__")  # geçici klasöre kendi yazdığını okuyan test ürün kodu okumuyor
+_DEPO_OKUR = re.compile(r"\bkok\(\)|__file__")  # geçici klasöre kendi yazdığını okuyan test ürün kodu okumuyor
 _SIMDI = {"now", "utcnow", "today"}
 _SAAT = re.compile(r"(monotonic|perf_counter|time\.time)\(\)")
 _SURE_ADI = re.compile(r"\b(sure|gecen|elapsed|gecikme|bekleme)\b")
@@ -130,7 +130,11 @@ def python_bulgulari(kaynak: str) -> list[Bulgu]:
 
     agac = ast.parse(kaynak)
     gez(agac, False)
-    if (okuma := re.search(r"read_text\(|read_bytes\(", kaynak)) and _DEPO.search(kaynak) and _URUN_KODU.search(kaynak):
+    if (
+        (okuma := re.search(r"read_text\(|read_bytes\(", kaynak))
+        and _DEPO_OKUR.search(kaynak)
+        and _URUN_KODU.search(kaynak)
+    ):
         cikti.append(("kaynak-metni", kaynak.count("\n", 0, okuma.start()) + 1))
     return cikti
 

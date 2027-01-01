@@ -56,13 +56,13 @@ def test_KRITIK_ui_kaynaginda_TERMAL_interlock_iddiasi_YOK():
 
 def test_KRITIK_48_derecede_DURDURMA_KOMUTU_GIDER_iddiasi_YOK():
     """MUTASYON: "`>48` eşiğini geçer ve durdurma komutu gider" geri yazılırsa KIRMIZI (interlock sözcüğü olmadan da)."""
-    for p in (KPI, KPI_TEST, PANEL):
-        metin = p.read_text(encoding="utf-8")
-        for i, s in enumerate(metin.splitlines()):
-            if re.search(r"durdurma komutu gider", s, re.IGNORECASE):
-                raise AssertionError(
-                    f"{p.name}:{i + 1}: 48 °C'de durdurma komutu gittiği iddiası (A-47: GİTMEZ): {s.strip()[:120]}"
-                )
+    satirlar = [
+        (p.name, i, s)
+        for p in (KPI, KPI_TEST, PANEL)
+        for i, s in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+    ]
+    iddia = [x for x in satirlar if re.search(r"durdurma komutu gider", x[2], re.IGNORECASE)]
+    assert satirlar and not iddia, f"48 °C'de durdurma komutu gittiği iddiası (A-47: GİTMEZ): {iddia[:3]}"
 
 
 def test_dogru_iddia_VAR_A47_otomatik_termal_koruma_YOK():

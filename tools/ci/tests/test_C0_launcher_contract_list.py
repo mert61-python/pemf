@@ -156,6 +156,7 @@ _R245_KODU_DEGISEN = {
     "launcher/core/src/auth.rs",
     "launcher/core/src/extract.rs",
     "launcher/core/src/model_list.rs",
+    "launcher/core/src/test_source.rs",
 }
 
 #: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
@@ -346,6 +347,7 @@ _R245_KENDI_TABANINDAN = {
     "launcher/core/src/offline_account.rs": "#40 (yeni): çevrimdışı açma kaydı",
     "launcher/core/src/retired_models.json": "#56 (yeni): silinebilecek eski model dosyalarının tablosu",
     "launcher/core/src/secret_store.rs": "#40: DPAPI yardımcıları çekirdek içinden kullanılır",
+    "launcher/core/src/test_source.rs": "#TS (Y847): yalnız test yardımcısı (`#[cfg(test)]`), sıra kapısı satır bölünmesinden etkilenmez",
     "launcher/Cargo.toml": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/Cargo.lock": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.5 (sync_versions)",

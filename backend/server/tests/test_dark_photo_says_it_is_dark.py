@@ -88,6 +88,8 @@ def test_a_low_exposure_slice_still_goes_to_the_ct_module_and_a_lit_photo_passes
 def test_the_guard_switch_still_turns_the_check_off(monkeypatch):
     from pemf_backend.ai import image_domain as dom
 
+    with pytest.raises(dom.DomainMismatch):
+        dom.check(dark_cabin(), "landmark")  # açıkken reddeder
     monkeypatch.setenv("PEMF_AI_DOMAIN_GUARD", "0")
     dom.check(dark_cabin(), "landmark")
 

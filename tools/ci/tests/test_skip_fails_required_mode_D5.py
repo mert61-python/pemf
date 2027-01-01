@@ -145,13 +145,12 @@ def test_KRITIK_izin_listesi_DISINDA_ham_eser_atlamasi_YOK():
     sayim = _say()
     disarida = {d: n for d, n in sayim.items() if d not in IZIN}
     asan = {d: (n, IZIN[d][0]) for d, n in sayim.items() if d in IZIN and IZIN[d][0] is not None and n > IZIN[d][0]}
-    if disarida or asan:
-        ayrinti = [a for a in _TARAMA[0] if a.dosya in disarida or a.dosya in asan]
-        pytest.fail(
-            "eser yokluğuna bağlı HAM atlama (ZORUNLU kipte de ATLAR): capraz.atla_yoksa / capraz.atla / capraz.paket_yoksa_atla "
-            f"kullanın.\nlistede olmayan: {disarida}\nsayısı aşan: {asan}\n"
-            + "\n".join(f"  {a.dosya}:{a.satir} {a.tur} {a.neden[:90]}" for a in ayrinti[:40])
-        )
+    ayrinti = [a for a in _TARAMA[0] if a.dosya in disarida or a.dosya in asan]
+    assert not disarida and not asan, (
+        "eser yokluğuna bağlı HAM atlama (ZORUNLU kipte de ATLAR): capraz.atla_yoksa / capraz.atla / capraz.paket_yoksa_atla "
+        f"kullanın.\nlistede olmayan: {disarida}\nsayısı aşan: {asan}\n"
+        + "\n".join(f"  {a.dosya}:{a.satir} {a.tur} {a.neden[:90]}" for a in ayrinti[:40])
+    )
 
 
 def test_KRITIK_izin_listesi_BAYAT_degil_cirt_cirt():
