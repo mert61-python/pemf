@@ -107,7 +107,7 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
-  it.each(["few_candidates", "ecc_failed"])("KRİTİK (göz P3-2, P3-3): ızgara doğrulanmadıysa (%s) kanser sonucu da güvenilmez; «kanser bulgusu yok» denmez", async (neden) => {
+  it.each(["few_candidates", "ecc_failed", "plate_cropped"])("KRİTİK (göz P3-2, P3-3, GA-4): ızgara doğrulanmadıysa ya da plaka kadrajdan taşıyorsa (%s) kanser sonucu da güvenilmez; «kanser bulgusu yok» denmez", async (neden) => {
     const y: any = PETRI(BUTUN(24), ["kanser_esikleri"]);
     y.pemf_kapisi.nedenler = [neden];
     const u = await analiz("Petri Kuyu", "Değerlendir", y, /24 kuyu/);
