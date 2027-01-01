@@ -23,6 +23,7 @@ const mockGuard = jest.fn(async (_label: string) => true);
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => mockGuard }));
 
 import { Modal } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import "@/i18n";
@@ -103,6 +104,25 @@ it("şifre yazılmadan silinmez, ne yapılacağı kutunun altında yazar; yazın
   expect(screen.getByText(t("giris.hata.sifreGir"))).toBeTruthy();
   await type("x");
   expect(screen.queryByText(t("giris.hata.sifreGir"))).toBeNull();
+});
+
+it.each([
+  ["hesap silindi → yalnız onun kayıtları gider", { deleted: true }, ["pemf.studio.hesap:c@b.co/pemf-recent-v2"]],
+  ["hesap silinemedi → hiçbiri gitmez", { deleted: false, error: "x" }, ["pemf.studio.hesap:a@b.co/pemf-puzzle-v1", "pemf.studio.hesap:a@b.co/pemf-recent-v2", "pemf.studio.hesap:c@b.co/pemf-recent-v2"]],
+])("KRİTİK gizlilik (GC-7), Simülasyon'un son projeleri: %s", async (_ad, result, left) => {
+  await AsyncStorage.clear();
+  for (const k of ["hesap:a@b.co/pemf-recent-v2", "hesap:a@b.co/pemf-puzzle-v1", "hesap:c@b.co/pemf-recent-v2"]) await AsyncStorage.setItem(`pemf.studio.${k}`, "[]");
+  mockDelete.mockResolvedValue(result);
+  await open();
+  await confirm();
+  expect([...(await AsyncStorage.getAllKeys())].sort()).toEqual(left);
+});
+
+it("KARŞIT: yerel kayıt silinemezse hesabın silinmesi ve çıkış sürer", async () => {
+  jest.spyOn(AsyncStorage, "multiRemove").mockRejectedValueOnce(new Error("kilitli"));
+  await open();
+  await confirm();
+  expect(logout).toHaveBeenCalledTimes(1);
 });
 
 it("çift basış ikinci istek göndermez; silinirken pencere kapanmaz", async () => {
