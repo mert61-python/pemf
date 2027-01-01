@@ -17,7 +17,7 @@
  * backend) bant YOK. "Sıfırla" onay ister (bilinçli eylem) ve yalnız mandalı kaldırır — bobin BAŞLATMAZ.
  * Bant hiçbir şeyi KAPILAMAZ: ACİL DURDUR her koşulda erişilebilir kalır (Ö.4-Y8).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Lock } from "lucide-react-native";
 
@@ -129,6 +129,14 @@ export function EstopLatchBand() {
   const [mesgul, setMesgul] = useState(false);
   const d = useDesign();
   const { waiting, accepts } = useUnlockWait();
+  const button = useRef<View>(null);
+  // react-native-web'in `Pressable`'ı `aria-disabled`ı kendi `disabled` değeriyle ezer; düğme ise beklerken basış almayı sürdürür (süreyi uzatır).
+  useEffect(() => {
+    if (Platform.OS !== "web" || mesgul) return;
+    const el = button.current as unknown as HTMLElement | null;
+    if (waiting) el?.setAttribute("aria-disabled", "true");
+    else el?.removeAttribute("aria-disabled");
+  });
   const mandal = snapshot?.estopMandali;
   // Y228 (BE 2c · sahip): cihaza bağlı DEĞİLKEN bant gizli — son bilinen mandal ve çalışamayan "Sıfırla" gösterilmez; bağlanınca gerçek
   // durum gelir (Karşılama / Giriş dahil: aynı bileşen). ACİL DURDUR bu kuralın DIŞINDA (kayan düğme bağlantıdan bağımsız kalır).
@@ -180,6 +188,7 @@ export function EstopLatchBand() {
           </View>
         </View>
         <Pressable
+          ref={button}
           testID="estop-mandal-kilidi-ac"
           onPress={() => { if (accepts()) void sifirla(); }}
           disabled={mesgul || undefined}
