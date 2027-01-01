@@ -21,6 +21,7 @@ import yaml
 
 from pemf_testkit import kok
 from pemf_testkit.shared.prerelease_suite_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
+from pemf_testkit.shared.release_chain import kapi_dusunce_manifest_yazilmaz, katmanli
 
 KOK = kok()
 W = KOK / ".github" / "workflows"
@@ -215,20 +216,12 @@ def test_KRITIK_kosulluysa_gerekli_isler_YOL_SUZGECLI_ve_gece_GEREKLI_DEGIL():
 # ── yayın betikleri ──────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize(
-    "betik,sonraki",
-    [
-        ("publish_release.ps1", "| git credential fill"),
-        ("layered_release_prep.ps1", r"(Join-Path $kok 'tools\release\make_manifest.py')"),
-    ],
-)
-def test_KRITIK_yayin_betikleri_Y30_SONRA_CI_kapisi_kimlik_manifest_ONCE(betik, sonraki):
-    t = (BETIKLER / betik).read_text(encoding="utf-8-sig")
-    i_y30 = t.index("& (Join-Path $PSScriptRoot 'prerelease_suite.ps1')")
-    i_ci, i_son = t.index("& (Join-Path $PSScriptRoot 'release_ci_gate.ps1')"), t.index(sonraki)
-    assert i_y30 < i_ci < i_son, (betik, i_y30, i_ci, i_son)
-    blok = t[i_ci : i_ci + 400]
-    assert "if ($LASTEXITCODE -ne 0) { throw" in blok, f"{betik}: CI kapısı çıkış kodu yayını DURDURMUYOR"
+def test_KRITIK_katmanli_yayin_CI_kapisi_DUSERSE_manifest_YAZILMAZ_dal_GECER(tmp_path):
+    """Kapılar yan yana koşar (Y877) → ölçü metindeki sıra değil davranış: kapı düşerse manifest adımı hiç koşmaz."""
+    kapi_dusunce_manifest_yazilmaz(tmp_path, "github")
+    r = katmanli(tmp_path, manifest_args="--dir,assets/release,--version,9.9.9,--dal,feature/yayin-9.9.9-aday")
+    assert r.argumanlar["github"] == ["-Python", sys.executable, "-Dal", "feature/yayin-9.9.9-aday"], r.argumanlar
+    assert "--dal" in r.manifest[0], "manifest de aynı dalı sormalı"
 
 
 def test_KRITIK_yayin_ci_kapisi_ASCII_ve_PS51_kurali():
@@ -260,15 +253,13 @@ def test_KRITIK_yayin_ci_kapisi_GERCEK_pwsh_kirmizida_1_yesilde_0(tmp_path):
 
 def test_KRITIK_publish_CI_KIRMIZIYKEN_kimlik_ve_aga_DOKUNMADAN_durur(tmp_path):
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=0, ci_rc=1)
-    assert kayit == ["SUIT", "CI"], f"CI kırmızıyken publish ilerledi ya da sıra bozuk: {kayit}\n{cikti[-800:]}"
+    assert kayit == ["CI", "MT", "SUIT"], f"CI kırmızıyken publish ilerledi: {kayit}\n{cikti[-800:]}"
     assert rc == 9 and "CT2 a" in cikti and "PUBLISH-BITTI" not in cikti, f"rc={rc}\n{cikti[-800:]}"
 
 
 def test_KARSIT_publish_CI_YESILKEN_kimlik_adimina_gecer(tmp_path):
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=0, ci_rc=0)
-    assert kayit[:2] == ["SUIT", "CI"] and any(s.startswith("GIT credential") for s in kayit[2:]), (
-        f"{kayit}\n{cikti[-800:]}"
-    )
+    assert kayit == [*["CI", "MT", "SUIT"], "GIT credential fill .CI.MT.SUIT"], f"{kayit}\n{cikti[-800:]}"
 
 
 def test_sozlesme_bicimi():

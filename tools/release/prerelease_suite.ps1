@@ -1,15 +1,16 @@
 ﻿# =============================================================================
-# PEMF — YAYIN ÖNCESİ ZORUNLU TAM SÜİT (Y30 · D4.10 · B-10.3)
+# PEMF — YAYIN ÖNCESİ ZORUNLU YEREL SÜİT (Y30 · D4.10 · Y877)
 # -----------------------------------------------------------------------------
-# Sahip kararı Y30 (2026-10-01): yayın öncesi zorunlu tam süit YAYIN BETİĞİNE BAĞLI zorunlu adımdır; süit geçmeden
-# betik ilerlemez. `publish_release.ps1` bu betiği ağa / kimlik bilgisine dokunmadan ÖNCE çağırır ve çıkış kodu
-# 0 değilse DURUR. (Ö.4-Y1: yayın durdurulmuştur — bu betik ve publish bugün koşturulmaz.)
+# Tam Python süiti GitHub'da koşar ve manifest onun yeşilini ister (Y877: tools/ci/ci_state.py ← make_manifest.py, release_ci_gate.ps1).
+# Bu betik yalnız BU bilgisayarın koşabildiği kümeyi koşar: paket, kurucu (NSIS / Inno), güvenlik duvarı, kimlik kasası testleri ve
+# GitHub'ın atladıkları (kurucu EXE, APK, base-deps.zip, sevk ağacı … isteyenler). Kümenin tek kaynağı: local_suite.py + local_suite.json.
+# Yayın betiğine BAĞLI zorunlu adımdır (Y30): `publish_release.ps1` ve `layered_release_prep.ps1` öteki kapılarla yan yana koşturur
+# (run_gates.ps1); çıkış kodu 0 değilse yayın DURUR.
 #
-# Neden ayrı ve ZORUNLU kipte: CI süiti varsayılan kipte koşardı; orada kardeş kaynak (assets\models
-# ağırlıkları, izlenmeyen test girdileri, frontend/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
-# "Yayın makinesi bayrağı ayarlar" güvencesinin hiçbir betikte karşılığı yoktu. Burada:
+# ZORUNLU kip: eksik eser atlamaya değil KIRMIZIYA döner.
 #   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tools/testkit/src/pemf_testkit/cross.py atlamayı BAŞARISIZLIĞA çevirir
 #   PEMF_GOLDEN_REQUIRED=1        → AI altın değer / CKD asgari girdi testleri atlanamaz
+#   PEMF_YAYIN_MAKINESI=1         → yalnız yayın makinesinde bulunan esere bağlı test (Y sınıfı) atlayamaz
 #   -rfEs                         → kırmızılar (FAILED/ERROR) ve kalan her atlama NEDENİYLE kısa özette listelenir
 #                                   (⚠️ 4A-4.1: `-r` varsayılan `fE`'nin YERİNE geçer — yalnız `-rs` kırmızıları özetten SİLERDİ)
 #
@@ -17,23 +18,15 @@
 #   pwsh -File tools\release\prerelease_suite.ps1
 # Denetim / sandbox kancaları (yayın makinesinde KULLANILMAZ):
 #   -PytestOnek  pytest'i çağıran önek (varsayılan: <Python> -m pytest), ör. bekçili koşucu
-#   -Hedef       test hedefi (varsayılan: boş = süitin TAMAMI, pyproject `testpaths` — C10)
-# Çıkış: pytest'in çıkış kodu (0 = geçti; ≠0 = YAYIN DURUR).
+#   -Hedef       test hedefi (varsayılan: boş = yerel kümenin TAMAMI)
+# Çıkış: pytest'in çıkış kodu (0 = geçti; ≠0 = YAYIN DURUR). Küme kurulamazsa pytest hiç koşmaz, çıkış 2.
+# Kapılar: tools/build/tests/test_prerelease_suite_Y30_D410.py · tools/build/tests/test_Y877_local_suite.py
 #
-# Y176 (S-YH.7 = S-4BI.9) YEŞİL-SÜİT DAMGASI — yalnız TAM kipte (kancasız: -PytestOnek YOK, -Hedef BOŞ):
-#   koşu BAŞINDA eski damga silinir (kırmızı / yarıda kesilen koşu eski damgayı bırakmaz), süit GEÇİNCE
-#   `<git-dizini>\pemf-y30-damga.json` yazılır (koşu başındaki HEAD · izlenen ağaç özeti `agac` (GI3 · GI2-C.1) · UTC zaman · kip TAM). `make_manifest.py` yayın
-#   dizinine (`assets\release`) yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister; tek istisna paket / sha değiştirmeyen
-#   ve rollout'u DÜŞÜREN "acil fren" çağrısıdır. Kancalı (denetim / sandbox) koşu damgaya DOKUNMAZ.
-#   Kapı: tools/build/tests/test_Y176_green_suite_stamp.py
-#
-# Y312 (sahip 20-11: "tam testlerde süreler kısalsın" · "xdist kur") PARALEL SÜİT — pytest-xdist KURULUYSA TAM kip süiti
-#   `-n <işçi> --dist loadgroup` ile koşar (seri ~1 sa 47 dk). İşçi = min(8, fiziksel çekirdek, ⌊RAM GB / 5⌋) — PX ölçümü (guii, 20-11):
-#   8 işçi gerçek model ağırlıklarıyla RAM'i %99,5'e çıkardı (tek işçi 4,6 GB); istem kuralı "RAM %80'i aşarsa 6 işçi" → işçi başına
-#   ~5 GB bütçe (31 GB → 6 işçi). Bir dosyanın testleri AYNI işçide
-#   kendi sırasıyla (tools/testkit/src/pemf_testkit/xdist_group.py), `xdist_group("seri")` işaretliler tek işçide. İşçi sayısı süiti DARALTMAZ: TAM kip,
-#   Y176 damgası ve "kanca yok" kuralı AYNEN. xdist YOKSA süit SERİ koşar + UYARI satırı (yayın DURMAZ).
-#   -Isci 0  → elle SERİ (paralelde ortam sorunu çıkarsa geri dönüş; yine TAM kip) · -Isci <n> → n işçi.
+# Y312 PARALEL: pytest-xdist KURULUYSA küme `-n <işçi> --dist loadgroup` ile koşar. İşçi = min(8, fiziksel çekirdek, ⌊RAM GB / 5⌋) —
+#   PX ölçümü (20-11): 8 işçi RAM'i %99,5'e çıkardı → işçi başına ~5 GB bütçe (31 GB → 6 işçi). Bir dosyanın testleri AYNI işçide kendi
+#   sırasıyla (tools/testkit/src/pemf_testkit/xdist_group.py), `xdist_group("seri")` işaretliler tek işçide. İşçi sayısı kümeyi
+#   DARALTMAZ. xdist YOKSA küme SERİ koşar + UYARI satırı (yayın DURMAZ).
+#   -Isci 0  → elle SERİ (paralelde ortam sorunu çıkarsa geri dönüş) · -Isci <n> → n işçi.
 #   Kancalı (denetim) kip SERİ kalır: denetim koşucusunun bekçisi kendi sürecinde kurulur, xdist işçisine GEÇMEZ.
 #   Kapı: tools/build/tests/test_prerelease_suite_parallel_Y312.py
 # =============================================================================
@@ -45,30 +38,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $kok = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-# Y176: TAM kip = kanca yok. `layered_release_prep.ps1` -Hedef'i HER ZAMAN geçirir → Hedef değerine bakılır, bağlı olup olmadığına değil.
-$tamKip = (-not $PSBoundParameters.ContainsKey('PytestOnek')) -and (-not $Hedef)
-function Get-Y30DamgaYolu([string]$Kok) {
-  try { $gd = (& git -C $Kok rev-parse --absolute-git-dir 2>$null) } catch { return $null }
-  if ($LASTEXITCODE -ne 0 -or -not $gd) { return $null }
-  return (Join-Path ([string]$gd).Trim() 'pemf-y30-damga.json')
-}
-function Get-Y30Head([string]$Kok) {
-  try { $h = (& git -C $Kok rev-parse HEAD 2>$null) } catch { return $null }
-  if ($LASTEXITCODE -ne 0 -or -not $h) { return $null }
-  return ([string]$h).Trim()
-}
-# GI3 · GI2-C.1: izlenen calisma agaci ozeti = sha256(`git diff HEAD --binary`) - make_manifest._agac_ozeti ile AYNI bayt dizisi
-# (`--output` dosyaya yazar; PowerShell boru hatti baytlari metne cevirirdi). Okunamazsa $null -> damga YAZILMAZ.
-function Get-Y30Agac([string]$Kok) {
-  $tmp = [IO.Path]::GetTempFileName()
-  try {
-    try { & git -C $Kok diff HEAD --binary --no-color --no-ext-diff "--output=$tmp" 2>$null } catch { return $null }
-    if ($LASTEXITCODE -ne 0) { return $null }
-    return (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLowerInvariant()
-  } finally {
-    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-  }
-}
 # `pwsh -File … -PytestOnek "a,-m,pytest"` dizi sözdizimini çözmez, TEK dize verir → virgülden böl.
 if ($PytestOnek.Count -eq 1 -and $PytestOnek[0] -like '*,*') { $PytestOnek = @($PytestOnek[0] -split ',') }
 if (-not $PytestOnek -or $PytestOnek.Count -eq 0) {
@@ -130,30 +99,21 @@ if (-not $env:PEMF_TAURI_NSIS_DIZINI) {
   if (Test-Path -LiteralPath $nsisSablon) { $env:PEMF_TAURI_NSIS_DIZINI = $nsisSablon }
 }
 
-# Y176: TAM kipte eski damga koşu BAŞINDA silinir; silinemezse süit KOŞMAZ (bayat damga bir kırmızı koşudan sağ çıkmasın).
-$damgaYolu = $null
-$basHead = $null
-$basAgac = $null
-if ($tamKip) {
-  $damgaYolu = Get-Y30DamgaYolu $kok
-  $basHead = Get-Y30Head $kok
-  $basAgac = Get-Y30Agac $kok
-  if ($damgaYolu -and (Test-Path -LiteralPath $damgaYolu)) {
-    Remove-Item -LiteralPath $damgaYolu -Force
-    if (Test-Path -LiteralPath $damgaYolu) {
-      Write-Host "[YAYIN-ONCESI] eski Y30 damgasi SILINEMEDI: $damgaYolu - DURDU (Y176)."
-      exit 1
-    }
-  }
-}
-
 $komut = $PytestOnek[0]
 $argumanlar = @()
 if ($PytestOnek.Count -gt 1) { $argumanlar += $PytestOnek[1..($PytestOnek.Count - 1)] }
-if ($Hedef) { $argumanlar += $Hedef }   # boş: pytest depo kökünde pyproject `testpaths`i koşar (aşağıda Push-Location $kok)
+if ($Hedef) { $testler = @($Hedef) }
+else {
+  # Y877: yerel küme (ASCII, satır başına bir pytest hedefi). Kurulamazsa DUR: hedefsiz pytest bütün süiti koşardı, boş liste hiçbirini.
+  $testler = @(& $komut (Join-Path $PSScriptRoot 'local_suite.py') | Where-Object { $_ })
+  if ($LASTEXITCODE -ne 0 -or $testler.Count -eq 0) {
+    Write-Host "[YAYIN-ONCESI] yerel kume KURULAMADI (neden yukarida) - YAYIN DURDU (Y877)."
+    exit 2
+  }
+}
 $argumanlar += @('-q', '-rfEs', '-p', 'no:cacheprovider') + $paralel
 
-Write-Host "[YAYIN-ONCESI] tam suit (ZORUNLU=1, GOLDEN_REQUIRED=1): $komut $($argumanlar -join ' ')"
+Write-Host "[YAYIN-ONCESI] yerel suit (ZORUNLU=1, GOLDEN_REQUIRED=1), $($testler.Count) hedef: $komut $($argumanlar -join ' ')"
 # ⚠️ PSModulePath (ölçüldü, 4-A ZORUNLU koşusu 2026-10-10): pwsh 7 kendi modül dizinlerini süreç PSModulePath'ine ekler;
 # pytest'in açtığı powershell.exe (5.1) bunu MİRAS alır, Microsoft.PowerShell.Security'nin 7 sürümünü yükleyemez ve
 # "Get-Acl ... module could not be loaded" ile düşer → 9 ACL testi YALANCI KIRMIZI, Y30 her yayını durdururdu. (pwsh
@@ -168,7 +128,7 @@ $psModulYolu = $env:PSModulePath
 $env:PSModulePath = ''
 Push-Location -LiteralPath $kok
 try {
-  & $komut @argumanlar
+  & $komut @argumanlar @testler
   $rc = $LASTEXITCODE
 } finally {
   # Önceden YOKSA yine YOK bırak ('' kalmasın — SetEnvironmentVariable($null) değişkeni silmez, "" bırakır).
@@ -178,26 +138,8 @@ try {
 }
 if ($null -eq $rc) { $rc = 1 }
 if ($rc -ne 0) {
-  Write-Host "[YAYIN-ONCESI] TAM SUIT GECMEDI (cikis=$rc) - YAYIN DURDU (Y30). Kirmizilari (FAILED/ERROR) ve atlama nedenlerini (SKIPPED) kisa ozette okuyun."
+  Write-Host "[YAYIN-ONCESI] YEREL SUIT GECMEDI (cikis=$rc) - YAYIN DURDU (Y30). Kirmizilari (FAILED/ERROR) ve atlama nedenlerini (SKIPPED) kisa ozette okuyun."
   exit $rc
 }
-# Y176: yalnız TAM kipte ve süit GEÇTİYSE damga yazılır — koşu başındaki HEAD için (süit sırasında HEAD değiştiyse YAZILMAZ).
-if ($tamKip) {
-  $sonHead = Get-Y30Head $kok
-  $sonAgac = Get-Y30Agac $kok
-  if (-not $damgaYolu -or -not $basHead -or -not $basAgac) {
-    Write-Host "[YAYIN-ONCESI] UYARI: git dizini / HEAD / calisma agaci okunamadi - Y30 damgasi YAZILMADI; make_manifest yayin dizinine YAZMAZ (Y176)."
-  } elseif ($sonHead -ne $basHead) {
-    Write-Host "[YAYIN-ONCESI] UYARI: suit sirasinda HEAD degisti ($basHead -> $sonHead) - Y30 damgasi YAZILMADI (Y176)."
-  } elseif ($sonAgac -ne $basAgac) {
-    Write-Host "[YAYIN-ONCESI] UYARI: suit sirasinda izlenen calisma agaci degisti (git diff HEAD) - Y30 damgasi YAZILMADI (GI3 / GI2-C.1)."
-  } else {
-    $damga = [ordered]@{ head = $basHead; agac = $basAgac; zaman = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); kip = 'TAM'; betik = 'tools/release/prerelease_suite.ps1' }
-    $gecici = "$damgaYolu.tmp"
-    [IO.File]::WriteAllText($gecici, ($damga | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
-    Move-Item -LiteralPath $gecici -Destination $damgaYolu -Force
-    Write-Host "[YAYIN-ONCESI] Y30 damgasi yazildi: HEAD=$basHead (24 sa gecerli; make_manifest yayin dizinine yazarken ister - Y176)."
-  }
-}
-Write-Host "[YAYIN-ONCESI] tam suit GECTI (ZORUNLU kip)."
+Write-Host "[YAYIN-ONCESI] yerel suit GECTI (ZORUNLU kip)."
 exit 0

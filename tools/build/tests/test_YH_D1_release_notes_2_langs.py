@@ -232,6 +232,7 @@ def test_KRITIK_NotesEn_TEK_BASINA_suitten_ve_kimlikten_ONCE_durur(tmp_path):
     (d / "tools" / "release").mkdir(parents=True)
     (d / "bos_path").mkdir()
     shutil.copy2(BETIK, d / "tools" / "release" / "publish_release.ps1")
+    shutil.copy2(BETIK.with_name("run_gates.ps1"), d / "tools" / "release" / "run_gates.ps1")
     kayit = d / "kayit.txt"
     kayit.write_text("", encoding="utf-8")
     (d / "tools" / "release" / "prerelease_suite.ps1").write_bytes(

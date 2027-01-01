@@ -21,6 +21,7 @@ import pytest
 from pemf_testkit import kok
 from pemf_testkit.shared.MT2c_release_mutation_gate import _degerlendir, _git, _taban, depo, mk
 from pemf_testkit.shared.prerelease_suite_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
+from pemf_testkit.shared.release_chain import kapi_dusunce_manifest_yazilmaz, katmanli
 
 KOK = kok()
 DORT_BASLIK = {
@@ -175,30 +176,17 @@ def test_KRITIK_gercek_taban_GECERLI_dort_baslik_ve_YALNIZ_YUKARI():
 # ── 3) yayın betiklerine bağlantı ───────────────────────────────────────────
 
 
-@pytest.mark.parametrize(
-    "betik,sonraki",
-    [
-        ("publish_release.ps1", "| git credential fill"),
-        ("layered_release_prep.ps1", r"(Join-Path $kok 'tools\release\make_manifest.py')"),
-    ],
-)
-def test_KRITIK_yayin_betikleri_CI_SONRA_MUTASYON_kapisi_kimlik_manifest_ONCE(betik, sonraki):
-    t = (BETIKLER / betik).read_text(encoding="utf-8-sig")
-    i_y30 = t.index("& (Join-Path $PSScriptRoot 'prerelease_suite.ps1')")
-    i_ci = t.index("& (Join-Path $PSScriptRoot 'release_ci_gate.ps1')")
-    i_mt, i_son = t.index("& (Join-Path $PSScriptRoot 'release_mutation.ps1')"), t.index(sonraki)
-    assert i_y30 < i_ci < i_mt < i_son, (betik, i_y30, i_ci, i_mt, i_son)
-    blok = t[i_mt : i_mt + 300]
-    assert "if ($LASTEXITCODE -ne 0) { throw" in blok and "(MT2 c)" in blok, (
-        f"{betik}: mutasyon kapısı yayını DURDURMUYOR"
-    )
+def test_KRITIK_katmanli_yayin_MUTASYON_kapisi_DUSERSE_manifest_YAZILMAZ(tmp_path):
+    """Kapılar yan yana koşar (Y877) → ölçü metindeki sıra değil davranış: kapı düşerse manifest adımı hiç koşmaz."""
+    gecer = kapi_dusunce_manifest_yazilmaz(tmp_path, "mutasyon")
+    assert gecer.argumanlar["mutasyon"] == ["-Python", sys.executable], "yayın betiği -Sonuc / -Simdi VEREMEZ"
 
 
-def test_KRITIK_katmanli_DENETIM_KANCASINDA_atlanir_ve_DAMGALANIR():
-    t = (BETIKLER / "layered_release_prep.ps1").read_text(encoding="utf-8-sig")
-    i_mt = t.index("& (Join-Path $PSScriptRoot 'release_mutation.ps1')")
-    onu = t[t.rindex("if ($kancaVar) {", 0, i_mt) : i_mt]
-    assert "MUTASYON KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ" in onu and "} else {" in onu, onu
+def test_KRITIK_katmanli_DENETIM_KANCASINDA_atlanir_ve_DAMGALANIR(tmp_path):
+    r = katmanli(tmp_path, ek=("-Hedef", "tests"), env={"PEMF_Y30_DENETIM_KANCASI": "1"})
+    assert r.rc == 0 and list(r.argumanlar) == ["yerel_suit"], (r.argumanlar, r.cikti[-800:])
+    for ad in ("CI", "MUTASYON", "KART", "PAKET YOL TABANI", "CEVRIMDISI PAKET"):
+        assert f"{ad} KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ" in r.cikti, r.cikti[-1500:]
 
 
 def test_KRITIK_yayin_mutasyon_kapisi_ASCII_ve_PS51_kurali():
@@ -242,14 +230,10 @@ def test_KRITIK_yayin_mutasyon_kapisi_GERCEK_pwsh_dusukte_1_tabandayken_0(tmp_pa
 
 def test_KRITIK_publish_MUTASYON_KIRMIZIYKEN_kimlik_ve_aga_DOKUNMADAN_durur(tmp_path):
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=0, ci_rc=0, mt_rc=1)
-    assert kayit == ["SUIT", "CI", "MT"], (
-        f"mutasyon kırmızıyken publish ilerledi ya da sıra bozuk: {kayit}\n{cikti[-800:]}"
-    )
+    assert kayit == ["CI", "MT", "SUIT"], f"mutasyon kırmızıyken publish ilerledi: {kayit}\n{cikti[-800:]}"
     assert rc == 9 and "MT2 c" in cikti and "PUBLISH-BITTI" not in cikti, f"rc={rc}\n{cikti[-800:]}"
 
 
 def test_KARSIT_publish_MUTASYON_YESILKEN_kimlik_adimina_gecer(tmp_path):
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=0, ci_rc=0, mt_rc=0)
-    assert kayit[:3] == ["SUIT", "CI", "MT"] and any(s.startswith("GIT credential") for s in kayit[3:]), (
-        f"{kayit}\n{cikti[-800:]}"
-    )
+    assert kayit == [*["CI", "MT", "SUIT"], "GIT credential fill .CI.MT.SUIT"], f"{kayit}\n{cikti[-800:]}"

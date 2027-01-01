@@ -24,9 +24,10 @@
  ],
  "tam_kip_isareti": {"ad": "backend (windows-latest)", "eser": "ci-kip-tam", "aciklama": "CH2 · S-CH1.1 (istem 99): bu işin İŞ AKIŞINDAKİ bütün gerekli işlerin (backend, sır taraması, launcher, firmware) yeşili yalnız koşusunda bu eser bulunan (TAM süit koşmuş) check-run'dan kabul edilir — hızlı / hedefli yeşil (alan değişmediyse ağır adımlar atlanır) tam koşunun yerine geçmez (tools/ci/ci_state.py tam_kip_isleri / tam_kip_suz)"},
  "yayindaki_uc": {"surum": "2.4.5", "sha": "65ed02781d4a6ee7416d01fe682026c5e56964c7", "aciklama": "yayındaki sürümün commit'i; dalın kendisine itmede fark kapsamı buradan ölçülür (tools/ci/diff_cov.py). HER YAYINDAN SONRA güncellenir; eskirse fark büyür (güvenli yön). Kapı: tools/ci/tests/test_CT1f_diff_cov_gate.py"},
+ "yayin_kimligi": {"yollar": ["assets/release/manifest.json", "docs/CHANGELOG.md"], "aciklama": "Y877: paketler derlendikten sonra değişen, ürün kodu TAŞIMAYAN dosyalar (manifest; CHANGELOG'daki paket kimliği satırı). Yayın kapısı HEAD'in farkı yalnız bunlar olan atasındaki yeşil TAM koşuyu kabul eder (tools/ci/ci_state.py aday_uclar). Listeye ürün, test, betik ya da iş akışı dosyası GİREMEZ. Kapı: tools/ci/tests/test_Y877_release_asks_github_full_run.py"},
  "gece": {"is_akisi": "gece-tam-suit", "dosya": "nightly.yml"},
  "on_denetim": [
-  "uç commit GitHub'da (origin) var ve gerekli işlerin HEPSİ yeşil (tools/ci/ci_state.py)",
+  "aday uç (HEAD ya da farkı yalnız yayin_kimligi olan atası) GitHub'da (origin) var, ağaç temiz ve gerekli işlerin HEPSİ TAM koşuda yeşil (tools/ci/ci_state.py)",
   "yol süzgeçli iş (frontend-ci / site-ci) uçta koştuysa yeşil; koşmadıysa daldaki son koşusu yeşil ve alanı o koşudan beri aynı (GI3 · GB-C3)",
   "gece tam koşusu son durumu (kırmızıysa UYARI — yayını durdurmaz)",
   "kart tutarlılığı (istem 64 OF1 f · Y322 / Y80 / Y321): kuralın yayınlanan istemci için istediği en düşük kart sürümü ≤ firmware.stm32 sürümü · girdi pin + sha256 + ikilinin banner dizesi · base-deps paketteki yakıcıyı (tools/stm32prog) taşır (tools/release/board_consistency_gate.py ← layered_release_prep.ps1)",

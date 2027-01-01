@@ -367,8 +367,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # ⚠️ Y30 / D4.10 (B-10.3): `-rs` her ATLAMAYI nedeniyle listeler — CI varsayılan kipte koşar ve kardeş kaynak
-      # yoksa ≥193 test atlanır; nedenler görünmeden "yeşil" okunuyordu. Yayın öncesi ZORUNLU kip ayrı betikte:
-      # tools/release/prerelease_suite.ps1 (publish_release.ps1'in zorunlu adımı).
+      # yoksa ≥193 test atlanır; nedenler görünmeden "yeşil" okunuyordu. Burada atlanıp yalnız yayın
+      # makinesinde koşabilenler: tools/release/prerelease_suite.ps1 (Y877; yayın betiklerinin zorunlu adımı).
       # ⚠️ 4A-4.1 (4-A incelemesi): `-r<harfler>` pytest'in varsayılanı `fE`'nin YERİNE geçer — `-rs` tek başına kısa özetteki
       # FAILED/ERROR satırlarını siliyordu. `-rfEs`: kırmızılar ve atlama nedenleri birlikte.
       # ⚠️ Y312 · YGH (sahip 20-11 "CI paraleli de zincire"): adım PARALEL — `-n auto --dist loadgroup`. `loadgroup` ŞART:

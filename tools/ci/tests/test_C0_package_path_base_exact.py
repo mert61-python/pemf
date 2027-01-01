@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.shared.release_chain import kapi_dusunce_manifest_yazilmaz
 
 KOK = kok()
 ARAC = KOK / "tools" / "ci" / "package_path_base.py"
@@ -91,14 +92,9 @@ def test_KRITIK_taban_DOLU_ve_katmanlar_APP_SINIRIYLA_tutarli(pyt, taban):
     assert not sirli, f"sır taşıyan dosya tabanda (Y38 / P0 / P1): {sirli}"
 
 
-def test_KRITIK_yayin_betigi_kapiyi_MANIFESTTEN_ONCE_kosar_ve_LISTEDE():
-    betik = (KOK / "tools" / "release" / "layered_release_prep.ps1").read_text(encoding="utf-8-sig")
-    i_kart = betik.index("board_consistency_gate.py')")
-    i_kapi = betik.index("'tools\\ci\\package_path_base.py') denetle --paket-dizini $kartPaket")
-    i_man = betik.index("& $Python (Join-Path $kok 'tools\\release\\make_manifest.py')")
-    assert i_kart < i_kapi < i_man
-    blok = betik[i_kapi:i_man]
-    assert 'if ($LASTEXITCODE -ne 0) { throw "Paket yol tabani BIREBIR degil' in blok
+def test_KRITIK_yayin_betigi_kapiyi_MANIFESTTEN_ONCE_kosar_ve_LISTEDE(tmp_path):
+    r = kapi_dusunce_manifest_yazilmaz(tmp_path, "paket_yolu")
+    assert r.argumanlar["paket_yolu"] == ["denetle", "--paket-dizini", str(r.kok / "assets" / "release")], r.argumanlar
     soz = json.loads((KOK / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))
     assert any("paket yol tabanı" in s and "package_path_base.py" in s for s in soz["on_denetim"])
 

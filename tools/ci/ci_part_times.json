@@ -401,7 +401,7 @@
   "backend/server/tests/test_Te_system_status_internet_unknown_esp_disabled.py": 0.1,
   "backend/server/tests/test_WAL_delete_switch_alert_OA22b.py": 0.2,
   "backend/server/tests/test_Y113_rig_leaves_no_ACL_residue_OB2B24.py": 10.1,
-  "tools/build/tests/test_Y176_green_suite_stamp.py": 19.3,
+  "tools/build/tests/test_Y877_manifest_needs_github_full_run.py": 19.3,
   "tools/build/tests/test_Y177_spec_api_set_dll_excluded.py": 0.1,
   "backend/server/tests/test_Y200_old_root_mark_SON.py": 15.9,
   "backend/server/tests/test_Y203_broker_shared_conf_d_ignores_foreign_part.py": 0.2,

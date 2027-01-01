@@ -22,6 +22,7 @@ import pytest
 
 from pemf_testkit import kok
 from pemf_testkit.shared.OF1f_board_consistency_gate_Y322 import _kos, _stlink_listesi_DOGRULANMAMIS, paket
+from pemf_testkit.shared.release_chain import kapi_dusunce_manifest_yazilmaz, katmanli
 
 KOK = kok()
 import board_consistency_gate as kk  # noqa: E402
@@ -258,16 +259,17 @@ def test_KRITIK_OF1f_kapi_URUNUN_uyum_adresiyle_AYNI_pini_konusur():
     )
 
 
-def test_KRITIK_OF1f_yayin_betigi_KAPIYI_CT2_den_SONRA_manifestten_ONCE_kosar_ve_LISTEDE():
-    betik = (KOK / "tools" / "release" / "layered_release_prep.ps1").read_text(encoding="utf-8-sig")
-    i_ci = betik.index("release_ci_gate.ps1')")
-    i_kart = betik.index("board_consistency_gate.py')")
-    i_man = betik.index("tools\\release\\make_manifest.py')")
-    assert i_ci < i_kart < i_man, "kart kapısı CT2 CI kapısından SONRA ve manifest yazılmadan ÖNCE koşmalı"
-    assert "--istemci $kartSurum" in betik and "$ManifestArgs[$i] -eq '--version'" in betik, (
-        "sürüm ManifestArgs'tan geçmiyor"
-    )
-    assert "throw \"Kart tutarlilik kapisi GECMEDI" in betik
+@pytest.mark.parametrize("dizin", ["assets/release", "mutlak"])
+def test_KRITIK_OF1f_yayin_betigi_KAPIYI_manifestten_ONCE_kosar_surum_ve_dizin_GECER_ve_LISTEDE(tmp_path, dizin):
+    """Kapı düşerse betik DURUR, geçerse sürer. Argüman: `--istemci <ManifestArgs --version>` + `--paket-dizini <--dir>` (göreli dizin
+    depo köküne bağlanır)."""
+    if dizin == "mutlak":
+        dizin = str(tmp_path / "bosluklu dizin")
+        r = katmanli(tmp_path, manifest_args=f"--dir,{dizin},--version,9.9.9")
+    else:
+        r = kapi_dusunce_manifest_yazilmaz(tmp_path, "kart")
+        dizin = str(r.kok / "assets" / "release")
+    assert r.argumanlar["kart"] == ["--istemci", "9.9.9", "--paket-dizini", dizin], r.argumanlar
     soz = json.loads((KOK / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))
     satir = next(s for s in soz["on_denetim"] if "kart" in s)
     assert "istem 64 OF1" in satir and "board_consistency_gate.py" in satir and "kurulmadı" not in satir, satir
@@ -299,49 +301,3 @@ def test_KRITIK_OF1f_istemciye_uyan_BIRDEN_COK_kuralda_EN_YUKSEK_kart_alt_siniri
     assert rc == 1 and any("kart ≥ 2.7" in b for b in bulgu), bulgu
     rc, bulgu, bilgi = _kos(paket, istemci="1.9.55")  # yalnız eski kural uyar → ≥ 2.4 → geçer
     assert rc == 0 and any("kart ≥ 2.4" in b for b in bilgi), (bulgu, bilgi)
-
-
-@pytest.mark.parametrize("cikis", [0, 1])
-def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GECER(tmp_path, cikis):
-    r"""DAVRANIŞ: betiğin GERÇEK 0c bloğu (metinden kesilir) pwsh'ta koşar; `board_consistency_gate.py` yerine aynı dizinde KAYITÇI sahte
-    (argv'yi yazar, `cikis` ile döner). 1 → betik `throw` ile DURUR; 0 → sürer. Argüman: `--istemci <ManifestArgs --version>` +
-    `--paket-dizini <kök>\<--dir>` (göreli dizin köke bağlanır)."""
-    import subprocess
-
-    from pemf_testkit.shared.prerelease_suite_Y30_D410 import _pwsh_gerekli
-
-    pwsh = _pwsh_gerekli()
-    betik = (KOK / "tools" / "release" / "layered_release_prep.ps1").read_text(encoding="utf-8-sig")
-    # C0 (istem 91): 0c'den sonra 0d (paket yol tabanı) geldi → blok bir SONRAKİ adım başlığında biter (yalnız 0c).
-    bas = betik.index("# --- 0c)")
-    blok = betik[bas : betik.index("# --- ", bas + 1)]
-    assert "board_consistency_gate.py" in blok and "package_path_base" not in blok
-    (tmp_path / "board_consistency_gate.py").write_text(
-        "import json, sys\nopen(sys.argv[0] + '.argv', 'w', encoding='utf-8').write(json.dumps(sys.argv[1:]))\n"
-        f"sys.exit({cikis})\n",
-        encoding="utf-8",
-    )
-    kok = tmp_path / "kok"
-    kok.mkdir()
-    surucu = (
-        "$ErrorActionPreference = 'Stop'\n"
-        f"$Python = '{sys.executable}'\n$kok = '{kok}'\n$kancaVar = $false\n"
-        "$ManifestArgs = @('--dir', 'assets/release', '--version', '9.9.9', '--tag', 'client-app-v9.9.9')\n"
-        + blok
-        + "\nWrite-Host 'BLOK-SONRASI'\n"
-    )
-    (tmp_path / "blok.ps1").write_text(surucu, encoding="utf-8-sig")
-    r = subprocess.run(
-        [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(tmp_path / "blok.ps1")],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
-    )  # fmt: skip
-    argv = json.loads((tmp_path / "board_consistency_gate.py.argv").read_text(encoding="utf-8"))
-    assert argv == ["--istemci", "9.9.9", "--paket-dizini", str(kok / "assets" / "release")], argv
-    if cikis:
-        assert (
-            r.returncode != 0
-            and "Kart tutarlilik kapisi GECMEDI" in (r.stdout + r.stderr)
-            and "BLOK-SONRASI" not in r.stdout
-        ), r.stdout[-800:] + r.stderr[-800:]
-    else:
-        assert r.returncode == 0 and "BLOK-SONRASI" in r.stdout, r.stdout[-800:] + r.stderr[-800:]

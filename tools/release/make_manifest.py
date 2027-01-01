@@ -24,9 +24,7 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 import sys
-import time
 import zipfile
 from pathlib import Path
 
@@ -102,21 +100,23 @@ APP_ASGARI_YAPI = {
 }
 
 
-# ── Y176 (S-YH.7 = S-4BI.9): YAYIN DİZİNİNE YAZIM YEŞİL-SÜİT DAMGASI İSTER ─────────────────────────────────────────
-# Bu betik yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu → Y30 (yayın öncesi ZORUNLU tam süit) atlanırdı
-# (docs/BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `tools/release/prerelease_suite.ps1`'in TAM kipte (kancasız) geçince
-# git dizinine yazdığı damgayı ister: AYNI HEAD · ≤ 24 sa · kip TAM. TEK İSTİSNA — ACİL FREN: paket kimliği (url / sha256 / size /
-# sürüm / etiket …) ÖNCEKİ manifestle AYNI ve yalnız `--rollout` / `--launcher-rollout` DÜŞÜRÜLÜYORSA damgasız yazılır ve bu yüksek
-# sesle günlüğe yazılır (bozuk bir yayını durdurmak ~1,5 sa süit beklemez — docs/BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici
-# dizine yazar → etkilenmez. Kapı: tools/build/tests/test_Y176_green_suite_stamp.py
+# ── Y877 (Y176'nın yerine): YAYIN DİZİNİNE YAZIM GITHUB'IN YEŞİL TAM KOŞUSUNU İSTER ────────────────────────────────
+# Tam Python testi yalnız GitHub'da koşar. Yayın dizinine (`assets/release`) yazmadan önce `tools/ci/ci_state.py` → `aday_sor` sorulur:
+# çalışma ağacı temiz · aday uç HEAD ya da farkı YALNIZ yayın kimliği (`ci_contract.json` → `yayin_kimligi`) olan atası · o uçta
+# TAM kipte koşan gerekli işlerin hepsi yeşil. Ağ / yanıt yok, koşu sürüyor, kırmızı, tam değil, başka uç → manifest YAZILMAZ; atlama
+# bayrağı ya da ortam değişkeni YOK. TEK İSTİSNA — ACİL FREN: paket kimliği (url / sha256 / size / sürüm / etiket …) ÖNCEKİ
+# manifestle AYNI ve yalnız `--rollout` / `--launcher-rollout` DÜŞÜRÜLÜYORSA sorulmadan yazılır ve bu yüksek sesle günlüğe yazılır
+# (bozuk bir yayını durdurmak ağı ve koşuyu beklemez — docs/BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici dizine yazar →
+# etkilenmez. Kapılar: tools/build/tests/test_Y877_manifest_needs_github_full_run.py · tools/ci/tests/test_Y877_release_asks_github_full_run.py
 KOK_DIZINI = Path(__file__).resolve().parents[2]
 YAYIN_DIZINI = KOK_DIZINI / "assets" / "release"
 # 18K K4 · D3.43 · Y38: paket sır taraması tek kaynaktan (make_base_zip / Inno ile AYNI kural); gömülü Python (._pth) yolu kendisi eklemez.
 sys.path.insert(0, str(KOK_DIZINI / "tools" / "build"))
 import package_secrets  # noqa: E402
 
-DAMGA_ADI = "pemf-y30-damga.json"
-DAMGA_AZAMI_SN = 24 * 3600
+sys.path.insert(0, str(KOK_DIZINI / "tools" / "ci"))
+import ci_state  # noqa: E402
+
 #: Paket kimliği: bu adlı yaprakların (yol + değer) kümesi değişmiyorsa yayın YENİ bir yazılım taşımıyordur. Açıklama alanları
 #: (`_…`, `notes`) ve `rollout` kimliğe GİRMEZ.
 _KIMLIK_ANAHTARLARI = frozenset(
@@ -145,71 +145,6 @@ def yayin_dizinine_mi(yol: Path, yayin: Path | None = None) -> bool:
         return False
 
 
-def _git_bilgisi(kok: Path) -> tuple[Path, str] | None:
-    """(git dizini, HEAD) — okunamazsa None (fail-closed: damga doğrulanamaz)."""
-    try:
-        gd = subprocess.run(
-            ["git", "-C", str(kok), "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, timeout=30
-        )
-        hd = subprocess.run(["git", "-C", str(kok), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if gd.returncode or hd.returncode or not gd.stdout.strip() or not hd.stdout.strip():
-        return None
-    return Path(gd.stdout.strip()), hd.stdout.strip()
-
-
-def _agac_ozeti(kok: Path) -> str | None:
-    """GI3 · GI2-C.1: İZLENEN dosyalardaki commit'lenmemiş farkın sha256'sı (`git diff HEAD --binary`; temiz ağaç = boş farkın özeti).
-    `prerelease_suite.ps1` süit BAŞINDA aynı bayt dizisini (`--output`) özetleyip damgaya `agac` yazar. Okunamazsa None (fail-closed).
-    İzlenmeyen dosyalar (derleme çıktısı) özete girmez."""
-    try:
-        r = subprocess.run(
-            ["git", "-C", str(kok), "diff", "HEAD", "--binary", "--no-color", "--no-ext-diff"],
-            capture_output=True,
-            timeout=120,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return None if r.returncode else hashlib.sha256(r.stdout).hexdigest()
-
-
-def damga_hatasi(kok: Path, simdi: float, git_bilgisi=None, git_agaci=None) -> str | None:
-    """Y30 yeşil-süit damgası geçerli mi — geçerliyse None, değilse NEDEN (eylem söyleyen ileti çağıranda)."""
-    bilgi = (git_bilgisi or _git_bilgisi)(kok)
-    if bilgi is None:
-        return "git dizini / HEAD okunamadi"
-    gitdir, head = bilgi
-    yol = Path(gitdir) / DAMGA_ADI
-    try:
-        d = json.loads(yol.read_text(encoding="utf-8-sig"))
-    except FileNotFoundError:
-        return f"damga YOK ({yol})"
-    except (OSError, ValueError):
-        return f"damga okunamadi / bozuk ({yol})"
-    if not isinstance(d, dict):
-        return "damga bicimi bozuk"
-    if d.get("kip") != "TAM":
-        return f"damga kipi TAM degil ({d.get('kip')!r})"
-    if d.get("head") != head:
-        return f"damga baska bir HEAD icin ({str(d.get('head'))[:12]} != {head[:12]})"
-    z = d.get("zaman")
-    if isinstance(z, bool) or not isinstance(z, (int, float)):
-        return "damga zamani yok / bozuk"
-    yas = simdi - z
-    if yas < -300:
-        return "damga zamani GELECEKTE (saat?)"
-    if yas > DAMGA_AZAMI_SN:
-        return f"damga BAYAT ({int(yas // 3600)} sa > {DAMGA_AZAMI_SN // 3600} sa)"
-    # GI3 · GI2-C.1: süitten SONRA izlenen dosya değiştiyse paket test edilmemiş kodla derlenmiş olabilir (eskiden yalnız HEAD bakılıyordu).
-    agac = (git_agaci or _agac_ozeti)(kok)
-    if agac is None:
-        return "calisma agaci farki okunamadi (git diff HEAD)"
-    if d.get("agac") != agac:
-        return "calisma agaci (izlenen dosyalar) suitteki halinden FARKLI ya da damgada yok - degisikligi commit'leyip suiti yeniden kosun"
-    return None
-
-
 def _yapraklar(o, yol=()):
     if isinstance(o, dict):
         for k, v in o.items():
@@ -235,7 +170,7 @@ def _rolloutlar(m: dict) -> dict:
 
 
 def acil_fren_mi(manifest: dict, onceki: dict, rollout_verildi: bool) -> bool:
-    """Y176 istisnası: paket kimliği AYNI + her rollout ≤ önceki (yoksa 100) + en az biri DÜŞTÜ + rollout açıkça verildi."""
+    """Y877 kapısının tek istisnası: paket kimliği AYNI + her rollout ≤ önceki (yoksa 100) + en az biri DÜŞTÜ + rollout açıkça verildi."""
     if not rollout_verildi or not onceki:
         return False
     if paket_kimligi(manifest) != paket_kimligi(onceki):
@@ -360,6 +295,10 @@ def main() -> int:
         action="store_true",
         help="'launcher' blogu olmadan manifest yazmaya IZIN VER (varsayilan: HATA). Blok "
         "duserse sahadaki tum client'larin oto-guncellemesi sessizce olur.",
+    )
+    ap.add_argument(
+        "--dal",
+        help="adayin GitHub'daki dal adi (yerel dal adi farkliysa): yol suzgecli islerin son kosusu bu dalda aranir",
     )
     ap.add_argument(
         "--allow-missing-mobile",
@@ -917,28 +856,31 @@ def main() -> int:
     # (D4.32: buradaki "base.zip == base-app + base-deps" İÇERİK SAĞLAMASI kaldırıldı — Windows tek-parçası 1.9.48'den beri
     # yayınlanmaz ve manifeste girmez; eşitlik yalnız `make_base_zip.py --monolith` koşusunda doğrulanır.)
 
-    # Y176: yayın dizinine yazım Y30 yeşil-süit damgası ister (acil fren HARİÇ) — damga denetimi YAZMADAN ÖNCE.
+    # Y877: yayın dizinine yazım aday ucun GitHub'daki yeşil TAM koşusunu ister (acil fren HARİÇ) — YAZMADAN ÖNCE sorulur.
     if yayin_dizinine_mi(out_path):
         if acil_fren_mi(manifest, prev, args.rollout is not None or args.launcher_rollout is not None):
             print(
-                "[ACIL FREN] Y176 istisnasi: paket kimligi ONCEKI manifestle AYNI ve yalniz rollout DUSURULUYOR -> Y30 "
-                "yesil-suit damgasi ARANMADAN yaziliyor. Bu bir GERI CEKMEDIR; yeni paket yayinlamak icin tam suit sart.",
+                "[ACIL FREN] Y877 istisnasi: paket kimligi ONCEKI manifestle AYNI ve yalniz rollout DUSURULUYOR -> GitHub'in "
+                "tam kosusu SORULMADAN yaziliyor. Bu bir GERI CEKMEDIR; yeni paket yayinlamak icin yesil tam kosu sart.",
                 file=sys.stderr,
             )
         else:
-            _damga = damga_hatasi(KOK_DIZINI, time.time())
-            if _damga:
+            karar = ci_state.aday_sor(ci_state.sozlesme_oku(), dal=args.dal, kok=KOK_DIZINI)
+            if karar.cikis:
                 print(
-                    f"[HATA] Y30 yesil-suit damgasi gecersiz: {_damga} - yayin dizinine manifest YAZILMADI (Y176).",
+                    "[HATA] GitHub'in yesil TAM kosusu yok - yayin dizinine manifest YAZILMADI (Y877). Neden:",
                     file=sys.stderr,
                 )
+                for neden in karar.dur:
+                    print(f"  - {neden}", file=sys.stderr)
                 print(
-                    "  Cozum: `pwsh -File tools\\release\\prerelease_suite.ps1` (TAM kip, kancasiz) bu HEAD'de gecsin ya da\n"
-                    "  `pwsh -File tools\\release\\layered_release_prep.ps1 ...` kullanin (suiti kendisi kosar). Acil geri cekme icin\n"
-                    "  yalniz --rollout / --launcher-rollout DUSURUN (paketler ayni kalsin) - damga istenmez.",
+                    "  Cozum: degisiklikleri commit'leyip itin, `gh workflow run tests.yml --ref <dal> -f kip=tam` yesil bitince bu\n"
+                    "  komutu yineleyin. Dal adi GitHub'da farkliysa --dal <dal> verin. Acil geri cekme icin yalniz --rollout /\n"
+                    "  --launcher-rollout DUSURUN (paketler ayni kalsin) - GitHub sorulmaz.",
                     file=sys.stderr,
                 )
                 return 1
+            print(f"GitHub tam koşusu yeşil: aday uç {karar.uc} (Y877)")
 
     out_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

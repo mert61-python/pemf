@@ -369,12 +369,17 @@ Kurulu uygulamada denemek için çıktıyı **mirror**'la (robocopy /MIR):
 > **Sürüm numarası (Y370, 01-12):** her yayının TEK numarası olur; o yayında DEĞİŞEN bileşen (app / başlatıcı / telefon) bu numarayı alır, değişmeyen eski numarasında kalır (2.4.0'da üçü eşitlendi).
 
 ```powershell
-# 0) Y30 + manifest — TEK betik (4-A devri #4): ONCE yayin oncesi ZORUNLU tam suit; GECMEZSE manifest YAZILMAZ
-#    (atlama anahtari YOK). Sonra manifest'i URET (surum-basina etiketle): sha DEGISMEYEN paketlerin URL'si korunur ve
-#    "URL KORUNDU" satiriyla bildirilir → onlar YENIDEN YUKLENMEZ (eski etiketlerinde durur).
-#    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). make_manifest'i DOGRUDAN cagirmak Y30'u ATLAR.
-#    Y312: pytest-xdist kuruluysa (tools/python/pins/requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
-#    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: prerelease_suite.ps1 -Isci 0.
+# 0) Kapilar + manifest — TEK betik. Once kapilar YAN YANA kosar; biri bile GECMEZSE manifest YAZILMAZ (atlama anahtari YOK):
+#    yerel suit (yalniz bu bilgisayarin kosabildigi testler) · GitHub'in TAM kosusu (Y877) · mutasyon · lisans · cevrimdisi paket.
+#    Tam Python suiti burada KOSMAZ: aday ucun GitHub TAM kosusu (tests.yml, kip=tam) ve gerekli isler YESIL olmali. Aday uc =
+#    HEAD; HEAD'in farki yalniz manifest / CHANGELOG ise atasi (`tools/ci/ci_contract.json` `yayin_kimligi`). Yesil degilse betik
+#    ne yapilacagini yazar. TAM kosuyu elle baslatma: gh workflow run tests.yml --ref <dal> -f kip=tam
+#    Sonra manifest'i URET (surum-basina etiketle): sha DEGISMEYEN paketlerin URL'si korunur ve "URL KORUNDU" satiriyla
+#    bildirilir → onlar YENIDEN YUKLENMEZ (eski etiketlerinde durur). make_manifest.py dogrudan cagrilirsa da GitHub'i kendisi sorar.
+#    ⚠️ Calisma agaci TEMIZ olmali: CHANGELOG'a `buildId` satiri manifestten SONRA yazilir, ikisi AYNI commit'te atilir. Manifest
+#    yeniden uretilecekse once eldeki manifest farki commit'lenir ya da geri alinir.
+#    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). Aday dal baska adla itildiyse degere `--dal,<dal>` eklenir.
+#    Elle seri yerel suit: prerelease_suite.ps1 -Isci 0.
 pwsh -File tools\release\layered_release_prep.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 # 1) ONCE paketler → client-app-v<sürüm> ETIKETI  (siradan surumde YALNIZ base-app.zip degisir)
 #    ⚠️ 2. TUR DENETIMI [3.4] (2026-08-20): burasi eskiden SABIT client-app-v1.8.0 diyordu —
@@ -488,7 +493,7 @@ guii\
 ├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
 ├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
-├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
+├─ tools\release\              # manifest, yayın, yayın kapıları (yerel süit, GitHub, mutasyon), çevrimdışı paket
 ├─ tools\python\               # gömülü Python sürümü; lock\ = özetli kilitler (setup.ps1 kurar), pins\ = elle yazılan sürüm listeleri
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
