@@ -66,7 +66,8 @@ def test_KRITIK_Y809_kural_ve_imaj_APP_KATMANINDA_ve_spec_IKISINI_de_gomer():
         ("tools/build/make_base_zip.py", f"    '{KOK_YOLU}',"),
         ("launcher/core/tests/upgrade_drill.rs", f'    "{KOK_YOLU}",'),
     ):
-        assert satir in (KOK / yol).read_text(encoding="utf-8").splitlines(), yol
+        satirlar = [s.strip().replace("'", '"') for s in (KOK / yol).read_text(encoding="utf-8").splitlines()]
+        assert satir.strip().replace("'", '"') in satirlar, yol
     spec = (KOK / "tools/build/PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     kod = "\n".join(s.split("#", 1)[0] for s in spec.splitlines())
     gomulen = re.findall(r"datas\.append\(\(os\.path\.join\(kart_dizini, '([^']+)'\), (.+)\)\)", kod)

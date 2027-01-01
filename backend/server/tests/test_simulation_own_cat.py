@@ -26,6 +26,7 @@ from pemf_backend.common import subprocesses
 from pemf_backend.simulation import cat_runs, field_file, induced_field, own_cat
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 FOLDER = kok() / "frontend" / "dema-simulator" / "unit-fields"
 MESH = FOLDER / own_cat.MESH_FILE
@@ -90,8 +91,9 @@ def test_shape_outside_the_limits_is_refused(body):
 def test_app_filters_the_page_with_the_same_limits():
     """Sayfanın isteğini uygulama da süzer (`studioBridge.ts`): iki yanın sınırı aynıdır."""
     text = (kok() / "frontend" / "ui" / "src" / "services" / "studioBridge.ts").read_text("utf-8")
+    text = bicimsiz(text)
     limits = {
-        name: json.loads(re.search(rf"const {name} = (\[.*?\]) as const;", text)[1])
+        name: json.loads(re.search(rf"const{name}=(\[.*?\])asconst;", text)[1])
         for name in ("SCALE_LIMITS", "SHIFT_LIMITS")
     }
     assert limits == {

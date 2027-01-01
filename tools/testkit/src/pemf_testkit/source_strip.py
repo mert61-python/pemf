@@ -17,6 +17,13 @@ siliyordu → aynı satıra konan erken `return` kapıdan GİZLENİYORDU (ölç�
 from __future__ import annotations
 
 
+def bicimsiz(metin: str) -> str:
+    """Kaynağın biçimden bağımsız hâli: boşluk ve satır bölünmesi yok, tırnak tek tür, kapanan ayraçtan önceki virgül yok. Metin arayan kapı hem
+    aradığını hem kaynağı bundan geçirir; yoksa biçimleyici satırı başka yerden bölünce davranış aynıyken kırılır (Y847)."""
+    duz = "".join(metin.split()).replace("'", '"')
+    return duz.replace(",)", ")").replace(",]", "]").replace(",}", "}")
+
+
 def _bosalt(parca: str) -> str:
     return "".join("\n" if c == "\n" else " " for c in parca)
 

@@ -34,6 +34,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 KOK = kok()
 
@@ -205,7 +206,8 @@ def test_KRITIK_kaynakta_Type1_yedegi_ARTMADI():
     src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "reports" / "pdf_report_generator.py").read_text(
         encoding="utf-8"
     )
-    n = src.count("'Helvetica')") + src.count("'Helvetica-Bold')")
+    duz = bicimsiz(src)
+    n = duz.count('"Helvetica")') + duz.count('"Helvetica-Bold")')
     assert n == TYPE1_YEDEK_SAYISI, (
         f"Type1 yedekli getattr sayisi {n}, beklenen {TYPE1_YEDEK_SAYISI}. Arttiysa yeni bir "
         "kacak eklenmis; azaldiysa cipa bayatladi -> sayiyi BILEREK guncelle."
