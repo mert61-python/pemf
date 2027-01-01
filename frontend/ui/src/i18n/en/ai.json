@@ -1418,7 +1418,7 @@
     "gecikmeIpucuPetri": " · Still not found: place the plate flat in the middle of the cabin and check the cabin light.",
     "guven": {
       "anatomikGecti": " · anatomical check passed",
-      "anatomikTutarsiz": " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
+      "anatomikTutarsiz": " · anatomical inconsistency — the organ placement could not be verified; in the cabin change the patient's posture slightly, with the phone change the angle, then re-locate",
       "ayna": " · left-right (mirror) ambiguity — in the cabin change the patient's posture slightly, with the phone change the angle",
       "dokum": "Confidence breakdown: pose {{poz}}% × depth {{derinlik}}{{maske}} × uncertainty {{belirsizlik}}{{kalibrasyon}}",
       "kalibrasyonsuz": " · uncalibrated — cap {{tavan}}%",
@@ -1667,7 +1667,8 @@
       "surusKapali": "Driving off",
       "surusKapaliEtiket": "Driving is off — approval does not start a session",
       "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen.",
-      "tabloOzet": "Coil duty (%): {{duty}} — phase {{faz}}"
+      "tabloOzet": "Coil duty (%): {{duty}} — phase {{faz}}",
+      "yenidenHesapNotu": "During the session, coil powers and phases are recalculated as the target moves; the dose you approve stays the same."
     },
     "oneriKapali": {
       "goster": "Show proposal",

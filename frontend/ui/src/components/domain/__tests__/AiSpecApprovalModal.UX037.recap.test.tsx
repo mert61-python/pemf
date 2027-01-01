@@ -201,3 +201,15 @@ it("EN: özet metinleri", async () => {
   expect(u.getByTestId("ai-onay-tablo-ozet").props.children).toContain("Coil duty (%): 50");
   await i18n.changeLanguage("tr");
 });
+
+it.each([["fantom, ayrıntı kapalı", {}, false], ["fantom, ayrıntı açık", {}, true], ["kedi", { model: "kedi", target_label: "Mide" }, false]] as const)(
+  "KRİTİK Y860 (%s): bobin değerlerinin seansta yeniden hesaplanacağı, dozun aynı kalacağı onaydan önce BİR kez yazar", (_ad, over, ac_) => {
+    const u = ac(over);
+    if (ac_) fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
+    expect(u.getAllByTestId("ai-onay-yeniden-hesap")).toHaveLength(1);
+    expect(textOf(u.getByTestId("ai-onay-yeniden-hesap"))).toBe(
+      "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır.");
+    const m = metin(u);
+    expect(m.indexOf("ai-onay-yeniden-hesap")).toBeGreaterThan(m.indexOf(u.queryByTestId("ai-onay-faz") ? "ai-onay-faz" : "ai-onay-tablo-ozet"));
+  },
+);

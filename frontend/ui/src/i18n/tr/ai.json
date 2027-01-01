@@ -1418,7 +1418,7 @@
     "gecikmeIpucuPetri": " · Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
     "guven": {
       "anatomikGecti": " · anatomik kontrol geçti",
-      "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
+      "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirip yeniden konumlayın",
       "ayna": " · sağ-sol (ayna) belirsizliği — kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirin",
       "dokum": "Güven dökümü: poz %{{poz}} × derinlik {{derinlik}}{{maske}} × belirsizlik {{belirsizlik}}{{kalibrasyon}}",
       "kalibrasyonsuz": " · kalibrasyonsuz — tavan %{{tavan}}",
@@ -1667,7 +1667,8 @@
       "surusKapali": "Sürüş kapalı",
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
       "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>.",
-      "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}"
+      "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}",
+      "yenidenHesapNotu": "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır."
     },
     "oneriKapali": {
       "goster": "Öneriyi göster",
