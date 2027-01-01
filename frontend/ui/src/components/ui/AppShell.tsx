@@ -424,11 +424,13 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // DA-51: yan çevrilmiş telefonda çubuk seans kartının "GEÇEN" süresini örtüyordu → çubuk çizilirken içerik alanı onun üstünde biter (yeri aynı).
   // Yazarken ayrılmaz: klavyenin üstünde kalan şerit zaten alçak, düğme sağda yüzer.
   const landscapeStopSpace = rail && responsive.isShort && !typing.open && floatingBarHeight > 0 ? insets.bottom + STOP_BAR_GAP + floatingBarHeight + STOP_BAR_CONTENT_GAP : 0;
+  const windowOpen = useTopWindow() !== null;
   // Sayfada yazılan kutu çerçevesiyle klavyenin (ve yüzen ACİL DURDUR'un) üstünde kalır; yan çevrik telefonda düğme sağdadır, yer istemez.
-  const { events: fieldEvents } = useFocusedFieldScroll(true, !desktop && floatingBarHeight > 0 ? floatingBarHeight + STOP_BAR_GAP : 0, kaydirmaRef);
+  // Pencerede yazarken arkadaki sayfa kaymaz: odaktaki kutu onun değildir (GE-7).
+  const { events: fieldEvents } = useFocusedFieldScroll(!windowOpen, !desktop && floatingBarHeight > 0 ? floatingBarHeight + STOP_BAR_GAP : 0, kaydirmaRef);
   // GK6 YENİ-A10: web'de açılan HER pencere (soru, uyarı, menü, kart) ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez. Telefon
   // uygulamasında pencere kendi çubuğunu çizer (`ModalEmergencyStop`).
-  const coveredByWindow = useTopWindow() !== null && Platform.OS === "web";
+  const coveredByWindow = windowOpen && Platform.OS === "web";
   // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
   // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
   const op = useOperatorOptional();

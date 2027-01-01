@@ -378,6 +378,7 @@
     "baslik": "Veri Saklama Süresi",
     "bekleyenOkunamadi": "Maskelenmeyi bekleyen seans kaydı sayısı okunamadı — seans veritabanını kontrol edin. Sayı görülmeden onay verilemez; onay verilene kadar hiçbir kayda dokunulmaz.",
     "durum": "Veri saklama: {{gun}} günü (5 yıl) dolan kayıt olunca onayınız burada istenir. Onay vermeden hiçbir kayda dokunulmaz.",
+    "durumOnayli": "Veri saklama: verdiğiniz onayla, {{gun}} günden (5 yıl) eski seans kayıtlarındaki hasta ve hekim adları kendiliğinden maskelenir; seans verileri kalır.",
     "henuzTurYok": " Henüz anonimleştirme turu yapılmadı.",
     "kapsam": "Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).",
     "kararBekliyor": "Onayınızı bekliyor",

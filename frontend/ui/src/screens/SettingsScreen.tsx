@@ -1094,7 +1094,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         </Panel>
       ) : uzmanProfil && retention ? (
         // Karar yokken de sayfa adının ikinci yarısını karşılar (PC 20). Ad değişmez: sitenin KVKK metni bu yolu söylüyor (Y700).
-        <InfoLine text={t("ayarlar.saklama.durum", { gun: retention.days })} testID="veri-saklama-durum" />
+        // Maskeleme onayı süresizdir: verildiyse kayıtlar sorulmadan maskelenir, «onayınız istenir» denmez (GE-6).
+        <InfoLine testID="veri-saklama-durum" text={retention.acknowledged && !retention.approvalStale
+          ? t("ayarlar.saklama.durumOnayli", { gun: retention.days }) : t("ayarlar.saklama.durum", { gun: retention.days })} />
       ) : null}
     </>
   );

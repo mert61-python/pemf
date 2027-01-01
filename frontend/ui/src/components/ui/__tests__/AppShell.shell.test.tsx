@@ -86,9 +86,10 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
 import React from "react";
-import { Keyboard, ScrollView, StyleSheet, Text } from "react-native";
+import { Keyboard, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { act, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
+import { openWindow } from "@/components/ui/openWindows";
 
 const setup = () =>
   render(
@@ -163,6 +164,30 @@ describe("HASTA GÜVENLİĞİ — klavye açıkken ACİL DURDUR", () => {
     act(() => { area.props.onFocus(); });
     expect(visible).toHaveBeenCalled();
     visible.mockRestore();
+  });
+
+  it("KRİTİK (GE-7): pencere açıkken klavye haberi arkadaki sayfayı kaydırmaz; pencere kapanınca yeniden kaydırır", () => {
+    jest.useFakeTimers();
+    const shown: (() => void)[] = [];
+    const add = jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, f: () => void) => {
+      if (name === "keyboardDidShow") shown.push(f);
+      return { remove: () => void shown.splice(shown.indexOf(f) >>> 0, 1) };
+    }) as never);
+    const focused = jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue(null as never);
+    const reads = () => { focused.mockClear(); act(() => { [...shown].forEach((f) => f()); jest.advanceTimersByTime(1000); }); return focused.mock.calls.length; };
+    try {
+      setup();
+      expect(reads()).toBe(1);
+      let close!: () => void;
+      act(() => { close = openWindow({}); });
+      expect(reads()).toBe(0);
+      act(() => close());
+      expect(reads()).toBe(1);
+    } finally {
+      add.mockRestore();
+      focused.mockRestore();
+      jest.useRealTimers();
+    }
   });
 
   it("klavye kapalıyken düğme alt barın üstünde durur (ofset > 0)", () => {
