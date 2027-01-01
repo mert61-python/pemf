@@ -109,7 +109,7 @@ describe("INC-D-75 (3) — Hazır ayar'ın geçersiz değer uyarısı", () => {
   it("KRİTİK: yoğunluk geçersizken uyarı alanın ekrandaki adını söyler; seans başlamaz", async () => {
     mockHasta = { name: "Boncuk" };
     const u = await ac();
-    const etiket = /yoğunluk/i;
+    const etiket = /alan şiddeti/i;
     await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     fireEvent.changeText(u.getByLabelText(etiket), ".");
