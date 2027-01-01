@@ -124,7 +124,7 @@
     "baslatmaYanitGecikti": "No reply yet; the session may still start. If you do not want it to start, close this window and press EMERGENCY STOP.",
     "bazilariCevrimdisi": "Some coils are offline",
     "bobinAyarlariylaBaslat": "Start with Coil Settings",
-    "bobinAyarlariylaBaslatIpucu": "Each coil with the frequency / duty / phase / duration in its own row; the selected coils start at the same time and each coil stops when its own duration ends.",
+    "bobinAyarlariylaBaslatIpucu": "Each coil with the frequency and duration in its own row (duty and phase appear in the row when «Advanced» is open); the selected coils start at the same time and each coil stops when its own duration ends.",
     "bobinDurdurulduGovde": "Coils with frequency 0 Hz were stopped (0 Hz = STOP): Coil {{bobinler}}.",
     "bobinSecimEtiketi": "Coil {{id}}, {{secim}}, {{baglanti}}",
     "bobinSecimi": "Coil Selection",
@@ -168,7 +168,7 @@
     },
     "kanitDuzeyi": "Evidence level: {{duzey}}",
     "kartKilidiBobin": "The Start / Apply buttons in the rows are locked while the session runs — change the values in the coil's row and press \"{{uygula}}\".",
-    "kartKilidiToplu": "Rows locked — the session was started with \"{{toplu}}\", so the values in the rows are not used. To change them, enter the bulk values and press \"{{uygula}}\".",
+    "kartKilidiToplu": "Rows locked: the session was started with \"{{toplu}}\", and the rows show the running values. To change them, enter the bulk values and press \"{{uygula}}\".",
     "kartTazelenemedi": "Applied — the session summary could not be updated",
     "kartTazelenemediGovde": "The running coils switched to {{freq}} Hz, but the session summary and record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
     "kartTazelenemediGovdeBobinBasina": "The running coils switched to their new values, but the session summary and record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
@@ -441,6 +441,7 @@
     "ozet": {
       "bilinmiyor": "unknown",
       "cift": "two-way (bipolar)",
+      "ciftSabit": "two-way (coils {{liste}} always one-way)",
       "karisik": "mixed (one-way: {{liste}})",
       "tek": "one-way (unipolar)"
     },
