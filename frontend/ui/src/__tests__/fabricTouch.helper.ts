@@ -6,6 +6,8 @@
  * parmakları ayrıca söyler (`MainActivity.dispatchTouchEvent` → `otherFinger`); iki haber ayrı yoldan gelir, sıraları kesin değildir (`activityFirst`).
  * Açık pencere (`Modal`) ayrı sistem penceresidir (`windows`): yerler ve arama onun kabına göredir, her pencere yalnız kendi parmaklarını bildirir.
  */
+import { readFileSync } from "fs";
+import { dirname, join } from "path";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
 type Rect = [number, number, number, number];
@@ -29,6 +31,9 @@ type Finger = { identifier: number; target: number; pageX: number; pageY: number
 type Payload = Finger & { touches: Finger[]; changedTouches: Finger[]; targetTouches: Finger[] };
 type Measured = (x: number, y: number, w: number, h: number, pageX: number, pageY: number) => void;
 export type RN = typeof import("react-native");
+/** `Modal`ın yerel adı, React Native'in kendi tanımından: elle yazılan eski ad («RCT»li) telefondaki hatayı gizledi (GB-14). */
+export const MODAL_HOST = /codegenNativeComponent<\w+>\(\s*'(\w+)'/.exec(readFileSync(
+  join(dirname(require.resolve("react-native/package.json")), "src/private/components/modal/specs/RCTModalHostViewNativeComponent.js"), "utf8"))![1] as never;
 export type Pressed = { onPress?: () => void; testID?: string; children?: unknown };
 
 let rects: Record<string, Rect> = {};

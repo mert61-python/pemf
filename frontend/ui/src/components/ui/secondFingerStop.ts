@@ -23,7 +23,13 @@ const SCROLLED = 24;
 
 /** React'in çizim ağacındaki düğüm; belgelenmiş arayüz değildir → okunamazsa dinleyici hiçbir şey yapmaz, basış bugünkü gibi kalır. */
 interface Fiber { type: unknown; return: Fiber | null; alternate: Fiber | null; stateNode: { node?: unknown } | null; memoizedProps?: { style?: ViewStyle } | null }
-interface HitTest { findNodeAtPoint: (node: unknown, x: number, y: number, cb: (hit: Fiber | null) => void) => void }
+interface HitTest {
+  /** Nokta düğümün EBEVEYNİNE göredir. Sondaki çocuktan başlar; açık pencere de sayfanın ağacındadır ve ekranı kaplar. */
+  findNodeAtPoint: (node: unknown, x: number, y: number, cb: (hit: Fiber | null) => void) => void;
+  /** `x`, `y` ebeveynine, `pageX`, `pageY` ekrana göre (kaydırma içinde). */
+  measure: (node: unknown, cb: (x: number, y: number, w: number, h: number, pageX: number, pageY: number) => void) => void;
+}
+const renderer = () => (globalThis as unknown as { nativeFabricUIManager: HitTest }).nativeFabricUIManager;
 interface Spot { x: number; y: number }
 /** Yer kök koordinatı (dp); `gesture`: ilk parmağın inişinden son parmağın kalkışına dek aynı sayı; `at`: olayın saati. */
 interface OtherFinger extends Spot { gesture: number; id: number; at: number; down: boolean }
@@ -36,14 +42,17 @@ const chain = (f: Fiber | null): Fiber[] => {
   for (let u = f; u; u = u.return) up.push(u);
   return up;
 };
+const hosts = (f: Fiber | null) => chain(f).filter((u) => typeof u.type === "string");
+/** Pencerenin yerel öğesi; React Native 0.88'de adı «RCT»siz. */
+const isWindow = (u: Fiber) => /ModalHostView$/.test(u.type as string);
 const same = (a: Fiber | undefined, b: Fiber | undefined) => a === b || a?.alternate === b;
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > SCROLLED;
 
 /** Öğenin penceresini dolduran görünüm: açık pencerede onun kabı, değilse ekranın kökü. */
 function windowOf(from: unknown): Fiber | undefined {
-  const hosts = chain(fiberOf(from)).filter((u) => typeof u.type === "string");
-  const modal = hosts.findIndex((u) => u.type === "RCTModalHostView");
-  return hosts[(modal < 0 ? hosts.length : modal) - 1];
+  const up = hosts(fiberOf(from));
+  const modal = up.findIndex(isWindow);
+  return up[(modal < 0 ? up.length : modal) - 1];
 }
 
 /** Noktada görünen, üstü örtülmemiş durdurma düğmesi; yalnız verilen pencerede aranır. */
@@ -52,7 +61,7 @@ function visibleStop(window: Fiber | undefined, x: number, y: number): StopTarge
   if (!stops.length) return null;
   try {
     let seen: Fiber[] = [];
-    (globalThis as unknown as { nativeFabricUIManager: HitTest }).nativeFabricUIManager.findNodeAtPoint(
+    renderer().findNodeAtPoint(
       window!.stateNode!.node, x, y, (hit) => { seen = chain(hit); });
     return stops.find((stop) => {
       const button = fiberOf(stop.node.current);
@@ -69,8 +78,8 @@ const seeThrough = (color: unknown) => typeof color !== "string" || color === "t
 /** Dokunulan öğe pencerenin dolu zemininin içinde mi (kart), yoksa saydam perde mi. Okunamazsa kart sayılır: arkadaki düğmeye basılmaz. */
 export function onWindowContent(target: unknown): boolean {
   try {
-    const hosts = chain(fiberOf(target)).filter((u) => typeof u.type === "string");
-    const inside = hosts.slice(0, hosts.findIndex((u) => u.type === "RCTModalHostView"));
+    const up = hosts(fiberOf(target));
+    const inside = up.slice(0, up.findIndex(isWindow));
     return inside.some((u) => !seeThrough(StyleSheet.flatten(u.memoizedProps?.style)?.backgroundColor));
   } catch (e) {
     console.warn("[secondFingerStop] penceredeki öğe okunamadı; arkada görünen ACİL DURDUR'a ikinci basış gerekir:", e);
@@ -78,9 +87,38 @@ export function onWindowContent(target: unknown): boolean {
   }
 }
 
+/** Ekran noktasındaki en üst öğe, yalnız `from`un içinde. */
+function hitIn(from: Fiber, x: number, y: number): Fiber | null {
+  let found: Fiber | null = null;
+  renderer().measure(from.stateNode!.node, (fx, fy, _w, _h, pageX, pageY) =>
+    renderer().findNodeAtPoint(from.stateNode!.node, x - pageX + fx, y - pageY + fy, (hit) => { found = hit; }));
+  return found;
+}
+
+/**
+ * Düğme, üstündeki pencereler sayılmazsa noktada görünüyor mu. İsabet pencereden gelirse arama, pencereyle düğmenin ortak atasının düğme tarafındaki
+ * çocuğundan yinelenir. Pencere olmayan bir öğe çıkarsa ya da nokta kırpılmışsa düğme örtülüdür.
+ */
+function visibleUnderWindows(button: Fiber, x: number, y: number): boolean {
+  const path = hosts(button);
+  for (let from = path.at(-1); from; ) {
+    const seen = hosts(hitIn(from, x, y));
+    if (seen.some((u) => same(u, button))) return true;
+    const cover = seen.slice(seen.findIndex(isWindow));
+    const shared = seen.some(isWindow) ? path.findIndex((u) => cover.some((c) => same(c, u))) : 0;
+    from = path[shared - 1];
+  }
+  return false;
+}
+
 /** Açık pencerenin arkasındaki sayfada o noktada görünen ACİL DURDUR (`stopBehindWindow`). */
 export function emergencyStopBehind(x: number, y: number): StopTarget | null {
-  return stopsAt(x, y).find((stop) => stop.emergency && visibleStop(windowOf(stop.node.current), x, y) === stop) ?? null;
+  try {
+    return stopsAt(x, y).find((stop) => stop.emergency && visibleUnderWindows(fiberOf(stop.node.current), x, y)) ?? null;
+  } catch (e) {
+    console.warn("[secondFingerStop] pencerenin arkasındaki öğe okunamadı; arkada görünen ACİL DURDUR'a ikinci basış gerekir:", e);
+    return null;
+  }
 }
 
 function land(window: Fiber | undefined, x: number, y: number, at: number): Landing | null {

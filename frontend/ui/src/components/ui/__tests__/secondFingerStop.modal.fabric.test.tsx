@@ -4,7 +4,7 @@
  * arkasında kalan düğmeye basılmaz: pencerenin yerleri ekranınkilerle çakışır (ikisi de sol üstten sayılır), ayıran yalnız penceredir.
  * Bir ekran karesinden kısa dokunuş bir kez durdurur. Gerçek çizici ve ürünün kendi kancası (`fabricTouch.helper`).
  */
-import { draw, type Control } from "@/__tests__/fabricTouch.helper";
+import { MODAL_HOST, draw, type Control } from "@/__tests__/fabricTouch.helper";
 
 type Rect = [number, number, number, number];
 const LAYOUT: Record<string, Rect> = {
@@ -25,7 +25,7 @@ describe.each([["android", true], ["android", false], ["ios", true]] as const)("
       const Stop = ({ id }: { id: string }) => h(C, { testID: id, ...useStopPress(() => void calls.push(id)) });
       const button = (id: string) => h(C, { testID: id, onPress: () => void calls.push(id) });
       view = (shown) => h(rn.View, { testID: "kok", ...root }, h(rn.View, { testID: "zemin" }), button("kart"), h(Stop, { id: "sayfa-dur" }), h(Stop, { id: "sayfa-ust-dur" }),
-        shown ? h("RCTModalHostView" as never, null, h(rn.View, { testID: "pencere" }, h(rn.View, { testID: "pencere-zemin" }), button("pencere-baslat"), h(Stop, { id: "pencere-dur" }))) : null);
+        shown ? h(MODAL_HOST, null, h(rn.View, { testID: "pencere" }, h(rn.View, { testID: "pencere-zemin" }), button("pencere-baslat"), h(Stop, { id: "pencere-dur" }))) : null);
       return view(open);
     }, activityFirst, WINDOW);
     return { ...s, calls, show: (shown: boolean) => s.render(view(shown)) };
