@@ -37,7 +37,9 @@ nssm restart PemfBackend      # veya: Restart-Service PemfBackend
 #    Y347): paketteki açık lisanslı st-flash (`PEMF_Backend\tools\stlink\`; tezgâhta doğrulanana dek yayın paketinde YOK), yoksa
 #    bilgisayarda AYRI kurulu STM32CubeProgrammer (`C:\Program Files\STMicroelectronics`, st.com'dan). İkisi de yoksa ekranda
 #    FW-YAKICI bandı (istemci geri alınmaz). Yazma sürerken USB'yi / gücü ÇEKMEYİN (launcher kapanışı bekler);
-#    çekildiyse kartı yeniden takın, yarım kalan yazma kendiliğinden tamamlanır (Y843).
+#    çekildiyse kartı yeniden takın, yarım kalan yazma kendiliğinden tamamlanır (Y843). 2.4.6 (Y876): program ya da bilgisayar yazarken
+#    kapandıysa sonraki açılışta da; yalnız sağlam yedek varken, yeni yazılım ve eskiye dönüş en çok 2'şer kez. Ekran «Teknik desteği arayın»
+#    diyorsa karta artık yazılmaz: yedeğin yolu ve neden /api/health `firmwareGuncelleme.yarimYakma.ayrinti`da, ST-Link ile elle yazılır.
 #    Kapatmak için ortamda PEMF_FW_AUTO_UPDATE=0 (kill-switch; yeniden derleme gerekmez). Kaynaktan / klondan / tezgâh
 #    betiğinden koşan backend (Y2) yalnız ÖLÇER — yalnız açık PEMF_FW_AUTO_UPDATE=1 yazar.
 
