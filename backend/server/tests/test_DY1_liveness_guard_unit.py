@@ -330,9 +330,12 @@ class _Bag:
         self.yazilan.append(bytes(b))
 
 
-def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
+def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb, monkeypatch):
+    from pemf_backend.device import stm32_transport
     from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
+    # Paket kurulduğu anın milisaniyesini taşır: saat durmazsa ürünün paketi ile testinki farklı anda kurulup farklı çıkar.
+    monkeypatch.setattr(stm32_transport, "time", types.SimpleNamespace(monotonic=lambda: 5.0))
     o = _sahte_cekirdek()
     b = cb.CanlilikBekcisi()
     bag = _Bag()

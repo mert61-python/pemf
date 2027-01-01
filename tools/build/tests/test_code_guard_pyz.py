@@ -29,6 +29,7 @@ Bu projede zayıf çıpa iki kez ısırdı (düz metin araması spec'in başka b
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 
 import pytest
@@ -110,11 +111,12 @@ def test_pure_temizligi_YERINDE_atama_kullaniyor(ad):
     ile aranır (build_main.py:953 → api.py:109), liste kimliği değişince tüm PYZ kaynaktan
     yeniden derlenir ve build belirgin şekilde yavaşlar. Dilim ataması kimliği korur."""
     spec = _SPECLER[ad]
-    metin = spec.read_text(encoding="utf-8")
-    for satir in metin.splitlines():
-        s = satir.strip()
-        if s.startswith("a.pure") and "=" in s and not s.startswith("a.pure["):
-            pytest.fail(f"{spec.name}: `a.pure` yeniden bağlanıyor ({s[:60]}) — dilim ataması kullanın")
+    atamalar = [
+        s for s in map(str.strip, spec.read_text(encoding="utf-8").splitlines()) if re.match(r"a\.pure\b.*=", s)
+    ]
+    assert atamalar, f"VAKUM: {spec.name} içinde `a.pure` ataması yok"
+    yeniden = [s[:60] for s in atamalar if not s.startswith("a.pure[")]
+    assert not yeniden, f"{spec.name}: `a.pure` yeniden bağlanıyor ({yeniden}) — dilim ataması kullanın"
 
 
 # ── 2) torch filtresi yol-çıpalı VE gerçekten kullanılıyor ───────────────────
