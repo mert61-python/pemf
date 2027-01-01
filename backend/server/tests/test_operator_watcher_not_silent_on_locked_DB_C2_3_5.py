@@ -22,6 +22,11 @@ _KILIT: dict = {}
 SIZAN = "sizan.kilitte@c235.test"
 
 
+pytestmark = (
+    pytest.mark.dosya_sirasi
+)  # 1. kol veritabanını bilerek kilitli bırakır, 2. kol çözer; sıra karışırsa kilit sonraki dosyalara sızar
+
+
 def _gozcu_kaydi():
     c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and hasattr(c, "_OPERATOR_SIZINTI_KAYDI"), "aparat: conftest gözcü kaydı yok"
