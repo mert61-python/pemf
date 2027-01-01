@@ -44,6 +44,7 @@ jest.mock("expo-linear-gradient", () => {
 
 import { act } from "react";
 
+import { onAnalysisSaved } from "@/services/analysisSaved";
 import { setToastHandler } from "@/services/toastBridge";
 import { aiLogGovdeleri, Askida, cihazSahteleriniKur, cihazSahteleriniSok, hastaSec, kurAiHub, Sahne } from "./aiHubRig";
 
@@ -93,18 +94,25 @@ async function analizKaydiAskida() {
 }
 
 it("KRİTİK: kayıt 8 sn'yi aşınca 'Tekrar deneyin' zaman aşımı GÖSTERİLMEZ; sunucu yazınca da hata yok, tek kayıt", async () => {
+  const duyuldu = jest.fn();
+  const birak = onAnalysisSaved(duyuldu); // YT-23: açık duran Geçmiş kaydı buradan duyar
   await analizKaydiAskida();
   await s.ilerlet(9000);
-  expect(hatalar()).toBe("");
+  expect([hatalar(), duyuldu.mock.calls.length]).toEqual(["", 0]);
   await act(async () => { kayit.serbest(200, { status: "success", id: 7 }); });
   await s.bosalt();
-  expect(hatalar()).toBe("");
+  expect([hatalar(), duyuldu.mock.calls.length]).toEqual(["", 1]);
   expect(aiLogGovdeleri()).toHaveLength(1);
+  birak();
 });
 
 it("KRİTİK: uzun sınır da dolarsa metin kaydın SÜRÜYOR olabileceğini söyler, yeniden çalıştırmayı YASAKLAR, 'Tekrar deneyin' DEMEZ", async () => {
+  const duyuldu = jest.fn();
+  const birak = onAnalysisSaved(duyuldu);
   await analizKaydiAskida();
   await s.ilerlet(61000);
+  expect(duyuldu).not.toHaveBeenCalled(); // yazıldığı bilinmiyor
+  birak();
   const h = hatalar();
   expect(h).toContain("hâlâ yazılıyor olabilir");
   expect(h).toContain("yeniden çalıştırmayın");
