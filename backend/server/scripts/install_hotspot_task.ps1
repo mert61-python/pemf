@@ -105,7 +105,8 @@ ps51 = "$Ps51"
 ps1 = "$Ps1Yolu"
 sh.Run q & ps51 & q & " -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File " & q & ps1 & q & " -BekciKipi", 0, False
 "@
-Set-Content -LiteralPath $VbsYolu -Value $vbs -Encoding ASCII
+# TS-U1: UTF-16 sart. ASCII yazilinca yoldaki Turkce harf (C:\Users\<ad>) '?' oluyor, gorev sessizce hicbir sey yapmiyordu.
+Set-Content -LiteralPath $VbsYolu -Value $vbs -Encoding Unicode
 
 # ── Gorevi kur (idempotent) ───────────────────────────────────────────────────
 try {

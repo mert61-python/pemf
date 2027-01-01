@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -59,12 +60,15 @@ exit $LASTEXITCODE
 """
 
 
-def _kos(tmp_path: Path):
+def _kos(tmp_path: Path, hotspot_betigi: str = "# sahte start_hotspot (koşturulmaz)\n"):
+    tmp_path = (
+        tmp_path / "Gönül Üçöz Şığİ"
+    )  # TS-U1: Windows kullanıcı adı Türkçe harfli olabilir; program da günlük de o klasörün altındadır
     yerel = tmp_path / "LocalAppData"
-    yerel.mkdir()
+    yerel.mkdir(parents=True)
     ps1 = tmp_path / "runtime" / "start_hotspot.ps1"
     ps1.parent.mkdir()
-    ps1.write_text("# sahte start_hotspot (koşturulmaz)\n", encoding="utf-8")
+    ps1.write_text(hotspot_betigi, encoding="utf-8-sig")
     sarmal = tmp_path / "sarmal.ps1"
     sarmal.write_text(_SARMAL, encoding="utf-8-sig")
     kayit = tmp_path / "gorev_kaydi.jsonl"
@@ -99,7 +103,7 @@ def test_KRITIK_VBS_Windows_PowerShell_51_TAM_YOLUNU_cagirir_pwsh_DEGIL(tmp_path
     r, vbs, ps1, _ = _kos(tmp_path)
     assert r.returncode == 0, f"betik başarısız ({r.returncode}): {r.stdout}\n{r.stderr}"
     assert vbs.is_file(), "VBS başlatıcı üretilmedi"
-    metin = vbs.read_text(encoding="ascii")
+    metin = vbs.read_text(encoding="utf-16")
     m = re.search(r'^ps51 = "([^"]+)"\s*$', metin, re.M)
     assert m, f"VBS'te yorumlayıcı ataması (ps51 = \"…\") yok:\n{metin}"
     beklenen = (
@@ -131,8 +135,27 @@ def test_KRITIK_gorev_betigi_BEKCI_kipinde_cagirir_PEMF_kapaliyken_ACMAZ(tmp_pat
     VBS'in çalıştırdığı komut satırı start_hotspot.ps1'i `-BekciKipi` ile çağırmalı (backend yoksa betik dokunmadan çıkar)."""
     r, vbs, _ps1, _ = _kos(tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
-    satir = [s for s in vbs.read_text(encoding="ascii").splitlines() if s.startswith("sh.Run ")]
-    assert len(satir) == 1, f"VBS'te tek bir sh.Run satırı olmalı:\n{vbs.read_text(encoding='ascii')}"
+    satir = [s for s in vbs.read_text(encoding="utf-16").splitlines() if s.startswith("sh.Run ")]
+    assert len(satir) == 1, f"VBS'te tek bir sh.Run satırı olmalı:\n{vbs.read_text(encoding='utf-16')}"
     assert re.search(r'-File " & q & ps1 & q & " -BekciKipi", 0, False\s*$', satir[0]), (
         f"görev betiği bekçi kipinde çağırmıyor (PEMF kapalıyken hotspot'u yeniden açar): {satir[0]}"
     )
+
+
+def test_KRITIK_uretilen_VBS_turkce_harfli_kullanici_klasorunde_de_betigi_KOSTURUR(tmp_path):
+    """TS-U1: VBS `ASCII` yazılınca «Gönül» → «G?n?l» oluyor, görev var olmayan dosyayı açıp sessizce çıkıyordu (çıkış kodu 0, pencere ve günlük
+    yok): Windows hotspot'u boşta kapatınca geri açan kalmıyordu. GERÇEK: betiğin ürettiği VBS, `wscript` ve PowerShell 5.1."""
+    r, vbs, ps1, _ = _kos(
+        tmp_path,
+        "param([switch]$BekciKipi)\nSet-Content -LiteralPath (Join-Path $PSScriptRoot 'iz.txt') -Value \"bekci=$BekciKipi\"\n",
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    k = subprocess.run(["wscript.exe", "//B", "//Nologo", str(vbs)], timeout=60)
+    iz = ps1.parent / "iz.txt"
+    son = time.monotonic() + 60  # VBS betiği beklemeden çıkar
+    while time.monotonic() < son and not (iz.is_file() and iz.read_text(encoding="utf-8", errors="replace").strip()):
+        time.sleep(0.2)
+    assert iz.is_file(), (
+        f"görev start_hotspot.ps1'i çalıştırmadı (wscript çıkışı {k.returncode}); VBS:\n{vbs.read_bytes()[:400]!r}"
+    )
+    assert iz.read_text(encoding="utf-8").strip() == "bekci=True"
