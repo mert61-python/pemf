@@ -39,6 +39,8 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 |---|---|
 | `package_path_base.py` (+ `package_path_base.json`) | paket içi yol listesi tabanı (C0 · Y364) — taşıma aşamasında tek dosya eksik / fazla → KIRMIZI |
 | `english_names_gate.py` (+ `english_names_gate.json`) | dosya / klasör adı kapısı (C12 · Y773) — Türkçe adlı yol → KIRMIZI; bilerek Türkçe kalan adlar JSON'da gerekçeli |
+| `robust_tests_gate.py` (+ `robust_tests_base.json`) | sağlam test kapısı (Y847) — yeni testte sabit uyku, süre sınırı, tohumsuz rastgele, bugünün tarihi … → KIRMIZI, ne yapılacağını söyler; taban yalnız küçülür (`--yaz`) |
+| `ci_flaky.py` | gece koşularında bir düşüp bir kalkan testler, adıyla ve tohumuyla (`nightly-conditions.yml` iş özetinde) |
 | `dead_line_gate.py` | ölü satır kapısı — `raise` / `return` / `continue` / `break` altında kalan, hiç çalışmayan Python satırı → KIRMIZI (kapsam aracı bunları saymaz) |
 | `offline_package_gate.py` | çevrimdışı kurulum paketi (Y366-4) yayın kapısı — kilitlerin (Python · npm · cargo) özeti özel depodaki paketle aynı değilse yayın DURUR |
 | `changelog_version.py` | Pre-commit kancası — `version/versions.json` sürümleri `../docs/CHANGELOG.md`'de geçmeden commit'i durdurur (CI testiyle birebir mantık) |

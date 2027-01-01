@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import ci_conditions as ck
+import ci_flaky
 import pytest
 import yaml
 
@@ -33,8 +34,7 @@ def test_KRITIK_olagan_gece_bir_yil_sonrasi_karisik_sira_ve_baska_dilim(tmp_path
     bu, ertesi = (_cikti(tmp_path, "", "--tohum", t) for t in ("41", "42"))
     assert bu["python"] == "TESTKIT_CLOCK=+366d TESTKIT_SEED=41 TZ=NYC5EDT"
     assert ertesi["python"] != bu["python"], "her gece başka sıra"
-    # Arayüzde sıraya bağlı dosyalar düzelene dek yalnız gün ve saat dilimi: her gece kırmızı olan koşu bir şey söylemez.
-    assert bu["arayuz"] == ertesi["arayuz"] == "TESTKIT_CLOCK=+366d TZ=America/New_York"
+    assert bu["arayuz"] == "TESTKIT_CLOCK=+366d TESTKIT_SEED=41 TZ=America/New_York", "arayüz de karışık sırada"
 
 
 def test_istenen_kosul_aynen_gecer(tmp_path):
@@ -89,9 +89,24 @@ def test_KRITIK_kosul_testten_hemen_once_yazilir_olagan_kosuda_yazilmaz(dosya, t
 
 def test_KRITIK_arayuz_sirasi_tohumla_karisir():
     kos = next(a["run"] for a in _yml("frontend.yml")["jobs"]["test"]["steps"] if a.get("name") == "Unit tests (jest)")
-    assert kos == "npm test -- --coverage ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}"
+    assert (
+        kos
+        == "npm test -- --coverage --json --outputFile=jest-sonuc.json ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}"
+    )
     site = (kok() / "frontend/web/vite.config.ts").read_text(encoding="utf-8")
     assert (
         "sequence: process.env.TESTKIT_SEED ? { shuffle: true, seed: Number(process.env.TESTKIT_SEED) } : undefined,"
         in site
     )
+
+
+def test_kararsiz_listesi_kirmizi_gecede_de_yazilir_ve_sonuclari_okuyabilir():
+    is_ = GECE["jobs"]["kararsiz"]
+    assert set(is_["needs"]) == {"python", "arayuz"} and is_["if"].startswith("always()")
+    assert is_["permissions"] == {"contents": "read", "actions": "read"}
+    eserler = {
+        a["with"]["name"]: a["with"]["path"]
+        for a in _yml("frontend.yml")["jobs"]["test"]["steps"]
+        if "upload-artifact" in a.get("uses", "")
+    }
+    assert eserler[ci_flaky.ARAYUZ_ESERI] == f"frontend/ui/{ci_flaky.ARAYUZ_DOSYASI}"

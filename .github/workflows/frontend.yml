@@ -85,7 +85,7 @@ jobs:
 
       # Y243 (KP-2 A5): `--coverage` → jest.config.js `coverageThreshold` UYGULANIR (eşik altı kapsam işi kırar).
       - name: Unit tests (jest)
-        run: npm test -- --coverage ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}
+        run: npm test -- --coverage --json --outputFile=jest-sonuc.json ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}
 
       # CT1 f-3 (istem 66 · Y311 / Y325): dalın değiştirdiği her ölçülen satır testle koşmuş olmalı (fark kapsamı %100; jest lcov).
       # Eşikler (coverageThreshold) tools/ci/cov_baseline.json'dan. Kapı: tools/ci/tests/test_CT1f_cov_baseline_lock.py
@@ -104,6 +104,15 @@ jobs:
           path: |
             frontend/ui/coverage/lcov.info
             frontend/ui/coverage/coverage-final.json
+          if-no-files-found: warn
+
+      # TS (Y847): test başına sonuç; gecelerde bir düşüp bir kalkan test buradan bulunur (tools/ci/ci_flaky.py).
+      - name: Test sonuçları eseri (kırmızıda da)
+        if: success() || failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: istemci-jest-sonuc
+          path: frontend/ui/jest-sonuc.json
           if-no-files-found: warn
 
       # SHP-13 KAPI (istem 136 G5-K · K1): uygulamanin GERCEK web dis aktarimi TARAYICIDA olculur — yatay tasma, dokunma hedefi,

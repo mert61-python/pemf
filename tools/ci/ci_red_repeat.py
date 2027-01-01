@@ -102,22 +102,26 @@ def kosu_bilgisi(kosu: str, depo: str | None) -> dict:
 
 
 def junit_indir(kosu: str, depo: str | None, hedef: Path) -> Path:
-    """Koşunun EN YENİ `pytest-junit-windows-latest` eseri. Yalnız düşen işler yeniden koşturulunca (`gh run rerun --failed`)
+    return eser_indir(kosu, depo, hedef, ESER, "pytest-junit.xml")
+
+
+def eser_indir(kosu: str, depo: str | None, hedef: Path, eser: str, dosya: str) -> Path:
+    """Koşunun adı verilen EN YENİ eserindeki dosya. Yalnız düşen işler yeniden koşturulunca (`gh run rerun --failed`)
     her deneme aynı adla AYRI eser bırakır; `gh run download -n` ESKİSİNİ indirebiliyor (ölçüldü 47570052269: yeşile dönen
     koşuda 1. denemenin kırmızısı listelendi) ve eser kimliği zamanla artmıyor → `created_at`'i en yeni, süresi dolmamış eser."""
     r = f"repos/{depo or '{owner}/{repo}'}/actions"
-    eserler = json.loads(_gh(["api", f"{r}/runs/{kosu}/artifacts?name={ESER}&per_page=100"])).get("artifacts") or []
+    eserler = json.loads(_gh(["api", f"{r}/runs/{kosu}/artifacts?name={eser}&per_page=100"])).get("artifacts") or []
     canli = [e for e in eserler if not e.get("expired")]
     if not canli:
-        raise RuntimeError(f"koşuda {ESER} eseri yok (ya da süresi dolmuş)")
+        raise RuntimeError(f"koşuda {eser} eseri yok (ya da süresi dolmuş)")
     son = max(canli, key=lambda e: e.get("created_at") or "")
-    zip_yol = hedef / f"{ESER}.zip"
+    zip_yol = hedef / f"{eser}.zip"
     zip_yol.write_bytes(_gh(["api", f"{r}/artifacts/{son['id']}/zip"], ikili=True))
     with zipfile.ZipFile(zip_yol) as z:
-        if "pytest-junit.xml" not in z.namelist():
-            raise RuntimeError(f"eser {ESER} içinde pytest-junit.xml yok")
-        z.extract("pytest-junit.xml", hedef)
-    return hedef / "pytest-junit.xml"
+        if dosya not in z.namelist():
+            raise RuntimeError(f"eser {eser} içinde {dosya} yok")
+        z.extract(dosya, hedef)
+    return hedef / dosya
 
 
 def _konsol_utf8() -> None:

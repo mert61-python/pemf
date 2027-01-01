@@ -11,6 +11,7 @@ web-build/
 *.apk
 *.aab
 *.hprof
+jest-sonuc.json
 
 # === Build logları / clutter ===
 build_log*.txt
