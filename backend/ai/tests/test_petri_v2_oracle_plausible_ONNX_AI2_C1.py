@@ -128,7 +128,7 @@ def test_KRITIK_fantom_fotografi_PLAKA_kipinde_REDDEDILIR(petri_v2, ad):
     assert not r.success and r.n_wells == 0, f"{ad}: fantom fotoğrafına {r.n_wells} kuyucuk üretildi"
     if r.error != "plate_not_found":  # pembe bölge hiç bulunmadıysa ızgara da yok (sessiz sonuç değil)
         assert r.error == pl.PETRI_REJECT, r.error
-        assert "24 kuyucuklu" in r.plausibility.get("message", ""), r.plausibility
+        assert "24 kuyulu" in r.plausibility.get("message", ""), r.plausibility
 
 
 def test_KRITIK_tekil_kap_fotografi_PLAKA_kipinde_REDDEDILIR_TEKIL_kipte_KABUL(petri_v2):
