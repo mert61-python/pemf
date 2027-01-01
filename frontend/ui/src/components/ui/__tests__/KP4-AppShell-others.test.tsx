@@ -208,7 +208,7 @@ it("KRİTİK: tek kullanıcılı kurulumda hekim penceresindeki 'E-posta hesapla
   // SHP-13 a (22-12): tek kullanıcılı kurulumda hekim çipi başlıkta değil, profil menüsünde.
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.profil.degistirEtiketi"))); });
   // Göz R1-31: ev sahibinde ikinci satır aynı e-postayı yineliyordu.
-  expect(u.queryByTestId("operator-cipi")).toBeNull();
+  expect(u.queryByTestId("operator-cipi") === null).toBe(true);
   await act(async () => { fireEvent.press(u.getByTestId("profil-menu-hesaplar")); });
   expect(u.getByTestId("hesap-menusu-aciklama")).toBeTruthy();
   u.unmount();
