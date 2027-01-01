@@ -27,6 +27,8 @@ if (!/color-scheme:\s*dark/.test(h)) inject.push("<style>:root { color-scheme: d
 if (!/svg \{ flex-shrink/.test(h)) inject.push("<style>svg { flex-shrink: 0; }</style>");
 // Şifre kutusunda bizim göster / gizle düğmemiz varken Edge / WebView2 kendi gözünü de çiziyordu; düğmesiz kutuda onunki kalır.
 if (!/::-ms-reveal/.test(h)) inject.push("<style>input:not(:last-child)::-ms-reveal { display: none; }</style>");
+// Kamera önizlemesi aynalanmaz: bilgisayar kamerası yönünü bildirmediği için ön kamera sayılıp aynalanıyordu; analiz edilen kare ise düzdür.
+if (!/video \{ transform: none/.test(h)) inject.push("<style>video { transform: none !important; }</style>");
 if (!/name="description"/.test(h))
   inject.push('<meta name="description" content="PEMF Vet — veteriner PEMF terapi cihazı kontrol konsolu.">');
 if (!/rel="icon"/.test(h)) inject.push('<link rel="icon" href="/favicon.ico">');

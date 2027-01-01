@@ -33,3 +33,10 @@ it("KRİTİK: yanında bizim düğmemiz olan kutuda tarayıcının gözü gizli;
   expect(html.split("input:not(:last-child)::-ms-reveal { display: none; }")).toHaveLength(2);
   expect(html.indexOf("::-ms-reveal")).toBeLessThan(html.indexOf("</head>"));
 });
+
+it("KRİTİK (göz PC 7): kamera önizlemesi aynalanmaz; kural başlıkta ve bir kez", () => {
+  run();
+  const html = run();
+  expect(html.split("video { transform: none !important; }")).toHaveLength(2);
+  expect(html.indexOf("video { transform")).toBeLessThan(html.indexOf("</head>"));
+});

@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
 import { Segmented } from "@/components/ai/OptionControls";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { authHeaders } from "@/services/apiClient";
 import { receiveApiError } from "@/services/apiErrors";
 import { korunanFetch } from "@/services/plainHttpGate";
@@ -41,20 +41,25 @@ export function KosulSecici({
   kosulsuz: boolean;
   onDegis: (kosulsuz: boolean) => void;
   kilitli?: boolean;
-  /** Seçimle aynı satırın sağ ucu; varsa açıklama satırın altına iner. */
+  /** Seçimle aynı satırın sağ ucu; varsa açıklama satırın altına iner. Telefonda açıklama araya girer: alta inen düğmeyi anlatıyor sanılmasın. */
   yan?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
+  const phone = useDesign().phone;
+  const aciklama = (
+    <Text testID={`${testID}-aciklama`} style={[s.aciklama, !!yan && s.tamSatir, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
+  );
   return (
     <View testID={testID} style={[s.kutu, !!yan && s.tamSatir]}>
       <Segmented
         accessibilityLabel={t("ai.kosul.etiket")} value={kosulsuz} onChange={onDegis} disabled={kilitli}
         items={[{ key: false, label: t("ai.kosul.kosullu"), testID: `${testID}-kosullu` }, { key: true, label: t("ai.kosul.kosulsuz"), testID: `${testID}-kosulsuz` }]}
       />
+      {phone ? aciklama : null}
       {yan ? <View style={s.yan}>{yan}</View> : null}
-      <Text testID={`${testID}-aciklama`} style={[s.aciklama, !!yan && s.tamSatir, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
+      {phone ? null : aciklama}
     </View>
   );
 }

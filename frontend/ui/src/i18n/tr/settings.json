@@ -489,7 +489,7 @@
     "aktarilamadi_other": "{{count}} hasta AKTARILAMADI",
     "geriYukleBaslik": "Yedekten geri yükle",
     "geriYukleDugme": "Geri yükle",
-    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi (seanslar, bobin koşuları, sensör verisi, AI analizleri) SİLİNİP yedektekiyle değiştirilecek. Hasta kartları silinmez: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
+    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi (seanslar, bobin çalışmaları, sensör verisi, AI analizleri) SİLİNİP yedektekiyle değiştirilecek. Hasta kartları silinmez: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
     "geriYuklendi": "Geri yüklendi: {{hasta}} hasta, {{seans}} seans, {{analiz}} analiz.",
     "geriYuklenmedi": "Geri yüklenmedi. {{neden}} Cihazdaki kayıtlar değişmedi.",
     "icerikYok": "Yedek alınamadı — cihaz dosya içeriğini döndürmedi.",
@@ -505,7 +505,7 @@
   "yedekArastirma": {
     "aktarilamadi_one": "{{count}} hasta / örnek AKTARILAMADI",
     "aktarilamadi_other": "{{count}} hasta / örnek AKTARILAMADI",
-    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi — klinik ve araştırma (seanslar, bobin koşuları, sensör verisi, AI analizleri) — SİLİNİP yedektekiyle değiştirilecek. Hasta / örnek kartları silinmez: yedekte olmayanların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
+    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi — klinik ve araştırma (seanslar, bobin çalışmaları, sensör verisi, AI analizleri) — SİLİNİP yedektekiyle değiştirilecek. Hasta / örnek kartları silinmez: yedekte olmayanların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
     "geriYuklendi": "Geri yüklendi: {{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz.",
     "sayim": "{{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz",
     "zatenVardi_one": "{{count}} hasta / örnek zaten vardı",

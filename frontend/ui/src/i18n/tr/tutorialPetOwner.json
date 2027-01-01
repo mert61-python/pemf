@@ -10,7 +10,7 @@
   },
   "sp1": {
     "a1": "Fotoğrafı buradan seçersiniz; seçince değerlendirme kendiliğinden başlar. Şimdi seçmeniz gerekmiyor.",
-    "a2": "İlk satır cevaptır, ör. \"{{ornek}}\". Ayrıntı altındadır.",
+    "a2": "Sonuç gelince ilk satır cevaptır, ör. \"{{ornek}}\". Ayrıntı altındadır.",
     "a3": "\"{{dugme}}\" sonucu PDF yapar; dosyayı e-posta ya da WhatsApp ile iletirsiniz. Kararı veteriner hekiminiz verir.",
     "a4": "Eski sonuçlar Geçmiş'te; PDF'ini oradan da alırsınız. Bölüm bitti!",
     "baslik": "Fotoğraf ve PDF"
@@ -27,7 +27,7 @@
   "st2": {
     "a1": "Kedinizin yüzünden ağrı belirtisine bakar. Karşıdan ve yakından çekin. Şimdi çekmeniz gerekmiyor.",
     "a2": "Hazır bir fotoğraf da seçebilirsiniz. Seçince değerlendirme kendiliğinden başlar; biraz sürebilir.",
-    "a3": "İlk satır cevaptır, ör. \"{{ornek}}\". Altında ne yapmanız gerektiği yazar.",
+    "a3": "Sonuç gelince ilk satır cevaptır, ör. \"{{ornek}}\". Altında ne yapmanız gerektiği yazar.",
     "a4": "Sonuç tanı değildir; kararı veteriner hekiminiz verir. Endişeniz varsa sonucu beklemeden arayın.",
     "a5": "Yalnız \"{{satir}}\" yazarsa sonuç yoktur; karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Fotoğrafla ağrı değerlendirmesi"

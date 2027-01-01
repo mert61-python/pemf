@@ -108,7 +108,7 @@ afterEach(async () => {
 
 it("KRİTİK TR: ArUco'suz (gövde-göreli) konum 'kalibrasyonsuz' der; kabin konumu kalibre / doğrulanmadı ayrımı; koordinat yoksa 0 UYDURULMAZ", async () => {
   const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Değerlendir", /6 organ bulundu/);
-  expect(konumlar(u)).toContain("Kalp · (1,0 / 2,2 / -3,0) cm · kabin konumu (ArUco ile kalibre)");
+  expect(konumlar(u)).toContain("Kalp · (1,0 / 2,2 / -3,0) cm · kabin konumu (kabin işaretleriyle kalibre)");
   expect(konumlar(u)).toContain("Dalak · (4,0 / 5,0 / 6,0) cm · kabin konumu — kalibrasyon doğrulanmadı");
   expect(konumlar(u)).toContain("Böbrek · (-2,0 / 2,5 / 3,0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
   expect(konumlar(u)).toContain("Mide · konum yok");
@@ -126,7 +126,7 @@ it("KRİTİK EN: aynı dört durum İngilizce (çeviri anlamı birebir: uncalibr
     await dilSec("en", depo);
   });
   const u = await analiz(/Feline Organ/i, "Choose from Gallery", "Evaluate", /6 organs found/);
-  expect(konumlar(u)).toContain("Heart · (1.0 / 2.2 / -3.0) cm · cabin position (calibrated with ArUco)");
+  expect(konumlar(u)).toContain("Heart · (1.0 / 2.2 / -3.0) cm · cabin position (calibrated with the cabin markers)");
   expect(konumlar(u)).toContain("Spleen · (4.0 / 5.0 / 6.0) cm · cabin position — calibration not verified");
   expect(konumlar(u)).toContain("Kidney · (-2.0 / 2.5 / 3.0) cm · relative to the cat's body — uncalibrated (not a cabin position)");
   expect(konumlar(u)).toContain("Stomach · no position");

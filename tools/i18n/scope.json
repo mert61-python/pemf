@@ -8015,6 +8015,27 @@
       "ai.deger.plate_grid"
      ],
      "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "ArUco PnP (3B kalibre)",
+     "sonra": [
+      "ai.deger.aruco_pnp"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
+    },
+    {
+     "once": "Kabin (ArUco)",
+     "sonra": [
+      "ai.deger.cabin_aruco"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
+    },
+    {
+     "once": "ArUco kabin işareti",
+     "sonra": [
+      "ai.deger.aruco"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
     }
    ],
    "not": ""
@@ -24635,7 +24656,7 @@
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
-   "not": "2.4.5 çift basış — metin yok"
+   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
   },
   "frontend/ui/src/components/ui/InfoLine.tsx": {
    "yuzey": "arayuz",
@@ -25364,17 +25385,6 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y832 menü altı çubuğun çizildiği bilgisi — ekran metni yok"
-  },
-  "frontend/ui/src/components/ui/stopBehindWindow.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
   },
   "frontend/ui/src/tutorial/sections/stopTargets.ts": {
    "yuzey": "arayuz",
