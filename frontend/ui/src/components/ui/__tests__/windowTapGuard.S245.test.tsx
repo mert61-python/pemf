@@ -14,11 +14,12 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React, { useState } from "react";
-import { Modal, Text } from "react-native";
+import { Modal, Text, View } from "react-native";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { MenuPopup } from "@/components/ui/MenuPopup";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { TapGuardLayer } from "@/components/ui/TapGuardLayer";
 import { closeAfterTapGuard, TAP_GUARD_MS, useHeldAfterPress } from "@/hooks/useTapGuard";
 
 /** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
@@ -67,6 +68,14 @@ describe.each(WINDOWS)("%s", (_name, draw) => {
     expect(screen.queryByText("dolu")).toBeTruthy();
     wait(1);
     expect(screen.queryByTestId("kapat")).toBeNull();
+  });
+
+  it("KRİTİK (GB-3): beklerken içindekiler basış almaz ama katmanın kendisi dokunuşu görür (arkadaki ACİL DURDUR'a iletir)", () => {
+    render(<Host draw={draw} />);
+    const layer = () => screen.UNSAFE_getByType(TapGuardLayer).findByType(View).props.pointerEvents;
+    expect(layer()).toBe("auto");
+    tap("kapat");
+    expect(layer()).toBe("box-only");
   });
 
   it("KRİTİK: beklerken pencerenin ACİL DURDUR'u basılır", () => {

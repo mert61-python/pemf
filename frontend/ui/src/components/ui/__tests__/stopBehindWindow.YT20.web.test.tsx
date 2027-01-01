@@ -202,6 +202,48 @@ it("KRİTİK: pencere kapanırken de durdurur; kapanan kartın altında kalan d�
   expect(calls).toEqual(["acil"]);
 });
 
+const down = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })); });
+
+it("KRİTİK (GB-1): yazı seçerken fare ACİL DURDUR'un üstünde bırakılırsa durdurmaz; perdede başlayan basış durdurur", async () => {
+  await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+  aim(veil(), "acil");
+  await down(card().querySelector("div")!);
+  await click(veil());
+  expect(calls).toEqual([]);
+  await down(veil());
+  await click(veil());
+  expect(calls).toEqual(["acil"]);
+});
+
+it("KRİTİK (GB-1): pencere yokken sayfada seçim yapıp düğmenin üstünde bırakmak da basış değildir", async () => {
+  await show(null);
+  aim(null, "acil");
+  await down(byId("baslat"));
+  await click(document.body); // tarayıcı `click`i iki yerin ortak kabına verir
+  expect(calls).toEqual([]);
+});
+
+it("KRİTİK (GB-2): kırpılmış, görünmeyen dolu satır düğmeyi örtmüş sayılmaz (açıkken de, kapanırken de)", async () => {
+  function Long() {
+    const [open, setOpen] = React.useState(true);
+    return <MenuPopup visible={open} onClose={() => setOpen(false)} title="Menü"><MenuItem testID="satir" icon={Bell} label="Satır" selected onPress={() => setOpen(false)} /></MenuPopup>;
+  }
+  await show(<Long />);
+  const [shade, box, row] = [veil(), card(), byId("satir")];
+  expect(solid(row)).toBe(true);
+  jest.spyOn(row, "getBoundingClientRect").mockReturnValue({ left: 0, right: 300, top: 0, bottom: 300 } as DOMRect);
+  const place = jest.spyOn(box, "getBoundingClientRect").mockReturnValue({ left: 0, right: 300, top: 0, bottom: 300 } as DOMRect);
+  aim(shade, "acil");
+  await click(document.querySelector('[aria-modal="true"]')!); // açık pencerede tarayıcının söylediği geçerlidir, kutunun ölçüsü değil
+  expect(calls).toEqual(["acil"]);
+  place.mockReturnValue({ left: 0, right: 90, top: 0, bottom: 90 } as DOMRect);
+  await act(async () => { for (const type of ["pointerdown", "pointerup"]) row.dispatchEvent(new MouseEvent(type, { bubbles: true })); row.click(); });
+  calls.length = 0;
+  await down(shade);
+  await click(document.querySelector('[aria-modal="true"]')!);
+  expect(calls).toEqual(["acil"]);
+});
+
 it("ENVANTER: uygulamadaki her <Modal> ortak katmandan geçer ve yukarıda denenir; dinleyici uygulamanın kökünde bir kez başlar", () => {
   const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
