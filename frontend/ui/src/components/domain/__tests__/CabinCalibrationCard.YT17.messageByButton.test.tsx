@@ -3,6 +3,8 @@
  * YT-17 (2.4.5 büyük deneme): «Örnek tabanı › Uygula»ya basılınca «kaydedildi» iletisi kartın en dibinde, fantom bölümünün altında çıkıyordu;
  * 1366 × 768'de ekranın altında kalıyor, düğme çalışmıyor gibi görünüyordu. SÖZLEŞME: ileti (başarı ya da hata) basılan düğmenin bölümünde,
  * düğmenin hemen üstünde / altında çizilir ve TEKTİR. O bölüm artık ekranda değilse kaybolmaz, kartın genel yerinde (örnek ayarlarının üstünde) kalır.
+ * Aynı denemenin ikinci bulgusu: Servis'teki «Kalibre et»in kamera hatası, sihirbaz «Kapat»ılınca arkadaki kartta yeniden çıkıyordu (düğmenin
+ * sonucu gibi). Pencere açılınca ve kapanınca önceki ileti silinir; sihirbazın adımı yalnız kendi iletisini gösterir.
  */
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 
@@ -144,7 +146,63 @@ it("YT-17 kurulum sihirbazı: işaret adımında ileti karenin üstünde, altlı
   sirali(e, "isaret-denetle", "mesaj", "isaret-kare");
   fireEvent.press(e.getByTestId("kabin-kurulum-ileri"));
   fireEvent.press(e.getByTestId("kabin-kurulum-ileri"));
+  expect(e.getByTestId("kabin-kurulum-adim-altlik")).toBeTruthy();
+  expect(e.queryByTestId(MESAJ)).toBeNull(); // işaret adımının iletisi burada yazmaz
   await bas(e, "taban-uygula");
   expect(e.getAllByTestId(MESAJ)).toHaveLength(1);
   sirali(e, "taban", "mesaj", "taban-uygula");
+  for (let n = 0; n < 2; n++) {
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    fireEvent.press(e.getByTestId("kabin-kurulum-geri"));
+  }
+  expect(e.getByTestId("kabin-kurulum-adim-isaret")).toBeTruthy();
+  expect(e.queryByTestId(MESAJ)).toBeNull(); // altlık adımının iletisi de burada
+});
+
+it("KRİTİK YT-17: Servis'teki hata, sihirbaza geçince ve «Kapat»a basınca başka yerde yeniden çıkmaz", async () => {
+  dusen = "/kare";
+  const e = await kart();
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
+  await bas(e, "baslat");
+  expect(within(e.getByTestId("kabin-servisi")).getByTestId(MESAJ).props.children).toBe("SUNUCU: kaydedilmedi"); // kendi penceresinde durur
+  fireEvent.press(e.getByTestId("kabin-kurulum-yeniden"));
+  fireEvent.press(e.getByTestId("kabin-kurulum-ileri"));
+  expect(e.getByTestId("kabin-kurulum-adim-isaret")).toBeTruthy();
+  expect(e.queryByTestId(MESAJ)).toBeNull();
+  await act(async () => { fireEvent.press(e.getByTestId("kabin-kurulum-kapat")); });
+  expect(e.queryByTestId("kabin-kurulum")).toBeNull();
+  expect(e.queryByTestId(MESAJ)).toBeNull();
+});
+
+it("YT-17: karttaki ileti Servis penceresine, pencerenin iletisi kapanınca karta taşınmaz; seans başlayınca da silinir", async () => {
+  const e = await kart();
+  await bas(e, "taban-uygula");
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  expect(e.queryByTestId(MESAJ)).toBeNull();
+  await bas(e, "devam-et"); // sahte sunucu boş döner: ileti yok
+  dusen = "/sahne-yenile";
+  await bas(e, "devam-et");
+  expect(within(e.getByTestId("kabin-servisi")).getByTestId(MESAJ)).toBeTruthy();
+  fireEvent.press(e.getByTestId("kabin-servisi-kapat"));
+  expect(e.queryByTestId(MESAJ)).toBeNull();
+  await bas(e, "taban-uygula");
+  expect(e.getByTestId(MESAJ)).toBeTruthy();
+  e.rerender(<CabinCalibrationCard model="fantom" kilitli />);
+  e.rerender(<CabinCalibrationCard model="fantom" />);
+  expect(e.queryByTestId(MESAJ)).toBeNull();
+});
+
+it("YT-17: pencere kapandıktan SONRA gelen yanıtın iletisi kartta görünür (kaybolmaz)", async () => {
+  const e = await kart();
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  let bitir: () => void = () => {};
+  mockPost.mockImplementation((_y: string, _b: unknown, _t: unknown, s: Secenek) => new Promise((r) => {
+    bitir = () => { s.onHttpError?.(503, "SUNUCU: geç yanıt", null); r(null); };
+  }));
+  await bas(e, "devam-et");
+  fireEvent.press(e.getByTestId("kabin-servisi-kapat"));
+  await act(async () => { bitir(); });
+  expect(e.getByTestId(MESAJ).props.children).toBe("SUNUCU: geç yanıt");
+  sirali(e, "mesaj", "numune");
 });

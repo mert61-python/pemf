@@ -201,7 +201,13 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   // tam ekran pencere AÇILMAZ (düğmeler pasif + neden); açıkken sürüş başlarsa pencere kendi ACİL DURDUR'unu çizer (web) ya da kapanır (native).
   const kilitNedeni = useKabinSurusuNedeni(); // INC-B-31 I18N-1: neden başına doğru eylem metni
   const surus = kilitNedeni !== null;
-  const servisiKapat = useCallback(() => setServisAcik(false), []);
+  /** Hangi pencere açık. Önceki eylemin iletisi öteki yere taşınmaz: «Kapat»a basınca eski bir hata o düğmenin sonucu gibi çıkıyordu (YT-17). */
+  const pencereyeGec = useCallback((ad: "servis" | "kurulum" | null) => {
+    setServisAcik(ad === "servis");
+    setKurulumAcik(ad === "kurulum");
+    setMesaj(null);
+  }, []);
+  const servisiKapat = useCallback(() => pencereyeGec(null), [pencereyeGec]);
   const [denetleniyor, setDenetleniyor] = useState(false);
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
   const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
@@ -273,15 +279,12 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   // INC-B-25 PUI-6 (Y660): kilit (hazırlık / seans — başka istemciden de) pencereleri KAPATIR; eskiden kilitli erken dönüş yalnız sökmüş,
   // `servisAcik` / `kurulumAcik` true kalıyordu → kilit kalkınca pencere kullanıcı istemeden yeniden açılıyordu (sihirbaz baştan).
   useEffect(() => {
-    if (kilitli) {
-      setServisAcik(false);
-      setKurulumAcik(false);
-    }
-  }, [kilitli]);
+    if (kilitli) pencereyeGec(null);
+  }, [kilitli, pencereyeGec]);
   const kurulumuKapat = useCallback(() => {
-    setKurulumAcik(false);
+    pencereyeGec(null);
     void yukle();
-  }, [yukle]);
+  }, [pencereyeGec, yukle]);
 
   useEffect(() => {
     void yukle(true);
@@ -848,7 +851,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
           testID="kabin-kurulum-isaret-govde"
           onLayout={(e) => setPencereGenislik(Math.round(e.nativeEvent.layout.width))}
         >
-          {isaretBolumu(false, mesajSatiri)}
+          {isaretBolumu(false, mesajYeri === "isaret" ? mesajSatiri : null)}
         </View>
       ),
     },
@@ -866,7 +869,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       baslik: t("ai.kalibrasyon.kurulum.altlik.baslik"),
       aciklama: t("ai.kalibrasyon.kurulum.altlik.aciklama"),
       durum: durum?.gecerli ? null : { metin: t("ai.kalibrasyon.kurulum.altlik.onceIsaret"), iyi: false },
-      govde: tabanBolumu(mesajSatiri),
+      govde: tabanBolumu(mesajYeri === "taban" ? mesajSatiri : null),
     },
     {
       anahtar: "alan",
@@ -1106,10 +1109,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       <View style={s.buttons}>
         <Button
           variant="secondary" label={t("ai.kalibrasyon.kurulum.yenidenAc")} disabled={surus}
-          onPress={() => {
-            setServisAcik(false);
-            setKurulumAcik(true);
-          }}
+          onPress={() => pencereyeGec("kurulum")}
           testID="kabin-kurulum-yeniden"
         />
       </View>
@@ -1132,7 +1132,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
         onPress={() => {
           setIsaretGunlukte(false); // INC-B-24 (e): bölümler pencereye geçer
           setDogrulaGunlukte(false);
-          setServisAcik(true);
+          pencereyeGec("servis");
         }}
         testID="kabin-kalibrasyonu-gelismis-ac"
       />
@@ -1159,7 +1159,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       {kurulumGerekli ? (
         <Notice
           tone="warn" text={t("ai.kalibrasyon.kurulum.gerekli")} testID="kabin-kurulum-gerekli"
-          action={<Button variant="secondary" label={t("ai.kalibrasyon.kurulum.ac")} onPress={() => setKurulumAcik(true)} disabled={surus} testID="kabin-kurulum-ac" />}
+          action={<Button variant="secondary" label={t("ai.kalibrasyon.kurulum.ac")} onPress={() => pencereyeGec("kurulum")} disabled={surus} testID="kabin-kurulum-ac" />}
         />
       ) : null}
       {isaretAcik ? isaretBolumu(true, ileti("isaret")) : null}
