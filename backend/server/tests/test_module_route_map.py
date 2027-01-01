@@ -104,7 +104,7 @@ def test_every_module_part_and_permission_gates_something():
     assert {p for _, p, _ in rows} - {None} | {"aipro_petri", "aipro_fantom"} == set(PARTS)
     # Ekip işlemi yerel sunucudan geçmez: arayüz doğrudan veri tabanına gider, izni orada sorulur.
     assert {p for _, _, p in rows} - {None} | {"team.manage"} == set(PERMISSIONS)
-    assert (sum(m is not None for m, _, _ in rows), sum(any(r) for r in rows)) == (24, 36)
+    assert (sum(m is not None for m, _, _ in rows), sum(any(r) for r in rows)) == (25, 37)
 
 
 def test_coil_and_ai_pro_routes_decide_inside_the_endpoint():
