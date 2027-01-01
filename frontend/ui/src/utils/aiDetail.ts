@@ -242,6 +242,42 @@ function fmtFlatObject(o: Record<string, unknown>): string {
   return parts.join(", ") + (keys.length > parts.length ? "…" : "");
 }
 
+/** Görüntü hattının iç uyarı kodu → okuyucuya söylenen; sunucu PDF'indeki `UYARI_KODLARI` ile aynı küme ve aynı cümleler. */
+const UYARI_KODLARI: Record<string, string> = {
+  control_cancer_missed: "ai.goruntuUyarisi.control_cancer_missed",
+  control_healthy_flagged: "ai.goruntuUyarisi.control_healthy_flagged",
+  ecc_failed: "ai.goruntuUyarisi.ecc_failed",
+  few_candidates: "ai.goruntuUyarisi.few_candidates",
+  kuyu_araligi_sapti: "ai.goruntuUyarisi.kuyu_araligi_sapti",
+  kuyu_skor_esigi: "ai.goruntuUyarisi.kuyu_skor_esigi",
+  layout_mismatch: "ai.goruntuUyarisi.layout_mismatch",
+  low_contrast_fallback: "ai.goruntuUyarisi.low_contrast_fallback",
+  low_resolution: "ai.goruntuUyarisi.low_resolution",
+  marker_upside_down: "ai.goruntuUyarisi.marker_upside_down",
+  no_scale: "ai.goruntuUyarisi.no_scale",
+  oblique_view: "ai.goruntuUyarisi.oblique_view",
+  plate_cropped: "ai.goruntuUyarisi.plate_cropped",
+  ring_oblique: "ai.goruntuUyarisi.ring_oblique",
+  ring_partial: "ai.goruntuUyarisi.ring_partial",
+};
+
+/**
+ * `warnings` listesi → okunur metin. `kod: teknik not` biçimli uyarı katalogdaki cümleye çevrilir (iç içe kodda bilinen ilk kod); bilinmeyen kod HAM
+ * yazılmaz, atlanır; kodsuz metin AYNEN. PDF'teki `uyari_satirlari` ile aynı kural.
+ */
+function uyariMetni(uyarilar: unknown[]): string {
+  const satirlar = uyarilar.map((u) => {
+    let metin = String(u ?? "").trim();
+    for (let m: RegExpExecArray | null, kodlu = false; ; kodlu = true) {
+      m = /^([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?::|$)/.exec(metin);
+      if (!m) return kodlu ? "" : metin;
+      if (UYARI_KODLARI[m[1]]) return katalogMetni(UYARI_KODLARI[m[1]]);
+      metin = metin.slice(m[0].length).trim();
+    }
+  });
+  return [...new Set(satirlar.filter(Boolean))].slice(0, 8).join(" ") || "—";
+}
+
 /** Tek bir değeri kullanıcı-dostu string'e çevir (sayı yuvarla, dizi/nesne temiz özetle, değer çevir). */
 export function fmtVal(v: unknown): string {
   if (v == null) return "—";
@@ -294,7 +330,7 @@ export function detailRows(detail: unknown): { label: string; value: string }[] 
       if (girilen) rows.push({ label: etiketAdi(k), value: girilen });
       continue;
     }
-    const value = olasilikMi(k, v) ? yuzdeMetni(v) : fmtVal(v);
+    const value = k === "warnings" && Array.isArray(v) ? uyariMetni(v) : olasilikMi(k, v) ? yuzdeMetni(v) : fmtVal(v);
     // Anlamsız boş satırları atla (null/boş nesne → "—"), ama gerçek 0/false gösterilir.
     if (value === "—") continue;
     rows.push({ label: etiketAdi(k), value });

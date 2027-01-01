@@ -79,3 +79,12 @@ it("KARŞIT: kayıt yolu (cleanDetail) hesap alanlarını SİLMEZ — PDF / aç�
   expect(cleanDetail(YANITLAR.yuz)).toHaveProperty("fgs_bantlari");
   expect(cleanDetail(YANITLAR.termal)).toHaveProperty("girdi_dogrulama");
 });
+
+it("KRİTİK (YT-28): görüntü hattının iç uyarısı ham yazılmaz; PDF'teki cümle görünür, bilinmeyen kod atlanır, düz metin kalır", () => {
+  const uyari = (...warnings: string[]) => detailRows({ n_wells: 24, warnings }).find((r) => r.label === i18n.t("ai.etiket.warnings"))?.value;
+  const azAday = "Kuyular görüntüden yeterince doğrulanamadı; iyi ışıkta, dik ve yakından yeniden çekin.";
+  expect(uyari("few_candidates: 0 aday dogrulandi - konum agirlikli Hough")).toBe(azAday);
+  expect(uyari("few_candidates: 0 aday", "few_candidates: 1 aday", "Işık zayıf.")).toBe(`${azAday} Işık zayıf.`);
+  expect(uyari("ring_unavailable: ring_partial: halkanin %40'i")).toBe("Yeşil bobin halkasının büyük kısmı görüntüde yok; halkayı kadraja alıp yeniden çekin.");
+  expect(uyari("yolo_candidates_failed: YOLO aday cagrisi dustu (x)", "no_such")).toBeUndefined();
+});
