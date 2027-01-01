@@ -275,6 +275,8 @@ def test_KARSIT_IG529_hizli_servis_SONUC_doner_ve_422_GOVDESI_korunur(damla_sunu
 
     monkeypatch.setattr(ac, "_TIMEOUT", 60.0)
     monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu.url}/hizli")
+    # Aynı işçide önce koşan testin bıraktığı zamanlayıcı (ör. boşta modeli bırakan) bu çağrının değildir.
+    onceden = set(threading.enumerate())
     asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
     assert not asili and kutu.get("sonuc") == {"tamam": 1}, f"{cagri}: hızlı servis sonucu dönmedi: {kutu}"
     # Zamanlayıcı İPTAL edilmeli: edilmezse her çağrı T sn (varsayılan 180) yaşayan bir iş parçacığı bırakır — AI Pro
@@ -282,9 +284,10 @@ def test_KARSIT_IG529_hizli_servis_SONUC_doner_ve_422_GOVDESI_korunur(damla_sunu
     # İNCELEME-2 i4-F-2: `cancel()` yalnız olayı kurar; zamanlayıcı iş parçacığı birkaç ms SONRA çıkar — ölçüldü: 300 hızlı
     # çağrının 8'inde dönüşten HEMEN sonra canlıydı (tam süitte yalancı kırmızı), 0,2 sn sonra 0. Bekleme kolu
     # körleştirmez: İPTAL EDİLMEYEN zamanlayıcı T = 60 sn yaşar (yukarıda `_TIMEOUT`), 5 sn sonra hâlâ canlıdır.
-    for _t in [t for t in threading.enumerate() if isinstance(t, threading.Timer)]:
+    bu_cagrinin = [t for t in threading.enumerate() if isinstance(t, threading.Timer) and t not in onceden]
+    for _t in bu_cagrinin:
         _t.join(5)
-    _canli = [t for t in threading.enumerate() if isinstance(t, threading.Timer) and t.is_alive()]
+    _canli = [t for t in bu_cagrinin if t.is_alive()]
     assert not _canli, f"{cagri}: başarılı çağrıdan sonra toplam-süre zamanlayıcısı hâlâ canlı: {_canli}"
     monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu.url}/red")
     asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
