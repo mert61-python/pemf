@@ -116,13 +116,17 @@ yana) ve bu yazılır. Yer yoksa alan gösterilmez. Kuyruk esnek sayılır, dene
 Faraday en çok %0,04, net akım en çok %2,3. Beş uç
 ölçüde 5,5 kat ince ağla (178 738) bölge ortalaması farkı: bütün kedi en çok %0,3, kuyruk dışı bölge %1,3 (kulak), kuyruk %3,3.
 
-**Bağımsız çözüm: Elmer.** Tam `A–V` çözümü ([`elmer_check.py`](../../../tools/dev/unit_fields/elmer_check.py) `--shape`; 100 Hz, derinin en az 4 mm altı), aralığın köşelerindeki yedi ölçü ve standart kedi,
-yedi bobin: 105 karşılaştırma. Fark = bu hesap ÷ Elmer − 1; her hücrede yedi bobinin en büyüğü, ayraçta bobin (`cabinet.json` sırası) ve bölge. Sınır: bütün kedide %3, kuyruk dışı bölgede %6.
+**Bağımsız çözüm: Elmer.** Tam `A–V` çözümü ([`elmer_check.py`](../../../tools/dev/unit_fields/elmer_check.py) `--shape`; 100 Hz, derinin en az 4 mm altı), aralığın köşelerindeki dokuz ölçü ve standart kedi,
+yedi bobin: 126 karşılaştırma. Fark = bu hesap ÷ Elmer − 1; her hücrede yedi bobinin en büyüğü, ayraçta bobin (`cabinet.json` sırası) ve bölge. Sınır: bütün kedide %3, kuyruk dışı bölgede %6.
 
 | Ölçü | Yatış yeri | \|B\|, bütün kedi | \|E\|, bütün kedi | \|B\|, kuyruk dışı bölge | \|E\|, kuyruk dışı bölge | \|E\|, kuyruk |
 |---|---|---|---|---|---|---|
+| 18 cm · 0,53 kg | kafes kirişleri | +%0,7 (3) | −%1,6 (2) | +%1,0 (5, kulak) | −%2,5 (1, boyun) | −%49,8 |
+| 18 cm · 0,53 kg | alt bobinler | +%0,7 (4) | −%1,8 (3) | +%0,9 (2, kulak) | −%2,8 (3, boyun) | −%35,8 |
 | 18 cm · 1,0 kg | kafes kirişleri | +%1,2 (5) | −%1,0 (6) | +%1,9 (4, arka bacak) | −%3,2 (6, kulak) | −%19,9 |
 | 18 cm · 1,0 kg | alt bobinler | +%1,9 (3) | +%1,1 (4) | +%2,6 (3, ön bacak) | −%4,3 (1, kulak) | −%8,8 |
+| 18 cm · 1,4 kg | kafes kirişleri | +%0,6 (3) | −%1,0 (6) | +%1,1 (3, kulak) | −%3,4 (6, kulak) | −%10,8 |
+| 18 cm · 1,4 kg | alt bobinler | +%0,5 (7) | −%0,7 (6) | +%0,7 (4, ön bacak) | −%4,0 (1, kulak) | −%10,1 |
 | 26 cm · 2,6 kg · sırt 14,8 | kafes kirişleri | +%1,1 (3) | −%0,9 (6) | +%2,2 (4, arka bacak) | +%2,0 (1, kulak) | −%9,8 |
 | 26 cm · 2,6 kg · sırt 14,8 | alt bobinler | +%1,6 (3) | +%0,9 (4) | +%3,0 (6, kulak) | +%3,7 (6, kulak) | −%11,2 |
 | 26 cm · 2,9 kg · sırt 11,6 | kafes kirişleri | +%1,2 (5) | +%0,6 (4) | +%2,2 (4, arka bacak) | −%2,3 (2, ön bacak) | −%7,5 |
@@ -136,13 +140,14 @@ yedi bobin: 105 karşılaştırma. Fark = bu hesap ÷ Elmer − 1; her hücrede 
 | 38 cm · 5,0 kg | alt bobinler | +%1,5 (4) | +%1,4 (4) | +%3,8 (6, baş) | +%4,6 (6, kulak) | −%8,6 |
 | 38 cm · 12,6 kg | alt bobinler | +%1,1 (3) | +%1,1 (3) | +%3,9 (6, kulak) | −%5,2 (2, ön bacak) | −%5,5 |
 
-Hepsi sınırın içindedir; yön her bölgede (kuyruk dışında) en az 0,990'dır. 38 cm'lik kedi kirişlerin üstüne sığmaz, orada karşılaştırılmadı ve ekranda gösterilmez. Kuyruk farkının nedeni standart
-kedideki ile aynıdır (aşağıda «Sınırlar»): kuyruktaki değer yaklaşıktır.
+Hepsi sınırın içindedir; yön her bölgede (kuyruk dışında) en az 0,990'dır. 38 cm'lik kedi kirişlerin üstüne sığmaz, orada karşılaştırılmadı ve ekranda gösterilmez. Kuyruk farkı Elmer'in
+birinci derece elemanındandır: Elmer'in kendi kedi ağında bu çözücünün ikinci derece çözümü ürünle kuyrukta %1,5, bütün kedide %0,1 içinde aynıdır, birinci derece çözüme göre ise ürün kuyrukta
+%17–35 düşüktür (üç durum denendi). Gerçek kedide kuyruktaki değer kuyruğun duruşuna göre değişir.
 
-Kirişlerin üstünde bobin 2 ve 6 için hesap küresi 3 m'dir (`--outer 3000 --air 300`), ötekilerde 1,5 m. Nedeni: kürenin duvarı uzaktaki bobinin alanını azaltır, yaklaşık (uzaklık ÷ yarıçap)³ kadar. 1,5 m'de bobin
+Kirişlerin üstünde (ve 34 cm · 3,55 kg'da alt bobinlerin üstünde) bobin 2 ve 6 ile 18 cm'nin 0,53 ve 1,4 kg'lık kedilerinde hesap küresi 3 m'dir (`--outer 3000 --air 300`), ötekilerde 1,5 m. Nedeni: kürenin duvarı uzaktaki bobinin alanını azaltır, yaklaşık (uzaklık ÷ yarıçap)³ kadar. 1,5 m'de bobin
 6'nın |B| farkı altı ölçüde +%2,7–3,7 çıkıyordu; 3 m'de −%0,0 ile +%0,1. Havadaki ağı inceltmek farkı azaltmaz (denendi: +%3,7 → +%4,0). Standart tablodaki «Konum 1, bobin 6» satırının +%3,1'i de bu duvardandır.
 
-Aralık bu köşelerle sınırlıdır: boy 18–38 cm, gövdenin boya göre kalınlığı 0,70–1,35, yassılığı 0,70–1,35. Dışındaki ölçü ekranda reddedilir.
+Aralık bu köşelerle sınırlıdır: boy 18–38 cm, gövdenin boya göre kalınlığı 0,70–1,35, yassılığı 0,73–1,35. Dışındaki ölçü ekranda reddedilir.
 
 
 **Sınırlar.** Organ ve kemik ayrımı yoktur, hastada ölçülmedi. Yavrunun oransal büyük başı, kısa bacaklı ırk, gebelik ve eksik bacak temsil edilmez. Kilo hacimle
