@@ -1,9 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-044 (istem 136B G5-AI): petri sonucunda iki büyük "VARSAYIM" uyarısı (A1 köşesi, kontrol kuyucuğu yok) varken başlık KESİN
- * "24 kuyu · 0 kanser, 24 sağlıklı" diyordu. SONRA: kanser eşikleri kontrol kuyucuğuyla doğrulanmadıysa (`varsayimlar` içinde
- * `kanser_esikleri`) başlık bunu SÖYLER — "24 kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)", kanser varsa
- * "olası kanser"; ton yeşil DEĞİL (bilgi). KARŞIT: kontrol kuyucuğu varsa (varsayım yok) başlık AYNEN.
+ * UX-044 (istem 136B G5-AI): petri sonucunda iki büyük "VARSAYIM" uyarısı (A1 köşesi, kontrol kuyusu yok) varken başlık KESİN
+ * "24 kuyu · 0 kanser, 24 sağlıklı" diyordu. SONRA: kanser eşikleri kontrol kuyusuyla doğrulanmadıysa (`varsayimlar` içinde
+ * `kanser_esikleri`) başlık bunu SÖYLER — "24 kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)", kanser varsa
+ * "olası kanser"; ton yeşil DEĞİL (bilgi). KARŞIT: kontrol kuyusu varsa (varsayım yok) başlık AYNEN.
  */
 let mockMode = "researcher";
 const mockToast = jest.fn();
@@ -83,25 +83,25 @@ async function analiz(etiket: string, dugme: string, yanit: any, bekle: RegExp) 
 }
 
 describe("UX-044 · petri başlığı varsayımı söyler", () => {
-  it("kontrol kuyucuğu yok + kanser yok → 'kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)'; kesin başlık YOK", async () => {
+  it("kontrol kuyusu yok + kanser yok → 'kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)'; kesin başlık YOK", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24), ["a1_kosesi", "kanser_esikleri"]), /24 kuyu/);
-    expect(u.queryAllByText(/24 kuyu · kanser bulgusu yok \(kontrol kuyucuğu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
+    expect(u.queryAllByText(/24 kuyu · kanser bulgusu yok \(kontrol kuyusu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
     expect(u.queryAllByText(/0 kanser, 24 sağlıklı/)).toHaveLength(0);
     expect(u.queryAllByText(/hepsi sağlıklı/)).toHaveLength(0);
   });
 
-  it("kontrol kuyucuğu yok + 2 kanser → '2 olası kanser, 22 sağlıklı (… doğrulanmamış)'", async () => {
+  it("kontrol kuyusu yok + 2 kanser → '2 olası kanser, 22 sağlıklı (… doğrulanmamış)'", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24, 2), ["kanser_esikleri"]), /24 kuyu/);
-    expect(u.queryAllByText(/24 kuyu · 2 olası kanser, 22 sağlıklı \(kontrol kuyucuğu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
+    expect(u.queryAllByText(/24 kuyu · 2 olası kanser, 22 sağlıklı \(kontrol kuyusu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
   });
 
-  it("KARŞIT: kontrol kuyucuğu var (yalnız A1 varsayımı) → başlık AYNEN kesin", async () => {
+  it("KARŞIT: kontrol kuyusu var (yalnız A1 varsayımı) → başlık AYNEN kesin", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24, 1), ["a1_kosesi"]), /24 kuyu/);
     expect(u.queryAllByText(/24 kuyu · 1 kanser, 23 sağlıklı$/)).toHaveLength(1);
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
-  it("KARŞIT: kontrol kuyucuğu var + kanser yok → başlık kesin: 'hepsi sağlıklı'", async () => {
+  it("KARŞIT: kontrol kuyusu var + kanser yok → başlık kesin: 'hepsi sağlıklı'", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(4), ["a1_kosesi"]), /4 kuyu/);
     expect(u.queryAllByText("4 kuyu, hepsi sağlıklı")).toHaveLength(1);
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);

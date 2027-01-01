@@ -5,8 +5,8 @@
  * 2.4.4 DA4: AI ekranında sonuç kutusu ne biliyorsa onu söyler (düzenek KP3 / KP8 web süitleriyle aynı, sunucu yanıtı `fetch`te sahte).
  *  BG58 / BG89  sunucu nedeni ve yapılacağı söylediyse kutu "girdiyi ve bağlantıyı denetleyin" demez (413, 415, 422, 429, 503, 507).
  *  BG57         böbrek formu: "abc" sessizce atılmaz, sunucu hangi kutu olduğunu söyler; sonuç kaç değere dayandığını yazar.
- *  BG55         kontrol kuyucuğu yanlış sınıflandıysa başlık "0 kanser" / "hepsi sağlıklı" demez, renk güvence vermez.
- *  BG65         elle seçilen A1 köşesi ve kontrol kuyucukları "değiştirilmiş ayarlar" satırında yazar.
+ *  BG55         kontrol kuyusu yanlış sınıflandıysa başlık "0 kanser" / "hepsi sağlıklı" demez, renk güvence vermez.
+ *  BG65         elle seçilen A1 köşesi ve kontrol kuyuları "değiştirilmiş ayarlar" satırında yazar.
  *  BG66         A1 seçenekleri ve etiketi dar ekranda alt satıra geçer.
  *  BG71         yara açıldıysa fark yeşil yazılmaz.
  *  BG22, DS-12  hücre adının yanında görüntüdeki rengi; yüz ağrısında değerlendirilen yüzün kırpılmış hâli.
@@ -294,11 +294,11 @@ const PETRI = (ek: { nedenler?: string[]; varsayimlar?: string[]; plate?: object
 const petri = (ek: Parameters<typeof PETRI>[0]) =>
   analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", PETRI(ek));
 
-describe("BG55 — kontrol kuyucuğu yanlış sınıflandı", () => {
+describe("BG55 — kontrol kuyusu yanlış sınıflandı", () => {
   it.each(["control_cancer_missed", "control_healthy_flagged"])("%s: başlık sonucun kullanılamayacağını söyler, renk güvence vermez", async (kod) => {
     await petri({ nedenler: ["pemf_gecersiz", kod] });
     const baslik = T("ai.petri.sonuc.baslikKontrolYanlis", { count: 3 });
-    expect(baslik).toBe("3 kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın");
+    expect(baslik).toBe("3 kuyu · kontrol kuyusu yanlış çıktı, bu sonucu kullanmayın");
     expect(renk(baslik)).toBe(rgb(colors.text));
     expect(govde()).toContain(T("ai.petri.sonuc.kontrolYanlisMetin"));
     expect(govde()).not.toContain(T("ai.petri.sonuc.hepsiSaglikli", { count: 3 }));
@@ -318,7 +318,7 @@ describe("BG55 — kontrol kuyucuğu yanlış sınıflandı", () => {
 });
 
 describe("BG65 — elle yapılan seçim sonuçta yazar", () => {
-  it("A1 köşesi ve kontrol kuyucukları 'değiştirilmiş ayarlar' satırında", async () => {
+  it("A1 köşesi ve kontrol kuyuları 'değiştirilmiş ayarlar' satırında", async () => {
     await petri({ plate: { a1_secildi: true, a1_corner: "br" }, classification: { control_healthy: ["A1", "D6"], control_cancer: ["B2"] } });
     const satir = T("ai.petri.etkin.baslik", { ayarlar: [
       T("ai.petri.etkin.a1Kose", { kose: T("ai.petri.a1KoseAdi.sagAlt") }),

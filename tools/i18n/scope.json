@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 23
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -7262,6 +7262,55 @@
       "ai.petri.plakaNotu"
      ],
      "neden": "TR DEĞİŞTİ: sonucu söyler, iç terim (ArUco, plaka çerçevesi) kalktı (2.4.5 GA R1-26)"
+    },
+    {
+     "once": "Model girdisi 640 px'e SABİT; çok büyük fotoğrafta kuyucuklar kaybolur. 0 = kapalı. Ölçek etkilenmez (mm/px kuyu çapından ya da kabin işaretinden gelir).",
+     "sonra": [
+      "ai.petri.ayar.resizeMax.ipucu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "kontrol kuyucuğu",
+     "sonra": [
+      "ai.petri.sonuc.kontrolYanlisMetin"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Sağlıklı kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.saglikliKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Boyalı (kanser) kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.boyaliKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Boyalı kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.boyaliKontrolEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Kanser eşikleri yalnız yapay boyayla doğrulandı (laboratuvar maddesi): kontrol kuyucukları eşikleri bu plakaya göre ayarlar; kontrol yanlış sınıflanırsa sonuç kullanılmaz.",
+     "sonra": [
+      "ai.petri.kontrolNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Plaka kipi pembe besiyeri / boyalı kuyucuklardan plakayı arar; plaka kenarları kadrajda kalsın.",
+     "sonra": [
+      "ai.petri.plakaKipiNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
     }
    ],
    "not": ""
@@ -7882,7 +7931,15 @@
    "metin": 217,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Plaka ızgarası (kuyucuk aralığı ölçekli)",
+     "sonra": [
+      "ai.deger.plate_grid"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/utils/aiErrorInfo.ts": {
@@ -25289,6 +25346,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/utils/analysisSpecies.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }
