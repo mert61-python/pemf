@@ -229,13 +229,17 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
   // Kapı: screens/__tests__/Y469-ControlScreen-patient-pick-coil-settings.test.tsx.
-export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false, pickerElsewhere = false }: {
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false, pickerElsewhere = false, otherListOpen = false, onListOpen }: {
   children: ReactNode;
   soft?: boolean;
   /** Açık liste satırın altında değil, içerikteki `PatientPickerOutlet`te çizilir (Seans: ACİL DURDUR'un altı, tasarım s. 21). */
   pickerInContent?: boolean;
   /** Seçim listesi sayfada zaten açık (Yapay zekâ: modüle basılınca): kapı ikincisini açmaz, düğmesini de çizmez. */
   pickerElsewhere?: boolean;
+  /** Ekranın kendi kısa hasta listesi (Kontrol: Başlat'ın üstünde) açık. Aynı anda tek liste: o açılınca kapınınki kapanır, kapınınki
+   *  açılınca `onListOpen` ekrandakini kapatır. Kapının düğmesi yerinde kalır. */
+  otherListOpen?: boolean;
+  onListOpen?: () => void;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
   /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
@@ -285,10 +289,11 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     return () => { iptal = true; };
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
-  const [acik, setAcik] = useState(false);
+  const [istendi, setAcik] = useState(false);
+  const acik = istendi && !otherListOpen; // ikisi aynı çizimde yer değiştirir: öteki liste yerini son düzende ölçer
   useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
-  useEffect(() => { if (pickerElsewhere) setAcik(false); }, [pickerElsewhere]);
+  useEffect(() => { if (pickerElsewhere || otherListOpen) setAcik(false); }, [pickerElsewhere, otherListOpen]);
   const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
@@ -337,7 +342,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
             // Telefonda asıl düğme önde ve geniş, "Ekle" kısa (tasarım s. 153); bilgisayarda asıl düğme en sağda (s. 167).
             <View style={[s.actions, d.phone && !kisa && s.actionsPhone, stackActions && s.actionsStacked]}>
               {kisa || d.phone ? null : ekle}
-              {yalnizEkle ? null : <Button grow={d.phone && !kisa && !stackActions} icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
+              {yalnizEkle ? null : <Button grow={d.phone && !kisa && !stackActions} icon={<Search />} label={S.secKisa} onPress={() => { setAcik(true); onListOpen?.(); }} />}
               {!kisa && d.phone ? ekle : null}
             </View>
           )}
