@@ -62,6 +62,8 @@ const aim = (over: Element | null, under: string) => {
 
 const down = (el: Element, x = 100, y = 100) => act(async () => { el.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: x, clientY: y })); });
 
+const upAt = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, clientX: 100, clientY: 100 })); });
+
 let root: Root;
 let off: () => void;
 const close = jest.fn(() => void calls.push("kapat"));
@@ -197,6 +199,8 @@ it("KRİTİK: pencere kapanırken, solan kartın altında kalan yerde de durduru
   const outer = document.querySelector('[aria-modal="true"]')!;
   aim(shade, "acil");
   await down(outer, 120, 110);
+  await upAt(outer);
+  await pass(CLICK_WAIT_MS);
   await click(outer, 120, 110);
   await tapWhileScrolling(outer);
   expect(calls).toEqual([]);
@@ -232,8 +236,6 @@ it("KRİTİK (GB-1): pencere yokken sayfada seçim yapıp düğmenin üstünde b
 });
 
 describe("GB-5: pencere, basışın inişi ile kalkışı arasında kalkıyor", () => {
-  const upAt = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, clientX: 100, clientY: 100 })); });
-
   it("KRİTİK: `click` ortak kaba düşse de durdurur, bir kez", async () => {
     await show(WINDOWS["MenuPopup.tsx"][0]);
     await down(veil());
@@ -280,6 +282,18 @@ describe("GB-5: pencere, basışın inişi ile kalkışı arasında kalkıyor", 
     await pass(CLICK_WAIT_MS);
     expect(calls).toEqual(["acil"]);
   });
+});
+
+it("GB-7: sağ tuş basış değildir; pencere kalkınca düğmenin kendisine ulaşan `click` ikinci kez gönderilmez", async () => {
+  await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+  aim(veil(), "acil");
+  await down(veil());
+  await act(async () => { veil().dispatchEvent(new MouseEvent("pointerup", { bubbles: true, button: 2, clientX: 100, clientY: 100 })); });
+  await pass(CLICK_WAIT_MS);
+  expect(calls).toEqual([]);
+  aim(null, "acil"); // basış pencerede başladı, pencere kalktı, tarayıcı `click`i düğmeye verdi: olağan yol işler
+  await click(byId("acil"));
+  expect(calls).toEqual(["acil"]);
 });
 
 it("GB-6: noktada öğe yoksa (ekran dışındaki öğeye klavyeyle basış) hata düşmez", async () => {

@@ -122,7 +122,8 @@ export function SessionProgressCard({
   const { t } = useTranslation();
   const d = useDesign();
   const styles = useDesignStyles(createStyles);
-  const { contentWidth } = useResponsive();
+  const { contentWidth, width } = useResponsive();
+  const narrow = d.phone && width < NARROW_PHONE;
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
   const stopPress = useStopPress(onStop);
   const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef, true);
@@ -270,7 +271,9 @@ export function SessionProgressCard({
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
             {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. */}
             <StopLabel
-              textStyle={styles.emergencyText}
+              stacked={d.phone}
+              bare={narrow}
+              textStyle={narrow ? [styles.emergencyText, styles.emergencyNarrow] : styles.emergencyText}
               text={stopping ? kritikMetin("guvenlik.acilDurdur.durduruluyor") : kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")}
             />
           </TouchableOpacity>
@@ -283,6 +286,9 @@ export function SessionProgressCard({
     </View>
   );
 }
+
+/** Bu pencere genişliğinin altında düğmeye hem simge hem "TÜM BOBİNLER" sığmaz; düğme büyümesin diye simge çizilmez, yazı bir punto küçülür (Y222). */
+const NARROW_PHONE = 380;
 
 function Figure({ label, children }: { label: string; children: ReactNode }) {
   const styles = useDesignStyles(createStyles);
@@ -334,6 +340,7 @@ const createStyles = (d: Design) =>
       flex: d.phone ? 1.3 : 2.4, minHeight: d.control.main, alignItems: "center", justifyContent: "center",
       paddingHorizontal: d.space.sm, borderRadius: radius.control, backgroundColor: colors.stop,
     },
-    emergencyPhone: { minHeight: 62 },
+    emergencyPhone: { minHeight: 62, paddingHorizontal: d.space.xs },
+    emergencyNarrow: { fontSize: d.type.body },
     emergencyText: { color: colors.onStop, fontSize: d.type.body + 1, fontWeight: "800", textAlign: "center" },
   });

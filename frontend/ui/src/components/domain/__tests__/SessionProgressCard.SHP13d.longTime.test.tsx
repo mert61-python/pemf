@@ -5,11 +5,19 @@
  * SÖZLEŞME: (1) altı karakterlik süre ("175:17", "120:00") belirlenimci olarak küçük yazıyla çizilir (web + yerel aynı); beş karakter ve
  * altı başlık boyunda; (2) yüzde süre satırında durmaz, ilerleme çubuğunun yanındadır (süreye yer kalır); (3) biçim 'mm:ss' ve tek satır AYNEN.
  */
+let mockWindow: object | undefined;
+jest.mock("@/hooks/useResponsive", () => {
+  const real = jest.requireActual("@/hooks/useResponsive");
+  return { ...real, useResponsive: () => mockWindow ?? real.useResponsive() };
+});
+
 import React from "react";
 import { StyleSheet } from "react-native";
 import { render } from "@testing-library/react-native";
 import { getDesign } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { CircleX } from "lucide-react-native";
+import { sahteMasaustu, sahteTelefon } from "@/hooks/__tests__/responsiveMock";
 import { SessionProgressCard } from "../SessionProgressCard";
 
 const temel = {
@@ -58,6 +66,16 @@ describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
     const cubuk = satiri(u.getByText("%8"));
     expect(cubuk).not.toBe(satiri(u.getByText(/mT$/)));
     expect(bicim(cubuk).height).toBe(8);
+  });
+
+  it.each([[360, true, 0], [412, true, 1], [1366, false, 1]])("GB-4: %s px'te ACİL DURDUR'un adı tam; telefonda iki satır, dar telefonda simgesiz; erişim adı aynı", (width, phone, icons) => {
+    mockWindow = phone ? sahteTelefon({ width }) : sahteMasaustu({ width });
+    const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
+    const dugme = u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur");
+    expect(u.getByText(/^ACİL DURDUR/).props.children).toBe(phone ? "ACİL DURDUR\nTÜM BOBİNLER" : "ACİL DURDUR — TÜM BOBİNLER");
+    expect(dugme.findAllByType(CircleX)).toHaveLength(icons);
+    expect((StyleSheet.flatten(dugme.props.style) as { minHeight: number }).minHeight).toBeGreaterThanOrEqual(phone ? 62 : 48);
+    mockWindow = undefined;
   });
 
   it("süresiz seansta yüzde yerine ∞, yine çubuğun satırında", () => {
