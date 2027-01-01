@@ -1419,7 +1419,7 @@
     "guven": {
       "anatomikGecti": " · anatomical check passed",
       "anatomikTutarsiz": " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
-      "ayna": " · left-right (mirror) ambiguity — turn the camera slightly to change the angle",
+      "ayna": " · left-right (mirror) ambiguity — in the cabin change the patient's posture slightly, with the phone change the angle",
       "dokum": "Confidence breakdown: pose {{poz}}% × depth {{derinlik}}{{maske}} × uncertainty {{belirsizlik}}{{kalibrasyon}}",
       "kalibrasyonsuz": " · uncalibrated — cap {{tavan}}%",
       "maskeDisi": " × outside-mask ×0.6",

@@ -1419,7 +1419,7 @@
     "guven": {
       "anatomikGecti": " · anatomik kontrol geçti",
       "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
-      "ayna": " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin",
+      "ayna": " · sağ-sol (ayna) belirsizliği — kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirin",
       "dokum": "Güven dökümü: poz %{{poz}} × derinlik {{derinlik}}{{maske}} × belirsizlik {{belirsizlik}}{{kalibrasyon}}",
       "kalibrasyonsuz": " · kalibrasyonsuz — tavan %{{tavan}}",
       "maskeDisi": " × maske-dışı ×0,6",

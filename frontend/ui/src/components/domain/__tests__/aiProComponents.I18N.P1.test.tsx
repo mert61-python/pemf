@@ -280,7 +280,7 @@ describe("AiProPanel — kedi hattı", () => {
     expect(tr).toBe(
       "Güven dökümü: poz %70 × derinlik 0,95 × maske-dışı ×0,6 × belirsizlik 0,93 · kalibrasyonsuz — tavan %25" +
         " · PnP uyum hatası ≈ 2,6 cm" +
-        " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin" +
+        " · sağ-sol (ayna) belirsizliği — kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirin" +
         " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
     );
     u.unmount();
@@ -291,7 +291,7 @@ describe("AiProPanel — kedi hattı", () => {
     expect(en).toBe(
       "Confidence breakdown: pose 70% × depth 0.95 × outside-mask ×0.6 × uncertainty 0.93 · uncalibrated — cap 25%" +
         " · PnP fit error ≈ 2.6 cm" +
-        " · left-right (mirror) ambiguity — turn the camera slightly to change the angle" +
+        " · left-right (mirror) ambiguity — in the cabin change the patient's posture slightly, with the phone change the angle" +
         " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
     );
   });

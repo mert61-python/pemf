@@ -554,7 +554,7 @@
       "hedefOtomatik": "{{onek}} (otomatik)",
       "ipucu": {
         "fantomYok": "Kadrajda fantom görünmüyor — fantomu tepsinin ortasına düz yerleştirin ve kabin işaretiyle birlikte kadraja alın.",
-        "hayvanGorunuyor": "Hayvan görünüyor ama {{ad}} seçilemedi — kamerayı biraz çevirip açıyı değiştirin.",
+        "hayvanGorunuyor": "Hayvan görünüyor ama {{ad}} seçilemedi: kabindeyse hastanın duruşunu biraz değiştirin, telefonla çekiyorsanız kamerayı biraz çevirin.",
         "hayvanYok": "Hayvan kadrajda görünmüyor: kabindeyse yeşil halkaların içine alın, telefonla çekiyorsanız kamerayı hastaya doğrultun.",
         "hedefSecilemedi": "{{hedef_adi}} seçilemedi — hedefi tepsinin ortasına alın, kabin ışığını artırın ve işaret üzerinde parlama olmadığından emin olun.",
         "kabinDisi": "{{ad}} konumu kabin DIŞINDA ölçüldü — açıyı değiştirmek çözmez: kabin işaretinin (arka duvardaki kare kod) kadrajda, düz ve parlamasız göründüğünü kontrol edin; sürerse kabin yapılandırmasını teknik desteğe doğrulatın.",

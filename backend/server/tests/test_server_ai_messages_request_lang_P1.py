@@ -132,7 +132,7 @@ ESKI = [
     (
         "ai.pro.ipucu.hayvanGorunuyor",
         {"ad": "Böbrek"},
-        "Hayvan görünüyor ama Böbrek seçilemedi — kamerayı biraz çevirip açıyı değiştirin.",
+        "Hayvan görünüyor ama Böbrek seçilemedi: kabindeyse hastanın duruşunu biraz değiştirin, telefonla çekiyorsanız kamerayı biraz çevirin.",
     ),
     (
         "ai.pro.ipucu.hayvanYok",
