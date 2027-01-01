@@ -47,7 +47,7 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     s.tap("baslat", "perde");
     s.tap("durdur", "perde");
     s.tap("acil", "kart");
-    s.tap("acil", "perde", [0, 40]);
+    s.tap("acil", "perde", [60, 0]); // parmak kaydı ama hâlâ düğmenin üstünde
     expect(s.calls).toEqual([]);
     s.tap("acil", "kart-dugme");
     expect(s.calls).toEqual(["kart-dugme"]);

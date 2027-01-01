@@ -14,9 +14,6 @@ import type { Dil } from "./state";
 
 export const KRITIK_YEDEK = {
   tr: {
-    "guvenlik.acilDurdur.dugme": "ACİL DURDUR",
-    "guvenlik.acilDurdur.dugmeBobin_one": "ACİL DURDUR ({{count}} bobin)",
-    "guvenlik.acilDurdur.dugmeBobin_other": "ACİL DURDUR ({{count}} bobin)",
     "guvenlik.acilDurdur.dugmeTeyitsiz": "ACİL DURDUR (cihaz durduğunu bildirmedi)",
     "guvenlik.acilDurdur.dugmeBaglantiYok": "ACİL DURDUR (bağlantı yok)",
     "guvenlik.acilDurdur.durduruluyor": "DURDURULUYOR…",
@@ -33,9 +30,6 @@ export const KRITIK_YEDEK = {
     "guvenlik.acilDurdur.kartRedGovde": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
   },
   en: {
-    "guvenlik.acilDurdur.dugme": "EMERGENCY STOP",
-    "guvenlik.acilDurdur.dugmeBobin_one": "EMERGENCY STOP ({{count}} coil)",
-    "guvenlik.acilDurdur.dugmeBobin_other": "EMERGENCY STOP ({{count}} coils)",
     "guvenlik.acilDurdur.dugmeTeyitsiz": "EMERGENCY STOP (device did not confirm the stop)",
     "guvenlik.acilDurdur.dugmeBaglantiYok": "EMERGENCY STOP (no connection)",
     "guvenlik.acilDurdur.durduruluyor": "STOPPING…",
@@ -53,10 +47,7 @@ export const KRITIK_YEDEK = {
   },
 } as const;
 
-export type KritikTemel = keyof typeof KRITIK_YEDEK.tr;
-/** Çoğul anahtar kökleri (`_one` / `_other` olmadan) de çağrılabilir: `kritikMetin("guvenlik.acilDurdur.dugmeBobin", { count })`. */
-type CogulKoku<T> = T extends `${infer K}_one` ? K : never; // çıplak tür parametresi → birleşim üzerinde DAĞILIR
-export type KritikAnahtar = KritikTemel | CogulKoku<KritikTemel>;
+export type KritikAnahtar = keyof typeof KRITIK_YEDEK.tr;
 
 function etkinKritikDil(): Dil {
   try {
@@ -66,34 +57,20 @@ function etkinKritikDil(): Dil {
   }
 }
 
-function doldur(sablon: string, p?: Record<string, unknown>): string {
-  if (!p) return sablon;
-  return sablon.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, ad: string) => (p[ad] === undefined || p[ad] === null ? "" : String(p[ad])));
-}
-
-function yedek(anahtar: KritikAnahtar, dil: Dil, p?: Record<string, unknown>): string {
-  const tablo = KRITIK_YEDEK[dil] as Record<string, string>;
-  let k: string = anahtar;
-  if (!(k in tablo)) {
-    const n = Number(p?.count);
-    k = `${anahtar}_${n === 1 ? "one" : "other"}`;
-  }
-  const s = tablo[k] ?? (KRITIK_YEDEK.tr as Record<string, string>)[k] ?? "ACİL DURDUR / EMERGENCY STOP";
-  return doldur(s, p);
-}
+const yedek = (anahtar: KritikAnahtar, dil: Dil): string => KRITIK_YEDEK[dil][anahtar] ?? "ACİL DURDUR / EMERGENCY STOP";
 
 /** Kritik metin: katalogdan; anahtar yok / boş / başlatma bozuk → sabit yedek. ASLA boş dönmez, ASLA atmaz. */
-export function kritikMetin(anahtar: KritikAnahtar, p?: Record<string, unknown>): string {
+export function kritikMetin(anahtar: KritikAnahtar): string {
   const dil = etkinKritikDil();
   try {
-    if (i18n.isInitialized && i18n.exists(anahtar, p as never)) {
-      const m = (i18n.t as unknown as (k: string, o?: object) => unknown)(anahtar, p);
+    if (i18n.isInitialized && i18n.exists(anahtar)) {
+      const m = (i18n.t as unknown as (k: string) => unknown)(anahtar);
       if (typeof m === "string" && m.trim() !== "" && m !== anahtar) return m;
     }
   } catch {
     /* yedeğe düş */
   }
-  return yedek(anahtar, dil, p);
+  return yedek(anahtar, dil);
 }
 
 /** Kritik bileşenin dil değişiminde yeniden çizilmesi için abonelik (react-i18next'siz; hata → sessizce yedek dilde kalır). */

@@ -7,9 +7,10 @@
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, CircleAlert, Play, RefreshCw, Square, TriangleAlert } from "lucide-react-native";
+import { ChevronDown, ChevronUp, CircleAlert, Play, RefreshCw, TriangleAlert } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -384,6 +385,10 @@ export function CoilParameterPanel({
   const compact = layout === "compact";
   const bildirilen = (deger: number | null | undefined, basamak = 0) =>
     typeof deger === "number" && Number.isFinite(deger) ? ondalikMetni(deger, basamak) : "-";
+  const yuzde = (deger: number | null | undefined, basamak = 0) => {
+    const metin = bildirilen(deger, basamak);
+    return metin === "-" ? metin : t("ai.ortak.yuzde", { deger: metin });
+  };
 
   const sicaklik = olcum("objectTemp") ? (
     /* #121: >45 °C uyarısı yalnız-RENK değil: simge + metin. */
@@ -396,7 +401,7 @@ export function CoilParameterPanel({
     /* "ÖLÇÜLMÜYOR" İLE "SERİN" AYRILIR: ölçülmeyen bobinde kısa çizgi, sesli okumada "ölçüm yok, otomatik termal durdurma uygulanmaz".
        Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). Karttan sürülen bobinler
        (`live_state.STM_COIL_IDS`) sıcaklık bildirmez; buraya bobin SAYISI yazılmaz, bayatlar. */
-    <View accessible accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}><Text style={[s.quiet, s.number]}>-</Text></View>
+    <View accessible accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}><Text style={[s.quiet, s.number]}>{bildirilen(null)} °C</Text></View>
   ) : null;
 
   /* A11y (#67): durum YALNIZ-RENK değil: nokta + metin. */
@@ -422,8 +427,8 @@ export function CoilParameterPanel({
   const okumalar = running ? (
     <View style={s.readings}>
       <Reading label="Hz" value={frequencyHz > 0 ? measureText(frequencyHz) : "-"} />
-      <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? bildirilen(dutyCycle) : "-"} />
-      <Reading label={t("kontrol.panel.uygYuzde")} value={bildirilen(dutyEtkin, 1)} />
+      <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? yuzde(dutyCycle) : "-"} />
+      <Reading label={t("kontrol.panel.uygYuzde")} value={yuzde(dutyEtkin, 1)} />
       <Reading label="°" value={bildirilen(fazDerece)} />
       <Reading label="mT" value={olcum("magneticMt") ? bildirilen(magneticMt, 2) : "-"} />
       {akimOlcumu ? <Reading label="A" value={olcum("currentA") ? bildirilen(currentA, 3) : "-"} /> : null}
@@ -497,11 +502,11 @@ export function CoilParameterPanel({
         />
       )}
       {running ? (
-        <Button variant="dangerOutline" stops icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={named(t("kontrol.panel.durdurEtiketi"))}
+        <Button variant="dangerOutline" stops icon={<StopSquare />} label={t("kontrol.panel.durdur")} accessibilityLabel={named(t("kontrol.panel.durdurEtiketi"))}
           onPress={() => void sendCommand(false)} />
       ) : (
         <IconButton stops label={named(t("kontrol.panel.durdurEtiketi"))} onPress={() => void sendCommand(false)}>
-          <Square color={colors.dangerText} size={d.control.icon} />
+          <StopSquare color={colors.dangerText} size={d.control.icon} />
         </IconButton>
       )}
     </View>

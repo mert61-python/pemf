@@ -164,9 +164,9 @@
     "kanitDuzeyi": "Evidence level: {{duzey}}",
     "kartKilidiBobin": "The Start / Apply buttons in the rows are locked while the session runs — change the values in the coil's row and press \"{{uygula}}\".",
     "kartKilidiToplu": "Rows locked — the session was started with \"{{toplu}}\", so the values in the rows are not used. To change them, enter the bulk values and press \"{{uygula}}\".",
-    "kartTazelenemedi": "Applied — card could not be refreshed",
-    "kartTazelenemediGovde": "The coils switched to {{freq}} Hz, but the session card/record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
-    "kartTazelenemediGovdeBobinBasina": "The coils switched to their new values, but the session card/record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
+    "kartTazelenemedi": "Applied — the session summary could not be updated",
+    "kartTazelenemediGovde": "The running coils switched to {{freq}} Hz, but the session summary and record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
+    "kartTazelenemediGovdeBobinBasina": "The running coils switched to their new values, but the session summary and record could not be updated. The summary above may show the old value; the values in the coil rows are correct.",
     "literaturAliniyor": "Fetching the literature recommendation…",
     "literaturKismi": "Source: the in-app literature protocol table — dose of a close goal (not exact for this goal).",
     "literaturUygulandi": "Source: the in-app literature protocol table — dose specific to this goal.",
@@ -306,7 +306,7 @@
     "bobinBagliDegil": "Coil not connected",
     "bobinBaslamadi": "The coil did not start.",
     "cihazaBaglantiYok": "No connection to the device — check that the device is on and connected to the network",
-    "dcYuzde": "DC%",
+    "dcYuzde": "duty",
     "durdur": "Stop",
     "durdurEtiketi": "Stop coil",
     "durdurmaOnaylanamadi": "STOP NOT CONFIRMED — the coil MAY STILL BE RUNNING. Press EMERGENCY STOP.",
@@ -333,7 +333,7 @@
     "sureDk": "Duration (min)",
     "sureGirilmedi": "No duration entered — the coil runs up to the clinical limit for unattended operation (enforced on the server side); it is recommended to set a duration.",
     "sutunSecim": "Select",
-    "uygYuzde": "Appl.%",
+    "uygYuzde": "applied",
     "uygula": "Apply"
   },
   "sablon": {
@@ -414,7 +414,7 @@
     "yogunluk": "Intensity"
   },
   "surus": {
-    "aciklama": "Bipolar = two PWMs alternating (field ±B) · Unipolar = IN_A only (field 0…+B)",
+    "aciklama": "Two-way (Bipolar): the field alternates between both directions · One-way (Unipolar): the field stays in one direction",
     "baslik": "Drive Mode",
     "bip": "BIP",
     "bobin67": "Coil 6-7 drivers are one-way — they cannot be driven bipolar.",
@@ -427,7 +427,7 @@
     "hepsiUnipolarEtiketi": "Drive all coils unipolar",
     "kayitliBaslatincaUygulanir_one": "Selection saved: coil {{liste}} — applied to the board when driving starts.",
     "kayitliBaslatincaUygulanir_other": "Selection saved: coils {{liste}} — applied to the board when driving starts.",
-    "kipDegismedi": "The mode did not change — saved.",
+    "kipDegismedi": "The mode was already set this way — nothing changed.",
     "kutuBildirmedi": ", the board has not reported yet",
     "kutuEtiketi": "Coil {{id}}, {{tip}}",
     "kutuKilitli": ", driver is unipolar only — cannot be changed",

@@ -35,7 +35,6 @@ function Stop() {
 const WINDOW = 844;
 const HEIGHT = 60;
 const stop = { top: 0, height: 62 };
-const row = { top: 0, height: 48 };
 let u: ReturnType<typeof render>;
 let message = "";
 const box = () => {
@@ -52,12 +51,10 @@ beforeEach(() => {
   pending.length = 0;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   jest.spyOn((View as any).prototype, "measureInWindow").mockImplementation(function (this: any, cb: unknown) {
-    const answers = StyleSheet.flatten(this.props?.style)?.justifyContent === "flex-end"; // sorunun düğme satırı
     const answer = () => (this.props?.testID === "durdur" ? (cb as Measure)(16, stop.top, 352, stop.height)
-      : answers ? (cb as Measure)(20, row.top, 350, row.height) : (cb as Measure)(0, WINDOW - bottom() - HEIGHT, 390, HEIGHT));
+      : (cb as Measure)(0, WINDOW - bottom() - HEIGHT, 390, HEIGHT));
     if (late) pending.push(answer); else answer();
   });
-  row.top = 0;
   u = render(<ToastProvider><ApprovalDialogProvider><Reader /><Stop /></ApprovalDialogProvider></ToastProvider>);
 });
 afterEach(() => jest.restoreAllMocks());
@@ -98,14 +95,13 @@ it("bilgisayarda ileti üst çubuktadır, ölçülmez", async () => {
   expect(measured).not.toHaveBeenCalled();
 });
 
-it("KRİTİK: çok kısa pencerede ileti silme sorusunun düğmelerini örtmez; soru ileti dururken açılsa da; soru kapanınca ileti yerine döner", async () => {
+it("KRİTİK: ileti silme sorusunun düğmelerini örtmez, soru ileti dururken açılsa da: ekranın üstüne geçer; soru kapanınca yerine döner", async () => {
   jest.replaceProperty(Platform, "OS", "android"); // iPhone'da soru sistemin kendi penceresidir
   await open("Tüm bobinler durduruldu");
   const usual = bottom();
-  row.top = WINDOW - usual - HEIGHT;
   let answer: Promise<boolean> | undefined;
   await act(async () => { answer = platformConfirm("Hastayı sil", "Pamuk silinsin mi?", undefined, { tehlikeli: true }); });
-  expect(WINDOW - bottom()).toBe(row.top - STOP_BAR_GAP);
+  expect([bottom(), StyleSheet.flatten(box()?.props.style).top]).toEqual([undefined, 30 + STOP_BAR_GAP]);
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); // soru ilk 0,4 sn basış almaz
   await act(async () => { fireEvent.press(u.getByTestId("onay-penceresi-vazgec")); });
   await expect(answer).resolves.toBe(false);

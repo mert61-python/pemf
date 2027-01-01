@@ -16,6 +16,14 @@ const LABELS = {
 type Reaction = keyof typeof LABELS;
 
 export const REACTIONS = Object.keys(LABELS) as Reaction[];
+/** Ötekilerle birlikte seçilmeyen tepki. */
+const ALONE: Partial<Record<string, true>> = { "Tepki yok": true };
+
+/** Basılan tepkiyi seçer ya da bırakır. Kayıtta "Hareket etti, Tepki yok" yazıyordu (`ALONE`). */
+export function toggleReaction(selected: ReadonlySet<string>, pressed: Reaction): Set<string> {
+  if (selected.has(pressed)) return new Set([...selected].filter((r) => r !== pressed));
+  return new Set([...selected].filter((r) => !ALONE[pressed] && !ALONE[r])).add(pressed);
+}
 export const NOTE_SEPARATOR = " — ";
 export const reactionLabel = (t: TFunction, reaction: Reaction): string => LABELS[reaction](t);
 

@@ -7,13 +7,14 @@
  * Telefon uygulamasında RN Modal ayrı penceredir ve kabuğun ACİL DURDUR'unu örter → her menü kendi çubuğunu çizer (`ModalEmergencyStop`,
  * DA-35). Çubuğun kapladığı yer menünün altında boş bırakılır, son satır altında kalmasın.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Lock, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
+import { measureOwnStops, spaceBesideStops, type Box } from "@/components/ui/ownStops";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -40,12 +41,24 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
   const closing = useClosingWindow(visible);
   const turn = useWindowTurn(visible, closing);
   const sheet = shellKind === "bottom";
-  const top = insets.top + s.topBar.minHeight;
+  // Bilgisayarda panel, ekranın kendi ACİL DURDUR'unun sağ yarısını örtüyordu → onun altından başlar.
+  const edge = insets.right + s.topBar.paddingRight;
+  const minRight = width - edge - s.card.maxWidth;
+  const [stops, setStops] = useState<Box[]>([]);
+  useEffect(() => {
+    if (!visible || sheet) return undefined;
+    let current = true;
+    void measureOwnStops(minRight).then((found) => { if (current) setStops(found); });
+    return () => { current = false; };
+  }, [visible, sheet, minRight, height]);
+  const { top, bottom } = spaceBesideStops(
+    { top: insets.top + s.topBar.minHeight, bottom: height - insets.bottom - s.topBar.paddingBottom - stopSpace }, stops, s.topBar.paddingBottom,
+  );
   return (
     <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onClose}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
-        <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: insets.right + s.topBar.paddingRight }]} onPress={onClose}>
+        <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: edge }]} onPress={onClose}>
           {/* dokunma-hedefi: muaf (kart — menünün içindeki boşluğa dokunmak kapatmaz) */}
           <Pressable
             onPress={() => {}}
@@ -55,7 +68,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
               !sheet && actions ? s.wideCard : null,
               sheet
                 ? [s.sheet, { maxWidth: width, maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + s.topBar.paddingBottom + stopSpace }]
-                : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom - stopSpace },
+                : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: bottom - top },
             ]}
           >
             <View style={s.header}>

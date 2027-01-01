@@ -297,11 +297,10 @@ const createStyles = (d: Design) =>
     fill: { flex: 1 },
     row: { flexDirection: "row", gap: d.space.sm },
     wrap: { flexWrap: "wrap" },
-    // Yedi kutu yan panele TEK sırada sığar (tasarım s. 25); telefonda en az dokunma boyunda kalır, sığmayan alt sıraya iner.
+    // Yedi kutu yan panele TEK sırada sığar (tasarım s. 25). Telefonda eni "Bobin Seçimi"ninkiyle (`CoilPicker`) aynıdır: aynı bobin iki
+    // kartta aynı yerde durur.
     box: {
-      flexGrow: 1,
-      flexBasis: d.control.min,
-      maxWidth: d.control.main,
+      ...(d.phone ? { width: d.control.main } : { flexGrow: 1, flexBasis: d.control.min, maxWidth: d.control.main }),
       minHeight: d.control.min,
       paddingVertical: d.space.xs,
       alignItems: "center",

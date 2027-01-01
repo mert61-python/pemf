@@ -83,7 +83,7 @@ const SEANS = {
 const ALT = 844;
 const olcu = { alanY: 88, alanH: ALT - 88, dugmeY: 300, dugmeH: 52 };
 const DUGME_ETIKETI = /acil durdur/i;
-const KAYAN = /ACİL DURDUR \(1 bobin\)/;
+const KAYAN = "acil-durdur-cubugu";
 type Olcum = (x: number, y: number, g: number, h: number) => void;
 
 async function ciz() {
@@ -127,34 +127,34 @@ describe("INC-G1-3 — görünürlük ölçüsü alt güvenli alanı (3 tuşlu g
     const u = await ciz();
     await kaydir(u, rs(76) + 10); // eski pay (rs(76)) "görünür" derdi; gerçek alt menü rs(76) + 48'in arkasında
     expect(u.queryAllByLabelText(DUGME_ETIKETI).length).toBeGreaterThanOrEqual(1); // aparat: Ana Ekran düğmesi çizili
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KRİTİK (kısa telefon, pay rs(60) + 48): aynı kural", async () => {
     mockKisa = true;
     const u = await ciz();
     await kaydir(u, rs(60) + 30);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KRİTİK (ray / tablet, alt menü yok, sistem gezinme çubuğu 48): düğme çubuğun arkasında → kayan ACİL DURDUR GÖRÜNÜR", async () => {
     mockKabuk = "rail";
     const u = await ciz();
     await kaydir(u, 20);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KARŞIT (A-51): düğme güvenli alan + alt menünün ÜSTÜNDE tamamen görünür → kayan çubuk GİZLİ", async () => {
     const u = await ciz();
     await kaydir(u, rs(76) + 48 + 4);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 
   it("GEÇ GELEN VERİ: güvenli alan SONRADAN 48 olunca (ilk çizimde 0) yeniden ölçülür → kayan ACİL DURDUR GERİ GELİR", async () => {
     mockAlt = 0;
     const u = await ciz();
     await kaydir(u, rs(76) + 10);
-    expect(u.queryByText(KAYAN)).toBeNull(); // aparat: pay 0'ken düğme görünür
+    expect(u.queryByTestId(KAYAN)).toBeNull(); // aparat: pay 0'ken düğme görünür
     mockAlt = 48;
     await act(async () => {
       u.rerender(
@@ -163,14 +163,14 @@ describe("INC-G1-3 — görünürlük ölçüsü alt güvenli alanı (3 tuşlu g
         </AppShell>,
       );
     });
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KARŞIT: güvenli alan 0 (web / hareketli gezinme yok) → eski pay aynen (alt menünün hemen üstü görünür)", async () => {
     mockAlt = 0;
     const u = await ciz();
     await kaydir(u, rs(76) + 4);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 });
 
@@ -184,13 +184,13 @@ describe("INC-G1-4 — kaydırma bitişinde (momentum sonu / sürükleme bırakm
       mockAlt = 0;
       const u = await ciz();
       await kaydir(u, 300);
-      expect(u.queryByText(KAYAN)).toBeNull(); // aparat: son onScroll'da düğme görünür
+      expect(u.queryByTestId(KAYAN)).toBeNull(); // aparat: son onScroll'da düğme görünür
       olcu.dugmeY = ALT + 40; // kısılan son kayma düğmeyi alanın dışına itti (onScroll GELMEDİ)
       const sv = u.UNSAFE_root.findAll((n: { props: object }) => typeof (n.props as { onScroll?: unknown }).onScroll === "function")[0];
       await act(async () => {
         fireEvent(sv, olay, { nativeEvent: { contentOffset: { y: 0 } } });
       });
-      expect(u.queryByText(KAYAN)).not.toBeNull();
+      expect(u.queryByTestId(KAYAN)).not.toBeNull();
     },
   );
 });

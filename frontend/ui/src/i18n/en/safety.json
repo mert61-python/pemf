@@ -1,9 +1,6 @@
 {
   "acilDurdur": {
-    "dugme": "EMERGENCY STOP",
     "dugmeBaglantiYok": "EMERGENCY STOP (no connection)",
-    "dugmeBobin_one": "EMERGENCY STOP ({{count}} coil)",
-    "dugmeBobin_other": "EMERGENCY STOP ({{count}} coils)",
     "dugmeTeyitsiz": "EMERGENCY STOP (device did not confirm the stop)",
     "durduruldu": "All coils stopped",
     "durduruluyor": "STOPPING…",

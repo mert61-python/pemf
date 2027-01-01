@@ -151,7 +151,7 @@ describe("BE 2 — ACİL DURDUR ekranı (Y226–Y228)", () => {
     mockCanli = { bagli: true, snap: snap({}, true) };
     mockDurdur.mockResolvedValue(yanit);
     const u = render(kabuk("patients"));
-    const dugme = u.getByText(/ACİL DURDUR \(1 bobin\)/);
+    const dugme = u.getByTestId("acil-durdur-cubugu");
     await act(async () => {
       fireEvent.press(dugme);
     });

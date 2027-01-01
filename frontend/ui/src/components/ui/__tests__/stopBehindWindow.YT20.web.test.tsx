@@ -144,6 +144,9 @@ it("KARŞIT: pencere yokken düğmenin kendisine basış bir kez gider; dinleme 
   aim(null, "acil");
   await click(byId("acil"));
   expect(calls).toEqual(["acil"]);
+  document.elementsFromPoint = () => [document.body, document.documentElement]; // boş yer
+  await click(document.body);
+  expect(calls).toEqual(["acil"]);
   await show(WINDOWS["MenuPopup.tsx"][0]);
   off();
   aim(veil(), "acil");

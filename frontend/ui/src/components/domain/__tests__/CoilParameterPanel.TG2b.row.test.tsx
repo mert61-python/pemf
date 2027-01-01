@@ -154,7 +154,7 @@ describe("seans sürerken", () => {
     expect(u.queryByLabelText(anyCoil("Frekans (Hz)"))).toBeNull();
     expect(u.queryByLabelText(anyCoil("Bobinin parametrelerini güncelle"))).toBeNull();
     expect(u.queryByTestId("coil-row-toggle-3")).toBeNull();
-    for (const x of ["100", "25", "24,9", "90"]) expect(u.getByText(x)).toBeTruthy();
+    for (const x of ["100", "%25", "%24,9", "90"]) expect(u.getByText(x)).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur"))); });
     expect(mockPost.mock.calls[0][1]).toMatchObject({ start: false });
   });
@@ -162,7 +162,7 @@ describe("seans sürerken", () => {
   it("Bobin Ayarlarıyla Başlat seansı: kutular açık, kartın değerleri altta; kilitli Uygula nedenini sesli okumada söyler", () => {
     const u = draw({ ...RUNNING, layout: "columns", disabled: true, girisAcik: true, kilitNedeni: "NEDEN" });
     expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.editable).toBe(true);
-    expect(u.getByText("24,9")).toBeTruthy();
+    expect(u.getByText("%24,9")).toBeTruthy();
     const apply = u.getByLabelText(anyCoil("Bobinin parametrelerini güncelle"));
     expect(apply.props.accessibilityState.disabled).toBe(true);
     expect(apply.props.accessibilityHint).toBe("NEDEN");
@@ -179,9 +179,10 @@ describe("seans sürerken", () => {
 
   it("bildirilmeyen değer kısa çizgidir, 0 uydurulmaz", () => {
     const u = draw({ ...RUNNING, frequencyHz: 0, dutyCycle: 0, dutyEtkin: null, fazDerece: null });
-    expect(u.getAllByText("-")).toHaveLength(6); // Hz · DC% · uygulanan · faz · mT · sıcaklık
+    expect(u.getAllByText("-")).toHaveLength(5); // Hz · duty · uygulanan · faz · mT
+    expect(u.getByText("- °C")).toBeTruthy(); // adsız çizgi değil: neyin ölçülmediği birimden okunur (göz bulgusu R1-11)
     u.rerender(<CoilParameterPanel {...coil} {...RUNNING} frequencyHz={0} dutyCycle={0} dutyEtkin={null} fazDerece={null} akimOlcumu />);
-    expect(u.getAllByText("-")).toHaveLength(7); // akım kanalı açık ama bu bobinde ölçülmedi
+    expect(u.getAllByText("-")).toHaveLength(6); // akım kanalı açık ama bu bobinde ölçülmedi
     u.rerender(<CoilParameterPanel {...coil} {...RUNNING} akimOlcumu currentA={1.2345} measuredFields={["currentA"]} />);
     expect(u.getByText(/^1[.,]23[45]$/)).toBeTruthy();
   });

@@ -104,7 +104,7 @@ describe.each(["tr", "en"] as const)("INC-D-45 (%s) — etiket her kipte SARAR, 
     mockBelirsiz = false;
     mockSnapshot = BOBIN;
     u = render(<GlobalEmergencyStop compact />);
-    const bobin = kritikMetin("guvenlik.acilDurdur.dugmeBobin", { count: 2 });
+    const bobin = kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme");
     expect(metinProplari(u, bobin).props.numberOfLines).toBeUndefined();
     await act(async () => {
       fireEvent.press(u.getByLabelText(kritikMetin("guvenlik.acilDurdur.erisimEtiketi")));
