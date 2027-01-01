@@ -29,6 +29,7 @@ import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
+from pemf_testkit.time_limit import bekle
 
 KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "install_hotspot_task.ps1"
@@ -152,10 +153,8 @@ def test_KRITIK_uretilen_VBS_turkce_harfli_kullanici_klasorunde_de_betigi_KOSTUR
     assert r.returncode == 0, r.stdout + r.stderr
     k = subprocess.run(["wscript.exe", "//B", "//Nologo", str(vbs)], timeout=60)
     iz = ps1.parent / "iz.txt"
-    son = time.monotonic() + 60  # VBS betiği beklemeden çıkar
-    while time.monotonic() < son and not (iz.is_file() and iz.read_text(encoding="utf-8", errors="replace").strip()):
-        time.sleep(0.2)
-    assert iz.is_file(), (
+    # VBS betiği beklemeden çıkar
+    assert bekle(lambda: iz.is_file() and iz.read_text(encoding="utf-8", errors="replace").strip(), 60, 0.2), (
         f"görev start_hotspot.ps1'i çalıştırmadı (wscript çıkışı {k.returncode}); VBS:\n{vbs.read_bytes()[:400]!r}"
     )
     assert iz.read_text(encoding="utf-8").strip() == "bekci=True"
