@@ -29,6 +29,9 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn(), session: { email: "a@b.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null, AUTO_LOCK_MS: 600000 }));
 
+let mockTyping = { open: false, lift: 0 };
+jest.mock("@/hooks/useKeyboardLift", () => ({ useKeyboardLift: () => mockTyping }));
+
 import React from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { act, render } from "@testing-library/react-native";
@@ -54,6 +57,18 @@ it("KRİTİK SIRA: çubuk çizilince içerik çubuğun üstünde biter, çubuk k
   expect(bar().sol).toBe(left);
   act(() => bar().onYukseklik(0));
   expect(u.space()).toBe(0);
+});
+
+it("KRİTİK (GE-5): yazarken çubuk klavyenin üstünde, içerik alanı çubuk için ayrıca kısalmaz (kalan üç satırlık yer yarıya inerdi)", async () => {
+  mockLayout = "landscape";
+  mockTyping = { open: true, lift: 180 };
+  try {
+    const u = await draw();
+    act(() => bar().onYukseklik(57));
+    expect([u.space(), bar().bottomOffset]).toEqual([0, 180]);
+  } finally {
+    mockTyping = { open: false, lift: 0 };
+  }
 });
 
 it.each(["tablet", "phone", "desktop"] as const)("KARŞIT: %s yerleşiminde içerik alanı kısalmaz", async (layout) => {

@@ -3,6 +3,7 @@
  * 2.4.5 GE-K1 — klavye açılınca yazılan kutu, etiketi ve çerçevesiyle görünür kalır. Sıra SHP-5'in: klavye olayı → (dolgu) kaydırma alanı
  * daralır → kaydırma. Ölçüler sahte; gerçek klavye telefonda ölçülür.
  */
+import { useRef } from "react";
 import { Keyboard, Platform, ScrollView, Text, TextInput } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { EDGE_ROOM, LABEL_ROOM, SETTLE_MS, scrollDelta, useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
@@ -31,9 +32,11 @@ let viewHeight = 0;
 const realOS = Platform.OS;
 const show = () => act(() => listeners.keyboardDidShow.forEach((f) => f()));
 
-function Form({ active = true, covered = 0 }: { active?: boolean; covered?: number }) {
-  const { ref, events } = useFocusedFieldScroll(active, covered);
-  return <ScrollView ref={ref} {...events} testID="box"><Text>x</Text></ScrollView>;
+/** `given`: kaydırma alanının başvurusu çağırandadır (kabuk). */
+function Form({ active = true, covered = 0, given = false }: { active?: boolean; covered?: number; given?: boolean }) {
+  const area = useRef<ScrollView>(null);
+  const { ref, events } = useFocusedFieldScroll(active, covered, given ? area : undefined);
+  return <ScrollView ref={given ? area : ref} {...events} testID="box"><Text>x</Text></ScrollView>;
 }
 let scrollTo: jest.Mock;
 const open = (props = {}) => {
@@ -66,8 +69,8 @@ afterEach(() => {
   (Platform as { OS: string }).OS = realOS;
 });
 
-it("KRİTİK SIRA: klavye olayında kaydırmaz (alan daha daralmadı); alan daralınca kutu + pay kadar, bir kez kaydırır", () => {
-  open();
+it.each([["kendi alanı", false], ["çağıranın alanı (kabuk)", true]])("KRİTİK SIRA (%s): klavye olayında kaydırmaz (alan daha daralmadı); alan daralınca kutu + pay kadar, bir kez kaydırır", (_name, given) => {
+  open({ given });
   show();
   expect(scrollTo).not.toHaveBeenCalled();
   viewHeight = 280;
