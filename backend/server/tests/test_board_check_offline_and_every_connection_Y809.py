@@ -579,7 +579,7 @@ def test_KRITIK_Y809_denetim_SURERKEN_cikarilan_kartin_sonucu_ekranda_KALMAZ(tet
     tetik.dur.set()
     assert _bekle(lambda: tetik.karar == [True])
     assert _bekle(lambda: (tetik.ls._live_state["kartGuncelleme"] or {}).get("durum") is None and tetik.es == 0)
-    time.sleep(0.05)
+    time.sleep(0.05)  # sağlam: sabit-bekleme — olmaması gereken geç yazım gözlenir, yavaş makine yanlış kırmızı üretmez
     assert tetik.ls._live_state["kartGuncelleme"]["durum"] is None, "çıkarılmış kart «uyumlu» görünüyor"
 
 
