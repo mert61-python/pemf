@@ -112,7 +112,7 @@ describe("bölüm 1 — modül listesi ve karşılama", () => {
     expect(u.getByText("Bir modüle dokunun, dosyayı ya da kamerayı seçin. Sonuçlar ön değerlendirmedir.")).toBeTruthy();
     expect(u.getByText("Yüz Ağrısı (FGS)")).toBeTruthy();
     expect(u.getByText("Yüz ifadesinden ağrı puanı")).toBeTruthy();
-    expect(u.getByText("Organ 3B lokalizasyon (10 organ)")).toBeTruthy();
+    expect(u.getByText("10 organın 3B konumu")).toBeTruthy();
     fireEvent.press(u.getByRole("button", { name: "Yüz Ağrısı (FGS)" }));
     expect(u.getByTestId("modul-geri").props.accessibilityLabel).toBe("Yüz Ağrısı (FGS) — modül listesine dön");
   });
@@ -124,7 +124,7 @@ describe("bölüm 1 — modül listesi ve karşılama", () => {
     expect(u.getByText("Tap a module, then choose a file or the camera. Results are a preliminary assessment.")).toBeTruthy();
     expect(u.getByText("Facial Pain (FGS)")).toBeTruthy();
     expect(u.getByText("Pain score from the facial expression")).toBeTruthy();
-    expect(u.getByText("3D organ localization (10 organs)")).toBeTruthy();
+    expect(u.getByText("3D position of 10 organs")).toBeTruthy();
     fireEvent.press(u.getByRole("button", { name: "Facial Pain (FGS)" }));
     expect(u.getByTestId("modul-geri").props.accessibilityLabel).toBe("Facial Pain (FGS) — back to the module list");
   });
@@ -857,7 +857,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Böbrek RNA"));
     expect(isModuleOpen(u, "Böbrek RNA")).toBe(true);
-    expect(u.getByText("Gen ekspresyon tablosundan KIRC sınıflandırması.")).toBeTruthy();
+    expect(u.getByText("Gen ekspresyon tablosundan böbrek kanseri (KIRC) sınıflandırması.")).toBeTruthy();
     expect(u.getByText("CSV formatı")).toBeTruthy();
     expect(u.getByText("Satır = örnek, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
     expect(u.getByText("1. sütun = örnek adı (metin)")).toBeTruthy();
@@ -1200,15 +1200,15 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     fireEvent.press(tr.getByLabelText("Böbrek Patoloji"));
     expect(isModuleOpen(tr, "Böbrek Patoloji")).toBe(true);
     expect(tr.getByText("Böbrek doku görüntüsünde derece sınıflandırması.")).toBeTruthy();
-    expect(tr.getByText("Grade 0 = en hafif, Grade 4 = en ileri derece")).toBeTruthy();
+    expect(tr.getByText("Derece 0 = en hafif, derece 4 = en ileri")).toBeTruthy();
     expect(tr.getByText("Değerlendir")).toBeTruthy();
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
     await gorselAnaliz2(tr2, "Böbrek Patoloji", "Galeriden Seç", "Değerlendir", PATOLOJI);
-    expect(tr2.getByRole("header", { name: "Grade 2" })).toBeTruthy();
+    expect(tr2.getByRole("header", { name: "Derece 2" })).toBeTruthy();
     expect(tr2.getByText("Tahmin · güven %60")).toBeTruthy();
-    expect(rowLabels(tr2, "patoloji-dereceler")).toEqual(["Grade 1 %10", "Grade 2 %60", "Grade 3 %30"]);
+    expect(rowLabels(tr2, "patoloji-dereceler")).toEqual(["Derece 1 %10", "Derece 2 %60", "Derece 3 %30"]);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek Patoloji");

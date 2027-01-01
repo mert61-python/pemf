@@ -836,7 +836,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </List>
           {passwordOpen ? <ChangePasswordDialog email={session.email} onClose={() => setPasswordOpen(false)} /> : null}
           {deleteOpen ? (
-            <DeleteAccountDialog email={session.email} recordsScreen={evSahibi ? t("kabuk.menu.hayvanlarim") : isResearcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar")}
+            <DeleteAccountDialog email={session.email} keptRecords={evSahibi ? t("hesap.sil.kalanKayitSahip", { ekran: t("kabuk.menu.hayvanlarim") })
+              : isResearcher ? t("hesap.sil.kalanKayitArastirma", { ekran: t("kabuk.menu.ornekler") }) : t("hesap.sil.kalanKayit", { ekran: t("kabuk.menu.hastalar") })}
               onClose={() => setDeleteOpen(false)} />
           ) : null}
         </Panel>

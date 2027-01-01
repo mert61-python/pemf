@@ -1049,15 +1049,15 @@
       "ad": "Kidney CT"
     },
     "bobrekHastaligi": {
-      "aciklama": "CKD prediction from clinical values",
+      "aciklama": "Chronic kidney disease prediction from clinical values",
       "ad": "Kidney Disease"
     },
     "bobrekPatoloji": {
-      "aciklama": "Histopathology grade (grade 0–4)",
+      "aciklama": "Grade (0–4) from a tissue image",
       "ad": "Kidney Pathology"
     },
     "bobrekRna": {
-      "aciklama": "RNA-seq → KIRC classification",
+      "aciklama": "Kidney cancer (KIRC) prediction from gene expression",
       "ad": "Kidney RNA"
     },
     "fantomTumor": {
@@ -1069,7 +1069,7 @@
       "ad": "Disease"
     },
     "kediOrgan": {
-      "aciklama": "3D organ localization (10 organs)",
+      "aciklama": "3D position of 10 organs",
       "ad": "Feline Organ"
     },
     "kediSesi": {
@@ -1093,7 +1093,7 @@
       "ad": "Thermal"
     },
     "yaraKapanma": {
-      "aciklama": "Cell segmentation + closure metrics",
+      "aciklama": "Cells and closure measures in the scratch assay",
       "ad": "Wound Closure (Scratch)"
     },
     "yuzAgrisi": {
@@ -1776,7 +1776,7 @@
     "yuksek": "A relatively high reticulocyte ratio may suggest that the bone marrow is producing new red blood cells (regenerative response — e.g. a reaction to bleeding / anemia). Evaluate it together with the clinical context."
   },
   "rna": {
-    "aciklama": "KIRC classification from a gene-expression table.",
+    "aciklama": "Kidney cancer (KIRC) classification from a gene-expression table.",
     "basarisiz": "Analysis failed. Check the file and the connection, then try again.",
     "baskaCsv": "Choose Another CSV",
     "csvBaslik": "CSV format",

@@ -34,7 +34,7 @@ const t = (k: string, o?: object) => i18n.t(k as never, o as never) as unknown a
 const onClose = jest.fn();
 const logout = jest.fn(async () => undefined);
 const hop = jest.fn(async (_e: string) => ({ ok: true }));
-const open = async () => { await render(<DeleteAccountDialog email="a@b.co" recordsScreen="Hastalar" onClose={onClose} />); await act(async () => {}); };
+const open = async () => { await render(<DeleteAccountDialog email="a@b.co" keptRecords="KALAN KAYITLAR" onClose={onClose} />); await act(async () => {}); };
 const type = (v: string) => act(async () => { await fireEvent.changeText(screen.getByTestId("hesap-sil-sifre"), v); });
 const press = (id: string) => act(async () => { await fireEvent.press(screen.getByTestId(id)); });
 const confirm = async (password = "Sifre123") => { await type(password); laterPress(); await press("hesap-sil-onayla"); };
@@ -57,7 +57,7 @@ it("ne silinir, ne kalır, geri alınamaz: şifreden önce okunur; kayıtların 
     expect(body.getByText(t(`hesap.sil.${k}`))).toBeTruthy();
   }
   expect(body.getByText(t("hesap.sil.uyariMetin", { eposta: "a@b.co" }))).toBeTruthy();
-  expect(body.getByText(t("hesap.sil.kalanKayit", { ekran: "Hastalar" }))).toBeTruthy();
+  expect(body.getByText("KALAN KAYITLAR")).toBeTruthy();
   expect(screen.getByTestId("hesap-sil-sifre").props.secureTextEntry).toBe(true);
   expect(acikFormVarMi()).toBe(true);
 });

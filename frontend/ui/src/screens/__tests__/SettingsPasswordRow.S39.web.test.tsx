@@ -22,7 +22,7 @@ jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji:
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 
-import React from "react";
+import React, { act } from "react";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
@@ -51,11 +51,11 @@ async function openAccount(phone: boolean) {
 }
 
 it.each([
-  ["ev sahibi", { isExpert: false, isResearcher: false }, false, "kabuk.menu.hayvanlarim"],
-  ["veteriner", { isExpert: true, isResearcher: false }, false, "kabuk.menu.hastalar"],
-  ["araştırma", { isExpert: false, isResearcher: true }, false, "kabuk.menu.ornekler"],
-  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true, "kabuk.menu.hastalar"],
-])("%s: satır pencereyi açar, [Vazgeç] kapatır; silme penceresi kayıtların durduğu ekranı menüdeki adıyla söyler", async (_ad, kip, phone, menu) => {
+  ["ev sahibi", { isExpert: false, isResearcher: false }, false, "kabuk.menu.hayvanlarim", "hayvan ve seans kayıtları", "Animal and session records"],
+  ["veteriner", { isExpert: true, isResearcher: false }, false, "kabuk.menu.hastalar", "hasta ve seans kayıtları", "Patient and session records"],
+  ["araştırma", { isExpert: false, isResearcher: true }, false, "kabuk.menu.ornekler", "örnek ve seans kayıtları", "Sample and session records"],
+  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true, "kabuk.menu.hastalar", "hasta ve seans kayıtları", "Patient and session records"],
+])("%s: satır pencereyi açar, [Vazgeç] kapatır; silme penceresi kalan kayıtları profilin sözcüğü ve menüdeki ekran adıyla söyler (Y853)", async (_ad, kip, phone, menu, records, recordsEn) => {
   mockKip = kip;
   await openAccount(phone);
   expect(el("sifre-penceresi")).toBeNull();
@@ -65,7 +65,10 @@ it.each([
   expect(el("sifre-penceresi")).toBeNull();
   expect(el("hesap-sil-penceresi")).toBeNull();
   await s.testIdTikla("ayar-hesap-sil");
-  expect(el("hesap-sil-penceresi")!.textContent).toContain(i18n.t("hesap.sil.kalanKayit", { ekran: t(menu) }));
+  expect(el("hesap-sil-penceresi")!.textContent).toContain(`Kabinin bilgisayarındaki ${records}. Silmek isterseniz önce "${t(menu)}" ekranından silin.`);
+  await act(async () => { await i18n.changeLanguage("en"); });
+  expect(el("hesap-sil-penceresi")!.textContent).toContain(`${recordsEn} on the cabin's computer. To delete them, first use the "${t(menu)}" screen.`);
+  await act(async () => { await i18n.changeLanguage("tr"); });
   expect(el("hesap-sil-penceresi")!.textContent).toContain("sahip@ornek.com");
   await s.testIdTikla("hesap-sil-iptal");
   expect(el("hesap-sil-penceresi")).toBeNull();
