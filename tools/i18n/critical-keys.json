@@ -1047,6 +1047,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.mandal.sifirlaGovdeArastirma",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/ui/EstopLatchBand.tsx",
+   "aciklama": "sıfırlama bobinleri BAŞLATMAZ — onay gövdesi, araştırma profili (Y853)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.mandal.sifirlaGovdeSahip",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/ui/EstopLatchBand.tsx",
+   "aciklama": "sıfırlama bobinleri BAŞLATMAZ — onay gövdesi, hayvan sahibi profili (Y853)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.mandal.sifirlandi",
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/EstopLatchBand.tsx",
