@@ -277,3 +277,25 @@ def test_KRITIK_arayuz_saati_de_kayar(saat_metni, her_test):
         timeout=60,
     )
     assert s.stdout.strip() == f'[366,366,0,true,"string",5,86400000,{her_test}]', s.stdout + s.stderr
+
+
+@pytest.mark.parametrize("nerede", ["kosunun_kurdugu", "olagan_gecici", "ic_kosunun_gecicisi"])
+def test_KRITIK_TS3_kosu_sonunda_HICBIR_klasor_silinmez(monkeypatch, tmp_path, nerede):
+    """Geçici klasör koşu sırasında değişmişse (ya da iç koşu başka TEMP aldıysa) ondan hesaplanan hedef kullanıcının kendi klasörüdür.
+    Silme işlevlerinin hepsi SAHTEDİR: test kırmızıyken de bir şey silinmez."""
+    silinen: list[str] = []
+    for modul, ad in ((shutil, "rmtree"), (os, "remove"), (os, "unlink"), (os, "rmdir"), (os, "removedirs")):
+        monkeypatch.setattr(modul, ad, lambda yol, *a, **k: silinen.append(str(yol)))
+    monkeypatch.setenv(run_conditions.GECICI, "1")
+    ev = tmp_path / "Users" / "merta"
+    sahte = ev / "AppData" / "Local" / "Temp" / run_conditions.KULLANICI / "AppData" / "Yerel" / "Geçici dosyalar"
+    yollar = {
+        "kosunun_kurdugu": sahte,
+        "olagan_gecici": ev / "AppData" / "Local" / "Temp",
+        "ic_kosunun_gecicisi": sahte / "pytest-of-merta" / "pytest-0" / "test_x0" / "tmp",
+    }
+    yollar[nerede].mkdir(parents=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(yollar[nerede]))
+    run_conditions.Kosullar().pytest_unconfigure()
+    monkeypatch.undo()
+    assert silinen == [] and yollar[nerede].is_dir()

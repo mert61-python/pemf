@@ -18,7 +18,6 @@ from __future__ import annotations
 import os
 import random
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,7 +61,10 @@ def saati_kur() -> None:
 
 
 def geciciyi_kur() -> None:
-    """Eklenti yüklenirken, üründen ÖNCE. Klasörü ana süreç kurar; xdist işçileri ve alt süreçler ortamdan alır."""
+    """Eklenti yüklenirken, üründen ÖNCE. Klasörü ana süreç kurar; xdist işçileri ve alt süreçler ortamdan alır.
+
+    ⚠️ Koşu sonunda SİLİNMEZ (TS-3): geçici klasörün yolu koşu sırasında değişebilir, ondan hesaplanan hedef kullanıcının kendi klasörü
+    olabiliyordu. Ad sabittir, klasör birikmez; gerekirse elle silinir."""
     if os.environ.get(GECICI) and KULLANICI not in tempfile.gettempdir():
         klasor = Path(tempfile.gettempdir()) / KULLANICI / "AppData" / "Yerel" / "Geçici dosyalar"
         klasor.mkdir(parents=True, exist_ok=True)
@@ -123,8 +125,6 @@ class Kosullar:
         for y in self._yakicilar:
             y.kill()
             y.wait()
-        if self._gecici and not self._isci:
-            shutil.rmtree(Path(tempfile.gettempdir()).parents[2], ignore_errors=True)
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, items):
