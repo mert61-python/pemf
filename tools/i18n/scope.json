@@ -5369,6 +5369,83 @@
      "turler": [
       "jsx-metin"
      ]
+    },
+    {
+     "metin": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "Gelişmiş (araştırma) ayarlarından tespit güvenini düşürün (0,25 → 0,05 ⇒ 1 yerine 3 kuyucuk) ya da küçültmeyi açın (ör. 960).",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Kadraj denemesi ölçüldü: plakaya yaklaşmak 1 kuyucuktan 5 kuyucuğa çıkardı.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "24 kuyucuklu plaka",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Kuyucuk tespit edilemedi",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Tespit güveni (conf)",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Düşürmek daha çok kuyucuk bulur (ölçüldü: 0,25 → 0,05 ⇒ 1 kuyu yerine 3), yanlış tespit riski artar.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Örtüşme eşiği (IoU)",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Bitişik kuyucuklar tek tespide birleşiyorsa yükseltin.",
+     "gerekce": "TR KALDIRILDI — arayüzde kullanan kod yok: tekil petri kipi ve ayarları Y193 ile kalkmıştı (2.4.5 GA-2)",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -12977,6 +13054,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Bu modül petri kuyucuğu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyucuğu geometrisi bulunamadı. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır.",
+     "gerekce": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2); cümle `ai_gate_text.petri_ret_metni`nde, anahtarı `ai.hata.petriPlakaDegil`",
+     "turler": [
+      "sabit"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -13019,7 +13103,29 @@
    "metin": 220,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Kuyucuk sayısı",
+     "sonra": [
+      "ai.etiket.n_wells"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Kanserli kuyucuk sayısı",
+     "sonra": [
+      "ai.etiket.n_cancer"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Sağlıklı kuyucuk sayısı",
+     "sonra": [
+      "ai.etiket.n_healthy"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/maintenance/data_export.py": {

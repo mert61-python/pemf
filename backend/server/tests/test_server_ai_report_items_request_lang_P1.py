@@ -89,7 +89,7 @@ ESKI_TR = [
     {'etiket': 'Not', 'aciklama': 'YÖN NOTU'},
     {'etiket': 'Tahmin', 'aciklama': 'Hasta (riskli)'},
     {'etiket': 'Hastalık olasılığı', 'aciklama': '%91'},
-    {'etiket': 'Kanserli kuyucuk sayısı', 'aciklama': '3'},
+    {'etiket': 'Kanserli kuyu sayısı', 'aciklama': '3'},
     {'etiket': 'Konumu belirlendi mi', 'aciklama': 'Evet'},
     {'etiket': 'Yara kapanma oranı (%)', 'aciklama': '42,5'},
     {'etiket': 'Ortalama yara aralığı (µm)', 'aciklama': '12,35'},

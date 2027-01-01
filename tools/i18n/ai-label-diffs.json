@@ -65,7 +65,7 @@
    },
    "n_cancer": {
     "arayuz": "Kanserli kuyu",
-    "sunucu": "Kanserli kuyucuk sayısı"
+    "sunucu": "Kanserli kuyu sayısı"
    },
    "n_detections": {
     "arayuz": "Tespit sayısı",
@@ -73,7 +73,7 @@
    },
    "n_healthy": {
     "arayuz": "Sağlıklı kuyu",
-    "sunucu": "Sağlıklı kuyucuk sayısı"
+    "sunucu": "Sağlıklı kuyu sayısı"
    },
    "n_masks": {
     "arayuz": "Maske sayısı",
@@ -83,13 +83,9 @@
     "arayuz": "Lokalize organ",
     "sunucu": "Konumu bulunan organ sayısı"
    },
-   "n_wells": {
-    "arayuz": "Kuyu sayısı",
-    "sunucu": "Kuyucuk sayısı"
-   },
    "n_wells_cancer": {
     "arayuz": "Kanserli kuyu",
-    "sunucu": "Kanserli kuyucuk sayısı"
+    "sunucu": "Kanserli kuyu sayısı"
    },
    "pain_level": {
     "arayuz": "Ağrı seviyesi",
