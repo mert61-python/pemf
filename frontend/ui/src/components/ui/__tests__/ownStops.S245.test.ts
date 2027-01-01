@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** 2.4.5 #3 — alttaki ileti ekranın kendi durdurma düğmelerinin üstüne çıkar: her düğme için boşluk bırakılır, üst sınır aşılmaz. */
-import { liftOverStops, ownStopTargets, registerOwnStop } from "@/components/ui/ownStops";
+import { dropBelowRows, liftOverStops, ownStopTargets, registerOwnStop } from "@/components/ui/ownStops";
 
 const TOAST = { top: 600, height: 60 };
 it.each([
@@ -14,6 +14,15 @@ it.each([
   ["henüz yerleşmemiş düğme sayılmaz", [{ top: 610, height: 0 }], 0],
 ])("%s", (_name, stops, expected) => {
   expect(liftOverStops(TOAST, stops, 12, 40)).toBe(expected);
+});
+
+it.each([
+  ["satır yok", [], 0],
+  ["satırın altına iner, onun altındaki ikinci satırı da geçer (hangi sırayla ölçülürse)", [{ top: 72, height: 40 }, { top: 0, height: 60 }], 110],
+  ["henüz yerleşmemiş satır sayılmaz", [{ top: 0, height: 0 }], 0],
+  ["ekranın yarısını geçecekse yerinde kalır", [{ top: 0, height: 380 }], 0],
+])("üstte duran ileti: %s", (_name, rows, expected) => {
+  expect(dropBelowRows({ top: 10, height: 60 }, rows, 8, 800)).toBe(expected);
 });
 
 it("ileti ekranın dışına itilmez: yer yoksa yerinde kalır (dokunuşu zaten geçirir)", () => {

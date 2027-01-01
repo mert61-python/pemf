@@ -62,7 +62,7 @@ it.each([["fantom"], ["petri"]] as const)("UX-090: araştırma (%s) — 'Yeniden
 it("KARŞIT UX-090: kedi ekranında 'Yeniden Konumla' hazırlıkta VAR (boşta ana düğmeyle aynı işi yapardı)", async () => {
   const u = await ciz(<AiProPanel patientName="Tekir" />);
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).toBeNull();
-  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiketArastirma"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))); });
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).not.toBeNull();
   expect(u.queryByText(i18n.t("ai.pro.yenidenKonumla.dugme"))).not.toBeNull();
 });

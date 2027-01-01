@@ -94,7 +94,7 @@ it.each(["0", "-5", "0,5", "2.5", "", "abc", "20dk"])("KRİTİK: kutuda %j varke
   await press(u);
   await localize();
   expect(paths()).toEqual([]);
-  expect(mockAlert.mock.calls).toEqual([["Geçersiz değer", `${REASON} Seans başlamadı.`]]);
+  expect(mockAlert.mock.calls).toEqual([["Geçersiz değer", `${REASON} Deney başlamadı.`]]);
 });
 
 it("KRİTİK: hatırlanan olmaz süre de 20 dakika sayılmaz", async () => {

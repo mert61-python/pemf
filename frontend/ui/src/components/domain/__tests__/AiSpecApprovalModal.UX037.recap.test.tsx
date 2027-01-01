@@ -208,7 +208,7 @@ it.each([["fantom, ayrıntı kapalı", {}, false], ["fantom, ayrıntı açık", 
     if (ac_) fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
     expect(u.getAllByTestId("ai-onay-yeniden-hesap")).toHaveLength(1);
     expect(textOf(u.getByTestId("ai-onay-yeniden-hesap"))).toBe(
-      "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır.");
+      `${"model" in over ? "Seans" : "Deney"} boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır.`);
     const m = metin(u);
     expect(m.indexOf("ai-onay-yeniden-hesap")).toBeGreaterThan(m.indexOf(u.queryByTestId("ai-onay-faz") ? "ai-onay-faz" : "ai-onay-tablo-ozet"));
   },
