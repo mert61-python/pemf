@@ -495,7 +495,7 @@
     "filtreKayitYok": "Bu filtre için kayıt yok. Farklı bir hasta/modül seçin ya da \"Tümü\"ye dönün.",
     "filtreKayitYokArastirma": "Bu filtre için kayıt yok. Başka bir örnek ya da analiz seçin; \"Tümü\" hepsini gösterir.",
     "filtreKayitYokSahip": "Bu filtre için kayıt yok. Başka bir hayvan ya da analiz seçin; \"Tümü\" hepsini gösterir.",
-    "gecmisiSil": "Geçmişi Sil",
+    "gecmisiSil": "Tüm Geçmişi Sil",
     "gecmisiSilBaslik": "Geçmişi sil",
     "gecmisiSilGovde": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
     "gecmisiSilGovdeArastirma": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nÖrnek kayıtları ve seans geçmişi ETKİLENMEZ.",
@@ -553,7 +553,7 @@
     "silmeYanitiYok": "Cihazdan silme yanıtı gelmedi. Liste yenilendi; duran kayıtları yeniden seçip silin.",
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} analizleri",
     "tumu": "Tümü",
-    "tumunuSilIpucu": "Silinecekler, listede henüz yüklenmemiş kayıtlar dahil: {{kapsamMetni}}",
+    "tumunuSilIpucu": "Seçiminize bakmaz, listede görünmeyenleri de siler: {{kapsamMetni}}",
     "yenile": "Yenile",
     "yenileEtiketi": "Geçmişi yenile",
     "yuklenemedi": "Geçmiş yüklenemedi. Cihaza bağlı olduğunuzdan emin olun, sonra Yenile'ye dokunun."

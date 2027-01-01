@@ -82,7 +82,7 @@ export function SelectBar({
    * bunu FARK ETMİYOR. Sayı biliniyorsa açıkça söylenir.
    */
   gizliSayi?: number;
-  /** Ekranın kendi toplu işi ("Tümünü Sil"). */
+  /** Ekranın seçilenlerle yaptığı kendi işi ("Dışa aktar"). Seçime bakmayan silme burada DURMAZ: `DeleteAllRow`. */
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -130,6 +130,30 @@ export function SelectBar({
         )}
         {children}
       </View>
+    </View>
+  );
+}
+
+/**
+ * Seçime BAKMADAN hepsini silen düğme. Seçim çubuğundayken adı da yeri de "seçtiklerimin tümü" gibi okunuyordu; listenin altında durur ve
+ * neyi sileceği solunda yazar. Geri alınamaz onay sorusu çağırandadır.
+ */
+export function DeleteAllRow({ hint, label, accessibilityLabel, onPress, testID }: {
+  hint: string; label: string; accessibilityLabel?: string; onPress: () => void; testID: string;
+}) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.deleteAll} testID={`${testID}-satiri`}>
+      <Text style={[s.hiddenNote, s.deleteAllHint]}>{hint}</Text>
+      <Button
+        label={label}
+        accessibilityLabel={accessibilityLabel}
+        icon={<Trash2 />}
+        variant="dangerOutline"
+        onPress={onPress}
+        locked={useLock()({ permission: "record.delete" })}
+        testID={testID}
+      />
     </View>
   );
 }
@@ -187,5 +211,17 @@ const createStyles = (d: Design) =>
     buttons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, flexShrink: 1, maxWidth: "100%" },
     shrink: { flexShrink: 1, maxWidth: "100%" },
     panelFooter: { flex: 1, gap: d.space.sm },
+    deleteAll: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "flex-end",
+      gap: d.space.md,
+      marginTop: d.space.lg,
+      paddingTop: d.space.lg,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+    },
+    deleteAllHint: { flex: 1, minWidth: 200 },
     empty: { color: colors.textSecondary, fontSize: d.type.body, padding: d.layout.pad },
   });

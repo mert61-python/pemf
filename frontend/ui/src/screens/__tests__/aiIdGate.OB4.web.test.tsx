@@ -69,7 +69,7 @@ afterEach(async () => {
 
 async function kur(oturum: string, operatorler: SahteOperator[]) {
   mockOturum.eposta = oturum;
-  // İki kayıt: Kural 2 kolunda tekil silme birini götürür; "Geçmişi Sil" düğmesi (kayıt yokken gizli) görünür kalsın.
+  // İki kayıt: Kural 2 kolunda tekil silme birini götürür; "Tüm Geçmişi Sil" düğmesi (kayıt yokken gizli) görünür kalsın.
   const analizler = [0, 1].map((i) => ({
     id: 300 + i, created_at: "2026-10-01 10:00:00", mode: "veterinarian", module_id: `m${i}`, module_label: `Mod${i}`,
     patient_name: "Ortak", input_type: "image", result_summary: `Ozet${i}`, result_detail: {}, confidence: 0.9, operator_email: oturum,
@@ -108,7 +108,7 @@ async function ucEylem() {
   await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await s.tikla("Mod0 kaydını sil");
   await s.bosalt(5);
-  if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
+  if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
   await s.tikla("Kendi AI analiz geçmişimi sil");
   await s.bosalt(5);
 }

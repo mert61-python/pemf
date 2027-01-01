@@ -3263,6 +3263,13 @@
       "hasta.form.yasEtiketi"
      ],
      "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): yaş listede kendi sütununda; adı sütun başlığı ('Yaş')"
+    },
+    {
+     "once": "Tümünü Sil",
+     "sonra": [
+      "hasta.sil.tumunuSil"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-4 / R2-11 (istem 161 GC): seçim çubuğundaki 'Tümünü Sil' seçilenlerin tümü sanılıyordu; düğme onay penceresinin adını taşır ve listenin altında durur"
     }
    ],
    "not": ""
@@ -21361,7 +21368,7 @@
      ]
     },
     {
-     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tümünü Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Geçmişi Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
+     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tüm Hastaları Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Tüm Geçmişi Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
      "gerekce": "`$(PEMF_…)` LangString BAŞVURUSU — metin değil; metin üretilmiş blokta (kaynak katalog nsis.*), dil kurulum diline göre seçilir",
      "turler": [
       "nsis"

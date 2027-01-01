@@ -3,9 +3,9 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * Y106 (S-B.3) — cihaz ekranındaki "Tümünü Sil" kayıtlı operatörlü klinikte SEÇİLİ operatör ister.
+ * Y106 (S-B.3) — cihaz ekranındaki "Tüm Hastaları Sil" kayıtlı operatörlü klinikte SEÇİLİ operatör ister.
  * ===========================================================================================================================
- * ÖLÇÜLEN KUSUR: Hastalar ekranının "Tümünü Sil"i kimlik sormadan `/patients/delete_all` gönderiyordu — kayıtlı operatörlü klinikte
+ * ÖLÇÜLEN KUSUR: Hastalar ekranının "Tüm Hastaları Sil"i kimlik sormadan `/patients/delete_all` gönderiyordu — kayıtlı operatörlü klinikte
  * kimse seçili değilken (ya da kilit sonrası) kliniğin tüm hasta defteri kimliksiz siliniyor, iz sahipsiz kalıyordu. Arka uç
  * artık 428 der (backend/server/tests/test_patient_delete_all_needs_id_Y106.py); arayüz kimliksizken isteği HİÇ göndermez ve operatör
  * seçmesini söyler (onay penceresi bile açılmaz). Seçili hekimle istek onun jetonuyla gider (iz onun adına).
@@ -98,11 +98,11 @@ async function kur(oturum: string, operatorler: SahteOperator[]) {
 
 const silmeIstekleri = () => kayit.filter((k) => k.yontem === "POST" && k.yol === "/patients/delete_all");
 
-describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili operatör ister", () => {
+describe("Y106 — 'Tüm Hastaları Sil' kayıtlı operatörlü klinikte seçili operatör ister", () => {
   it("KRİTİK: kimse seçili değilken istek GİTMEZ, onay penceresi açılmaz, operatör seçmesi söylenir", async () => {
     await kur(A, IKI_HEKIM);
-    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-    await s.metneTikla("Tümünü Sil");
+    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+    await s.testIdTikla("hasta-hepsini-sil");
     await s.bosalt(10);
     expect(silmeIstekleri()).toEqual([]);
     expect(onay).not.toHaveBeenCalled();
@@ -116,8 +116,8 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
     await s.tikla(cipEtiketi());
     await s.tikla("Oturumu kilitle");
     await s.bosalt(10);
-    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-    await s.metneTikla("Tümünü Sil");
+    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+    await s.testIdTikla("hasta-hepsini-sil");
     await s.bosalt(10);
     expect(silmeIstekleri()).toEqual([]);
   });
@@ -126,8 +126,8 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
     await kur(A, IKI_HEKIM);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
-    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-    await s.metneTikla("Tümünü Sil");
+    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+    await s.testIdTikla("hasta-hepsini-sil");
     await s.bosalt(10);
     const t = silmeIstekleri();
     expect(t.length).toBe(1);
@@ -137,8 +137,8 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
 
   it("KARŞIT (Kural 2): operatörsüz klinikte istek gider", async () => {
     await kur("tek@klinik.com", []);
-    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-    await s.metneTikla("Tümünü Sil");
+    await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+    await s.testIdTikla("hasta-hepsini-sil");
     await s.bosalt(10);
     expect(silmeIstekleri().length).toBe(1);
   });

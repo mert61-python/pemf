@@ -99,7 +99,7 @@ it("KARŞIT (Y112): cihaz ekranında kimlikli hekim 'Tüm Klinik' → onay 'Klin
   await s.bosalt(10);
   await s.testIdTikla("ai-suzgec");
   await s.tikla("Tüm klinik analizleri");
-  if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
+  if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Geçmişi Sil" Seç kipinde
   await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
   await s.bosalt(10);
   expect(onaylar.length).toBe(1);

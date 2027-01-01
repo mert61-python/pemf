@@ -7,7 +7,7 @@
  * ==============================================================================================
  * ÖLÇÜLEN KUSUR (DENETIM-06 B-6.26; ADAY-DOGRULAMA-D2 İG-6.4): toplu ve tekil silme `deleteScope`/kimlik kapısını
  * kullanmıyordu → "Tüm Klinik → Seç → Tümünü Seç → Sil" başka hekimlerin hasta ve SEANS kayıtlarını silme isteğine koyuyordu;
- * araştırma profili kendisine kapatılan "Tümünü Sil"in işini böyle yapıyordu; kimliksiz ev sahibi ve hareketsizlik
+ * araştırma profili kendisine kapatılan "Tüm Hastaları Sil"in işini böyle yapıyordu; kimliksiz ev sahibi ve hareketsizlik
  * kilidinden sonra (önceki hekimin jetonuyla) aynı yol açıktı.
  *
  * KURAL (tek kaynak `patientScope.silinebilir`; sahip kararı Y92 → Y349 2026-11-28): kimlik yoksa istek GİTMEZ; kayıtlı operatörlü

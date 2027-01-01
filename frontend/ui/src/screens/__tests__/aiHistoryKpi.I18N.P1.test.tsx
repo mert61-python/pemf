@@ -103,10 +103,10 @@ describe("AiHistoryScreen", () => {
     const u = await gecmis();
     let m = metin(u);
     for (const s of ["1 kayıt", "Seç", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
-    // UX-076: yıkıcı "Geçmişi Sil" yalnız Seç kipinde
+    // UX-076: yıkıcı "Tüm Geçmişi Sil" yalnız Seç kipinde
     expect(u.queryByLabelText("Kendi AI analiz geçmişimi sil")).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
-    expect(metin(u)).toContain("Geçmişi Sil");
+    expect(metin(u)).toContain("Tüm Geçmişi Sil");
     expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
@@ -138,7 +138,7 @@ describe("AiHistoryScreen", () => {
     let m = metin(u);
     for (const s of ["1 record", "Select", "Refresh", "My Analyses", "All"]) expect(m).toContain(s);
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
-    expect(metin(u)).toContain("Delete History");
+    expect(metin(u)).toContain("Delete All History");
     expect(u.getByLabelText("Delete my AI analysis history")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Refresh history")).toBeTruthy();

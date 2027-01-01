@@ -198,7 +198,7 @@ it("KRİTİK: hayvan sahibinde arama ve gün başlığı yok, hayvanlar sekme; S
   expect(mockApiGet.mock.calls.filter((c) => String(c[0]).startsWith("/ai/log?"))).toHaveLength(2);
   await s.testIdTikla("ai-suzgec");
   await s.testIdTikla("ai-secim-kipi");
-  expect(byId("ai-secim-alani")).not.toBeNull();
+  expect(byId("ai-gecmisi-sil-satiri")).not.toBeNull();
 });
 
 it("hayvan sahibinde dörtten çok hayvan sekmelere sığmaz: menüde ve seçilince çipte; telefonda ne yapılacağı altta yazar", async () => {

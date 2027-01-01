@@ -5,7 +5,7 @@
  */
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Cat, History, ListChecks, RefreshCw, ScanSearch, Trash2, Unplug } from "lucide-react-native";
+import { Cat, History, ListChecks, RefreshCw, ScanSearch, Unplug } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { AnalysisDetail, type EarlierReview, type EarlierReviews, type EarlierReviewsError } from "@/components/domain/AnalysisDetail";
@@ -21,13 +21,12 @@ import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
 import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
-import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
+import { DeleteAllRow, SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
-import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -225,7 +224,6 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ? t("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni })
     : isResearcher ? t("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }) : t("ai.gecmis.gecmisiSilGovde", { kapsamMetni });
 
-  const silmeKilidi = useLock()({ permission: "record.delete" });
   const tumunuSil = useCallback(async () => {
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
@@ -369,7 +367,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   );
   const shown = useMemo(() => [...exact, ...similar], [exact, similar]);
 
-  // UX-076 (Y562): yıkıcı "Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
+  // UX-076 (Y562): yıkıcı "Tüm Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
   // görünen kayıtlara kapanır (`useMultiPick` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
   const secim = useMultiPick<number>(shown.map((x) => x.id));
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
@@ -559,7 +557,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   ];
   const secKipi = { label: t("hasta.liste.sec"), accessibilityLabel: t("ai.gecmis.secimKipiEtiketi"), icon: <ListChecks />, onPress: secim.secimModunuDegistir };
   const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void reload(), testID: "ai-yenile" };
-  // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Geçmişi Sil" yalnız Seç kipinde.
+  // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Tüm Geçmişi Sil" yalnız Seç kipinde.
   const aracSatiri = evSahibi ? (
     <View style={s.ownerBar}>
       <View style={s.ownerTabs}>
@@ -618,33 +616,18 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const ust = (
     <>
       {secim.secimModu ? (
-        <View style={s.selection} testID="ai-secim-alani">
-          <SelectBar
-            seciliSayi={secim.seciliSayi}
-            hepsiSecili={secim.hepsiSecili}
-            onTumunuSec={secim.tumunuSec}
-            onTemizle={secim.temizle}
-            onSil={() => void secilenleriSil()}
-            onVazgec={secim.secimModunuDegistir}
-            siliniyor={topluSiliniyor}
-            gizliSayi={hasMore ? 1 : 0}
-            silPanelde={beside}
-            testID="ai-secim-cubugu"
-          />
-          {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI, yüklenmemiş sayfalar dahil — ipucu ve onay (`tumunuSil`) aynı `kapsamMetni`. */}
-          <View style={s.deleteAll}>
-            <Text style={s.deleteAllHint}>{t("ai.gecmis.tumunuSilIpucu", { kapsamMetni })}</Text>
-            <Button
-              label={t("ai.gecmis.gecmisiSil")}
-              accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}
-              icon={<Trash2 />}
-              variant="dangerOutline"
-              onPress={() => void tumunuSil()}
-              locked={silmeKilidi}
-              testID="ai-gecmisi-sil"
-            />
-          </View>
-        </View>
+        <SelectBar
+          seciliSayi={secim.seciliSayi}
+          hepsiSecili={secim.hepsiSecili}
+          onTumunuSec={secim.tumunuSec}
+          onTemizle={secim.temizle}
+          onSil={() => void secilenleriSil()}
+          onVazgec={secim.secimModunuDegistir}
+          siliniyor={topluSiliniyor}
+          gizliSayi={hasMore ? 1 : 0}
+          silPanelde={beside}
+          testID="ai-secim-cubugu"
+        />
       ) : aracSatiri}
 
       {!modullerMenude && modulSecenekleri.length > 0 ? (
@@ -711,6 +694,17 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       ) : null}
       {evSahibi && !beside && hazir && shown.length > 0 ? <Text style={s.quiet}>{t("ai.gecmis.sahipIpucu")}</Text> : null}
       {suzuluyor ? null : sayac}
+      {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI, yüklenmemiş sayfalar dahil — ipucu ve onay (`tumunuSil`) aynı `kapsamMetni`. Seçime
+          bakmadığı için seçim çubuğunun yanında değil, listenin altında (`DeleteAllRow`). */}
+      {secim.secimModu ? (
+        <DeleteAllRow
+          hint={t("ai.gecmis.tumunuSilIpucu", { kapsamMetni })}
+          label={t("ai.gecmis.gecmisiSil")}
+          accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}
+          onPress={() => void tumunuSil()}
+          testID="ai-gecmisi-sil"
+        />
+      ) : null}
     </Page>
   );
 }
@@ -721,7 +715,4 @@ const createStyles = (d: Design) =>
     chips: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
     ownerBar: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     ownerTabs: { flex: 1, minWidth: 0, gap: d.space.sm },
-    selection: { gap: d.space.sm },
-    deleteAll: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
-    deleteAllHint: { flex: 1, minWidth: 200, color: colors.textSecondary, fontSize: d.type.small },
   });

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """INC-D-43 + K-C26 (Y640 / Y651, D:G6a) — KRİTİK (K-5) kaldırma kutusu `nsis.kaldirildiKutu` (hooks.nsi `PEMF_kaldirildiKutu`) uygulama
-içi silme yolunu GERÇEK menü adlarıyla söyler: "AI Geçmişi" menüsü yok (Geçmiş › Yapay zekâ sekmesi), "Tümünü Sil" Hastalar'da "Seç"
+içi silme yolunu GERÇEK menü adlarıyla söyler: "AI Geçmişi" menüsü yok (Geçmiş › Yapay zekâ sekmesi), "Tüm Hastaları Sil" Hastalar'da "Seç"
 kipinde. Anlam AYNEN: veri SİLİNMEDİ uyarısı, konum ve "elle silin ya da yeniden kurup uygulama içinden silin" yolu.
 Ayrıca hooks.nsi değişince TD-3 kendi-taban kapısı (`_R243_KENDI_TABANINDAN`) gerekçeli satırı ister (Y651 sahiplik: YALNIZ o satır).
 """
@@ -35,7 +35,7 @@ def test_KRITIK_INCD43_kutu_GERCEK_menu_yollarini_soyler_TR_EN():
         hastalar, gecmis, yz = kabuk["menu"]["hastalar"], kabuk["menu"]["gecmis"], kabuk["gecmis"]["yapayZeka"]
         sec, tumu, gsil = hasta["liste"]["sec"], hasta["sil"]["tumunuSil"], _ui(dil, "ai")["gecmis"]["gecmisiSil"]
         assert f"{hastalar} → {sec} → '{tumu}'" in k, (dil, k[-160:])
-        # INC-C-32 (D:G6b): "Geçmişi Sil" yalnız "Seç" kipinde çizilir (UX-076, `AiHistoryScreen`) → adım yolda söylenir
+        # INC-C-32 (D:G6b): "Tüm Geçmişi Sil" yalnız "Seç" kipinde çizilir (UX-076, `AiHistoryScreen`) → adım yolda söylenir
         assert f"{gecmis} › {yz} › {sec} → '{gsil}'" in k, (dil, k[-160:])
         # Y725 (KVKK): kutu üç veri türünün KALDIĞINI söyler → üçünün de silme yolu yazar (yoksa hasta adlı seanslar diskte kalır)
         secim, seanslar = kabuk["secim"], kabuk["gecmis"]["seanslar"]

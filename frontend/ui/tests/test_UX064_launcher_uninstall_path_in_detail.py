@@ -181,7 +181,7 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     }
     for ad, kaynak in ekranlar.items():
         assert 't("hasta.liste.sec")' in kaynak and "secim.secimModu" in kaynak, ad
-    # 'Tümünü Sil' YALNIZ veterinerde (öteki profillerde yol tutmaz → metin "Veteriner profilinde:" der); seans ekranı ortak seçim çubuğunun
+    # 'Tüm Hastaları Sil' YALNIZ veterinerde (öteki profillerde yol tutmaz → metin "Veteriner profilinde:" der); seans ekranı ortak seçim çubuğunun
     # varsayılan 'Tümünü Seç' / 'Seçilenleri Sil' adlarını kullanır
     assert "{isExpert && isDesktopHost() && secim.secimModu && listeDolu && (" in ekranlar["PatientScreen"]
     seans_ekrani = ekranlar["TreatmentHistoryScreen"]

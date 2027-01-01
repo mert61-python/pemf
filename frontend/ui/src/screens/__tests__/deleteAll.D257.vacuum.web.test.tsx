@@ -3,7 +3,7 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * D2.57 (B-3.109) — "Tümünü Sil"de DELETE gerçekleşip VACUUM düşerse ekran "silindi" der, listeyi YENİLER ve disk temizliğinin
+ * D2.57 (B-3.109) — "Tüm Hastaları Sil"de DELETE gerçekleşip VACUUM düşerse ekran "silindi" der, listeyi YENİLER ve disk temizliğinin
  * tamamlanamadığını AYRICA söyler.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: backend VACUUM düşünce (kayıtlar SİLİNMİŞKEN) `{"status": "error"}` dönüyordu → ekran "Toplu silme işlemi
@@ -88,8 +88,8 @@ async function tumunuSil(silYaniti: [number, unknown]) {
   await s.ilerlet(50);
   await s.bosalt(10);
   const listeOnce = kayit.filter((k) => k.yontem === "GET" && k.yol === "/patients").length;
-  await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-  await s.metneTikla("Tümünü Sil");
+  await s.tikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+  await s.testIdTikla("hasta-hepsini-sil");
   await s.bosalt(10);
   expect(kayit.filter((k) => k.yontem === "POST" && k.yol === "/patients/delete_all")).toHaveLength(1); // ARA: istek gitti
   return kayit.filter((k) => k.yontem === "GET" && k.yol === "/patients").length - listeOnce;

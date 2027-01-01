@@ -98,10 +98,10 @@ it("KRİTİK seçilenleri silme: silinenler (kimliksiz eski kayıt dahil) yeni l
 it("KRİTİK tümünü silme: yeni liste gelmeden hiçbir hasta kalmaz, seçim kipi kapanır; silinemediyse hepsi durur", async () => {
   const u = await selecting();
   mockApiPost.mockResolvedValueOnce({ status: "error" });
-  await press(u.getByText(T("hasta.sil.tumunuSil")));
+  await press(u.getByTestId("hasta-hepsini-sil"));
   expect(["mia", "Eski", "boncuk"].map((k) => !!u.queryByTestId(`hasta-secim-${k}`))).toEqual([true, true, true]);
   await ciftTikPayi();
-  await press(u.getByText(T("hasta.sil.tumunuSil")));
+  await press(u.getByTestId("hasta-hepsini-sil"));
   expect(!!u.queryByTestId("hasta-secim-cubugu-vazgec")).toBe(false);
   expect(total(u)).toBe(profilSozlugu({}).tumKapsam); // sayı yok: okunmuş liste boş
 });
