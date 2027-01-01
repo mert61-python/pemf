@@ -55,6 +55,7 @@ import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { openCoilRows, textOf } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -84,7 +85,7 @@ async function manuelEkran() {
 const neden = (u: ReturnType<typeof render>) => textOf(u.queryByTestId("kontrol-kart-kilidi"));
 /** Satırların kendi Başlat / Uygula düğmeleri (hepsi kilitli mi). */
 const satirKilitleri = (u: ReturnType<typeof render>) =>
-  u.getAllByLabelText(T("kontrol.panel.guncelleEtiketi")).map((d) => d.props.accessibilityState?.disabled === true);
+  u.getAllByLabelText(anyCoil(T("kontrol.panel.guncelleEtiketi"))).map((d) => d.props.accessibilityState?.disabled === true);
 const TOPLU = () => T("kontrol.ekran.kartKilidiToplu", { toplu: T("kontrol.ekran.topluBaslat"), uygula: T("kontrol.ekran.parametreleriUygula") });
 const BOBIN = () => T("kontrol.ekran.kartKilidiBobin", { uygula: T("kontrol.ekran.parametreleriUygula") });
 
@@ -102,7 +103,7 @@ it("KRİTİK TE-14 (f): Toplu Başlat seansında satırlar kilitli; tablonun üs
   expect(neden(u)).toBe(TOPLU());
   expect(neden(u)).toContain("\"Toplu Başlat\"");
   expect(neden(u)).toContain("\"Parametreleri Uygula\"");
-  expect(u.queryAllByLabelText(T("kontrol.panel.guncelleEtiketi"))).toHaveLength(0); // satır değerleri kullanılmıyor → düğmesi de yok
+  expect(u.queryAllByLabelText(anyCoil(T("kontrol.panel.guncelleEtiketi")))).toHaveLength(0); // satır değerleri kullanılmıyor → düğmesi de yok
   // Anılan düğme ekranda gerçekten var ve basılabilir
   expect(u.getByTestId("kontrol-parametreleri-uygula").props.accessibilityState?.disabled).toBeFalsy();
   expect(u.getByText(T("kontrol.ekran.parametreleriUygula"))).toBeTruthy();
@@ -113,7 +114,7 @@ it("TE-14 (f): Bobin Ayarlarıyla Başlat seansında girişler açık — yalnı
   const u = await manuelEkran();
   openCoilRows(u);
   expect(satirKilitleri(u)).toEqual(IDLER.map(() => true));
-  expect(u.getAllByLabelText(T("kontrol.panel.frekansHz")).slice(1).every((g) => g.props.editable)).toBe(true);
+  expect(u.getAllByLabelText(anyCoil(T("kontrol.panel.frekansHz"))).slice(1).every((g) => g.props.editable)).toBe(true);
   expect(neden(u)).toBe(BOBIN());
   expect(neden(u)).not.toContain(T("kontrol.ekran.topluBaslat"));
 });
@@ -150,7 +151,7 @@ it("TE-14 (f): kilitliyken de satırın Durdur'u çalışır (durdurma hiçbir k
   seans("toplu");
   const u = await manuelEkran();
   mockApiPost.mockClear();
-  await act(async () => { fireEvent.press(u.getAllByLabelText(T("kontrol.panel.durdurEtiketi"))[0]); });
+  await act(async () => { fireEvent.press(u.getAllByLabelText(anyCoil(T("kontrol.panel.durdurEtiketi")))[0]); });
   expect(mockApiPost.mock.calls.some((c) => c[1]?.start === false)).toBe(true);
 });
 

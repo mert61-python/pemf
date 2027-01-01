@@ -21,6 +21,7 @@ import { frekansDegeri } from "@/utils/frequencyText";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { DriveModePicker } from "@/components/domain/DriveModePicker";
 import type { CoilStatus } from "@/types/domain";
+import { anyCoil } from "./coilLabel";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 
@@ -68,7 +69,7 @@ describe("bobin paneli", () => {
     const bildir = jest.fn();
     const u = render(<CoilParameterPanel {...panel} running={false} onDegerler={bildir} />);
     expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "0", duration: "20" });
-    await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.fazDerece")), "135"); });
+    await act(async () => { fireEvent.changeText(u.getByLabelText(anyCoil(T("kontrol.panel.fazDerece"))), "135"); });
     expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "135", duration: "20" });
     u.rerender(<CoilParameterPanel {...panel} running={false} onDegerler={bildir} defaultDuty={50} />);
     expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "50", phase: "135", duration: "20" });

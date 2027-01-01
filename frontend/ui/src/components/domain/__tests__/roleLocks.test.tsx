@@ -40,6 +40,7 @@ import { give, Rights } from "@/context/__tests__/accessRig";
 import { kaydiBagla } from "@/services/analysisRecord";
 import { lockOf } from "@/services/__tests__/accessBody";
 import { setToastHandler } from "@/services/toastBridge";
+import { anyCoil } from "./coilLabel";
 
 const roles = (list: string) => `Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: ${list}.`;
 const WRITE = roles("Klinik yöneticisi, Veteriner, Araştırmacı");
@@ -167,11 +168,11 @@ it("KRİTİK: tek bobinin Başlat'ı seans modülüne bağlıdır; ÇALIŞAN bob
   const none = { locks: { seans: lockOf("module_not_licensed", "clinic_not_licensed") } };
   const u = await draw(<CoilParameterPanel {...coil} running={false} />);
   give(none);
-  await act(async () => { fireEvent.press(u.getByLabelText("Bobini başlat, kilitli")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat, kilitli"))); });
   expect([mockPost.mock.calls.length, toast.mock.calls]).toEqual([0, [["Seans yönetimi kliniğinizde yok. Klinik yöneticinizle görüşün.", "info"]]]);
   u.unmount();
   const running = await draw(<CoilParameterPanel {...coil} running />);
   give(none);
-  await act(async () => { fireEvent.press(running.getByLabelText("Bobini durdur")); });
+  await act(async () => { fireEvent.press(running.getByLabelText(anyCoil("Bobini durdur"))); });
   expect([mockPost.mock.calls.length, toast.mock.calls.length]).toEqual([1, 1]);
 });

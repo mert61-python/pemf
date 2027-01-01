@@ -24,6 +24,7 @@ import { Alert, TextInput } from "react-native";
 import i18n from "i18next";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { anyCoil } from "./coilLabel";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const istekler: { start?: boolean }[] = [];
@@ -63,12 +64,12 @@ it("bağlı olmayan ESP yuvası: durumda 'Bobin bağlı değil' + 'çevrim dış
 it("boş frekans / duty / faz → başlatma panelin VARSAYILANLARIYLA (40 Hz · %30 · 15°) gider; geçersiz metin GİTMEZ (BG78)", async () => {
   const u = render(<CoilParameterPanel {...bobin} defaultFreq={40} defaultDuty={30} defaultPhase={15} defaultDuration={7} />);
   for (const x of u.UNSAFE_getAllByType(TextInput)) await act(async () => { fireEvent.changeText(x, "abc"); });
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))); });
   expect(istekler).toEqual([]);
   for (const x of u.UNSAFE_getAllByType(TextInput).slice(0, 3)) await act(async () => { fireEvent.changeText(x, ""); });
-  await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.sureDk")), "7"); });
+  await act(async () => { fireEvent.changeText(u.getByLabelText(anyCoil(T("kontrol.panel.sureDk"))), "7"); });
   laterPress();
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))); });
   await act(async () => { startCoz?.({ status: "success", transport: "stm32" }); });
   expect(istekler[0]).toMatchObject({ start: true, freq: 40, duty: 30, phase: 15, duration: 7 * 60 });
 });

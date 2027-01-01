@@ -23,6 +23,7 @@ jest.mock("@/services/therapyLimits", () => ({ clampTherapyParams: (p: unknown) 
 
 import { render, fireEvent } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const temel = {
   coilId: 1,
@@ -43,7 +44,7 @@ const temel = {
 };
 
 const deger = (u: ReturnType<typeof render>, etiket: string) =>
-  (u.getByLabelText(etiket).props as { value?: string }).value;
+  (u.getByLabelText(anyCoil(etiket)).props as { value?: string }).value;
 
 beforeEach(() => mockApiPost.mockClear());
 
@@ -78,7 +79,7 @@ test("KRITIK: DEGISMEYEN master alani, bobine ozel degeri EZMEZ", () => {
   // MUTASYON: alan başına `sonMaster` karşılaştırmasını kaldırıp her render'da hepsini
   // yaz → KIRMIZI.
   const u = render(<CoilParameterPanel {...temel} />);
-  fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "200");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Frekans (Hz)")), "200");
   expect(deger(u, "Frekans (Hz)")).toBe("200");
 
   u.rerender(<CoilParameterPanel {...temel} defaultDuty={50} />);
@@ -96,7 +97,7 @@ test("KRITIK: calisan bobinde dugme UYGULA der (Baslat degil)", () => {
   const u = render(<CoilParameterPanel {...temel} running />);
   expect(u.getByText("Uygula")).toBeTruthy();
   expect(u.queryByText("Başlat")).toBeNull();
-  expect(u.getByLabelText("Bobinin parametrelerini güncelle")).toBeTruthy();
+  expect(u.getByLabelText(anyCoil("Bobinin parametrelerini güncelle"))).toBeTruthy();
 });
 
 test("durmus bobinde etiket BASLAT kalir", () => {

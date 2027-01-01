@@ -21,6 +21,7 @@ jest.mock("@/services/therapyLimits", () => ({
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const { apiPost } = jest.requireMock("@/services/apiClient");
 const mockApiPost = apiPost as jest.Mock;
@@ -103,7 +104,7 @@ it("KARŞIT (Ö.4-Y8): operatörün Durdur'u sıcaklıktan bağımsız STOP gön
   const u = await ciz();
   mockApiPost.mockClear(); // yalnız operatörün basışı sayılsın (otomatik istek ayrı kolda ölçülür)
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   expect(mockApiPost).toHaveBeenCalledTimes(1);
   const [yol, govde] = mockApiPost.mock.calls[0];

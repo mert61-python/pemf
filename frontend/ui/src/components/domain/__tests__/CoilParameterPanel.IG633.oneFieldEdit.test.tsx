@@ -20,6 +20,7 @@ import React from "react";
 import { Alert } from "react-native";
 import { updateServiceConfig } from "@/services/config";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 type Govde = { freq: number; duty: number; phase: number; duration: number; start: boolean };
 const gidenler: Govde[] = [];
@@ -56,20 +57,20 @@ const temel = {
 
 async function bas(u: ReturnType<typeof render>, etiket: string) {
   await act(async () => {
-    fireEvent.press(u.getByLabelText(etiket));
+    fireEvent.press(u.getByLabelText(anyCoil(etiket)));
   });
 }
 
 it("KRİTİK: operatör YALNIZ frekansı değiştirip Başlat'a basınca GİDEN frekans yeni değer (duty / süre değişmedi)", async () => {
   const u = render(<CoilParameterPanel {...temel} />);
-  fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "76");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Frekans (Hz)")), "76");
   await bas(u, "Bobini başlat");
   expect(gidenler).toEqual([{ freq: 76, duty: 25, phase: 0, duration: 20 * 60, start: true }]);
 });
 
 it("KRİTİK: operatör YALNIZ duty'yi değiştirince GİDEN duty yeni değer", async () => {
   const u = render(<CoilParameterPanel {...temel} />);
-  fireEvent.changeText(u.getByLabelText("Duty (%)"), "50");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Duty (%)")), "50");
   await bas(u, "Bobini başlat");
   expect(gidenler).toEqual([{ freq: 100, duty: 50, phase: 0, duration: 20 * 60, start: true }]);
 });
@@ -83,7 +84,7 @@ it("KRİTİK: toplu uygulama YALNIZ master frekansı değiştirince (76) panel d
 
 it("KRİTİK: ÇALIŞAN bobinde yalnız frekans değişip 'Uygula'ya basılınca kesintisiz güncelleme yeni frekansı taşır", async () => {
   const u = render(<CoilParameterPanel {...temel} running />);
-  fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "76");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Frekans (Hz)")), "76");
   await bas(u, "Bobinin parametrelerini güncelle");
   expect(gidenler.map((g) => [g.freq, g.duty, g.start])).toEqual([[76, 25, true]]);
 });

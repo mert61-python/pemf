@@ -24,6 +24,7 @@ jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(async () => ({ statu
 
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const temel = {
   coilId: 6,
@@ -44,7 +45,7 @@ const ciz = (ek: Partial<typeof temel> = {}) =>
 
 async function baslatVeUyariyiAl(ek: Partial<typeof temel> = {}) {
   const u = ciz(ek);
-  fireEvent.press(u.getByLabelText("Bobini başlat"));
+  fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   // Uyarı `setError` ile senkron yazılıyor ama sendCommand async; render'ı bekle.
   await waitFor(() => expect(u.queryByText(/Süre girilmedi/)).not.toBeNull());
   return u.getByText(/Süre girilmedi/).props.children as string;
@@ -69,7 +70,7 @@ it("uyarı, sınırın SUNUCU tarafında uygulandığını söyler (nerede oldu�
 
 it("karşı-kanıt: süre VERİLDİĞİNDE bu uyarı hiç çıkmaz", async () => {
   const u = ciz({ defaultDuration: 20 });
-  fireEvent.press(u.getByLabelText("Bobini başlat"));
+  fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   await waitFor(() => expect(u.queryByText(/Süre girilmedi/)).toBeNull());
 });
 

@@ -62,6 +62,7 @@ import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { openCoilRows } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -91,7 +92,7 @@ async function manuelEkran() {
   return u;
 }
 /** Etiketteki girişler: [0] = Toplu Uygulama, [1..7] = bobin 1..7 panelleri. */
-const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(T(anahtar));
+const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(anyCoil(T(anahtar)));
 async function yaz(u: ReturnType<typeof render>, anahtar: string, sira: number, deger: string) {
   await act(async () => { fireEvent.changeText(girisler(u, anahtar)[sira], deger); });
 }

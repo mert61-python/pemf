@@ -21,6 +21,7 @@ jest.mock("@/services/therapyLimits", () => ({
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const { apiPost } = jest.requireMock("@/services/apiClient");
 const mockApiPost = apiPost as jest.Mock;
@@ -46,7 +47,7 @@ beforeEach(() => {
 async function durdur() {
   const u = render(<CoilParameterPanel {...calisan} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   expect(mockApiPost).toHaveBeenCalledTimes(1);
   expect(mockApiPost.mock.calls[0][1].start).toBe(false);

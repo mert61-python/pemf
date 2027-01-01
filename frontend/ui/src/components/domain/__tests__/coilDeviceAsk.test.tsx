@@ -15,6 +15,7 @@ jest.mock("@/services/therapyLimits", () => ({
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const { apiPost } = jest.requireMock("@/services/apiClient");
 const mockApiPost = apiPost as jest.Mock;
@@ -40,7 +41,7 @@ beforeEach(() => {
 async function baslat(props: Record<string, unknown> = {}) {
   const u = render(<CoilParameterPanel {...esp7} {...props} />);
   await act(async () => {});
-  fireEvent.press(u.getByLabelText("Bobini başlat"));
+  fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   await act(async () => {});
   return u;
 }
@@ -99,7 +100,7 @@ it("Durdur → bekleme durumu temizlenir", async () => {
   const u = await baslat();
   expect(u.getByTestId("cihaz-onayi")).toBeTruthy();
   mockApiPost.mockResolvedValue({ status: "success", command_id: "react_7_105" });
-  fireEvent.press(u.getByLabelText("Bobini durdur"));
+  fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   await act(async () => {});
   expect(u.queryByTestId("cihaz-onayi")).toBeNull();
 });
