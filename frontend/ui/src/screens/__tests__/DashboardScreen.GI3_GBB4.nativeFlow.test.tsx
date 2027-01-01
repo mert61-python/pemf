@@ -93,7 +93,7 @@ it("yerelde yapışkan stil YOK (akışta), düğme çizilir; kabukta TEK durdur
   mockSnap = snap(true);
   const u = render(kabuk());
   expect(u.queryAllByLabelText(/acil durdur/i)).toHaveLength(1);
-  expect(u.queryByText(/ACİL DURDUR \(1 bobin\)/)).toBeNull(); // görünen tek düğme Ana Ekran'ınki
+  expect(u.queryByTestId("acil-durdur-cubugu")).toBeNull(); // görünen tek düğme Ana Ekran'ınki
   const stil = StyleSheet.flatten(u.getByLabelText("Acil durdur").props.style) as Record<string, unknown>;
   expect(stil.position).toBeUndefined();
   expect(stil.backgroundColor).toBe("#CF2030");

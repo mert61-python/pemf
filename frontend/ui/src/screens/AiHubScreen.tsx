@@ -7,7 +7,7 @@ import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecording
 import {
   Activity, ArrowLeft, AudioLines, Camera, Cat, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
   Grid3x3, Image as ImageIcon, Info, Lock, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
-  Sparkles, Square, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon,
+  Sparkles, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
@@ -29,6 +29,7 @@ import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { ResultPanel, type ResultPanelProps } from "@/components/ui/ResultPanel";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
 import { ValueRow } from "@/components/ui/ValueRow";
@@ -1207,7 +1208,7 @@ function PetOwnerSoundCard() {
   const alanda = phone && !audioUri && !isRecording;
   const kaynakDugmeleri: ButtonProps[] = [
     isRecording
-      ? { label: t("ai.ses.durdur"), icon: <Square />, onPress: stopRecording }
+      ? { label: t("ai.ses.durdur"), icon: <StopSquare />, onPress: stopRecording }
       : { label: t("ai.ses.kaydet"), variant: audioUri ? "secondary" : "primary", icon: <Mic />, onPress: startRecording },
     { label: t("ai.ses.sesYukle"), variant: "secondary", icon: <FileUp />, onPress: pickAudio, disabled: isRecording },
   ];
@@ -2523,7 +2524,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
           // Foto çek + canlı kamera: mikroskop gibi dosya-tabanlı modüllerde (galleryOnly) gizli
           !galleryOnly && cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
           !galleryOnly && (isLive
-            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
+            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <StopSquare />, onPress: toggleLive }
             : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", locked, onPress: toggleLive }),
         ),
         degerlendir,
@@ -3160,7 +3161,7 @@ function emEylemleri(t: TFunction, phone: boolean, { canli, dosyaSec, cek, cekiy
       label: cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: cek, disabled: canli.isLive, loading: cekiyor,
     },
     canli.isLive
-      ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, disabled: loading, onPress: canliBas }
+      ? { label: t("ai.gorsel.canliyiDurdur"), icon: <StopSquare />, disabled: loading, onPress: canliBas }
       : { label: canli.aciliyor ? t("ai.canli.kabinAciliyor") : t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", loading: canli.aciliyor, disabled: loading || cekiyor, locked, onPress: canliBas },
   ), degerlendir];
 }
@@ -4119,7 +4120,7 @@ function CatSoundModule() {
   // Ses yokken ve kaydederken düğmeler alanın içindedir (tasarım s. 54); ses gelince başlığa çıkar.
   const alanda = isRecording || !audioUri;
   const kaynakDugmeleri: ButtonProps[] = isRecording
-    ? [{ label: t("ai.ses.durdur"), icon: <Square />, onPress: stopRecording }]
+    ? [{ label: t("ai.ses.durdur"), icon: <StopSquare />, onPress: stopRecording }]
     : [
         { label: t("ai.ses.kaydet"), icon: <Mic />, variant: audioUri ? "secondary" : "primary", onPress: startRecording },
         { label: t("ai.ses.sesYukle"), icon: <FileUp />, variant: "secondary", onPress: pickAudio },
@@ -4905,7 +4906,7 @@ function CatOrganModule() {
           { label: galeriEtiketi(), icon: <ImageIcon />, variant: imageUri || isLive ? "secondary" : "primary", onPress: gorsel.galeriden, disabled: isLive },
           cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
           isLive
-            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
+            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <StopSquare />, onPress: toggleLive }
             : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", locked, onPress: toggleLive },
         ),
         !isLive && degerlendir,

@@ -105,9 +105,9 @@ def test_K5_her_kritik_anahtar_iki_dilde_dolu(dil):
 
 def test_K5_ACIL_DURDUR_ingilizcesi_EMERGENCY_STOP():
     en = ortak.duzlestir(ortak.katalog_yukle("arayuz", "en"))
-    assert "EMERGENCY STOP" in en["guvenlik.acilDurdur.dugme"]
+    assert "EMERGENCY STOP" in en["guvenlik.acilDurdur.tumBobinlerDugme"]
     tr = ortak.duzlestir(ortak.katalog_yukle("arayuz", "tr"))
-    assert "ACİL DURDUR" in tr["guvenlik.acilDurdur.dugme"]
+    assert "ACİL DURDUR" in tr["guvenlik.acilDurdur.tumBobinlerDugme"]
 
 
 def test_K5_arayuz_yedegi_katalogun_AYNISI_ve_listeyi_kapsar():
@@ -151,6 +151,6 @@ def test_K5_test_kancasi_uretim_kodunda_cagrilmaz():
 
 def test_K5_KARSIT_yedek_ayristirici_KOR_DEGIL():
     yedek = yedek_tablosu()
-    assert yedek["tr"].get("guvenlik.acilDurdur.dugme") == "ACİL DURDUR"
-    assert yedek["en"].get("guvenlik.acilDurdur.dugme") == "EMERGENCY STOP"
+    assert yedek["tr"].get("guvenlik.acilDurdur.tumBobinlerDugme") == "ACİL DURDUR — TÜM BOBİNLER"
+    assert yedek["en"].get("guvenlik.acilDurdur.tumBobinlerDugme") == "EMERGENCY STOP — ALL COILS"
     assert len(yedek["tr"]) == len(yedek["en"]) >= 10

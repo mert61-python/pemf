@@ -33,6 +33,8 @@ import { useStopPress } from "@/hooks/useStopPress";
 import { StopLabel } from "@/components/ui/StopLabel";
 import { DrawnMark } from "@/components/ui/MenuStopBar";
 import { TopLayer } from "@/components/ui/TopLayer";
+import { useReportFloatingStop } from "@/components/ui/openWindows";
+import { STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
 
 /**
  * WEB KATMANI (D1.E05 · İG-6.6): düğme `document.body`'ye portalla, `position: fixed` ve bu katmanla çizilir.
@@ -150,9 +152,12 @@ export function GlobalEmergencyStop({
   };
   const stopPress = useStopPress(onPress, true, undefined, true);
 
+  const menuAlti = genislik !== undefined;
+  const [barHeight, setBarHeight] = useState(STOP_BAR_MIN_HEIGHT);
+  useReportFloatingStop(cubuk, gorunur && !menuAlti ? barHeight : 0);
+
   if (gizle) return null;
   if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;
-  const menuAlti = genislik !== undefined;
 
   // D1.E05: web'de body düzeyine portal + en üst katman (her açık Modal'ın üstünde); native'de yerinde.
   return (
@@ -170,7 +175,11 @@ export function GlobalEmergencyStop({
           },
         ]}
         pointerEvents="box-none"
-        onLayout={onYukseklik ? (e) => onYukseklik(Math.ceil(e.nativeEvent.layout.height)) : undefined}
+        onLayout={(e) => {
+          const height = Math.ceil(e.nativeEvent.layout.height);
+          setBarHeight(Math.max(STOP_BAR_MIN_HEIGHT, height));
+          onYukseklik?.(height);
+        }}
       >
         {onDrawn ? <DrawnMark onChange={onDrawn} /> : null}
         <Pressable
@@ -193,9 +202,7 @@ export function GlobalEmergencyStop({
                 ? kritikMetin("guvenlik.acilDurdur.dugmeTeyitsiz")
                 : belirsiz
                   ? kritikMetin("guvenlik.acilDurdur.dugmeBaglantiYok")
-                  : running > 0
-                    ? kritikMetin("guvenlik.acilDurdur.dugmeBobin", { count: running })
-                    : kritikMetin("guvenlik.acilDurdur.dugme")}
+                  : kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")}
           />
         </Pressable>
       </View>

@@ -23,7 +23,7 @@ import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { kimlikDbArizaMi, personTerm } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
-import { NOTE_SEPARATOR, REACTIONS, reactionLabel } from "@/utils/sessionReaction";
+import { NOTE_SEPARATOR, REACTIONS, reactionLabel, toggleReaction } from "@/utils/sessionReaction";
 import { useTranslation } from "react-i18next";
 
 export interface ObsSession {
@@ -62,14 +62,6 @@ export function ObservationNotesModal({
   // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.asksOperator.web.test.tsx
   const [kimlikIstemi, setKimlikIstemi] = useState("");
   const [kimlikDbArizasi, setKimlikDbArizasi] = useState(false);
-
-  const toggle = (r: string) =>
-    setSelected((p) => {
-      const n = new Set(p);
-      if (n.has(r)) n.delete(r);
-      else n.add(r);
-      return n;
-    });
 
   const reset = () => {
     setSelected(new Set());
@@ -198,7 +190,7 @@ export function ObservationNotesModal({
       {numune ? null : (
         <Section title={t("hasta.gozlem.hastaTepkisi")}>
           <ChipRow>
-            {REACTIONS.map((r) => <Chip key={r} label={reactionLabel(t, r)} active={selected.has(r)} onPress={() => toggle(r)} />)}
+            {REACTIONS.map((r) => <Chip key={r} label={reactionLabel(t, r)} active={selected.has(r)} onPress={() => setSelected((p) => toggleReaction(p, r))} />)}
           </ChipRow>
         </Section>
       )}

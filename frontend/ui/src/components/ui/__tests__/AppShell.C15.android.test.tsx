@@ -68,7 +68,7 @@ const SEANS = {
 
 import { kritikMetin } from "@/i18n/critical";
 
-const FLOATING = /ACİL DURDUR \(1 bobin\)/;
+const FLOATING = "acil-durdur-cubugu";
 const OWN = () => kritikMetin("guvenlik.acilDurdur.erisimEtiketi");
 const os = Platform.OS;
 /** Seans kartının «Durdur»u (16, 300) – (186, 352) arasında; öteki öğeler ölçüsüz. */
@@ -114,7 +114,7 @@ it("KRİTİK (Android): ekranın ACİL DURDUR'u kaydırılan alanın dışında,
   const slot = within(u.getByTestId("kabuk-acil-durdur-yuvasi"));
   expect(u.getAllByLabelText(OWN())).toHaveLength(1);
   expect(area.findAll((n: any) => n.props.testID === "ana-acil-durdur")).toHaveLength(0);
-  expect(u.queryByText(FLOATING)).toBeNull();
+  expect(u.queryByTestId(FLOATING)).toBeNull();
   fireEvent.press(slot.getByLabelText(OWN()));
   expect(mockSession.emergencyStop).toHaveBeenCalledTimes(1);
 });

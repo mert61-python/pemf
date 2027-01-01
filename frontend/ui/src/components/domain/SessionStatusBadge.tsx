@@ -1,6 +1,7 @@
 // Author: mertaygn, cglrgrkn
-import { Activity, Check, Square, TriangleAlert, X } from "lucide-react-native";
+import { Activity, Check, TriangleAlert, X } from "lucide-react-native";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { statusEtiketi } from "@/utils/sessionRow";
 import { seansDurumTonu, type SeansDurumTonu } from "@/utils/sessionTone";
 
@@ -20,7 +21,7 @@ const LOOK: Record<SeansDurumTonu, [BadgeTone, React.ReactNode]> = {
  */
 export function SessionStatusBadge({ session, icon = true, testID }: { session: SessionStatus; icon?: boolean; testID?: string }) {
   const status = String(session.session_status ?? "").trim().toLowerCase();
-  const [tone, symbol] = status === "stopped" ? (["neutral", <Square key="i" />] as const) : LOOK[seansDurumTonu(status)];
+  const [tone, symbol] = status === "stopped" ? (["neutral", <StopSquare key="i" />] as const) : LOOK[seansDurumTonu(status)];
   return (
     <Badge
       label={statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)}

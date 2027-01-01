@@ -18,7 +18,7 @@ it("dil okunamaz + katalog atar → Türkçe sabit yedek", () => {
     const tr = KRITIK_YEDEK.tr as Record<string, string>;
     const en = KRITIK_YEDEK.en as Record<string, string>;
     // TR ile EN'i FARKLI olan bir anahtar — yoksa "Türkçe mi döndü" ölçülemez
-    const anahtar = Object.keys(tr).find((k) => !k.endsWith("_one") && !k.endsWith("_other") && tr[k] !== en[k])!;
+    const anahtar = Object.keys(tr).find((k) => tr[k] !== en[k])!;
     const m = kritikMetin(anahtar as never);
     expect(m).toBe((KRITIK_YEDEK.tr as Record<string, string>)[anahtar]);
     expect(m.trim()).not.toBe("");

@@ -86,7 +86,7 @@ async function kur() {
 describe("D5.42 — bobin 6-7 STM'de: kopuşta bayat 'bağlı' yok, ACİL DURDUR görünür", () => {
   it("KRİTİK: bobin 6 çalışırken STM koparsa kayan ACİL DURDUR '(bağlantı yok)' ile EKRANDA KALIR", async () => {
     const u = await kur();
-    expect(u.queryByText(/ACİL DURDUR \(1 bobin\)/)).not.toBeNull(); // aparat: bobin 6 gerçekten çalışıyor görünür
+    expect(u.queryByTestId("acil-durdur-cubugu")).not.toBeNull(); // aparat: bobin 6 gerçekten çalışıyor görünür
     await gonder({ type: "stm_status", data: { stm: "warning", connected: false } });
     expect(u.queryByLabelText("Acil durdur")).not.toBeNull();
     expect(u.queryByText(/bağlantı yok/)).not.toBeNull();

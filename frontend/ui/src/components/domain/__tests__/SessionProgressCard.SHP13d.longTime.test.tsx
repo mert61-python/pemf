@@ -3,7 +3,7 @@
  * SHP-13 d (kart kolu · tara.py 21-12, 360 × 800, Kontrol seans sürerken) — kalan süre 100 dakikanın üstünde KESİK: "175:17" metni 91 px
  * isterken süre bloğuna 81 px kalıyordu ("175…"). react-native-web `adjustsFontSizeToFit` uygulamaz → web'de küçültme hiç olmuyordu.
  * SÖZLEŞME: (1) altı karakterlik süre ("175:17", "120:00") belirlenimci olarak küçük yazıyla çizilir (web + yerel aynı); beş karakter ve
- * altı başlık boyunda; (2) ortadaki yüzde bloğu yanlardaki süre bloklarından DAR (süreye yer kalır); (3) biçim 'mm:ss' ve tek satır AYNEN.
+ * altı başlık boyunda; (2) yüzde süre satırında durmaz, ilerleme çubuğunun yanındadır (süreye yer kalır); (3) biçim 'mm:ss' ve tek satır AYNEN.
  */
 import React from "react";
 import { StyleSheet } from "react-native";
@@ -45,13 +45,30 @@ describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
     expect(boyut(u.getAllByText("25:00")[0])).toBe(FIGURE);
   });
 
-  it("KRİTİK: yüzde süreye yer bırakır — satır sığmayınca sarar, süre bloğu daralmaz", () => {
+  type Dugum = { parent: Dugum | null; props: { style?: unknown } };
+  const bicim = (n: Dugum) => (StyleSheet.flatten(n.props.style as never) ?? {}) as { flexDirection?: string; height?: number };
+  const satiri = (e: unknown): Dugum => {
+    let n = (e as Dugum).parent;
+    while (n && bicim(n).flexDirection !== "row") n = n.parent;
+    return n!;
+  };
+
+  it("KRİTİK: yüzde ilerleme çubuğunun satırında, yoğunluğun yanında değil; satır çubuk kadar yüksek → ACİL DURDUR yerinden oynamaz", () => {
     const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
-    type Dugum = { parent: Dugum | null; props: { style?: unknown } };
-    const satir = u.getByText("%8").parent as unknown as Dugum;
-    let n: Dugum | null = satir;
-    while (n && (StyleSheet.flatten(n.props.style as never) as { flexDirection?: string } | undefined)?.flexDirection !== "row") n = n.parent;
-    expect(StyleSheet.flatten(n!.props.style as never)).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    const cubuk = satiri(u.getByText("%8"));
+    expect(cubuk).not.toBe(satiri(u.getByText(/mT$/)));
+    expect(bicim(cubuk).height).toBe(8);
+  });
+
+  it("süresiz seansta yüzde yerine ∞, yine çubuğun satırında", () => {
+    const u = render(<SessionProgressCard {...temel} durationSec={0} />);
+    expect(bicim(satiri(u.getByText("∞"))).height).toBe(8);
+  });
+
+  it("KRİTİK: süre satırı sığmayınca sarar, süre bloğu daralmaz", () => {
+    const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
+    const n = satiri(u.getAllByText("10:00")[0]);
+    expect(StyleSheet.flatten(n.props.style as never)).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
     for (let b = u.getAllByText("10:00")[0].parent as unknown as Dugum | null; b && b !== n; b = b.parent) {
       expect(StyleSheet.flatten(b.props.style as never) ?? {}).not.toHaveProperty("flexShrink");
     }

@@ -2,7 +2,7 @@
 /**
  * GA (istem 53) B3 — Kontrol sekmesi MODÜL SEÇİCİSİ + PANEL YUVASI (Y298 / Y299).
  * =================================================================================
- * - Geliştirici modülleri GİZLİYKEN (varsayılan) seçici HİÇ çizilmez; Kontrol sekmesi bugünkü gibi.
+ * - Geliştirici modülleri GİZLİYKEN (varsayılan) ya da hiç modül yokken seçici HİÇ çizilmez; Kontrol sekmesi bugünkü gibi.
  * - "PEMF cihazı (7 bobin)" + her geliştiricinin modülü (kişinin adıyla); bozuk modül (`modul.json` hatası) seçilemez, nedeni yazılır.
  * - Bir anda TEK modül: modül seçilince sunucu sürücüyü AYRI SÜREÇTE başlatır ve kartına bağlanır; "PEMF cihazı" seçilince bırakılır.
  * - Panel yalnız SEÇİLİNCE yüklenir (`modules/registry.ts`, tembel) — açılışı geciktirmez.
@@ -43,7 +43,8 @@ export function ModulePicker({ etkin, onSec }: { etkin: string | null; onSec: (k
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!liste?.gorunur) return null;
+  // Modül yokken seçilecek bir şey de yok: tek düğmeli satır ACİL DURDUR ile sekmelerin arasında yer kaplıyordu.
+  if (!liste?.gorunur || liste.moduller.length === 0) return null;
 
   const sec = async (kimlik: string | null) => {
     if (mesgul || kimlik === etkin) return;

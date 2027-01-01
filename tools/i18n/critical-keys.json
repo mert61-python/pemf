@@ -18,20 +18,6 @@
  "anahtarlar": [
   {
    "yuzey": "arayuz",
-   "anahtar": "guvenlik.acilDurdur.dugme",
-   "tur": "estop",
-   "kaynak": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
-   "aciklama": "ACİL DURDUR düğmesi / iletisi — çeviri sisteminden bağımsız (critical.ts yedeği)"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "guvenlik.acilDurdur.dugmeBobin",
-   "tur": "estop",
-   "kaynak": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
-   "aciklama": "ACİL DURDUR düğmesi / iletisi — çeviri sisteminden bağımsız (critical.ts yedeği)"
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "guvenlik.acilDurdur.dugmeTeyitsiz",
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
@@ -350,7 +336,7 @@
    "anahtar": "kontrol.surus.kipDegismedi",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/components/domain/DriveModePicker.tsx",
-   "aciklama": "kip değişmedi — kaydedildi"
+   "aciklama": "kip zaten böyleydi, bir şey değişmedi"
   },
   {
    "yuzey": "arayuz",
@@ -525,7 +511,7 @@
    "anahtar": "kontrol.ekran.kartTazelenemedi",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
-   "aciklama": "uygulandı — kart tazelenemedi (başlık)"
+   "aciklama": "uygulandı — seans özeti güncellenemedi (başlık)"
   },
   {
    "yuzey": "arayuz",
@@ -707,7 +693,7 @@
    "anahtar": "kontrol.surus.aciklama",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/components/domain/DriveModePicker.tsx",
-   "aciklama": "K-5 bekleyen: Bipolar = iki PWM dönüşümlü (alan ±B) · Unipolar = yalnız IN"
+   "aciklama": "çift yönlü / tek yönlü sürüşün bir cümlelik anlatımı"
   },
   {
    "yuzey": "arayuz",
@@ -2569,7 +2555,7 @@
    "anahtar": "bildirim.alanKaydiYazildi",
    "tur": "seans",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "seans alan kaydı Seans CSV klasörüne yazıldı (Y331)"
+   "aciklama": "seans kaydı hazır, Seans CSV klasöründe (Y331)"
   },
   {
    "yuzey": "sunucu",

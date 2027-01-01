@@ -164,9 +164,9 @@
     "kanitDuzeyi": "Kanıt düzeyi: {{duzey}}",
     "kartKilidiBobin": "Satırlardaki Başlat / Uygula düğmeleri seans sürerken kilitli — değerleri bobinin satırında değiştirip \"{{uygula}}\" düğmesine basın.",
     "kartKilidiToplu": "Satırlar kilitli — seans \"{{toplu}}\" ile başladı, satırlardaki değerler kullanılmıyor. Değiştirmek için toplu değerleri girip \"{{uygula}}\" düğmesine basın.",
-    "kartTazelenemedi": "Uygulandı — kart tazelenemedi",
-    "kartTazelenemediGovde": "Bobinler {{freq}} Hz'e geçti, ancak seans kartı/kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
-    "kartTazelenemediGovdeBobinBasina": "Bobinler yeni değerlerine geçti, ancak seans kartı/kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
+    "kartTazelenemedi": "Uygulandı — seans özeti güncellenemedi",
+    "kartTazelenemediGovde": "Çalışan bobinler {{freq}} Hz'e geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
+    "kartTazelenemediGovdeBobinBasina": "Çalışan bobinler yeni değerlerine geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
     "literaturAliniyor": "Literatür önerisi alınıyor…",
     "literaturKismi": "Kaynak: uygulamadaki literatür protokol tablosu — yakın hedefin dozu (bu hedefe birebir değil).",
     "literaturUygulandi": "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.",
@@ -306,7 +306,7 @@
     "bobinBagliDegil": "Bobin bağlı değil",
     "bobinBaslamadi": "Bobin başlamadı.",
     "cihazaBaglantiYok": "Cihaza bağlantı yok — cihazın açık ve ağa bağlı olduğunu denetleyin",
-    "dcYuzde": "DC%",
+    "dcYuzde": "duty",
     "durdur": "Durdur",
     "durdurEtiketi": "Bobini durdur",
     "durdurmaOnaylanamadi": "DURDURMA ONAYLANAMADI — bobin HÂLÂ ÇALIŞIYOR olabilir. ACİL DURDUR'a basın.",
@@ -333,7 +333,7 @@
     "sureDk": "Süre (dk)",
     "sureGirilmedi": "Süre girilmedi — bobin klinik gözetimsiz sınıra kadar çalışır (sunucu tarafında uygulanır); süre belirtmeniz önerilir.",
     "sutunSecim": "Seçim",
-    "uygYuzde": "Uyg.%",
+    "uygYuzde": "uygulanan",
     "uygula": "Uygula"
   },
   "sablon": {
@@ -414,7 +414,7 @@
     "yogunluk": "Yoğunluk"
   },
   "surus": {
-    "aciklama": "Bipolar = iki PWM dönüşümlü (alan ±B) · Unipolar = yalnız IN_A (alan 0…+B)",
+    "aciklama": "Çift yönlü (Bipolar): alan iki yönde sırayla değişir · Tek yönlü (Unipolar): alan hep aynı yönde kalır",
     "baslik": "Sürüş Kipi",
     "bip": "BİP",
     "bobin67": "Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez.",
@@ -427,7 +427,7 @@
     "hepsiUnipolarEtiketi": "Tüm bobinleri unipolar sür",
     "kayitliBaslatincaUygulanir_one": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
     "kayitliBaslatincaUygulanir_other": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
-    "kipDegismedi": "Kip değişmedi — kaydedildi.",
+    "kipDegismedi": "Kip zaten böyleydi — bir şey değişmedi.",
     "kutuBildirmedi": ", kart henüz bildirmedi",
     "kutuEtiketi": "Bobin {{id}}, {{tip}}",
     "kutuKilitli": ", sürücüsü yalnız unipolar — değiştirilemez",

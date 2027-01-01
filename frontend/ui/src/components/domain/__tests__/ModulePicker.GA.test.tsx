@@ -58,6 +58,18 @@ describe("GA ModulePicker", () => {
     render(<ModulePicker etkin={null} onSec={jest.fn()} />).unmount();
   });
 
+  it("KRİTİK: modüller açık ama hiç modül yok → tek düğmeli satır çizilmez (göz bulgusu R1-33); bozuk modül varsa nedeni için çizilir", async () => {
+    mockApi.listele.mockResolvedValue({ tamam: true, veri: { ...LISTE, moduller: [] } });
+    const u = render(<ModulePicker etkin={null} onSec={jest.fn()} />);
+    await act(async () => {});
+    expect(u.queryByTestId("modul-secici")).toBeNull();
+    u.unmount();
+    mockApi.listele.mockResolvedValue({ tamam: true, veri: { ...LISTE, moduller: [LISTE.moduller[1]] } });
+    const broken = render(<ModulePicker etkin={null} onSec={jest.fn()} />);
+    await act(async () => {});
+    expect(broken.getByTestId("modul-bozuk-bozuk")).toBeTruthy();
+  });
+
   it("seçim: başarı → üst bileşen; hata → metin; bozuk seçilemez; PEMF → bırak", async () => {
     mockApi.listele.mockResolvedValue({ tamam: true, veri: LISTE });
     const onSec = jest.fn();

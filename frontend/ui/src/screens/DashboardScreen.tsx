@@ -507,7 +507,7 @@ export function DashboardScreen() {
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
             accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
           >
-            <StopLabel textStyle={homeStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.dugme")} />
+            <StopLabel textStyle={homeStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")} />
           </TouchableOpacity>
           </PinnedStop>
           {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ ve (UX-098) GÖRÜNÜR ALANDA olduğu sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}

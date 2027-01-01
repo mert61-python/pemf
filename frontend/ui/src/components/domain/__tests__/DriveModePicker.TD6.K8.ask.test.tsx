@@ -70,10 +70,10 @@ test("K8: çift yönlüye DÖNÜŞ onay istemez; sonuç cümlesi dönüşü söy
   expect(await u.findByText("Bobin 2 çift yönlü (Bipolar) sürüşe alındı — bir sonraki başlatmada uygulanır.")).toBeTruthy();
 });
 
-test("K8: değişmeyen istek 'Kip değişmedi' der (Hepsi Bipolar varsayılandayken)", async () => {
+test("K8: değişmeyen istek bir şeyin değişmediğini söyler (Hepsi Bipolar varsayılandayken)", async () => {
   const u = ciz();
   fireEvent.press(u.getByLabelText("Yetenekli tüm bobinleri bipolar sür"));
   await waitFor(() => expect(mockApiPost).toHaveBeenCalledTimes(1));
   expect(mockConfirm).not.toHaveBeenCalled();
-  expect(await u.findByText("Kip değişmedi — kaydedildi.")).toBeTruthy();
+  expect(await u.findByText("Kip zaten böyleydi — bir şey değişmedi.")).toBeTruthy();
 });

@@ -79,7 +79,7 @@ describe("D1.74 / İG-6.1 — gerçek backend dizisi: seanssız manuel bobin + S
     for (const m of dizi.slice(0, kopus)) await send(m);
     // Aparat: kopuştan ÖNCE bobin 1 çalışıyor görünür (dizi gerçekten sürüş içeriyor).
     expect(ekran.getByTestId("stm").props.children).toBe("online");
-    expect(ekran.queryByText(/ACİL DURDUR \(1 bobin\)/)).not.toBeNull();
+    expect(ekran.queryByTestId("acil-durdur-cubugu")).not.toBeNull();
 
     for (const m of dizi.slice(kopus)) await send(m);
 

@@ -1,12 +1,12 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Ekranların kendi durdurma düğmeleri (`KendiDurdurmaIsareti hedef`) ve açık sorunun yanıt düğmeleri (`ApprovalDialogProvider`) — kısa ileti
- * (`ToastProvider`) onları örtmemek için yerlerini buradan ölçer (2.4.5 #3). Yalnız ileti yer değiştirir; düğmelerin yeri, görünürlüğü ve
+ * Ekranların kendi durdurma düğmeleri (`KendiDurdurmaIsareti hedef`): kısa ileti (`ToastProvider`, 2.4.5 #3) ve bilgisayarda açılan panel
+ * (`MenuPopup`) onları örtmemek için yerlerini buradan ölçer. Yalnız ileti ve panel yer değiştirir; düğmelerin yeri, görünürlüğü ve
  * basılabilirliği buna bağlı değildir.
  */
 import type { Olculebilir } from "@/utils/visibleArea";
 
-interface Box { top: number; height: number }
+export interface Box { top: number; height: number }
 type Target = { current: unknown };
 
 const targets = new Set<Target>();
@@ -19,6 +19,23 @@ export function registerOwnStop(target: Target): () => void {
 /** Şu an çizili ve ölçülebilir düğmeler. */
 export const ownStopTargets = (): Olculebilir[] =>
   [...targets].map((t) => t.current as Olculebilir).filter((node) => typeof node?.measureInWindow === "function");
+
+/** Düğmelerin pencere içindeki yeri; sağ kenarı `minRight`ı geçmeyen (açılan panelin solunda kalan) sayılmaz. */
+export const measureOwnStops = (minRight: number): Promise<Box[]> =>
+  Promise.all(ownStopTargets().map((node) => new Promise<Box>((done) => {
+    node?.measureInWindow?.((x, top, width, height) => done({ top, height: x + width > minRight ? height : 0 }));
+  })));
+
+/** Açılan panelin düğmeleri örtmeyen yeri: üst yarıdaki düğmenin altından başlar, alt yarıdakinin üstünde biter. */
+export function spaceBesideStops(space: { top: number; bottom: number }, stops: Box[], gap: number): { top: number; bottom: number } {
+  const middle = (space.top + space.bottom) / 2;
+  let { top, bottom } = space;
+  for (const stop of stops.filter((s) => s.height > 0)) {
+    if (stop.top + stop.height / 2 < middle) top = Math.max(top, stop.top + stop.height + gap);
+    else bottom = Math.min(bottom, stop.top - gap);
+  }
+  return { top, bottom };
+}
 
 /**
  * İletinin kaç px yukarı kayacağı: denk geldiği her düğmenin `gap` üstünde biter (alttaki düğmeden başlanır; kaçarken ötekinin üstüne inmez).

@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 100,
-   "dosyaSayisi": 89
+   "dosyaSayisi": 91
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -3583,6 +3583,20 @@
       "kontrol.panel.durdur"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "DC%",
+     "sonra": [
+      "kontrol.panel.dcYuzde"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-12: «20 DC%» yerine «%20 duty»"
+    },
+    {
+     "once": "Uyg.%",
+     "sonra": [
+      "kontrol.panel.uygYuzde"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-12: «20,0 Uyg.%» yerine «%20,0 uygulanan»"
     }
    ],
    "not": ""
@@ -3722,6 +3736,20 @@
       "kontrol.surus.bobin67"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bipolar = iki PWM dönüşümlü (alan ±B) · Unipolar = yalnız IN_A (alan 0…+B)",
+     "sonra": [
+      "kontrol.surus.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-12 / R2-16: devre dili yerine alanın yönü"
+    },
+    {
+     "once": "Kip değişmedi — kaydedildi.",
+     "sonra": [
+      "kontrol.surus.kipDegismedi"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-12 / R2-16: cümle kendiyle çelişiyordu"
     }
    ],
    "not": ""
@@ -3948,6 +3976,13 @@
       "kontrol.ekran.kartTazelenemediGovde"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): bobinler kart değil tablo satırı"
+    },
+    {
+     "once": "Uygulandı — kart tazelenemedi",
+     "sonra": [
+      "kontrol.ekran.kartTazelenemedi"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-8: «kart» elektronik kart sanılıyordu"
     }
    ],
    "not": ""
@@ -4112,9 +4147,16 @@
     {
      "once": "🚨 ACİL DURDUR",
      "sonra": [
-      "guvenlik.acilDurdur.dugme"
+      "guvenlik.acilDurdur.tumBobinlerDugme"
      ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
+    },
+    {
+     "once": "ACİL DURDUR",
+     "sonra": [
+      "guvenlik.acilDurdur.tumBobinlerDugme"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
     }
    ],
    "not": ""
@@ -4258,17 +4300,16 @@
     {
      "once": "🚨 ACİL DURDUR{{deger1}}",
      "sonra": [
-      "guvenlik.acilDurdur.dugme",
-      "guvenlik.acilDurdur.dugmeBobin"
+      "guvenlik.acilDurdur.tumBobinlerDugme"
      ],
-     "gerekce": "koşullu şablon → iki tam metin (bobin sayısı çoğul)"
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
     },
     {
      "once": "({{running}} bobin)",
      "sonra": [
-      "guvenlik.acilDurdur.dugmeBobin"
+      "guvenlik.acilDurdur.tumBobinlerDugme"
      ],
-     "gerekce": "şablon parçası → çoğul anahtarın parçası"
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
     },
     {
      "once": "Tüm bobinler durduruldu ✓",
@@ -4672,9 +4713,16 @@
     {
      "once": "🚨 ACİL DURDUR",
      "sonra": [
-      "guvenlik.acilDurdur.dugme"
+      "guvenlik.acilDurdur.tumBobinlerDugme"
      ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
+    },
+    {
+     "once": "ACİL DURDUR",
+     "sonra": [
+      "guvenlik.acilDurdur.tumBobinlerDugme"
+     ],
+     "neden": "TR DEĞİŞTİ — göz bulgusu R1-7 / R2-14 (Y562: iki ACİL DURDUR kalır, aynı metin): bütün bobinleri durduran düğmelerin adı tek"
     }
    ],
    "not": ""
@@ -24276,6 +24324,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/stopBehindWindow.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
+  },
   "frontend/ui/src/components/ui/InfoLine.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -24352,6 +24411,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/components/ui/StopSquare.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
   },
   "frontend/ui/src/components/ui/Toggle.tsx": {
    "yuzey": "arayuz",
