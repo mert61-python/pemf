@@ -1118,7 +1118,7 @@ function RecordingTime() {
 }
 
 /** Ses kaydının yeri: kaydederken durum ve geçen süre, ses varken dalgası, yokken boş alan. */
-function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { kaydediyor: boolean; kaynak: string | Blob | null; ad: string; bosBaslik: string; bosIpucu: string; children?: ReactNode }) {
+function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, sureOkundu, children }: { sureOkundu: (sn: number | null) => void; kaydediyor: boolean; kaynak: string | Blob | null; ad: string; bosBaslik: string; bosIpucu: string; children?: ReactNode }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   if (kaydediyor) {
@@ -1132,7 +1132,26 @@ function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { k
       </View>
     );
   }
-  return kaynak ? <SoundWave source={kaynak} name={ad} testID="ses-dalgasi" /> : <EmptyStage icon={Mic} title={bosBaslik} hint={bosIpucu}>{children}</EmptyStage>;
+  return kaynak ? <SoundWave source={kaynak} name={ad} onRead={sureOkundu} testID="ses-dalgasi" /> : <EmptyStage icon={Mic} title={bosBaslik} hint={bosIpucu}>{children}</EmptyStage>;
+}
+
+/** Sayfa yaklaşık 5 saniye ister; bundan kısa kayıtta sonucun üstünde söylenir (2.4.5 göz T3-14). Modelin ölçüsü değildir, sonucu engellemez. */
+const KISA_KAYIT_SN = 3;
+/** Sesin süresi dosyadan okunur; okunamıyorsa (telefon) yapılan kaydınki başlat ile durdur arasından. Yüklenen dosyada o da yoksa uyarı çıkmaz. */
+function useKisaKayit(anahtar: "pet_owner_sound_sn" | "cat_sound_sn") {
+  const { t } = useTranslation();
+  const [okunan, setOkunan] = useState<number | null>(null);
+  const [kaydedilen, setKaydedilen] = useState<number | null>(moduleCache[anahtar] ?? null);
+  useEffect(() => { moduleCache[anahtar] = kaydedilen; }, [anahtar, kaydedilen]);
+  const basladi = useRef(0);
+  const sn = okunan ?? kaydedilen;
+  return {
+    sureOkundu: setOkunan,
+    yeniSes: () => { basladi.current = Date.now(); setOkunan(null); setKaydedilen(null); },
+    kayitBitti: () => setKaydedilen((Date.now() - basladi.current) / 1000),
+    uyari: sn !== null && sn < KISA_KAYIT_SN
+      ? <Notice tone="warn" text={t("ai.ses.kayitKisa", { sn: measureText(Math.floor(sn * 10) / 10) })} testID="ses-kayit-kisa" /> : null,
+  };
 }
 
 /**
@@ -1144,6 +1163,7 @@ function PetOwnerSoundCard() {
   const styles = useDesignStyles(createStyles);
   const { phone } = useDesign();
   const { hataGoster, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
+  const kisaKayit = useKisaKayit("pet_owner_sound_sn");
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.pet_owner_sound?.audioUri ?? null);
   const [fileName, setFileName] = useState<string>(moduleCache.pet_owner_sound?.fileName ?? "");
   const [webFile, setWebFile] = useState<any>(moduleCache.pet_owner_sound?.webFile ?? null);
@@ -1169,6 +1189,7 @@ function PetOwnerSoundCard() {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      kisaKayit.yeniSes();
       ucus.birak();
       setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null);
     } catch (e) {
@@ -1178,6 +1199,7 @@ function PetOwnerSoundCard() {
 
   const stopRecording = async () => {
     setIsRecording(false);
+    kisaKayit.kayitBitti();
     try {
       await recorder.stop();
       setAudioUri(recorder.uri || null); setFileName("kayıt.m4a");
@@ -1192,13 +1214,14 @@ function PetOwnerSoundCard() {
       input.type = 'file'; input.accept = 'audio/*';
       input.onchange = (e: Event) => {
         const f = (e.target as HTMLInputElement).files?.[0];
-        if (f) { ucus.birak(); setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); }
+        if (f) { ucus.birak(); kisaKayit.yeniSes(); setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); }
       };
       input.click();
     } else {
       const res = await DocumentPicker.getDocumentAsync({ type: ["audio/*"], copyToCacheDirectory: true });
       if (!res.canceled && res.assets?.[0]) {
         ucus.birak();
+        kisaKayit.yeniSes();
         setAudioUri(res.assets[0].uri); setFileName(res.assets[0].name); setWebFile(null); setResult(null);
       }
     }
@@ -1233,33 +1256,36 @@ function PetOwnerSoundCard() {
       actionsBelow
       actions={[...(alanda ? [] : kaynakDugmeleri), degerlendir]}
       side={(
-        <ModulYani
-          durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} tekIpucu onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri}
-          hazirMetni={audioUri ? t("ai.siradaki.ses") : null}
-          sonAnaliz={<EvSonAnaliz />}
-        >
-          {result ? (
-            // ⚠️ Model "kedi sesi yok" DİYEMEZ: 10 sınıfın hepsi kedi duygusu, softmax her girdiye mutlaka bir duygu atar. Sunucu
-            // belirsizliği ölçüp `guvenilir` alanıyla gönderiyor; emin olmadığında sonucu kesin bir bulgu gibi göstermiyoruz.
-            // (Reddetmiyoruz: ölçümde gerçek bir AĞRI kaydı da düşük güvendeydi — reddetmek ev sahibinin gerçek ağrıyı kaçırmasına yol
-            // açardı.) UX-016: güvenilmez seste "güvenilir değil"in hemen altında "Kavga sesi — güvenli yere alın" yazmaz.
-            <SonucPaneli
-              sonuc={result}
-              headline={sesNetDegil(result) ? t("ai.ses.netDegil") : oneri.title}
-              cekince={t("ai.ses.onDegerlendirmeNotu")} // BG39: ses tek başına sağlık güvencesi değil
-              partIDs={{ disclaimer: "pet-ses-on-degerlendirme" }}
-            >
-              {result.guvenilir === false ? <Notice tone="warn" text={t("ai.ses.guvenilirDegil")} testID="ses-guvenilir-degil" /> : null}
-              {sesNetDegil(result) ? null : (
-                <View style={agri ? styles.agriKutusu : null}><Text style={agri ? styles.agriMetni : styles.metin}>{oneri.text}</Text></View>
-              )}
-            </SonucPaneli>
-          ) : null}
-        </ModulYani>
+        <>
+          {result ? kisaKayit.uyari : null}
+          <ModulYani
+            durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} tekIpucu onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri}
+            hazirMetni={audioUri ? t("ai.siradaki.ses") : null}
+            sonAnaliz={<EvSonAnaliz />}
+          >
+            {result ? (
+              // ⚠️ Model "kedi sesi yok" DİYEMEZ: 10 sınıfın hepsi kedi duygusu, softmax her girdiye mutlaka bir duygu atar. Sunucu
+              // belirsizliği ölçüp `guvenilir` alanıyla gönderiyor; emin olmadığında sonucu kesin bir bulgu gibi göstermiyoruz.
+              // (Reddetmiyoruz: ölçümde gerçek bir AĞRI kaydı da düşük güvendeydi — reddetmek ev sahibinin gerçek ağrıyı kaçırmasına yol
+              // açardı.) UX-016: güvenilmez seste "güvenilir değil"in hemen altında "Kavga sesi — güvenli yere alın" yazmaz.
+              <SonucPaneli
+                sonuc={result}
+                headline={sesNetDegil(result) ? t("ai.ses.netDegil") : oneri.title}
+                cekince={t("ai.ses.onDegerlendirmeNotu")} // BG39: ses tek başına sağlık güvencesi değil
+                partIDs={{ disclaimer: "pet-ses-on-degerlendirme" }}
+              >
+                {result.guvenilir === false ? <Notice tone="warn" text={t("ai.ses.guvenilirDegil")} testID="ses-guvenilir-degil" /> : null}
+                {sesNetDegil(result) ? null : (
+                  <View style={agri ? styles.agriKutusu : null}><Text style={agri ? styles.agriMetni : styles.metin}>{oneri.text}</Text></View>
+                )}
+              </SonucPaneli>
+            ) : null}
+          </ModulYani>
+        </>
       )}
     >
       {alanda ? izinKutusu : null}
-      <SesAlani kaydediyor={isRecording} kaynak={webFile ?? audioUri} ad={fileName} bosBaslik={t("ai.ses.kayitYok")} bosIpucu={t("ai.ses.kayitIpucu")}>
+      <SesAlani kaydediyor={isRecording} kaynak={webFile ?? audioUri} ad={fileName} bosBaslik={t("ai.ses.kayitYok")} bosIpucu={t("ai.ses.kayitIpucu")} sureOkundu={kisaKayit.sureOkundu}>
         {alanda ? <>{kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block={phone} />)}{izinNedeni}</> : null}
       </SesAlani>
       {alanda ? null : <>{izinNedeni}{izinKutusu}</>}
@@ -4068,6 +4094,7 @@ function CatSoundModule() {
   const { t } = useTranslation();
   const { phone } = useDesign();
   const { hataGoster, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
+  const kisaKayit = useKisaKayit("cat_sound_sn");
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.cat_sound?.audioUri ?? null);
   const [fileName, setFileName] = useState<string>(moduleCache.cat_sound?.fileName ?? "");
   const [webFile, setWebFile] = useState<any>(moduleCache.cat_sound?.webFile ?? null);
@@ -4095,6 +4122,7 @@ function CatSoundModule() {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      kisaKayit.yeniSes();
       setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null);
     } catch (e) {
       anlikToast(t("ai.ses.kayitBaslatilamadi"), "error");
@@ -4103,6 +4131,7 @@ function CatSoundModule() {
 
   const stopRecording = async () => {
     setIsRecording(false);
+    kisaKayit.kayitBitti();
     try {
       await recorder.stop();
       const uri = recorder.uri;
@@ -4118,12 +4147,13 @@ function CatSoundModule() {
       input.type = 'file'; input.accept = 'audio/*';
       input.onchange = (e: Event) => {
         const f = (e.target as HTMLInputElement).files?.[0];
-        if (f) { setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); }
+        if (f) { kisaKayit.yeniSes(); setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); }
       };
       input.click();
     } else {
       const res = await DocumentPicker.getDocumentAsync({ type: ["audio/*"], copyToCacheDirectory: true });
       if (!res.canceled && res.assets?.[0]) {
+        kisaKayit.yeniSes();
         setAudioUri(res.assets[0].uri); setFileName(res.assets[0].name); setWebFile(null); setResult(null);
       }
     }
@@ -4154,17 +4184,20 @@ function CatSoundModule() {
       footer={<CheckRow label={t("ai.ses.melGoster")} accessibilityLabel={t("ai.ses.melEtiketi")} checked={isiHaritasi} onChange={setIsiHaritasi} />}
       below={result ? <IsiHaritasi result={result} etiket={t("ai.ses.melIsiHaritasi")} /> : null}
       side={(
-        <ModulYani
-          durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={girdi}
-          hazirMetni={audioUri ? t("ai.siradaki.ses") : null}
-          ipuclari={<TipsPanel title={t("ai.ses.ipuclariBaslik")} items={[t("ai.ses.ipucuKayit"), t("ai.ses.ipucuNet"), t("ai.ses.ipucuDosya")]} />}
-        >
-          {result ? <SesSonucu result={result} /> : null}
-        </ModulYani>
+        <>
+          {result ? kisaKayit.uyari : null}
+          <ModulYani
+            durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={girdi}
+            hazirMetni={audioUri ? t("ai.siradaki.ses") : null}
+            ipuclari={<TipsPanel title={t("ai.ses.ipuclariBaslik")} items={[t("ai.ses.ipucuKayit"), t("ai.ses.ipucuNet"), t("ai.ses.ipucuDosya")]} />}
+          >
+            {result ? <SesSonucu result={result} /> : null}
+          </ModulYani>
+        </>
       )}
     >
       <PermitBox red={izin.red} onKapat={izin.kapat} />
-      <SesAlani kaydediyor={isRecording} kaynak={girdi} ad={fileName} bosBaslik={t("ai.ses.sesSecilmedi")} bosIpucu={t("ai.ses.kayitIpucu")}>
+      <SesAlani kaydediyor={isRecording} kaynak={girdi} ad={fileName} bosBaslik={t("ai.ses.sesSecilmedi")} bosIpucu={t("ai.ses.kayitIpucu")} sureOkundu={kisaKayit.sureOkundu}>
         {alanda ? kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block={phone} />) : null}
       </SesAlani>
       {isRecording ? null : <IzinNedeni tur="mikrofon" />}
