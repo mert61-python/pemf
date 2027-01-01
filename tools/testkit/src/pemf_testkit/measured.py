@@ -9,6 +9,8 @@ Sayılan: gövdede geçen `assert` (test dosyası ve `pemf_testkit`) ile yakalan
 
 from __future__ import annotations
 
+import ast
+
 import pytest
 
 ILETI = (
@@ -17,11 +19,33 @@ ILETI = (
 )
 
 
+def saymayi_ac() -> None:
+    """Kök conftest çağırır, testler ve eklenti içe aktarılmadan ÖNCE: pytest'in yeniden yazdığı her `assert`in ardına bir sayaç çağrısı konur.
+
+    pytest'in kendi ayarı (`enable_assertion_pass_hook`) kullanılmaz: geçen her iddiada yerel değişkenlerin kopyasını çıkarıyor, test
+    «nesne bırakıldı mı» diye bakarken nesneyi kendisi tutuyordu. Derlenmiş dosya ayrı adla saklanır: eskisi sayaçsızdır, okunursa bütün
+    testler «hiçbir şey ölçmedi» diye düşer."""
+    from _pytest.assertion import rewrite
+
+    if hasattr(rewrite, "_olculdu"):
+        return
+    asil = rewrite.AssertionRewriter.visit_Assert
+
+    def visit_Assert(self, assert_):
+        deyimler = asil(self, assert_)
+        cagri = ast.copy_location(ast.Expr(self.helper("_olculdu")), assert_)
+        return [*deyimler, ast.fix_missing_locations(cagri)]
+
+    rewrite._olculdu = lambda: None
+    rewrite.AssertionRewriter.visit_Assert = visit_Assert
+    rewrite.PYC_TAIL = "-sayac" + rewrite.PYC_TAIL
+
+
 class OlcumSayaci:
     def __init__(self):
         self.sayi = 0
 
-    def pytest_assertion_pass(self):
+    def olculdu(self) -> None:
         self.sayi += 1
 
     def cikisi_say(self, sinif: type) -> None:
@@ -46,10 +70,12 @@ class OlcumSayaci:
 
 
 def kur(config) -> None:
+    from _pytest.assertion import rewrite
     from _pytest.raises import AbstractRaises
     from _pytest.recwarn import WarningsChecker
 
     sayac = OlcumSayaci()
+    rewrite._olculdu = sayac.olculdu
     for sinif in (*AbstractRaises.__subclasses__(), WarningsChecker):
         sayac.cikisi_say(sinif)
     config.pluginmanager.register(sayac, "testkit-olcum")

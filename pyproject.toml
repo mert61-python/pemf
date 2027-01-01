@@ -166,8 +166,6 @@ testpaths = [
     "tools/i18n/tests",
 ]
 addopts = "--import-mode=importlib"
-# Geçen her `assert` sayılır: hiçbir şey ölçmeden biten test yeşil sayılmaz (pemf_testkit/measured.py).
-enable_assertion_pass_hook = true
 pythonpath = [
     ".",
     "backend/server/src",

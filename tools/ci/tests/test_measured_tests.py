@@ -18,11 +18,12 @@ _CONFTEST = f"""
 import sys
 sys.path[:0] = {cocuk_yollari()!r}
 from pemf_testkit import measured
+measured.saymayi_ac()
 def pytest_configure(config):
     measured.kur(config)
 """
 _ORNEK = """
-import warnings
+import warnings, weakref
 from unittest import mock
 import pytest
 def _olc(x): assert x
@@ -47,6 +48,12 @@ def test_beklenen_uyari():
     with pytest.warns(UserWarning): warnings.warn("u")
 def test_sahtenin_kendi_iddiasi():
     m = mock.Mock(); m(1); m.assert_called_once_with(1)
+class Nesne: pass
+def test_iddia_nesneyi_tutmaz():
+    nesne = Nesne(); iz = weakref.ref(nesne)
+    assert nesne is not None and str(nesne)
+    del nesne
+    assert iz() is None
 def test_atlanan(): pytest.skip("neden")
 def test_kendi_hatasi(): raise RuntimeError("asıl neden")
 """
@@ -56,7 +63,6 @@ OLCMEYEN = {"test_bos_kume", "test_erken_cikan", "test_iddia_yalniz_fiksturde", 
 def test_KRITIK_olcmeyen_test_KIRMIZI_olcen_atlanan_ve_dusen_aynen(tmp_path):
     (tmp_path / "conftest.py").write_text(_CONFTEST, encoding="utf-8")
     (tmp_path / "test_ornek.py").write_text(_ORNEK, encoding="utf-8")
-    (tmp_path / "pytest.ini").write_text("[pytest]\nenable_assertion_pass_hook = true\n", encoding="utf-8")
     r = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-rA", "-p", "no:cacheprovider", "test_ornek.py"],
         cwd=tmp_path,
@@ -76,10 +82,11 @@ def test_KRITIK_olcmeyen_test_KIRMIZI_olcen_atlanan_ve_dusen_aynen(tmp_path):
 
 
 def test_KRITIK_duzenek_bu_suitte_ACIK_ve_eski_derlenmis_dosya_kullanilmaz(pytestconfig):
-    """Ayar kapanırsa `pytest_assertion_pass` hiç çağrılmaz; ayrı önbellek adı olmazsa eski `.pyc`ler yüzünden bütün testler düşer."""
-    assert pytestconfig.getini("enable_assertion_pass_hook") is True
-    assert pytestconfig.pluginmanager.has_plugin("testkit-olcum")
-    assert rewrite.PYC_TAIL.startswith("-olcum")
+    """Ayrı önbellek adı olmazsa eski `.pyc`ler sayaçsız okunur, bütün testler düşer."""
+    sayac = pytestconfig.pluginmanager.get_plugin("testkit-olcum")
+    once = sayac.sayi
+    assert rewrite.PYC_TAIL.startswith("-sayac.")
+    assert sayac.sayi == once + 1
 
 
 @pytest.mark.parametrize(
