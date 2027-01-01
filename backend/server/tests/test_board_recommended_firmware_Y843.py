@@ -438,6 +438,14 @@ def test_KRITIK_F09_yazma_TUTMADIYSA_retler_KALIR(y, ret, ariza, yarim):
     assert ret(0) is True
 
 
+def test_KRITIK_F09_hedef_surumu_soyleyen_ama_DOGRULANAMAYAN_kartta_retler_KALIR(y, ret):
+    """Açılış satırı paket boyunu söylemiyor: yazma doğrulanmış sayılmaz (sürüm adı tek başına yetmez)."""
+    y.satir = lambda *_a: BANNER.format(YENI).replace(" proto=3 pkt=121", "")
+    assert ret() is True
+    d = y.denetle(surum="2.3")
+    assert y.kart.yazilan and d["uygulandi"] is False and ret(0) is True, d
+
+
 def test_KRITIK_F09_yazilmayan_kartta_retler_KALIR(y, ret):
     assert ret() is True
     y.denetle(surum=YENI)  # güncel kart gerçekten reddediyor
