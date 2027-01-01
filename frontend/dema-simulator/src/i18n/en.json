@@ -74,6 +74,7 @@
     "rangeHeight": "At this length and weight, back height must be between {{low}} and {{high}} cm. Measure again or leave it blank.",
     "rangeLength": "Shoulder–rump length must be between {{low}} and {{high}} cm. The field was verified only in this range and is not shown outside it.",
     "rangeNoLength": "Enter the shoulder–rump length too: these measurements alone do not give a cat inside the verified range ({{low}}–{{high}} cm).",
+    "rangeTall": "At this length, back height must be between {{low}} and {{high}} cm. Measure again or leave it blank.",
     "rangeTogether": "This length and weight do not go together. Measure both again, or leave the back height blank.",
     "rangeWeight": "At this length, weight must be between {{low}} and {{high}} kg. The field was verified only in this range and is not shown outside it.",
     "region": {

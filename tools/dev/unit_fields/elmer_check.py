@@ -393,20 +393,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--second", type=int, choices=range(1, 8))
     parser.add_argument("--shape", type=lambda name: json.loads(Path(name).read_text("utf-8")))
     parser.add_argument("--frequency", type=float, default=100.0)
-    parser.add_argument(
-        "--growth",
-        type=float,
-        default=0.4,
-        help="havadaki kenar uzunluğunun yüzeyden uzaklaştıkça artışı (biçimli kedi)",
-    )
     parser.add_argument("--air", type=float, default=180.0, help="havadaki en büyük kenar, mm (biçimli kedi)")
+    parser.add_argument("--outer", type=float, default=1500.0, help="hesap küresinin yarıçapı, mm (biçimli kedi)")
     for name in ("elmer", "points", "fields"):
         parser.add_argument(f"--{name}", type=Path)
     o = parser.parse_args(argv)
     cabinet, cat = load(o.studio)
     if o.job == "mesh":
         if o.shape:
-            build_shaped_mesh(o.case, cabinet, cat, o.placement, o.shape, growth=o.growth, air=o.air)
+            build_shaped_mesh(o.case, cabinet, cat, o.placement, o.shape, air=o.air, outer=o.outer)
         else:
             build_mesh(o.case, cabinet, cat, o.placement)
     elif o.job == "solve":

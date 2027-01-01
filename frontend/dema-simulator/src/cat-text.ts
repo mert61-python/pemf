@@ -37,6 +37,7 @@ export function problemText(blocked: CatProblem): string {
     if (why === 'length') return t('cat.rangeLength', limits);
     if (why === 'noLength') return t('cat.rangeNoLength', limits);
     if (why === 'apart') return t('cat.rangeTogether');
+    if (why === 'tall') return t('cat.rangeTall', limits);
     return why === 'flat' ? t('cat.rangeHeight', limits) : t('cat.rangeWeight', limits);
   }
   const { coil, region } = blocked.place.touches!, part = REGION[region]();

@@ -203,6 +203,7 @@ test("KRİTİK: aralık dışı ya da sığmayan kedide alan yoktur, nedeni söy
   assert.equal(say({ ...standard, cat: { length: 30, weight: 9 } }), "Bu boydaki kedide kilo 2,5 ile 6,4 kg arasında olmalı. Alan yalnız bu aralıkta doğrulandı, dışında gösterilmez.");
   assert.match(say({ ...standard, cat: { length: 26, weight: 3, height: 25 } }), /^Bu boy ve kiloda sırt yüksekliği 11,\d ile 1\d(,\d)? cm arasında olmalı\. Yeniden ölçün ya da boş bırakın\.$/);
   assert.equal(say({ ...standard, cat: { length: 30, weight: NaN } }).slice(0, 30), "Bu boydaki kedide kilo 2,5 ile");
+  assert.equal(say({ ...standard, cat: { length: 30, height: 20 } }), "Bu boydaki kedide sırt yüksekliği 10,3 ile 19,7 cm arasında olmalı. Yeniden ölçün ya da boş bırakın.");
   assert.equal(say({ ...standard, cat: { weight: 3.3, height: 19.7 } }), "Omuz–sağrı uzunluğunu da yazın: yalnız bu ölçülerden doğrulanan aralıkta (18–38 cm) bir kedi kestirilemiyor.");
   const big = { ...standard, placement: "frame" as const, cat: { length: 38, weight: 9 } };
   assert.match(say(big), /^Bu ölçüdeki kedi kafes kirişlerinin üstüne sığmıyor: (ön|arka) bacağı \d numaralı bobine değiyor\. Bu yüzden alan gösterilmiyor; öteki yatış yerini seçin\.$/);

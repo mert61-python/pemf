@@ -19,7 +19,7 @@ export const STANDARD: Readonly<Record<Measure, number>> = { length: 30, weight:
 /** Tam Elmer çözümüyle doğrulanan aralık (`unit-fields/README.md`): boy, ve gövdenin boya göre kalınlığı ile yassılığı. */
 export const LENGTH_CM = [18, 38] as const;
 const THICKNESS = [0.7, 1.35] as const;
-const FLATNESS = [0.7, 1.35] as const;
+const FLATNESS = [0.73, 1.35] as const;
 
 const FLOOR = -265;
 const BLEND = [20, 170] as const;
@@ -61,8 +61,9 @@ export function fitScale(measures: Measures): Fitted | null {
 }
 
 /** `noLength`: boy yazılmadı ve ötekilerden kestirilen kedi aralıkta değil; kilonun ya da sırtın sınırı boyla birlikte kayacağından boy istenir.
+ *  `tall`: kilo yazılmadı, sırtın sınırı yalnız boydan gelir. `flat`: boy ve kilodan gelir.
  *  `apart`: bu boy ve kiloda hiçbir sırt yüksekliği aralıkta değil. Sınırlar ekranda yazdığı gibi bir ondalıktır: yazılan sınır kabul edilir. */
-export type RangeProblem = { why: 'length' | 'thin' | 'thick' | 'flat' | 'apart' | 'noLength'; low: number; high: number };
+export type RangeProblem = { why: 'length' | 'thin' | 'thick' | 'tall' | 'flat' | 'apart' | 'noLength'; low: number; high: number };
 
 /** Doğrulanan aralığın dışındaysa nedeni ve düzeltilecek ölçünün sınırları (boy cm, kilo kg, sırt cm); içindeyse `null`. */
 export function rangeProblem(measures: Measures): RangeProblem | null {
@@ -80,7 +81,12 @@ function limits(measures: Measures): RangeProblem | null {
   if (measures.weight !== undefined && !(measures.weight >= kilos[0] - slack && measures.weight <= kilos[1] + slack)) {
     return { why: measures.weight > kilos[1] ? 'thick' : 'thin', ...inward(kilos[0], kilos[1]) };
   }
-  if (!fitted) return heights(a, measures.weight ?? STANDARD.weight * a ** 3);
+  if (measures.weight === undefined) {
+    // Kilo yoksa kesit standart orantıdadır: yassılık 1, yalnız kalınlık denetlenir.
+    const tall = inward(THICKNESS[0] * a * STANDARD.height, THICKNESS[1] * a * STANDARD.height);
+    return measures.height === undefined || (measures.height >= tall.low - slack && measures.height <= tall.high + slack) ? null : { why: 'tall', ...tall };
+  }
+  if (!fitted) return heights(a, measures.weight);
   const [, b, c] = fitted.scale;
   if (b / c >= FLATNESS[0] - slack && b / c <= FLATNESS[1] + slack && [b, c].every((side) => side / a >= THICKNESS[0] - slack && side / a <= THICKNESS[1] + slack)) return null;
   return heights(a, fitted.values.weight);

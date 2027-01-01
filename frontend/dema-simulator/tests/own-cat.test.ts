@@ -65,7 +65,7 @@ test("KRİTİK: doğrulanan aralığın dışı söylenir; sınır değeri yazı
   assert.equal(flat.why, "flat");
   assert.ok(flat.low > 9 && flat.high < 18 && flat.low < flat.high);
   for (const height of [flat.low + 0.03, (flat.low + flat.high) / 2, flat.high - 0.03]) assert.equal(why({ length: 26, weight: 3, height }), "", String(height));
-  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.2 }), why({ length: 26, weight: 3, height: flat.high + 0.2 }), why({ length: 26, height: NaN }), why({ length: 26, weight: 3, height: 400 }), why({}), why({ height: NaN })], ["flat", "flat", "flat", "flat", "noLength", "noLength"]);
+  assert.deepEqual([why({ length: 26, weight: 3, height: flat.low - 0.2 }), why({ length: 26, weight: 3, height: flat.high + 0.2 }), why({ length: 26, weight: 3, height: 400 }), why({}), why({ height: NaN })], ["flat", "flat", "flat", "", "noLength"]);
   assert.deepEqual(LENGTH_CM, [18, 38]);
 });
 
@@ -91,6 +91,13 @@ test("KB-1: söylenen sınır yazılınca kabul edilir; boy yazılmadıysa sın�
     asked += 1;
   }
   assert.ok(asked > 300, String(asked));
+  // KB-4: kilo yazılmadıysa kilodan söz edilmez; sırtın sınırı boydan gelir ve yazılınca kabul edilir.
+  for (const [length, height] of [[30, 20], [30, 9], [18, 15], [38, 30], [26, NaN], [26, 400]]) {
+    const { why, low, high } = rangeProblem({ length, height })!;
+    assert.deepEqual([why, low < high], ["tall", true], `${length} ${height}`);
+    for (const value of [low, high]) assert.equal(rangeProblem({ length, height: value }), null, `${length} ${value}`);
+    for (const value of [low - 0.1, high + 0.1]) assert.equal(rangeProblem({ length, height: value })?.why, "tall", `${length} ${value}`);
+  }
   // KB-2: uygun sırt aralığı bir ondalıktan dar kalınca «22,2 ile 22,1 arasında» yazıyordu; o boy ve kilo birlikte olmuyor.
   assert.equal(rangeProblem({ length: 33.7, weight: 9.2, height: 11.6 })?.why, "apart");
 });
