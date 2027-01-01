@@ -232,7 +232,7 @@ ESKI = [
     (
         "ai.hata.petriPlakaDegil",
         {},
-        "Bu modül petri kuyucuğu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyucuğu geometrisi bulunamadı. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır.",
+        "Bu modül petri kuyu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyusu geometrisi bulunamadı. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır.",
     ),
     ("ai.alan.denetimKisa", {}, "Görüntü türü (modalite) denetimi çalıştırılamadı; analiz YAPILMADI."),
 ]

@@ -24,7 +24,7 @@ def test_KRITIK_plaka_reddi_TEKIL_kipe_yonlendirmez_yapilabilir_eylem_soyler():
 
     m = pl.plate_user_message({"kip": "plaka"})
     assert "Tekil petri kapları" not in m and "tekil" not in m.lower(), m
-    assert m.startswith("24 kuyucuklu plaka ızgarası oturmadı.") and "ilgili modüle" in m and "kadrajda" in m, m
+    assert m.startswith("24 kuyulu plaka ızgarası oturmadı.") and "ilgili modüle" in m and "kadrajda" in m, m
 
 
 def test_KRITIK_katalog_TR_kaynakla_BAYT_BAYT_ayni_EN_tekil_demez():

@@ -101,3 +101,13 @@ def test_KRITIK_plaka_geometri_iletisi_KARTIN_yeniden_kare_DUGMESINI_soyler(dil)
 def test_tarama_TR_eki_ile_TIRNAGI_ayirir(dil, metin, beklenen):
     rx = _TR if dil == "tr" else _EN
     assert [m.group(1) for m in rx.finditer(metin)] == beklenen
+
+
+def test_petri_metinleri_KUYU_der_ipucu_resimdeki_basligi_AYNEN_yazar():
+    """Aynı şeyin iki adı vardı (kuyu / kuyucuk; 2.4.5 GA-2). Tek istisna alıntı: panelin başlığını hocanın çizimi yazar, ipucu onu anar (GA-3)."""
+    kalan = {(y, k): v for y in ("arayuz", "sunucu") for k, v in iy.katalog(y, "tr").items() if "kuyucu" in v.lower()}
+    assert set(kalan) == {("arayuz", "ai.petri.ayar.kuyuSkorEsigi.ipucu")}, kalan
+    cizim = (iy.KOK / "backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2/render.py").read_text(encoding="utf-8")
+    for dil, anahtar in (("tr", "Kuyucuk Tespiti"), ("en", "Well Detection")):
+        ipucu = iy.katalog("arayuz", dil)["ai.petri.ayar.kuyuSkorEsigi.ipucu"]
+        assert f'"YOLO {anahtar}"' in cizim and f"YOLO {anahtar}" in ipucu, (dil, ipucu)
