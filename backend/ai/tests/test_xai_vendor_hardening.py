@@ -38,7 +38,7 @@ def _kucuk_png(tmp_path: Path, ad: str) -> Path:
     p = tmp_path / ad
     img = np.zeros((8, 8, 3), dtype=np.uint8)
     img[:4, :4] = 255
-    cv2.imwrite(str(p), img)
+    p.write_bytes(cv2.imencode(".png", img)[1])  # `imwrite` Türkçe harfli klasöre sessizce yazmaz
     return p
 
 
