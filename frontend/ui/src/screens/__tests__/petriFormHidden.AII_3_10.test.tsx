@@ -151,8 +151,8 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
     mockYanit = PETRI_SURULEBILIR;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
-    fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyucukları"), "A1");
-    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
+    fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyuları"), "A1");
+    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyuları"), "B2");
     fireEvent.press(u.getByLabelText("A1 köşesi sağ-alt"));
     fireEvent.press(u.getByLabelText("Ayarları varsayılana döndür"));
     const f = await analizEt(u, "Değerlendir");
@@ -165,7 +165,7 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
     mockYanit = PETRI_SURULEBILIR;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
-    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
+    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyuları"), "B2");
     fireEvent.changeText(u.getByLabelText("Kuyu skoru eşiği"), "0,4");
     u.unmount();
     const u2 = await modulAc("Petri Kuyu", "Değerlendir");

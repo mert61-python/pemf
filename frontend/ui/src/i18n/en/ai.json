@@ -893,7 +893,7 @@
     "kaydet": "Save calibration",
     "kimlik": {
       "ayni": "Cabin ID: the calibration belongs to this board ({{deger}}).",
-      "bilinmiyor": "Cabin ID could not be checked: the ID of the connected board could not be read (calibration board {{deger}}).",
+      "bilinmiyor": "Cabin ID could not be checked: the ID of the board could not be read (calibration board {{deger}}).",
       "farkli": "This calibration may belong to another cabin — if a coil or the board was replaced, recalibrate. Calibration board {{kal}}, connected board {{bagli}}. AI Pro field drive stays off until confirmed.",
       "kimliksiz": "Cabin ID: the calibration has no board ID (older or made on this computer) — not checked.",
       "onayla": "Same cabin — I confirm the warning",
@@ -1179,7 +1179,7 @@
     "onizleme": "Preview — device NOT DRIVEN (AI Pro preparation)",
     "onizlemeRozet": "PREVIEW — COILS NOT DRIVEN",
     "sunucuKamerasiBekleniyor": "Waiting for the cabin camera…",
-    "sunucuKamerasiNotu": "The server (clinic) camera is running the session — the phone camera is not used",
+    "sunucuKamerasiNotu": "The cabin camera is watching the session; the phone camera is not used",
     "yayinDurdu": "STREAM STOPPED — NOT CURRENT",
     "yayinDurduNot": "It cannot be confirmed that the session is running. Confirm the status on the Session (Experiment in research) screen.",
     "yayinDurduUyari": "Live stream stopped — the frame shown is NOT CURRENT"

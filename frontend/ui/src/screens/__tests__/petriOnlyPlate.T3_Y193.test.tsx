@@ -88,7 +88,7 @@ async function ac() {
 it("KRİTİK: kip seçici ve tekil kap alanları YOK; Gelişmiş'te yalnız plaka kipinde anlamlı sayısal alanlar; istekte kip / çap / güven GİTMEZ", async () => {
   mockYanit = { status: "no_detection", success: false, error: "plate_not_found", n_wells: 0, wells: [], warnings: [] };
   const u = await ac();
-  for (const etiket of ["Petri analiz kipi", "24 kuyucuklu plaka", "Tekil petri kapları", "Petri çapı (cm)"]) {
+  for (const etiket of ["Petri analiz kipi", "24 kuyulu plaka", "Tekil petri kapları", "Petri çapı (cm)"]) {
     expect(u.queryByLabelText(etiket)).toBeNull();
   }
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));

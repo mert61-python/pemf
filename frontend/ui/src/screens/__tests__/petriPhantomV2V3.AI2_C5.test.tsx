@@ -7,7 +7,7 @@
  *     kabindeki konumu bilinmiyor — kabine ArUco koyun ya da konumu ayarlayın.") ve "⛔ PEMF girdisi GEÇERSİZ" rozetini;
  *     laboratuvar VARSAYIMLARI ayrıca listelenir. Eski backend (alan yok) → kutu ÇİZİLMEZ, kart çökmez.
  *  2) Kuyucuk kimliği A1–D6, tümör kimliği T1–T5 başlıkta; kanser gerekçesi v2 nedenleri (blue_frac / delta_b / lab_b).
- *  3) KİP: yalnız "24 kuyucuklu plaka" (T3 · Y193: tekil kap kipi arayüzden kalktı) — HİÇBİR kip alanı gitmez. Plaka kipinde
+ *  3) KİP: yalnız "24 kuyulu plaka" (T3 · Y193: tekil kap kipi arayüzden kalktı) — HİÇBİR kip alanı gitmez. Plaka kipinde
  *     ÖLÇÜLEN anlamsız alanlar (conf / IoU / "petri değil" eşikleri / petri çapı) GÖRÜNMEZ ve GİTMEZ; kontrol kuyucukları ve A1
  *     köşesi gider.
  */
@@ -168,8 +168,8 @@ describe("AI-2 C5 · petri v2 kartı", () => {
     mockYanit = PETRI_V2;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
-    fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyucukları"), "a1, D6");
-    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
+    fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyuları"), "a1, D6");
+    fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyuları"), "B2");
     fireEvent.press(u.getByLabelText("A1 köşesi sağ-alt"));
     const alanlar = await analizEt(u, "Değerlendir");
     expect(alanlar.control_healthy).toBe("a1, D6");
@@ -182,7 +182,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
     mockYanit = PETRI_V2;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
-    expect(u.queryByLabelText("24 kuyucuklu plaka")).toBeNull();
+    expect(u.queryByLabelText("24 kuyulu plaka")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Küçültme (uzun kenar, px)"), "960");

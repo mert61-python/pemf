@@ -210,7 +210,7 @@
     "pixel": "Piksel modu (ölçeksiz)",
     "placement": "Ölçülmüş yerleşim",
     "plate": "Plaka çerçevesi (kabin konumu yok)",
-    "plate_grid": "Plaka ızgarası (kuyucuk aralığı ölçekli)",
+    "plate_grid": "Plaka ızgarası (kuyu aralığı ölçekli)",
     "positive": "Pozitif",
     "punctate_reticulocyte": "Noktalı retikülosit (genç alyuvar)",
     "resting": "Dinleniyor",
@@ -367,7 +367,7 @@
     "scratch_yonu": "Yara yönü",
     "sessionActive": "Seans aktif",
     "severity": "Şiddet",
-    "source": "Kuyucuk kaynağı",
+    "source": "Kuyu kaynağı",
     "stage": "Evre",
     "summary": "Özet",
     "surulebilir": "Bobin sürüşüne esas alınabilir",
@@ -893,7 +893,7 @@
     "kaydet": "Kalibrasyonu kaydet",
     "kimlik": {
       "ayni": "Kabin kimliği: kalibrasyon bu karta ait ({{deger}}).",
-      "bilinmiyor": "Kabin kimliği denetlenemedi: bağlı kartın kimliği okunamadı (kalibrasyonun kartı {{deger}}).",
+      "bilinmiyor": "Kabin kimliği denetlenemedi: kartın kimliği okunamadı (kalibrasyonun kartı {{deger}}).",
       "farkli": "Bu kalibrasyon başka bir kabine ait olabilir — bobin / kart değiştiyse yeniden kalibre edin. Kalibrasyonun kartı {{kal}}, bağlı kart {{bagli}}. Onaylanana kadar AI Pro alan sürüşü kapalı.",
       "kimliksiz": "Kabin kimliği: kalibrasyonda kart kimliği yok (eski ya da bu bilgisayarda yapılmış kalibrasyon) — denetlenmiyor.",
       "onayla": "Aynı kabin — uyarıyı onaylıyorum",
@@ -1179,7 +1179,7 @@
     "onizleme": "Önizleme — cihaz SÜRÜLMÜYOR (AI Pro hazırlık)",
     "onizlemeRozet": "ÖNİZLEME — BOBİN SÜRÜLMÜYOR",
     "sunucuKamerasiBekleniyor": "Kabin kamerası bekleniyor…",
-    "sunucuKamerasiNotu": "Sunucu (klinik) kamerası seansı sürüyor — telefon kamerası kullanılmıyor",
+    "sunucuKamerasiNotu": "Seansı kabin kamerası izliyor, telefonun kamerası kullanılmıyor",
     "yayinDurdu": "YAYIN DURDU — GÜNCEL DEĞİL",
     "yayinDurduNot": "Seansın sürdüğü doğrulanamıyor. Seans (araştırmada Deney) ekranından durumu teyit edin.",
     "yayinDurduUyari": "Canlı yayın durdu — gösterilen kare GÜNCEL DEĞİL"
@@ -1220,12 +1220,12 @@
     "adNotu": "Kuyuların üstünde adları yazar; kanser olarak sınıflanan kuyu çerçevelenir (bu fotoğrafta yok). Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
     "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
     "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
-    "advNotYalnizPlaka": "Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
+    "advNotYalnizPlaka": "Kuyu yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
     "aralikDisi": "{{etiket}}: {{alt}} – {{ust}} aralığında olmalı (girilen {{ham}}).",
     "ayar": {
       "kuyuSkorEsigi": {
         "etiket": "Kuyu skoru eşiği",
-        "ipucu": "Izgara hücresinin skoru (\"02 – YOLO Kuyucuk Tespiti\" panelindeki sayı: hücrede besiyeri ya da boya kaplayan alanın oranı) bu değerin altındaysa hücre kuyu sayılmaz. 0 = kapalı. Yükseltmek plakadan taşan ya da boş hücreleri eler; çok yükseltmek az dolu gerçek kuyuları da eler."
+        "ipucu": "Izgara hücresinin skoru (\"02 – YOLO Kuyu Tespiti\" panelindeki sayı: hücrede besiyeri ya da boya kaplayan alanın oranı) bu değerin altındaysa hücre kuyu sayılmaz. 0 = kapalı. Yükseltmek plakadan taşan ya da boş hücreleri eler; çok yükseltmek az dolu gerçek kuyuları da eler."
       },
       "plausAreaFrac": {
         "etiket": "Denetim: en büyük tespit ≤",
@@ -1241,7 +1241,7 @@
       },
       "resizeMax": {
         "etiket": "Küçültme (uzun kenar, px)",
-        "ipucu": "Model girdisi 640 px'e SABİT; çok büyük fotoğrafta kuyucuklar kaybolur. 0 = kapalı. Ölçek etkilenmez (mm/px kuyu çapından ya da kabin işaretinden gelir)."
+        "ipucu": "Model girdisi 640 px'e SABİT; çok büyük fotoğrafta kuyular kaybolur. 0 = kapalı. Ölçek etkilenmez (mm/px kuyu çapından ya da kabin işaretinden gelir)."
       },
       "yoloConf": {
         "etiket": "Tespit güveni (conf)",
@@ -1255,8 +1255,8 @@
     "ayarNotu": "Gelişmiş (araştırma) ayarlarından tespit güvenini düşürün (0,25 → 0,05 ⇒ 1 yerine 3 kuyucuk) ya da küçültmeyi açın (ör. 960).",
     "ayrinti": "Ayrıntı — kuyu konumları ve alanları",
     "baslik": "Petri Kuyu Analizi",
-    "boyaliKontrol": "Boyalı (kanser) kontrol kuyucukları",
-    "boyaliKontrolEtiketi": "Boyalı kontrol kuyucukları",
+    "boyaliKontrol": "Boyalı (kanser) kontrol kuyuları",
+    "boyaliKontrolEtiketi": "Boyalı kontrol kuyuları",
     "cap": "Petri çapı (cm)",
     "capYerTutucu": "ör. 8 · boş = piksel",
     "cerceveNotu": "Çerçeveli kuyular kanser olarak sınıflandı. Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
@@ -1292,26 +1292,26 @@
     "kipEtiketi": "Petri analiz kipi",
     "kipPlaka": "24 kuyucuklu plaka",
     "kipTekil": "Tekil petri kapları",
-    "kontrolNotu": "Kanser eşikleri yalnız yapay boyayla doğrulandı (laboratuvar maddesi): kontrol kuyucukları eşikleri bu plakaya göre ayarlar; kontrol yanlış sınıflanırsa sonuç kullanılmaz.",
+    "kontrolNotu": "Kanser eşikleri yalnız yapay boyayla doğrulandı (laboratuvar maddesi): kontrol kuyuları eşikleri bu plakaya göre ayarlar; kontrol yanlış sınıflanırsa sonuç kullanılmaz.",
     "kuyu": "Kuyu",
     "kuyucukYok": "Kuyucuk tespit edilemedi",
     "nokta1": "Kırmızı = kanser, yeşil = sağlıklı sınıflandırma.",
     "olcekGirdisi": "petri çapını (cm)",
     "ornekA1D6": "ör. A1, D6",
     "ornekB2": "ör. B2",
-    "plakaKipiNotu": "Plaka kipi pembe besiyeri / boyalı kuyucuklardan plakayı arar; plaka kenarları kadrajda kalsın.",
+    "plakaKipiNotu": "Plaka kipi pembe besiyeri / boyalı kuyulardan plakayı arar; plaka kenarları kadrajda kalsın.",
     "plakaNotu": "Ölçek plakanın kuyu aralığından (19,3 mm) gelir. Karede kabin işaretleri görünmüyorsa kuyunun kabindeki yeri bilinmez; PEMF değerleri geçersiz sayılır.",
     "plakaYok": "Plaka bulunamadı",
     "qrNotu": "QR marker fotoğrafta varsa konum otomatik çıkarılır (QR); yoksa petri çapı ile ölçeklenir.",
-    "saglikliKontrol": "Sağlıklı kontrol kuyucukları",
+    "saglikliKontrol": "Sağlıklı kontrol kuyuları",
     "sayiGirin": "{{etiket}}: sayı girin (ör. {{vars}}).",
     "sonuc": {
-      "baslikDogrulanmamis_one": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
-      "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
-      "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
-      "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
-      "baslikKontrolYanlis_one": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
-      "baslikKontrolYanlis_other": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
+      "baslikDogrulanmamis_one": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)",
+      "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)",
+      "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)",
+      "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)",
+      "baslikKontrolYanlis_one": "{{count}} kuyu · kontrol kuyusu yanlış çıktı, bu sonucu kullanmayın",
+      "baslikKontrolYanlis_other": "{{count}} kuyu · kontrol kuyusu yanlış çıktı, bu sonucu kullanmayın",
       "baslik_one": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "hepsiSaglikli_one": "{{count}} kuyu, hepsi sağlıklı",
@@ -1319,7 +1319,7 @@
       "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
       "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
       "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
-      "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyucuğu yanlış sınıflandı; öteki kuyucukların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
+      "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyusu yanlış sınıflandı; öteki kuyuların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyularını ve ışığı denetleyip yeniden çekin."
     },
     "tekilKipNotu": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",
@@ -1615,7 +1615,7 @@
         "kaynak": "Faz / duty: ODAK modeli (en yakın komşu + yerel alan), fizikle denetlendi",
         "kaynakEnYuksek": "Faz / duty: hedefte en güçlü yön deseni (128 desen tarandı; model kullanılmadı), fizikle denetlendi",
         "kip": {
-          "KUYUCUK": "Kuyucuk",
+          "KUYUCUK": "Kuyu",
           "TUM_PETRI": "Tüm petri"
         },
         "kipEtiket": "Petri kipi",
