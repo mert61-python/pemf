@@ -499,18 +499,19 @@ def test_KRITIK_Y876_geri_yazma_boyunca_pencere_komutlar_arasinda_da_KAPANMAZ(k)
     assert gorulen == [(True, "eski")] and k.bellek() == "eski" and pencere.acik_mi() is False
 
 
-def test_KRITIK_Y876_geri_yazmadan_hemen_once_kapanan_KILIT_hakki_harcamaz(k):
+@pytest.mark.parametrize("an", ["stlink_sec", "yedekten_geri_don"], ids=["kart_secilirken", "yazma_baslarken"])
+def test_KRITIK_Y876_geri_yazmadan_hemen_once_kapanan_KILIT_hakki_harcamaz(k, an):
     k.kes = ["yarisi", "silindi"]
     k.ac()
     k.ac()
-    gercek = k.o.sy.stlink_sec
+    gercek = getattr(k.o.sy, an)
 
-    def _sec(cli, sn=None):
+    def _kapat(*a, **s):
         k.cihaz.kilit["kapali"] = True
-        return gercek(cli, sn)
+        return gercek(*a, **s)
 
     with k.mp.context() as m:
-        m.setattr(k.o.sy, "stlink_sec", _sec)
+        m.setattr(k.o.sy, an, _kapat)
         k.ac()
     assert k.yazma == ["yeni", "yeni"] and "geri" not in k.kayit() and k.ekran() == ("guncellenecek", "kilidi_ac")
     k.cihaz.kilit["kapali"] = False
