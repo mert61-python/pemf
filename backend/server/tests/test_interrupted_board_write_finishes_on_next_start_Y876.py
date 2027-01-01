@@ -476,3 +476,64 @@ def test_KRITIK_Y876_otomatik_yazim_KAPALIYSA_yarim_karta_dokunulmaz(k):
     k.ac()
     d = k.ac(uygula=False)
     assert k.yazma == ["yeni"] and d["yarimYakma"]["sonuc"] == "elle"
+
+
+def test_KRITIK_Y876_yarim_kart_TAKILINCA_denetim_bitmeden_bobin_ACILMAZ(k):
+    k.kes = ["kuyruk"]
+    k.ac()
+    importlib.reload(k.fm)
+    pencere.yarim_isaretle(False)
+    k.fm.kart_takildi()
+    assert pencere.baslatma_engeli() != "", "kart konuştu, belleği henüz karşılaştırılmadı ama bobin açık"
+
+
+def test_KRITIK_Y876_geri_yazma_boyunca_pencere_komutlar_arasinda_da_KAPANMAZ(k):
+    k.kes = ["yarisi", "yarisi"]
+    k.ac()
+    k.ac()
+    gorulen, alt = [], k.kaynak.bekle
+    k.kaynak = k.o.sy.BannerKaynagi(
+        isaret=lambda: 0, bekle=lambda i, s: (gorulen.append((pencere.acik_mi(), k.yazma[-1])), alt(i, s))[1]
+    )
+    k.ac()
+    assert gorulen == [(True, "eski")] and k.bellek() == "eski" and pencere.acik_mi() is False
+
+
+def test_KRITIK_Y876_geri_yazmadan_hemen_once_kapanan_KILIT_hakki_harcamaz(k):
+    k.kes = ["yarisi", "silindi"]
+    k.ac()
+    k.ac()
+    gercek = k.o.sy.stlink_sec
+
+    def _sec(cli, sn=None):
+        k.cihaz.kilit["kapali"] = True
+        return gercek(cli, sn)
+
+    with k.mp.context() as m:
+        m.setattr(k.o.sy, "stlink_sec", _sec)
+        k.ac()
+    assert k.yazma == ["yeni", "yeni"] and "geri" not in k.kayit() and k.ekran() == ("guncellenecek", "kilidi_ac")
+    k.cihaz.kilit["kapali"] = False
+    k.ac()
+    assert k.bellek() == "eski" and k.kayit() == {}
+
+
+def test_KRITIK_Y876_karsilastirma_KENDI_kartini_okur_sonra_yeniden_baslatir(k):
+    """Numara sorulduktan sonra ikinci kart takıldı: okunan yine ilk karttır. Okuma işlemciyi durdurabilir → kart yeniden başlatılır."""
+    k.kes = ["kuyruk"]
+    k.ac()
+    komut, secilen = [], []
+    alt, sec = k.o.sy._kos, k.o.sy.stlink_sec
+
+    def _sec(cli, sn=None):
+        sonuc = sec(cli, sn)
+        secilen.append((sn, sonuc[0]))
+        k.sn = [TEK_SN, BASKA_SN]
+        return sonuc
+
+    k.mp.setattr(k.o.sy, "stlink_sec", _sec)
+    k.mp.setattr(k.o.sy, "_kos", lambda cli, a, timeout=300.0: (komut.append(list(a)), alt(cli, a, timeout))[1])
+    assert k.ac()["yarimYakma"]["sonuc"] == "tamamlandi" and k.bellek() == "yeni"
+    assert secilen[:2] == [(None, TEK_SN), (TEK_SN, TEK_SN)]
+    oku = next(i for i, a in enumerate(komut) if "-r" in a)
+    assert "-rst" in komut[oku + 1], f"okunan kart yeniden başlatılmadı: {komut[oku + 1]}"
