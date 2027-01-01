@@ -238,6 +238,22 @@ def test_KRITIK_yanit_YOKSA_durur(depo, monkeypatch, hata):
     assert k.cikis == 2 and "OKUNAMADI" in k.dur[0] and "gh auth status" in k.dur[0], k
 
 
+def test_KRITIK_yakin_ucun_yaniti_okunamazsa_atasinin_yesiline_GECILMEZ(depo, monkeypatch):
+    """Yalnız «bu commit GitHub'da yok» yanıtı atayı sordurur; sunucu hatası yakın uçtaki kırmızıyı gizliyor olabilir."""
+    depo.kostu(depo.bas())
+    bas = depo.commit({MANIFEST: '{"v": 1}\n'})
+    gh = cd._gh
+
+    def kismen(args):
+        if any(bas in a for a in args):
+            raise RuntimeError("gh api düştü (çıkış 1): HTTP 502")
+        return gh(args)
+
+    monkeypatch.setattr(cd, "_gh", kismen)
+    k = depo.sor()
+    assert k.cikis == 2 and "502" in k.dur[0], k
+
+
 def test_KRITIK_bozuk_JSON_yaniti_durur(depo, monkeypatch):
     monkeypatch.setattr(cd, "_gh", lambda args: "{bozuk")
     assert depo.sor().cikis == 2

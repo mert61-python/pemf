@@ -106,6 +106,18 @@ def test_KARSIT_yesil_TAM_kosuyla_YAZAR_ve_hangi_ucu_kullandigini_soyler(github)
     assert "GitHub tam koşusu yeşil: aday uç" in r.stdout, r.stdout[-400:]
 
 
+def test_verilen_dal_adi_yol_suzgecli_isin_son_kosusunu_aramada_kullanilir(github):
+    """Aday GitHub'a başka adla itilir (`--dal`); uçta koşmayan site işinin son koşusu yerel dalda değil orada aranır."""
+    _onceki_yaz(github)
+    github.kostu(yalniz=[g["ad"] for g in github.sozlesme["gerekli_isler"]] + ["frontend (lint + tsc + jest)"])
+    _zipler(github.depo / "assets" / "release")
+    r = _manifest(github, "--dal", "feature/yayin-1.9.0-aday")
+    assert r.returncode == 1 and "'site (lint" in r.stderr, r.stderr[-800:]
+    assert [a for a in github.sorulan() if "site.yml" in a and "branch=feature%2Fyayin-1.9.0-aday&" in a], (
+        github.sorulan()
+    )
+
+
 def test_KRITIK_kosu_YOKSA_yazilmaz_ve_ne_yapilacagini_soyler(github):
     once = _onceki_yaz(github)
     _zipler(github.depo / "assets" / "release")
