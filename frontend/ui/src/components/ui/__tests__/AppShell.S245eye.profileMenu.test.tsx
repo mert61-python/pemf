@@ -39,6 +39,8 @@ const open = async () => {
   await act(async () => { fireEvent.press(u.getByLabelText("Profil değiştir")); });
   return u;
 };
+/** Ekranda mı? Öğenin kendisi karşılaştırılmaz: düşen sınama bütün ağacı yazmaya çalışıp takılıyordu. */
+const shown = (q: { queryByTestId: (id: string) => unknown }, ...ids: string[]) => ids.map((id) => q.queryByTestId(id) !== null);
 /** Menü çift basış koruması için yarım saniye daha yerinde kalır. */
 const settle = () => act(async () => { jest.advanceTimersByTime(TAP_GUARD_MS * 2); });
 
@@ -55,12 +57,12 @@ it("KRİTİK: satıra basınca pencere açılır, menü kapanır; pencere menü 
   const u = await open();
   await act(async () => { fireEvent.press(u.getByTestId("operator-cipi")); });
   await settle();
-  expect(u.queryByTestId("profil-menu-kart")).toBeNull();
+  expect(shown(u, "profil-menu-kart")).toEqual([false]);
   const card = within(u.getByTestId("operator-penceresi"));
   expect(card.getByText("Araştırmacı Değiştir (bu cihaz)")).toBeTruthy();
   await act(async () => { fireEvent.press(card.getByText("Kapat")); });
   await settle();
-  expect(u.queryByTestId("operator-penceresi")).toBeNull();
+  expect(shown(u, "operator-penceresi")).toEqual([false]);
 });
 
 it("pencereden e-posta hesaplarına geçilir: biri kapanır, öteki açılır", async () => {
@@ -69,11 +71,11 @@ it("pencereden e-posta hesaplarına geçilir: biri kapanır, öteki açılır", 
   await settle();
   await act(async () => { fireEvent.press(within(u.getByTestId("operator-penceresi")).getByLabelText("E-posta hesapları")); });
   await settle();
-  expect([u.queryByTestId("operator-penceresi"), u.queryByTestId("hesap-menusu")]).toEqual([null, expect.anything()]);
+  expect(shown(u, "operator-penceresi", "hesap-menusu")).toEqual([false, true]);
 });
 
 it("hayvan sahibinde ikinci satır yok: o pencere de yalnız hesabı gösterirdi; hesap yolu «E-posta hesapları» satırında kalır", async () => {
   mockMode = "pet_owner";
   const menu = within((await open()).getByTestId("profil-menu-kart"));
-  expect([menu.queryByTestId("operator-cipi"), menu.queryByTestId("profil-menu-hesaplar")]).toEqual([null, expect.anything()]);
+  expect(shown(menu, "operator-cipi", "profil-menu-hesaplar")).toEqual([false, true]);
 });
