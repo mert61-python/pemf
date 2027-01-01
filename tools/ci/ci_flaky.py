@@ -5,6 +5,7 @@
 
 Kararsız: sonucu son gecelerde en az İKİ kez değişen test (yeşil, kırmızı, yeşil). Bir kez değişen kararsız sayılmaz: bozulmuş ya da düzelmiştir.
 Tohum koşunun sırasıdır; listedeki numarayla yinelenir (`TESTKIT_SEED=<no>`). Sonucu okunamayan gece adıyla yazılır, yeşil sayılmaz.
+Ucu zaten yeşil olduğu için atlanan gece (`ci_night_no.py`) süit koşturmaz, gece sayılmaz.
 ÇIKIŞ: 0 liste yazıldı (kararsız olsa da: bu iş kapı değildir) · 2 hiçbir gece okunamadı. Kapı: `tools/ci/tests/test_ci_flaky.py`.
 """
 
@@ -23,6 +24,7 @@ from ci_red_repeat import _gh, _grupsuz, _konsol_utf8, eser_indir, junit_indir
 DOSYA = "nightly-conditions.yml"
 ARAYUZ_ESERI, ARAYUZ_DOSYASI = "istemci-jest-sonuc", "jest-sonuc.json"
 GECE = 8
+KOSUL_ISI = "koşul"  # atlanan gecede bu iş «skipped» biter (kapı: test_nightly_conditions.py)
 _ISARET = {True: "🟢", False: "🔴", None: "·"}
 
 
@@ -59,10 +61,21 @@ def kararsizlar(geceler: list[dict[str, bool]]) -> dict[str, list[bool | None]]:
     return cikti
 
 
+def atlandi(depo: str, kosu: str) -> bool:
+    """Ucu zaten yeşil olduğu için süiti koşturmadan yeşil biten gece mi."""
+    isler = json.loads(_gh(["api", f"repos/{depo}/actions/runs/{kosu}/jobs?per_page=100"]))["jobs"]
+    return any(i["name"] == KOSUL_ISI and i["conclusion"] == "skipped" for i in isler)
+
+
 def geceleri_bul(depo: str, kac: int, bu: str | None) -> list[dict]:
-    """Eskiden yeniye: biten zamanlanmış koşular + süren koşu."""
-    yanit = _gh(["api", f"repos/{depo}/actions/workflows/{DOSYA}/runs?status=completed&event=schedule&per_page={kac}"])
-    kosular = [{"id": str(k["id"]), "no": k["run_number"]} for k in json.loads(yanit)["workflow_runs"]]
+    """Eskiden yeniye: süiti koşturmuş son zamanlanmış koşular + süren koşu."""
+    yanit = _gh(["api", f"repos/{depo}/actions/workflows/{DOSYA}/runs?status=completed&event=schedule&per_page=100"])
+    kosular = []
+    for k in json.loads(yanit)["workflow_runs"]:
+        if len(kosular) == kac:
+            break
+        if k["conclusion"] != "success" or not atlandi(depo, str(k["id"])):
+            kosular.append({"id": str(k["id"]), "no": k["run_number"]})
     if bu and bu not in {k["id"] for k in kosular}:
         kosular.append({"id": bu, "no": json.loads(_gh(["api", f"repos/{depo}/actions/runs/{bu}"]))["run_number"]})
     return sorted(kosular, key=lambda k: k["no"])[-kac:]

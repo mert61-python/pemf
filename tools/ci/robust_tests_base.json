@@ -615,7 +615,6 @@
   "tools/ci/tests/test_CT2a_release_CI_gate.py": 1,
   "tools/ci/tests/test_CT2b_ci_python_product_fix.py": 1,
   "tools/ci/tests/test_CT2c_ci_quick_set_mode.py": 1,
-  "tools/ci/tests/test_CT2c_nightly_skips_unchanged.py": 1,
   "tools/ci/tests/test_CT2d_ci_visibility_sum.py": 1,
   "tools/ci/tests/test_CT2e_supply_chain_gates.py": 1,
   "tools/ci/tests/test_CT2f_firmware_CI_job.py": 1,

@@ -7,9 +7,9 @@ name: gece-tam-suit
 # yapılsaydı yayın dalı KİLİTLENİRDİ. Gece kırmızısını yayın betiği (tools/ci/ci_state.py) UYARI olarak gösterir.
 # İş adları "tam / backend (windows-latest)" … biçimindedir (çağrılan iş akışı) — push işlerinin adlarıyla KARIŞMAZ.
 # Elle tetikleme: Actions → gece-tam-suit → Run workflow (CT3 bir kez elle koşturur). Kapı: tools/ci/tests/test_CT2c_ci_quick_set_mode.py
-# S-CI0912b (Y470, istem 110 R0): dal günlerce aynı uçta kalsa da her gece ~1 sa 20 dk tam süit koşuyordu → `degisti-mi` işi zamanlanmış
-# koşuda dal ucunu son BAŞARILI gece koşusunun sha'sıyla karşılaştırır; AYNIYSA `tam` atlanır (koşu yeşil biter). Elle tetikleme her
-# zaman koşar; son başarılı koşu sorulamazsa koşar (fail-safe). Kapı: tools/ci/tests/test_CT2c_nightly_skips_unchanged.py
+# AYNI UÇ BİR KEZ KOŞAR (Y470 · Y877): uçta itme, elle ya da gece koşusuyla yeşil bitmiş TAM koşu varsa zamanlanmış koşu `tam` işini atlar ve
+# yeşil biter («atlandı, zaten yeşil: <koşu no>», iş özetinde). Uçta biten son koşu kırmızı / iptal ise ya da GitHub'a sorulamıyorsa koşar;
+# elle tetikleme her zaman koşar. Karar: tools/ci/ci_night_no.py · kapı: tools/ci/tests/test_CT2c_nightly_skips_unchanged.py
 
 on:
   schedule:
@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   degisti-mi:
-    name: dal değişti mi (son başarılı gece koşusu)
+    name: uç zaten yeşil mi
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -38,14 +38,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           persist-credentials: false
-      - name: Karar (uç ↔ son başarılı gece koşusu)
+      - name: Karar (uçta yeşil tam koşu var mı)
         id: karar
         env:
           GH_TOKEN: ${{ github.token }}
           OLAY: ${{ github.event_name }}
           UC_SHA: ${{ github.sha }}
           DEPO: ${{ github.repository }}
-        run: python3 tools/ci/ci_night_no.py --olay "$OLAY" --sha "$UC_SHA" --depo "$DEPO" --dosya nightly.yml --cikti "$GITHUB_OUTPUT"
+        run: python3 tools/ci/ci_night_no.py --olay "$OLAY" --sha "$UC_SHA" --depo "$DEPO" --dosya nightly.yml --cikti "$GITHUB_OUTPUT" --ozet "$GITHUB_STEP_SUMMARY"
 
   tam:
     needs: degisti-mi

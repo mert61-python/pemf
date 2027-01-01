@@ -114,7 +114,8 @@ KOK = kok()
 
 ## Başka koşullarda koşturma
 Süit başka bir günde, karışık sırada, başka saat diliminde ya da dolu işlemcide de yeşil kalmalı (Y846, Y847). Koşul ortam değişkeniyle
-verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml).
+verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml)
+(uç bu koşullarda zaten yeşilse atlanır).
 ```bash
 TESTKIT_CLOCK=+366d ..\python.exe -m pytest <dosya>                    # bir yıl sonrası · "2028-02-29T10:00:00" · "-2h"
 TESTKIT_CLOCK=2027-12-31T23:59:59.7@test ..\python.exe -m pytest …    # testler gece yarısına 0,3 sn kala başlar (biri 10,3 sn)

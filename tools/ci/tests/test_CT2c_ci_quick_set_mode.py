@@ -232,12 +232,14 @@ def test_CRITICAL_push_to_the_base_branch_compares_with_the_previous_tip(pushed_
     assert (kip, degisen) == ("hizli", ["sonra.py"]) and before[:12] in neden
 
 
-def _concurrency_group(ref: str, sha: str) -> str:
-    """tests.yml `concurrency.group`un bu itmedeki değeri (`&&` / `||` Python'un and / or'u gibi işleneni döndürür)."""
-    github = {"workflow": "critical-path-tests", "event_name": "push", "ref": f"refs/heads/{ref}", "sha": sha}
+def _concurrency_group(ref: str, sha: str, olay: str = "push") -> str:
+    """tests.yml `concurrency.group`un bu koşudaki değeri (`&&` / `||` Python'un and / or'u gibi işleneni döndürür)."""
+    github = {"workflow": "critical-path-tests", "event_name": olay, "ref": f"refs/heads/{ref}", "sha": sha}
 
     def value(m):
-        ifade = re.sub(r"github\.(\w+)", lambda g: repr(github[g[1]]), m[1]).replace("inputs.kosul", "''")  # itmede boş
+        ifade = re.sub(r"github\.(\w+)", lambda g: repr(github[g[1]]), m[1]).replace(
+            "inputs.kosul", "''"
+        )  # olağan koşuda boş
         return str(eval(ifade.replace("&&", " and ").replace("||", " or "), {"__builtins__": {}}))
 
     return re.sub(r"\$\{\{(.+?)\}\}", value, _tests_yml()["concurrency"]["group"])
@@ -255,6 +257,13 @@ def _runs_that_survive(ref: str, tips: list[str]) -> list[str]:
 
 def _tests_yml() -> dict:
     return yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("dal", ["duzeltme/dalga-2", "production-hardening", "feature/yayin-aday"])
+def test_KRITIK_itme_ve_elle_kosu_birbirini_iptal_etmez(dal):
+    """Y877: aynı uca düşen itme ve elle tam koşunun ikisi de sonuna kadar koşar; gerekli işlerin durumu iptalle kaybolmaz."""
+    gruplar = {_concurrency_group(dal, "a" * 40, olay) for olay in ("push", "workflow_dispatch", "schedule")}
+    assert len(gruplar) == 3, gruplar
 
 
 def test_CRITICAL_back_to_back_pushes_leave_no_file_unmeasured(pushed_branch):

@@ -22,9 +22,8 @@ KOK = kok()
 spec = importlib.util.spec_from_file_location("local_suite_y877", KOK / "tools" / "release" / "local_suite.py")
 ls = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ls)
-DEFTER = json.loads((KOK / ls.DEFTER).read_text(encoding="utf-8"))[
-    "kayitlar"
-]  # sağlam: kaynak-metni — JSON verisi, kod değil
+# sağlam: kaynak-metni — JSON verisi, kod değil
+DEFTER = json.loads((KOK / ls.DEFTER).read_text(encoding="utf-8"))["kayitlar"]
 TABLO = json.loads((KOK / ls.TABLO).read_text(encoding="utf-8"))["gruplar"]
 
 

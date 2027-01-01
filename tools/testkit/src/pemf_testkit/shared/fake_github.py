@@ -33,11 +33,24 @@ def sahte_gh(ci_state, tablo: dict):
             return "\n".join(tablo["eserler"].get(yol[yol.index("runs") + 1], []))
         if "/actions/workflows/" in adres:
             dosya = yol[yol.index("workflows") + 1]
+            if "head_sha=" in adres:  # uçtaki koşuların listesi (süzgeci çağıran uygular: bütün koşular döner)
+                return json.dumps({"workflow_runs": tablo["kosular"].get(dosya, [])})
             kosu = tablo.get("gece") if dosya == "nightly.yml" else tablo.get("son", {}).get(dosya)
             return json.dumps(kosu or {"conclusion": None, "html_url": None, "head_sha": None})
         raise AssertionError(f"sahte GitHub bu adresi bilmiyor: {adres}")
 
     return gh
+
+
+def biten(no: int, sha: str, sonuc: str = "success", *, olay: str = "schedule", saat: int = 0) -> dict:
+    """İş akışı koşusu kaydı (`/actions/workflows/<dosya>/runs` öğesi); `saat` bitiş sırasını verir."""
+    return {
+        "id": no,
+        "head_sha": sha,
+        "event": olay,
+        "conclusion": sonuc,
+        "updated_at": f"2027-01-02T{saat:02d}:00:00Z",
+    }
 
 
 def kosu(sozlesme: dict, no: int, *, tam: bool = True, yalniz: list[str] | None = None, **farkli) -> tuple[list, dict]:
