@@ -31,7 +31,7 @@ jest.mock("@/context/AppNavContext", () => ({
   }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }),
 }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
@@ -77,7 +77,7 @@ import * as FileSystemLegacy from "expo-file-system/legacy";
 import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
-import { openSection } from "./aiHubNavigation";
+import { openCameraMenu, openSection } from "./aiHubNavigation";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -169,6 +169,7 @@ function ciz() {
 /** Düğmeye bas. Aynı metin ipucu satırında da geçebilir (Kedi Organ: "… **Fotoğraf Çek** …") → düğme EN SONDAKİ eşleşmedir. */
 async function bas(u: ReturnType<typeof render>, metin: string) {
   saatiIlerlet();
+  if (metin === T("ai.gorsel.fotografCek") || metin === T("ai.gorsel.canliKamera")) openCameraMenu(u);
   const hepsi = u.getAllByText(metin);
   await act(async () => { fireEvent.press(hepsi[hepsi.length - 1]); });
   await bosalt();
@@ -399,7 +400,7 @@ describe("canlı kamera izni reddedilirse canlı kip açılmaz", () => {
     { ad: "fantom (cihaz kamerası)", mod: "researcher", modul: "ai.modul.fantomTumor.ad", ileti: "ai.izin.kameraRed" },
     { ad: "kedi organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", ileti: "ai.izin.kameraRed" },
   ];
-  it.each(DURUMLAR)("$ad: izin isteği reddedilir → izin iletisi, düğme 'Canlı Kamera' kalır", async (d) => {
+  it.each(DURUMLAR)("$ad: izin isteği reddedilir → izin iletisi, kamera düğmesi yerinde kalır", async (d) => {
     mockMode = d.mod;
     mockKamera.izinli = false;
     const u = ciz();
@@ -408,7 +409,7 @@ describe("canlı kamera izni reddedilirse canlı kip açılmaz", () => {
     expect(mockKamera.izinIste).toHaveBeenCalledTimes(1);
     expect(u.getByText(T(d.ileti))).toBeTruthy();
     expect(u.queryByText(T("ai.gorsel.canliyiDurdur"))).toBeNull();
-    expect(u.getAllByText(T("ai.gorsel.canliKamera")).length).toBeGreaterThan(0);
+    expect(u.getAllByText(T(d.mod === "researcher" ? "ai.kameraMenusu.dugme" : "ai.gorsel.canliKamera")).length).toBeGreaterThan(0);
     // UX-102 / TEL-2: izin sonradan verilirse kalıcı kutu KAPANIR
     mockKamera.izinIste.mockResolvedValue({ granted: true });
     await bas(u, T("ai.gorsel.canliKamera"));

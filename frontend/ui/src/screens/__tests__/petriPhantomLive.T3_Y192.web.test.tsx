@@ -34,7 +34,7 @@ let mockHastaId = 19200;
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaId, name: `Y192-${mockHastaId}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
@@ -73,7 +73,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
-import { isModuleOpen } from "./aiHubNavigation";
+import { isModuleOpen, pressCamera } from "./aiHubNavigation";
 import * as ImagePicker from "expo-image-picker";
 
 jest.setTimeout(20000);
@@ -145,7 +145,7 @@ async function canliAc() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
   await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
-  await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
+  await pressCamera(u, "Canlı Kamera");
   return u;
 }
 const emSayisi = () => cagrilar("/ai/vision/em_petri").length;
@@ -207,7 +207,7 @@ describe("kabin kamerası istekleri uçuştayken", () => {
     await waitFor(() => expect([bekleyen.kucuk.length, bekleyen.tam.length]).toEqual([1, 1]), { timeout: 4000 });
     await act(async () => { bekleyen.kucuk[0](KAPALI()); bekleyen.tam[0](KAPALI()); });
     expect(mockToast.mock.calls).toEqual([["Kabin kamerası başka bir işe geçti.", "error"]]);
-    expect(u.getByText("Canlı Kamera")).toBeTruthy();
+    expect(u.getByText("Kamera")).toBeTruthy();
   });
 
   it("önizleme karesi tek sefer gelmezse canlı sürer, sonraki kare istenir", async () => {

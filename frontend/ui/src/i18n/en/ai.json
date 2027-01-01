@@ -1037,6 +1037,15 @@
     },
     "yenidenKare": "Take the frame again"
   },
+  "kameraMenusu": {
+    "canli": "Evaluates continuously while you watch",
+    "canliBekler": "Available when the evaluation finishes",
+    "dugme": "Camera",
+    "fotografCihaz": "Takes one picture with this device's camera",
+    "fotografKabin": "Takes one picture with the selected cabin camera",
+    "kabinAc": "Choose which camera to use",
+    "kabinKapat": "Closes the camera choice"
+  },
   "kayit": {
     "gecmiseKaydet": "Save to history",
     "kaydedilmedi": "This result is not in the history. Tap the box to save it."

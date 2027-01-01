@@ -136,12 +136,7 @@ it("KARŞIT: veteriner (kedi) AI Pro ekranında Koşullu | Koşulsuz YOK", async
   expect(u.queryByTestId("ai-pro-kosul")).toBeNull();
 });
 
-it("seçimin yanına konan düğme aynı satırda, açıklama altta tam satır; yanında bir şey yoksa açıklama seçimle aynı satırda kalır", () => {
-  const taban = (u: ReturnType<typeof render>, id: string) => StyleSheet.flatten(u.getByTestId(id).props.style).flexBasis;
-  const u = render(<KosulSecici testID="k" kosulsuz={false} onDegis={() => {}} yan={<Text testID="yandaki">Kabin kamerası</Text>} />);
-  expect(textOf(u.getByTestId("k"))).toMatch(/Koşulsuz.*Kabin kamerası.*\S+/);
-  expect([taban(u, "k"), taban(u, "k-aciklama")]).toEqual(["100%", "100%"]);
-  u.rerender(<KosulSecici testID="k" kosulsuz={false} onDegis={() => {}} />);
-  expect(u.queryByTestId("yandaki")).toBeNull();
-  expect(taban(u, "k-aciklama")).not.toBe("100%");
+it("açıklama seçimle aynı satırda kalır, sığmazsa altına iner", () => {
+  const u = render(<KosulSecici testID="k" kosulsuz={false} onDegis={() => {}} />);
+  expect(StyleSheet.flatten(u.getByTestId("k-aciklama").props.style).flexBasis).not.toBe("100%");
 });

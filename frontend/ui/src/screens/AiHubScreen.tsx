@@ -7,11 +7,12 @@ import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecording
 import {
   Activity, ArrowLeft, AudioLines, Camera, Cat, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
   Grid3x3, Image as ImageIcon, Info, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
-  Sparkles, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon,
+  Sparkles, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, VideoOff, type LucideIcon, Settings2,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
-import { EmptyStage, ModuleWorkspace, NextStepPanel, TipsPanel } from "@/components/ai/ModuleWorkspace";
+import { EmptyStage, ModuleWorkspace, NextStepPanel, TipsPanel, type ModuleAction } from "@/components/ai/ModuleWorkspace";
+import type { MenuAction } from "@/components/ui/ActionMenu";
 import { FindingCloseUp, FindingList, FindingMarks, type FindingRow } from "@/components/ai/NumberedFindings";
 import { CheckRow, Segmented } from "@/components/ai/OptionControls";
 import { ProbabilityBars } from "@/components/ai/ProbabilityBars";
@@ -3167,43 +3168,48 @@ function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yuk
 }
 
 /** Girdi düğmelerinin sırası: bilgisayarda dosya önde; telefonda kamera önde ve henüz girdi yokken sarı olan o (tasarım s. 43, 145). */
-function girdiSirasi(phone: boolean, dosya: ButtonProps, foto: ButtonProps | false, canli: ButtonProps | false): (ButtonProps | false)[] {
+function girdiSirasi(phone: boolean, dosya: ButtonProps, foto: ButtonProps | false, canli: ModuleAction | false): (ModuleAction | false)[] {
   if (!phone || !canli) return [dosya, foto, canli];
   const bosta = dosya.variant === "primary";
   return [bosta ? { ...canli, variant: "primary" } : canli, foto, bosta ? { ...dosya, variant: "secondary" } : dosya];
 }
 
-/** Petri / fantom modülünün düğmeleri: dosya · fotoğraf çek (bu makinede kabin kamerasından) · canlı kamera · değerlendir. */
-function emEylemleri(t: TFunction, phone: boolean, { canli, dosyaSec, cek, cekiyor, girdiVar, loading, canliBas, degerlendir, locked }: {
-  canli: ReturnType<typeof useEmCanli>; dosyaSec: () => void; cek: () => void; cekiyor: boolean; girdiVar: boolean; loading: boolean; canliBas: () => void; degerlendir: ButtonProps; locked: LockedItem | null;
-}): (ButtonProps | false)[] {
+/** Petri / fantom modülünün düğmeleri: dosya · kamera · değerlendir. Y861: kameranın işleri tek «Kamera» düğmesinin menüsünde, ne yaptıkları
+ *  yazılı; cihazda tek iş varsa (uzak bilgisayarın tarayıcısı) menü açılmaz, düğme odur. Canlı sürerken aynı yerde tek basışla «Canlıyı Durdur». */
+function emEylemleri(t: TFunction, phone: boolean, { ad, canli, dosyaSec, cek, cekiyor, girdiVar, loading, canliBas, degerlendir, locked, secim }: {
+  ad: string; canli: ReturnType<typeof useEmCanli>; dosyaSec: () => void; cek: () => void; cekiyor: boolean; girdiVar: boolean; loading: boolean; canliBas: () => void; degerlendir: ButtonProps; locked: LockedItem | null;
+  secim: KameraSecimi;
+}): (ModuleAction | false)[] {
   const mesgul = canli.isLive || cekiyor;
+  const izle = { label: t("ai.gorsel.canliKamera"), icon: <Video />, disabled: loading && !locked, locked, onPress: canliBas };
+  const menu: MenuAction[] = [
+    ...(canli.kabin || cihazKamerasiVar() ? [{ key: "foto", label: t("ai.gorsel.fotografCek"), detail: canli.kabin ? t("ai.kameraMenusu.fotografKabin") : t("ai.kameraMenusu.fotografCihaz"), icon: <Camera />, onPress: cek }] : []),
+    { key: "canli", ...izle, detail: izle.disabled ? t("ai.kameraMenusu.canliBekler") : t("ai.kameraMenusu.canli") },
+    ...(canli.kabin ? [{ key: "kabin", label: t("ai.kabinKamerasi.baslik"), detail: secim.acik ? t("ai.kameraMenusu.kabinKapat") : t("ai.kameraMenusu.kabinAc"), icon: <Settings2 />, onPress: () => secim.setAcik(!secim.acik) }] : []),
+  ];
+  const kamera: ButtonProps = canli.isLive
+    ? { label: t("ai.gorsel.canliyiDurdur"), icon: <StopSquare />, disabled: loading, onPress: canliBas }
+    : cekiyor || canli.aciliyor
+      ? { label: cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.canli.kabinAciliyor"), icon: <Camera />, variant: "secondary", loading: true }
+      : menu.length === 1 ? { ...izle, variant: "secondary" } : { label: t("ai.kameraMenusu.dugme"), icon: <Camera />, variant: "secondary" };
   return [...girdiSirasi(
     phone,
     { label: galeriEtiketi(), icon: <ImageIcon />, variant: girdiVar || mesgul || canli.aciliyor ? "secondary" : "primary", onPress: dosyaSec, disabled: mesgul },
-    (canli.kabin || cihazKamerasiVar()) && {
-      label: cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: cek, disabled: canli.isLive, loading: cekiyor,
-    },
-    canli.isLive
-      ? { label: t("ai.gorsel.canliyiDurdur"), icon: <StopSquare />, disabled: loading, onPress: canliBas }
-      : { label: canli.aciliyor ? t("ai.canli.kabinAciliyor") : t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", loading: canli.aciliyor, disabled: loading || cekiyor, locked, onPress: canliBas },
+    false,
+    { ...kamera, menu, testID: `${ad}-kamera` },
   ), degerlendir];
 }
 
-/** Koşul seçimi ve sağında kabin kamerası düğmesi. T3 · Y190: kamera seçimi analiz ekranındadır (yalnız bu makinede). Kart katlı durur; adını
- *  düğme söyler, kart yinelemez. K-b22 #13: katlıyken de seçilmemiş / takılı olmayan kamera görünür. */
-function KosulVeKamera({ ad, kosulsuz, onDegis, kilitli, kabin, kameraKilitli }: { ad: string; kosulsuz: boolean; onDegis: (v: boolean) => void; kilitli: boolean; kabin: boolean; kameraKilitli: boolean }) {
-  const { t } = useTranslation();
+interface KameraSecimi { acik: boolean; setAcik: (acik: boolean) => void }
+function useKameraSecimi(): KameraSecimi {
   const [acik, setAcik] = useState(false);
-  const kamera = kabin ? (
-    <Button variant="secondary" icon={<Camera />} label={t("ai.kabinKamerasi.baslik")} expanded={acik} onPress={() => setAcik((a) => !a)} testID={`${ad}-kamera-ac`} />
-  ) : null;
-  return (
-    <>
-      <KosulSecici kosulsuz={kosulsuz} onDegis={onDegis} kilitli={kilitli} yan={kamera} testID={`${ad}-kosul`} />
-      {kabin ? <CabinCameraCard basliksiz ozet={acik ? false : "katli"} kilitli={kameraKilitli} /> : null}
-    </>
-  );
+  return { acik, setAcik };
+}
+
+/** Kabin kamerasının seçimi (T3 · Y190: yalnız bu makinede, analiz ekranında). «Kamera» menüsünden açılır; kapalıyken de seçilmemiş / takılı
+ *  olmayan kamera görünür (K-b22 #13). */
+function KameraSecimKarti({ secim, kilitli }: { secim: KameraSecimi; kilitli: boolean }) {
+  return <CabinCameraCard gomulu ozet={secim.acik ? false : "katli"} kilitli={kilitli} onKapat={secim.acik ? () => secim.setAcik(false) : undefined} />;
 }
 /**
  * Fantom Tümör Analizi — sentetik böbrek fantomu fotoğrafından mavi tümör odaklarını
@@ -3281,17 +3287,19 @@ function PhantomModule() {
   };
 
   const degerlendir = useDegerlendir({ yukleniyor: loading, hazir: !!imageUri && !canli.isLive, sonucVar: !!result, onPress: analyze });
+  const secim = useKameraSecimi();
+  const kameraSecimi = canli.kabin ? <KameraSecimKarti secim={secim} kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null;
 
   return (
     <ModuleWorkspace
       description={t("ai.fantom.aciklama")}
       resultFirst={!!result && !canli.isLive}
-      actions={emEylemleri(t, phone, { canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, canliBas: canli.toggle, degerlendir, locked: useAnalysisLock() })}
+      actions={emEylemleri(t, phone, { ad: "fantom", secim, canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, canliBas: canli.toggle, degerlendir, locked: useAnalysisLock() })}
       controls={(
-        <KosulVeKamera
-          ad="fantom" kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading}
-          kabin={canli.kabin} kameraKilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor}
-        />
+        <>
+          <KosulSecici kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading} testID="fantom-kosul" />
+          {phone ? null : kameraSecimi}
+        </>
       )}
       footer={(
         <View style={styles.boySatiri}>
@@ -3326,6 +3334,7 @@ function PhantomModule() {
         bos={canli.isLive ? null : <EmptyStage icon={Target} title={t("ai.gorsel.bos.fantom")} hint={t("ai.gorsel.bos.dosyaIpucu")} />}
       />
       {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
+      {phone ? kameraSecimi : null}
     </ModuleWorkspace>
   );
 }
@@ -3536,6 +3545,8 @@ function PetriModule() {
   };
 
   const degerlendir = useDegerlendir({ yukleniyor: loading, hazir: !!imageUri && !canli.isLive, sonucVar: !!result, onPress: analyze });
+  const secim = useKameraSecimi();
+  const kameraSecimi = canli.kabin ? <KameraSecimKarti secim={secim} kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null;
   const sayfalar = sahneSayfalari(result, imageUri);
   const adlar = kuyuAdlari(result, imageUri);
 
@@ -3544,14 +3555,14 @@ function PetriModule() {
       description={t("ai.petri.aciklama")}
       resultFirst={!!result && !canli.isLive}
       actions={emEylemleri(t, phone, {
-        canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, degerlendir, locked: useAnalysisLock(),
+        ad: "petri", secim, canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, degerlendir, locked: useAnalysisLock(),
         canliBas: () => { if (!canli.isLive) analizHatasi.kapat(); void canli.toggle(); },
       })}
       controls={(
-        <KosulVeKamera
-          ad="petri" kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading}
-          kabin={canli.kabin} kameraKilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor}
-        />
+        <>
+          <KosulSecici kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading} testID="petri-kosul" />
+          {phone ? null : kameraSecimi}
+        </>
       )}
       footer={(
         <View style={styles.dikey}>
@@ -3622,6 +3633,7 @@ function PetriModule() {
         bos={canli.isLive ? null : <EmptyStage icon={Grid3x3} title={t("ai.gorsel.bos.petri")} hint={t("ai.gorsel.bos.petriIpucu")} />}
       />
       {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
+      {phone ? kameraSecimi : null}
     </ModuleWorkspace>
   );
 }

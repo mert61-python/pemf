@@ -75,6 +75,7 @@ import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { aiZamanAsimiMesaji } from "@/services/apiClient";
+import { openCameraMenu } from "./aiHubNavigation";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -146,6 +147,13 @@ async function modulAc(etiket: string): Promise<RenderResult> {
   return u;
 }
 async function bas(u: RenderResult, etiket: string) {
+  openCameraMenu(u);
+  const satir = u.queryByTestId(/-kamera-menu$/) ? u.queryByText(etiket) : null; // petri / fantom: kameranın işi menüdedir
+  if (satir) {
+    await act(async () => { fireEvent.press(satir); });
+    await bosalt();
+    return;
+  }
   await act(async () => { fireEvent.press(u.getByRole("button", { name: etiket })); });
   await bosalt();
 }
@@ -279,7 +287,7 @@ describe("Petri / Fantom canlı (telefon kamerası)", () => {
     expect(within(u.getByTestId("analiz-hata-kutusu")).getByRole("alert")).toHaveTextContent(
       T("ai.petri.aralikDisi", { etiket: T("ai.petri.ayar.kuyuSkorEsigi.etiket"), alt: 0, ust: 1, ham: "5" }));
     expect(u.queryByTestId("em-canli-kutusu")).toBeNull();
-    expect(u.getByRole("button", { name: T("ai.gorsel.canliKamera") })).toBeTruthy();
+    expect(u.getByRole("button", { name: T("ai.kameraMenusu.dugme") })).toBeTruthy();
     await ilerle(3000);
     expect(mockFoto).toHaveBeenCalledTimes(1); // döngü durdu
   });

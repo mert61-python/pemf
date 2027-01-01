@@ -30,7 +30,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockPatientId, name: "Test Hasta" } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }),
 }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
@@ -62,7 +62,7 @@ import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { colors } from "@/theme/tokens";
-import { openSection } from "./aiHubNavigation";
+import { openCameraMenu, openSection, pressCamera } from "./aiHubNavigation";
 
 beforeEach(() => { mockPatientId += 1; }); // açık bölüm ve sonuç hasta başına bellekte kalır: her test kendi hastasıyla
 afterEach(async () => {
@@ -115,9 +115,9 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     expect(u.queryByText("Telefon ayarlarını aç")).not.toBeNull();
   });
 
-  it.each([["Yüz Ağrısı (FGS)", "veterinarian"], ["Kedi Organ", "veterinarian"], ["Petri Kuyu", "researcher"], ["Fantom Tümör", "researcher"]] as const)("%s: telefonda canlı kamera önde ve sarı, bilgisayarda dosya önde ve sarı (tasarım s. 43, 145)", (modul, kip) => {
+  it.each([["Yüz Ağrısı (FGS)", "veterinarian"], ["Kedi Organ", "veterinarian"], ["Petri Kuyu", "researcher"], ["Fantom Tümör", "researcher"]] as const)("%s: telefonda kamera önde ve sarı, bilgisayarda dosya önde ve sarı (tasarım s. 43, 145)", (modul, kip) => {
     mockMode = kip;
-    const [canli, dosya] = [i18n.t("ai.gorsel.canliKamera"), i18n.t("ai.ortak.galeridenSec")];
+    const [canli, dosya] = [i18n.t(kip === "researcher" ? "ai.kameraMenusu.dugme" : "ai.gorsel.canliKamera"), i18n.t("ai.ortak.galeridenSec")];
     /** Girdi düğmeleri ekrandaki sırayla; sarı olan `*` alır. */
     const dugmeler = (u: ReturnType<typeof render>) => u.getAllByRole("button").filter((b) => [canli, dosya].includes(b.props.accessibilityLabel))
       .map((b) => `${b.props.accessibilityLabel}${StyleSheet.flatten(b.props.style).backgroundColor === colors.accent ? "*" : ""}`);
@@ -146,15 +146,17 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     ac.mockClear();
     const u = render(<AiHubScreen />);
     if (modul) fireEvent.press(u.getAllByLabelText(modul)[0]);
-    const cek = () => (modul ? u.getAllByText("Fotoğraf Çek").pop()! : u.getByTestId("pet-kamera")); // organda ipucu da düğmeyi anar — düğme sonda
-    await act(async () => { fireEvent.press(cek()); });
+    const cek = () => (openCameraMenu(u), modul ? u.getAllByText("Fotoğraf Çek").pop()! : u.getByTestId("pet-kamera")); // organda ipucu da düğmeyi anar — düğme sonda
+    const dugme = cek();
+    await act(async () => { fireEvent.press(dugme); });
     expect(ac).not.toHaveBeenCalled();
     expect(u.queryByText("Kamera izni verilmedi — kamera kullanılamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.")).not.toBeNull();
     expect(yanYanaSatirda(u.getByTestId(KUTU))).toBe(false);
     mockKamera = true;
     const simdi = Date.now();
     jest.spyOn(Date, "now").mockReturnValue(simdi + 1000);
-    await act(async () => { fireEvent.press(cek()); });
+    const yeniden = cek();
+    await act(async () => { fireEvent.press(yeniden); });
     expect(ac).toHaveBeenCalledTimes(1);
     expect(u.queryByTestId(KUTU)).toBeNull();
   });
@@ -177,7 +179,7 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
       const u = render(<AiHubScreen />);
       fireEvent.press(u.getAllByLabelText(modul)[0]);
       expect(u.queryByTestId("izin-nedeni-kamera")).not.toBeNull();
-      await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
+      await pressCamera(u, "Canlı Kamera");
       expect(u.queryByTestId(KUTU)).not.toBeNull();
       u.unmount();
     }

@@ -1037,6 +1037,15 @@
     },
     "yenidenKare": "Yeniden kare al"
   },
+  "kameraMenusu": {
+    "canli": "Görüntüyü izlerken sürekli değerlendirir",
+    "canliBekler": "Değerlendirme bitince açılabilir",
+    "dugme": "Kamera",
+    "fotografCihaz": "Bu cihazın kamerasıyla tek kare çeker",
+    "fotografKabin": "Seçili kabin kamerasıyla tek kare çeker",
+    "kabinAc": "Hangi kameranın kullanılacağını seçin",
+    "kabinKapat": "Kamera seçimini kapatır"
+  },
   "kayit": {
     "gecmiseKaydet": "Geçmişe kaydet",
     "kaydedilmedi": "Bu sonuç geçmişte yok. Kaydetmek için kutuya dokunun."

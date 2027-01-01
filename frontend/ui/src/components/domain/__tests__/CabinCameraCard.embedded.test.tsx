@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-/** Adını çağıran söylüyorsa ("Kabin kamerası" açılır düğmesi, petri / fantom) kart başlıksız ve çerçevesiz çizilir; içeriği aynıdır. */
+/** Petri / fantom panelinde kart çerçevesizdir; adı, seçili kamera ve düğmeler tek satırda. «Kamera» menüsünden açılınca kapatma düğmesi de vardır. */
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(async () => ({ secili: null })), apiPost: jest.fn(), KAMERA_TIMEOUT_MS: 1 }));
 
@@ -14,15 +14,18 @@ const border = () => (StyleSheet.flatten(screen.getByTestId("kabin-kamerasi-bolu
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
-it("`basliksiz`: ikinci başlık ve ikinci çerçeve yok; seçim ve tarama yerinde. KARŞIT: tek başına ikisi de var", async () => {
-  const u = render(<CabinCameraCard basliksiz />);
+it("`gomulu`: adı bir kez, ikinci çerçeve yok; seçim, tarama, açıklama yerinde; `onKapat` verilince kapatılır. KARŞIT: tek başına çerçeveli, kapatma yok", async () => {
+  const close = jest.fn();
+  const u = render(<CabinCameraCard gomulu onKapat={close} />);
   await screen.findByTestId("kabin-kamerasi-secilmedi");
-  expect([title(), border()]).toEqual([0, 0]);
-  expect(screen.getByTestId("kabin-kamerasi-tara")).toBeTruthy();
+  expect([title(), border(), screen.queryAllByText(T("ayarlar.kabinKamerasi.aciklama")).length]).toEqual([1, 0, 1]);
+  expect(screen.getAllByTestId("kabin-kamerasi-tara")).toHaveLength(1);
+  fireEvent.press(screen.getByTestId("kabin-kamerasi-kapat"));
+  expect(close).toHaveBeenCalledTimes(1);
   u.unmount();
   render(<CabinCameraCard />);
   await screen.findByTestId("kabin-kamerasi-secilmedi");
-  expect([title(), border()]).toEqual([1, 1]);
+  expect([title(), border(), screen.queryByTestId("kabin-kamerasi-kapat")]).toEqual([1, 1, null]);
 });
 
 const answer = (veri: object) => (apiGet as jest.Mock).mockResolvedValueOnce(veri);

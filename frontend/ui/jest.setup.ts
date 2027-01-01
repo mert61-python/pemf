@@ -87,7 +87,7 @@ jest.mock("react-native-safe-area-context", () => {
 
 // 2.4.5 #4: iPhone'da (jest-expo varsayılanı) pencere, kapanmakta olanı gerçek süreyle bekler; sahte Modal'ın kapanışı yoktur. VARSAYILAN: sıra
 // beklenmez. Kuralı ölçen test gerçeğini kurar (windowTurn.S245); her pencerenin ona bağlı olduğunu envanter kapısı ölçer (INCD68).
-jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closing: boolean) => ({ visible: open || closing }) }));
+jest.mock("@/hooks/useWindowTurn", () => ({ useWindowTurn: (open: boolean, closing: boolean) => ({ visible: open || closing }), whenWindowsLeft: (run: () => void) => run() }));
 
 // 2.4.5 #TS (Y847): test, dosyadaki öteki testlerin bıraktığı duruma bağlı kalmasın; gece süit karışık sırada koşar (tools/testkit/README.md).
 // (1) Depo her testte boş başlar. Sahtesinin işlevleri `jest.fn`dir: `spyOn(AsyncStorage, …).mockRestore()` uygulamayı siler, depo dosyanın sonuna dek `undefined` döner.

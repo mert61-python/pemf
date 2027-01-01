@@ -14,13 +14,13 @@
  * (`kabinCanli*`). Telefonda / uzak tarayıcıda cihazın kendi kamerası (kamera backend'in makinesine bağlıdır). Hata metni sunucudan
  * gelir ve EYLEM söyler (`KabinKamerasiHatasi`).
  */
-import React, { type ReactNode } from "react";
+import React from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
 import { Segmented } from "@/components/ai/OptionControls";
-import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { authHeaders } from "@/services/apiClient";
 import { receiveApiError } from "@/services/apiErrors";
 import { korunanFetch } from "@/services/plainHttpGate";
@@ -35,31 +35,22 @@ export function KosulSecici({
   kosulsuz,
   onDegis,
   kilitli = false,
-  yan,
   testID = "kosul-secici",
 }: {
   kosulsuz: boolean;
   onDegis: (kosulsuz: boolean) => void;
   kilitli?: boolean;
-  /** Seçimle aynı satırın sağ ucu; varsa açıklama satırın altına iner. Telefonda açıklama araya girer: alta inen düğmeyi anlatıyor sanılmasın. */
-  yan?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
-  const phone = useDesign().phone;
-  const aciklama = (
-    <Text testID={`${testID}-aciklama`} style={[s.aciklama, !!yan && s.tamSatir, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
-  );
   return (
-    <View testID={testID} style={[s.kutu, !!yan && s.tamSatir]}>
+    <View testID={testID} style={s.kutu}>
       <Segmented
         accessibilityLabel={t("ai.kosul.etiket")} value={kosulsuz} onChange={onDegis} disabled={kilitli}
         items={[{ key: false, label: t("ai.kosul.kosullu"), testID: `${testID}-kosullu` }, { key: true, label: t("ai.kosul.kosulsuz"), testID: `${testID}-kosulsuz` }]}
       />
-      {phone ? aciklama : null}
-      {yan ? <View style={s.yan}>{yan}</View> : null}
-      {phone ? null : aciklama}
+      <Text testID={`${testID}-aciklama`} style={[s.aciklama, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
     </View>
   );
 }
@@ -69,8 +60,6 @@ const createStyles = (d: Design) =>
     // Açıklama seçimin YANINDA; sığmazsa altına iner. Taban genişlik satırdaki yazının: kutunun kendisinde olsa, kutu alt alta dizildiği yerde BOY olurdu.
     kutu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.sm, maxWidth: "100%" },
     aciklama: { ...fillWrapRow(280), color: colors.textSecondary, fontSize: d.type.small },
-    tamSatir: { flexBasis: "100%" },
-    yan: { marginLeft: d.phone ? 0 : "auto" },
     uyari: { color: colors.warn },
   });
 

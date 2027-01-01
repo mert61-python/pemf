@@ -43,7 +43,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: mockGit, setAiProModeli: mockAiProModeli, kontrolHafizasi: mockKontrolBellek,
     selectedPatient: { id: `kp4w-${mockHastaNo}`, name: `Pamuk-${mockHastaNo}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };

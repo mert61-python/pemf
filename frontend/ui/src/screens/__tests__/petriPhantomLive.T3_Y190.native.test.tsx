@@ -24,7 +24,7 @@ let mockHastaId = 19100;
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaId, name: `Y190n-${mockHastaId}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
@@ -63,7 +63,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
-import { isModuleOpen } from "./aiHubNavigation";
+import { isModuleOpen, pressCamera } from "./aiHubNavigation";
 
 jest.setTimeout(20000);
 
@@ -97,7 +97,7 @@ describe.each([
     fireEvent.press(u.getAllByLabelText(etiket)[0]);
     await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
     expect(u.queryByTestId("kabin-kamerasi-tara")).toBeNull();
-    await act(async () => { fireEvent.press(u.getByText("Fotoğraf Çek")); });
+    await pressCamera(u, "Fotoğraf Çek");
     await waitFor(() => expect(ImagePicker.launchCameraAsync).toHaveBeenCalledTimes(1));
     expect(cagrilar("/settings/kabin-kamerasi")).toHaveLength(0);
   });
@@ -106,7 +106,7 @@ describe.each([
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText(etiket)[0]);
     await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
-    await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
+    await pressCamera(u, "Canlı Kamera");
     await waitFor(() => expect(cagrilar(uc).length).toBeGreaterThan(0), { timeout: 5000 });
     expect(mockFoto).toHaveBeenCalled();
     const c = cagrilar(uc)[0];
