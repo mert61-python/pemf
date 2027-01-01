@@ -45,7 +45,7 @@ input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: n
 input[type="range"] { min-height: 44px; }
 input[type="file"] { width: 100%; min-width: 0; min-height: 44px; font-size: var(--small); color: var(--muted); }
 input[type="file"]::file-selector-button { min-height: 44px; margin-right: 12px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: transparent; font: 600 15px Inter, "Segoe UI", sans-serif; cursor: pointer; }
-summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
+summary { min-height: 44px; padding: 8px 0; display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: "›"; width: 14px; flex: none; color: var(--accent); font-size: 20px; line-height: 1; text-align: center; transition: rotate .15s; }
 details[open] > summary::before { rotate: 90deg; }

@@ -44,7 +44,7 @@ import { StopSquare } from "@/components/ui/StopSquare";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { TextField } from "@/components/ui/TextField";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
-import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfiles";
+import { type HedefModeli, MODUL_GEREKSINIMI, aramaSozu, modelProfili } from "@/components/domain/aiProProfiles";
 import { ModelChoiceCards, type KurulumDurumu } from "@/components/domain/aipro/ModelChoiceCards";
 import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/TargetPicker";
 import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
@@ -1910,6 +1910,7 @@ export function AiProPanel({
           ? t("ai.pro.gecikmeIpucuKabin")
           : t("ai.pro.gecikmeIpucu")
       : "";
+  const kameraSozu = aramaSozu(t, IS_WEB);
   const asamaMetni = !hazirlik
     ? ""
     : detected
@@ -1923,8 +1924,8 @@ export function AiProPanel({
           ? t("ai.pro.asama.konumlandi", { organAdi, guvenYuzde, sinirda: dusukGuven ? t("ai.pro.asama.sinirda") : "" })
           : t("ai.pro.konumlandiYuzdesiz", { ad: organAdi })
       : catDetected
-        ? t("ai.pro.asama.hayvanGorunuyor", { organAdi, gecikmeIpucu })
-        : t("ai.pro.asama.hayvanAraniyor", { gecikmeIpucu });
+        ? t("ai.pro.asama.hayvanGorunuyor", { organAdi, gecikmeIpucu, yap: kameraSozu.don })
+        : t("ai.pro.asama.hayvanAraniyor", { gecikmeIpucu, yap: kameraSozu.ara });
 
   // ── ARAŞTIRMA SUNUMU (kedi hattı yukarıda BİREBİR korunur) ────────────────────────────────
   const modelProf = modelProfili(hedefModeli || "kedi");

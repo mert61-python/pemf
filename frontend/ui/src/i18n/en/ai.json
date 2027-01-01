@@ -841,7 +841,7 @@
     "baslik": "Cabin calibration",
     "birimCm": "cm",
     "devam": {
-      "aciklama": "Only if the \"The camera may have moved\" warning appeared: calibrate again, or if the shift is small (up to ~2 cm) continue without calibrating — positions may be off by ~1–2 cm.",
+      "aciklama": "Only if the \"The camera may have moved\" warning stays: press \"Check markers\", the position is found again from the markers. If the markers cannot be found and the shift is small (up to ~2 cm), continue without calibrating; positions may be off by ~1–2 cm.",
       "baslik": "If the camera moved",
       "dugme": "Continue without calibrating",
       "tamam": "Scene renewed (shift {{px}} px) — the calibration is marked as \"outdated\"."
@@ -1047,7 +1047,7 @@
   "kosul": {
     "etiket": "Analysis conditions",
     "kosullu": "Conditional",
-    "kosulluAciklama": "Conditional (recommended): if the image does not pass the checks, neither the analysis nor the coil drive runs.",
+    "kosulluAciklama": "Conditional (recommended): if the image does not fit at all, no analysis is made; a result that fails the checks is shown with a warning and no coil is driven.",
     "kosulsuz": "Unconditional",
     "kosulsuzUyari": "Unconditional: the checks do not stop the analysis and are shown as warnings; the result is unverified. In AI Pro an unconditional proposal can drive the coils — still not without a position in the cabin."
   },
@@ -1128,6 +1128,8 @@
     "ayna": "Mirror ambiguity: the left / right organ distinction may not be reliable in this frame — a second frame from a different angle is recommended.",
     "ayrinti": "Details — coordinates and technical info",
     "bulunamadiMetin": "The cat / organs could not be clearly made out in this image. Make sure the whole cat is in the frame, the light is good and the image is sharp; try a closer side / top frame.",
+    "bulunduOlasi_one": "Possible place of {{count}} organ (low confidence)",
+    "bulunduOlasi_other": "Possible places of {{count}} organs (low confidence)",
     "bulundu_one": "{{count}} organ found",
     "bulundu_other": "{{count}} organs found",
     "canliIpucu": "Live mode is on — frame the cat and hold it steady. The organ map updates each time a frame analysis finishes (3-model pipeline — depends on the machine's speed); the large image is the last analyzed frame, the live preview is in the corner.",
@@ -1301,6 +1303,8 @@
     "sonuc": {
       "baslikDogrulanmamis_one": "{{count}} well · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
       "baslikDogrulanmamis_other": "{{count}} wells · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
+      "baslikIzgara_one": "{{count}} well · grid not verified, do not rely on the cancer result",
+      "baslikIzgara_other": "{{count}} wells · grid not verified, do not rely on the cancer result",
       "baslikKanserYokDogrulanmamis_one": "{{count}} well · no cancer finding (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} wells · no cancer finding (no control well — unverified)",
       "baslikKontrolYanlis_one": "{{count}} well · a control well came out wrong, do not use this result",
@@ -1309,9 +1313,10 @@
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "hepsiSaglikli_one": "{{count}} well, healthy",
       "hepsiSaglikli_other": "{{count}} wells, all healthy",
+      "izgaraMetin": "The well names and the cancer / healthy result may have been read from the wrong place. Take the photo again: straight on, close up and in good light.",
       "kanserSiniflandi_one": "Cancer was classified in {{count}} well. The 3D positions of the wells are in the details.",
       "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. The 3D positions of the wells are in the details.",
-      "kanserYok": "No cancer finding was classified in the wells.",
+      "kanserYok": "No well was classified as cancer.",
       "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",
@@ -1328,9 +1333,13 @@
       "seans": "Session"
     },
     "asama": {
+      "araKabin": "place the patient inside the green rings",
+      "araTelefon": "point the camera at the patient",
       "dogrulaniyor": "{{organAdi}} seen — verifying ({{ardisik}}/{{onay}}) · waiting for the second measurement…",
-      "hayvanAraniyor": "Looking for the animal… point the camera at the patient{{gecikmeIpucu}}",
-      "hayvanGorunuyor": "The animal is visible, looking for {{organAdi}}… (turn the camera slightly){{gecikmeIpucu}}",
+      "donKabin": "change the patient's posture slightly",
+      "donTelefon": "turn the camera slightly",
+      "hayvanAraniyor": "Looking for the animal… {{yap}}{{gecikmeIpucu}}",
+      "hayvanGorunuyor": "The animal is visible, looking for {{organAdi}}… ({{yap}}){{gecikmeIpucu}}",
       "konumlandi": "{{organAdi}} located — confidence {{guvenYuzde}}%{{sinirda}} · calculating the recommendation…",
       "sinirda": " · borderline"
     },
