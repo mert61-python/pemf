@@ -138,8 +138,8 @@ export function SelectBar({
  * Seçime BAKMADAN hepsini silen düğme. Seçim çubuğundayken adı da yeri de "seçtiklerimin tümü" gibi okunuyordu; listenin altında durur ve
  * neyi sileceği solunda yazar. Geri alınamaz onay sorusu çağırandadır.
  */
-export function DeleteAllRow({ hint, label, accessibilityLabel, onPress, testID }: {
-  hint: string; label: string; accessibilityLabel?: string; onPress: () => void; testID: string;
+export function DeleteAllRow({ hint, label, accessibilityLabel, onPress, loading, testID }: {
+  hint: string; label: string; accessibilityLabel?: string; onPress: () => void; loading?: boolean; testID: string;
 }) {
   const s = useDesignStyles(createStyles);
   return (
@@ -151,6 +151,7 @@ export function DeleteAllRow({ hint, label, accessibilityLabel, onPress, testID 
         icon={<Trash2 />}
         variant="dangerOutline"
         onPress={onPress}
+        loading={loading}
         locked={useLock()({ permission: "record.delete" })}
         testID={testID}
       />

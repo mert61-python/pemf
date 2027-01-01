@@ -243,14 +243,14 @@
   },
   "silArastirma": {
     "baslik": "Delete sample",
-    "govde": "The sample record of {{ad}} will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.",
+    "govde": "The sample record of {{ad}} will be PERMANENTLY deleted. This cannot be undone. Its sessions and analyses are not deleted; they stay in History.",
     "kismenSilindi": "{{n}}/{{toplam}} samples deleted.",
     "seciliBaslik": "Delete Selected Samples",
     "silindi": "Sample deleted.",
     "silindiSayi_one": "{{count}} sample deleted.",
     "silindiSayi_other": "{{count}} samples deleted.",
     "silinemedi": "The sample could not be deleted.",
-    "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.{{not}}",
+    "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone. Its sessions and analyses are not deleted; they stay in History.{{not}}",
     "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.{{not}}"
   },
   "silSahip": {
