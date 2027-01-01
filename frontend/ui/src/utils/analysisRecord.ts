@@ -134,9 +134,9 @@ export function ownerSentence(r: RecordedResult): string {
 /** Hayvan sahibinin satırı ve ayrıntı başlığı: sonuç, yoksa modülün adı. */
 export const ownerResult = (r: RecordedResult): string => ownerSentence(r) || recordModule(r, true);
 
-/** YENİ-B8: araştırma sonucu sonuç ekranının başlığıyla; başlığı kurulamayan (eski) kayıtta ve öteki modüllerde kayıttaki özet. */
 /** Organ kaydının özeti veride "10 organ lokalize" durur; ekranda sonuç sayfasının sözüyle yazar. */
 const ORGANS_IN_SUMMARY = /^(\d+) organ lokalize$/;
+/** YENİ-B8: araştırma sonucu sonuç ekranının başlığıyla; başlığı kurulamayan (eski) kayıtta ve öteki modüllerde kayıttaki özet. */
 function expertSummary(r: RecordedResult): string {
   const organs = ORGANS_IN_SUMMARY.exec(r.result_summary ?? "")?.[1];
   const text = kayitBasligi(r.module_id, r.result_detail) || (organs ? i18n.t("ai.organ.bulundu", { count: Number(organs) }) : aiOzetGosterimi(r.result_summary));

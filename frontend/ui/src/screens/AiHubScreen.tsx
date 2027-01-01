@@ -2207,9 +2207,6 @@ function useCanliJetonEtkin(canli: boolean): boolean {
 
 /** AI geçmişi kaydına (`ai_analyses.module`) giden modül adı — VERİ: dilden bağımsız TR kalır (EN ekranda da aynı kayıt). `title` ÇEVRİLMİŞ gösterim
  *  metnidir, kayda GİTMEZ; geçmişte gösterimde değer → anahtar eşlemesi 06c / 07b'de. Kapı: `aiHubScreen.I18N.P1` (EN iken giden kayıt TR ile BAYT BAYT aynı). */
-/** UX-017 (B6, G5b-4a): retikülosit oranı için en az sayılan hücre (eritrosit + retikülosit) — altında oran / yorum verilmez.
- *  100 = önerilen değer ([SAHİBE] raporda; klinik pratikte retikülosit sayımı 1000 eritrosit üzerinden yapılır). */
-
 const MODUL_KAYIT_ADI: Record<string, string> = {
   "/vision/landmark": "Yüz Ağrısı Skoru (FGS)",
   "/vision/segmentation": "Kedi Segmentasyonu",
