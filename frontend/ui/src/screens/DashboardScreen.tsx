@@ -192,8 +192,7 @@ export function DashboardScreen() {
   const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), kart: snapshot.stm, veriGeldi: haveRealData };
   // BG80 · TG 9: kart takılı değilken yeşil "CANLI" ve öne çıkan "Yeni seans" yok (karar her çizimde canlı durumdan — kart takılınca döner).
   const kartYok = cihazYok(cihazDurumu);
-  // Okunmamış hata cihazın satırını kırmızıya çevirmez ("⚠ Cihaz hazır" çelişkiydi): hatanın kendisi katın dışında, kendi simgesiyle durur.
-  const ozet = cihazOzeti(t, {
+  const ozetHam = cihazOzeti(t, {
     ...cihazDurumu,
     eslesmemis: eslesmemis === true,
     bagli: connectedCount,
@@ -206,6 +205,9 @@ export function DashboardScreen() {
         ? t("ana.cihaz.kilitli") // bant başlığını ("ACİL DURDUR KİLİTLİ …") YİNELEMEZ — durum + eylem
         : null,
   });
+  // Okunmamış hata varken satır kırmızıdır; "⚠ Cihaz hazır" çelişkiydi → hazır yerine uyarının olduğunu söyler (uyarı katın dışında yazar).
+  const ozet = !hataBildirimi ? ozetHam
+    : { ton: "tehlike" as const, metin: ozetHam.ton === "iyi" ? t("ana.cihaz.uyariVar", { bagli: connectedCount, toplam: coilTotal }) : ozetHam.metin };
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
   // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
