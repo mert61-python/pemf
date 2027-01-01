@@ -23,6 +23,12 @@ jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBacke
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
+/** Gerçek sekme şeridi çizilir; verilen sekmeler de okunur. */
+const mockTabs = jest.fn();
+jest.mock("@/components/ui/Tabs", () => {
+  const real = jest.requireActual("@/components/ui/Tabs");
+  return { ...real, Tabs: (p: { items: { key: string; label: string; shortLabel?: string }[] }) => { mockTabs(p.items); return real.Tabs(p); } };
+});
 
 import React, { act } from "react";
 import { LISTE_YENILEME_MS } from "@/components/domain/PairedDevicesCard";
@@ -175,4 +181,8 @@ it("bilgisayarda sekmenin adı «Servis»: dört sekme tek satıra sığsın; ki
   bilgisayarPenceresi();
   await open();
   expect(document.querySelector('[data-testid="ayar-bolum-servis"]')!.textContent).toBe("Servis");
+  // Göz R1: kaydırma çubuğu çıkınca yer daralıyor, son sekme alta düşüyordu. Sığmayınca en uzun ad kısalır, ötekiler değişmez.
+  type Tab = { key: string; label: string; shortLabel?: string };
+  const tabs = (mockTabs.mock.calls.map(([items]) => items) as Tab[][]).filter((items) => items.some((x) => x.key === "servis")).at(-1)!;
+  expect(tabs.filter((x) => x.shortLabel).map((x) => [x.key, x.label, x.shortLabel])).toEqual([["yedek", "Yedek ve veri saklama", "Yedek"]]);
 });
