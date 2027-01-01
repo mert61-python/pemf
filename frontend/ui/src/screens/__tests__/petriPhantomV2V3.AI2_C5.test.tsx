@@ -154,7 +154,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
     mockYanit = PETRI_V2;
     const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
-    expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();
+    expect(u.queryByLabelText(/tespit güveni|\(conf\)/i)).toBeNull();
     expect(u.queryByLabelText("Denetim: güven ≥")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
     expect(u.getByLabelText("Küçültme (uzun kenar, px)")).toBeTruthy();

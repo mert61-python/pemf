@@ -717,7 +717,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("Kuyu yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.")).toBeTruthy();
     expect(u.getByText("Kuyu skoru eşiği")).toBeTruthy();
     expect(u.getByLabelText("Kuyu skoru eşiği").props.placeholder).toBe("varsayılan 0,6");
-    expect(u.queryByText("Tespit güveni (conf)")).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
+    expect(u.queryByText(/tespit güveni|\(conf\)/i)).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
     expect(u.queryByText("Petri çapı (cm)")).toBeNull();
   });
 
@@ -748,7 +748,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("The plate geometry determines where the wells are. A field you leave empty stays at its default.")).toBeTruthy();
     expect(u.getByText("Well score threshold")).toBeTruthy();
     expect(u.getByLabelText("Well score threshold").props.placeholder).toBe("default 0.6");
-    expect(u.queryByText("Detection confidence (conf)")).toBeNull();
+    expect(u.queryByText(/detection confidence|\(conf\)/i)).toBeNull();
   });
 
   it("ayar doğrulama bildirimleri iki dilde (sayı değil / aralık dışı); alan etiketi tablodan çevrilir", async () => {

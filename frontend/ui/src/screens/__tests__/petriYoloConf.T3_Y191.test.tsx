@@ -115,6 +115,6 @@ it("KRİTİK (T3 · Y193): 'Tespit güveni' alanı arayüzde YOK (plaka kipinde 
   await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
   await waitFor(() => u.getByLabelText("Kuyu skoru eşiği"));
-  expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();
+  expect(u.queryByLabelText(/tespit güveni|\(conf\)/i)).toBeNull();
   expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
 });
