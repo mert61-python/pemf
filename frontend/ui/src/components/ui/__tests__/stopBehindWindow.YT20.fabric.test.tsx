@@ -144,6 +144,17 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     find.mockRestore();
   });
 
+  it("KARŞIT: arkadaki sayfa okunamazsa hata fırlatılmaz, basılmaz; nedeni günlüğe düşer", async () => {
+    const s = await screen();
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const find = jest.spyOn(fabric, "findNodeAtPoint").mockImplementation(() => { throw new Error("yok"); });
+    s.tap("acil", "perde");
+    find.mockRestore();
+    expect(s.calls).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("pencerenin arkasındaki öğe okunamadı"), expect.any(Error));
+    warn.mockRestore();
+  });
+
   it("KARŞIT: dolu zeminli pencerede (tam ekran görüntü) arkadaki düğme görünmez, basılmaz", async () => {
     const s = await screen({ modal: "white" });
     s.tap("acil", "perde");

@@ -138,7 +138,8 @@ const IZINLI_DURDURMA: Record<string, string[]> = {
   "services/emergencyStop.ts": ["/hardware/command", "/hardware/emergency_stop", "/hardware/emergency_stop?source=exit", "/session/stop"],
   "services/exitStop.ts": ["/session/stop"], // BG91: çıkışta önce olağan durdurma
   "hooks/useSessionControl.ts": ["/session/stop"],
-  "screens/ControlScreen.tsx": ["/coil/${coilId}/control", "/coil/batch"],
+  // GB-8: «Uygula»da 0 Hz yazılan çalışan bobin, öteki değerlerin sorusu beklenmeden durdurulur (ikinci `/coil/batch`, start:false)
+  "screens/ControlScreen.tsx": ["/coil/${coilId}/control", "/coil/batch", "/coil/batch"],
   // D3I çapraz (C2): bobin paneli Durdur + D1.82 STOP yinelemesi · AI Pro açık Durdur + panel kapanış durdurması
   "components/domain/CoilParameterPanel.tsx": ["/coil/${coilId}/control", "/coil/${coilId}/control"],
   "components/domain/AiProPanel.tsx": ["/ai/pro/stop", "/ai/pro/stop"],
