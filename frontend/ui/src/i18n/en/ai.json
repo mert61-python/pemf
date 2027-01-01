@@ -722,14 +722,14 @@
       "eslesmeYok": "No clear match found",
       "eslesmeYokMetin": "No high-probability disease matched your selected signs. You can try again by adding different or more signs; if the signs continue, you can consult a veterinarian.",
       "eslesmeYokMetinAcil": "No high-probability disease matched your selected signs. This does not show that the breathing difficulty is unimportant — an examination by a veterinarian is needed.",
-      "sinirliBelirti": "Estimate limited to the {{n}} selected signs — adding more signs makes the result clearer.",
+      "sinirliBelirti": "Estimate limited to the {{n}} selected signs — add any other sign you have seen.",
       "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
       "uyumluAcil": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — an examination by a veterinarian is needed.",
       "uzmanAdi": "({{disease}}) · {{olasilik}}",
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
     "teshisiBaslat": "Evaluate signs",
-    "varsayilanVital": "For the values you did not enter, the average of a healthy cat was used: {{liste}}. Entering your own measurements makes the result more accurate."
+    "varsayilanVital": "For the values you did not enter, these were used: {{liste}}. Entering your own measurements makes the result more accurate."
   },
   "hata": {
     "analizHatasi": "An error occurred during the analysis.",
@@ -1203,6 +1203,7 @@
       "g3": "Grade 3",
       "g4": "Grade 4 (most advanced)"
     },
+    "guvenDusuk": "Low confidence: the model is not sure of this grade. Look at the other grades below too.",
     "guvenNotu": "“Confidence” is the probability that the model assigns the image to that grade.",
     "ipucuBaslik": "Tissue image tips",
     "ipucuDerece": "Grade 0 = mildest, Grade 4 = most advanced grade",
@@ -1971,6 +1972,7 @@
   },
   "sonucOzeti": {
     "agriYokDogrulanmadi": "FGS {{s}}/10 (no pain signs seen, face not verified)",
+    "guvenDusuk": "{{sonuc}} · low confidence",
     "yuzBulunamadi": "Cat face not found"
   },
   "sonucTablo": {
@@ -1997,7 +1999,7 @@
   },
   "termal": {
     "anormallik": "Temperature difference found",
-    "anormallikMetin": "This may be inflammation; examine the area.",
+    "anormallikMetin": "This may be inflammation; examine the animal. This result does not show the area; with “Generate heat map” selected, the places the model looked at are marked on the image.",
     "anormallikYok": "No notable temperature difference",
     "anormallikYokMetin": "No notable anomaly was seen in the thermal distribution.",
     "guvenDusuk": "low",

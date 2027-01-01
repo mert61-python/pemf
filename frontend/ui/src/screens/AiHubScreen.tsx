@@ -98,6 +98,7 @@ import { ownerSentence, recordPain } from "@/utils/analysisRecord";
 import { catSoundAdvice } from "@/utils/catSound";
 import { cleanDetail, degerAdi, trValue, yuzdeMetni } from "@/utils/aiDetail";
 import { ckdBasligi, ctDusukGuvenli, ctOzeti, dereceAdi, fantomBasligi, kanserMi, kapanmaBasligi, petriOzeti, rnaOzeti } from "@/utils/resultHeadline";
+import { cellCount, gradeUncertain, organsUncertain, RETIKULOSIT_ASGARI_HUCRE } from "@/utils/resultTrust";
 import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
@@ -2208,7 +2209,6 @@ function useCanliJetonEtkin(canli: boolean): boolean {
  *  metnidir, kayda GİTMEZ; geçmişte gösterimde değer → anahtar eşlemesi 06c / 07b'de. Kapı: `aiHubScreen.I18N.P1` (EN iken giden kayıt TR ile BAYT BAYT aynı). */
 /** UX-017 (B6, G5b-4a): retikülosit oranı için en az sayılan hücre (eritrosit + retikülosit) — altında oran / yorum verilmez.
  *  100 = önerilen değer ([SAHİBE] raporda; klinik pratikte retikülosit sayımı 1000 eritrosit üzerinden yapılır). */
-const RETIKULOSIT_ASGARI_HUCRE = 100;
 
 const MODUL_KAYIT_ADI: Record<string, string> = {
   "/vision/landmark": "Yüz Ağrısı Skoru (FGS)",
@@ -2758,7 +2758,7 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
   // ── Retikülosit ──
   const sayi = (k: string) => Number(result.counts?.[k] || 0);
   const ret = sayi("punctate reticulocyte") + sayi("aggregate reticulocyte");
-  const toplam = sayi("erythrocyte") + ret;
+  const toplam = cellCount(result.counts);
   const az = toplam < RETIKULOSIT_ASGARI_HUCRE; // UX-017 (B6, G5b-4a): az hücrede oran ve yorum VERİLMEZ — 4 hücreden "~%50 rejeneratif yanıt" diyordu
   const oran = (ret / toplam) * 100;
   const hucreAdi: Record<string, string> = { erythrocyte: t("ai.retikulosit.eritrosit"), "punctate reticulocyte": t("ai.retikulosit.noktali"), "aggregate reticulocyte": t("ai.retikulosit.agrege") };
@@ -4417,6 +4417,7 @@ function PatolojiSonucu({ result }: { result: AiResult }) {
   return (
     <SonucPaneli sonuc={result} headline={dereceAdi(derece)} note={t("ai.patoloji.guvenNotu")}>
       <Text style={styles.ikincil}>{t("ai.patoloji.tahmin", { yuzde: yuzdeMetni(result.top_1_prob || 0) })}</Text>
+      {gradeUncertain(result.top_1_prob || 0) ? <Notice tone="warn" text={t("ai.patoloji.guvenDusuk")} testID="patoloji-guven-dusuk" /> : null}
       <ProbabilityBars
         testID="patoloji-dereceler"
         items={[...(result.top_k || [])].sort((a, b) => a.class.localeCompare(b.class)).map((k) => ({ key: k.class, label: dereceAdi(k.class), value: k.prob || 0, text: yuzdeMetni(k.prob || 0), strong: k.class === derece }))}
@@ -5028,7 +5029,7 @@ function OrganSonucu({ result, organlar, numarali }: { result: AiResult; organla
   const guven = (o: AiOrgan) => Math.max(0, Math.min(1, o.reliability || 0));
   // UX-018 (B6, G5b-4a): "güvenilir şekilde konumlandı" EN DÜŞÜK organ güveniyle (≥ %60) — en iyisiyle sentetik görüntüye de
   // "güvenilir" deniyordu; tek bir organ %30'daysa bütün konumlama güvenilir değildir.
-  const guclu = Math.round(guven(organlar[organlar.length - 1]) * 100) >= 60;
+  const guclu = !organsUncertain(organlar);
   const numara = (i: number) => (numarali ? String(i + 1) : undefined);
   return (
     <SonucPaneli

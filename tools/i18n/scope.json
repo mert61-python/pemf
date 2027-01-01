@@ -8430,6 +8430,32 @@
    "birlesikIstisna": [],
    "not": "GK6 YENİ-B8: araştırma sonuç başlıkları (AiHubScreen'den taşındı)"
   },
+  "frontend/ui/src/utils/resultTrust.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "punctate reticulocyte",
+     "gerekce": "retikülosit modelinin sınıf adı (kod değeri; ekranda ai.retikulosit.* yazılır)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "aggregate reticulocyte",
+     "gerekce": "retikülosit modelinin sınıf adı (kod değeri; ekranda ai.retikulosit.* yazılır)",
+     "turler": [
+      "dizi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/diseaseHint.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",

@@ -106,12 +106,12 @@ describe("DA-14 — kayıtlı yaş ve kilo formda hazır", () => {
 describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
   beforeEach(() => { mockPost.mockResolvedValue({ status: "success", results: [{ disease: "gastroenteritis", probability: 0.8 }] }); });
   afterEach(() => { mockPost.mockResolvedValue({ status: "error" }); });
-  const not = (u: ReturnType<typeof ac>) => u.queryByText(/sağlıklı bir kedinin ortalaması/)?.props.children;
+  const not = (u: ReturnType<typeof ac>) => u.queryByText(/değerler yerine şunlar kullanıldı/)?.props.children;
 
   it("KRİTİK: kilo kayıttan geldiyse 'kilo ~4 kg' denmez", async () => {
     const u = ac({ id: "o1", name: "Minnoş", age: "7", weight: "4.8" });
     await degerlendir(u);
-    expect(not(u)).toContain("Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.");
+    expect(not(u)).toContain("Yazmadığınız değerler yerine şunlar kullanıldı: nabız ~140, ateş ~38,5 °C. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.");
   });
 
   it("yalnız kilo eksikse yalnız kilo", async () => {

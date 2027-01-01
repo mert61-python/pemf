@@ -103,14 +103,14 @@ it("söküldükten sonra gelen geçmiş istatistiği durum yazmaz (hata yok)", a
   }
 });
 
-it("geçmiş istatistiği alanları göndermezse sayılar 0, tamamlanma oranı '—', ortalama 0 dk", async () => {
+it("geçmiş istatistiği alanları göndermezse sayılar 0, tamamlanma oranı ve ortalama '—' (2.4.5 göz T3-17)", async () => {
   mockApiGet.mockImplementation(async (yol: string) => (yol === "/history/statistics" ? {} : null));
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
   await act(async () => {});
   expect(u.getByLabelText(`${T("hasta.sozluk.klinikEkran.raporToplam")}: 0`)).toBeTruthy();
   expect(u.getByLabelText(`${T("ana.kpi.tamamlanmaOrani")}: —`)).toBeTruthy();
-  expect(u.getByLabelText(`${T("ana.kpi.ortSure")}: 0 dk`)).toBeTruthy();
+  expect(u.getByLabelText(`${T("ana.kpi.ortSure")}: —`)).toBeTruthy();
 });
 
 it("7 gün: tarihsiz '—', kısa dizge aynen, tiresiz uzun dizge 5. karakterden; sayısız adet 0 · mod sayısı sayısızsa 0", async () => {
