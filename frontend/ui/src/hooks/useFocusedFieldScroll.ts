@@ -10,8 +10,14 @@
  * değişmezse yedek zamanlayıcı yapar. Android kutunun kendisini görünür alana alır ama çerçevesi ve altındaki uyarı kesik kalıyordu → pay.
  * Web'de klavye olayı yoktur: hiçbir şey bağlanmaz.
  */
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Keyboard, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, Platform, type ScrollView, TextInput } from "react-native";
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
+import { Keyboard, type LayoutChangeEvent, Platform, type ScrollView, TextInput } from "react-native";
+
+/** Kaydırma alanına verilir; kendi dinleyicisi olan alan ikisini de çağırır. Web'de boştur. */
+export interface FieldScrollEvents {
+  onLayout?: (e: LayoutChangeEvent) => void;
+  onFocus?: () => void;
+}
 
 /** Kutunun üstünde etiketi, altında çerçevesi için kalan yer. */
 export const LABEL_ROOM = 32;
@@ -28,10 +34,10 @@ export function scrollDelta(top: number, height: number, view: number): number {
   return top < LABEL_ROOM ? Math.max(top - LABEL_ROOM, below) : 0;
 }
 
-/** `covered`: kaydırma alanının altında üstünü örten yüzen çubuğun (ACİL DURDUR) yüksekliği; kutu onun da üstünde kalır. */
-export function useFocusedFieldScroll(active: boolean, covered = 0) {
-  const ref = useRef<ScrollView>(null);
-  const offset = useRef(0);
+/** `covered`: kaydırma alanının altında üstünü örten yüzen çubuğun (ACİL DURDUR) yüksekliği; kutu onun da üstünde kalır. `area`: alanın başvurusu çağırandaysa. */
+export function useFocusedFieldScroll(active: boolean, covered = 0, area?: RefObject<ScrollView | null>) {
+  const own = useRef<ScrollView>(null);
+  const ref = area ?? own;
   const waiting = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const coveredRef = useRef(covered);
@@ -39,14 +45,14 @@ export function useFocusedFieldScroll(active: boolean, covered = 0) {
   const reveal = useCallback(() => {
     const field = TextInput.State.currentlyFocusedInput();
     const view = ref.current?.getNativeScrollRef();
-    if (!field || !view) return;
-    view.measureInWindow((_vx, viewY, _vw, viewHeight) => {
-      field.measureInWindow((_x, y, _w, height) => {
-        const delta = scrollDelta(y - viewY, height, viewHeight - coveredRef.current);
-        if (Math.abs(delta) >= 1) ref.current?.scrollTo({ y: Math.max(0, offset.current + delta), animated: true });
-      });
-    });
-  }, []);
+    const content = ref.current?.getInnerViewRef();
+    if (!field || !view || !content) return;
+    // Kaydırma yeri ölçülür, olaydan izlenmez: Android kısılan SON kaydırma olayını göndermez (INC-G1-4), izlenen yer bayat kalırdı.
+    view.measureInWindow((_vx, viewY, _vw, viewHeight) => content.measureInWindow((_cx, contentY) => field.measureInWindow((_x, y, _w, height) => {
+      const delta = scrollDelta(y - viewY, height, viewHeight - coveredRef.current);
+      if (Math.abs(delta) >= 1) ref.current?.scrollTo({ y: Math.max(0, viewY - contentY + delta), animated: true });
+    })));
+  }, [ref]);
   const settle = useCallback(() => {
     if (!waiting.current) return;
     waiting.current = false;
@@ -76,10 +82,8 @@ export function useFocusedFieldScroll(active: boolean, covered = 0) {
     if (Platform.OS !== "web" && Keyboard.isVisible()) wait(NEXT_FIELD_MS);
   }, [covered, wait]);
 
-  const events = useMemo(() => (Platform.OS === "web" ? {} : {
+  const events = useMemo((): FieldScrollEvents => (Platform.OS === "web" ? {} : {
     onLayout: (_e: LayoutChangeEvent) => settle(),
-    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { offset.current = e.nativeEvent.contentOffset.y; },
-    scrollEventThrottle: 16,
     onFocus: () => { if (Keyboard.isVisible()) wait(NEXT_FIELD_MS); },
   }), [settle, wait]);
   return { ref, events };

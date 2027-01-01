@@ -86,8 +86,8 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
 import React from "react";
-import { StyleSheet, Text } from "react-native";
-import { render, within } from "@testing-library/react-native";
+import { Keyboard, ScrollView, StyleSheet, Text } from "react-native";
+import { act, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
 const setup = () =>
@@ -143,6 +143,26 @@ describe("HASTA GÜVENLİĞİ — klavye açıkken ACİL DURDUR", () => {
     const u = setup();
     expect(u.queryByTestId("kabuk-alt-menu")).toBeNull(); // alt bar unmount
     expect(sonGes().bottomOffset).toBe(320); // düğme GİZLENMEDİ, klavyenin üstünde
+  });
+
+  it("KRİTİK (GE-5): yan çevrik telefonda da klavyenin üstünde; yüzen klavyenin eksi yüksekliği düğmeyi aşağı indirmez", () => {
+    mockKabuk = "rail";
+    mockKlavye = { acik: true, yukseklik: 210 };
+    setup().unmount();
+    expect(sonGes().bottomOffset).toBe(210);
+    mockKabuk = "bottom";
+    mockKlavye = { acik: true, yukseklik: -48 };
+    setup();
+    expect(sonGes().bottomOffset).toBe(0);
+  });
+
+  it("sayfada yazılan kutu: kaydırma alanı odak ve yerleşim haberini alır (T25, hasta formu)", () => {
+    const u = setup();
+    const area = u.UNSAFE_getAllByType(ScrollView).find((n) => n.props.keyboardShouldPersistTaps === "handled" && n.props.onMomentumScrollEnd)!;
+    const visible = jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+    act(() => { area.props.onFocus(); });
+    expect(visible).toHaveBeenCalled();
+    visible.mockRestore();
   });
 
   it("klavye kapalıyken düğme alt barın üstünde durur (ofset > 0)", () => {

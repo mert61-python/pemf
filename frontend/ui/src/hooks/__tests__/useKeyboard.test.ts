@@ -1,16 +1,15 @@
 // Author: mertaygn, cglrgrkn
 /**
- * useKeyboard + KAV davranış sabitleri  [S4 adım 1, 2026-09-04 responsive denetimi]
+ * useKeyboard + klavye için tek yer açma yolu  [S4 adım 1, 2026-09-04 responsive denetimi]
  * ================================================================================
  * ÖLÇÜLEN DURUM: `KeyboardAvoidingView` uygulamada YALNIZ AuthScreen'de vardı ve orada da
  * `Platform.OS === "ios" ? "padding" : undefined` diyordu. Android 11+ (API 30) edge-to-edge
  * pencerede aktivite klavyeyle DARALMAZ (gradle.properties edgeToEdgeEnabled=true; manifest
  * adjustResize tek başına yetmez) → Android'de hiçbir kaçınma olmuyordu.
  *
- * TEK KURAL: kenardan kenara çizimde hiçbir pencere klavyeyle daralmaz → iOS ve Android'in BÜTÜN sürümlerinde 'padding' (GE-2: React Native kenardan
- * kenarayı sürüm ayırmadan uygular). 2.4.5'e dek Modal için Android'de kapalı ayrı bir sabit vardı; S23 Ultra'da PIN kutusu klavyenin altında kaldı (GE-K1).
+ * TEK KURAL (2.4.5 GE-K1, GE-2): kenardan kenara çizimde hiçbir pencere klavyeyle daralmaz; yeri `KeyboardRoom` açar, bütün sürümlerde aynı.
  *
- * ⚠️ MUTASYON: sabit Android'de kapanırsa 2. vaka; web dalı (abone olmama) kaldırılırsa web vakası KIRILIR.
+ * ⚠️ MUTASYON: bir yüzey `KeyboardAvoidingView`'a dönerse ilk vaka; web dalı (abone olmama) kaldırılırsa web vakası KIRILIR.
  */
 type Dinleyici = (e?: { endCoordinates?: { height?: number } }) => void;
 
@@ -75,23 +74,20 @@ afterEach(() => {
   jest.dontMock("react-native");
 });
 
-describe("KAV davranış sabitleri", () => {
-  it("iOS: 'padding'", () => {
-    const { mod } = yukle("ios");
-    expect(mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
-  });
-
-  it.each([24, 29, 30, 36])("KRİTİK (GE-2): Android API %i → 'padding'; ACİL DURDUR'un payı da sürüm ayırmaz, ikisi çelişmez", (api) => {
-    expect(yukle("android", api).mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
-  });
-
-  it("KRİTİK (GE-K1): pencereler için ayrı, Android'de kapalı bir sabit YOK — Modal da klavyeyle daralmaz", () => {
-    expect(Object.keys(yukle("android", 36).mod).filter((k) => k.startsWith("KAV"))).toEqual(["KAV_BEHAVIOR_PENCERE"]);
-  });
-
-  it("web: undefined", () => {
-    const { mod } = yukle("web");
-    expect(mod.KAV_BEHAVIOR_PENCERE).toBeUndefined();
+describe("klavye için tek yer açma yolu", () => {
+  // `KeyboardAvoidingView` sonraki haberi bekler ve ACİL DURDUR'un payından ayrı hesap yapar; Modal içinde kapalı unutulunca PIN kutusu klavyenin
+  // altında kalmıştı (GE-K1). Sürüm ayıran kural da yok (GE-2): kenardan kenara çizim bütün Android'lerde açık.
+  it("KRİTİK: kaynakta KeyboardAvoidingView ve sürüm ayıran klavye kuralı yok; yeri KeyboardRoom açar", () => {
+    const fs = jest.requireActual("fs") as typeof import("fs");
+    const path = jest.requireActual("path") as typeof import("path");
+    const src = path.resolve(__dirname, "../..");
+    const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? (e.name === "__tests__" ? [] : walk(path.join(dir, e.name))) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
+    const all = walk(src).map((f) => [path.basename(f), fs.readFileSync(f, "utf8")] as const);
+    const using = (re: RegExp) => all.filter(([, text]) => re.test(text)).map(([name]) => name).sort();
+    expect(using(/<KeyboardAvoidingView|import \{[^}]*\bKeyboardAvoidingView\b/)).toEqual([]);
+    expect(using(/<KeyboardRoom\b/)).toEqual(["AppShell.tsx", "AuthScreen.tsx", "DevicePairingGuide.tsx", "ScrollableModalCard.tsx"]);
+    expect(all.find(([name]) => name === "useKeyboard.ts")![1]).not.toMatch(/Platform\.Version/);
   });
 });
 

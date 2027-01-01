@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DA-37 (INC-A-70, PLT-6) — telefonda tanıtım bandı kabuğu aşağı iter; `KeyboardAvoidingView` yerini ebeveynine göre bilir → bant kadar az
- * yükselir, yazılan kutu klavyenin altında kalırdı. Kabuk bandın yüksekliğini klavye payı olarak verir.
+ * DA-37 (INC-A-70, PLT-6) — telefonda tanıtım bandı kabuğu aşağı iter; eskiden kabuk bant kadar az yükseliyor, yazılan kutu klavyenin altında
+ * kalıyordu. Pay artık pencerenin altından ölçülür (`KeyboardRoom`): bant ne olursa olsun klavyenin yüksekliği kadardır.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -33,24 +33,31 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" }, logout: jest.fn() }) }));
 
 import React from "react";
-import { KeyboardAvoidingView, Text } from "react-native";
+import { Keyboard, StyleSheet, Text } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { TopBandHeightContext } from "@/tutorial/topBandHeight";
 
-const Agac = ({ bant }: { bant?: number }) => {
-  const kabuk = <AppShell activeRoute="patients" onRouteChange={jest.fn()}><Text>icerik</Text></AppShell>;
-  return bant === undefined ? kabuk : <TopBandHeightContext.Provider value={bant}>{kabuk}</TopBandHeightContext.Provider>;
-};
+const Agac = ({ bant }: { bant: number }) => (
+  <TopBandHeightContext.Provider value={bant}>
+    <AppShell activeRoute="patients" onRouteChange={jest.fn()}><Text>icerik</Text></AppShell>
+  </TopBandHeightContext.Provider>
+);
 
-it("KRİTİK SIRA: klavye payı = tanıtım bandı; band değişince yenilenir, tanıtım yokken 0", async () => {
-  const pay = (u: ReturnType<typeof render>) => u.UNSAFE_getAllByType(KeyboardAvoidingView).map((k) => k.props.keyboardVerticalOffset);
-  const yalin = render(<Agac />);
-  await act(async () => {});
-  expect(pay(yalin)).toEqual([0]);
-  yalin.unmount();
+it("KRİTİK SIRA: klavye payı tanıtım bandından bağımsız; klavye kapalıyken ve kapanınca 0", async () => {
+  const listeners: Record<string, ((e?: object) => void)[]> = {};
+  jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, f: () => void) => {
+    (listeners[name] ||= []).push(f);
+    return { remove: jest.fn() };
+  }) as never);
   const u = render(<Agac bant={0} />);
   await act(async () => {});
+  const room = () => StyleSheet.flatten(u.getByTestId("kabuk-alan").props.style).paddingBottom ?? 0;
+  expect(room()).toBe(0);
+  act(() => listeners.keyboardWillShow.forEach((f) => f({ endCoordinates: { height: 336 } })));
+  expect(room()).toBe(336);
   u.rerender(<Agac bant={230} />);
-  expect(pay(u)).toEqual([230]);
+  expect(room()).toBe(336);
+  act(() => listeners.keyboardWillHide.forEach((f) => f()));
+  expect(room()).toBe(0);
 });
