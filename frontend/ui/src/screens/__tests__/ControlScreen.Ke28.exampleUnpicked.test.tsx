@@ -115,7 +115,7 @@ describe("K-e28 — başlatma kapısı profil sözlüğüyle", () => {
     await bas(u, T("kontrol.sekme.manuel"));
     await bas(u, T("kontrol.ekran.topluBaslat"));
     expect(mockAlert.mock.calls).toEqual([
-      ["Örnek seçilmedi", "Seansı başlatmadan önce yukarıdan örnek seçin. Seans, geçmişe örnek bilgisiyle birlikte kaydedilir."],
+      ["Örnek seçilmedi", "Deneyi başlatmadan önce yukarıdan örnek seçin. Deney, geçmişe örnek bilgisiyle birlikte kaydedilir."],
     ]);
     expect(mockStart).not.toHaveBeenCalled();
   });

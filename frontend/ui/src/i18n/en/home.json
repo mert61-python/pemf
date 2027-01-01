@@ -42,7 +42,7 @@
     "adim2": "Place the patient in the cabin",
     "adim2Arastirma": "Place the sample in the cabin",
     "adim3": "Review the values on the Session screen and start the session",
-    "adim3Arastirma": "Start the experiment on the Experiment (AI Pro) screen",
+    "adim3Arastirma": "Start the experiment on the Experiment screen",
     "baslat": "Go to the Session screen",
     "baslatArastirma": "Go to the Experiment screen",
     "baslik": "Welcome — your first session in 3 steps",
@@ -112,7 +112,7 @@
     "tumu": "All"
   },
   "yeniDeney": {
-    "aciklama": "Place the sample in the cabin; the Experiment (AI Pro) screen prepares it and you review and confirm the values before anything runs.",
+    "aciklama": "Place the sample in the cabin; the Experiment screen prepares it and you review and confirm the values before anything runs.",
     "baslik": "New experiment",
     "dugme": "Open AI Pro"
   },

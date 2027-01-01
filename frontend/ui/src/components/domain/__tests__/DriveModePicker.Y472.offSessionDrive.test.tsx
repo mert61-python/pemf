@@ -15,6 +15,7 @@ jest.mock("@/services/apiClient", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { DriveModePicker } from "@/components/domain/DriveModePicker";
+import { setActiveProfile } from "@/services/activeProfile";
 import type { CoilStatus } from "@/types/domain";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -44,6 +45,18 @@ test("KARŞIT: seans sürerken kilit KALIR (not yok, kilit metni var, istek gitm
   seansta.unmount();
   const bos = render(<DriveModePicker coils={bobinler()} stmConnected />);
   expect(bos.queryByText(T("kontrol.surus.seansDisiAninda"))).toBeNull();
+});
+
+test("KRİTİK (GD-6): araştırmada iki not da «deney» der, kilit aynı kalır", async () => {
+  const clear = setActiveProfile("researcher");
+  const locked = render(<DriveModePicker coils={bobinler([2])} stmConnected disabled />);
+  expect(locked.getByText("Deney sürerken sürüş kipi değiştirilemez — yeni kip için deneyi durdurup yeniden başlatın.")).toBeTruthy();
+  await act(async () => { fireEvent.press(locked.getByLabelText(T("kontrol.surus.hepsiUnipolarEtiketi"))); });
+  expect(mockApiPost).not.toHaveBeenCalled();
+  locked.unmount();
+  const free = render(<DriveModePicker coils={bobinler([2])} stmConnected />);
+  expect(free.getByText("Deney dışı sürüş: kip değişikliği karta anında uygulanır.")).toBeTruthy();
+  clear();
 });
 
 test("EN: not İngilizce", async () => {

@@ -39,6 +39,7 @@ import { screenJustChanged } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
+import { inResearchProfile } from "@/services/activeProfile";
 import { apiPost, platformConfirm } from "@/services/apiClient";
 import { STM_BOBIN_SAYISI as STM_BOBIN } from "@/services/coilVisibility";
 import i18n from "i18next";
@@ -101,6 +102,7 @@ export function DriveModePicker({
   katli?: boolean;
 }) {
   const { t } = useTranslation();
+  const deney = inResearchProfile(); // Y861: araştırmada seansın adı «deney»
   const s = useDesignStyles(createStyles);
   const stmCoils = useMemo(
     () =>
@@ -230,8 +232,8 @@ export function DriveModePicker({
     <Section title={t("kontrol.surus.baslik")} hint={t("kontrol.surus.aciklama")}>
       {/* KT1-f (istem 89 · Y395): seans sürerken kilit SESSİZ değil — kip ancak durdurup yeniden başlatınca değişir; seçilen kip
           İLK Başlat'ın paketinde karta gider (sunucu kaydeder, başlatma paketi taşır). Kilit nedeni: tek çağıran `isActive` verir. */}
-      {disabled && <Text style={s.note}>{t("kontrol.surus.seansKilitli")}</Text>}
-      {!disabled && surusVar && <Text style={s.note}>{t("kontrol.surus.seansDisiAninda")}</Text>}
+      {disabled && <Text style={s.note}>{deney ? t("kontrol.surus.seansKilitliArastirma") : t("kontrol.surus.seansKilitli")}</Text>}
+      {!disabled && surusVar && <Text style={s.note}>{deney ? t("kontrol.surus.seansDisiAnindaArastirma") : t("kontrol.surus.seansDisiAninda")}</Text>}
 
       {/* Sonuç basılan düğmenin üstünde: kutuların altındayken kısa ekranda görünmüyordu (YE-9 ile aynı kusur). */}
       {durum && <Text style={[s.note, s.result]} testID="surus-kipi-sonuc">{durum.metin}</Text>}

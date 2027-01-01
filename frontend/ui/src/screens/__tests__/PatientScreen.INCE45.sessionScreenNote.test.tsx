@@ -44,9 +44,9 @@ afterAll(async () => {
 
 it.each([
   ["tr", "veterinarian", VET, "kabuk.menu.seans", (ad: string) => `Boncuk için ${ad} ekranı açılıyor.`],
-  ["tr", "researcher", ARASTIRMA, "kabuk.menu.kisaDeney", (ad: string) => `Boncuk için ${ad} ekranı açılıyor.`],
+  ["tr", "researcher", ARASTIRMA, "kabuk.menu.deney", (ad: string) => `Boncuk için ${ad} ekranı açılıyor.`],
   ["en", "veterinarian", VET, "kabuk.menu.seans", (ad: string) => `Opening the ${ad} screen for Boncuk.`],
-  ["en", "researcher", ARASTIRMA, "kabuk.menu.kisaDeney", (ad: string) => `Opening the ${ad} screen for Boncuk.`],
+  ["en", "researcher", ARASTIRMA, "kabuk.menu.deney", (ad: string) => `Opening the ${ad} screen for Boncuk.`],
 ] as const)("%s · %s: ileti açılan ekranı menüdeki adıyla söyler", async (dil, _profil, kip, menu, beklenen) => {
   await i18n.changeLanguage(dil);
   mockKip = kip as Kip;

@@ -55,7 +55,7 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
   });
 
   // INC-E-38 (4) ek (Y688, erken inceleme B-G5b-4a XS-1): menüde "Kontrol" adında ekran / sekme YOK (B INC-B-16 / Y644 — gerçek adlar "Seans",
-  // araştırmada "Deney (AI Pro)"); modules/README Ayarlar yolu düzeltilirken "Kontrol sekmesindeki seçicide" kalmıştı. B'nin kapısı bu belgeleri taramaz.
+  // araştırmada "Deney"); modules/README Ayarlar yolu düzeltilirken "Kontrol sekmesindeki seçicide" kalmıştı. B'nin kapısı bu belgeleri taramaz.
   it("INC-E-38 (4): destek belgeleri olmayan 'Kontrol' ekranını / sekmesini anmaz", () => {
     const eski = degerler(dil).filter(([k, v]) => k.startsWith("belge:") && /Kontrol (ekran|sekme)/i.test(v)).map(([k]) => k);
     expect(eski).toEqual([]);

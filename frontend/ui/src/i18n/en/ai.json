@@ -1042,11 +1042,11 @@
     "kaydedilmedi": "This result is not in the history. Tap the box to save it."
   },
   "kopru": {
-    "etiket": "AI Pro session for this {{hedef}}: go to the Experiment (AI Pro) screen",
+    "etiket": "AI Pro session for this {{hedef}}: go to the Experiment screen",
     "hedefFantom": "tumor",
     "hedefPetri": "well",
-    "ipucu": "The session starts only after approval; this button only opens the Experiment (AI Pro) screen.",
-    "metin": "Go to the Experiment (AI Pro) screen"
+    "ipucu": "The session starts only after approval; this button only opens the Experiment screen.",
+    "metin": "Go to the Experiment screen"
   },
   "kosul": {
     "etiket": "Analysis conditions",
@@ -1168,7 +1168,7 @@
     "galeridenSec": "Choose from Gallery",
     "modelHazirlaniyor": "Preparing the model (the first use may take a while)…",
     "noktaGorunurluguUyarisi": "This model does not report whether facial landmarks are visible: if a region such as an ear or an eye is covered, the score may be misleading — use a photo where the whole face is clearly visible.",
-    "otonomOnayArastirma": "Autonomous Biofeedback requires confirmation: get the recommendation from the Experiment (AI Pro) → AI Pro tab and approve it.",
+    "otonomOnayArastirma": "Autonomous Biofeedback requires confirmation: get the recommendation from the Experiment → AI Pro tab and approve it.",
     "otonomOnayHekim": "Autonomous Biofeedback requires veterinarian approval: get the recommendation from the Session → AI Pro tab and approve it.",
     "piksel": "pixel",
     "sonuc": "Result",
@@ -1335,7 +1335,8 @@
       "hazirlik": "Preparation",
       "hedef": "Target",
       "oneri": "Proposal",
-      "seans": "Session"
+      "seans": "Session",
+      "seansArastirma": "Experiment"
     },
     "asama": {
       "araKabin": "place the patient inside the green rings",
@@ -1363,7 +1364,7 @@
     },
     "baslatKapali": {
       "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings",
-      "mobil": "This model needs the desktop cabin camera — use the Experiment (AI Pro) → AI Pro screen on the computer.",
+      "mobil": "This model needs the desktop cabin camera — use the Experiment → AI Pro screen on the computer.",
       "modelYok": "First choose a target model."
     },
     "bobinAyrintisi": "Coil details",
@@ -1561,7 +1562,7 @@
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
     "not": {
       "arastirmaGiris": "The camera finds the target and recommends a dose for the 7 coils; no coil runs until you approve.",
-      "arastirmaMobil": "These models need the desktop cabin camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment (AI Pro) → AI Pro screen on the computer; here you can only watch.",
+      "arastirmaMobil": "These models need the desktop cabin camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment → AI Pro screen on the computer; here you can only watch.",
       "kediMobilOneri": "Point the phone camera at the animal: it finds the organ and recommends a plan; driving is off on this device, no coil runs.",
       "kediMobilSeans": "Point the phone camera at the animal: it finds the organ and recommends a plan; no coil runs until you approve.",
       "kediWebOneri": "The camera finds the organ and recommends a plan; driving is off on this device, no coil runs.",
@@ -1743,7 +1744,7 @@
       "hastasizGovdeOtonom": "The autonomous session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",
       "hedefDegistirilemedi": "Could not change the target",
       "kabinKamerasi": "This session is done with the cabin camera",
-      "kabinKamerasiGovde": "A phantom or well plate target is measured relative to the cabin marker; a phone camera cannot do this measurement. Use the Experiment (AI Pro) → AI Pro screen on the computer.",
+      "kabinKamerasiGovde": "A phantom or well plate target is measured relative to the cabin marker; a phone camera cannot do this measurement. Use the Experiment → AI Pro screen on the computer.",
       "komutUlasmadi": "The command did not reach the server — try again.",
       "konumlandirmaTamamlanamadi": "Localization could not be completed",
       "konumlandirmaTamamlanamadiGovde": "The animal could not be found in the frame for two minutes; the camera was stopped (battery protection). Increase the light, bring the phone 1-2 meters away, get the animal fully in the frame, then start again.",

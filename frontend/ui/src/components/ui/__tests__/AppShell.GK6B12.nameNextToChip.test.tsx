@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * YENİ-B12 — telefonda (390 px) süren seansın çipi ekranın adını bölmez. ÖLÇÜLEN: «00:48 kaldı · süre durdu» çipi 225 px, ada 33 px kalıyor,
- * «Seans» «Se / a…» oluyordu; araştırmada «Deney (AI Pro)» (155 px) seans boyunca iki satırdı.
+ * «Seans» «Se / a…» oluyordu; araştırmada «Deney» (155 px) seans boyunca iki satırdı.
  * SÖZLEŞME: duraklayınca «süre durdu» sürenin ALTINA yazılır (iki satır da «00:48 kaldı»dan geniş değil → çip büyümez, ad kıpırdamaz);
  * araştırmada çip başlığın yanındayken alt menüdeki kısa ad yazılır. Bilgi eksilmez: tam cümleyi ve tam adı ekran okuyucu söyler.
  * GERÇEK: AppShell, SessionChip, useSessionClock. Sahte: canlı veri, profil, pencere ölçüsü (yerleşim burada ölçülmez).
@@ -84,19 +84,19 @@ it("KARŞIT: geniş ekranda çip tek satırda, tam cümleyle kalır", () => {
   expect(chipLines(render(shell()))).toEqual(["Boncuk ·", "00:48 kaldı · süre durdu"]);
 });
 
-it("KRİTİK (araştırma): seans sürerken başlıkta alt menüdeki kısa ad, ekran okuyucuda tam ad; seans bitince tam ad geri gelir", () => {
+it("KRİTİK (araştırma): seans sürerken de bitince de başlık «Deney» (Y861)", () => {
   mockMode = "researcher";
   mockLive = live({});
   const u = render(shell());
-  expect([heading(u).props.children, heading(u).props.accessibilityLabel]).toEqual(["Deney", "Deney (AI Pro)"]);
+  expect([heading(u).props.children, heading(u).props.accessibilityLabel]).toEqual(["Deney", undefined]);
   mockLive = live(null);
   u.rerender(shell());
-  expect([heading(u).props.children, heading(u).props.accessibilityLabel]).toEqual(["Deney (AI Pro)", undefined]);
+  expect([heading(u).props.children, heading(u).props.accessibilityLabel]).toEqual(["Deney", undefined]);
 });
 
 it.each<[string, () => void, RouteKey, string]>([
-  ["dar telefon (çip alttaki satırda)", () => phone(320), "control", "Deney (AI Pro)"],
-  ["bilgisayar", () => size.mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 }), "control", "Deney (AI Pro)"],
+  ["dar telefon (çip alttaki satırda)", () => phone(320), "control", "Deney"],
+  ["bilgisayar", () => size.mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 }), "control", "Deney"],
   ["kısa adı olmayan ekran", () => {}, "gecmis", "Geçmiş"],
 ])("KARŞIT (araştırma): %s → ad tam yazılır", (_ad, setUp, route, name) => {
   mockMode = "researcher";

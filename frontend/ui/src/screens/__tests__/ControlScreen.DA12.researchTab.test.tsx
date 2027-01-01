@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DA-12 (INC-M-3 (1)) + DA-11 (INC-B-22 K-b55) — menü adı "Deney (AI Pro)" iken ilk açılış "Hazır ayar" sekmesine iniyordu; araştırma AI Pro'da
+ * DA-12 (INC-M-3 (1)) + DA-11 (INC-B-22 K-b55) — menü adı "Deney" iken ilk açılış "Hazır ayar" sekmesine iniyordu; araştırma AI Pro'da
  * örnek iki kez soruluyordu (üstteki kart + panelin 1. adımı). KURAL: araştırmada ilk açılış AI Pro; belleğe yalnız SEÇİLEN sekme yazılır
  * (varsayılan başka profile taşınmaz); örnek AI Pro'da yalnız panelde sorulur, başka sekmede üstteki kart AYNEN; ACİL DURDUR hep çizilir.
  * GERÇEK: ControlScreen, PatientGate. SAHTE: ağ, canlı veri, profil, gezinme belleği.

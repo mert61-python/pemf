@@ -254,7 +254,7 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(u.queryByText("Örneği kaydedin")).not.toBeNull();
     expect(u.queryByText("Örnek ekle")).not.toBeNull();
     expect(u.queryByText("Deney ekranına git")).not.toBeNull();
-    expect(u.queryByText("Deney (AI Pro) ekranında deneyi başlatın")).not.toBeNull();
+    expect(u.queryByText("Deney ekranında deneyi başlatın")).not.toBeNull();
     fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
     expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");

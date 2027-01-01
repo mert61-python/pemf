@@ -169,7 +169,7 @@ export function useSavedSettings(
   const list = (
     // Telefonda başlıksız (tasarım s. 144): adı üstündeki sekmede yazar.
     <Panel title={design.phone ? undefined : t("kontrol.sablon.baslik")} testID="kontrol-sablon">
-      {seansSuruyor ? <Notice tone="warn" text={t("kontrol.sablon.seansVar")} testID="sablon-seans-var" /> : null}
+      {seansSuruyor ? <Notice tone="warn" text={research ? t("kontrol.sablon.seansVarArastirma") : t("kontrol.sablon.seansVar")} testID="sablon-seans-var" /> : null}
       {hata !== null ? (
         <Notice tone="danger" live="polite" text={hataMetni(t, hata, azami)} testID="sablon-hata"
           action={listeHatasi !== null ? (
@@ -205,7 +205,7 @@ export function useSavedSettings(
                       {ayarSatirlari(t, s.ayar).map((satir) => <Text key={satir} style={styles.hint}>{satir}</Text>)}
                     </View>
                     <View style={styles.itemActions}>
-                      <Button variant="secondary" icon={<Upload />} label={design.phone ? t("kontrol.sablon.yukleKisa") : t("kontrol.sablon.yukle")} accessibilityLabel={t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
+                      <Button variant="secondary" icon={<Upload />} label={design.phone ? t("kontrol.sablon.yukleKisa") : t("kontrol.sablon.yukle")} accessibilityLabel={research ? t("kontrol.sablon.yukleEtiketiArastirma", { ad: s.ad }) : t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
                         disabled={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
                       <IconButton label={t("kontrol.sablon.dahaFazla", { ad: s.ad })} onPress={() => setAcikMenu(acikMenu === s.kimlik ? null : s.kimlik)}
                         testID={`sablon-diger-${s.kimlik}`}>
@@ -231,7 +231,7 @@ export function useSavedSettings(
           ))}
         </List>
       ) : null}
-      <InfoLine text={t("kontrol.sablon.aciklama")} />
+      <InfoLine text={research ? t("kontrol.sablon.aciklamaArastirma") : t("kontrol.sablon.aciklama")} />
     </Panel>
   );
 

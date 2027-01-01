@@ -321,6 +321,16 @@ describe("BG61 — araştırmada ayar adı ipucu", () => {
     expect(kart.getByTestId("sablon-ad").props.placeholder).toBe("ör. Kısa deney 10 dk");
     expect(u.queryAllByText(/hastaya bağlı|sahip adı/)).toHaveLength(0);
   });
+
+  it("KRİTİK (Y861): ayar yüklemek «deneyi» başlatmaz; yüklenince de «deney BAŞLAMADI» yazar", async () => {
+    const u = await sekmeAc();
+    expect(u.getByText(/^Yüklemek deneyi BAŞLATMAZ/)).toBeTruthy();
+    expect(u.getByLabelText("Kısa seans ayarını yükle — deneyi başlatmaz")).toBeTruthy();
+    await bas(u, `sablon-yukle-${A}`);
+    expect(u.getByText(/"Kısa seans" yüklendi — deney BAŞLAMADI/)).toBeTruthy();
+    expect(mockTost.mock.calls.map(String).join()).toContain("Deney BAŞLAMADI");
+    expect(mockStart).not.toHaveBeenCalled();
+  });
 });
 
 describe("kaydetme", () => {

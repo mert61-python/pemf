@@ -250,7 +250,7 @@ Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ: Veteriner `9214
 
 **Eski adı arayana — yeni adlar ve yerler**
 
-- **Menü:** "Kontrol" → "Seans" (araştırmada "Deney (AI Pro)") · "Akıllı Teşhis" → "Yapay zekâ" (araştırmada "Analizler", ev sahibinde "Kedim") ·
+- **Menü:** "Kontrol" → "Seans" (araştırmada "Deney") · "Akıllı Teşhis" → "Yapay zekâ" (araştırmada "Analizler", ev sahibinde "Kedim") ·
   "Seans Geçmişi" ve "AI Geçmişi" → tek "Geçmiş" (sekmeler Seanslar / Yapay zekâ; araştırmada Seanslar / Analizler) · Sensörler, Raporlar ve Simülasyon
   "Daha Fazla" altında · ev sahibinde "Hastalar" → "Hayvanlarım", çıkış profil menüsünde ve Ayarlar'ın sonunda.
 - **Telefonun alt menüsü:** Ana Ekran · Seans · Hastalar · Geçmiş · Daha Fazla (Yapay zekâ ve Ayarlar "Daha Fazla"da); ev sahibinde Kedim · Hayvanlarım ·
