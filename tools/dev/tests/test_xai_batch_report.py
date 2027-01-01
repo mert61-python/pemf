@@ -49,11 +49,11 @@ def test_KRITIK_cikti_girdinin_icindeyse_ACIK_hata(cli, tmp_path):
 def test_KARSIT_KANIT_disaridaki_cikti_ve_TEK_DOSYA_gecer(cli, tmp_path):
     girdi = tmp_path / "fotolar"
     girdi.mkdir()
-    cli._cikti_bekcisi(girdi, tmp_path / "cikti")  # raise etmemeli
+    assert cli._cikti_bekcisi(girdi, tmp_path / "cikti") is None  # raise etmemeli
     # TEK-DOSYA girdisinde tarama yok → aynı klasöre çıktı SERBEST (düşman-doğrulama
     # 2026-08-27: eski hâli docstring'in kendi 'hasta.csv → out_rna' örneğini reddediyordu)
     (girdi / "hasta.csv").write_text("x", encoding="utf-8")
-    cli._cikti_bekcisi(girdi / "hasta.csv", girdi / "out_rna")
+    assert cli._cikti_bekcisi(girdi / "hasta.csv", girdi / "out_rna") is None
 
 
 def test_KRITIK_bekci_main_uzerinden_BAGLI(cli, tmp_path, monkeypatch):

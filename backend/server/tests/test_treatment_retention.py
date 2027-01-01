@@ -52,6 +52,12 @@ def test_delete_session_with_children_no_fk_error(temp_app_data):
     # Çocuk kayıtlı seansı silmek FK 500 ATMAMALI (sensor_samples/session_events manuel CASCADE).
     db.delete_session(sid)
     db.delete_session(sid)  # idempotent — tekrar silmek de patlamamalı
+    with db._get_connection() as conn:
+        kalan = [
+            conn.execute(f"SELECT COUNT(*) FROM {t} WHERE session_id=?", (sid,)).fetchone()[0]
+            for t in ("sensor_samples", "session_events")
+        ]
+    assert kalan == [0, 0], "silinen seansın çocuk kayıtları duruyor"
 
 
 def test_retention_steps_can_be_disabled(temp_app_data):

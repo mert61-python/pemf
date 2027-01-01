@@ -102,12 +102,14 @@ def test_KRITIK_acilisi_BLOKLAMAZ(bs, monkeypatch, caplog):
 
 
 @SADECE_WINDOWS
-def test_KRITIK_betik_yoksa_ACILIS_DUSMEZ(bs, monkeypatch):
+def test_KRITIK_betik_yoksa_ACILIS_DUSMEZ(bs, monkeypatch, caplog):
+    monkeypatch.delenv("PEMF_HOTSPOT", raising=False)  # kapalıyken işlev betiğe hiç bakmadan döner
     monkeypatch.setattr(bs, "_oturum_var_mi", lambda: True)
     monkeypatch.setattr(bs, "_hotspot_betigi", lambda: None)
     import logging
 
     bs._start_hotspot_safe(logging.getLogger("t"))  # istisna ATMAMALI
+    assert "start_hotspot.ps1 bulunamadı" in caplog.text
 
 
 @SADECE_WINDOWS

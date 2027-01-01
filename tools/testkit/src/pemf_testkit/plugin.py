@@ -228,6 +228,10 @@ def pytest_configure(config):
     from pemf_testkit import coverage_trace_repair
 
     coverage_trace_repair.kur()
+    # TS (Y847): hiçbir şey ölçmeden biten test yeşil sayılmaz. Kapı: tools/ci/tests/test_measured_tests.py
+    from pemf_testkit import measured
+
+    measured.kur(config)
     run_conditions.kur(config)  # başka gün / karışık sıra / dolu işlemci; yalnız TESTKIT_* verildiyse
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:

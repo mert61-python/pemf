@@ -6,6 +6,11 @@ pyproject `pythonpath`inden gelir (conftest'ten ÖNCE uygulanır). Kapı: tools/
 """
 
 import pytest
+from _pytest.assertion import rewrite
+
+# `enable_assertion_pass_hook` (pyproject.toml) derlenmiş test dosyasını değiştirir ama pytest önbelleği bunu ayırt etmez: eski `.pyc` kullanılırsa
+# iddialar sayılmaz, bütün testler «hiçbir şey ölçmedi» diye düşerdi. Ayrı ad → eski önbellek okunmaz.
+rewrite.PYC_TAIL = "-olcum" + rewrite.PYC_TAIL
 
 # Paketteki `assert`ler test dosyasındaki gibi ayrıntılı kırılsın (eklenti ve aparatlar içe aktarılmadan ÖNCE).
 pytest.register_assert_rewrite("pemf_testkit")

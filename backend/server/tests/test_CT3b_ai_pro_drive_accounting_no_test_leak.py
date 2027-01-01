@@ -63,6 +63,7 @@ def test_1_target_names_and_a_fake_method_are_left_on_the_provider():
     saglayici = ai_pro_target.saglayici_al("fantom")
     saglayici._kimlikler.append({"id": 1, "ad": "Tümör 1", "px": (0, 0), "organ_id": 0})
     saglayici.yukle = lambda: None  # örneğe yazılan sahte, sınıfa yazılan sahteyi gölgeler
+    assert saglayici._kimlikler and "yukle" in vars(saglayici)
 
 
 def test_2_next_test_gets_a_fresh_provider():
@@ -77,6 +78,7 @@ def test_1_sensor_rows_of_an_open_session_are_left_behind():
 
     api._sensor_sample_buffer.append({"coil_id": "1"})
     api._minute_acc[1] = {"n": 5, "t_sum": 150.0, "t_n": 5}
+    assert api._sensor_sample_buffer and api._minute_acc
 
 
 def test_2_next_test_starts_without_sensor_rows():

@@ -79,11 +79,15 @@ describe("GA useModul", () => {
     act(() => {
       komut = result.current.baslat();
     });
+    const sonGorunen = result.current;
+    const uyari = jest.spyOn(console, "error").mockImplementation(() => undefined);
     unmount();
     await act(async () => {
       coz({ tamam: true, veri: { surucu: { bobin: true } } });
       cozK({ tamam: false, hata: { kod: "x", alan: "" } });
       await komut;
     });
+    expect([result.current === sonGorunen, uyari.mock.calls]).toEqual([true, []]);
+    uyari.mockRestore();
   });
 });

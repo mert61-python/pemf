@@ -117,6 +117,7 @@ function forgetPresses(guard: typeof import("@/hooks/useTapGuard")): void {
   }
 }
 beforeEach(async () => {
+  expect.hasAssertions(); // (3) tek bir `expect` koşmadan biten test yeşil sayılmaz (Python eşi: pemf_testkit/measured.py)
   if (mockStorage) await freshStorage(mockStorage);
   if (mockTapGuard) forgetPresses(mockTapGuard);
 });

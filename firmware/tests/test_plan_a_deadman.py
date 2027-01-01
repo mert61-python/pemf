@@ -487,8 +487,11 @@ def test_KRITIK_A3_handler_yalniz_CANLI_status_ile_tetikler():
 
 
 def test_KRITIK_A2_sirlar_yoksa_ayna_SESSIZ_devre_disi(monkeypatch):
+    acilan = []
+    monkeypatch.setattr("paho.mqtt.client.Client", lambda *a, **k: acilan.append(a))
     monkeypatch.setattr("pemf_backend.security.secrets_manager.get_secret", lambda *a, **k: "")
     api._estop_cloud_mirror(sorted(TUM_ESP), "test")  # çökmemeli, paho'ya hiç dokunmamalı
+    assert acilan == []
 
 
 def test_KRITIK_A2_F6_GERCEK_get_secret_ATLANDI_yolunu_izler(monkeypatch, caplog):

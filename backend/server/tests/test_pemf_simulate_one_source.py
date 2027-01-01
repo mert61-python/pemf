@@ -210,6 +210,7 @@ def _pytest_alt_sureci(dugumler: list, ek_env: dict) -> subprocess.CompletedProc
 def test_SONDA_PEMF_SIMULATE_birakir():
     """Kapı (3)'ün sondası: env'e monkeypatch'SİZ yazar ve geri ALMAZ → conftest bu testi ERROR yapmalı."""
     os.environ["PEMF_SIMULATE"] = "1"
+    assert os.environ["PEMF_SIMULATE"] == "1"
 
 
 @pytest.mark.skipif(os.environ.get(_SONDA_ORTAMI) != "1", reason="yalnız sızıntı kapısının alt sürecinde koşar")
@@ -227,7 +228,9 @@ def test_SONDA_hw_sim_BASKA_ADLA_birakir():
 
     from pemf_backend.api import api_server
 
-    threading.Thread(target=api_server._hardware_simulation_loop, daemon=True, name="sonda-sim").start()
+    dongu = threading.Thread(target=api_server._hardware_simulation_loop, daemon=True, name="sonda-sim")
+    dongu.start()
+    assert dongu.is_alive()
 
 
 def test_KRITIK_calisma_aninda_birakilan_PEMF_SIMULATE_testi_KIRMIZI_yapar():
