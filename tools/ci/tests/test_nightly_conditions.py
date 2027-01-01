@@ -91,7 +91,7 @@ def test_KRITIK_arayuz_sirasi_tohumla_karisir():
     kos = next(a["run"] for a in _yml("frontend.yml")["jobs"]["test"]["steps"] if a.get("name") == "Unit tests (jest)")
     assert (
         kos
-        == "npm test -- --coverage --json --outputFile=jest-sonuc.json ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}"
+        == "npm test -- --coverage --json --outputFile=coverage/jest-sonuc.json ${TESTKIT_SEED:+--randomize --seed=$TESTKIT_SEED}"
     )
     site = (kok() / "frontend/web/vite.config.ts").read_text(encoding="utf-8")
     assert (
@@ -109,4 +109,4 @@ def test_kararsiz_listesi_kirmizi_gecede_de_yazilir_ve_sonuclari_okuyabilir():
         for a in _yml("frontend.yml")["jobs"]["test"]["steps"]
         if "upload-artifact" in a.get("uses", "")
     }
-    assert eserler[ci_flaky.ARAYUZ_ESERI] == f"frontend/ui/{ci_flaky.ARAYUZ_DOSYASI}"
+    assert eserler[ci_flaky.ARAYUZ_ESERI] == f"frontend/ui/coverage/{ci_flaky.ARAYUZ_DOSYASI}"

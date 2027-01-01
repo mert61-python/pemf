@@ -85,11 +85,14 @@ def test_CRITICAL_pip_cache_only_when_pip_runs(job, variable, value, step):
 
 
 def test_CRITICAL_unconditional_pip_cache_needs_an_unconditional_pip_step():
+    python_isleri, bozuk = 0, []
     for yol in sorted((KOK / ".github" / "workflows").glob("*.yml")):
         for ad, is_ in yaml.safe_load(yol.read_text(encoding="utf-8"))["jobs"].items():
             if any(str(a.get("uses", "")).startswith("actions/setup-python@") for a in is_.get("steps", [])):
-                if _cache_step(is_)[1] == "pip":
-                    assert any("if" not in a for a in _pip_steps(is_)), f"{yol.name}/{ad}"
+                python_isleri += 1
+                if _cache_step(is_)[1] == "pip" and not any("if" not in a for a in _pip_steps(is_)):
+                    bozuk.append(f"{yol.name}/{ad}")
+    assert python_isleri and not bozuk, (python_isleri, bozuk)
 
 
 def test_KRITIK_firmware_isi_GCOV_ile_olcer_TABAN_ve_FARK_kapsami():
