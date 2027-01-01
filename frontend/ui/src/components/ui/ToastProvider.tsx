@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useRe
 import { StyleSheet, Text, View, Animated, AccessibilityInfo, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
-import { dropBelowRows, liftOverStops, ownStopTargets, toastAvoidTargets } from "@/components/ui/ownStops";
+import { closeButtonTargets, dropBelowRows, endBeforeClose, liftOverStops, ownStopTargets, toastAvoidTargets } from "@/components/ui/ownStops";
 import { bottomMenuSpace, STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -46,6 +46,10 @@ export const tostSuresi = (metin: string): number =>
 /** GK6 YENİ-A4: web'de açık pencerenin (body'de z-index 9999) üstünde, öğretici kartının ve ACİL DURDUR'un (`GES_WEB_KATMAN`) altında. */
 const WEB_LAYER = Platform.OS === "web" ? ({ position: "fixed", zIndex: 10_000 } as unknown as ViewStyle) : null;
 
+/** Üstteki iletinin inebileceği en dar en ve girişte yukarıdan kaydığı yol (px). */
+const MIN_WIDTH = 160;
+const RISE = 20;
+
 /** Bir harfin ortalama eni, yazı boyunun katı (kalın yazı; satır kırılma payıyla). */
 const CHAR_WIDTH = 0.6;
 
@@ -76,7 +80,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const typing = useKeyboardLift();
   // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (`STOP_BAR_GAP`) AŞMAZ — +20 tostu
   // çubuğun üst ≈ 8 px'ine bindiriyordu.
-  const kayma = altta ? STOP_BAR_GAP : -20;
+  const kayma = altta ? STOP_BAR_GAP : -RISE;
   const kaymaRef = useRef(kayma);
   kaymaRef.current = kayma;
   const [gelen, setToast] = useState<ToastMessage | null>(null);
@@ -175,6 +179,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     });
     return () => { current = false; };
   }, [toastId, altta, altBosluk, tostYukseklik, insets.top, topWindow, responsive.height]); // pencere açılınca / kapanınca yeniden: soru, ileti dururken de gelebilir
+  // YT-25: yan çevrik telefonda (ray) ve bilgisayarda açık pencerenin X'i iletinin yerine denk gelirse ileti onun solunda biter. Her yerleşimde
+  // (`laidOut`) yeniden ölçülür: telefon uygulamasında ileti açılan pencerenin içine taşınır, X o anda yerini alır.
+  const [laidOut, setLaidOut] = useState(0);
+  const [shortened, setShortened] = useState<{ id: string; by: number } | null>(null);
+  const besideId = !phone && topWindow !== null ? toast?.id : undefined;
+  const shorter = besideId && shortened?.id === besideId ? shortened.by : 0;
+  const shorterRef = useRef(shorter);
+  shorterRef.current = shorter;
+  useEffect(() => {
+    if (!besideId) return undefined;
+    let current = true;
+    const measure = (node: Olculebilir) => new Promise<{ left: number; top: number; width: number; height: number }>((done) =>
+      node?.measureInWindow?.((left, top, width, height) => done({ left, top, width, height })));
+    void Promise.all([measure(boxRef.current), ...closeButtonTargets().map(measure)]).then(([box, ...found]) => {
+      if (current) setShortened({ id: besideId, by: endBeforeClose({ ...box, width: box.width + shorterRef.current, height: box.height + RISE }, found, STOP_BAR_GAP, MIN_WIDTH) });
+    });
+    return () => { current = false; };
+  }, [besideId, topWindow, laidOut, responsive.width, responsive.height]);
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
   // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın
@@ -184,8 +206,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const inHeader = headerArea && toast
     && (headerArea.width >= s.toast.maxWidth || toast.message.length * s.message.fontSize * CHAR_WIDTH <= twoLines) ? headerArea : null;
   const place = inHeader
-    ? { left: inHeader.left, top: inHeader.top, width: inHeader.width, minHeight: inHeader.height, alignItems: "flex-end" as const }
-    : { ...(altta ? { bottom: altBosluk + lift } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP + lift }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
+    ? { left: inHeader.left, top: inHeader.top, width: inHeader.width - shorter, minHeight: inHeader.height, alignItems: "flex-end" as const }
+    : { ...(altta ? { bottom: altBosluk + lift } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP + lift }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) + shorter };
 
   const content = toast && tone ? (
     // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
@@ -198,7 +220,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Animated.View
       ref={boxRef}
       pointerEvents="box-none"
-      onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
+      onLayout={(e) => {
+        setTostYukseklik(e.nativeEvent.layout.height);
+        setLaidOut((n) => n + 1);
+      }}
       style={[
         s.place,
         WEB_LAYER,

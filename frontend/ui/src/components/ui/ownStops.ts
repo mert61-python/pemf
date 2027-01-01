@@ -8,11 +8,22 @@ import { useEffect } from "react";
 import type { Olculebilir } from "@/utils/visibleArea";
 
 export interface Box { top: number; height: number }
+interface Side { left: number; width: number }
 type Target = { current: unknown };
 
 const targets = new Set<Target>();
 /** Kısa iletinin örtmemesi gereken öteki satırlar: sonucun «Onayla / Düzelt / Reddet»i, pencerenin başlığı. */
 const rows = new Set<Target>();
+
+/** Pencerelerin sağ üstündeki X: yan çevrik telefonda üstteki ileti onun üstünde görünüyordu (YT-25). */
+const closers = new Set<Target>();
+
+export function useClosesWindow(target: Target): void {
+  useEffect(() => {
+    closers.add(target);
+    return () => void closers.delete(target);
+  }, [target]);
+}
 
 /** `drawn`: satır çizili mi. */
 export function useToastAvoids(target: Target, drawn = true): void {
@@ -31,6 +42,7 @@ export function registerOwnStop(target: Target): () => void {
 /** Şu an çizili ve ölçülebilir düğmeler. */
 export const ownStopTargets = (): Olculebilir[] => measurable(targets);
 export const toastAvoidTargets = (): Olculebilir[] => measurable(rows);
+export const closeButtonTargets = (): Olculebilir[] => measurable(closers);
 const measurable = (set: Set<Target>): Olculebilir[] =>
   [...set].map((t) => t.current as Olculebilir).filter((node) => typeof node?.measureInWindow === "function");
 
@@ -41,6 +53,14 @@ export function dropBelowRows(toast: Box, found: Box[], gap: number, screen: num
     if (row.top < top + toast.height && row.top + row.height + gap > top) top = row.top + row.height + gap;
   }
   return top + toast.height > screen / 2 ? 0 : top - toast.top;
+}
+
+/** Üstte duran iletinin sağdan kaç px kısalacağı: denk geldiği X'in `gap` solunda biter. En az `min` yer kalmayacaksa 0 (basışı zaten geçirir). */
+export function endBeforeClose(toast: Box & Side, found: (Box & Side)[], gap: number, min: number): number {
+  const right = toast.left + toast.width;
+  const met = found.filter((b) => b.height > 0 && b.top < toast.top + toast.height && b.top + b.height > toast.top && b.left < right && b.left + b.width > toast.left);
+  const end = Math.min(right, ...met.map((b) => b.left - gap));
+  return end - toast.left < min ? 0 : right - end;
 }
 
 /** Düğmelerin pencere içindeki yeri; sağ kenarı `minRight`ı geçmeyen (açılan panelin solunda kalan) sayılmaz. */
