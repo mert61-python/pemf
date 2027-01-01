@@ -203,7 +203,7 @@ function MainRouter() {
           {effectiveRoute === "gecmis" ? <HistoryScreen /> : null}
           {effectiveRoute === "patients" ? <PatientScreen /> : null}
           {effectiveRoute === "kpi" ? <KpiDashboardScreen /> : null}
-          {effectiveRoute === "simulator" ? <DemaSimulatorScreen /> : null}
+          {effectiveRoute === "simulator" ? <DemaSimulatorScreen account={hesapAnahtari(session?.email)} /> : null}
           {effectiveRoute === "ai" ? <AiHubScreen /> : null}
           {effectiveRoute === "settings" ? <SettingsScreen /> : null}
         </Suspense>

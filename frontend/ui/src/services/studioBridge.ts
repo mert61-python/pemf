@@ -18,7 +18,7 @@ export const STUDIO_LINKS: Record<string, string> = {
   "cc-by-4": "https://creativecommons.org/licenses/by/4.0/",
 };
 
-/** Sayfanın bu cihazda sakladığı iki kayıt (son çalışmalar, bulmacanın günlük sonucu). Hasta bilgisi değildir; başka anahtar yazılamaz. */
+/** Sayfanın bu cihazda sakladığı iki kayıt (son çalışmalar, bulmacanın günlük sonucu), hesap başına ayrı (`useStudioBridge`). Başka anahtar yazılamaz. */
 export const STUDIO_KEYS = ["pemf-recent-v2", "pemf-puzzle-v1"] as const;
 export type StudioKey = (typeof STUDIO_KEYS)[number];
 /** Android'in yerel deposu tek satırda 2 MB'tan büyüğünü geri okuyamaz. */
