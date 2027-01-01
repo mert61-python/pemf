@@ -28,7 +28,7 @@
  * GÖRÜNÜŞ (TG2a, tasarım s. 5 / 18): panel rengi kart, belirgin kenar, başlık + simge, dipte çizgiyle ayrılan eylem satırı. Yeni pencere
  * `title` + `icon` + `onClose` verir, kendi başlığını çizmez; `align="auto"` telefonda alttan açılan YAPRAK, bilgisayarda ortada penceredir.
  */
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { Children, ReactNode, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
@@ -181,10 +181,14 @@ export function ScrollableModalCard({
   );
 }
 
-/** Pencerenin alt düğmeleri: sağa yaslı tek satır, sığmayan alta iner. `footer` içine konur. */
+/** Pencerenin alt düğmeleri: sağa yaslı tek satır, sığmayan alta iner. `footer` içine konur. Dik telefonda üç ve daha çok düğme 2 + 1
+ *  kırılıyordu (göz R1-32): orada alt alta, tam genişlikte, asıl düğme (son çocuk) en üstte. */
 export function ModalActions({ children }: { children: ReactNode }) {
   const s = useDesignStyles(createStyles);
-  return <View style={s.actions}>{children}</View>;
+  const { shellKind } = useResponsive();
+  const buttons = Children.toArray(children);
+  if (shellKind === "bottom" && buttons.length > 2) return <View style={s.actionsStacked}>{buttons.reverse()}</View>;
+  return <View style={s.actions}>{buttons}</View>;
 }
 
 /** Çok kısa pencerede bile başlık + eylem satırı sığar. */
@@ -221,4 +225,5 @@ const createStyles = (d: Design) =>
       borderTopColor: colors.line,
     },
     actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.md },
+    actionsStacked: { alignItems: "stretch", gap: d.space.sm },
   });

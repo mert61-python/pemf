@@ -218,7 +218,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : evSahibi ? t("ai.gecmis.kapsam.kendiSahipsizSahip") : t("ai.gecmis.kapsam.kendiSahipsiz"))
     : !isDesktopHost() && roller.operatorKayitli
       ? (isResearcher ? t("ai.gecmis.kapsam.uzaktanDiger") : t("ai.gecmis.kapsam.uzaktan"))
-      : t("ai.gecmis.kapsam.klinik");
+      : isResearcher ? t("ai.gecmis.kapsam.klinikArastirma") : t("ai.gecmis.kapsam.klinik"); // Y855
 
   const deleteAllBody = evSahibi
     ? t("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni })

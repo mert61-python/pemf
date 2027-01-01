@@ -508,6 +508,7 @@
       "kendiSahipsiz": "ALL of your own and ownerless (old) AI analysis records",
       "kendiSahipsizSahip": "ALL of your AI analysis records (including old ones that do not say who made them)",
       "klinik": "The clinic's ENTIRE AI analysis history",
+      "klinikArastirma": "ALL AI analysis history on this device",
       "uzaktan": "Your own AI analysis records (ownerless records and other veterinarians' records can only be deleted from the device's own screen)",
       "uzaktanDiger": "Your own AI analysis records (ownerless records and other researchers' records can only be deleted from the device's own screen)"
     },

@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Şifre değiştirme penceresi (2.4.5 #39): Ayarlar › Hesap, bilgisayar ve telefon. Mevcut şifre sunucuda gerçekten sınanır
- * (`services/accountSecurity`). Eksik kutunun nedeni altında yazar (AuthScreen ile aynı kural); düğme sessizce ölü kalmaz.
+ * (`services/accountSecurity`). Üç kutu dolana dek düğme kapalıdır (yedek parolası penceresiyle aynı); dolunca kurala uymayan kutunun nedeni
+ * altında yazar. Yeni şifre eskisinin aynısıysa bu, yazarken söylenir: kurallar yeşil yanınca aynı şifre yeni sanılıyordu (göz R1-20, R2-28).
  */
 import { useRef, useState } from "react";
 import type { TextInput } from "react-native";
@@ -35,6 +36,8 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
   /** Klavyenin "Git" tuşu pasif düğmeyi atlar; ikinci istek gitmesin. */
   const sending = useRef(false);
   useAcikForm(true);
+  const empty = !values.current || !values.next || !values.repeat;
+  const same = !!values.next && values.next === values.current;
 
   const submit = async () => {
     if (sending.current) return;
@@ -72,6 +75,7 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
       error={errors[name]}
       editable={!saving}
       secureTextEntry={!visible}
+      ownReveal
       autoCapitalize="none"
       autoCorrect={false}
       autoComplete={name === "current" ? "current-password" : "new-password"}
@@ -92,12 +96,12 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
       footer={(
         <ModalActions>
           <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={onClose} disabled={saving} testID="sifre-vazgec" />
-          <Button size="lg" icon={<Check />} label={t("hesap.sifre.degistir")} onPress={() => void submit()} loading={saving} testID="sifre-kaydet" />
+          <Button size="lg" icon={<Check />} label={t("hesap.sifre.degistir")} onPress={() => void submit()} disabled={empty} loading={saving} testID="sifre-kaydet" />
         </ModalActions>
       )}
     >
       {field("current", t("hesap.sifre.mevcut"), { autoFocus: true, returnKeyType: "next", blurOnSubmit: false, onSubmitEditing: () => nextRef.current?.focus() })}
-      {field("next", t("hesap.sifre.yeni"), { inputRef: nextRef, returnKeyType: "next", blurOnSubmit: false, onSubmitEditing: () => repeatRef.current?.focus() })}
+      {field("next", t("hesap.sifre.yeni"), { error: errors.next ?? (same ? t("hesap.sifre.hata.ayniSifre") : undefined), inputRef: nextRef, returnKeyType: "next", blurOnSubmit: false, onSubmitEditing: () => repeatRef.current?.focus() })}
       <PasswordRules password={values.next} />
       {field("repeat", t("hesap.sifre.yeniTekrar"), { inputRef: repeatRef, returnKeyType: "go", onSubmitEditing: () => void submit() })}
       <Button variant="link" size="sm" icon={visible ? <EyeOff /> : <Eye />} label={visible ? t("hesap.sifre.gizle") : t("hesap.sifre.goster")} onPress={() => setVisible((v) => !v)} />

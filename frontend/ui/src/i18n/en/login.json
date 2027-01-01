@@ -31,7 +31,7 @@
     "islemBasarisiz": "The operation failed.",
     "kayitBasarisiz": "Sign-up failed.",
     "kayitTamamlanamadi": "Registration could not be completed. If you already use this address, try signing in or resetting your password.",
-    "oturumYok": "To do this, connect to the internet, sign out and sign in again.",
+    "oturumYok": "First connect to the internet. If you are connected and still see this message, sign out and sign in again.",
     "sifreBosluk": "The password cannot start or end with a space. Remove the space at the beginning or end.",
     "sifreEnAz6": "The password must be at least 8 characters.",
     "sifreGir": "Enter your password.",

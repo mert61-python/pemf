@@ -14,8 +14,12 @@ export const BRAND = {
   sloganAnahtari: 'ana.slogan',
   // Telif satırında TESCİLLİ ünvanın kısa hâli kullanılır; ürün markası 'PEMF Vet' ayrı kalır.
   company: 'İBİA Teknoloji Ltd. Şti.',
+  /** İlk yayın yılı; altbilgide `copyrightYear()` yazar. */
   year: 2026,
 } as const
+
+/** © yılı: içinde bulunulan yıl, ilk yayın yılından eskisi değil. Sabit yıl yılbaşında eskidi (uygulamadaki `copyrightYear` ile aynı). */
+export const copyrightYear = (now = new Date()): number => Math.max(BRAND.year, now.getFullYear())
 
 /* ------------------------------------------------------------------
    SATICI / ŞİRKET KİMLİĞİ — YASAL ZORUNLU

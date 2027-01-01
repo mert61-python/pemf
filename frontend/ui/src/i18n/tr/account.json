@@ -42,7 +42,9 @@
     "hesap": "Hesap",
     "kaydediliyor": "Kaydediliyor…",
     "kaydol": "Kaydol",
-    "kayitAciklama": "{{email}} olarak kaydolacaksınız. Bu cihazı başka {{cogulIle}} ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir, {{cogul}} arasında PIN'le (internetsiz) geçilir. Kaydolunca cihaz çok kullanıcılı kipe geçer: kayıt yazan işlemler seçili {{tekil}} ister, {{tekil}} seçilmeden listeler kayıt göstermez ve {{dakika}} dk hareketsizlikte seçim düşer (seans sürerken düşmez).",
+    "kayitAciklama": "{{email}} olarak kaydolacaksınız. Bu cihazı başka {{cogulIle}} ortak kullanıyorsanız kaydolun: {{kayit}}, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir, {{cogul}} arasında PIN'le (internetsiz) geçilir. Kaydolunca cihaz çok kullanıcılı kipe geçer: kayıt yazan işlemler seçili {{tekil}} ister, {{tekil}} seçilmeden listeler kayıt göstermez ve {{dakika}} dk hareketsizlikte seçim düşer (seans sürerken düşmez).",
+    "kayitSonucAd": "Yeni kayıtlar {{email}} adına yazılır.",
+    "kayitSonucListe": "Kaydolduktan sonra {{tekil}} seçilmeden listeler boş görünür ve kayıt yazılamaz.",
     "kayitYapilamadi": "Kayıt yapılamadı. PIN 6 haneli olmalı.",
     "kayitliKisi": "Kayıtlı {{tekil}}",
     "kayitliYok": "Bu cihazda kayıtlı {{tekil}} yok.",
@@ -133,6 +135,7 @@
       "baslik": "Araştırmacı",
       "cogul": "araştırmacılar",
       "cogulIle": "araştırmacılarla",
+      "kayit": "örnek",
       "sec": "Araştırmacı seç",
       "secin": "Araştırmacı seçin",
       "tekil": "araştırmacı"
@@ -141,6 +144,7 @@
       "baslik": "Hekim",
       "cogul": "hekimler",
       "cogulIle": "hekimlerle",
+      "kayit": "hasta",
       "sec": "Hekim seç",
       "secin": "Hekim seçin",
       "tekil": "hekim"
@@ -149,6 +153,7 @@
       "baslik": "Kişi",
       "cogul": "kişiler",
       "cogulIle": "kişilerle",
+      "kayit": "hayvan",
       "sec": "Kişi seç",
       "secin": "Kişi seçin",
       "tekil": "kişi"

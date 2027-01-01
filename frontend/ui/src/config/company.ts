@@ -21,5 +21,9 @@ export const FIRMA = {
   vkn: "4690841423",
   ticaretSicil: "45277",
   vergiDairesi: "Eskişehir Vergi Dairesi Başkanlığı",
+  /** İlk yayın yılı; ekranda `copyrightYear()` yazar. */
   yil: 2026,
 } as const;
+
+/** © yılı: içinde bulunulan yıl; bilgisayarın saati geri kalmışsa ilk yayın yılından eskisi yazılmaz. Sabit yıl yılbaşında eskidi (göz R2-38). */
+export const copyrightYear = (now = new Date()): number => Math.max(FIRMA.yil, now.getFullYear());

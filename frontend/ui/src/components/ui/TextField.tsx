@@ -32,6 +32,8 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
   icon?: ReactNode;
   /** Kutunun içinde sağda: parola göster, temizle. */
   right?: ReactNode;
+  /** Göster / gizle düğmesi kutunun DIŞINDA: Edge kendi gözünü de çizip ikinci bir düğme göstermesin (`scripts/postexport-web.js`). */
+  ownReveal?: boolean;
   inputRef?: Ref<TextInput>;
   /** Parçaların kimliği; `testID` giriş kutusunundur. */
   partIDs?: { label?: string; hint?: string; error?: string };
@@ -41,7 +43,7 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
 const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
 
 export function TextField({
-  label, unit, error, hideLabel, invalid = !!error, hint, optionalText, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, partIDs, ...input
+  label, unit, error, hideLabel, invalid = !!error, hint, optionalText, icon, right, ownReveal, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, partIDs, ...input
 }: TextFieldProps) {
   const s = useDesignStyles(createStyles);
   const [focused, setFocused] = useState(false);
@@ -69,6 +71,7 @@ export function TextField({
         />
         {unit ? <Text style={s.unit}>{unit}</Text> : null}
         {right}
+        {ownReveal && Platform.OS === "web" ? <View testID="own-reveal" /> : null}
       </View>
       {error ? (
         <View style={s.errorRow} accessible accessibilityRole="alert">

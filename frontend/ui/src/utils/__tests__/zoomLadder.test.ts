@@ -11,7 +11,7 @@
  */
 import {
   birebirOrani,
-  basamakEtiketi,
+  basamakYuzdesi,
   DOKU_SINIRI_PX,
   oncekiBasamak,
   sonrakiBasamak,
@@ -87,30 +87,16 @@ test("tekerlegin arada biraktigi deger en yakin basamaga gider: + buyutur, - kuc
 // 3. ETİKET — KULLANICI NE GÖRDÜĞÜNÜ BİLSİN
 // ============================================================================
 
-test("KRITIK: kaynak-kilitli son basamak '1:1' yazar, '%500' DEGIL", () => {
-  // "%500" sayısı kullanıcıya hiçbir şey söylemez; "1:1" ise "artık daha fazlası yok,
-  // gerçek piksellere bakıyorsun" der.
-  const g = { kaynakW: 3000, kaynakH: 2000, kutuW: 600 };
-  const b = zoomBasamaklari(g);
-  const birebir = birebirOrani(g);
-  expect(basamakEtiketi(b[b.length - 1], birebir)).toBe("1:1");
-  expect(basamakEtiketi(1, birebir)).toBe("%100");
-  expect(basamakEtiketi(2, birebir)).toBe("%200");
+test("KRITIK (goz R2-33): sigan basamak sayi degil (ekranda «Sığdır»), her buyutme tek olcekte yuzde", () => {
+  // Eskiden "%100"den BÜYÜK duran son basamak "1:1" yazıyordu: hangisinin büyük olduğu anlaşılmıyordu.
+  const b = zoomBasamaklari({ kaynakW: 3000, kaynakH: 2000, kutuW: 600 });
+  expect([1, ...b.filter((x) => x > 1)].map(basamakYuzdesi)).toEqual([null, 200, 300, 500].filter((y) => y === null || b.includes(y / 100)));
+  expect(basamakYuzdesi(b[b.length - 1])).toBe(500);
 });
 
-test("KRITIK: 1:1 TAM SAYIYA denk gelse de '1:1' yazar", () => {
-  // ⚠️ İlk yazımda etiket "son basamak tam sayı değilse 1:1'dir" diye TAHMİN ediyordu;
-  // 1200/600 = 2,0 gibi tam sayılı bir 1:1'i "%200" yazıyordu. Etiket artık tahmin değil,
-  // `birebirOrani()` hesabı.
-  //
-  // MUTASYON: `basamakEtiketi`i eski "tam sayı değilse 1:1" sezgisine çevir → KIRMIZI.
-  const g = { kaynakW: 1200, kaynakH: 800, kutuW: 600 };
-  expect(basamakEtiketi(2, birebirOrani(g))).toBe("1:1");
-});
 
-test("1:1 YOKKEN etiket her zaman yuzde", () => {
-  expect(basamakEtiketi(2, null)).toBe("%200");
-  expect(basamakEtiketi(1, null)).toBe("%100");
+test("tekerlekle kesirli buyutme tam sayiya yuvarlanir; sigan boya cok yakin deger de «Sığdır»", () => {
+  expect([1.01, 1.0944, 2].map(basamakYuzdesi)).toEqual([null, 109, 200]);
 });
 
 // ============================================================================

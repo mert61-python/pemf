@@ -13,7 +13,7 @@
  * · Kapalıyken `satir` satırda kırpılır (eski görünüm BİREBİR korunur).
  * · DOKUNUŞ HER ZAMAN AÇAR/KAPATIR — yetenek hiçbir sezgiye bağlı değildir.
  * · "… Tümünü gör" ipucu YALNIZ kırpılmış metinde çıkar: web'de kutu ölçülür (`kirpildiMi`, BG95), ölçülemiyorsa sezgi
- *   (`kirpikOlabilir`); ikisi yanılsa bile kullanıcı metne dokunarak yine ulaşır.
+ *   (`kirpikOlabilir`); ikisi yanılsa bile kullanıcı metne dokunarak yine ulaşır. Sığan metin açılınca da "Daha az" yazmaz (göz R1-30).
  * · Açıkken `numberOfLines` KALDIRILIR → metnin tamamı görünür ve seçilebilir kalır.
  *
  * ⚠️ NEDEN AYRI BİR BİLEŞEN: aynı arıza İKİ ayrı yerde bildirildi (bildirim paneli + AI
@@ -59,7 +59,7 @@ export function ExpandableText({
     if (!acik && Platform.OS === "web") setOlculen(kirpildiMi(metinRef.current)); // native düğüm satır kırpmasını bildirmez → sezgi
   }, [acik]);
   useEffect(olc, [olc, children, satir]);
-  const ipucuGoster = acik || (olculen ?? kirpikOlabilir(children, satir));
+  const ipucuGoster = olculen ?? kirpikOlabilir(children, satir); // açıkken ölçülmez: açılmadan önceki sonuç kalır
 
   return (
     <TouchableOpacity

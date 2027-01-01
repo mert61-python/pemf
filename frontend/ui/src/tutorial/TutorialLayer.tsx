@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/Button";
 import { GES_WEB_KATMAN } from "@/components/ui/GlobalEmergencyStop";
 import { TopLayer } from "@/components/ui/TopLayer";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
 import { closeAfterTapGuard, useMarkOnClose, useTapGuard } from "@/hooks/useTapGuard";
 import type { Dil } from "@/i18n/lang";
 import { type Design, LARGE_SCALE } from "@/theme/design";
@@ -58,11 +59,13 @@ function DilSorusu({ onSecildi, onCik, bekle }: { onSecildi: () => void; onCik: 
   const { t } = useTranslation();
   const { etkin, sec } = useDilSecimi();
   const s = useDesignStyles(createStyles);
+  const stacked = useResponsive().shellKind === "bottom";
   const sec_ = async (dil: Dil) => {
     await sec(dil);
     onSecildi();
   };
   const languages: Dil[] = etkin === "en" ? ["tr", "en"] : ["en", "tr"];
+  const leave = <Button variant="ghost" size="lg" label={t("ogretici.cik")} onPress={onCik} testID="ogretici-dil-cik" />;
   return (
     <View style={[s.card, s.question]} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
       <View style={s.questionHead}>
@@ -70,13 +73,15 @@ function DilSorusu({ onSecildi, onCik, bekle }: { onSecildi: () => void; onCik: 
         <Text style={s.questionTitle} accessibilityRole="header">{t("ogretici.dil.soru")}</Text>
       </View>
       <Text style={s.quiet}>{t("ogretici.dil.aciklama")}</Text>
-      <View style={s.questionActions}>
-        <Button variant="ghost" size="lg" label={t("ogretici.cik")} onPress={onCik} testID="ogretici-dil-cik" />
-        {/* Kullanılan dil sarı ve sonda; öteki çerçeveli. */}
-        {languages.map((dil) => (
+      {/* Dik telefonda alt alta, tam genişlikte: iki dil eşit durur, «Tanıtımdan çık» onlardan ayrı en altta (göz R2-25). */}
+      <View style={[s.questionActions, stacked && s.questionStacked]} testID="ogretici-dil-dugmeleri">
+        {stacked ? null : leave}
+        {/* Kullanılan dil sarı; yan yana dizilişte sonda, alt altayken başta. Öteki çerçeveli. */}
+        {(stacked ? [...languages].reverse() : languages).map((dil) => (
           <Button key={dil} size="lg" variant={dil === etkin ? "primary" : "secondary"} icon={dil === etkin ? <Check /> : undefined}
             label={dil === "en" ? t("ogretici.dil.en") : t("ogretici.dil.tr")} disabled={bekle} onPress={() => void sec_(dil)} testID={`ogretici-dil-${dil}`} />
         ))}
+        {stacked ? leave : null}
       </View>
     </View>
   );
@@ -439,4 +444,5 @@ const createStyles = (d: Design) =>
       flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.sm, marginHorizontal: -d.layout.pad, marginTop: d.space.xs,
       paddingTop: d.space.md, paddingHorizontal: d.layout.pad, borderTopWidth: 1, borderTopColor: colors.line,
     },
+    questionStacked: { flexDirection: "column", flexWrap: "nowrap", alignItems: "stretch" },
   });

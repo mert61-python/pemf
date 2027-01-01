@@ -1749,7 +1749,16 @@
    "metin": 70,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir,",
+     "sonra": [
+      "hesap.operator.kayitAciklama",
+      "hesap.terim.hekim.kayit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-24 (istem 161 GE, gd'nin isteği): «hasta» profilin sözcüğüyle yazılır (araştırma örnek, ev sahibi hayvan); veterinerde metin aynen"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/context/AuthContext.tsx": {
@@ -3221,6 +3230,13 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Türü (örn: Kedi)",
+     "sonra": [
+      "hasta.form.turYer"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R2-26 (istem 161 GE): kutu yalnız «Diğer» seçilince açılır, Kedi zaten ayrı seçenektir; örnek Tavşan oldu"
+    },
     {
      "once": "Hasta başarıyla {{deger1}}.",
      "sonra": [

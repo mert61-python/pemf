@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { Link } from 'react-router-dom'
-import { BRAND, COMPANY, LEGAL_DOCS, NAV, tibbiUyari } from '../config'
+import { BRAND, COMPANY, copyrightYear, LEGAL_DOCS, NAV, tibbiUyari } from '../config'
 import { Logo } from './Icons'
 import LangButton from './LangButton'
 import { useTranslation } from 'react-i18next'
@@ -59,7 +59,7 @@ export default function Footer() {
 
         <div className="mt-6 flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <div>
-            © {BRAND.year} {COMPANY.legalName}{t('ortak.altBilgi.haklar')}
+            © {copyrightYear()} {COMPANY.legalName}{t('ortak.altBilgi.haklar')}
           </div>
           {/* YH B4: dil seçici her sayfada ve her genişlikte görünür (mobilde üst menü kapalıyken de) */}
           {dilSecimiGorunur() && (
