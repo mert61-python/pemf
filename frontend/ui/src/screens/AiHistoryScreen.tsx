@@ -47,11 +47,13 @@ import {
   canChooseScope,
   deleteScope,
   effectiveScope,
+  inScope,
   kimlikDbArizaMi,
   kimlikDbOkunamiyorMetni,
   kimlikIstemiMetni,
   personTerm,
   kimlikIstemi,
+  type PatientScope,
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
 import { profilSozlugu } from "@/utils/profileTerms";
@@ -72,18 +74,20 @@ const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend b
 const OWNER_TABS_MAX = 4;
 
 /** Analiz kaydında tür yazmaz; hayvanın kartından, kimliğiyle okunur. Liste bunu beklemez (uyarı gelince eklenir); okunamazsa ya da kart silinmişse
- *  uyarı yazılmaz, liste yenilenince yeniden denenir. */
-function useSpeciesOf(items: AnalysisRecord[]): (record: AnalysisRecord) => string | undefined {
-  const [species, setSpecies] = useState<Map<string, string> | null>(null);
+ *  uyarı yazılmaz, liste yenilenince yeniden denenir. Uç bütün kliniği döndürür: yalnız kişinin görebileceği kartlar tutulur, kimlik değişince yeniden okunur. */
+function useSpeciesOf(items: AnalysisRecord[], scope: PatientScope, myEmail: string): (record: AnalysisRecord) => string | undefined {
+  const view = `${scope}|${myEmail}`;
+  const [known, setKnown] = useState<{ view: string; species: Map<string, string> } | null>(null);
+  const species = known?.view === view ? known.species : null;
   const needed = species === null && items.some((x) => x.patient_uuid);
   useEffect(() => {
     if (!needed) return undefined;
     let live = true;
-    void apiGet<{ data?: { id?: string; species?: string | null }[] } | null>("/patients", null, { silent: true }).then((r) => {
-      if (live && Array.isArray(r?.data)) setSpecies(new Map(r.data.map((p) => [String(p.id ?? ""), p.species ?? ""])));
+    void apiGet<{ data?: { id?: string; species?: string | null; operator_email?: string | null }[] } | null>("/patients", null, { silent: true }).then((r) => {
+      if (live && Array.isArray(r?.data)) setKnown({ view, species: new Map(r.data.filter((p) => inScope(p, scope, myEmail)).map((p) => [String(p.id ?? ""), p.species ?? ""])) });
     });
     return () => { live = false; };
-  }, [needed, items]);
+  }, [needed, items, view, scope, myEmail]);
   return (record) => (record.patient_uuid ? species?.get(record.patient_uuid) : undefined);
 }
 
@@ -107,7 +111,6 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const speciesOf = useSpeciesOf(items);
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1) — KİMLİK `session.email` DEĞİL, AKTİF OPERATÖRDÜR.
   // Bir kliniği 3-4 veteriner TEK Supabase hesabıyla paylaşıyor; kayıtlar `operatorEmail` ile
@@ -149,6 +152,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   // Y115: kayıtlı operatörlü cihazda ev sahibinin kapsamı sahipsiz kayıtları içermez.
   const roller = { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 };
   const etkinScope = effectiveScope(scope, roller);
+  // Hekim kendi analizini meslektaşının hastasında da yapmış olabilir: «Benim» seçiliyken de görebildiği bütün kartların türü okunur.
+  const speciesOf = useSpeciesOf(items, canChooseScope(myEmail, roller) ? "all" : etkinScope, myEmail);
   // Hekim değerlendirmesi (2026-08-06): hangi kaydın kararı gönderiliyor.
   const [reviewing, setReviewing] = useState<number | null>(null);
   const [silinen, setSilinen] = useState<number | null>(null);

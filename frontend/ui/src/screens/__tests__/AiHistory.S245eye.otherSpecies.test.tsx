@@ -3,13 +3,13 @@
  * 2.4.5 göz: köpeğin sonucunda «Paşa (Köpek) için sonucu geçerli saymayın» yazıyordu, Geçmiş'te aynı kayıt uyarısız «Hafif rahatsızlık olabilir»
  * duruyordu. Satırda kısa, ayrıntıda tam uyarı. Kayıtta tür yazmaz, hayvanın kartından KİMLİKLE okunur: aynı adlı başka hayvanın türü karışmaz.
  */
-let mockMode = "pet_owner";
+let mockMode = "pet_owner", mockEmail = "a@x.com", mockOperators: unknown[] = [];
 const mockGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a), apiPost: jest.fn(async () => null), platformConfirm: jest.fn(async () => true), platformAlert: jest.fn(),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [] }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: mockEmail, operators: mockOperators }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, isExpert: mockMode === "veterinarian", isResearcher: false }) }));
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
@@ -50,6 +50,29 @@ it.each([
   expect(warned(u, short)).toEqual([1]);
   await act(async () => { fireEvent.press(u.getByTestId("ai-ac-1")); });
   expect(within(u.getByTestId("ai-baska-tur-1")).getByText(full)).toBeTruthy();
+});
+
+it.each([["pet_owner", []], ["veterinarian", [1]]])("KRİTİK (%s): uç bütün kliniği döndürür; başka hesabın hayvanını yalnız hekim görür, türü de yalnız onda okunur", async (mode, ids) => {
+  mockMode = mode as string;
+  mockOperators = ["a@x.com", "baska@x.com"].map((email) => ({ email, display_name: "" }));
+  try {
+    const u = await open();
+    await arrive({ status: "success", data: PATIENTS.map((p) => ({ ...p, operator_email: p.id === "p-dog" ? "baska@x.com" : "a@x.com" })) });
+    expect(warned(u, /kediler için hazırlan/)).toEqual(ids);
+  } finally { mockOperators = []; }
+});
+
+it("KRİTİK: kimlik değişince öncekinin hayvan kartları bırakılır, liste yeni kimlikle yeniden okunur", async () => {
+  mockMode = "veterinarian";
+  try {
+    const u = await open();
+    await arrive({ status: "success", data: PATIENTS });
+    expect(warned(u, /kediler için hazırlan/)).toEqual([1]);
+    mockEmail = "b@x.com";
+    await act(async () => { u.rerender(<AiHistoryScreen />); });
+    expect(mockGet.mock.calls.filter((c) => c[0] === "/patients")).toHaveLength(2);
+    expect(u.queryAllByText(/kediler için hazırlan/)).toHaveLength(0);
+  } finally { mockEmail = "a@x.com"; }
 });
 
 it("KARŞIT: kedinin ayrıntısında uyarı yok; hayvanlar okunamazsa liste durur, yenilenince yeniden sorulur", async () => {
