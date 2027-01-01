@@ -376,6 +376,74 @@ def test_KRITIK_Y843_yarida_kalan_kart_TAKILINCA_kendiliginden_YENIDEN_yazilir(y
     assert yedekler == [Path(kayit["yedek"]).name], "yarım bellek yedek diye saklandı"
 
 
+# ══ F09: eski yazılımın son ret yanıtları ═════════════════════════════════════════════════════════════════════════════════════
+
+
+@pytest.fixture()
+def ret(y):
+    """Kart üç komutu üst üste reddetti (Başlat 409: «kart uyumsuz»). `ret(n)` n ret daha yollar, «reddediyor mu»yu döner."""
+    from pemf_backend.device import live_state as ls
+
+    def _ret(n=3):
+        for _ in range(n):
+            ls.stm_komut_reddi_bildir("STM_NACK: CRC")
+        return ls.stm_komutlari_reddediyor()
+
+    ls.stm_komut_kabulu_bildir()
+    yield _ret
+    ls.stm_komut_kabulu_bildir()
+
+
+@pytest.mark.parametrize("yol", ["zorunlu", "onerilen", "yarim_kalan"])
+def test_KRITIK_F09_kart_YENILENINCE_eski_retler_silinir_yeni_uc_ret_yine_KILITLER(y, ret, yol):
+    """Kart güncellenmişken Başlat 10 sn daha «kart uyumsuz, teknik desteği arayın» diyordu. Ekran «uyumlu» demeden önce silinir."""
+    from pemf_backend.device import live_state as ls
+
+    if yol == "yarim_kalan":
+        _yarida_kes(y)
+        y.sorun.clear()
+    uyumluyken = []
+    asil = y.fm._kart_durumu_yaz
+    y.mp.setattr(
+        y.fm,
+        "_kart_durumu_yaz",
+        lambda durum, *a, **k: (
+            uyumluyken.append(ls.stm_komutlari_reddediyor()) if durum == y.fm.KD_UYUMLU else None,
+            asil(durum, *a, **k),
+        ),
+    )
+    assert ret() is True
+    if yol == "yarim_kalan":
+        assert y.fm.yarim_karti_onar(y.kaynak) is True
+    else:
+        d = y.denetle(surum="2.3" if yol == "zorunlu" else ESKI)
+        assert d["uygulandi"] is True and d["eylem"] == (
+            su.FIRMWARE_GUNCELLE if yol == "zorunlu" else su.FIRMWARE_ONERILEN
+        ), d
+    assert bytes(y.kart.flash).startswith(PAKET_IKILISI) and ls.stm_komutlari_reddediyor() is False
+    assert uyumluyken and not any(uyumluyken), "ekran «uyumlu» dediği anda Başlat hâlâ reddediyor"
+    assert ret(2) is False and ret(1) is True, "yeni yazılım da reddediyorsa Başlat yeniden kapanmalı"
+
+
+@pytest.mark.parametrize("ariza", ARIZALAR)
+@pytest.mark.parametrize("yarim", [False, True])
+def test_KRITIK_F09_yazma_TUTMADIYSA_retler_KALIR(y, ret, ariza, yarim):
+    """Kart eski yazılımda (ya da sürümü hedef değil): ret kararı yalnız doğrulanan yazmayla kalkar."""
+    if yarim:
+        _yarida_kes(y)
+        y.sorun.clear()
+    ARIZALAR[ariza](y)
+    assert ret() is True
+    y.fm.yarim_karti_onar(y.kaynak) if yarim else y.denetle()
+    assert ret(0) is True
+
+
+def test_KRITIK_F09_yazilmayan_kartta_retler_KALIR(y, ret):
+    assert ret() is True
+    y.denetle(surum=YENI)  # güncel kart gerçekten reddediyor
+    assert ret(0) is True and y.kart.yazilan == []
+
+
 def test_KRITIK_Y843_IKINCI_kez_kesilirse_YEDEKTEN_eski_yazilima_doner(y):
     _yarida_kes(y)
     y.kablo = True  # takıldı; yeniden yazarken bir kez daha çekildi

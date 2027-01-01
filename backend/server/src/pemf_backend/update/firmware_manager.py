@@ -1251,6 +1251,20 @@ def yarim_karti_onar(banner_kaynagi, sessizlik_s: float = 0.0) -> bool:
     return True
 
 
+def _yaz(yol: Path, hedef: str, **secenek):
+    """`stm_flash.yakma_akisi`: kart yazılımını yazan bütün yollar (zorunlu, önerilen, yarım kalanın yinelenmesi) buradan geçer.
+
+    F09: önceki yazılımın son ret yanıtları 10 sn daha geçerli sayılıyor, güncellenmiş kartta Başlat «kart uyumsuz, teknik desteği arayın»
+    diyordu → kart HEDEF sürümü kendisi bildirdiyse silinirler. Yazma tutmadıysa kalırlar; yeni yazılım da reddederse üç ret yine kilitler."""
+    from pemf_backend.device import live_state
+    from pemf_backend.update.stm_flash import TAMAM, yakma_akisi
+
+    sonuc = yakma_akisi(yol, **secenek)
+    if sonuc.kod == TAMAM and _ayni_surum(_banner_surumu(sonuc.banner), hedef):
+        live_state.stm_komut_kabulu_bildir()
+    return sonuc
+
+
 def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, banner_kaynagi) -> tuple:
     """Y843: yarıda KESİLEN yazma yazılımın bozuk olduğunu göstermez → önce aynı yazılım bir kez daha yazılır, kart yeni yazılımla çalışır.
 
@@ -1270,8 +1284,9 @@ def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, ba
         with pencere.ac():
             if _surec_ici_guvenlik_kontrolu()[0]:
                 _kart_durumu_yaz(KD_GUNCELLENIYOR, hedef=hedef)
-            sonuc = sy.yakma_akisi(
+            sonuc = _yaz(
                 yol,
+                hedef,
                 beklenen_sha256=sha,
                 guvenlik_kontrolu=_surec_ici_guvenlik_kontrolu,
                 banner_kaynagi=banner_kaynagi,
@@ -1425,7 +1440,6 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
         UYUMSUZ_GERI_DONULDU,
         YAKICI_YOK,
         YAZMADAN_ONCE_KODLARI,
-        yakma_akisi,
         yedekten_geri_don,
     )
 
@@ -1478,8 +1492,9 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                 if engel is not None:
                     return engel
             _ekran(KD_GUNCELLENIYOR)
-            sonuc = yakma_akisi(
+            sonuc = _yaz(
                 yol,
+                plan.hedef_surum,
                 beklenen_sha256=str(girdi.get("sha256", "")),
                 guvenlik_kontrolu=kontrol or _surec_ici_guvenlik_kontrolu,
                 banner_kaynagi=banner_kaynagi,

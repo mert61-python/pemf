@@ -1024,6 +1024,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
                 hal["istek"] = False
                 no = hal["baglanti"]
             with karar_kilidi:
+                internet_vardi = _internet_var()  # denetimden ÖNCE: o sürerken gelen internet de haberdir
                 _donanim_guncellemesi_safe(core, logger, kart_degisti=lambda no=no: hal["baglanti"] != no)
                 if not getattr(core, "stm_is_connected", False):
                     fm.kart_ayrildi()  # denetim sürerken çıkarılan kartın sonucu ekranda KALMAZ
@@ -1031,7 +1032,9 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
                 bekle = bool(fm.bekleme_nedeni()) and not hal["bekliyor"]
                 hal["bekliyor"] = hal["bekliyor"] or bekle
             if bekle:
-                threading.Thread(target=_bekle_ve_yinele, name="donanim-guncellemesi-tekrar", daemon=True).start()
+                threading.Thread(
+                    target=_bekle_ve_yinele, args=(internet_vardi,), name="donanim-guncellemesi-tekrar", daemon=True
+                ).start()
 
     def _karar(neden: str) -> None:
         with kilit:
@@ -1043,8 +1046,8 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
         logger.info("Donanım güncellemesi kararı tetiklendi: %s", neden)
         threading.Thread(target=_gercek, name="donanim-guncellemesi", daemon=True).start()
 
-    def _bekle_ve_yinele() -> None:
-        internet_vardi, baslangic = _internet_var(), time.monotonic()
+    def _bekle_ve_yinele(internet_vardi: bool) -> None:
+        baslangic = time.monotonic()
         bostan_beri = None  # Y843: önerilen yazılım, seans bittiği an DEĞİL program bir süre boş kalınca yazılır
         while True:
             with kilit:  # "beklenen kalmadı" kararı ile işaret AYNI kilitte: arada verilen yeni bekleme kaybolmaz
