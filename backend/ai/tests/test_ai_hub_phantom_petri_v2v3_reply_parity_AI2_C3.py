@@ -89,7 +89,7 @@ def test_KRITIK_petri_GECERSIZ_kip_parametresi_422_eylem(gomulu, alan, deger):
 def test_KRITIK_petri_fantom_fotografi_422_PLAKA_degil(gomulu):
     r = gomulu.post("/api/ai/vision/em_petri", data={"image_base64": _b64(FANTOM)})
     assert r.status_code == 422, r.text[:200]
-    assert "24 kuyucuklu" in r.json()["detail"] and "Tekil petri kapları" not in r.json()["detail"]  # T3 · Y193
+    assert "24 kuyulu" in r.json()["detail"] and "Tekil petri kapları" not in r.json()["detail"]  # T3 · Y193
 
 
 @pytest.mark.parametrize(
@@ -147,7 +147,7 @@ def test_KRITIK_HE_preparati_petri_ve_fantom_uclarinda_SONUC_URETMEZ(gomulu):
         capraz.atla_yoksa(rel)
         yol = capraz.kaynak_yolu(rel)
         rp = gomulu.post("/api/ai/vision/em_petri", data={"image_base64": _b64(yol)})
-        assert rp.status_code == 422 and "24 kuyucuklu" in rp.json()["detail"], (ad, rp.status_code, rp.text[:200])
+        assert rp.status_code == 422 and "24 kuyulu" in rp.json()["detail"], (ad, rp.status_code, rp.text[:200])
         rf = gomulu.post("/api/ai/vision/em_fantom", data={"image_base64": _b64(yol)})
         assert rf.status_code == 200 and rf.json()["success"] is False and rf.json()["n_tumor"] == 0, (
             ad,
