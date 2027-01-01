@@ -136,6 +136,20 @@ it("KARŞIT: veterinerde uyarı yok; model aynı belirtileri aynı sırayla alı
   expect(bodies[0]).toMatchObject({ symptom_indices: [5, 4] });
 });
 
+it("KRİTİK (göz T3-7): değerlendirme sürerken başka sayfaya geçilirse sonuç kaybolmaz, Geçmiş'e başladığı hayvana yazılır", async () => {
+  const u = await open();
+  let answer: (v: unknown) => void = () => {};
+  mockApiPost.mockImplementation((path: string) => (path === "/ai/disease" ? new Promise((done) => { answer = done; }) : Promise.resolve({ status: "success", id: 7 })));
+  await pick(u, "solunumGuclugu");
+  await pick(u, "oksuruk");
+  await evaluate(u);
+  const saved = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log").map((c) => c[1]);
+  expect(saved()).toEqual([]);
+  u.unmount(); // Geçmiş'e geçildi
+  await act(async () => { answer({ status: "success", results: COLD }); });
+  expect(saved()).toEqual([expect.objectContaining({ module_id: "disease", patient_name: "Duman", patient_id: `y858-${mockNo}` })]);
+});
+
 describe("PC 5 · TEL 9: seçili hayvan kedi değilse hayvan sahibine de söylenir", () => {
   it.each([["Köpek", "Köpek"], ["Dog", "Köpek"], ["Tavşan", "Tavşan"]])("KRİTİK: %s → üç soruda da yazar, analiz açık kalır", async (species, shown) => {
     const u = await open("pet_owner", "yanit yok", species);

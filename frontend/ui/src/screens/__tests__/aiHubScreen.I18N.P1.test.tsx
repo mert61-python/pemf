@@ -307,7 +307,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(u.getByText("Değerlendirme: olası")).toBeTruthy();
     expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80"]); // TR önek biçimi
     expect(u.getByText("Sonucu etkileyenler: Öksürük")).toBeTruthy();
-    expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
+    expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler yerine şunlar kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
     expect(kayit[0].module).toBe("Hastalık Analizi");
@@ -328,7 +328,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(en.getByText("Assessment: likely")).toBeTruthy();
     expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80%"]); // EN sonek biçimi
     expect(en.getByText("What influenced the result: Coughing")).toBeTruthy();
-    expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, the average of a healthy cat was used: /)).toBeTruthy();
+    expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, these were used: /)).toBeTruthy();
     const enKayit = logCagrisi();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit.module);
@@ -465,7 +465,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     await gorselAnaliz(tr, "Termal", "Galeriden Seç", "Değerlendir", termal);
     // UX-028: eylem söyleyen cümle + nitel güven; çubukta "Riskli" + yüzde
     expect(tr.getByRole("header", { name: "Sıcaklık farkı var" })).toBeTruthy();
-    expect(tr.getByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+    expect(tr.getByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeTruthy();
     expect(rowLabels(tr, "termal-olasiliklar")).toEqual(["Riskli %95", "Sağlıklı %5"]);
     expect(tr.getByText("Yüzde, modelin kendi tahminine güvenidir; doğruluk değildir.")).toBeTruthy();
     tr.unmount();
@@ -486,7 +486,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Thermal", "Choose from Gallery", "Evaluate", termal);
     expect(en.getByRole("header", { name: "Temperature difference found" })).toBeTruthy();
-    expect(en.getByText("This may be inflammation; examine the area. Model confidence: high.")).toBeTruthy();
+    expect(en.getByText("This may be inflammation; examine the animal. This result does not show the area; with “Generate heat map” selected, the places the model looked at are marked on the image. Model confidence: high.")).toBeTruthy();
     expect(rowLabels(en, "termal-olasiliklar")).toEqual(["At risk 95%", "Healthy 5%"]);
     expect(en.getByText("The percentage is the model's confidence in its own prediction; it is not accuracy.")).toBeTruthy();
     en.unmount();

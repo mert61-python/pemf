@@ -141,10 +141,10 @@ it("KRİTİK G4-2: termal canlıda kapı 422 → ESKİ teşhis ekrandan KALKAR, 
   kuyruk = [TERMAL_HASTA, TERMAL_RED];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+  expect(u.queryByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeTruthy();
   await ilerle(1100);
   expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeNull();
+  expect(u.queryByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeNull();
   expect(u.getByTestId("canli-durum").props.children).toMatch(/^Seçili kamera termal görüntü vermiyor — termal kamerayı seçin\./);
 });
 
@@ -202,7 +202,7 @@ it("KRİTİK S-SGI.4: 'doğrulandı' termal sonuçta da palet YÖNÜ notu görü
   })];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+  expect(u.queryByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeTruthy();
   expect(within(u.getByTestId("termal-yon-notu")).getByText(YON_NOTU)).toBeTruthy();
   expect(u.queryByTestId("termal-girdi-uyarisi")).toBeNull();
 });
@@ -211,7 +211,7 @@ it("KARŞIT S-SGI.4: notu taşımayan (eski) yanıtta yön notu satırı ÇİZİ
   kuyruk = [TERMAL_HASTA];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+  expect(u.queryByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeTruthy();
   expect(u.queryByTestId("termal-yon-notu")).toBeNull();
 });
 

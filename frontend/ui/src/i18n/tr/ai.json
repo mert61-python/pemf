@@ -721,14 +721,14 @@
       "eslesmeYok": "Belirgin bir eşleşme bulunamadı",
       "eslesmeYokMetin": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla belirti ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
       "eslesmeYokMetinAcil": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Bu, solunum güçlüğünün önemsiz olduğunu göstermez — veteriner hekim muayenesi gerekir.",
-      "sinirliBelirti": "Seçilen {{n}} belirtiyle sınırlı tahmin — daha fazla belirti eklemek sonucu netleştirir.",
+      "sinirliBelirti": "Seçilen {{n}} belirtiyle sınırlı tahmin — gördüğünüz başka belirti varsa ekleyin.",
       "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu ({{olasilik}}). Bu bir ön değerlendirmedir, kesin tanı değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
       "uyumluAcil": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu ({{olasilik}}). Bu bir ön değerlendirmedir, kesin tanı değildir — veteriner hekim muayenesi gerekir.",
       "uzmanAdi": "({{disease}}) · {{olasilik}}",
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Belirtileri değerlendir",
-    "varsayilanVital": "Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: {{liste}}. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
+    "varsayilanVital": "Yazmadığınız değerler yerine şunlar kullanıldı: {{liste}}. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
   },
   "hata": {
     "analizHatasi": "Analiz sırasında bir hata oluştu.",
@@ -1200,6 +1200,7 @@
       "g3": "Derece 3",
       "g4": "Derece 4 (en ileri)"
     },
+    "guvenDusuk": "Güven düşük: model bu dereceden emin değil. Aşağıdaki öteki derecelere de bakın.",
     "guvenNotu": "“Güven”, modelin görüntüyü o dereceye atama olasılığıdır.",
     "ipucuBaslik": "Doku görüntü ipuçları",
     "ipucuDerece": "Derece 0 = en hafif, derece 4 = en ileri",
@@ -1961,6 +1962,7 @@
   },
   "sonucOzeti": {
     "agriYokDogrulanmadi": "FGS {{s}}/10 (ağrı işareti görülmedi, yüz doğrulanamadı)",
+    "guvenDusuk": "{{sonuc}} · güven düşük",
     "yuzBulunamadi": "Kedi yüzü bulunamadı"
   },
   "sonucTablo": {
@@ -1987,7 +1989,7 @@
   },
   "termal": {
     "anormallik": "Sıcaklık farkı var",
-    "anormallikMetin": "İltihap olabilir, bölgeyi muayene edin.",
+    "anormallikMetin": "İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir.",
     "anormallikYok": "Belirgin sıcaklık farkı yok",
     "anormallikYokMetin": "Termal dağılımda dikkat çekici bir anormallik görülmedi.",
     "guvenDusuk": "düşük",
