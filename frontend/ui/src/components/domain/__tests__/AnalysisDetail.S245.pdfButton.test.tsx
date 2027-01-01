@@ -13,9 +13,9 @@ const Detail = AnalysisDetail as unknown as React.ComponentType<Record<string, u
 afterEach(() => jest.restoreAllMocks());
 
 it.each([
-  ["veterinarian", "web", "PDF olarak kaydet", / sonucunu PDF olarak al$/],
+  ["veterinarian", "web", "PDF olarak kaydet", / sonucunu PDF olarak kaydet$/],
   ["veterinarian", "android", "Sonucu paylaş (PDF)", / sonucunu paylaş$/],
-  ["pet_owner", "web", "Veteriner için rapor kaydet", / sonucunu PDF olarak al$/],
+  ["pet_owner", "web", "Veteriner için rapor kaydet", / sonucunu PDF olarak kaydet$/],
   ["pet_owner", "android", "Veterinere gönder", / sonucunu paylaş$/],
 ] as const)("%s, %s → «%s»", (mode, os, label, spoken) => {
   mockMode = mode;

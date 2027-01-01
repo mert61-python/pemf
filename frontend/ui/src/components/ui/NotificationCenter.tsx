@@ -59,6 +59,7 @@ export function NotificationCenter({ maxVisible = 20, compact = false }: Props) 
         // `n.id` sunucu sayacıdır, sunucu yeniden başlayınca 1'e döner → saat ve sıra ile birlikte anahtar olur.
         <NotificationItem key={`${n.id ?? "n"}-${(n as { timestamp?: string }).timestamp ?? idx}`} notification={n} compact={compact} />
       ))}
+      {compact ? null : <Text style={s.emptyText} testID="bildirim-butun-seanslar">{t("kabuk.bildirim.butunSeanslar")}</Text>}
     </View>
   );
 }

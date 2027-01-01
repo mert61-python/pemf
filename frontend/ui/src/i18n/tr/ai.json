@@ -534,6 +534,7 @@
     "paylasEtiketi": "{{ad}} sonucunu paylaş",
     "pdfEtiketi": "{{ad}} sonucunu PDF olarak al",
     "pdfKaydet": "PDF olarak kaydet",
+    "pdfKaydetEtiketi": "{{ad}} sonucunu PDF olarak kaydet",
     "profil": "Profil",
     "sahipIpucu": "Bir sonuca dokunun: PDF'i oradan alır, veterinerinize gönderirsiniz.",
     "secilenlerdenKalanArastirma_one": "Başka bir araştırmacıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",

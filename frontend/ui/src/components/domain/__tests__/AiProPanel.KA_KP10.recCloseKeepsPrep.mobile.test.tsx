@@ -87,7 +87,7 @@ it("KRİTİK KP10 mobil: X → kare akışı ve taze lokalizasyon yeniden başla
   await ilerlet();
   expect(platformConfirm).toHaveBeenCalledTimes(1);
   expect(cagrilar("/ai/pro/propose")).toHaveLength(1);
-  expect(u.getByLabelText("AI seans önerisi onay penceresi")).toBeTruthy();
+  expect(u.getByLabelText("Yapay zekâ seans önerisi onay penceresi")).toBeTruthy();
   const kalibre0 = cagrilar("/ai/pro/calibrate").length;
   await ilerlet(5);
   const kare0 = (global.fetch as jest.Mock).mock.calls.length; // pencere açıkken kare akışı durdu

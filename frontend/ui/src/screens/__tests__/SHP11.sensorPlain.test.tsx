@@ -149,7 +149,7 @@ describe("SHP-11 (c) — tek sensör: ana grafik kabin sensörü, bobinler durum
     const u = await ekran(STM());
     expect(u.getByTestId("sensor-bobin-serit")).toBeTruthy();
     const yazilar = (id: number) => u.getByTestId(`sensor-serit-${id}`).findAllByType("Text" as never).map((n: { props: { children: unknown } }) => String(n.props.children));
-    expect(yazilar(1)).toEqual([T("kontrol.bobin.baslik", { id: 1 }), T("sensor.serit.calisiyor"), `50 Hz · ${T("ai.ortak.yuzde", { deger: 25 })}`]);
+    expect(yazilar(1)).toEqual([T("kontrol.bobin.baslik", { id: 1 }), T("sensor.serit.calisiyor"), `50 Hz · ${T("kontrol.bobin.duty")} ${T("ai.ortak.yuzde", { deger: 25 })}`]);
     expect(yazilar(3)).toEqual([T("kontrol.bobin.baslik", { id: 3 }), T("sensor.serit.hazir")]);
     expect(yazilar(7)).toEqual([T("kontrol.bobin.baslik", { id: 7 }), T("sensor.serit.bagliDegil")]);
   });

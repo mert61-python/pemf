@@ -53,12 +53,12 @@ describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
   });
 
   it("SALT-OKUNUR görünümde klinik bilgisi isExpert'e bağlı", () => {
-    expect(SRC).toMatch(/isExpert && prof\.clinic_name/);
+    expect(SRC).toMatch(/isExpert \? bilgi\(t\(\"ayarlar\.hesap\.klinik\"\), prof\.clinic_name\)/);
     expect(SRC).toMatch(/!isResearcher && prof\.clinic_phone/);
   });
 
   it("SALT-OKUNUR görünümde kurum bilgisi isResearcher'a bağlı", () => {
-    expect(SRC).toMatch(/isResearcher && prof\.institution/);
+    expect(SRC).toMatch(/isResearcher \? bilgi\(t\(\"ayarlar\.hesap\.kurum\"\), prof\.institution\)/);
     expect(SRC).toMatch(/isResearcher && prof\.department/);
   });
 

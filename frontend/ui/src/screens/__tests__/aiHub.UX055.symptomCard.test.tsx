@@ -80,7 +80,7 @@ describe("UX-055 — belirti kartı metinleri", () => {
     expect(i18n.t("ai.hastalik.hangiBelirtiler")).toMatch(/\bsigns\b/i);
     expect(u.queryAllByText(/symptom/i)).toHaveLength(0);
     expect(u.queryAllByText(/Cat Disease Prediction/)).toHaveLength(0);
-    expect(u.queryAllByText(/leave (it |them )?blank/).length).toBe(1);
+    expect(u.queryAllByText(/leave (it |them )?blank/i).length).toBe(1);
   });
 });
 
