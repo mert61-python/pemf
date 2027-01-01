@@ -183,7 +183,16 @@ def test_KRITIK_Y439_olc_GERCEK_veride_KAPSANMAYAN_satir_SAYISI_ve_YERI(tmp_path
     )
     (tmp_path / "olc.py").write_text(_OLCUM, encoding="utf-8")
     ortam = {k: v for k, v in os.environ.items() if not k.startswith(("COV_CORE_", "COVERAGE_"))}
-    r = subprocess.run([sys.executable, "olc.py"], cwd=tmp_path, env=ortam, capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [sys.executable, "olc.py"],
+        cwd=tmp_path,
+        env=ortam,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+    )
     assert r.returncode == 0, r.stderr[-1500:]
     monkeypatch.chdir(tmp_path)
     olcum = ktk.olc(tmp_path / ".coverage", None, ayar)

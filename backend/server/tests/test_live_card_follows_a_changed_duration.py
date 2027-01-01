@@ -84,15 +84,18 @@ def test_the_total_and_the_remaining_time_follow_the_new_end(o, left, total, aft
 def test_nothing_else_on_the_card_moves(o):
     from pemf_backend.device import live_state
 
+    started = time.monotonic()
     _start(o)
     o.shift = 600.4
     assert live_state.update_measured_intensity(1.5, 6, 1.9)
-    before = _card(o)
+    before, began = _card(o), time.monotonic()
     assert _change(o, duration_minutes=5).status_code == 200
     after = _card(o)
-    assert before["elapsedSec"] == 600 and after["measuredPeakMt"] == 1.9, "ölçüm aracı"
+    passed = time.monotonic() - began  # makine takılırsa geçen süre de ilerler; ondan çok ilerlememeli
+    assert 600 <= before["elapsedSec"] <= began - started and after["measuredPeakMt"] == 1.9, "ölçüm aracı"
+    assert 0 <= after["elapsedSec"] - before["elapsedSec"] <= passed + 1
     moved = {k for k in before if before[k] != after[k]}
-    assert moved == {"durationSec", "remainingMin"}
+    assert moved - {"elapsedSec"} == {"durationSec", "remainingMin"}
 
 
 def test_a_change_without_a_new_time_keeps_the_total(o):

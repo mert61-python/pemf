@@ -14,6 +14,7 @@ import pytest
 
 from pemf_testkit import run_conditions
 
+run_conditions.geciciyi_kur()
 run_conditions.saati_kur()  # ürün ve testler içe aktarılmadan ÖNCE; yalnız TESTKIT_CLOCK verildiyse
 
 # Import yolları (depo kökü, `backend/server/src/pemf_backend`, testkit, araç dizinleri) burada DEĞİL: pyproject `pythonpath` (C7).
@@ -75,6 +76,8 @@ _OTURUM_IZOLE = Path(tempfile.mkdtemp(prefix="pemf_test_veri_"))
 # işçide `os.environ["APPDATA"]` başka bir oturumun temp kökü olurdu (ölçüldü: sentinel `p8at\pemf_test_veri_*`i izledi). Ezilmeden
 # önceki değer ortam değişkeniyle taşınır: ilk içe aktaran süreç yazar, işçiler (ve alt süreçler) okur.
 _ORIJINAL_APPDATA = os.environ.setdefault("PEMF_TEST_ORIJINAL_APPDATA", os.environ.get("APPDATA") or "") or None
+# TS (Y847): alt süreçteki Python çıktısını makinenin kod sayfasıyla (cp1254, cp1252) yazmasın; test onu utf-8 okur, GitHub'da da böyledir (tests.yml).
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 os.environ["PEMF_DATA_DIR"] = str(_OTURUM_IZOLE)
 os.environ["APPDATA"] = str(_OTURUM_IZOLE)
 # ⚠️ DENETİM 2026-08-28 #02: `device_registry_secret` artık VERİ KÖKÜNÜN DIŞINDA, makine
@@ -228,6 +231,10 @@ def pytest_configure(config):
     from pemf_testkit import coverage_trace_repair
 
     coverage_trace_repair.kur()
+    # TS (Y847): hiçbir şey ölçmeden biten test yeşil sayılmaz. Kapı: tools/ci/tests/test_measured_tests.py
+    from pemf_testkit import measured
+
+    measured.kur(config)
     run_conditions.kur(config)  # başka gün / karışık sıra / dolu işlemci; yalnız TESTKIT_* verildiyse
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:

@@ -57,9 +57,9 @@ def test_KRITIK_satir_basvurusu_SEMBOLLE_eslesir_hybrid_recommender():
         .splitlines()
     )
     ariza = _cizgisiz((KOK / "docs" / "FAULT-LIST.md").read_text(encoding="utf-8"))
-    for satir in ariza.splitlines():
-        if "hybrid_recommender" not in satir:
-            continue
+    anan = [satir for satir in ariza.splitlines() if "hybrid_recommender" in satir]
+    assert anan, "VAKUM: FAULT-LIST hybrid_recommender'ı artık anmıyor"
+    for satir in anan:
         for m in re.finditer(r"api_server\.py:(\d+)", satir):
             n = int(m.group(1))
             if "2026-09-19'da :" in satir[max(0, m.start() - 20) : m.start() + 5]:

@@ -239,8 +239,7 @@ def test_KRITIK_Y202b_tasima_ORTASINDA_OLUM_iki_konumdan_birinde_TAM_sonraki_aci
     eski.write_bytes(ICERIK)
     r = subprocess.run(
         [sys.executable, "-c", _COCUK, str(KOK / "backend" / "server" / "src"), str(veri), an],
-        capture_output=True, text=True, timeout=120,
-    )  # fmt: skip
+        capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace")  # fmt: skip
     assert r.returncode in (0, 9), f"çocuk süreç beklenmedik biçimde bitti (rc={r.returncode}):\n{r.stderr[-1500:]}"
     tam = [p for p in (eski, yeni) if p.exists() and p.read_bytes() == ICERIK]
     assert tam, (

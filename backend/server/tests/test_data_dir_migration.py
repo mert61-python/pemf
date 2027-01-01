@@ -96,7 +96,7 @@ def test_cihaz_kimligi_TASINMAZ(ortam, monkeypatch):
     """`device_id.txt` makineye özgüdür; kopyalanırsa iki kurulum aynı kimliği paylaşır ve
     uzaktan eşleştirme/bulut kaydı karışır."""
     eski_kok, eski, hedef = ortam
-    (eski / "device_id.txt").write_text("PEMF-ESKI")
+    (eski / "device_id.txt").write_text("PEMF-ESKI", encoding="utf-8")
     _goc(monkeypatch, eski_kok, hedef)
     assert not (hedef / "device_id.txt").exists(), "cihaz kimligi kopyalandi"
 
@@ -127,6 +127,8 @@ def test_KRITIK_goc_hatasi_BACKENDI_DUSURMEZ(ortam, monkeypatch):
     (eski / "patients.db").write_bytes(_duz_db(b"X"))
     monkeypatch.setattr(shutil, "copy2", lambda *a, **k: (_ for _ in ()).throw(OSError("izin yok")))
     _goc(monkeypatch, eski_kok, hedef)  # istisna SIZMAMALI
+    assert (eski / "patients.db").read_bytes() == _duz_db(b"X"), "kopyalanamayan kayıt eski yerinde durmalı"
+    assert not (hedef / "patients.db").exists(), "yarım kopya hedefte kaldı"
 
 
 def test_KRITIK_tek_dosya_kopyalanamazsa_DIGERLERI_yine_TASINIR(ortam, monkeypatch):

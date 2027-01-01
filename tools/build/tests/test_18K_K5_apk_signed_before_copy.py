@@ -54,13 +54,15 @@ def _kos(tmp_path: Path, apksigner: tuple[list[str], int] | None, kapi: int = 0)
         bt = yerel / "Android" / "Sdk" / "build-tools" / "34.0.0"
         bt.mkdir(parents=True)
         (bt / "apksigner.bat").write_text(
-            "@echo off\r\n" + "".join(f"echo {s}\r\n" for s in satirlar) + f"exit /b {cikis}\r\n", encoding="ascii"
+            "@echo off\r\n" + "".join(f"echo {s}\r\n" for s in satirlar) + f"exit /b {cikis}\r\n", encoding="oem"
         )
     else:
         yerel.mkdir()
     # GK6 YENİ-A1: gömülü değer kapısının yorumlayıcısı yerine çağrıyı kaydeden sahte (kapının kendisi: test_embedded_values_gate)
     py = tmp_path / "py.bat"
-    py.write_text(f'@echo off\r\necho %*>>"{tmp_path / "kapi.txt"}"\r\nexit /b {kapi}\r\n', encoding="ascii")
+    py.write_text(
+        f'@echo off\r\necho %*>>"{tmp_path / "kapi.txt"}"\r\nexit /b {kapi}\r\n', encoding="oem"
+    )  # cmd.exe betiği konsolun kod sayfasıyla okur
     kayit = tmp_path / "kopyalar.txt"
     on = (
         "$ErrorActionPreference = 'Continue'\n"

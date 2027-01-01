@@ -402,11 +402,10 @@ def _build_makinesi_mi() -> bool:
 @pytest.mark.parametrize("paket", _METADATA_SART)
 def test_paketler_bu_ortamda_gercekten_KURULU(paket):
     """Liste hayali olmasın: spec'in toplayacağı paketler build makinesinde kurulu olmalı."""
-    if _paket_kurulu(paket):
-        return
-    if not _build_makinesi_mi():
+    kurulu = _paket_kurulu(paket)
+    if not kurulu and not _build_makinesi_mi():
         pytest.skip(f"'{paket}' yok ve bu ortam paketleme yapmıyor (PyInstaller kurulu değil)")
-    pytest.fail(
+    assert kurulu, (
         f"'{paket}' bu ortamda kurulu değil — spec onu toplayamaz ve frozen EXE'de "
         f"ilgili yol sessizce bozulur (build makinesinde `pip install {paket}`)"
     )

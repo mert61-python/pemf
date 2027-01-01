@@ -70,7 +70,7 @@ def _sahte_dist(kok: Path, ic_sira, ic_tarih=(1980, 1, 1, 0, 0, 0)) -> Path:
         (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
     (d / "PEMF_Backend.exe").write_bytes(b"EXE-v1")
     (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "pemf_ai" / "__init__.py").write_text("")
+    (d / "_internal" / "pemf_ai" / "__init__.py").write_text("", encoding="utf-8")
     web_yaz(d / "_internal" / "frontend" / "dist")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH" * 100)

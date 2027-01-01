@@ -2,7 +2,7 @@ name: gece-kosullu
 
 # TS (Y846, Y847): testler tarih, sıra ya da saat dilimi değişince kırılmasın. Süit her gece bir yıl sonrasının tarihiyle, karışık sırada ve
 # başka saat diliminde de koşar → seneye kırılacak test bugün görünür. Tohum koşunun sırasıdır: her gece başka sıra; düşen parçanın günlüğü
-# yineleyen ortam satırıyla biter. Arayüz şimdilik karışık sırada koşmaz (tools/ci/ci_conditions.py OLAGAN_ARAYUZ). Koşullar: tools/testkit/README.md «Başka koşullarda koşturma».
+# yineleyen ortam satırıyla biter. Gecelerde bir düşüp bir kalkan testi `kararsiz` işi adıyla listeler. Koşullar: tools/testkit/README.md «Başka koşullarda koşturma».
 # Gerekli iş DEĞİL (tools/ci/ci_contract.json). Dal değişmese de koşar: tarih ve tohum her gece değişir. nightly.yml'den ayrı dosya, çünkü
 # aynı koşudaki iki tam süit birbirinin eserlerinin adını taşır. Kapı: tools/ci/tests/test_nightly_conditions.py
 
@@ -60,3 +60,23 @@ jobs:
     uses: ./.github/workflows/site.yml
     with:
       kosul: ${{ needs.kosul.outputs.arayuz }}
+
+  kararsiz:
+    name: kararsız testler
+    needs: [python, arayuz]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Son gecelerde bir düşüp bir kalkan testler (iş özetinde)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPO: ${{ github.repository }}
+          KOSU: ${{ github.run_id }}
+        run: python3 tools/ci/ci_flaky.py --depo "$DEPO" --bu "$KOSU" --ozet "$GITHUB_STEP_SUMMARY"

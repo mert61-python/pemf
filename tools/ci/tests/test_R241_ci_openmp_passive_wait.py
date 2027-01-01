@@ -59,6 +59,8 @@ def test_KRITIK_urun_kodu_OpenMP_bekleme_degiskenlerini_AYARLAMAZ():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     if r.returncode not in (0, 1):
         pytest.skip(f"git grep çalışmadı: {r.stderr.strip()[:120]}")

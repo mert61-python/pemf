@@ -45,6 +45,7 @@ export default defineConfig({
     // Saat ve karışık sıra yalnız TESTKIT_* verildiyse (tools/testkit/README.md «Başka koşullarda koşturma»).
     setupFiles: ['./src/__tests__/_langTr.setup.ts', ...(process.env.TESTKIT_CLOCK ? ['./src/__tests__/_clock.setup.mjs'] : [])],
     sequence: process.env.TESTKIT_SEED ? { shuffle: true, seed: Number(process.env.TESTKIT_SEED) } : undefined,
+    expect: { requireAssertions: true }, // tek bir `expect` koşmadan biten test yeşil sayılmaz (Python eşi: pemf_testkit/measured.py)
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'api/**/*.ts', 'scripts/**/*.mjs'],

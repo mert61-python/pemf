@@ -118,7 +118,9 @@ def hop_haritasi(kaynak: str) -> dict[str, int]:
 
 def _betik_yolu() -> str:
     """Betiğin depodaki GERÇEK yolu (git'e sorar — sabit yazmak taşımayı gizlerdi)."""
-    ch = subprocess.run(["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120)
+    ch = subprocess.run(
+        ["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
     adaylar = [a for a in ch.stdout.splitlines() if Path(a).name == BETIK_ADI]
@@ -127,7 +129,9 @@ def _betik_yolu() -> str:
 
 
 def _izlenen_calisan_dosyalar() -> list[str]:
-    ch = subprocess.run(["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120)
+    ch = subprocess.run(
+        ["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
     return [

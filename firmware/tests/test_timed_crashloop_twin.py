@@ -91,15 +91,14 @@ def test_model_ayristirici_kayit_kontrati_bozulursa_yakalar():
     """Ayrıştırıcı: resume-anı kaydı KALAN yerine ORİJİNAL süreyi yazsaydı (elapsed=0 ile)
     taban etkisi her çevrimde silinir, döngü yine bitmezdi — model bu farkı görüyor."""
     state = {"active": True, "duration_ms": 20 * 60_000, "elapsed_ms": 0}
-    for _ in range(50):
-        yeni = _resume(state, taban_uygula=True)
-        if yeni is None:
+    bitiren = None
+    for cevrim in range(50):
+        if _resume(state, taban_uygula=True) is None:
+            bitiren = cevrim
             break
         # bozuk kontrat: duration'ı ilk değere geri yaz (kalıcılaşma yok)
         state = {"active": True, "duration_ms": 20 * 60_000, "elapsed_ms": 0}
-    else:
-        return  # 50 çevrimde bitmedi — bozuk kontratın bitiremeyeceğini gösterdik
-    raise AssertionError("bozuk kayıt kontratı döngüyü bitirdi — ayrıştırıcı anlamsızlaşmış")
+    assert bitiren is None, f"bozuk kayıt kontratı döngüyü {bitiren}. çevrimde bitirdi — ayrıştırıcı anlamsızlaşmış"
 
 
 def test_KARSIT_KANIT_tek_resume_kaybi_en_fazla_bir_aralik():

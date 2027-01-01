@@ -40,6 +40,8 @@ def _uret(tmp_path, host="ornek123.s1.eu.hivemq.cloud", user="kullanici1", pw="p
             "PEMF_CLOUD_SECRETS_H": str(kaynak),
             "PEMF_CLOUD_PROVISION_PATH": str(hedef),
         },
+        encoding="utf-8",
+        errors="replace",
     )
     return r, hedef
 
@@ -89,6 +91,8 @@ def test_KRITIK_provizyon_dosyasi_GITE_GIREMEZ():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     if r.returncode not in (0, 1):
         import pytest
@@ -101,6 +105,8 @@ def test_KRITIK_provizyon_dosyasi_GITE_GIREMEZ():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert not r2.stdout.strip(), "provizyon dosyası git'te İZLENİYOR — derhal kaldırılmalı"
 

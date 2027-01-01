@@ -143,6 +143,8 @@ def kasa_araci_mi(executable, args) -> bool:
         return True
     if prog == "cmd":
         kalan = [p for p in parca[1:] if p.lower() not in _CMD_BAYRAKLARI]
+        if kalan and isinstance(args, (list, tuple)) and _govde(kalan[0]) == "cmdkey":
+            return True  # listede gelen yol boşluk taşıyabilir; aşağıda boşluktan bölünürdü
         if kalan:
             return kasa_araci_mi(None, " ".join(kalan).strip().strip('"'))
     return False

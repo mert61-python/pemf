@@ -154,7 +154,7 @@ def _zararsiz_surec(olay: str, arg) -> bool:
     metin = komut if isinstance(komut, str) else " ".join(os.fsdecode(os.fspath(x)) for x in komut)
     if _VER.search(metin.strip()) or _SURUM_YOKLAMASI.match(metin.strip()):
         return True
-    parca = metin.split()
+    parca = re.findall(r'"[^"]*"|\S+', metin) if isinstance(komut, str) else [os.fsdecode(os.fspath(x)) for x in komut]
     if parca and os.path.basename(parca[0]).lower() in ("icacls", "icacls.exe") and len(parca) > 1:
         hedef = _norm(parca[1].strip('"'))
         return hedef is not None and _altinda(hedef, IZINLI) and not _altinda(hedef, GERCEK)

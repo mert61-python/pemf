@@ -53,7 +53,9 @@ def test_KRITIK_UI_JAVASCRIPTI_AYRISTIRILABILIYOR(tmp_path):
     """
     f = tmp_path / "ui.mjs"
     f.write_text(_script_govdesi(), encoding="utf-8")
-    r = subprocess.run([_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     assert r.returncode == 0, (
         "launcher arayüzünün JavaScript'i AYRIŞTIRILAMIYOR → uygulama açılışta donar "
         f"(kullanıcı yalnız 'Ortam algılanıyor…' görür):\n{r.stderr[:1200]}"
@@ -98,7 +100,9 @@ def test_KRITIK_cok_satirli_metinler_KACIS_kullaniyor():
 def test_KRITIK_UI_KATALOG_JAVASCRIPTI_AYRISTIRILABILIYOR():
     """I18N-P1 · 11a: tüm arayüz metni `i18n_catalog.js`te — o dosya ayrıştırılamazsa arayüz METİNSİZ açılır (asıl arızanın katalog biçimi)."""
     f = _KOK / "launcher" / "app" / "ui" / "i18n_catalog.js"
-    r = subprocess.run([_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     assert r.returncode == 0, f"i18n_catalog.js AYRIŞTIRILAMIYOR:\n{r.stderr[:1200]}"
 
 
@@ -109,5 +113,7 @@ def test_KARSIT_KANIT_kapi_gercekten_kirmizi_olabiliyor(tmp_path):
     (Asıl arızanın birebir biçimi: dize satır sonunda kapanmıyor.)"""
     f = tmp_path / "bozuk.mjs"
     f.write_text('const t = { a: "kapanmayan dize\nikinci satir" };\n', encoding="utf-8")
-    r = subprocess.run([_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [_NODE, "--check", str(f)], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     assert r.returncode != 0, "node --check bozuk dizeyi kabul etti — kapı hiçbir şey ölçmüyor"

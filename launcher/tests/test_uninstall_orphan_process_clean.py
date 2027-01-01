@@ -402,6 +402,8 @@ def test_KRITIK_L5_nsis_satiri_GERCEKTE_yalniz_KOKTEKI_sureci_durdurur(tmp_path)
             capture_output=True,
             text=True,
             timeout=120,
+            encoding="utf-8",
+            errors="replace",
         )
         bekle(lambda: sondalar[0].poll() is not None)
         time.sleep(0.5)

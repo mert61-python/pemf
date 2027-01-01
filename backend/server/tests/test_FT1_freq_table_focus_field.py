@@ -313,7 +313,14 @@ def test_KRITIK_FT1_tablolar_MODEL_PAKETLERINDE_ve_MANIFESTTE_depoda_YOK():
     mmz = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(mmz)
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
-    izli = subprocess.run(["git", "-C", KOK, "ls-files", "*.npz"], capture_output=True, text=True, check=True).stdout
+    izli = subprocess.run(
+        ["git", "-C", KOK, "ls-files", "*.npz"],
+        capture_output=True,
+        text=True,
+        check=True,
+        encoding="utf-8",
+        errors="replace",
+    ).stdout
     for f in alan.TABLO_FREKANSLARI:
         rel = f"ai_hub/odak/veri/{alan.frekans_tablosu_adi(f)}"
         assert rel in mmz.PROFILLER["vet"] and rel in mmz.PROFILLER["research"], rel

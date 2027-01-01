@@ -25,8 +25,7 @@ SIMDI = dt.datetime(2026, 12, 2, 12, 0, 0)
 def _git(depo: Path, *a: str) -> str:
     return subprocess.run(
         ["git", "-c", "user.name=mt", "-c", "user.email=mt@ornek", "-c", "commit.gpgsign=false", "-C", str(depo), *a],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()  # fmt: skip
+        capture_output=True, text=True, check=True, encoding="utf-8", errors="replace").stdout.strip()  # fmt: skip
 
 
 @pytest.fixture

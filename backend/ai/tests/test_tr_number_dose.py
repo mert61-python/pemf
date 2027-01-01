@@ -21,6 +21,7 @@ import pytest
 from pemf_backend.common.turkish_text import sayiya_cevir
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 # ── Util birim ──────────────────────────────────────────────────────────────
 
@@ -73,8 +74,9 @@ def test_KRITIK_hybrid_recommender_sayiya_cevir_KULLANIYOR():
     Ham `float(weight)` / `float(age)` kilo/yaş için KALMAMALI."""
 
     src = (kok() / "backend/ai/src/pemf_ai/recommendation" / "hybrid_recommender.py").read_text(encoding="utf-8")
-    assert "sayiya_cevir(patient_info.get('weight'" in src, "kilo parse'ı sayiya_cevir kullanmıyor"
-    assert "sayiya_cevir(patient_info.get('age'" in src, "yaş parse'ı sayiya_cevir kullanmıyor"
+    src = bicimsiz(src)
+    assert 'sayiya_cevir(patient_info.get("weight"' in src, "kilo parse'ı sayiya_cevir kullanmıyor"
+    assert 'sayiya_cevir(patient_info.get("age"' in src, "yaş parse'ı sayiya_cevir kullanmıyor"
     # Eski ham float(weight) / float(age) coerce kalmamalı
     assert "float(weight)" not in src, "ham float(weight) hâlâ var → virgül bug'ı geri gelir"
     assert "float(age)" not in src, "ham float(age) hâlâ var → virgül bug'ı geri gelir"

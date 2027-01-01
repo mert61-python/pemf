@@ -10,4 +10,8 @@ import pytest
 # Paketteki `assert`ler test dosyasındaki gibi ayrıntılı kırılsın (eklenti ve aparatlar içe aktarılmadan ÖNCE).
 pytest.register_assert_rewrite("pemf_testkit")
 
+from pemf_testkit import measured  # noqa: E402
+
+measured.saymayi_ac()  # geçen iddialar sayılır; hiçbir şey ölçmeyen test yeşil kalmaz
+
 pytest_plugins = ["pemf_testkit.plugin"]

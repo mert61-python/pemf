@@ -98,6 +98,8 @@ def test_KRITIK_INCE6_GUVENLIK_sarmalayici_GERCEK_kokte_betigi_KOSTURMAZ(tmp_pat
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     ).stdout.strip()
     assert gercek, "gerçek ortak veri klasörü okunamadı (aparat)"
     ortam = {k: v for k, v in os.environ.items() if k.upper() not in ("PROGRAMDATA", "LOCALAPPDATA")}

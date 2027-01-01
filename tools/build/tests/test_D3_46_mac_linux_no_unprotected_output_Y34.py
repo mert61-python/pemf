@@ -39,7 +39,14 @@ def _dist(tmp_path: Path, dosyalar: list[str]) -> Path:
 
 
 def _kos(*arg) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(BETIK), *map(str, arg)], capture_output=True, text=True, timeout=60)
+    return subprocess.run(
+        [sys.executable, str(BETIK), *map(str, arg)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        encoding="utf-8",
+        errors="replace",
+    )
 
 
 def test_KRITIK_D3_46_duz_py_SAYILIR_ve_kip_KIRMIZI_doner(tmp_path):

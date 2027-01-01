@@ -180,8 +180,8 @@ def test_varsayilan_ACIK(monkeypatch):
 def test_bos_goruntu_cokertmez():
     import numpy as np
 
-    dom.check(np.zeros((0, 0, 3), dtype=np.uint8), "histopath")
-    dom.check(None, "histopath")
+    assert dom.check(np.zeros((0, 0, 3), dtype=np.uint8), "histopath") is None
+    assert dom.check(None, "histopath") is None
 
 
 # ── UÇ SEVİYESİ: 422 + anlaşılır mesaj (500 "Analiz hatası" DEĞİL) ──────────

@@ -313,6 +313,8 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
         ["git", "-C", KOK, "ls-files", "backend/ai/src/pemf_ai/focus/data", "assets/models/ai_models/ai_hub/odak"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     ).stdout.split()
     assert not [f for f in izli if f.endswith((".onnx", ".npz"))], "ODAK ağırlığı depoda izleniyor (Y282)"
     assert shutil.which("git")

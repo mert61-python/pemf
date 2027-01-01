@@ -38,7 +38,7 @@ def _kucuk_png(tmp_path: Path, ad: str) -> Path:
     p = tmp_path / ad
     img = np.zeros((8, 8, 3), dtype=np.uint8)
     img[:4, :4] = 255
-    cv2.imwrite(str(p), img)
+    p.write_bytes(cv2.imencode(".png", img)[1])  # `imwrite` Türkçe harfli klasöre sessizce yazmaz
     return p
 
 
@@ -118,7 +118,9 @@ def test_KRITIK_xai_utils_TORCHSUZ_ortamda_import_edilir():
         "assert rgb.shape == (4, 4, 3)\n"
         "print('TORCHSUZ-OK')\n"
     )
-    r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [sys.executable, "-c", kod], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     assert r.returncode == 0 and "TORCHSUZ-OK" in r.stdout, f"torch'suz ortamda xai_utils kırık:\n{r.stderr[-800:]}"
 
 

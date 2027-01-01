@@ -157,8 +157,7 @@ def test_KRITIK_PDF_ciktisi_da_yonlendirilmis():
     uretici = pdfmod.PDFReportGenerator.__new__(pdfmod.PDFReportGenerator)
     yol = Path(pdfmod.PDFReportGenerator._default_output_path(uretici, "PEMF_Rapor", "Test"))
     for aday in _gercek_masaustu_adaylari():
-        if aday.exists():
-            assert not yol.resolve().is_relative_to(aday.resolve()), f"PDF gercek masaustune yazilacakti: {yol}"
+        assert not yol.resolve().is_relative_to(aday.resolve()), f"PDF gercek masaustune yazilacakti: {yol}"
 
 
 # ============================================================================

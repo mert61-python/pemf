@@ -61,7 +61,7 @@ def _run(tmp_path, files, workers=3) -> dict[str, tuple[float, float]]:
     )  # fmt: skip
     total = sum(count for _name, count, _s in files)
     assert r.returncode == 0 and f"{total} passed" in r.stdout, f"rc={r.returncode}\n{(r.stdout + r.stderr)[-2500:]}"
-    return {p.stem: tuple(float(x) for x in p.read_text().split()) for p in log.glob("*.txt")}
+    return {p.stem: tuple(float(x) for x in p.read_text(encoding="utf-8").split()) for p in log.glob("*.txt")}
 
 
 @pytest.mark.parametrize(

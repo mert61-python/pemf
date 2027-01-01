@@ -11,6 +11,7 @@ from __future__ import annotations
 import ctypes
 import ntpath
 import os
+import re
 
 import pytest
 
@@ -95,5 +96,6 @@ def test_KRITIK_yonetici_paylasimi_UNC_DIZGI_duzeyinde_REDDEDILIR(o, monkeypatch
 
 def test_KARSIT_duz_ve_buyuk_harf_kok_ici_REDDEDILIR(o):
     assert o.w._hedef_veri_kokunde_mi(str(o.kok / "x"))
-    assert o.w._hedef_veri_kokunde_mi(str(o.kok / "x").upper())
+    buyuk = re.sub("[a-z]+", lambda m: m[0].upper(), str(o.kok / "x"))  # `upper()` ı'yı I yapar, dosya sistemi yapmaz
+    assert o.w._hedef_veri_kokunde_mi(buyuk)
     assert not o.w._hedef_veri_kokunde_mi(str(o.tmp / "USB"))

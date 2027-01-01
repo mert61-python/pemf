@@ -129,7 +129,15 @@ def test_KRITIK_cikti_DEGER_SIZDIRMAZ(sahte_repo, capsys):
 
 
 def test_KRITIK_pemfsec_GITE_GIREMEZ():
-    r = subprocess.run(["git", "check-ignore", "ornek.pemfsec"], cwd=KOK, capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        ["git", "check-ignore", "ornek.pemfsec"],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        encoding="utf-8",
+        errors="replace",
+    )
     if r.returncode not in (0, 1):
         pytest.skip("git deposu değil")
     assert r.returncode == 0, "*.pemfsec .gitignore'da DEĞİL — sır yedeği repoya sızabilir"

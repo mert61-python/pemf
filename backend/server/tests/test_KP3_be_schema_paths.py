@@ -49,8 +49,12 @@ def test_bozuk_surum_kaydi_sifir_sayilir(db):
 
 def test_eski_dbde_hasta_indeksi_kurulamazsa_sema_dusmez(db):
     with db._get_connection() as conn:
+        conn.execute("DROP INDEX IF EXISTS idx_patients_name")
         db._create_vet_indexes(_SecenekliImlec(conn.cursor(), "idx_ts_patient_id"))
         conn.commit()
+        assert conn.execute("SELECT 1 FROM sqlite_master WHERE name='idx_patients_name'").fetchone(), (
+            "öteki indeksler kurulmadı"
+        )
 
 
 def test_karantinaya_alinamayan_db_acik_hata_yukseltir(db, monkeypatch):

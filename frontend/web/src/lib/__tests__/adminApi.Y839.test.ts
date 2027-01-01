@@ -65,5 +65,6 @@ describe('sayfanın ayrı dosyası', () => {
     const fresh = await import('../loadAdmin')
     expect((await fresh.loadAdmin()).default).toBe((await import('../../pages/NotFound')).default)
     vi.doUnmock('../../pages/Admin')
+    await import('../../i18n/adminResources') // taze kayıt çeviriyi yeniden kurar ve yönetim metinlerini düşürür; sonraki test onlarsız kalmasın
   })
 })

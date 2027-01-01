@@ -79,7 +79,10 @@ def test_aday_yoksa_acilis_denenmez_beklenmedik_hatada_port_kapatilir(monkeypatc
 
 
 def test_port_kapatma_hatasi_yutulur():
-    _tasima().close_serial(_Seri(kapanis_hatasi=OSError("aygıt çıkarıldı")))
+    seri = _Seri(kapanis_hatasi=OSError("aygıt çıkarıldı"))
+    with pytest.raises(OSError):
+        seri.close()  # aparat: kapatma gerçekten düşüyor
+    assert _tasima().close_serial(seri) is None
 
 
 def test_port_secimi_varsayilan_com10_sogumadaki_secilmez_auto_st_link(monkeypatch):

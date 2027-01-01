@@ -34,6 +34,8 @@ SOZLESME
 
 from __future__ import annotations
 
+import subprocess
+
 from pemf_testkit import kok
 
 KOK = kok()
@@ -49,6 +51,13 @@ def _veri_var_mi() -> bool:
     return _VERI.is_dir() and any(_VERI.glob("mitbih/*.hea"))
 
 
+def _veri_depoda_izlenmiyor() -> None:
+    """Veri kümesi ağaçtan çıkarıldıysa kaynak notu konusuz kalır; kopyası başka klasörde sessizce durmasın."""
+    r = subprocess.run(["git", "ls-files"], cwd=KOK, capture_output=True, text=True, encoding="utf-8", check=True)
+    dosyalar = r.stdout.splitlines()
+    assert dosyalar and not [d for d in dosyalar if "mitbih" in d.lower() and d.endswith((".hea", ".dat", ".atr"))]
+
+
 # ═══════════════════════════════════════════════════════════════════════════════════════
 # ASIL SOZLESME
 # ═══════════════════════════════════════════════════════════════════════════════════════
@@ -57,7 +66,7 @@ def _veri_var_mi() -> bool:
 def test_KRITIK_veri_dizininde_KAYNAK_NOTU_var():
     """⚠️ BU TEST DUZELTMEDEN ONCE KIRMIZIYDI (dizinde 0 aciklama dosyasi vardi)."""
     if not _veri_var_mi():
-        return  # veri kumesi agactan cikarildiysa kapi konusuz kalir
+        return _veri_depoda_izlenmiyor()
     okunabilir = [p for p in _VERI.glob("README*") if p.is_file()]
     assert okunabilir, (
         f"{_VERI.relative_to(KOK)} altinda README YOK -> ucuncu taraf arastirma verisi "
@@ -125,7 +134,7 @@ def test_KARSIT_KANIT_README_hasta_verisi_IDDIA_ETMEZ():
     alarmi (benim verdigim) tekrar uretmesin.
     """
     if not _veri_var_mi():
-        return
+        return _veri_depoda_izlenmiyor()
     okunabilir = [p for p in _VERI.glob("README*") if p.is_file()]
     assert okunabilir, "README yok"
     metin = okunabilir[0].read_text(encoding="utf-8").lower()

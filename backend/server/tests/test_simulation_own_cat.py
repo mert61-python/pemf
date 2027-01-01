@@ -26,6 +26,7 @@ from pemf_backend.common import subprocesses
 from pemf_backend.simulation import cat_runs, field_file, induced_field, own_cat
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 FOLDER = kok() / "frontend" / "dema-simulator" / "unit-fields"
 MESH = FOLDER / own_cat.MESH_FILE
@@ -90,8 +91,9 @@ def test_shape_outside_the_limits_is_refused(body):
 def test_app_filters_the_page_with_the_same_limits():
     """Sayfanın isteğini uygulama da süzer (`studioBridge.ts`): iki yanın sınırı aynıdır."""
     text = (kok() / "frontend" / "ui" / "src" / "services" / "studioBridge.ts").read_text("utf-8")
+    text = bicimsiz(text)
     limits = {
-        name: json.loads(re.search(rf"const {name} = (\[.*?\]) as const;", text)[1])
+        name: json.loads(re.search(rf"const{name}=(\[.*?\])asconst;", text)[1])
         for name in ("SCALE_LIMITS", "SHIFT_LIMITS")
     }
     assert limits == {
@@ -263,7 +265,7 @@ def test_subprocess_writes_the_result_only_when_it_is_whole(tmp_path, monkeypatc
     folder.mkdir()
     (folder / own_cat.SHAPE).write_text(json.dumps(SHAPE), encoding="utf-8")
     assert subprocesses.calistir([own_cat.SUBPROCESS, str(folder), str(MESH)]) == 0
-    assert (folder / own_cat.PROGRESS).read_text() == "42"
+    assert (folder / own_cat.PROGRESS).read_text(encoding="utf-8") == "42"
     assert json.loads((folder / own_cat.RESULT).read_bytes()) == ["cabinet", SHAPE]
     assert sorted(p.name for p in folder.iterdir()) == ["fields.bin", "progress", "shape.json"]
 

@@ -92,6 +92,26 @@ KOK = kok()
   doğrudan ve sınırlı turla koşturur.
 - STM sanal test: `tools/dev/stm32_simulator.py` (socket 5100).
 
+## Sağlam test nasıl yazılır
+Ürün doğruyken kırılan ya da bozukken yeşil kalan test, hiç olmamasından kötüdür (Y847). Kapı:
+[`robust_tests_gate.py`](../ci/robust_tests_gate.py); bugünkü artıklar tabanda durur, taban yalnız küçülür (`--yaz`).
+
+| Yapma | Yap |
+|---|---|
+| `time.sleep(1)` ile bekleme | olayı bekle: `time_limit.bekle(kosul)`, arayüzde `waitFor` ya da sahte saat |
+| «3 saniyede döndü» | sırayı ölç: yanıt, takılan iş bırakılmadan geldi mi. Söz gerçekten süreyse `time_limit.en_kisa` ve nedeni |
+| bugünün tarihi | günü sabitle: `pinDay`, `jest.setSystemTime`; Python'da günü bir kez oku |
+| `os.environ[...] =`, `sys.modules[...] =` | `monkeypatch`; modülde kalan hâli her testten önce sıfırla |
+| tohumsuz rastgele, sabit port, kullanıcı klasörü | tohum, port 0, `tmp_path` |
+| `text=True` | `encoding="utf-8"` |
+| ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz |
+| `for x in bulunan: assert …` | önce `assert bulunan`; tek `assert` koşmadan biten test kırmızıdır |
+
+- Kalıp gerçekten gerekliyse o satıra (ya da bir üstüne) nedeni yazılır: `sağlam: sure-siniri — ACİL DURDUR sözü 0,2 sn`.
+- Düzeltmeden sonra testi bir kez bilerek boz: yakaladığı kusuru hâlâ yakalamalı.
+- Testin ürettiği klasör ve süreç yalnız **oluştururken saklanan** yolla / numarayla temizlenir; hedef sonradan hesaplanmaz, hata yutulmaz.
+- Testleri sırayla değil, karışık düşün: `npx jest --randomize`, `TESTKIT_SEED=7`.
+
 ## Başka koşullarda koşturma
 Süit başka bir günde, karışık sırada, başka saat diliminde ya da dolu işlemcide de yeşil kalmalı (Y846, Y847). Koşul ortam değişkeniyle
 verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml).
@@ -99,6 +119,7 @@ verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gec
 TESTKIT_CLOCK=+366d ..\python.exe -m pytest <dosya>                    # bir yıl sonrası · "2028-02-29T10:00:00" · "-2h"
 TESTKIT_CLOCK=2027-12-31T23:59:59.7@test ..\python.exe -m pytest …    # testler gece yarısına 0,3 sn kala başlar (biri 10,3 sn)
 TESTKIT_SEED=7 …   # dosya, sınıf ve test sırası bu tohumla karışır     TESTKIT_LOAD=8 …   # sekiz çekirdek dolu (yalnız GitHub'da)
+TESTKIT_TEMP=1 …   # geçici klasör uzun, boşluklu ve Türkçe harfli (klasör %TEMP%'te kalır, silinmez)
 TZ=NYC5EDT …       # Windows yazımı (KIR-14, UTC0); arayüzde America/New_York
 ```
 Arayüz (`npx jest`) ve site (`npx vitest run`) aynı `TESTKIT_CLOCK`u okur; sıra jest'te `--randomize --seed=7`, sitede `TESTKIT_SEED=7`.

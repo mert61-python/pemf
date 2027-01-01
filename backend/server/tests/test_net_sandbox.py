@@ -321,7 +321,7 @@ def test_KRITIK_ag_bekcisi_WINDOWS_PROACTOR_yolunu_ENGELLER():
 @pytest.mark.skipif(os.environ.get(_SONDA_ORTAMI) != "1", reason="yalnız kol 4 alt sürecinde koşar")
 def test_SONDA_provizyon_yolunda_dosya_uretir():
     """Kol 4'ün sondası: yönlendirilmiş provizyon yoluna dosya yazar (üretici betiğin yaptığı gibi)."""
-    Path(os.environ["PEMF_CLOUD_PROVISION_PATH"]).write_text("{}", encoding="utf-8")
+    assert Path(os.environ["PEMF_CLOUD_PROVISION_PATH"]).write_text("{}", encoding="utf-8") == 2
 
 
 def test_KRITIK_provizyon_yolunda_dosya_belirirse_test_KIRMIZI():

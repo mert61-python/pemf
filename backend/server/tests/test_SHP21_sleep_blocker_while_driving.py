@@ -139,12 +139,16 @@ def test_surus_goruldu_IS_PARCACIGINI_bir_kez_acar():
 
 
 def test_KRITIK_modul_surus_goruldu_ASLA_firlatmaz_gonderici_yolunda(monkeypatch):
+    cagrilan = []
+
     class _Patlak:
         def surus_goruldu(self):
+            cagrilan.append(1)
             raise RuntimeError("patlak")
 
     monkeypatch.setattr(uo, "onleyici", lambda: _Patlak())
     uo.surus_goruldu()  # HWSender yazım yolunda: istisna sürüşü durdurmamalı
+    assert cagrilan == [1], "önleyici hiç çağrılmadı, hata yolu denenmedi"
 
 
 def test_onleyici_TEK_ornek_platform_cagrisiyla():

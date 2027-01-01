@@ -65,7 +65,7 @@ def test_KRITIK_hazirla_IDEMPOTENT_yakilmis_parola_DEGISMEZ(mk, tmp_path):
     assert Path(r2["depo"]).read_bytes() == depo1 and mk.kimlikleri_oku() == k1, (
         "ikinci hazırlama parolaları DEĞİŞTİRDİ"
     )
-    satirlar = dict(s.split(":", 1) for s in (tmp_path / "broker" / mk.PASSWD_ADI).read_text().split())
+    satirlar = dict(s.split(":", 1) for s in (tmp_path / "broker" / mk.PASSWD_ADI).read_text(encoding="utf-8").split())
     # Y73 (1-H, sahip): kabin CV kimliği (pemf_cv) de üretilir — backend/server/tests/test_cabin_CV_mqtt_id_pemf_cv_Y73.py.
     assert set(satirlar) == {mk.BACKEND_KULLANICI, mk.ESP_KULLANICI, mk.CV_KULLANICI}
     assert all(mk.ozet7_dogrula(k1[k], satirlar[k]) for k in satirlar), "passwd depodaki parolalarla doğrulanmıyor"
@@ -409,9 +409,21 @@ def test_KRITIK_ESP_basligi_ana_makinede_DERLENIR_yoksa_bos_varsa_depodaki_ESP_k
         if tur == "msvc":
             r = msvc_kos(arac, ["/W3", "k.cpp", "/Fe:k.exe"], dizin)
         else:
-            r = subprocess.run(["g++", "k.cpp", "-o", "k"], cwd=str(dizin), capture_output=True, text=True)
+            r = subprocess.run(
+                ["g++", "k.cpp", "-o", "k"],
+                cwd=str(dizin),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
         assert r.returncode == 0, f"derlenmedi: {(r.stdout or '')[-800:]}"
-        return [int(x) for x in subprocess.run([str(exe)], capture_output=True, text=True).stdout.split()]
+        return [
+            int(x)
+            for x in subprocess.run(
+                [str(exe)], capture_output=True, text=True, encoding="utf-8", errors="replace"
+            ).stdout.split()
+        ]
 
     def _fnv(s: str) -> int:
         h = 2166136261

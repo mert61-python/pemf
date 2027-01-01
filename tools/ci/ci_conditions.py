@@ -16,13 +16,10 @@ import sys
 
 #: Olağan gece: 366 gün sonrası (artık yılda da ertesi yıl) + karışık sıra + koşucununkinden (UTC) ve bizimkinden başka saat dilimi.
 OLAGAN = "TESTKIT_CLOCK=+366d TESTKIT_SEED={tohum} TZ=NYC5EDT"
-#: Arayüzde 22 test dosyası hâlâ yazıldığı sıraya bağlı: her gece kırmızı yanan koşuya kimse bakmaz, seneye kırılacak test de içinde kaybolur.
-#: O dosyalar düzelince bu satır silinir, arayüz de karışık sırada koşar (elle istenen koşulda tohum zaten geçer).
-OLAGAN_ARAYUZ = "TESTKIT_CLOCK=+366d TZ=NYC5EDT"
 #: Windows'un C kitaplığı POSIX yazımını, node bölge adını okur.
 DILIMLER = {"UTC0": "UTC", "NYC5EDT": "America/New_York", "KIR-14": "Pacific/Kiritimati", "TRT-3": "Europe/Istanbul"}
 _KOSUL = re.compile(
-    r"TESTKIT_CLOCK=[\d:.TdhmsT+-]+(@test)?|TESTKIT_(SEED|LOAD)=\d+|TZ=[\w/+-]+|LC_ALL=[\w.-]+|PYTEST_XDIST_AUTO_NUM_WORKERS=\d+"
+    r"TESTKIT_CLOCK=[\d:.TdhmsT+-]+(@test)?|TESTKIT_(SEED|LOAD)=\d+|TESTKIT_TEMP=1|TZ=[\w/+-]+|LC_ALL=[\w.-]+|PYTEST_XDIST_AUTO_NUM_WORKERS=\d+"
 )
 
 
@@ -50,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             cikti = satirlar(a.kosul)
         else:
             kosul = a.kosul.strip() or OLAGAN.format(tohum=a.tohum)
-            cikti = [f"python={' '.join(satirlar(kosul))}", f"arayuz={arayuzde(a.kosul.strip() or OLAGAN_ARAYUZ)}"]
+            cikti = [f"python={' '.join(satirlar(kosul))}", f"arayuz={arayuzde(kosul)}"]
     except (ValueError, KeyError) as e:
         print(f"!!! koşul okunamadı: {e}", file=sys.stderr)
         return 2

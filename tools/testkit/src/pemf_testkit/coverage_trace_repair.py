@@ -8,18 +8,51 @@ coverage 7.15.0 ve 7.18.1 aynı, yalın `sys.settrace` satırları görür. Göv
 
 Yalnız izleme AÇIKKEN bir tur bırakır; kapsamsız koşuda davranış değişmez. Ürün koduna girmez. Aynı kör noktaya düşen yeni uç eklenince
 ek iş gerekmez. Kapı (yama gereksizleşince de kırmızı): tools/ci/tests/test_coverage_sees_lines_after_request_body_py311.py
+
+İKİNCİ KUSUR (01-01, #TS · yalnız 3.11): kapsam açıkken aynı anda açılan iki iş parçacığından biri HİÇ BAŞLAMIYORDU. Python izleyici kurarken
+denetim kancasını (`sys.addaudithook`, ağ bekçisi) çağırır; o sırada sıra öteki iş parçacığına geçerse onun kurulumu «Cannot install a trace
+function while another trace function is being installed» ile düşer, `threading` bunu yutar, test eksik sonuçla kırılır ya da yanlış yeşil
+verir. İzleyici kurulumu tek kilitle sıraya alınır. Kapı: tools/ci/tests/test_coverage_does_not_kill_threads_py311.py
 """
 
 from __future__ import annotations
 
 import asyncio
 import sys
+import threading
+
+
+def _kurulumu_sirala() -> None:
+    """`sys.settrace`'i sar (bir kez): iki iş parçacığı aynı anda izleyici kuramaz."""
+    asil = sys.settrace
+    if getattr(asil, "_kapsam_onarimi", False):
+        return
+    kilit = threading.RLock()  # coverage'ın kurucusu içeriden yine `sys.settrace` çağırır
+
+    def settrace(izleyici):
+        if (
+            getattr(izleyici, "__name__", "") == "_installation_trace"
+        ):  # coverage: asıl izleyiciyi ilk çağrıda, C'den kurar
+
+            def kurucu(cerceve, olay, arg):
+                with kilit:
+                    return izleyici(cerceve, olay, arg)
+
+            takilacak = kurucu
+        else:
+            takilacak = izleyici
+        with kilit:
+            asil(takilacak)
+
+    settrace._kapsam_onarimi = True
+    sys.settrace = settrace
 
 
 def kur() -> None:
-    """`Request.json`'u sar (bir kez). Yalnız Python 3.11: 3.10'da kusur yok, 3.12+ ayrı izleme düzeneği kullanır."""
+    """İki onarımı kur (bir kez). Yalnız Python 3.11: 3.10'da kusur yok, 3.12+ ayrı izleme düzeneği kullanır."""
     if sys.version_info[:2] != (3, 11):
         return
+    _kurulumu_sirala()
     try:
         from starlette.requests import Request
     except ImportError:  # sunucu paketleri kurulu olmayan CI işi (ör. yalnız kart yazılımı)

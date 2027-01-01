@@ -59,6 +59,8 @@ def _dacl_sidleri(yol) -> set[str]:
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0 and "D:" in r.stdout, f"aparat: SDDL okunamadı: {r.stdout}{r.stderr}"
     dacl = r.stdout.split("D:", 1)[1].split("S:", 1)[0]

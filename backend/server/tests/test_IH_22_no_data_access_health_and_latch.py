@@ -28,7 +28,12 @@ EN = "This Windows account has no access to the PEMF data — grant access with 
 
 def _sid() -> str:
     c = subprocess.run(
-        ["whoami", "/user", "/fo", "csv", "/nh"], capture_output=True, text=True, errors="replace", check=True
+        ["whoami", "/user", "/fo", "csv", "/nh"],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=True,
+        encoding="utf-8",
     )
     return c.stdout.strip().split(",")[-1].strip('"')
 

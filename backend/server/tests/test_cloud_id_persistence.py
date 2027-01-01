@@ -65,6 +65,8 @@ def _tur(veri_koku: Path, depo: Path, env_sirri: str = "") -> str:
         capture_output=True,
         text=True,
         timeout=180,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0, f"tur başarısız: {r.stderr[-600:]}"
     return r.stdout.strip().splitlines()[-1]

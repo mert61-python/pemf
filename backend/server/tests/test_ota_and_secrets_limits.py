@@ -206,7 +206,9 @@ def test_sirlar_dosyasi_Users_a_ACIK_DEGIL(tmp_path, monkeypatch):
     sm._save({"version": 1, "auto": {"k": "v"}, "operator": {}, "embedded": {}})
     yol = veri / "pemf_secrets.json"
 
-    out = subprocess.run(["icacls", str(yol)], capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["icacls", str(yol)], capture_output=True, text=True, encoding="utf-8", errors="replace"
+    ).stdout
     if "BUILTIN" not in out and "NT AUTHORITY" not in out and "S-1-5" not in out:
         pytest.skip(f"icacls beklenen biçimde çıktı vermedi: {out[:200]}")
     dusuk = out.lower()

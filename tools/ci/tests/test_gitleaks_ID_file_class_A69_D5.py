@@ -38,6 +38,8 @@ def _tara(kok: Path) -> list[tuple[str, str]]:
         capture_output=True,
         text=True,
         timeout=180,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode in (0, 1) and rapor.is_file(), (
         f"gitleaks taramayı tamamlamadı (rc={r.returncode}): {r.stderr[:800]}"

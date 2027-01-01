@@ -72,6 +72,8 @@ def _ps(govde: str) -> subprocess.CompletedProcess:
         text=True,
         timeout=60,
         creationflags=0x08000000,
+        encoding="utf-8",
+        errors="replace",
     )
 
 

@@ -34,6 +34,13 @@ pub(crate) fn yorumsuz(src: &str) -> String {
     cikti
 }
 
+/// Biçimden bağımsız hâl: boşluk, satır bölünmesi ve kapanan ayraçtan önceki virgül sayılmaz. `rustfmt` satırı başka yerden
+/// bölünce sıra aynıyken kapı kırılıyordu (TS, Y847).
+fn bicimsiz(s: &str) -> String {
+    let bitisik: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    bitisik.replace(",)", ")").replace(",}", "}").replace(",]", "]")
+}
+
 /// Üretim kısmındaki (ilk `#[cfg(test)]`'ten önce) üst düzey işlevlerden çapaların HEPSİNİ taşıyan TEK gövde (yoksa / birden
 /// çoksa panik) ve çapaların o gövdedeki konumları.
 pub(crate) fn sirali_govde(kaynak: &str, capalar: &[&str]) -> Vec<usize> {
@@ -44,15 +51,16 @@ pub(crate) fn sirali_govde(kaynak: &str, capalar: &[&str]) -> Vec<usize> {
         let t = satir.strip_prefix("pub(crate) ").or_else(|| satir.strip_prefix("pub ")).unwrap_or(satir);
         if t.starts_with("fn ") {
             let son = uretim[ofset..].find("\n}\n").map(|k| ofset + k).unwrap_or(uretim.len());
-            govdeler.push(&uretim[ofset..son]);
+            govdeler.push(bicimsiz(&uretim[ofset..son]));
         }
         ofset += satir.len();
     }
     assert!(govdeler.len() >= 10, "VAKUM: kaynakta yalnız {} işlev bulundu", govdeler.len());
-    let tutan: Vec<&&str> = govdeler.iter().filter(|g| capalar.iter().all(|c| g.contains(c))).collect();
+    let aranan: Vec<String> = capalar.iter().map(|c| bicimsiz(c).trim_end_matches(',').to_string()).collect();
+    let tutan: Vec<&String> = govdeler.iter().filter(|g| aranan.iter().all(|c| g.contains(c.as_str()))).collect();
     assert_eq!(tutan.len(), 1, "çapaların hepsini taşıyan TEK işlev bekleniyordu ({} bulundu): {capalar:?}", tutan.len());
     let g = tutan[0];
-    capalar.iter().map(|c| g.find(c).unwrap()).collect()
+    aranan.iter().map(|c| g.find(c.as_str()).unwrap()).collect()
 }
 
 /// Çapalar verilen SIRADA mı? Bozuksa hangi ikilinin yer değiştirdiğini söyler.
@@ -67,6 +75,25 @@ pub(crate) fn sira_dogru(kaynak: &str, capalar: &[&str], baglam: &str) {
 fn yorumsuz_dizedeki_cift_egik_cizgiyi_KORUR_yorumu_SOYAR() {
     let s = yorumsuz("let u = \"https://x/y\"; // yorum\n// tam satır\nlet c = '\"'; // c\n");
     assert_eq!(s, "let u = \"https://x/y\"; \n\nlet c = '\"'; \n");
+}
+
+#[cfg(test)]
+const BOLUNMUS: &str = "fn hedef() {\n    ilk(\n        a,\n        b,\n    );\n    match x {\n        K => son(),\n    }\n}\n";
+
+#[cfg(test)]
+fn on_iki_islevle(govde: &str) -> String {
+    (0..12).map(|i| format!("fn f{i}() {{\n}}\n")).collect::<String>() + govde + "#[cfg(test)]\n"
+}
+
+#[test]
+fn sira_satir_bolunmesinden_ETKILENMEZ() {
+    sira_dogru(&on_iki_islevle(BOLUNMUS), &["ilk(a, b);", "K => son(),"], "biçim");
+}
+
+#[test]
+#[should_panic(expected = "ÖNCE olmalı")]
+fn sira_bozuksa_bolunmus_satirda_da_PANIKLER() {
+    sira_dogru(&on_iki_islevle(BOLUNMUS), &["K => son(),", "ilk(a, b);"], "biçim");
 }
 
 #[test]

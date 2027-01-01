@@ -253,7 +253,7 @@ def test_KRITIK_402_sebep_basligi_TARAYICIYA_acik_CORS_expose():
 def test_KARSIT_KANIT_serbest_uc_bayrak_ACIKKEN_bile_ag_cagrisi_yapmaz(jeton, monkeypatch):
     """pro/stop için bakiye OKUNMAZ bile — ağ gecikmesi seans durdurmayı geciktiremez."""
     monkeypatch.setattr(jeton, "JETON_ENFORCED", True)
-    monkeypatch.setattr(
-        jeton, "_bakiye_satiri_oku", lambda token: (_ for _ in ()).throw(AssertionError("pro/stop icin ag cagrisi"))
-    )
+    okunan = []
+    monkeypatch.setattr(jeton, "_bakiye_satiri_oku", lambda token: okunan.append(token))
     jeton._jeton_kapisi_karari(_Istek("/api/ai/pro/stop"))
+    assert okunan == [], "pro/stop icin ag cagrisi"

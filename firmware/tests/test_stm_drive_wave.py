@@ -212,5 +212,7 @@ def test_KRITIK_build_ciktisi_izlenmiyor():
         cwd=KOK,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert not ch.stdout.strip(), f"Debug/Release ciktisi depoya sizmis:\n{ch.stdout}"

@@ -72,7 +72,12 @@ def _kos(d: Path, *ek: str, python: str | None = None) -> tuple[int, str]:
 
 def _cim(sorgu: str) -> int:
     r = subprocess.run(
-        [PWSH, "-NoProfile", "-NonInteractive", "-Command", sorgu], capture_output=True, text=True, timeout=120
+        [PWSH, "-NoProfile", "-NonInteractive", "-Command", sorgu],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
     )
     return int(r.stdout.strip())
 

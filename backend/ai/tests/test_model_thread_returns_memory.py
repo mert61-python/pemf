@@ -174,7 +174,12 @@ print(round(full - private()))
 def test_CRITICAL_real_allocator_gives_the_memory_back():
     """400 × 1,2 MB ağırlık (458 MB). Başka iş parçacığında bırakılınca geri dönen ~0'dı."""
     r = subprocess.run(
-        [sys.executable, "-c", _REAL, str(kok() / "backend/ai/src")], capture_output=True, text=True, timeout=120
+        [sys.executable, "-c", _REAL, str(kok() / "backend/ai/src")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0, r.stderr[-800:]
     assert int(r.stdout) > 350, f"458 MB ağırlıktan yalnız {r.stdout.strip()} MB geri döndü"

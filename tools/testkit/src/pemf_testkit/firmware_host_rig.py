@@ -48,6 +48,8 @@ def _vswhere_vcvars() -> Path | None:
             capture_output=True,
             text=True,
             timeout=30,
+            encoding="utf-8",
+            errors="replace",
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -104,7 +106,7 @@ def msvc_ortami(vcvars: str) -> dict[str, str]:
     betiği yeniden koşuyordu. Sınır yalnız takılma sigortasıdır. Kullanım ölçümü gönderen PowerShell kapatılır."""
     with tempfile.TemporaryDirectory(prefix="pemf_vcvars_", ignore_cleanup_errors=True) as d:
         bat = Path(d) / "ortam.bat"
-        bat.write_text(f'@echo off\r\ncall "{vcvars}" >nul || exit /b 91\r\nset\r\n', encoding="ascii", newline="")
+        bat.write_text(f'@echo off\r\ncall "{vcvars}" >nul || exit /b 91\r\nset\r\n', encoding="oem", newline="")
         # `/u`: `set` çıktısı UTF-16'dır; Türkçe kullanıcı adı taşıyan yol makinenin kod sayfasından geçmez.
         r = subprocess.run(
             ["cmd", "/u", "/c", str(bat)],
@@ -214,7 +216,15 @@ def kos(
     r = None
     for sinir in KOSUM_SINIRLARI_SN:
         try:
-            r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, timeout=sinir, env=env)
+            r = subprocess.run(
+                [str(exe), *map(str, args)],
+                capture_output=True,
+                text=True,
+                timeout=sinir,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+            )
             break
         except subprocess.TimeoutExpired:
             continue

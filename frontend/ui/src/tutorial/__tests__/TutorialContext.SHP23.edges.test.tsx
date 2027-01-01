@@ -71,9 +71,13 @@ describe("SHP-23 (1) öğretici bağlamı — kenar kolları", () => {
   it("kayıt okunmadan söküm → yanıt yazılmaz (sızıntı / uyarı yok)", async () => {
     let coz!: (v: string | null) => void;
     const oku = jest.spyOn(AsyncStorage, "getItem").mockImplementationOnce(() => new Promise((r) => (coz = r)));
+    const uyari = jest.spyOn(console, "error").mockImplementation(() => undefined);
     const u = ciz();
+    const sonGorunen = o;
     u.unmount();
     await act(async () => coz(null));
+    expect([o === sonGorunen, uyari.mock.calls]).toEqual([true, []]);
+    uyari.mockRestore();
     oku.mockRestore();
   });
 

@@ -21,7 +21,9 @@ _spec.loader.exec_module(fk)
 
 
 def _g(d: Path, *a: str) -> str:
-    return subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(
+        ["git", *a], cwd=d, capture_output=True, text=True, check=True, encoding="utf-8", errors="replace"
+    ).stdout
 
 
 @pytest.fixture()

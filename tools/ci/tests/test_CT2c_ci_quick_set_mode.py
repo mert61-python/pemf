@@ -205,7 +205,9 @@ def pushed_branch(tmp_path, monkeypatch):
     repo.mkdir()
 
     def git(*a):
-        return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", *a], cwd=repo, capture_output=True, text=True, check=True, encoding="utf-8", errors="replace"
+        ).stdout.strip()
 
     git("init", "-q", "-b", "ana")
     for k, v in (("user.email", "t@t.invalid"), ("user.name", "t"), ("core.autocrlf", "false")):
@@ -259,7 +261,9 @@ def test_CRITICAL_back_to_back_pushes_leave_no_file_unmeasured(pushed_branch):
     """İNC G-1: `dalga-2`de her itme yalnız kendi farkını ölçer; iptal edilen (ya da sırada beklerken düşen) koşunun dosyaları hiç ölçülmüyordu."""
 
     def git(*a):
-        return subprocess.run(["git", *a], cwd=hk.KOK, capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", *a], cwd=hk.KOK, capture_output=True, text=True, check=True, encoding="utf-8", errors="replace"
+        ).stdout.strip()
 
     tips = [pushed_branch[1]]
     for name in ("itme1.py", "itme2.py", "itme3.py"):

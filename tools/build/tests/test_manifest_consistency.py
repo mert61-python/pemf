@@ -51,10 +51,9 @@ def test_runtime_paketleri_v1_ve_v2de_ayni(manifest):
     for section, key, v1_key in _RUNTIME_PAIRS:
         v2 = (manifest.get(section) or {}).get(key)
         v1 = manifest.get(v1_key)
-        if v2 is None and v1 is None:
+        assert (v2 is None) == (v1 is None), f"v1 `{v1_key}` ile v2 `{section}.{key}`den yalnız biri var"
+        if v2 is None:
             continue  # o platform hiç yayınlanmamış — ayrı bir sorun, burada değil
-        assert v2 is not None, f"{v1_key} v1'de var ama v2 `{section}.{key}` YOK"
-        assert v1 is not None, f"`{section}.{key}` v2'de var ama v1 `{v1_key}` YOK"
         for alan in ("url", "sha256", "size"):
             assert v2.get(alan) == v1.get(alan), (
                 f"AYRISMA `{alan}`: v2 {section}.{key}={v2.get(alan)!r} != v1 {v1_key}={v1.get(alan)!r}. "

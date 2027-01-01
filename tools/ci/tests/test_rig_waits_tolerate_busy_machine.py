@@ -124,13 +124,13 @@ def test_KRITIK_compiler_environment_is_set_up_once_per_process(monkeypatch, tmp
     """Ortam betiği dolu koşucuda derlemenin 270-300 sn'sini alıyor, her derlemede yeniden koşuyordu."""
     runs = tmp_path / "runs.txt"
     script = tmp_path / "vcvars probe.bat"
-    script.write_text(f'@echo off\r\necho x>>"{runs}"\r\nset Pemf_Probe=a=1\r\n', encoding="ascii", newline="")
+    script.write_text(f'@echo off\r\necho x>>"{runs}"\r\nset Pemf_Probe=a=1\r\n', encoding="oem", newline="")
     monkeypatch.setenv("PEMF_PROBE_TR", "Çağlar Işık")
     try:
         first, second = fw.msvc_ortami(str(script)), fw.msvc_ortami(str(script))
     finally:
         fw.msvc_ortami.cache_clear()
-    assert first is second and runs.read_text().count("x") == 1
+    assert first is second and runs.read_text(encoding="utf-8").count("x") == 1
     assert (first["PEMF_PROBE"], first["PEMF_PROBE_TR"]) == ("a=1", "Çağlar Işık"), "ad büyük harfle, değer aynen"
 
 

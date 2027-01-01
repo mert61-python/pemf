@@ -169,15 +169,18 @@ def test_KARSIT_firmware_YOKKEN_okuyan_kapilar_ZORUNLU_kipte_DUSER_sessiz_GECMEZ
     korumasını göremez (bilinen sınır) — bu kol görür. Gerçek kaynağa dokunulmaz: yalnız modülün `FW` yolu yoka çevrilir."""
     monkeypatch.setitem(globals(), "FW", KOK / "firmware" / "_YOK_D5L" / "main.c")
     monkeypatch.setattr(capraz, "ZORUNLU", True)
-    for kapi in (
+    dusen = []
+    kapilar = (
         test_KRITIK_elle_yazilmis_bobin_listeleri_NUM_COILS_ile_ayrisMAMIS,
         test_KRITIK_g_shadow_da_elle_bobin_listesi_TASIMAZ,
         test_KRITIK_Coil_StateInit_ISR_BASLAMADAN_ONCE_cagriliyor,
         test_KRITIK_ntc_kanal_tablosu_derleme_zamani_IDDIASI_TASIR,
-    ):
+    )
+    for kapi in kapilar:
         try:
             kapi()
         except pytest.fail.Exception:
+            dusen.append(kapi)
             continue
         # Skipped dahil yakalanır — `pytest.raises(Failed)` beklenmeyen Skipped'i SIZDIRIR (K5-F ölçtü)
         except (Exception, pytest.skip.Exception) as e:
@@ -185,3 +188,4 @@ def test_KARSIT_firmware_YOKKEN_okuyan_kapilar_ZORUNLU_kipte_DUSER_sessiz_GECMEZ
         raise AssertionError(
             f"{kapi.__name__}: firmware kaynağı YOKKEN sessizce GEÇTİ (erken dönüş — ZORUNLU kipte düşmeli)"
         )
+    assert len(dusen) == len(kapilar)

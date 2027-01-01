@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 KOK = kok()
 #: Y369 (sahip 04-12): eski örnek modül em_kedi'ydi (silindi) — AYNI `yan_dosya_coz` ölçekleyici deseni cat_disease'te (StandardScaler).
@@ -132,10 +133,10 @@ def test_KRITIK_D3_48_Y18_AI_ucu_503_ve_ACIK_uyari_diger_hata_500(md):
 def test_D3_48_manifest_PAKETE_girer_APP_katmaninda_yoksa_derleme_DURUR():
     spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     # C0: hedef tek tablodan (`package_paths.MODEL_MANIFESTI`) — korumalı paketin dizini, yani APP kökü `_internal/pemf_ai`.
-    assert "datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))" in spec
+    assert bicimsiz("datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))") in bicimsiz(spec)
     from tools.build import package_contract as _ps
 
     assert _ps.PY.MODEL_MANIFESTI.rsplit("/", 1)[0] == _ps.KORUMALI_PAKET == "pemf_ai", _ps.PY.MODEL_MANIFESTI
     assert "ai_models_sha256.json yok" in spec and "raise SystemExit" in spec[spec.find("_model_manifest =") :][:600]
     zip_ = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
-    assert "'PEMF_Backend/_internal/pemf_ai'," in zip_, "pemf_ai APP katmanında değil — manifest bayatlar"
+    assert '"PEMF_Backend/_internal/pemf_ai"' in bicimsiz(zip_), "pemf_ai APP katmanında değil — manifest bayatlar"

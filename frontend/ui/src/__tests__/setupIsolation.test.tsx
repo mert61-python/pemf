@@ -17,6 +17,7 @@ const clean = async () => {
   held.rerender({ v: null });
   expect(held.result.current).toBeNull(); // önceki testin basışı bu testin penceresini açık tutmaz
   expect(called).not.toHaveBeenCalled();
+  expect(expect.getState().isExpectingAssertions).toBe(true); // iddiasız biten test kırmızı olur
 };
 afterEach(async () => {
   called();

@@ -201,7 +201,7 @@ class _SahtePred:
 def girdi_png(tmp_path):
     yol = tmp_path / "ornek girdi.png"  # boşluklu ad — gerçek TIF adları gibi
     img = np.random.default_rng(42).integers(0, 255, (60, 80, 3), dtype=np.uint8)
-    assert cv2.imwrite(str(yol), img)
+    yol.write_bytes(cv2.imencode(".png", img)[1])  # `imwrite` Türkçe harfli klasöre sessizce yazmaz
     return str(yol)
 
 
