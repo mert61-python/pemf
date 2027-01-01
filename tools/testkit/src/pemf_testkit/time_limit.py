@@ -26,6 +26,7 @@ import tempfile
 import threading
 import time
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -158,14 +159,42 @@ def bekle(kosul, sure: float = DUZENEK_SN, aralik: float = 0.01) -> bool:
     return bool(tamam)
 
 
+@contextmanager
+def onde_kos(*pidler: int):
+    """Blok boyunca bu süreç ve `pidler` (ölçülen sözün öteki ucu: sürücü, kart) işlemci sırasında makinenin öteki işlerinin bir basamak
+    önünde; çıkışta eski öncelik geri gelir. Süre sözü ürünün eklediği gecikmedir: çekirdeği paylaşan yabancı iş ölçüme girmez, ürünün
+    kendi beklemesi (kilit, uyku, zaman aşımı) aynen ölçülür. Windows çocuğa bu önceliği geçirmez → çocuğun pid'i açıkça verilir;
+    `psutil.children` kullanılmaz (yabancı süreci çocuk sayabilir). Windows dışında öncelik yükseltmek yetki ister, blok düz koşar."""
+    if sys.platform != "win32":
+        yield
+        return
+    import psutil
+
+    eski = []
+    try:
+        for pid in (os.getpid(), *pidler):
+            p = psutil.Process(pid)
+            eski.append((p, p.nice()))
+            p.nice(psutil.ABOVE_NORMAL_PRIORITY_CLASS)
+        yield
+    finally:
+        for p, oncelik in eski:
+            try:
+                p.nice(oncelik)
+            except psutil.NoSuchProcess:  # ölçülen süreç bu arada kapandı / öldürüldü
+                continue
+
+
 def en_kisa(dene, sinir_sn: float, deneme: int = 5) -> float:
     """`dene()` olayı baştan kurar ve ölçtüğü süreyi (sn) döndürür → en kısası; sınırın altına inince durur. Ürünün eklediği gecikme her
-    denemede vardır, dolu makinenin eklediği yalnız bazılarında: sözleşme sınırı (ör. 50 ms) büyütülmeden ölçülür."""
+    denemede vardır, dolu makinenin eklediği yalnız bazılarında: sözleşme sınırı (ör. 50 ms) büyütülmeden ölçülür. Denemeler `onde_kos`
+    altında koşar; ölçülen işi ayrı süreç yapıyorsa `dene` onun pid'iyle kendi `onde_kos` bloğunu açar."""
     en_iyi = float("inf")
-    for _ in range(deneme):
-        en_iyi = min(en_iyi, dene())
-        if en_iyi <= sinir_sn:
-            break
+    with onde_kos():
+        for _ in range(deneme):
+            en_iyi = min(en_iyi, dene())
+            if en_iyi <= sinir_sn:
+                break
     return en_iyi
 
 

@@ -99,7 +99,7 @@ KOK = kok()
 | Yapma | Yap |
 |---|---|
 | `time.sleep(1)` ile bekleme | olayı bekle: `time_limit.bekle(kosul)`, arayüzde `waitFor` ya da sahte saat |
-| «3 saniyede döndü» | sırayı ölç: yanıt, takılan iş bırakılmadan geldi mi. Söz gerçekten süreyse `time_limit.en_kisa` ve nedeni |
+| «3 saniyede döndü» | sırayı ölç: yanıt, takılan iş bırakılmadan geldi mi. Söz gerçekten süreyse `time_limit.en_kisa` ve nedeni; ölçülen işi ayrı süreç yapıyorsa ölçüm `time_limit.onde_kos(pid)` bloğunda (dolu makinenin öteki işleri ölçüme girmez, sınır büyümez) |
 | bugünün tarihi | günü sabitle: `pinDay`, `jest.setSystemTime`; Python'da günü bir kez oku |
 | `os.environ[...] =`, `sys.modules[...] =` | `monkeypatch`; modülde kalan hâli her testten önce sıfırla |
 | tohumsuz rastgele, sabit port, kullanıcı klasörü | tohum, port 0, `tmp_path` |
