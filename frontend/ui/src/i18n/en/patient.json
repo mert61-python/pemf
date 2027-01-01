@@ -76,6 +76,7 @@
     "baslik": "Session Observation Note",
     "baslikNumune": "Sample Observation Note",
     "bitti": "Session ended.",
+    "bittiArastirma": "Experiment ended.",
     "ekGozlem": "Additional observations…",
     "ekGozlemNumune": "Sample observation (color, turbidity, liquid level, contamination…)",
     "gerekceYok": "No reason was given.",
@@ -83,6 +84,7 @@
     "kaydedilemedi": "Could not save the note",
     "kaydet": "Save",
     "kimlikIstemi": "{{secin}} — choose which {{tekil}} you are to save the session note.",
+    "kimlikIstemiArastirma": "{{secin}} — choose which {{tekil}} you are to save the experiment note.",
     "notSilindi": "Note removed",
     "notlar": "Notes",
     "notlarEtiketi": "Observation notes",
@@ -91,6 +93,7 @@
     "satirAcNumune": "Add a sample observation note (optional)",
     "satirAtla": "Skip the observation note",
     "tamamlandi": "Session completed.",
+    "tamamlandiArastirma": "Experiment completed.",
     "tepki": {
       "endiseli": "Anxious",
       "hareketEtti": "Moved around",
@@ -100,8 +103,10 @@
       "uyudu": "Slept"
     },
     "yanitYok": "The observation note was sent but no response arrived — it may have been saved.\n\nRetrying is SAFE: the same session is updated and no second record is created.",
+    "yanitYokArastirma": "The observation note was sent but no response arrived — it may have been saved.\n\nRetrying is SAFE: the same experiment is updated and no second record is created.",
     "yanitYokBaslik": "No response from the server",
-    "yaridaKaldi": "The session was cut short."
+    "yaridaKaldi": "The session was cut short.",
+    "yaridaKaldiArastirma": "The experiment was cut short."
   },
   "kapi": {
     "araEtiketi": "Search records",

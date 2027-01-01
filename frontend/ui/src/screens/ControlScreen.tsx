@@ -1572,7 +1572,7 @@ export function ControlScreen() {
           durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
         <Notice testID="kontrol-gozlem-satiri" onLayout={noteSpace.measure} icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
-          title={wasCompleted(endedRecord) ? t("hasta.gozlem.tamamlandi") : cutShort ? t("hasta.gozlem.yaridaKaldi") : t("hasta.gozlem.bitti")}
+          title={wasCompleted(endedRecord) ? (deney ? t("hasta.gozlem.tamamlandiArastirma") : t("hasta.gozlem.tamamlandi")) : cutShort ? (deney ? t("hasta.gozlem.yaridaKaldiArastirma") : t("hasta.gozlem.yaridaKaldi")) : (deney ? t("hasta.gozlem.bittiArastirma") : t("hasta.gozlem.bitti"))}
           text={[obsSession.patientName, endedRecord && seansSureMetni(t, endedRecord)].filter(Boolean).join(" · ")}
           action={(
             <View style={styles.noteActions}>

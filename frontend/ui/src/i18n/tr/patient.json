@@ -76,6 +76,7 @@
     "baslik": "Seans Gözlem Notu",
     "baslikNumune": "Örnek Gözlem Notu",
     "bitti": "Seans bitti.",
+    "bittiArastirma": "Deney bitti.",
     "ekGozlem": "Ek gözlemler…",
     "ekGozlemNumune": "Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)",
     "gerekceYok": "Gerekçe bildirilmedi.",
@@ -83,6 +84,7 @@
     "kaydedilemedi": "Not kaydedilemedi",
     "kaydet": "Kaydet",
     "kimlikIstemi": "{{secin}} — seans notunu kaydetmek için hangi {{tekil}} olduğunuzu seçin.",
+    "kimlikIstemiArastirma": "{{secin}} — deney notunu kaydetmek için hangi {{tekil}} olduğunuzu seçin.",
     "notSilindi": "Not silindi",
     "notlar": "Notlar",
     "notlarEtiketi": "Gözlem notları",
@@ -91,6 +93,7 @@
     "satirAcNumune": "Örnek gözlem notu ekle (isteğe bağlı)",
     "satirAtla": "Gözlem notunu atla",
     "tamamlandi": "Seans tamamlandı.",
+    "tamamlandiArastirma": "Deney tamamlandı.",
     "tepki": {
       "endiseli": "Endişeli",
       "hareketEtti": "Hareket etti",
@@ -100,8 +103,10 @@
       "uyudu": "Uyudu"
     },
     "yanitYok": "Gözlem notu gönderildi ama yanıt gelmedi — kaydedilmiş olabilir.\n\nTekrar denemek GÜVENLİDİR: aynı seans güncellenir, ikinci bir kayıt oluşmaz.",
+    "yanitYokArastirma": "Gözlem notu gönderildi ama yanıt gelmedi — kaydedilmiş olabilir.\n\nTekrar denemek GÜVENLİDİR: aynı deney güncellenir, ikinci bir kayıt oluşmaz.",
     "yanitYokBaslik": "Sunucudan yanıt alınamadı",
-    "yaridaKaldi": "Seans yarıda kaldı."
+    "yaridaKaldi": "Seans yarıda kaldı.",
+    "yaridaKaldiArastirma": "Deney yarıda kaldı."
   },
   "kapi": {
     "araEtiketi": "Kayıtlarda ara",

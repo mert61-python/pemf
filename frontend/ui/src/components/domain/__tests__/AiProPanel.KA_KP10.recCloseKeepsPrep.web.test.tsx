@@ -88,7 +88,7 @@ async function oneriPenceresi(hastasiz = false) {
   );
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: true, hazirlikActive: true, model: "petri" };
   await ilerle(9000, 3000);
   expect(u.getByTestId("odak-ozeti")).toBeTruthy(); // ön-doğrulama: onay penceresi açık

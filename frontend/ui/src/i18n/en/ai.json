@@ -1051,10 +1051,10 @@
     "kaydedilmedi": "This result is not in the history. Tap the box to save it."
   },
   "kopru": {
-    "etiket": "AI Pro session for this {{hedef}}: go to the Experiment screen",
+    "etiket": "AI Pro experiment for this {{hedef}}: go to the Experiment screen",
     "hedefFantom": "tumor",
     "hedefPetri": "well",
-    "ipucu": "The session starts only after approval; this button only opens the Experiment screen.",
+    "ipucu": "The experiment starts only after approval; this button only opens the Experiment screen.",
     "metin": "Go to the Experiment screen"
   },
   "kosul": {
@@ -1412,9 +1412,11 @@
       "analizOneriIpucu": "Locates the organ and prepares a dose recommendation; no coil is driven",
       "baslat": "Start AI Pro ({{f}} Hz)",
       "baslatEtiket": "Start the AI Pro autonomous session",
+      "baslatEtiketArastirma": "Start the AI Pro autonomous experiment",
       "baslatIpucu": "Drives the coils automatically with the camera closed loop",
       "durdur": "Stop AI Pro",
       "durdurEtiket": "Stop the AI Pro autonomous session",
+      "durdurEtiketArastirma": "Stop the AI Pro autonomous experiment",
       "durdurIpucu": "Stops the coils",
       "hazirlaniyor": "Preparing…",
       "hazirligiBaslat": "Start Preparation",
@@ -1474,7 +1476,7 @@
       "katli": "Targets ({{n}})",
       "numara": "Target {{sira}}",
       "otomatik": "selected automatically",
-      "seansKilit": "The session runs on the approved target — to change the target, stop the session and get a new recommendation."
+      "seansKilit": "The experiment runs on the approved target — to change the target, stop the experiment and get a new recommendation."
     },
     "hedefOrgan": "Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
@@ -1531,12 +1533,16 @@
     },
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
+      "aciklamaArastirma": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the experiment.",
       "aciklamaYavas": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.",
+      "aciklamaYavasArastirma": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the experiment. If it happens again, tell technical support.",
       "baskaCihaz": "Another device started this session, and only that device can resume driving. Use that device's screen to resume, or press End to finish the session.",
+      "baskaCihazArastirma": "Another device started this experiment, and only that device can resume driving. Use that device's screen to resume, or press End to finish the experiment.",
       "baslik": "Driving paused — {{neden}}",
       "baslikBaslamadi": "Driving on hold — {{neden}}",
       "bitir": "End",
       "bitirEtiket": "End the session",
+      "bitirEtiketArastirma": "End the experiment",
       "neden": {
         "bilinmiyor": "target or camera loss",
         "hedef": "target not seen",
@@ -1568,7 +1574,7 @@
       "petriDozOnaylanamaz": "AI Pro doses for a well plate target are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
       "surusKapali": "AI Pro driving is off on this device — view only"
     },
-    "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
+    "modelKilitli": "The model cannot be changed while an experiment or preparation is running — stop it first.",
     "not": {
       "arastirmaGiris": "The camera finds the target and recommends a dose for the 7 coils; no coil runs until you approve.",
       "arastirmaMobil": "These models need the desktop cabin camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment → AI Pro screen on the computer; here you can only watch.",
@@ -1582,7 +1588,7 @@
       "ayrintilarAc": "Details — position · calculation · coil table",
       "baslatiliyor": "Starting…",
       "baslik": "Session recommendation",
-      "baslikArastirma": "Session recommendation — {{modelAdi}} · {{hedefAdi}}",
+      "baslikArastirma": "Experiment recommendation — {{modelAdi}} · {{hedefAdi}}",
       "dutySatiri": "Coil duty (%)",
       "fazSatiri": "Phase (°)",
       "gerekceZorunlu": "Write the reason to reject.",
@@ -1596,8 +1602,9 @@
       "konumMm": "Position (mm)",
       "konumTazelenemedi": "The position could not be refreshed: the camera did not find the target again within 30 s. Check that the sample has not moved and try again, or close the window and start the preparation again.",
       "kosulsuz": "UNCONDITIONAL proposal: plate, quality and confidence checks were skipped; the position may be unverified. If you approve, the session runs in this mode.",
+      "kosulsuzArastirma": "UNCONDITIONAL proposal: plate, quality and confidence checks were skipped; the position may be unverified. If you approve, the experiment runs in this mode.",
       "kuyuAraligiUyari": "Well spacing deviates by {{sapma}}% — the target position may be off; check the plate riser / sample base height.",
-      "leadDeney": "An experiment session <kalin>does not start without approval</kalin>. Review the values and approve, or reject with a reason.",
+      "leadDeney": "An experiment <kalin>does not start without approval</kalin>. Review the values and approve, or reject with a reason.",
       "leadOtonom": "An autonomous session <kalin>does not start without approval</kalin>. Review the values and approve, or reject with a reason.",
       "odak": {
         "amac": {
@@ -1667,9 +1674,12 @@
       },
       "onaylaBaslat": "Approve and Start",
       "onaylaEtiket": "Approve the recommendation and start the session",
+      "onaylaEtiketArastirma": "Approve the recommendation and start the experiment",
       "oneriyiReddet": "Reject the recommendation",
       "otomatikMuhur": "The automatically selected target is sealed: only {{hedefAdi}} is driven during the session; if the target is lost, driving stops.",
+      "otomatikMuhurArastirma": "The automatically selected target is sealed: only {{hedefAdi}} is driven during the experiment; if the target is lost, driving stops.",
       "pencereEtiketi": "AI session recommendation approval dialog",
+      "pencereEtiketiArastirma": "AI experiment recommendation approval dialog",
       "petriSinirli": "The cancerous/healthy distinction has been validated only to a limited extent in this model.",
       "redGerekcesiKayit": "Rejection reason (will be recorded)",
       "redOrnek": "E.g. localization is wrong, duty is too high…",
@@ -1679,9 +1689,12 @@
       "surulenBobin": "Driven coils",
       "surusKapali": "Driving off",
       "surusKapaliEtiket": "Driving is off — approval does not start a session",
+      "surusKapaliEtiketArastirma": "Driving is off — approval does not start an experiment",
       "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen.",
+      "surusKapaliLeadArastirma": "You can review the parameters or reject with a reason; an experiment <kalin>cannot be started</kalin> from this screen.",
       "tabloOzet": "Coil duty (%): {{duty}} — phase {{faz}}",
-      "yenidenHesapNotu": "During the session, coil powers and phases are recalculated as the target moves; the dose you approve stays the same."
+      "yenidenHesapNotu": "During the session, coil powers and phases are recalculated as the target moves; the dose you approve stays the same.",
+      "yenidenHesapNotuArastirma": "During the experiment, coil powers and phases are recalculated as the target moves; the dose you approve stays the same."
     },
     "oneriKapali": {
       "goster": "Show proposal",
@@ -1689,8 +1702,9 @@
       "not": "Proposal closed — the live view continues. If the target position changes, the proposal opens again; press 'Show proposal' to see it now."
     },
     "oneriReddedildi": "The recommendation was rejected and no session was started. Start the preparation again for a new recommendation.",
+    "oneriReddedildiArastirma": "The recommendation was rejected and no experiment was started. Start the preparation again for a new recommendation.",
     "orneksizDevam": "Continue without a sample",
-    "orneksizKarar": "Continuing without a sample: the session is saved without being linked to any record; you will not be asked again at Start. Selecting a sample cancels this choice.",
+    "orneksizKarar": "Continuing without a sample: the experiment is saved without being linked to any record; you will not be asked again at Start. Selecting a sample cancels this choice.",
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",
     "profil": {
       "fantom": {
@@ -1746,13 +1760,15 @@
     "uyari": {
       "durdurulamadi": "Could not be stopped",
       "durdurulamadiGovde": "The autonomous session stop command did not reach the server. Check the connection and try again; if the problem continues, use EMERGENCY STOP.",
+      "durdurulamadiGovdeArastirma": "The autonomous experiment stop command did not reach the server. Check the connection and try again; if the problem continues, use EMERGENCY STOP.",
       "gerekceKaydedilemedi": "The reason could not be saved",
       "gerekceKaydedilemediGovde": "The recommendation was rejected and the session was NOT started; however, the rejection reason could not be written to the device's records. Add the reason to the patient note; if the problem continues, report it to technical support.",
+      "gerekceKaydedilemediGovdeArastirma": "The recommendation was rejected and the experiment was NOT started; however, the rejection reason could not be written to the device's records. Add the reason to the sample note; if the problem continues, report it to technical support.",
       "hastasizBaslik": "{{tekilKisa}} not selected",
-      "hastasizGovdeDeney": "The experiment session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",
+      "hastasizGovdeDeney": "The experiment will be saved without being linked to any {{belirtme}}; it will appear without an owner in the history.\n\nDo you still want to start it?",
       "hastasizGovdeOtonom": "The autonomous session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",
       "hedefDegistirilemedi": "Could not change the target",
-      "kabinKamerasi": "This session is done with the cabin camera",
+      "kabinKamerasi": "This experiment is done with the cabin camera",
       "kabinKamerasiGovde": "A phantom or well plate target is measured relative to the cabin marker; a phone camera cannot do this measurement. Use the Experiment → AI Pro screen on the computer.",
       "komutUlasmadi": "The command did not reach the server — try again.",
       "konumlandirmaTamamlanamadi": "Localization could not be completed",

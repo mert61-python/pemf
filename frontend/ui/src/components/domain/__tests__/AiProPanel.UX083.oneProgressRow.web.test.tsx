@@ -61,7 +61,7 @@ async function hazirlikta() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);
   return u;
@@ -72,7 +72,7 @@ const metin = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON());
 async function fantomHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(3000);
   return u;

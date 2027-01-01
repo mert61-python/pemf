@@ -70,7 +70,7 @@ async function oneriAc(kip: string, ad?: string, sure?: string) {
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
   if (sure !== undefined) await act(async () => { fireEvent.changeText(u.getByDisplayValue("20"), sure); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(/^AI Pro otonom (seansı|deneyi) başlat$/)); });
   mockDurum = { ...LOKAL };
   for (let i = 0; i < 4; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
   return u;

@@ -33,7 +33,7 @@ import { lockOf } from "@/services/__tests__/accessBody";
 import { setToastHandler } from "@/services/toastBridge";
 import { AiProPanel } from "../AiProPanel";
 
-const START = i18n.t("ai.pro.dugme.baslatEtiket");
+const START = i18n.t("ai.pro.dugme.baslatEtiketArastirma");
 const PETRI_WHY = "AI Pro (petri) kliniğinizde yok. Klinik yöneticinizle görüşün.";
 const ROLE_WHY = "Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: Klinik yöneticisi, Veteriner, Araştırmacı.";
 const NO_PETRI = { partLocks: { aipro_petri: lockOf("part_not_licensed", "clinic_not_licensed") } };
@@ -93,7 +93,7 @@ it("seçili hedef sonradan kapanırsa Başlat o hedefin nedenini yazar", async (
 });
 
 it.each<[string, Record<string, unknown>, string, string]>([
-  ["süren seans", { active: true, hazirlikActive: false, model: "petri", localized: true }, "ai.pro.dugme.durdurEtiket", "/ai/pro/stop"],
+  ["süren seans", { active: true, hazirlikActive: false, model: "petri", localized: true }, "ai.pro.dugme.durdurEtiketArastirma", "/ai/pro/stop"],
   ["süren hazırlık", { active: false, hazirlikActive: true, hazirlikClientId: "web-id", model: "petri" }, "ai.pro.dugme.hazirligiDurdurEtiket", "/ai/pro/hazirlik/durdur"],
 ])("KRİTİK: %s kilit gelince de durdurulur; neden satırı çizilmez", async (_n, status, key, path) => {
   mockStatus = { ...mockStatus, ...status };

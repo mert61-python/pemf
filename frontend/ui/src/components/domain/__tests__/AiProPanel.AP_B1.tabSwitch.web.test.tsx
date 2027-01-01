@@ -72,7 +72,7 @@ it("KRİTİK S-AP.1: web'de KENDİ seansı sürerken panel sökülünce /ai/pro/
   mockDurum = { active: true, ownerClientId: "web-id", model: "petri", organId: 11 };
   const u = render(<Kabuk goster />);
   await bekle();
-  expect(u.queryByLabelText("AI Pro otonom seansı durdur")).toBeTruthy(); // ön-doğrulama: seans benimsendi
+  expect(u.queryByLabelText("AI Pro otonom deneyi durdur")).toBeTruthy(); // ön-doğrulama: seans benimsendi
   await act(async () => { u.rerender(<Kabuk goster={false} />); });
   expect(cagrilar("/ai/pro/stop")).toHaveLength(0);
 });
@@ -81,7 +81,7 @@ it("KRİTİK S-AP.1: web önizlemesi sürerken sökülünce /hazirlik/durdur Gİ
   const u = render(<Kabuk goster />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   expect(cagrilar("/ai/pro/hazirlik/baslat")).toHaveLength(1);
   mockDurum = { active: false, hazirlikActive: true, model: "petri", organId: 11, hazirlikGecenSn: 30, kosulsuz: false };
   await act(async () => { u.rerender(<Kabuk goster={false} />); });

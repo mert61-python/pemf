@@ -74,7 +74,7 @@ async function hazirlikta() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);
   return u;
@@ -85,7 +85,7 @@ const metin = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON());
 async function fantomHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(3000);
   return u;
@@ -98,8 +98,8 @@ it("KRİTİK UX-046 (a): kalibrasyon yok → nedeni başlatmadan ÖNCE söylenir
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
   expect(metin(u)).toContain(KAL_YOK);
-  expect(u.getByLabelText("AI Pro otonom seansı başlat").props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  expect(u.getByLabelText("AI Pro otonom deneyi başlat").props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(48000);
@@ -146,6 +146,6 @@ it("KARŞIT UX-046: seans sürerken (sunucudan benimsenen) kalibrasyon notu çiz
   mockDurum = { active: true, localized: true, model: "fantom", method: "sabit_duzlem" };
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(6000);
-  expect(u.queryByLabelText("AI Pro otonom seansı durdur")).not.toBeNull();
+  expect(u.queryByLabelText("AI Pro otonom deneyi durdur")).not.toBeNull();
   expect(u.queryByTestId("aipro-kalibrasyon-yok")).toBeNull();
 });

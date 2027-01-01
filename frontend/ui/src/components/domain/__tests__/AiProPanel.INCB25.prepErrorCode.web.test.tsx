@@ -78,7 +78,7 @@ async function hazirlikta() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);
   return u;
@@ -89,7 +89,7 @@ const metin = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON());
 async function fantomHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(3000);
   return u;
@@ -106,7 +106,7 @@ it("INC-B-25 DG-6 (sıra): kamera hatasından SONRA gelen istemci hatası kamera
   // kullanıcı yeniden başlatır; komut sunucuya ULAŞMAZ (istemci hatası — kamera değil)
   mockDurum = { active: false, localized: false, hazirlikActive: false };
   mockPost.mockImplementation(async (yol: string) => (yol === "/ai/pro/hazirlik/baslat" ? null : { status: "success" }));
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   await ilerle(3000);
   // komut gerçekten denendi ve ulaşmadı (ileti kare varken kamera kutusunda değil — kare yokken görünür)
   expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length).toBe(2);

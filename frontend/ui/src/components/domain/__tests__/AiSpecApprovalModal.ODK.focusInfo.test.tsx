@@ -140,7 +140,7 @@ it("KARŞIT ODK: düzgünlük kipinde (TÜM PETRİ) çevre yerine düzgünlük; 
 
 it("KARŞIT ODK · Y369: ODAK alanı olmayan (eski) öneride ODAK özeti YOK; eski göreli alan satırı da artık YOK (e_cancer dolu olsa bile)", () => {
   const u = ac(undefined);
-  expect(u.getByLabelText("Öneriyi onayla ve seansı başlat")).toBeTruthy(); // ARA DOĞRULAMA: pencere çizildi
+  expect(u.getByLabelText("Öneriyi onayla ve deneyi başlat")).toBeTruthy(); // ARA DOĞRULAMA: pencere çizildi
   expect(u.queryByTestId("odak-ozeti")).toBeNull();
   expect(metin(u)).not.toContain("Tahmini alan (göreli, birimsiz)");
   expect(metin(u)).not.toContain("hedefte 0,90");

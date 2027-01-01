@@ -73,7 +73,7 @@ async function hazirlikta() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri" };
   await ilerle(3000);
   return u;
@@ -86,7 +86,7 @@ it("KRİTİK UX-084: araştırma hazırlığında TEK çıkış — ana düğme 
   expect(u.queryAllByTestId("ai-pro-hazirlik-durdur")).toHaveLength(1);
   expect(u.queryByLabelText("Hazırlığı iptal et")).toBeNull(); // şeritteki "Vazgeç"
   expect(metin(u)).not.toContain("‹ Geri");
-  expect(u.queryByLabelText("AI Pro otonom seansı başlat")).toBeNull(); // ana düğme artık başlatma değil
+  expect(u.queryByLabelText("AI Pro otonom deneyi başlat")).toBeNull(); // ana düğme artık başlatma değil
   const dugme = u.getByTestId("ai-pro-hazirlik-durdur");
   expect(dugme.props.accessibilityLabel).toBe("Hazırlığı durdur — kamera önizlemesi kapanır");
   expect(metin(u)).toContain("Hazırlığı durdur");
@@ -96,13 +96,13 @@ it("KRİTİK UX-084: araştırma hazırlığında TEK çıkış — ana düğme 
   expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/durdur").length).toBeGreaterThan(0);
   expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length).toBe(baslatOnce);
   expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
-  expect(u.queryByLabelText("AI Pro otonom seansı başlat")).not.toBeNull();
+  expect(u.queryByLabelText("AI Pro otonom deneyi başlat")).not.toBeNull();
 });
 
 it("KRİTİK UX-084 (Y47): hazırlık sürerken başlatma kapısı kapansa da (fantom kalınlığı sonradan eksik) çıkış KİLİTLENMEZ", async () => {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
   await ilerle(3000);
   mockFantomEksik = true;
@@ -117,7 +117,7 @@ it("KARŞIT UX-084: hazırlık yokken durdur düğmesi YOK, ana düğme başlat�
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
   expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
-  expect(u.queryByLabelText("AI Pro otonom seansı başlat")).not.toBeNull();
+  expect(u.queryByLabelText("AI Pro otonom deneyi başlat")).not.toBeNull();
 });
 
 it("KRİTİK: kedi ekranında da TEK çıkış — ana düğme 'Hazırlığı durdur'; 'Vazgeç' ve 'Hazırlanıyor…' düğmesi YOK", async () => {

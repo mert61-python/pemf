@@ -45,7 +45,7 @@ it("KRİTİK (Y369): eski backend meta.xaiSensitivity gönderse de 'Dozu en çok
       <AiSpecApprovalModal visible specs={specs} meta={ESKI_META} organName={organName}
         onApprove={bos} onReject={bos} onDismiss={bos} />,
     );
-    expect(u.getByLabelText("Öneriyi onayla ve seansı başlat")).toBeTruthy(); // ARA DOĞRULAMA: modal çizildi
+    expect(u.getByLabelText("Öneriyi onayla ve deneyi başlat")).toBeTruthy(); // ARA DOĞRULAMA: modal çizildi
     for (const yok of [/Dozu en çok belirleyen/, /güç bütçesi/, /hedef alan/, /doku tipi/, /organ seçimi/, /Öğrenilmemiş girdi/, /eğitim aralığı/]) {
       expect(u.queryByText(yok)).toBeNull();
     }
@@ -94,8 +94,8 @@ it("KRİTİK: 'Onayla ve Başlat' kaydırma gövdesinin DIŞINDA (kısa ekranda 
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   const govde = u.getByTestId("ai-onay-govde");
-  expect(within(govde).queryByLabelText("Öneriyi onayla ve seansı başlat")).toBeNull();
-  expect(u.getByLabelText("Öneriyi onayla ve seansı başlat")).toBeTruthy();
+  expect(within(govde).queryByLabelText("Öneriyi onayla ve deneyi başlat")).toBeNull();
+  expect(u.getByLabelText("Öneriyi onayla ve deneyi başlat")).toBeTruthy();
 });
 
 it("KRİTİK: onay düğmesi hâlâ onApprove'u çağırıyor (yerleşim değişti, akış değişmedi)", () => {
@@ -104,7 +104,7 @@ it("KRİTİK: onay düğmesi hâlâ onApprove'u çağırıyor (yerleşim değiş
     <AiSpecApprovalModal visible specs={SEKIZ_BOBIN} organName="Karaciğer"
       onApprove={() => { onaylandi += 1; }} onReject={bos} onDismiss={bos} />,
   );
-  fireEvent.press(u.getByLabelText("Öneriyi onayla ve seansı başlat"));
+  fireEvent.press(u.getByLabelText("Öneriyi onayla ve deneyi başlat"));
   expect(onaylandi).toBe(1);
 });
 
@@ -152,7 +152,7 @@ it("KRİTİK: araştırma önerisinde başlık MODEL + HEDEF, alt satırda 'ara�
     <AiSpecApprovalModal visible specs={FANTOM} meta={{ reliability: 0.8, method: "aruco_pnp" }}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(u.getByText("Seans önerisi — Fantom Tümör · Tümör 2")).toBeTruthy();
+  expect(u.getByText("Deney önerisi — Fantom Tümör · Tümör 2")).toBeTruthy();
   expect(u.getByText("Araştırma amaçlı model tahmini")).toBeTruthy();
   // 'Organ' etiketi araştırmada YANILTICI: hedef bir tümör odağıdır.
   expect(u.queryByText("Organ")).toBeNull();
