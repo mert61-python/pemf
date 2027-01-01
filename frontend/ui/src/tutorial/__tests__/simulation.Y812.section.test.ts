@@ -59,7 +59,9 @@ it.each(["tr", "en"])("balonlar ürünün kendi adlarını söyler: menüdeki ye
   expect(text("sim.a3")).toMatch(lang === "tr" ? /Cihaza komut gitmez/ : /No command goes to the device/);
   // Sayfa «Başlangıç»la açılır: 3B sahne orada yok → balon önce onu açan kartı söyler. Kart bilgisayarda da telefonda da vardır (sekme çubuğu yoktur).
   expect(text("sim.a2")).toContain(`"${page(lang).home.try}"`);
-  expect(text("sim.a2").indexOf(page(lang).home.try)).toBeLessThan(text("sim.a2").search(lang === "tr" ? /Sahneyi/ : /Drag/));
+  expect(text("sim.a2").indexOf(page(lang).home.try)).toBeLessThan(text("sim.a2").search(lang === "tr" ? /sürükleyince/ : /Drag/));
+  // Küçük telefonda kart balonun altında kalır (360 × 740): kaydırması da söylenir.
+  expect(text("sim.a2")).toMatch(lang === "tr" ? /kaydırın/ : /scroll/);
   // İlk balon sayfa zaten açıkken de okunur: «açılır» diye söz vermez.
   expect(text("sim.a1")).not.toMatch(/açılır|opens/i);
   expect(text("sim.a5")).toMatch(lang === "tr" ? /cihaz ölçümü değildir/ : /not device measurements/);

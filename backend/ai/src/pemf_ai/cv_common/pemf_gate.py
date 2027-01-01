@@ -92,12 +92,12 @@ _EYLEM = {
         "kadraja alın ya da bu fantom için yeni yerleşim referansı üretin."
     ),
     "control_cancer_missed": (
-        "Boyalı (kanser) kontrol kuyucuğu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz. "
-        "Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
+        "Boyalı (kanser) kontrol kuyusu kanser sınıflanmadı — bu plakada eşikler güvenilmez, sonuç kullanılamaz. "
+        "Kontrol kuyularını ve ışığı denetleyip yeniden çekin."
     ),
     "control_healthy_flagged": (
-        "Sağlıklı kontrol kuyucuğu kanser işaretlendi — bu plakada eşikler güvenilmez, sonuç kullanılamaz. "
-        "Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
+        "Sağlıklı kontrol kuyusu kanser işaretlendi — bu plakada eşikler güvenilmez, sonuç kullanılamaz. "
+        "Kontrol kuyularını ve ışığı denetleyip yeniden çekin."
     ),
     "marker_upside_down": ISARET_TERS_METNI + ".",
     "oblique_view": "Kamera {nesne_yalin} dik değil — kamerayı tam tepeden tutup yeniden çekin.",
@@ -105,7 +105,7 @@ _EYLEM = {
     "ring_partial": "Yeşil bobin halkasının büyük kısmı kadrajda değil — halkayı kadraja alıp yeniden çekin.",
     "plate_cropped": "Plakanın bir kısmı kadraj dışında — plakanın tamamını kadraja alıp yeniden çekin.",
     "few_candidates": (
-        "Kuyucuk ızgarası görüntüden yeterince doğrulanamadı — plakaya dik ve yakından, iyi ışıkta yeniden çekin."
+        "Kuyu ızgarası görüntüden yeterince doğrulanamadı — plakaya dik ve yakından, iyi ışıkta yeniden çekin."
     ),
     "ecc_failed": "Plaka ızgarası ince hizalanamadı — ışığı ve odağı denetleyip yeniden çekin.",
     "kuyu_skor_esigi": (
@@ -150,11 +150,11 @@ _VARSAYIM = {
     ),
     "a1_kosesi": (
         "VARSAYIM: plakanın A1 köşesi görüntüden okunmuyor (yatay plaka = sol-üst, dikey = sağ-üst) — plaka 180° "
-        "çevrildiyse kuyucuk adları ters olur."
+        "çevrildiyse kuyu adları ters olur."
     ),
     "kanser_esikleri": (
-        "VARSAYIM: kanser eşikleri yalnız yapay boyayla doğrulandı ve bu analizde kontrol kuyucuğu verilmedi "
-        "(laboratuvar maddesi) — her deneyde kontrol kuyucuğu kullanın."
+        "VARSAYIM: kanser eşikleri yalnız yapay boyayla doğrulandı ve bu analizde kontrol kuyusu verilmedi "
+        "(laboratuvar maddesi) — her deneyde kontrol kuyusu kullanın."
     ),
 }
 
