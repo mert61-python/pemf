@@ -706,7 +706,7 @@ export function ControlScreen() {
     });
     if (!ok) await baslamadiUyar(t("kontrol.ekran.manuelBaslatilamadi"));
     else {
-      untouched.applied();
+      untouched.applied(true);
       basladiIletisi(dk);
     }
   };
@@ -751,7 +751,11 @@ export function ControlScreen() {
     const devam = await untouched.confirm(bobinler, {
       remainingMin: isActive ? Math.ceil(remainingSec / 60) : undefined,
       bulkOnly: uygulaKaynagi === "toplu",
-      stopNow: (ids) => void apiPost("/coil/batch", { coil_ids: ids, freq: 0, duty: 0, phase: 0, duration: 0, start: false }, null, { durdurma: true }),
+      stopNow: async (ids) => {
+        const r = await apiPost<{ status?: string; results?: { status?: string }[] } | null>(
+          "/coil/batch", { coil_ids: ids, freq: 0, duty: 0, phase: 0, duration: 0, start: false }, null, { durdurma: true });
+        return r?.status === "success" && (r.results ?? []).every((s) => s.status === "success" || s.status === "stopped");
+      },
     });
     if (!devam) return;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
