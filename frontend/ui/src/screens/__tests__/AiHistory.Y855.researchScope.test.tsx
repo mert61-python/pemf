@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-/** Y855 (göz R2-18): cihaz ekranında «hepsi»ni silerken onay araştırmacıya da «Kliniğin TÜM AI analiz geçmişi» diyordu. Araştırmada «Bu cihazdaki»,
+/** Y855 (göz R2-18): cihaz ekranında «hepsi»ni silerken onay araştırmacıya da «Kliniğin TÜM yapay zekâ analiz geçmişi» diyordu. Araştırmada «Bu cihazdaki»,
  *  veterinerde metin AYNEN; düğmenin yanındaki ipucu ile onay aynı kapsamı söyler (TR + EN). */
 const mockConfirm = jest.fn(async (..._a: unknown[]) => false);
 jest.mock("@/services/apiClient", () => ({
@@ -28,8 +28,8 @@ import { profilSozlugu } from "@/utils/profileTerms";
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
 it.each([
-  ["researcher", "Bu cihazdaki TÜM AI analiz geçmişi"],
-  ["veterinarian", "Kliniğin TÜM AI analiz geçmişi"],
+  ["researcher", "Bu cihazdaki TÜM yapay zekâ analiz geçmişi"],
+  ["veterinarian", "Kliniğin TÜM yapay zekâ analiz geçmişi"],
 ])("KRİTİK (%s): hepsini silme onayı «%s» der, ipucu da", async (mode, scope) => {
   mockMode = mode;
   mockConfirm.mockClear();

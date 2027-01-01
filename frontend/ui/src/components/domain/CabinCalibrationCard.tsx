@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Camera, ChevronDown, ChevronUp, Crosshair, RefreshCw, Ruler, ScanLine } from "lucide-react-native";
+import { Camera, ChevronDown, ChevronRight, Crosshair, RefreshCw, Ruler, ScanLine } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Section } from "@/components/ui/Panel";
@@ -961,7 +961,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       {/* UX-094: elle (cetvelle) kalibrasyon — yalnız işaretler hiç görünmüyorsa; Serviste katlı. */}
       <View style={s.buttons}>
         <Button
-          variant="link" icon={elleAcik ? <ChevronUp /> : <ChevronDown />} expanded={elleAcik} onPress={() => setElleAcik((a) => !a)}
+          variant="link" icon={elleAcik ? <ChevronDown /> : <ChevronRight />} expanded={elleAcik} onPress={() => setElleAcik((a) => !a)}
           label={elleAcik ? t("ai.kalibrasyon.isaret.elleKapat") : t("ai.kalibrasyon.isaret.elleAc")} testID="kabin-kalibrasyonu-elle-ac"
         />
       </View>

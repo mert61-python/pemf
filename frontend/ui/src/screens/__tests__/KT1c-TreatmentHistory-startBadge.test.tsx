@@ -62,7 +62,7 @@ it("KRİTİK: bobin ayarlı seans 'Bobin ayarlı' rozeti + değer aralığı ipu
     seans(2, { baslatma_turu: "toplu", bobin_ayar_araligi: null }),
   ]);
   expect(rozet(u, 1).getByText("Bobin ayarlı")).toBeTruthy();
-  expect(rozet(u, 1).getByText("76–107 Hz · %20–30 · 0–90° · 1–3 dk")).toBeTruthy();
+  expect(rozet(u, 1).getByText("76–107 Hz · Duty %20–30 · 0–90° · 1–3 dk")).toBeTruthy();
   expect(rozet(u, 2).getByText("Toplu")).toBeTruthy();
   expect(rozet(u, 2).queryByText(/Hz ·/)).toBeNull();
   expect(rozet(u, 1).queryByText("Toplu")).toBeNull();
@@ -115,7 +115,7 @@ it("İngilizce: rozetler ve ipucu EN katalogdan", async () => {
     seans(4, { baslatma_turu: "ai_pro", treatment_mode: "AI Pro · Gemini · Böbrek" }),
   ]);
   expect(rozet(u, 1).getByText("Coil settings")).toBeTruthy();
-  expect(rozet(u, 1).getByText("76–107 Hz · 20–30% · 0–90° · 1–3 min")).toBeTruthy();
+  expect(rozet(u, 1).getByText("76–107 Hz · Duty 20–30% · 0–90° · 1–3 min")).toBeTruthy();
   expect(rozet(u, 2).getByText("Bulk")).toBeTruthy();
   expect(satir(u, 3).getAllByText(/Automatic/)).toHaveLength(1);
   expect(satir(u, 4).getAllByText(/AI Pro/)).toHaveLength(1);

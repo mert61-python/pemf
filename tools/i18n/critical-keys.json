@@ -308,7 +308,7 @@
    "anahtar": "kontrol.surus.tekYonluMetni",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/components/domain/DriveModePicker.tsx",
-   "aciklama": "tek yönlü sürüş DC bileşen oluşturur — onay gövdesi"
+   "aciklama": "tek yönlü sürüşte alan aynı yönde kalır — onay gövdesi"
   },
   {
    "yuzey": "arayuz",
@@ -505,6 +505,34 @@
    "tur": "bobin",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
    "aciklama": "N bobin güncellendi (parametre özeti)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanBaslik",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "kullanıcının yazmadığı değer değişecek — onay başlığı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanSatir",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "hangi bobinde hangi değer neye dönüyor"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanSure",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "kalan süre neye dönüyor"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanGovde",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "yazılmayan değerin onay gövdesi"
   },
   {
    "yuzey": "arayuz",

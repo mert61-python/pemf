@@ -75,7 +75,7 @@ it("menüde tek klasör satırı var; üst klasörü açtırır ve yolu söyler"
   expect(u.getAllByText("Klasörü aç")).toHaveLength(1);
   expect(u.getByTestId("gecmis-klasor").props.accessibilityLabel).toBe("Raporların ve seans CSV dosyalarının klasörünü bu bilgisayarda aç");
   await act(async () => { fireEvent.press(u.getByTestId("gecmis-klasor")); });
-  expect(mockApiPost.mock.calls).toEqual([["/history/pemf_vet_klasoru/ac", {}, null]]);
+  expect(mockApiPost.mock.calls.map((c) => c.slice(0, 3))).toEqual([["/history/pemf_vet_klasoru/ac", {}, null]]);
   expect(mockToast).toHaveBeenLastCalledWith(`PEMF Vet klasörü açıldı: ${YOL}`, "success");
 });
 
@@ -83,7 +83,7 @@ it.each([
   [{ status: "uzak", yol: YOL }, `Dosyalar cihaz bilgisayarında: ${YOL}`, "info"],
   [{ status: "uzak" }, "Dosyalar cihaz bilgisayarında: ", "info"],
   [{ status: "success" }, "PEMF Vet klasörü açıldı: ", "success"],
-  [null, "PEMF Vet klasörü açılamadı.", "error"],
+  [null, "PEMF Vet klasörü açılamadı: bilgisayardan yanıt gelmedi. Yeniden deneyin.", "error"],
 ])("yanıt %j → %s", async (yanit, ileti, tur) => {
   mockYanit = yanit;
   const u = await ekran();
@@ -94,14 +94,14 @@ it.each([
 it.each([
   [{ status: "success", yol: `${YOL}\\Raporlar` }, `Raporlar klasörü açıldı: ${YOL}\\Raporlar`, "success"],
   [{ status: "uzak", yol: YOL }, `Raporlar cihaz bilgisayarında: ${YOL}`, "info"],
-  [null, "Raporlar klasörü açılamadı.", "error"],
+  [null, "Raporlar klasörü açılamadı: bilgisayardan yanıt gelmedi. Yeniden deneyin.", "error"],
 ])("yeni kaydedilen raporun yanındaki düğme Raporlar klasörünü açar (%j)", async (yanit, ileti, tur) => {
   mockIndir.mockImplementation((_url: string, _ad: string, _toast: unknown, o: { kaydedildi: (ad: string) => void }) => o.kaydedildi("PEMF_Rapor_Tekir.pdf"));
   mockYanit = yanit;
   const u = await ekran();
   await pdfIndir(u);
   await act(async () => { fireEvent.press(u.getByTestId("gecmis-kaydedildi-klasor")); });
-  expect(mockApiPost.mock.calls).toEqual([["/history/raporlar_klasoru/ac", {}, null]]);
+  expect(mockApiPost.mock.calls.map((c) => c.slice(0, 3))).toEqual([["/history/raporlar_klasoru/ac", {}, null]]);
   expect(mockToast).toHaveBeenLastCalledWith(ileti, tur);
 });
 

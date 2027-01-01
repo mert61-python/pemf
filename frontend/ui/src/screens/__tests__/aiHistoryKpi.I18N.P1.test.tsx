@@ -104,10 +104,10 @@ describe("AiHistoryScreen", () => {
     let m = metin(u);
     for (const s of ["1 kayıt", "Seç", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
     // UX-076: yıkıcı "Tüm Analiz Geçmişini Sil" yalnız Seç kipinde
-    expect(u.queryByLabelText("Kendi AI analiz geçmişimi sil")).toBeNull();
+    expect(u.queryByLabelText("Kendi yapay zekâ analiz geçmişimi sil")).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Tüm Analiz Geçmişini Sil");
-    expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
+    expect(u.getByLabelText("Kendi yapay zekâ analiz geçmişimi sil")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
@@ -124,11 +124,11 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(u.getByLabelText("Diğer işlemler: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Girdi tipi|Klinik değerler", "Güven|%62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil"]) {
+    for (const s of ["Girdi tipi|Klinik değerler", "Güven|%62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "PDF olarak kaydet", "Bu kaydı sil"]) {
       expect(m).toContain(s);
     }
     expect(u.getByLabelText("Hastalık Analizi kaydı, açık").props.accessibilityHint).toBe("Ayrıntıları kapatır");
-    expect(u.getByLabelText("Hastalık Analizi sonucunu paylaş")).toBeTruthy();
+    expect(u.getByLabelText("Hastalık Analizi sonucunu PDF olarak kaydet")).toBeTruthy();
     expect(u.getByLabelText("Hastalık Analizi kaydını sil")).toBeTruthy();
   });
 
@@ -156,11 +156,11 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(u.getByLabelText("More actions: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Input type|Clinical values", "Confidence|62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
+    for (const s of ["Input type|Clinical values", "Confidence|62%", "Feline Asthma", "Coil settings", "2 items", "Save as PDF", "Delete this record"]) {
       expect(m).toContain(s);
     }
     expect(u.getByLabelText("Hastalık Analizi record, expanded").props.accessibilityHint).toBe("Collapses the details");
-    expect(u.getByLabelText("Share the result of Hastalık Analizi")).toBeTruthy();
+    expect(u.getByLabelText("Save the result of Hastalık Analizi as a PDF")).toBeTruthy();
     expect(u.getByLabelText("Delete the record of Hastalık Analizi")).toBeTruthy();
   });
 
@@ -188,11 +188,11 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return { tekil, toplu };
     };
-    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi yapay zekâ analiz geçmişimi sil");
     expect(tr.tekil).toEqual(["Kaydı sil", "Hastalık Analizi · Tekir · 01.10.2026 10:00 analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
       "Tüm Analiz Geçmişini Sil",
-      "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
+      "Kendi ve sahipsiz (eski) yapay zekâ analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
       "Sil",
       { tehlikeli: true },
     ]);
@@ -239,10 +239,10 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return c;
     };
-    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi sonucunu paylaş");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi sonucunu PDF olarak kaydet");
     expect(tr).toEqual([["http://127.0.0.1:8000/api/ai/log/1/pdf", "PEMF_AI_Tekir_1.pdf"]]);
     await enYap();
-    expect(await kos("Hastalık Analizi record", "Share the result of Hastalık Analizi")).toEqual(tr);
+    expect(await kos("Hastalık Analizi record", "Save the result of Hastalık Analizi as a PDF")).toEqual(tr);
   });
 });
 

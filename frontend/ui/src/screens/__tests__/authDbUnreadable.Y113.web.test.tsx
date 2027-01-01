@@ -175,7 +175,7 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
   it("KRİTİK: kimliksiz hasta ekleme isteği GİTMEZ; toast ARIZA + ÇARE der", async () => {
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, {}, ["hasta"]);
-    await s.tikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kaydı");
     await s.yaz("Hasta adı", "YeniKedi");
     await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
@@ -191,7 +191,7 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, { A }, ["ai"]);
     if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-    await s.tikla("Kendi AI analiz geçmişimi sil");
+    await s.tikla("Kendi yapay zekâ analiz geçmişimi sil");
     await s.bosalt(5);
     const metinler = onay.mock.calls.map((c) => String(c[0]));
     expect(metinler.length).toBe(1);

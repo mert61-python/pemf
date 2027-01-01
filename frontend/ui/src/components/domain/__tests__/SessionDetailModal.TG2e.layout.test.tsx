@@ -92,8 +92,8 @@ describe("telefon ve büyük yazı", () => {
       "Hasta Karabaş", "Tarih 24.12.2026 · 10:00 – 10:30", "Süre 30 dk", "Mod · Başlatma Manuel · Toplu Başlat", "Hekim Deniz Örnek", "Durum Tamamlandı", "Notlar Sol arka bacak.",
     ]);
     const start = new Date(EPOCH * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    expect(texts(within(u.getByTestId("seans-bobin-satiri-1")))).toEqual(["Bobin 1", "7,8 Hz", "·", "%25", "33,6 °C", start, "·", "30 dk 0 sn", "·", "maks. 34,1 °C"]);
-    expect(texts(within(u.getByTestId("seans-bobin-satiri-2")))).toEqual(["Bobin 2", "7,8 Hz", "·", "%25", "—", start, "·", "30 dk 0 sn"]); // ölçülmeyen yazılmaz
+    expect(texts(within(u.getByTestId("seans-bobin-satiri-1")))).toEqual(["Bobin 1", "7,8 Hz", "·", "Duty %25", "33,6 °C", start, "·", "30 dk 0 sn", "·", "maks. 34,1 °C"]);
+    expect(texts(within(u.getByTestId("seans-bobin-satiri-2")))).toEqual(["Bobin 2", "7,8 Hz", "·", "Duty %25", "—", start, "·", "30 dk 0 sn"]); // ölçülmeyen yazılmaz
     expect([inBody(u, "seans-detay-pdf"), inBody(u, "seans-detay-csv")]).toEqual([false, false]);
     expect(within(u.getByTestId("seans-detay-csv")).getByText("CSV")).toBeTruthy();
     expect(u.UNSAFE_getAllByType(ScrollView).filter((n) => n.props.horizontal)).toHaveLength(0);

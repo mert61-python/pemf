@@ -107,6 +107,23 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
+  it.each(["few_candidates", "ecc_failed"])("KRİTİK (göz P3-2, P3-3): ızgara doğrulanmadıysa (%s) kanser sonucu da güvenilmez; «kanser bulgusu yok» denmez", async (neden) => {
+    const y: any = PETRI(BUTUN(24), ["kanser_esikleri"]);
+    y.pemf_kapisi.nedenler = [neden];
+    const u = await analiz("Petri Kuyu", "Değerlendir", y, /24 kuyu/);
+    expect(u.queryAllByText("24 kuyu · ızgara doğrulanmadı, kanser sonucuna güvenmeyin")).toHaveLength(1);
+    expect(u.queryAllByText(/yanlış yerden okunmuş olabilir/)).toHaveLength(1);
+    expect(u.queryAllByText(/kanser bulgusu yok|hepsi sağlıklı|Hiçbir kuyu kanserli/)).toHaveLength(0);
+  });
+
+  it("KARŞIT: başka neden (kamera kalibrasyondakinden farklı) yalnız sürüşü ilgilendirir; cümle «sınıflandırılmadı» diye bitmez, ne bulunduğunu söyler", async () => {
+    const y: any = PETRI(BUTUN(4), []);
+    y.pemf_kapisi.nedenler = ["kalibrasyon_kamera_farkli"];
+    const u = await analiz("Petri Kuyu", "Değerlendir", y, /4 kuyu/);
+    expect(u.queryAllByText("4 kuyu, hepsi sağlıklı")).toHaveLength(1);
+    expect(u.queryAllByText("Hiçbir kuyu kanserli olarak sınıflandırılmadı.")).toHaveLength(1);
+  });
+
   it("varsayım listesi hiç yoksa (eski sunucu) → başlık AYNEN", async () => {
     const y: any = PETRI(BUTUN(3), []);
     delete y.pemf_kapisi.varsayimlar;

@@ -23,20 +23,20 @@ describe("AiReviewControls", () => {
 
   it("Onayla notsuz gönderilebilir", () => {
     const { getByLabelText, onSubmit } = setup();
-    fireEvent.press(getByLabelText("AI sonucunu onayla"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu onayla"));
     expect(onSubmit).toHaveBeenCalledWith("approved", "");
   });
 
   it("Reddet GEREKÇESİZ gönderilemez", () => {
     const { getByLabelText, onSubmit } = setup();
-    fireEvent.press(getByLabelText("AI sonucunu reddet"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu reddet"));
     fireEvent.press(getByLabelText("Reddi kaydet"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("gerekçe yazılınca red gönderilir", () => {
     const { getByLabelText, onSubmit } = setup();
-    fireEvent.press(getByLabelText("AI sonucunu reddet"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu reddet"));
     fireEvent.changeText(getByLabelText("Red gerekçesi"), "Klinik bulgularla uyuşmuyor");
     fireEvent.press(getByLabelText("Reddi kaydet"));
     expect(onSubmit).toHaveBeenCalledWith("rejected", "Klinik bulgularla uyuşmuyor");
@@ -44,14 +44,14 @@ describe("AiReviewControls", () => {
 
   it("Düzelt AÇIKLAMASIZ gönderilemez", () => {
     const { getByLabelText, onSubmit } = setup();
-    fireEvent.press(getByLabelText("AI sonucunu düzelt"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu düzelt"));
     fireEvent.press(getByLabelText("Düzeltmeyi kaydet"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("düzeltme hekimin teşhisini taşır", () => {
     const { getByLabelText, onSubmit } = setup();
-    fireEvent.press(getByLabelText("AI sonucunu düzelt"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu düzelt"));
     fireEvent.changeText(getByLabelText("Düzeltme açıklaması"), "İdiyopatik sistit");
     fireEvent.press(getByLabelText("Düzeltmeyi kaydet"));
     expect(onSubmit).toHaveBeenCalledWith("corrected", "İdiyopatik sistit");
@@ -69,7 +69,7 @@ describe("AiReviewControls", () => {
 
   it("gönderim sürerken buton devre dışı (çift kayıt yok)", () => {
     const { getByLabelText, onSubmit } = setup({ busy: true });
-    fireEvent.press(getByLabelText("AI sonucunu onayla"));
+    fireEvent.press(getByLabelText("Yapay zekâ sonucunu onayla"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
@@ -79,7 +79,7 @@ it("araştırma profilinde red formu ve karar araştırmacının sözüyle", () 
   try {
     const u = setup({ status: "rejected" });
     expect(u.getByText("Araştırmacı reddetti")).toBeTruthy();
-    fireEvent.press(u.getByLabelText("AI sonucunu reddet"));
+    fireEvent.press(u.getByLabelText("Yapay zekâ sonucunu reddet"));
     expect(u.getByPlaceholderText("Örn. görüntüyle uyuşmuyor")).toBeTruthy();
   } finally {
     setActiveProfile(null);

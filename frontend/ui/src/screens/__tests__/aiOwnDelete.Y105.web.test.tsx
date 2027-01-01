@@ -95,15 +95,15 @@ const silmeler = () => kayit.filter((k) => k.yontem === "POST" && k.yol === "/ai
 
 describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski kayıtları da siler", () => {
   it.each([
-    ["pet_owner", "AI analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)"], // BG43: ev sahibinin sözüyle
-    ["veterinarian", "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI"],
+    ["pet_owner", "Yapay zekâ analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)"], // BG43: ev sahibinin sözüyle
+    ["veterinarian", "Kendi ve sahipsiz (eski) yapay zekâ analiz kayıtlarınızın TAMAMI"],
   ] as [UserMode, string][])(
     "KRİTİK (%s, operatörsüz cihaz): onay sahibi yazılmamış eski kayıtların da gideceğini söyler; istek oturum kimliğiyle gider",
     async (mod, kapsam) => {
       await kur(mod, "sahip@ev.com", []);
       if (mod === "pet_owner") await s.testIdTikla("ai-suzgec"); // hayvan sahibinde "Seç" listenin "⋮" menüsünde
       if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-      await s.tikla("Kendi AI analiz geçmişimi sil");
+      await s.tikla("Kendi yapay zekâ analiz geçmişimi sil");
       await s.bosalt(10);
       expect(onaylar.length).toBe(1);
       expect(onaylar[0]).toContain(kapsam);
@@ -113,16 +113,16 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     },
   );
 
-  it("KARŞIT (A-10, kayıtlı operatörlü klinik): onay yalnız 'Kendi AI analiz kayıtlarınızın TAMAMI' der (sahipsiz DEMEZ)", async () => {
+  it("KARŞIT (A-10, kayıtlı operatörlü klinik): onay yalnız 'Kendi yapay zekâ analiz kayıtlarınızın TAMAMI' der (sahipsiz DEMEZ)", async () => {
     const A = "dr.a@klinik.com";
     await kur("veterinarian", A, [{ email: A, display_name: "Dr. A" }, { email: "dr.b@klinik.com", display_name: "Dr. B" }]);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-    await s.tikla("Kendi AI analiz geçmişimi sil");
+    await s.tikla("Kendi yapay zekâ analiz geçmişimi sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);
-    expect(onaylar[0]).toContain("Kendi AI analiz kayıtlarınızın TAMAMI");
+    expect(onaylar[0]).toContain("Kendi yapay zekâ analiz kayıtlarınızın TAMAMI");
     expect(onaylar[0]).not.toContain("sahipsiz");
   });
 });

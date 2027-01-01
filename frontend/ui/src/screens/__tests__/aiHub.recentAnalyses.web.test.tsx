@@ -184,6 +184,8 @@ describe("GK6 YENİ-B8 — araştırmada 'son analiz' sonuç ekranının başlı
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(6);
     expect(document.querySelector('[data-testid="ai-sonuc"]')!.textContent).toContain(baslik);
+    const ozet = modul === "bobrekPatoloji" ? `${baslik} · güven düşük` : baslik; // göz T3-13: %45 derece özette de uyarılı
+    expect(document.querySelector('[data-testid="patoloji-guven-dusuk"]') !== null).toBe(modul === "bobrekPatoloji");
 
     const g = postlar("/ai/log")[0].govde as Record<string, unknown>;
     expect(g.summary).toContain(hamParca); // kayda yazılan özet DEĞİŞMEZ (veri)
@@ -192,13 +194,13 @@ describe("GK6 YENİ-B8 — araştırmada 'son analiz' sonuç ekranının başlı
     await etiketeBas(s, T(`ai.modul.${modul === "bobrekCt" ? "petriKuyu" : "bobrekCt"}.ad`)); // başka modül açılınca: yanında "son analiz"
     await s.bosalt(6);
     const yandaki = metin("son-analizler");
-    expect(yandaki).toContain(`${tarihMetni(ZAMAN)} · ${ad}${baslik}`);
+    expect(yandaki).toContain(`${tarihMetni(ZAMAN)} · ${ad}${ozet}`);
     await s.sok();
     s = new Sahne();
     await ekraniCiz(s); // Analizler'in ilk ekranı: "Son analizler"
     await s.bosalt(6);
-    expect(metin("son-analizler")).toContain(`${ad}Boncuk-${mockHastaNo} · ${baslik}`);
+    expect(metin("son-analizler")).toContain(`${ad}Boncuk-${mockHastaNo} · ${ozet}`);
     if (!baslik.startsWith(hamParca)) expect(`${yandaki}${metin("son-analizler")}`.split(baslik).join("")).not.toContain(hamParca); // başlığın kendisinde «1/2 örnekte» geçer
-    expect(sonAnalizOzeti(kayitlar[0] as never)).toBe(`${tarihMetni(ZAMAN)} · ${baslik}`);
+    expect(sonAnalizOzeti(kayitlar[0] as never)).toBe(`${tarihMetni(ZAMAN)} · ${ozet}`);
   });
 });

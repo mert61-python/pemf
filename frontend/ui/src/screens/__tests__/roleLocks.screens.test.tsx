@@ -38,7 +38,7 @@ import { HASTA, SAHIP, VET } from "./patientScreenRig";
 
 const WRITE = "Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: Klinik yöneticisi, Veteriner, Araştırmacı.";
 const DELETE = "Klinikteki rolünüz bu işlemi kapsamıyor. Bu işlem şu rollere açık: Klinik yöneticisi, Veteriner.";
-const NEW = "Yeni Hasta Kayıt";
+const NEW = "Yeni Hasta Kaydı";
 const toast = jest.fn();
 beforeEach(() => { mockMode = VET; mockPhone = false; jest.clearAllMocks(); setToastHandler(toast); });
 afterEach(() => setToastHandler(null));

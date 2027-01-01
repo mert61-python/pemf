@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "baglan": "Bağlan",
+    "baglantiYok": "Cihaza bağlanılamıyor. Seans, analiz ve kayıt için bağlantı gerekir.",
     "bekleniyor": "Cihaz durumu bekleniyor",
     "cevrimdisi": "Çevrimdışı",
     "cihazBagli": "Cihaz bağlı",
@@ -14,6 +15,7 @@
   },
   "bildirim": {
     "baslik": "Bildirimler",
+    "butunSeanslar": "Bu cihazdaki bütün seansların bildirimleri burada durur; gizlilik için ad yazılmaz.",
     "cozuldu": "Çözüldü",
     "merkezBaslik": "Bildirimler",
     "okunduIsaretle": "Okundu işaretle",

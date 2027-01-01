@@ -15,7 +15,8 @@
     "bobinBilinmiyor": "Bobinlerin durumu bilinmiyor.",
     "bulunamadi": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
     "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
-    "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
+    "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın",
+    "uyariVar": "Okunmamış uyarı var · {{bagli}}/{{toplam}} bobin bağlı"
   },
   "cihazaBagliDegil": "Cihaza bağlı değil",
   "dakika": "{{dk}} dk",

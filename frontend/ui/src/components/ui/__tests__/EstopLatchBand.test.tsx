@@ -57,7 +57,7 @@ describe("EstopLatchBand — Y4 mandal ve 'Sıfırla'", () => {
     expect(mockConfirm).toHaveBeenCalledTimes(1);
     expect(String(mockConfirm.mock.calls[0][1])).toMatch(/BAŞLATMAZ/);
     // UX-112: "Tedavi → Seans" kuralı + eylem dili — "tedaviye devam … başlatmayı ayrıca verin" DEĞİL
-    expect(String(mockConfirm.mock.calls[0][1])).toMatch(/seansa devam etmek için Başlat'a ayrıca basın/);
+    expect(String(mockConfirm.mock.calls[0][1])).toMatch(/Başlat'a basınca yeni bir seans baştan başlar/);
     expect(String(mockConfirm.mock.calls[0][1])).not.toMatch(/tedavi/i);
     expect(mockPost.mock.calls.map((c) => c[0])).toEqual([SIFIRLA_YOLU]);
     expect(SIFIRLA_YOLU).toBe("/hardware/estop_mandali/sifirla");

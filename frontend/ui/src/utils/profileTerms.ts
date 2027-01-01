@@ -43,7 +43,7 @@ export interface ProfilSozlugu {
   raporBos: string;
   /**
    * SGI-4.1 (bağımsız inceleme 2026-10-17, sahip G1 "metinler de bu profillere göre uyarlanmalı"): ekran İÇİ metinler.
-   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza
+   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Yeni Hasta Kaydı", Seans Geçmişi "Hastalarınıza
    * ait …", AI Geçmişi "Tüm hastalar" çipi. Veteriner ve ev sahibi metinleri AYNEN (yalnız araştırma farklı).
    */
   yeniKayit: string;

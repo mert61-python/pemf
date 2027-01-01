@@ -25,7 +25,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { terimler, type Kip } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { platformConfirm } from "@/services/apiClient";
 import { epostaAnahtari } from "@/services/accountBox";
 import { hesapGecisiEngeli, onaySonrasiEngel } from "@/services/accountHop";
@@ -57,6 +57,9 @@ export function AccountMenu({
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   const s = useDesignStyles(createStyles);
+  // P3-9: kişi değiştirme düğmesinin YERİ söylenir; üst çubuktaki düğme seçili kişinin adını taşır, sabit bir adı yoktur. Kural kabukta (`cipBaslikta`):
+  // düğme yalnız telefonda ve tek kullanıcılı kurulumda profil menüsünün satırıdır, orada adıyla durur.
+  const inProfileMenu = useDesign().phone && !(op && (op.active || op.multiUser || op.kimlikDbOkunamiyor));
 
   // INC-A-74 (4): öğretici tanıtımında ekrandaki kart ÖRNEKTİR — engeli gerçek kart belirler (`useTeardownGuard` ile aynı).
   const engel = hesapGecisiEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz);
@@ -140,7 +143,7 @@ export function AccountMenu({
     >
       <Text style={s.quiet} testID="hesap-menusu-aciklama">{kip === "pet_owner"
         ? t("hesap.menu.aciklamaEvSahibi")
-        : t("hesap.menu.aciklama", { cogul, dugme: t("hesap.operator.baslikDegistir", { baslik }) })}</Text>
+        : inProfileMenu ? t("hesap.menu.aciklamaTelefon", { cogul, dugme: t("hesap.operator.baslikDegistir", { baslik }) }) : t("hesap.menu.aciklama", { cogul })}</Text>
       {engel ? <Text style={s.warn} accessibilityRole="alert" testID="hesap-menusu-engel">{engel}</Text> : null}
       <View style={s.list}>
         <List>

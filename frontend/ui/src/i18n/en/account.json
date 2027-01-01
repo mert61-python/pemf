@@ -8,8 +8,9 @@
     "seansEngeli": "The email account cannot be switched while a session is running (coils are active) — finish the session first. EMERGENCY STOP stays on screen."
   },
   "menu": {
-    "aciklama": "Account = the email you sign in with (credits, subscription, AI history). You can switch between open accounts with one tap. To switch between {{cogul}} who share this device, use \"{{dugme}}\" (PIN).",
+    "aciklama": "Account = the email you sign in with (credits, subscription, AI history). You can switch between open accounts with one tap. To switch between {{cogul}} who share this device, tap the button with the person icon in the top bar (asks for the PIN).",
     "aciklamaEvSahibi": "Your account is the email you sign in with. You can add more than one account and switch between them with one tap.",
+    "aciklamaTelefon": "Account = the email you sign in with (credits, subscription, AI history). You can switch between open accounts with one tap. To switch between {{cogul}} who share this device, tap \"{{dugme}}\" in the profile menu (asks for the PIN).",
     "cikilamadi": "Could not sign out of the account.",
     "cikisBaslik": "Sign out of account",
     "cikisGovdeBaska": "{{eposta}} will be removed from this device; your active account ({{etkin}}) will not change.",

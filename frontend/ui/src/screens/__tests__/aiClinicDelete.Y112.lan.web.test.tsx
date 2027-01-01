@@ -6,7 +6,7 @@
 /**
  * Y112 (S-B2.4) — AI Geçmişi "Tüm Klinik" silmesi CİHAZ DIŞINDAN (LAN / telefon / tünel) yalnız KENDİ + SAHİPSİZ kayıtları siler
  * (backend: backend/server/tests/test_ai_history_clinic_delete_scope_Y112.py); başka hekimlerinki dahil TAMAMI yalnız cihazın kendi
- * ekranından. Arayüz onay penceresi bunu SÖYLEMELİ: cihaz dışında "Kliniğin TÜM AI analiz geçmişi silinecek" demek yanlıştır
+ * ekranından. Arayüz onay penceresi bunu SÖYLEMELİ: cihaz dışında "Kliniğin TÜM yapay zekâ analiz geçmişi silinecek" demek yanlıştır
  * (operatör yapılmayacak bir silmeye onay verir ya da başka hekimlerin kayıtlarının gittiğini sanır).
  * Bu dosya sayfayı LAN adresinden açar (`@jest-environment-options` url — gerçek `window.location`; cihazın kendisi
  * `isDesktopHost()` = loopback host). KARŞIT (cihazın kendisi, localhost): aiClinicDelete.Y112.device.web.test.tsx.
@@ -110,14 +110,14 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-    await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
+    await s.tikla("Kliniğin tüm yapay zekâ analiz geçmişini sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);
-    expect(onaylar[0]).toContain("Kendi AI analiz kayıtlarınız");
+    expect(onaylar[0]).toContain("Kendi yapay zekâ analiz kayıtlarınız");
     expect(onaylar[0]).toContain("sahipsiz ve başka hekimlerin kayıtları");
     expect(onaylar[0]).not.toContain("Kendi ve sahipsiz");
     expect(onaylar[0]).toContain("yalnız cihazın kendi ekranından");
-    expect(onaylar[0]).not.toContain("Kliniğin TÜM AI analiz geçmişi");
+    expect(onaylar[0]).not.toContain("Kliniğin TÜM yapay zekâ analiz geçmişi");
     const t = kayit.filter((k) => k.yontem === "POST" && k.yol === "/ai/log/delete_all");
     expect(t.length).toBe(1);
     expect(t[0].govde).toMatchObject({ confirm: "DELETE_ALL", all_operators: true });
@@ -129,8 +129,8 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     if (!document.querySelector('[data-testid="ai-gecmisi-sil-satiri"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Tüm Analiz Geçmişini Sil" Seç kipinde
-    await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
+    await s.tikla("Kliniğin tüm yapay zekâ analiz geçmişini sil");
     await s.bosalt(10);
-    expect(onaylar.join("\n")).toContain("Kliniğin TÜM AI analiz geçmişi");
+    expect(onaylar.join("\n")).toContain("Kliniğin TÜM yapay zekâ analiz geçmişi");
   });
 });

@@ -555,7 +555,7 @@
       "ipucu": {
         "fantomYok": "The phantom is not visible in frame — place it flat in the middle of the tray and bring it into frame together with the cabin marker.",
         "hayvanGorunuyor": "The animal is visible but {{ad}} could not be selected — turn the camera a little and change the angle.",
-        "hayvanYok": "Point the camera at the patient; the animal is not in frame.",
+        "hayvanYok": "The animal is not in frame: in the cabin, place it inside the green rings; with the phone, point the camera at the patient.",
         "hedefSecilemedi": "{{hedef_adi}} could not be selected — move the target to the middle of the tray, increase the cabin light and make sure there is no glare on the marker.",
         "kabinDisi": "The position of {{ad}} was measured OUTSIDE the cabin — changing the angle will not fix this: check that the cabin marker (the square code on the back wall) is in frame, flat and free of glare; if it persists, have the cabin configuration checked by technical support.",
         "konumOlculemedi": "The position could not be measured: the cabin marker (the square code on the back wall) is not visible in frame. Adjust the camera so that the marker and the target stay in the SAME frame.",
@@ -753,7 +753,7 @@
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}}",
     "alanKaydiBitti": "📄 Session ended · {{baslangic}} – {{bitis}}",
-    "alanKaydiYazildi": "📄 Session log ready (Session CSV folder)",
+    "alanKaydiYazildi": "📄 Session log ready",
     "analizHazir": {
       "bobrekCt": "Analysis ready: Kidney CT",
       "bobrekPatoloji": "Analysis ready: Kidney Pathology",
@@ -1204,7 +1204,7 @@
       "baslatmaToplu": "Bulk Start",
       "baslik": "Session {{no}} - {{tarih}}",
       "bitisSaati": "End Time",
-      "bobinAyarAraligi": "{{frekans}} Hz · {{duty}}% · {{faz}}° · {{sure}} min",
+      "bobinAyarAraligi": "{{frekans}} Hz · Duty {{duty}}% · {{faz}}° · {{sure}} min",
       "bobinAyari": "Per-coil settings",
       "bobinCalismalari": "Coil Runs",
       "farkYuzde": "Difference (%)",

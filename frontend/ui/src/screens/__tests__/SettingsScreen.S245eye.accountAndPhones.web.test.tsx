@@ -145,7 +145,7 @@ describe("hesap formu profile uyar", () => {
     await labels("pet_owner");
     const example = (name: string) => s.etiket(name).getAttribute("placeholder");
     expect(["Ad", "Soyad", "Şehir (İl)", "İlçe", "Veterinerinizin telefonu"].map(example)).toEqual(["Örn. Ayşe", "Örn. Yılmaz", "Örn. Eskişehir", "Örn. Tepebaşı", "Örn. 0222 123 45 67"]);
-    expect(s.metin()).toContain("Ağrı sonucunda buradan aranır");
+    expect(s.metin()).toContain("Ağrı çıkarsa «Veteriner Kliniğini Ara» düğmesi bu numarayı arar");
   });
 });
 

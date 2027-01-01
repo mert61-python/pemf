@@ -80,7 +80,7 @@ async function analiz(uyari: string | null) {
   fireEvent.press(u.getAllByLabelText(/Kedi Organ/i)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
-  await waitFor(() => expect(u.getByText(/3 organ bulundu/)).toBeTruthy());
+  await waitFor(() => expect(u.getByText(/3 organın olası yeri/)).toBeTruthy());
   return u;
 }
 

@@ -132,7 +132,7 @@
     ],
     "ekran": {
       "rozet": "seans.gecmis.rozetBobin",
-      "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+      "aralik_metni": "63–147 Hz · Duty %20–50 · 0–300° · 2–15 dk"
     }
   },
   "ayrinti": {
@@ -396,12 +396,12 @@
     },
     "ekran": {
       "baslatma": "seans.detay.baslatmaBobin",
-      "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+      "aralik_metni": "63–147 Hz · Duty %20–50 · 0–300° · 2–15 dk"
     }
   },
   "pdf": {
     "baslatma": "pdf.seans.baslatmaBobin",
-    "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+    "aralik_metni": "63–147 Hz · Duty %20–50 · 0–300° · 2–15 dk"
   },
   "kusur_DT_K2": {
     "_aciklama": "DT-K2 (DT2 kusuru, DT3 düzeltmesi): Bobin Ayarlarıyla başlayan seansta üst satırın 60 Hz'i HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı; tıbbi kayıt uygulanan doz). Geçmiş kaydı Frekans alanını boş tutar (bobinler farklı frekansta; hepsi aynıysa o değer); geçmiş satırı, seans PDF'i, seans CSV'si ve hasta raporu PDF'i 'Frekans'ta karta giden bobin frekanslarının ARALIĞINI gösterir.",

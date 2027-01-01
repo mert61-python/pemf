@@ -24,6 +24,8 @@ import { StyleSheet, View } from "react-native";
 import { apiGet, apiPost, setOperatorToken } from "@/services/apiClient";
 import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { useAuth } from "@/context/AuthContext";
+import { TANITIM_KIMLIK_ONEKI } from "@/services/tourGateway";
+import { useTanitimDurumu } from "@/tutorial/tourCard";
 import { kimlikDbArizaMi } from "@/utils/patientScope";
 
 export interface Operator {
@@ -230,7 +232,10 @@ export function OperatorProvider({
     return () => clearInterval(t);
   }, [active, sessionActive, autoLockMs, lock]);
 
-  const value = useMemo<OperatorContextValue>(() => ({
+  // Tanıtım ÖRNEK kayıtlarla çalışır (gerçek istek gitmez, ekranlar açılışta yeniden kurulur): hekim seçilmemişse de örnek hasta görünür, seçilir.
+  // Kimliği olanın adı değişmez; tanıtım kapanınca kimliksiz hâl (Y103) aynen döner.
+  const tour = useTanitimDurumu().acik;
+  const real = useMemo<OperatorContextValue>(() => ({
     operators,
     active,
     // GERİYE UYUM: operatör kayıtlı değilse oturum e-postası (tek veterinerli klinik).
@@ -239,6 +244,10 @@ export function OperatorProvider({
     kimlikDbOkunamiyor,
     refresh, enroll, switchTo, lock, touch,
   }), [operators, listeBilinir, kimlikDbOkunamiyor, active, session, refresh, enroll, switchTo, lock, touch]);
+  const value = useMemo<OperatorContextValue>(
+    () => (tour && !real.operatorEmail ? { ...real, operators: [], multiUser: false, kimlikDbOkunamiyor: false, operatorEmail: `${TANITIM_KIMLIK_ONEKI}hekim` } : real),
+    [tour, real],
+  );
 
   return (
     <Ctx.Provider value={value}>

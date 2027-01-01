@@ -111,7 +111,7 @@ def test_KRITIK_seans_raporunda_yanlis_ayracli_sayi_YOK(o, dil):  # noqa: F811
     assert not YANLIS_ONDALIK[dil].findall(metin), metin
     b = _iki_sutunlu(story, E[dil]["sure"])
     assert b[E[dil]["sure"]] == E[dil]["dk"].format(_y("7,5", dil))
-    ayar = {"tr": "7,8–9,2 Hz · %25,5 · 12,5° · 1,5 dk", "en": "7.8–9.2 Hz · 25.5% · 12.5° · 1.5 min"}[dil]
+    ayar = {"tr": "7,8–9,2 Hz · Duty %25,5 · 12,5° · 1,5 dk", "en": "7.8–9.2 Hz · Duty 25.5% · 12.5° · 1.5 min"}[dil]
     assert ayar in b.values(), b
     for beklenen in ("7,8–9,25 Hz", "7,83", "25,5", "2,25", "36,5", "38,2", "0,75 / 1,5 / 12,25"):
         assert _y(beklenen, dil) in metin, (beklenen, metin)

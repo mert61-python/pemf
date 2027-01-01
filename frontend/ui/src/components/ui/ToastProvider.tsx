@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useRe
 import { StyleSheet, Text, View, Animated, AccessibilityInfo, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
-import { liftOverStops, ownStopTargets } from "@/components/ui/ownStops";
+import { dropBelowRows, liftOverStops, ownStopTargets, toastAvoidTargets } from "@/components/ui/ownStops";
 import { bottomMenuSpace, STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -155,22 +155,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const stopBar = useFloatingStopHeight();
   const altBosluk = insets.bottom + altPay + STOP_BAR_GAP + (stopBar > 0 ? stopBar + STOP_BAR_GAP : 0);
   // 2.4.5 #3: sayfanın kendi durdurma düğmesi iletinin yerine denk gelirse ileti onun üstüne çıkar. `bant` bundan etkilenmez: ileti ölçülene
-  // dek düğme örtülü sayılır ve yüzen ACİL DURDUR geri gelir.
+  // dek düğme örtülü sayılır ve yüzen ACİL DURDUR geri gelir. Sonucun karar düğmelerinin üstüne, pencerede başlığın altına da böyle kaçar.
   const boxRef = useRef<View | null>(null);
   const [lifted, setLifted] = useState<{ id: string; by: number } | null>(null);
-  const lift = altta && toast && lifted?.id === toast.id ? lifted.by : 0;
+  const phone = responsive.shellKind === "bottom";
+  const lift = phone && toast && lifted?.id === toast.id ? lifted.by : 0; // altta yukarı, üstte aşağı
   const liftRef = useRef(lift);
   liftRef.current = lift;
-  const toastId = altta ? toast?.id : undefined;
+  const toastId = phone ? toast?.id : undefined;
   useEffect(() => {
     if (!toastId) return undefined;
     let current = true;
     const measure = (node: Olculebilir) => new Promise<{ top: number; height: number }>((done) => node?.measureInWindow?.((_x, top, _w, height) => done({ top, height })));
-    void Promise.all([measure(boxRef.current), ...ownStopTargets().map(measure)]).then(([box, ...stops]) => {
-      if (current) setLifted({ id: toastId, by: liftOverStops({ top: box.top + liftRef.current, height: box.height }, stops, STOP_BAR_GAP, insets.top) });
+    const avoid = [...(altta ? ownStopTargets() : []), ...toastAvoidTargets()];
+    void Promise.all([measure(boxRef.current), ...avoid.map(measure)]).then(([box, ...found]) => {
+      if (!current) return;
+      const at = { top: box.top + (altta ? liftRef.current : -liftRef.current), height: box.height };
+      setLifted({ id: toastId, by: altta ? liftOverStops(at, found, STOP_BAR_GAP, insets.top) : dropBelowRows(at, found, STOP_BAR_GAP, responsive.height) });
     });
     return () => { current = false; };
-  }, [toastId, altBosluk, tostYukseklik, insets.top, topWindow]); // pencere açılınca / kapanınca yeniden: soru, ileti dururken de gelebilir
+  }, [toastId, altta, altBosluk, tostYukseklik, insets.top, topWindow, responsive.height]); // pencere açılınca / kapanınca yeniden: soru, ileti dururken de gelebilir
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
   // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın
@@ -181,7 +185,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     && (headerArea.width >= s.toast.maxWidth || toast.message.length * s.message.fontSize * CHAR_WIDTH <= twoLines) ? headerArea : null;
   const place = inHeader
     ? { left: inHeader.left, top: inHeader.top, width: inHeader.width, minHeight: inHeader.height, alignItems: "flex-end" as const }
-    : { ...(altta ? { bottom: altBosluk + lift } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
+    : { ...(altta ? { bottom: altBosluk + lift } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP + lift }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
 
   const content = toast && tone ? (
     // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında

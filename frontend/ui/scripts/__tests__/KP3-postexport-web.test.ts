@@ -59,7 +59,7 @@ it.each([
 it("description / favicon varsa ikinci kez eklenmez; tamamen düzeltilmiş dosya yeniden YAZILMAZ", () => {
   // SHP-9 (f): "tamamen düzeltilmiş" dosya koyu renk şemasını da taşır (meta + :root stili)
   const hazir =
-    '<html lang="tr"><head><meta name="color-scheme" content="dark"><style>:root { color-scheme: dark; }</style><style>svg { flex-shrink: 0; }</style><style>input:not(:last-child)::-ms-reveal { display: none; }</style>' +
+    '<html lang="tr"><head><meta name="color-scheme" content="dark"><style>:root { color-scheme: dark; }</style><style>svg { flex-shrink: 0; }</style><style>input:not(:last-child)::-ms-reveal { display: none; }</style><style>video { transform: none !important; }</style>' +
     '<meta name="description" content="d"><link rel="icon" href="/favicon.ico"></head></html>';
   yaz(hazir);
   const once = fs.statSync(path.join("dist", "index.html")).mtimeMs;

@@ -90,7 +90,7 @@ const SICK = (c?: number) => ({ status: "success", image_base64: "IMG64", predic
 const baslik = (u: any, re: RegExp) => u.queryAllByText(re).length;
 
 /** Sonuç cümlesi: eylem + düzey ("… Model güveni yüksek."). */
-const EYLEM = "İltihap olabilir, bölgeyi muayene edin.";
+const EYLEM = "İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir.";
 
 describe("UX-028: termal sonuç — eylem söyleyen cümle + nitel güven, 'Hasta' yerine 'Riskli'", () => {
   afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
@@ -138,7 +138,7 @@ describe("UX-028: termal sonuç — eylem söyleyen cümle + nitel güven, 'Hast
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     fetchYaniti(SICK(0.95));
     await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
-    await waitFor(() => expect(u.queryByText("This may be inflammation; examine the area. Model confidence: high.")).not.toBeNull());
+    await waitFor(() => expect(u.queryByText("This may be inflammation; examine the animal. This result does not show the area; with “Generate heat map” selected, the places the model looked at are marked on the image. Model confidence: high.")).not.toBeNull());
     expect(rowLabels(u, "termal-olasiliklar")).toEqual(["At risk 95%", "Healthy 5%"]);
     expect(u.queryByText("The percentage is the model's confidence in its own prediction; it is not accuracy.")).not.toBeNull();
   });

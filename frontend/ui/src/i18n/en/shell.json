@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "baglan": "Connect",
+    "baglantiYok": "Cannot connect to the device. Sessions, analyses and records need the connection.",
     "bekleniyor": "Waiting for device status",
     "cevrimdisi": "Offline",
     "cihazBagli": "Device connected",
@@ -14,6 +15,7 @@
   },
   "bildirim": {
     "baslik": "Notifications",
+    "butunSeanslar": "Notices for every session on this device are kept here; names are left out for privacy.",
     "cozuldu": "Resolved",
     "merkezBaslik": "Notifications",
     "okunduIsaretle": "Mark as read",

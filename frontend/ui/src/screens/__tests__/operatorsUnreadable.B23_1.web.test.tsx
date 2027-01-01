@@ -185,7 +185,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
   it("KRİTİK (A-61, /operators 503): kimliksiz hasta ekleme isteği GİTMEZ, operatör seçmesi söylenir", async () => {
     ag.operatorler = 503;
     await kur("veterinarian", A, IKI_HEKIM, {}, ["hasta"]);
-    await s.tikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kaydı");
     await s.yaz("Hasta adı", "YeniKedi");
     await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
@@ -199,7 +199,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
     const kart = document.querySelector('[aria-label^="ModulA kaydı"]');
     if (kart) {
       await s.tikla(kart.getAttribute("aria-label")!);
-      await s.tikla("AI sonucunu onayla");
+      await s.tikla("Yapay zekâ sonucunu onayla");
     }
     expect(istekler("POST", "/ai/log/review")).toEqual([]);
     expect(s.metin()).not.toContain("Hekim onayladı");
@@ -254,7 +254,7 @@ describe("B2-3.1 — KARŞIT (Kural 2): operatörsüz tek hekimli klinik kilitle
     const m = s.metin();
     for (const ad of ["HastaT", "HastaS", "SeansT", "SeansS", "OzetT", "OzetS"]) expect(m).toContain(ad);
     expect(istemSayisi()).toBe(0);
-    await s.tikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kaydı");
     await s.yaz("Hasta adı", "YeniKedi");
     await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");

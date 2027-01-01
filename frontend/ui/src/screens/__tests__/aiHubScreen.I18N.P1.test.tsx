@@ -144,7 +144,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     expect(["yuz", "ses", "belirti"].map((b) => u.getByTestId(`pet-${b}-baslik`).props.accessibilityLabel)).toEqual(["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?", "Belirtileri ne olabilir?"]);
     for (const kisa of ["Ağrı", "Ses", "Belirti"]) expect(u.getByText(kisa)).toBeTruthy();
     openSection(u, "ses");
-    expect(u.getByText("Dostunuzun miyavını kaydedin, yapay zekâ ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.")).toBeTruthy();
+    expect(u.getByText("Dostunuzun miyavını kaydedin, yapay zekâ ruh hâlini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.")).toBeTruthy();
     expect(u.getByText("Ses kaydedilmedi")).toBeTruthy();
     expect(u.getByText("Ses Yükle")).toBeTruthy();
     expect(u.getByText("Sesi değerlendir")).toBeTruthy();
@@ -231,7 +231,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
       expect(field(u, e)).toBeTruthy();
     }
     for (const p of ["ör. 140", "ör. 38,5", "ör. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    for (const i of ["bilmiyorsanız boş bırakın", "En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Yaş ve kilo hasta kaydından gelir"])
+    for (const i of ["Bilmiyorsanız boş bırakın", "En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Yaş ve kilo hasta kaydından gelir"])
       expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_TR) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Belirtileri değerlendir")).toBeTruthy();
@@ -247,7 +247,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
       expect(field(u, e)).toBeTruthy();
     }
     for (const p of ["e.g. 140", "e.g. 38.5", "e.g. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    for (const i of ["leave blank if you do not know", "Selecting at least 2 signs is enough", "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct", "Age and weight come from the patient record"])
+    for (const i of ["Leave blank if you do not know", "Selecting at least 2 signs is enough", "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct", "Age and weight come from the patient record"])
       expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_EN) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Evaluate signs")).toBeTruthy();
@@ -304,10 +304,10 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     // getByText boşlukları tek boşluğa indirger (RNTL normalizer): ham değerdeki çift boşluk burada tek görünür
     // UX-015 (B6, G5b-4a): başlıkta yüzde yerine nitel olasılık (%80 → "olası"); bilinmeyen ad AYNEN; girilmeyen yaş sürükleyende YOK
     expect(u.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
-    expect(u.getByText("En olası · olası")).toBeTruthy();
+    expect(u.getByText("Değerlendirme: olası")).toBeTruthy();
     expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80"]); // TR önek biçimi
-    expect(u.getByText("Kararı sürükleyenler: Öksürük")).toBeTruthy();
-    expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
+    expect(u.getByText("Sonucu etkileyenler: Öksürük")).toBeTruthy();
+    expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler yerine şunlar kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
     expect(kayit[0].module).toBe("Hastalık Analizi");
@@ -325,10 +325,10 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const en = render(<AiHubScreen />);
     await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Evaluate signs");
     expect(en.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
-    expect(en.getByText("Most likely · likely")).toBeTruthy();
+    expect(en.getByText("Assessment: likely")).toBeTruthy();
     expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80%"]); // EN sonek biçimi
-    expect(en.getByText("Decision drivers: Coughing")).toBeTruthy();
-    expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, the average of a healthy cat was used: /)).toBeTruthy();
+    expect(en.getByText("What influenced the result: Coughing")).toBeTruthy();
+    expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, these were used: /)).toBeTruthy();
     const enKayit = logCagrisi();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit.module);
@@ -465,7 +465,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     await gorselAnaliz(tr, "Termal", "Galeriden Seç", "Değerlendir", termal);
     // UX-028: eylem söyleyen cümle + nitel güven; çubukta "Riskli" + yüzde
     expect(tr.getByRole("header", { name: "Sıcaklık farkı var" })).toBeTruthy();
-    expect(tr.getByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+    expect(tr.getByText("İltihap olabilir; hayvanı muayene edin. Bu sonuç bölgeyi göstermez; «Isı haritası üret» seçiliyse modelin baktığı yerler resimde işaretlenir. Model güveni yüksek.")).toBeTruthy();
     expect(rowLabels(tr, "termal-olasiliklar")).toEqual(["Riskli %95", "Sağlıklı %5"]);
     expect(tr.getByText("Yüzde, modelin kendi tahminine güvenidir; doğruluk değildir.")).toBeTruthy();
     tr.unmount();
@@ -486,7 +486,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Thermal", "Choose from Gallery", "Evaluate", termal);
     expect(en.getByRole("header", { name: "Temperature difference found" })).toBeTruthy();
-    expect(en.getByText("This may be inflammation; examine the area. Model confidence: high.")).toBeTruthy();
+    expect(en.getByText("This may be inflammation; examine the animal. This result does not show the area; with “Generate heat map” selected, the places the model looked at are marked on the image. Model confidence: high.")).toBeTruthy();
     expect(rowLabels(en, "termal-olasiliklar")).toEqual(["At risk 95%", "Healthy 5%"]);
     expect(en.getByText("The percentage is the model's confidence in its own prediction; it is not accuracy.")).toBeTruthy();
     en.unmount();
@@ -862,7 +862,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(u.getByText("Satır = örnek, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
     expect(u.getByText("1. sütun = örnek adı (metin)")).toBeTruthy();
     expect(u.getByText("CSV Seç")).toBeTruthy();
-    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
+    expect(u.getByText("Sonucu etkileyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -876,7 +876,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(u.getByText("Row = sample, column = 20531 genes (in the training order)")).toBeTruthy();
     expect(u.getByText("Column 1 = sample name (text)")).toBeTruthy();
     expect(u.getByText("Choose CSV")).toBeTruthy();
-    expect(u.getByText("Show driver genes (up to 25 samples)")).toBeTruthy();
+    expect(u.getByText("Show the genes that influenced the result (up to 25 samples)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
@@ -895,7 +895,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(tr.getByRole("header", { name: "1/2 örnekte KIRC işareti" })).toBeTruthy();
     expect(tr.getByText("Örnek sayısı 2")).toBeTruthy();
     expect(rowLabels(tr, "rna-tablo")).toEqual(["P1 · KIRC işareti · KIRC olasılığı %93 · Güven %93", "P2 · KIRC değil · KIRC olasılığı %20 · Güven %80"]);
-    expect(tr.getByText("Sürükleyen genler: VHL · Karşı yönde: EPAS1")).toBeTruthy();
+    expect(tr.getByText("Sonucu etkileyen genler: VHL · Karşı yönde: EPAS1")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek RNA (KIRC)");
@@ -916,7 +916,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(en.getByRole("header", { name: "KIRC marker in 1/2 samples" })).toBeTruthy();
     expect(en.getByText("Number of samples 2")).toBeTruthy();
     expect(rowLabels(en, "rna-tablo")).toEqual(["P1 · KIRC marker · KIRC probability 93% · Confidence 93%", "P2 · Not KIRC · KIRC probability 20% · Confidence 80%"]);
-    expect(en.getByText("Driver genes: VHL · Pointing the other way: EPAS1")).toBeTruthy();
+    expect(en.getByText("Genes that influenced the result: VHL · Pointing the other way: EPAS1")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -962,7 +962,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(rowLabels(tr, "ckd-olasilik")).toEqual(["CKD olasılığı %87"]);
     expect(tr.getByText(/Girilen klinik değerlere göre model %87 olasılıkla kronik böbrek hastalığına \(CKD\) işaret ediyor\./)).toBeTruthy();
     expect(tr.getByText("Model: ExtraTrees")).toBeTruthy();
-    expect(tr.getByText("Kararı sürükleyenler: Kreatinin (mg/dL)")).toBeTruthy();
+    expect(tr.getByText("Sonucu etkileyenler: Kreatinin (mg/dL)")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek Hastalığı (CKD)");
@@ -976,7 +976,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(rowLabels(en, "ckd-olasilik")).toEqual(["CKD probability 87%"]);
     expect(en.getByText(/According to the entered clinical values, the model indicates chronic kidney disease \(CKD\) with 87% probability\./)).toBeTruthy();
     expect(en.getByText("Model: ExtraTrees")).toBeTruthy();
-    expect(en.getByText("Decision drivers: Creatinine (mg/dL)")).toBeTruthy();
+    expect(en.getByText("What influenced the result: Creatinine (mg/dL)")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -1378,7 +1378,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
   it("Kedi Organ sonucu iki dilde (çoğul başlık / organ adları / teknik satır / yüzde); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", ORGAN);
-    expect(tr.getByRole("header", { name: "2 organ bulundu" })).toBeTruthy();
+    expect(tr.getByRole("header", { name: "2 organın olası yeri (güven düşük)" })).toBeTruthy();
     expect(rowLabels(tr, "organ-guvenleri")).toEqual(["Kalp %80", "Akciğer (sağ) %30"]); // en güvenilir ilk sırada
     // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı" katında — kapalı başlar
     expect(tr.queryByText("Teknik: poz epnp · PnP 1,2px")).toBeNull();
@@ -1399,7 +1399,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await enYap();
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", ORGAN);
-    expect(en.getByRole("header", { name: "2 organs found" })).toBeTruthy();
+    expect(en.getByRole("header", { name: "Possible places of 2 organs (low confidence)" })).toBeTruthy();
     expect(rowLabels(en, "organ-guvenleri")).toEqual(["Heart 80%", "Lung (right) 30%"]);
     fireEvent.press(en.getByText("Details — coordinates and technical info"));
     expect(en.getByText("Technical: pose epnp · PnP 1.2px")).toBeTruthy();

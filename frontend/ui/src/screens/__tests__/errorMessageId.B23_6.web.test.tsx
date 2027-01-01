@@ -83,7 +83,7 @@ async function kur() {
   await pinleSec(s, "Dr. A");
   await s.bosalt(10);
   await s.tikla(document.querySelector('[aria-label^="Kedi FGS kaydı"]')!.getAttribute("aria-label")!);
-  await s.tikla("AI sonucunu reddet");
+  await s.tikla("Yapay zekâ sonucunu reddet");
   await s.yaz("Red gerekçesi", GEREKCE);
 }
 const alan = () => (document.querySelector('[aria-label="Red gerekçesi"]') as HTMLTextAreaElement | null)?.value ?? null;

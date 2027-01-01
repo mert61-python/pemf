@@ -131,11 +131,11 @@
     "akciger_sag": "Lung (right)",
     "akciger_sol": "Lung (left)",
     "angry": "Angry",
-    "aruco": "ArUco cabin marker",
-    "aruco_pnp": "ArUco PnP (3D calibrated)",
+    "aruco": "Cabin marker",
+    "aruco_pnp": "Cabin markers (3D calibrated)",
     "bagirsak": "Intestine",
     "bobrek": "Kidney",
-    "cabin_aruco": "Cabin (ArUco)",
+    "cabin_aruco": "Cabin (markers)",
     "cabin_cst_phantom_box": "CST training box (ASSUMPTION)",
     "cabin_placement": "Cabin (measured placement)",
     "cabin_plane": "Cabin (calibration plane)",
@@ -533,6 +533,8 @@
     "paylas": "Share result (PDF)",
     "paylasEtiketi": "Share the result of {{ad}}",
     "pdfEtiketi": "Save the {{ad}} result as PDF",
+    "pdfKaydet": "Save as PDF",
+    "pdfKaydetEtiketi": "Save the result of {{ad}} as a PDF",
     "profil": "Profile",
     "sahipIpucu": "Tap a result to save its PDF and send it to your vet.",
     "secilenlerdenKalanArastirma_one": "{{count}} record that belongs to another researcher or has no owner will not be deleted.",
@@ -557,6 +559,7 @@
     "tumunuSilIpucu": "Ignores your selection and also deletes records not shown in the list: {{kapsamMetni}}",
     "yenile": "Refresh",
     "yenileEtiketi": "Refresh history",
+    "yenilendi": "History refreshed.",
     "yuklenemedi": "History could not be loaded. Make sure you are connected to the device, then tap Refresh."
   },
   "girdi": {
@@ -634,6 +637,7 @@
       "sackiran": "A fungus that causes round bald patches",
       "ustSolunum": "A cold-like illness of the nose and throat"
     },
+    "acilSolunum": "Breathing difficulty can be an emergency. Take your animal to a veterinarian without waiting.",
     "atesSor": {
       "baslik": "Is the temperature correct?",
       "devam": "It is correct, continue",
@@ -670,7 +674,7 @@
     },
     "olcumEkle": "Add heart rate and temperature",
     "olcumler": "Measurements",
-    "olcumlerNotu": "leave blank if you do not know",
+    "olcumlerNotu": "Leave blank if you do not know",
     "ortalama": {
       "ates": "temperature ~38.5 °C",
       "kilo": "weight ~4 kg",
@@ -714,16 +718,18 @@
     "sonuc": {
       "birdenCok": "The signs point to more than one possible condition; the highest is \"{{disease}}\" ({{olasilik}}). Since confidence is low, it should be clarified with a veterinarian's examination.",
       "digerOlasiliklar": "Other possibilities",
-      "enOlasi": "Most likely · {{olasilik}}",
+      "enOlasi": "Assessment: {{olasilik}}",
       "eslesmeYok": "No clear match found",
       "eslesmeYokMetin": "No high-probability disease matched your selected signs. You can try again by adding different or more signs; if the signs continue, you can consult a veterinarian.",
-      "sinirliBelirti": "Estimate limited to the {{n}} selected signs — adding more signs makes the result clearer.",
+      "eslesmeYokMetinAcil": "No high-probability disease matched your selected signs. This does not show that the breathing difficulty is unimportant — an examination by a veterinarian is needed.",
+      "sinirliBelirti": "Estimate limited to the {{n}} selected signs — add any other sign you have seen.",
       "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
+      "uyumluAcil": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — an examination by a veterinarian is needed.",
       "uzmanAdi": "({{disease}}) · {{olasilik}}",
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
     "teshisiBaslat": "Evaluate signs",
-    "varsayilanVital": "For the values you did not enter, the average of a healthy cat was used: {{liste}}. Entering your own measurements makes the result more accurate."
+    "varsayilanVital": "For the values you did not enter, these were used: {{liste}}. Entering your own measurements makes the result more accurate."
   },
   "hata": {
     "analizHatasi": "An error occurred during the analysis.",
@@ -742,6 +748,7 @@
   },
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
+    "aciklamaDosya": "Choose a photo of your furry friend's face and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain score",
     "belirtiKaydi": "Signs assessment",
     "ipucuIsik": "Use good lighting; eyes, ears and whiskers should be visible",
@@ -789,6 +796,7 @@
     "baskaTur": {
       "fantom": "This analysis is made for phantoms; selected sample: {{ad}} ({{tur}}).",
       "kedi": "This analysis is made for cats; selected patient: {{ad}} ({{tur}}).",
+      "kediSahip": "This analysis is made for cats. Do not rely on its result for {{ad}} ({{tur}}).",
       "petri": "This analysis is made for well plates; selected sample: {{ad}} ({{tur}})."
     },
     "baslik": "What shall we evaluate?",
@@ -834,7 +842,7 @@
     "baslik": "Cabin calibration",
     "birimCm": "cm",
     "devam": {
-      "aciklama": "Only if the \"The camera may have moved\" warning appeared: calibrate again, or if the shift is small (up to ~2 cm) continue without calibrating — positions may be off by ~1–2 cm.",
+      "aciklama": "Only if the \"The camera may have moved\" warning stays: press \"Check markers\", the position is found again from the markers. If the markers cannot be found and the shift is small (up to ~2 cm), continue without calibrating; positions may be off by ~1–2 cm.",
       "baslik": "If the camera moved",
       "dugme": "Continue without calibrating",
       "tamam": "Scene renewed (shift {{px}} px) — the calibration is marked as \"outdated\"."
@@ -1040,7 +1048,7 @@
   "kosul": {
     "etiket": "Analysis conditions",
     "kosullu": "Conditional",
-    "kosulluAciklama": "Conditional (recommended): if the image does not pass the checks, neither the analysis nor the coil drive runs.",
+    "kosulluAciklama": "Conditional (recommended): if the image does not fit at all, no analysis is made; a result that fails the checks is shown with a warning and no coil is driven.",
     "kosulsuz": "Unconditional",
     "kosulsuzUyari": "Unconditional: the checks do not stop the analysis and are shown as warnings; the result is unverified. In AI Pro an unconditional proposal can drive the coils — still not without a position in the cabin."
   },
@@ -1121,22 +1129,24 @@
     "ayna": "Mirror ambiguity: the left / right organ distinction may not be reliable in this frame — a second frame from a different angle is recommended.",
     "ayrinti": "Details — coordinates and technical info",
     "bulunamadiMetin": "The cat / organs could not be clearly made out in this image. Make sure the whole cat is in the frame, the light is good and the image is sharp; try a closer side / top frame.",
+    "bulunduOlasi_one": "Possible place of {{count}} organ (low confidence)",
+    "bulunduOlasi_other": "Possible places of {{count}} organs (low confidence)",
     "bulundu_one": "{{count}} organ found",
     "bulundu_other": "{{count}} organs found",
     "canliIpucu": "Live mode is on — frame the cat and hold it steady. The organ map updates each time a frame analysis finishes (3-model pipeline — depends on the machine's speed); the large image is the last analyzed frame, the live preview is in the corner.",
     "dusukGuven": "The organs were located but the confidence is low. A sharper, closer image will improve the result.",
     "guvenilir": "The organs were located reliably. Their 3D positions (cm) are in the details.",
-    "ipucuAruco": "If the cabin has an ArUco marker, the 3D position is given in cabin coordinates",
+    "ipucuAruco": "If the cabin markers are visible, the place of the organs in the cabin is given too",
     "ipucuCanli": "Frame the cat with Live Camera; the organ map updates every few seconds",
     "ipucuTekKare": "Evaluate a single frame with {{galeri}} or Take Photo",
     "ipucuTekKareDosya": "Evaluate a single frame with {{galeri}}",
     "ipucuTum": "Use a sharp side or top view in which the whole cat is visible",
     "kediYok": "Cat not found",
     "konumGovde": "({{x}} / {{y}} / {{z}}) cm · relative to the cat's body — uncalibrated (not a cabin position)",
-    "konumKabin": "({{x}} / {{y}} / {{z}}) cm · cabin position (calibrated with ArUco)",
+    "konumKabin": "({{x}} / {{y}} / {{z}}) cm · cabin position (calibrated with the cabin markers)",
     "konumKabinDogrulanmadi": "({{x}} / {{y}} / {{z}}) cm · cabin position — calibration not verified",
     "konumYok": "no position",
-    "koordinatNotu": "3D coordinate: the organ center in the cat / cabin frame (cm). “Confidence” is the localization certainty of the model. With the cabin's ArUco calibration the position is expressed in cabin coordinates.",
+    "koordinatNotu": "3D coordinate: the organ center in the cat / cabin frame (cm). “Confidence” is the localization certainty of the model. If the cabin is calibrated, the position is given relative to the cabin.",
     "modelHazirlaniyor": "Preparing the model (3 models, the first use may take a while)…",
     "nasil": "How to use",
     "organYok": "Organs not detected",
@@ -1193,6 +1203,7 @@
       "g3": "Grade 3",
       "g4": "Grade 4 (most advanced)"
     },
+    "guvenDusuk": "Low confidence: the model is not sure of this grade. Look at the other grades below too.",
     "guvenNotu": "“Confidence” is the probability that the model assigns the image to that grade.",
     "ipucuBaslik": "Tissue image tips",
     "ipucuDerece": "Grade 0 = mildest, Grade 4 = most advanced grade",
@@ -1294,6 +1305,8 @@
     "sonuc": {
       "baslikDogrulanmamis_one": "{{count}} well · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
       "baslikDogrulanmamis_other": "{{count}} wells · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
+      "baslikIzgara_one": "{{count}} well · grid not verified, do not rely on the cancer result",
+      "baslikIzgara_other": "{{count}} wells · grid not verified, do not rely on the cancer result",
       "baslikKanserYokDogrulanmamis_one": "{{count}} well · no cancer finding (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} wells · no cancer finding (no control well — unverified)",
       "baslikKontrolYanlis_one": "{{count}} well · a control well came out wrong, do not use this result",
@@ -1302,9 +1315,10 @@
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "hepsiSaglikli_one": "{{count}} well, healthy",
       "hepsiSaglikli_other": "{{count}} wells, all healthy",
+      "izgaraMetin": "The well names and the cancer / healthy result may have been read from the wrong place. Take the photo again: straight on, close up and in good light.",
       "kanserSiniflandi_one": "Cancer was classified in {{count}} well. The 3D positions of the wells are in the details.",
       "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. The 3D positions of the wells are in the details.",
-      "kanserYok": "No cancer finding was classified in the wells.",
+      "kanserYok": "No well was classified as cancer.",
       "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",
@@ -1321,9 +1335,13 @@
       "seans": "Session"
     },
     "asama": {
+      "araKabin": "place the patient inside the green rings",
+      "araTelefon": "point the camera at the patient",
       "dogrulaniyor": "{{organAdi}} seen — verifying ({{ardisik}}/{{onay}}) · waiting for the second measurement…",
-      "hayvanAraniyor": "Looking for the animal… point the camera at the patient{{gecikmeIpucu}}",
-      "hayvanGorunuyor": "The animal is visible, looking for {{organAdi}}… (turn the camera slightly){{gecikmeIpucu}}",
+      "donKabin": "change the patient's posture slightly",
+      "donTelefon": "turn the camera slightly",
+      "hayvanAraniyor": "Looking for the animal… {{yap}}{{gecikmeIpucu}}",
+      "hayvanGorunuyor": "The animal is visible, looking for {{organAdi}}… ({{yap}}){{gecikmeIpucu}}",
       "konumlandi": "{{organAdi}} located — confidence {{guvenYuzde}}%{{sinirda}} · calculating the recommendation…",
       "sinirda": " · borderline"
     },
@@ -1464,7 +1482,7 @@
     },
     "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. Press «Set up the cabin» on the Cabin calibration card (stop the preparation first if it is running).",
     "kamera": {
-      "baslatIpucu": "Start → the camera opens.",
+      "baslatIpucu": "The camera opens when you start AI Pro.",
       "baslik": "Cabin view",
       "baslikTelefon": "Camera view",
       "cevirEtiketi": "Flip the camera (front/back)",
@@ -1770,7 +1788,7 @@
     "csvLab": "The output of a sequencing laboratory — not a photo",
     "csvSatir": "Row = sample, column = 20531 genes (in the training order)",
     "csvSec": "Choose CSV",
-    "genleriGoster": "Show driver genes (up to 25 samples)",
+    "genleriGoster": "Show the genes that influenced the result (up to 25 samples)",
     "guven": "Confidence",
     "hastaSayisi": "Number of samples",
     "kircDegil": "Not KIRC",
@@ -1783,7 +1801,7 @@
       "kircYok": "No KIRC marker found",
       "kircYokMetin": "The samples were classified as not KIRC. This is a screening result and does not replace a definitive diagnosis."
     },
-    "surukleyenGenler": "Driver genes: {{genler}}",
+    "surukleyenGenler": "Genes that influenced the result: {{genler}}",
     "sutun": {
       "ornek": "Sample"
     }
@@ -1954,6 +1972,7 @@
   },
   "sonucOzeti": {
     "agriYokDogrulanmadi": "FGS {{s}}/10 (no pain signs seen, face not verified)",
+    "guvenDusuk": "{{sonuc}} · low confidence",
     "yuzBulunamadi": "Cat face not found"
   },
   "sonucTablo": {
@@ -1980,7 +1999,7 @@
   },
   "termal": {
     "anormallik": "Temperature difference found",
-    "anormallikMetin": "This may be inflammation; examine the area.",
+    "anormallikMetin": "This may be inflammation; examine the animal. This result does not show the area; with “Generate heat map” selected, the places the model looked at are marked on the image.",
     "anormallikYok": "No notable temperature difference",
     "anormallikYokMetin": "No notable anomaly was seen in the thermal distribution.",
     "guvenDusuk": "low",
@@ -2000,7 +2019,7 @@
     "isiHaritasiSaglikli": "Heat map — the regions that led the model to the “Healthy” decision (red = strong contribution to this decision)",
     "isiHaritasiUret": "Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map",
-    "kararSurukleyenler": "Decision drivers: {{metin}}",
+    "kararSurukleyenler": "What influenced the result: {{metin}}",
     "karsiYonde": "Pointing the other way: {{metin}}",
     "konturBaslik": "Where the model focused",
     "konturBaslikHasta": "Where the model focused — “at risk” decision",

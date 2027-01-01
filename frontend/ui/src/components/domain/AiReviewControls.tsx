@@ -11,13 +11,14 @@
  *  * Karar verilmiş kayıt yeniden değerlendirilebilir (klinik görüş güncellenebilir), ama her
  *    seferinde KİM ve NE ZAMAN yeniden yazılır.
  */
-import { ReactNode, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import i18n from "i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { Check, PencilLine, X } from "lucide-react-native";
 
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useToastAvoids } from "@/components/ui/ownStops";
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { inResearchProfile } from "@/services/activeProfile";
@@ -94,6 +95,8 @@ export function AiReviewControls({
   };
 
   const red = mode === "rejected";
+  const choices = useRef<View>(null);
+  useToastAvoids(choices);
   // Dar panelde üç düğme yan yana sığmazsa alta iner, yazısı kesilmez.
   const karar = (label: string, accessibilityLabel: string, icon: ReactNode, onPress: () => void) => (
     <View style={s.choice}>
@@ -145,7 +148,7 @@ export function AiReviewControls({
       ) : (
         <>
           {hata ? <Text style={s.error} accessibilityRole="alert">{hata}</Text> : null}
-          <View style={s.row}>
+          <View ref={choices} style={s.row}>
             {karar(t("ai.pro.degerlendirme.onayla"), t("ai.pro.degerlendirme.onaylaEtiket"), <Check />, () => { void gonder("approved", ""); })}
             {karar(t("ai.pro.degerlendirme.duzelt"), t("ai.pro.degerlendirme.duzeltEtiket"), <PencilLine />, () => setMode("corrected"))}
             {karar(t("ai.pro.degerlendirme.reddet"), t("ai.pro.degerlendirme.reddetEtiket"), <X />, () => setMode("rejected"))}

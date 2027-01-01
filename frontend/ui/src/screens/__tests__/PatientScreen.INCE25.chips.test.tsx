@@ -123,15 +123,17 @@ describe("INC-E-25 (9) — araştırma grup çipleri", () => {
   });
 
   // INC-E-34 (3) (Y679, E-G5b-5 G5b5-D4): yer tutucu "Grup (ör. Deney)" idi, çip "Deney grubu" — örneğe uyup "Deney" yazan araştırmacıda hiçbir
-  // çip etkin görünmüyor, aynı kol "Deney" / "Deney grubu" diye ikiye bölünüyordu. Yer tutucunun örneği çipin KENDİ etiketi.
-  it.each(["tr", "en"] as const)("KRİTİK INC-E-34 (3) (%s): grup kutusunun yer tutucu örneği çip etiketiyle AYNI; örnek yazılınca o çip etkin", async (dil) => {
+  // çip etkin görünmüyor, aynı kol "Deney" / "Deney grubu" diye ikiye bölünüyordu. 2.4.5 (göz PC 12): kutu "Diğer" içindir, örneği çiplerin HİÇBİRİ değildir;
+  // çipin etiketi elle yazılırsa o çip yine etkin olur.
+  it.each(["tr", "en"] as const)("KRİTİK INC-E-34 (3) (%s): grup kutusunun örneği çiplerden biri değil; çip etiketi elle yazılınca o çip etkin", async (dil) => {
     if (dil === "en") __bayrakTestiAyarla(true);
     await i18n.changeLanguage(dil);
     const u = await duzenle(ARASTIRMA, {});
     const kutu = u.getByLabelText(i18n.t("hasta.form.grupEtiketi"));
     const ornek = String(kutu.props.placeholder).match(/\((?:ör\.|e\.g\.)\s*(.+)\)$/)?.[1];
-    expect(ornek).toBe(i18n.t("hasta.form.grupDeney"));
-    fireEvent.changeText(kutu, ornek!);
+    expect(ornek).toBeTruthy();
+    expect([i18n.t("hasta.form.grupDeney"), i18n.t("hasta.form.grupKontrol")]).not.toContain(ornek);
+    fireEvent.changeText(kutu, i18n.t("hasta.form.grupDeney"));
     expect(secili(u, "hasta-grup-deney")).toBe(true);
   });
 });

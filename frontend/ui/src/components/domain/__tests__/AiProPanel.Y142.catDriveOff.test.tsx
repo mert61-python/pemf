@@ -112,7 +112,7 @@ it("KRİTİK Y142: öneri GÖRÜNÜR; onay ekranı sürüşün kapalı olduğunu
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro analiz ve öneri — kedi sürüşü kapalı")); });
   await ilerlet();
   expect(cagrilar("/ai/pro/propose").length).toBe(1); // öneri yine istenir (görünür)
-  expect(u.getByLabelText("AI seans önerisi onay penceresi")).toBeTruthy();
+  expect(u.getByLabelText("Yapay zekâ seans önerisi onay penceresi")).toBeTruthy();
   expect(u.queryByLabelText("Öneriyi onayla ve seansı başlat")).toBeNull();
   const dugme = u.getByLabelText("Sürüş kapalı — onay seansı başlatmaz");
   expect(dugme.props.accessibilityState?.disabled).toBe(true);

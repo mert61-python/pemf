@@ -56,6 +56,7 @@
     "ekip": "My team",
     "hakkinda": "About",
     "hayvanlarim": "My animals",
+    "hayvanlarimGit": "Go to My animals",
     "hesabim": "My account",
     "hesapKlinik": "Account and clinic",
     "hesapKurum": "Account and institution",
@@ -154,7 +155,7 @@
   "eslesmisCihazlar": {
     "aciklama": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach patient data until the code is entered again; EMERGENCY STOP keeps working from every device.",
     "aciklamaArastirma": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach the sample records until the code is entered again; EMERGENCY STOP keeps working from every device.",
-    "aciklamaEvSahibi": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach your animals' information until the code is entered again; EMERGENCY STOP keeps working from every device.",
+    "aciklamaEvSahibi": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach your animals' information until the code is entered again; the EMERGENCY STOP button that appears while the coils run keeps working on every device.",
     "adsiz": "Unnamed device",
     "baslik": "Paired devices",
     "bos": "No paired devices.",
@@ -290,7 +291,7 @@
     "unvan": "Title",
     "unvanOrnek": "e.g. Veterinarian",
     "veterinerTelefonu": "Your vet's phone number",
-    "veterinerTelefonuOrnek": "Called from the pain result"
+    "veterinerTelefonuOrnek": "If pain is found, the “Call Veterinary Clinic” button calls this number"
   },
   "ikizKamerasi": {
     "aciklama": "When on and the Simulation tab is visible, the cabin camera's live image is sent to the digital twin; the image is never recorded. While AI Pro is using the camera, AI Pro has priority.",
@@ -457,7 +458,8 @@
     "wifiKarekodYok": "The QR code could not be shown — type the password below by hand.",
     "wifiKarekodYonerge": "Scan this QR code with the phone's camera; the phone joins the network by itself.",
     "wifiTelefonBagli": "This phone is already connected to the device — no need to join the Wi-Fi separately.",
-    "yenileEtiketi": "Refresh system status"
+    "yenileEtiketi": "Refresh system status",
+    "yenilendi": "System status refreshed."
   },
   "uzakErisim": {
     "aciklama": "The device connects AUTOMATICALLY — you do not need to enter an IP. It is found instantly on the same Wi-Fi, and on another network once you have paired. The options below are only needed if the automatic connection fails.",

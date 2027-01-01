@@ -126,7 +126,7 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     mockKip = { isExpert: false, isResearcher: false };
     await ekran({ baslangicBolumu: "servis" });
     // UX-057 (E:G5b-5): ev sahibi sırası Dil · Hesabım · Hayvanlarım · (Bildirimler) · Hakkında — bağlantı da YOK
-    expect(liste()).toEqual(["Hesabım ✓", "Hayvanlarım"]);
+    expect(liste()).toEqual(["Hesabım ✓", "Hayvanlarım sayfasına git"]);
     expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-hesap", ["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]]);
     expect(s.metin()).not.toContain("Geliştirici modülleri");
   });

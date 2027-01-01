@@ -410,6 +410,36 @@ describe("(6) hedef görünür alan dışında / açık pencerede", () => {
     expect(u.queryByTestId("ogretici-vurgu")).not.toBeNull();
   });
 
+  it("KRİTİK (göz R2-3): adım, kapanmakta olan pencerenin («Tanıtımlar») üstünde başlarsa balon onu bekler, doğrudan yerine çizilir", async () => {
+    pencere = { hedefIcinde: false, dugmeler: [] };
+    kaydet(adim("1", { hedef: "h" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    expect(u.queryByTestId("ogretici-balon-yeri")).toBeNull();
+    expect(u.queryByTestId("ogretici-serit-yeri")).toBeNull();
+    for (const h of [60, 72, 84]) await boyutla(u, "ogretici-tanitim-seridi", h); // şeridin boyu gelince ölçüm hemen yinelenir: bekleme kısalmaz
+    expect(u.queryByTestId("ogretici-balon-yeri")).toBeNull();
+    pencere = null;
+    await olcumBekle();
+    expect(u.queryByTestId("ogretici-vurgu")).not.toBeNull();
+    expect(kesisir(balonKutusu(u, 180), HEDEF)).toBe(false);
+  });
+
+  it("KARŞIT: pencere kapanmazsa (kullanıcı yanıtlayacak) balon ~1 sn'de gelir; hedefsiz adım ve hedefi içeren pencere hiç beklemez", async () => {
+    pencere = { hedefIcinde: false, dugmeler: [] };
+    kaydet(adim("1", { hedef: "h" }), adim("2"), adim("3", { hedef: "h" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    await olcumBekle(2);
+    expect(u.queryByTestId("ogretici-balon-yeri")).toBeNull();
+    await olcumBekle();
+    await bas_(u, "ogretici-ileri");
+    expect(u.queryByTestId("ogretici-balon-yeri")).not.toBeNull();
+    pencere = { hedefIcinde: true, dugmeler: [] };
+    await bas_(u, "ogretici-ileri");
+    expect(u.queryByTestId("ogretici-balon-yeri")).not.toBeNull();
+  });
+
   it("KRİTİK (DG-5): hedef ≈ 1 sn boyunca ekranda yoksa [İleri] çıkar (takılma yok); sonradan gelirse yine dokunuş beklenir", async () => {
     hedefOlcumu = undefined;
     kaydet(adim("1", { hedef: "h", beklenen: "hedef" }), adim("2"));

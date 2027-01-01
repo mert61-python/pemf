@@ -46,6 +46,7 @@ import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useToastAvoids } from "@/components/ui/ownStops";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useWindowTurn } from "@/hooks/useWindowTurn";
 
@@ -69,6 +70,8 @@ export interface ScrollableModalCardProps {
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
   footer?: ReactNode;
+  /** Uzun içerikte kaydırma çubuğu görünür: son düğme pencerenin kenarında kesildiğinde altta devamı olduğu anlaşılsın. */
+  scrollBar?: boolean;
   children: ReactNode;
   maxWidth?: number;
   /** "center" (varsayılan) · "bottom" (yaprak) · "auto" (telefonda yaprak, ötekilerde ortada). */
@@ -93,6 +96,7 @@ export function ScrollableModalCard({
   closeTestID,
   header,
   footer,
+  scrollBar = false,
   children,
   maxWidth,
   align = "center",
@@ -108,6 +112,8 @@ export function ScrollableModalCard({
   const s = useDesignStyles(createStyles);
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
+  const titleRow = useRef<View>(null);
+  useToastAvoids(titleRow, visible);
   const closing = useClosingWindow(visible);
   const turn = useWindowTurn(visible, closing);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
@@ -167,7 +173,7 @@ export function ScrollableModalCard({
               accessibilityLabel={accessibilityLabel}
             >
               {title && !tight ? (
-                <View style={[s.header, s.titleRow]}>
+                <View ref={titleRow} style={[s.header, s.titleRow]}>
                   {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                   <Text style={s.title} accessibilityRole="header">{title}</Text>
                   {actions}
@@ -184,7 +190,7 @@ export function ScrollableModalCard({
                 style={[s.body, beside && s.bodyBeside]}
                 contentContainerStyle={[s.bodyContent, contentStyle, tight && s.bodyTight]}
                 keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={scrollBar}
               >
                 {children}
               </ScrollView>

@@ -13,8 +13,8 @@
       "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile yeniden alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — harita çizilemez. Yeni sürümle yapılmış kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
-      "modelBozuk": "Alan tablosu doğrulanamadı — AI model paketini yeniden kurun.",
-      "modelYok": "Alan tablosu AI model paketinde yok — AI model paketini kurun ya da güncelleyin.",
+      "modelBozuk": "Alan tablosu doğrulanamadı — yapay zekâ model paketini yeniden kurun.",
+      "modelYok": "Alan tablosu yapay zekâ model paketinde yok — yapay zekâ model paketini kurun ya da güncelleyin.",
       "sifir": "Çalışan bobin yok — alan sıfır.",
       "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. Manuel sekmesinde \"Gelişmiş ▸\" altındaki Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yeniden yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "tekYonluEgriYok": "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. Manuel sekmesinde \"Gelişmiş ▸\" altındaki Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür."
@@ -124,7 +124,7 @@
     "baslatmaYanitGecikti": "Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız bu pencereyi kapatıp ACİL DURDUR'a basın.",
     "bazilariCevrimdisi": "Bazı bobinler çevrimdışı",
     "bobinAyarlariylaBaslat": "Bobin Ayarlarıyla Başlat",
-    "bobinAyarlariylaBaslatIpucu": "Her bobin kendi satırındaki frekans / duty / faz / süre ile; seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",
+    "bobinAyarlariylaBaslatIpucu": "Her bobin kendi satırındaki frekans ve süreyle (duty ve faz «Gelişmiş» açılınca satırda yazar); seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",
     "bobinDurdurulduGovde": "Frekansı 0 Hz girilen bobin durduruldu (0 Hz = DURDURMA): Bobin {{bobinler}}.",
     "bobinSecimEtiketi": "Bobin {{id}}, {{secim}}, {{baglanti}}",
     "bobinSecimi": "Bobin Seçimi",
@@ -139,6 +139,11 @@
     "cevrimdisiAtlandi": "Bağlı olmayan bobinler atlandı; yalnızca aktif bobinlere komut gönderiliyor.",
     "cevrimici": "çevrimiçi",
     "degisiklikUygulanmadi": "Değişiklik uygulanmadı.",
+    "dokunulmayanBaslik": "Yazmadığınız değerler de değişecek",
+    "dokunulmayanGovde": "Bu değerleri siz yazmadınız; kutularda bobinler çalışmaya başlamadan önceki değerler duruyor. Değişmesini istemiyorsanız iptal edip kutulara çalışan değerleri yazın.",
+    "dokunulmayanOnay": "Yine de uygula",
+    "dokunulmayanSatir": "Bobin {{bobinler}}: {{once}} → {{sonra}}",
+    "dokunulmayanSure": "Kalan süre: {{once}} dk → {{sonra}} dk",
     "donanimCalisiyor_one": "DONANIM ÇALIŞIYOR — {{count}} bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.",
     "donanimCalisiyor_other": "DONANIM ÇALIŞIYOR — {{count}} bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.",
     "durdurmaOnaylanamadi": "Durdurma onaylanamadı",
@@ -163,7 +168,7 @@
     },
     "kanitDuzeyi": "Kanıt düzeyi: {{duzey}}",
     "kartKilidiBobin": "Satırlardaki Başlat / Uygula düğmeleri seans sürerken kilitli — değerleri bobinin satırında değiştirip \"{{uygula}}\" düğmesine basın.",
-    "kartKilidiToplu": "Satırlar kilitli — seans \"{{toplu}}\" ile başladı, satırlardaki değerler kullanılmıyor. Değiştirmek için toplu değerleri girip \"{{uygula}}\" düğmesine basın.",
+    "kartKilidiToplu": "Satırlar kilitli: seans \"{{toplu}}\" ile başladı, satırlarda çalışan değerler yazar. Değiştirmek için toplu değerleri girip \"{{uygula}}\" düğmesine basın.",
     "kartTazelenemedi": "Uygulandı — seans özeti güncellenemedi",
     "kartTazelenemediGovde": "Çalışan bobinler {{freq}} Hz'e geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
     "kartTazelenemediGovdeBobinBasina": "Çalışan bobinler yeni değerlerine geçti, ancak seansın özeti ve kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin satırlarındaki değerler doğrudur.",
@@ -213,9 +218,9 @@
     "uygulandi": "Parametreler uygulandı",
     "uygulandiGovdeBobinBasina_one": "{{count}} bobin kendi satırındaki değerlerle güncellendi · {{duration}} dk",
     "uygulandiGovdeBobinBasina_other": "{{count}} bobin kendi satırındaki değerlerle güncellendi · {{duration}} dk",
-    "uygulandiGovde_one": "{{count}} bobin güncellendi: {{freq}} Hz · %{{duty}} · {{phase}}° · {{duration}} dk",
-    "uygulandiGovde_other": "{{count}} bobin güncellendi: {{freq}} Hz · %{{duty}} · {{phase}}° · {{duration}} dk",
-    "yogunlukKayit": "Yoğunluk (mT, yalnız kayıt)"
+    "uygulandiGovde_one": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
+    "uygulandiGovde_other": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
+    "yogunlukKayit": "Alan şiddeti (mT, yalnız kayıt)"
   },
   "emDoz": {
     "alanSatiri": "Alan: {{alan}}",
@@ -411,7 +416,7 @@
     "faz": "Faz",
     "frekans": "Frekans",
     "sure": "Süre",
-    "yogunluk": "Yoğunluk"
+    "yogunluk": "Alan şiddeti"
   },
   "surus": {
     "aciklama": "Çift yönlü (Bipolar): alan iki yönde sırayla değişir · Tek yönlü (Unipolar): alan hep aynı yönde kalır",
@@ -421,9 +426,9 @@
     "ciftYonluParca_one": "Bobin {{liste}} çift yönlü (Bipolar)",
     "ciftYonluParca_other": "Bobin {{liste}} çift yönlü (Bipolar)",
     "gonderilemedi": "Gönderilemedi — kip DEĞİŞMEDİ.",
-    "hepsiBipolar": "Hepsi Bipolar",
+    "hepsiBipolar": "Hepsi çift yönlü (Bipolar)",
     "hepsiBipolarEtiketi": "Yetenekli tüm bobinleri bipolar sür",
-    "hepsiUnipolar": "Hepsi Unipolar",
+    "hepsiUnipolar": "Hepsi tek yönlü (Unipolar)",
     "hepsiUnipolarEtiketi": "Tüm bobinleri unipolar sür",
     "kayitliBaslatincaUygulanir_one": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
     "kayitliBaslatincaUygulanir_other": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
@@ -436,6 +441,7 @@
     "ozet": {
       "bilinmiyor": "bilinmiyor",
       "cift": "çift yönlü (bipolar)",
+      "ciftSabit": "çift yönlü (bobin {{liste}} hep tek yönlü)",
       "karisik": "karışık (tek yönlü: {{liste}})",
       "tek": "tek yönlü (unipolar)"
     },
@@ -444,7 +450,7 @@
     "sonuc": "{{kisim}} sürüşe alındı — bir sonraki başlatmada uygulanır.",
     "stmBagliDegil": "STM32 bağlı değil — kip değiştirilemez.",
     "tekYonluBaslik": "Tek yönlü sürüşe geçilsin mi?",
-    "tekYonluMetni": "Tek yönlü sürüş bobinde DC bileşen oluşturur ve alan değerlerini değiştirir. Emin misiniz?",
+    "tekYonluMetni": "Tek yönlü sürüşte alan hep aynı yönde kalır ve ölçülen alan değerleri değişir. Geçilsin mi?",
     "tekYonluParca_one": "Bobin {{liste}} tek yönlü (Unipolar)",
     "tekYonluParca_other": "Bobin {{liste}} tek yönlü (Unipolar)",
     "tekYonluYap": "Tek yönlü yap",
@@ -459,13 +465,13 @@
   "yogunluk": {
     "duty": "Duty (AI planı, bobin 1)",
     "dutyBuyuk": "DUTY (AI planı, bobin 1)",
-    "kayit": "Yoğunluk (kayıt)",
-    "kayitBuyuk": "YOĞUNLUK (kayıt)",
+    "kayit": "Alan şiddeti (kayıt)",
+    "kayitBuyuk": "ALAN ŞİDDETİ (kayıt)",
     "odak": "ODAK dozu (hedef)",
     "odakBuyuk": "ODAK DOZU (hedef)",
     "odakDeger_one": "{{doz}} mT · {{count}} bobin",
     "odakDeger_other": "{{doz}} mT · {{count}} bobin",
-    "olculen": "Yoğunluk (ölçülen)",
-    "olculenBuyuk": "YOĞUNLUK (ölçülen)"
+    "olculen": "Alan şiddeti (ölçülen)",
+    "olculenBuyuk": "ALAN ŞİDDETİ (ölçülen)"
   }
 }

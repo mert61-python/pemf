@@ -217,7 +217,7 @@ function CoilRow({ coil: c, points, showTemperature, showCurrent }: { coil: Coil
   const hot = hasTemperature && Number(latest?.objectTemp ?? c.objectTemp) > HOT;
   const details = [
     c.running && c.frequencyHz ? `${measureText(c.frequencyHz)} Hz` : null,
-    c.running && c.dutyCycle ? t("ai.ortak.yuzde", { deger: c.dutyCycle }) : null,
+    c.running && c.dutyCycle ? `${t("kontrol.bobin.duty")} ${t("ai.ortak.yuzde", { deger: c.dutyCycle })}` : null,
     measuresOwnField(c) && !unverified ? `${t("sensor.alanSonda")} ${value("magneticMt", 2, "mT")}` : null,
     showCurrent && !unreliable && measures(c, "currentA") ? `${t("sensor.akim")} ${value("currentA", 3, "A")}` : null,
   ].filter(Boolean).join(" · ");

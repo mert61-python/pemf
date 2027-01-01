@@ -4,12 +4,24 @@
  * (`MenuPopup`) onları örtmemek için yerlerini buradan ölçer. Yalnız ileti ve panel yer değiştirir; düğmelerin yeri, görünürlüğü ve
  * basılabilirliği buna bağlı değildir.
  */
+import { useEffect } from "react";
 import type { Olculebilir } from "@/utils/visibleArea";
 
 export interface Box { top: number; height: number }
 type Target = { current: unknown };
 
 const targets = new Set<Target>();
+/** Kısa iletinin örtmemesi gereken öteki satırlar: sonucun «Onayla / Düzelt / Reddet»i, pencerenin başlığı. */
+const rows = new Set<Target>();
+
+/** `drawn`: satır çizili mi. */
+export function useToastAvoids(target: Target, drawn = true): void {
+  useEffect(() => {
+    if (!drawn) return undefined;
+    rows.add(target);
+    return () => void rows.delete(target);
+  }, [target, drawn]);
+}
 
 export function registerOwnStop(target: Target): () => void {
   targets.add(target);
@@ -17,8 +29,19 @@ export function registerOwnStop(target: Target): () => void {
 }
 
 /** Şu an çizili ve ölçülebilir düğmeler. */
-export const ownStopTargets = (): Olculebilir[] =>
-  [...targets].map((t) => t.current as Olculebilir).filter((node) => typeof node?.measureInWindow === "function");
+export const ownStopTargets = (): Olculebilir[] => measurable(targets);
+export const toastAvoidTargets = (): Olculebilir[] => measurable(rows);
+const measurable = (set: Set<Target>): Olculebilir[] =>
+  [...set].map((t) => t.current as Olculebilir).filter((node) => typeof node?.measureInWindow === "function");
+
+/** Üstte duran iletinin kaç px aşağı kayacağı: denk geldiği satırın `gap` altında başlar. Ekranın yarısını geçecekse yerinde kalır. */
+export function dropBelowRows(toast: Box, found: Box[], gap: number, screen: number): number {
+  let top = toast.top;
+  for (const row of found.filter((r) => r.height > 0).sort((a, b) => a.top - b.top)) {
+    if (row.top < top + toast.height && row.top + row.height + gap > top) top = row.top + row.height + gap;
+  }
+  return top + toast.height > screen / 2 ? 0 : top - toast.top;
+}
 
 /** Düğmelerin pencere içindeki yeri; sağ kenarı `minRight`ı geçmeyen (açılan panelin solunda kalan) sayılmaz. */
 export const measureOwnStops = (minRight: number): Promise<Box[]> =>

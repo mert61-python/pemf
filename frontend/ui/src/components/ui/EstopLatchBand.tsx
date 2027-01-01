@@ -17,16 +17,18 @@
  * backend) bant YOK. "Sıfırla" onay ister (bilinçli eylem) ve yalnız mandalı kaldırır — bobin BAŞLATMAZ.
  * Bant hiçbir şeyi KAPILAMAZ: ACİL DURDUR her koşulda erişilebilir kalır (Ö.4-Y8).
  */
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Lock } from "lucide-react-native";
 
+import { ExpandableText } from "@/components/ui/ExpandableText";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { activeProfile } from "@/services/activeProfile";
+import { lastEmergencyStopAt } from "@/services/emergencyStopCount";
 import { emitToast } from "@/services/toastBridge";
 import type { EstopMandali } from "@/types/domain";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import i18n from "i18next";
@@ -89,11 +91,44 @@ export function mandalGovdesi(mandal: EstopMandali): string {
   });
 }
 
+/**
+ * Panikle art arda basan parmak: ACİL DURDUR'a basılınca bu kutu açılır, sayfa aşağı kayar ve «Kilidi aç» ACİL DURDUR'un eski yerine gelir.
+ * Son basıştan bu kadar süre geçene dek düğme basış almaz; bu sırada ona basılması süreyi uzatır.
+ */
+export const PANIC_MS = 2000;
+
+function useUnlockWait(): { waiting: boolean; accepts: () => boolean } {
+  const [ignoredAt, setIgnoredAt] = useState(-Infinity);
+  const [, redraw] = useState(0);
+  /** Kalan süre (ms). Son gönderim her seferinde okunur: kutu açıkken yeniden ACİL DURDUR'a basılmış olabilir. Saat geri alındıysa beklenmez. */
+  const left = () => {
+    const since = Date.now() - Math.max(lastEmergencyStopAt(), ignoredAt);
+    return since >= 0 && since < PANIC_MS ? PANIC_MS - since : 0;
+  };
+  const wait = left();
+  useEffect(() => {
+    if (!wait) return undefined;
+    const timer = setTimeout(() => redraw((n) => n + 1), wait);
+    return () => clearTimeout(timer);
+  });
+  const accepts = () => {
+    if (!left()) return true;
+    setIgnoredAt(Date.now());
+    return false;
+  };
+  return { waiting: wait > 0, accepts };
+}
+
+/** Kutu kaydırılan alanın dışındadır: sağında sayfanın kaydırma çubuğu kadar yer bırakılmazsa ACİL DURDUR'dan 15 px geniş durur. */
+const SCROLLBAR_ROOM = { overflow: "hidden", scrollbarGutter: "stable" } as unknown as ViewStyle;
+
 export function EstopLatchBand() {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const { snapshot, connectionQuality } = useLiveData();
   const [mesgul, setMesgul] = useState(false);
+  const d = useDesign();
+  const { waiting, accepts } = useUnlockWait();
   const mandal = snapshot?.estopMandali;
   // Y228 (BE 2c · sahip): cihaza bağlı DEĞİLKEN bant gizli — son bilinen mandal ve çalışamayan "Sıfırla" gösterilmez; bağlanınca gerçek
   // durum gelir (Karşılama / Giriş dahil: aynı bileşen). ACİL DURDUR bu kuralın DIŞINDA (kayan düğme bağlantıdan bağımsız kalır).
@@ -131,28 +166,32 @@ export function EstopLatchBand() {
 
   // UX-106: kutu DİKEY — üstte kilit + başlık + neden / eylem, altta TAM GENİŞLİK [Kilidi aç] (tek elle; eskiden sağ üstte küçük düğme).
   // Onay penceresi KALIR (Y4). Kutunun ekrandaki yeri (Kontrol'de seans kartının yerinde) A:G5b-2'nin.
+  // Bilgisayarda düğme yazının sağındadır: kutu alçalır, düğme sayfanın ortasındaki ACİL DURDUR'un eski yerine düşmez.
   return (
-    <View style={s.band} accessibilityRole="alert" testID="estop-mandal-kutusu">
-      <View style={s.row} testID="estop-mandal-metin-satiri">
-        <Lock color={colors.dangerText} size={s.icon.width} />
-        <View style={s.body}>
-          <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
-          {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
-              bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
-          <Text style={s.text}>{mandalGovdesi(mandal)}</Text>
+    <View style={Platform.OS === "web" && SCROLLBAR_ROOM}>
+      <View style={[s.band, !d.phone && s.bandWide]} accessibilityRole="alert" testID="estop-mandal-kutusu">
+        <View style={[s.row, !d.phone && s.rowWide]} testID="estop-mandal-metin-satiri">
+          <Lock color={colors.dangerText} size={s.icon.width} />
+          <View style={s.body}>
+            <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
+            {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
+                bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
+            {d.phone ? <ExpandableText satir={2} style={s.text} testID="estop-mandal-govde">{mandalGovdesi(mandal)}</ExpandableText> : <Text style={s.text}>{mandalGovdesi(mandal)}</Text>}
+          </View>
         </View>
+        <Pressable
+          testID="estop-mandal-kilidi-ac"
+          onPress={() => { if (accepts()) void sifirla(); }}
+          disabled={mesgul || undefined}
+          style={[s.button, !d.phone && s.buttonWide, waiting && s.buttonWaiting]}
+          accessibilityRole="button"
+          aria-disabled={mesgul || waiting}
+          accessibilityLabel={t("guvenlik.mandal.sifirlaEtiketi")}
+          accessibilityHint={t("guvenlik.mandal.sifirlaIpucu")}
+        >
+          <Text style={s.buttonText}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
+        </Pressable>
       </View>
-      <Pressable
-        testID="estop-mandal-kilidi-ac"
-        onPress={sifirla}
-        disabled={mesgul}
-        style={s.button}
-        accessibilityRole="button"
-        accessibilityLabel={t("guvenlik.mandal.sifirlaEtiketi")}
-        accessibilityHint={t("guvenlik.mandal.sifirlaIpucu")}
-      >
-        <Text style={s.buttonText}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -161,11 +200,15 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     band: { flexDirection: "column", gap: d.space.md, marginTop: d.space.md, marginHorizontal: d.layout.edge, padding: d.space.lg, borderWidth: 1, borderColor: colors.dangerLine, borderRadius: radius.panel, backgroundColor: colors.dangerSoft },
     row: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md },
+    bandWide: { flexDirection: "row", alignItems: "center" },
+    rowWide: { flex: 1 },
     icon: { width: d.control.icon + 3 },
     body: { flex: 1, gap: d.space.xs },
     title: { color: colors.dangerText, fontSize: d.type.body + 1, fontWeight: "700" },
     text: { color: colors.text, fontSize: d.type.body },
     button: { alignSelf: "stretch", alignItems: "center", justifyContent: "center", minHeight: d.control.main, paddingHorizontal: d.space.lg, borderRadius: radius.control, borderWidth: 1, borderColor: colors.dangerLine },
+    buttonWide: { alignSelf: "center" },
+    buttonWaiting: { opacity: 0.45 },
     buttonText: { color: colors.text, fontSize: d.type.body + 1, fontWeight: "700" },
     neutral: { marginTop: d.space.md, marginHorizontal: d.layout.edge, padding: d.space.md, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
     neutralText: { color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },

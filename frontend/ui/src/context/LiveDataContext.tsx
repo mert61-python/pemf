@@ -259,6 +259,22 @@ const NO_PROVIDER: LiveDataContextValue = {
 };
 const LiveDataContext = createContext<LiveDataContextValue>(NO_PROVIDER);
 
+const READ_KEY = "@pemf_read_notifications";
+/** Sekme deposu yalnız tarayıcıda: telefonda okundu bilgisi uygulama açık kaldıkça durur. */
+const tabStore = (): Storage | undefined => (Platform.OS === "web" ? globalThis.sessionStorage : undefined);
+function storedReadIds(): Set<string> {
+  try {
+    return new Set<string>(JSON.parse(tabStore()?.getItem(READ_KEY) ?? "[]"));
+  } catch {
+    return new Set();
+  }
+}
+function storeReadIds(ids: Set<string>): void {
+  try {
+    tabStore()?.setItem(READ_KEY, JSON.stringify([...ids].slice(-200)));
+  } catch { /* depo kapalı ya da dolu: bilgi yalnız bu sayfada durur */ }
+}
+
 /**
  * Sağlayıcının DIŞINDA çizilen tüketici (uygulama kökündeki onay penceresi ve içindeki ACİL DURDUR) takılı sağlayıcının değerini okur; yoksa
  * bobinler sürülürken "hiçbir şey çalışmıyor" sanılır, çubuk çizilmezdi (GK6 YENİ-A10). İçerideki tüketici bağlamdan okur.
@@ -300,8 +316,10 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   const [, setTick] = useState(0); // WS düşükken connectionQuality'yi zamanla tazelemek için hafif re-render
   // Backend'de "okundu" ucu YOK (yalnız /notifications/clear var) → okundu işareti İSTEMCİ-YEREL.
   // Bu yüzden yeniden bağlanmada gelen snapshot okunmamış rozetini geri diriltiyordu. Yerel olarak
-  // okunmuş id'leri hatırla ve her snapshot'ta yeniden uygula (oturum boyu; kalıcılık gerekmiyor).
-  const readIdsRef = useRef<Set<string>>(new Set());
+  // okunmuş id'leri hatırla ve her snapshot'ta yeniden uygula. Sayfa yenilenince de kalır (sekmenin deposu, sekme kapanınca gider): kimlikler
+  // sunucunun saatinden başlar, yeni bildirim eskisinin kimliğini almaz.
+  const readIdsRef = useRef<Set<string>>(null as unknown as Set<string>);
+  readIdsRef.current ??= storedReadIds();
   const applyLocalReads = useCallback((list: AppNotification[] | undefined): AppNotification[] => {
     const arr = list ?? [];
     if (readIdsRef.current.size === 0) return arr;
@@ -868,6 +886,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     setSnapshot((prev) => {
       // Okunan id'leri hatırla → sonraki snapshot bunları "okunmamış"a geri döndürmesin.
       for (const n of prev.notifications ?? []) readIdsRef.current.add(String((n as any)?.id));
+      storeReadIds(readIdsRef.current);
       const notifications = (prev.notifications ?? []).map((n) => ({ ...n, read: true }));
       const updated = { ...prev, notifications };
       snapshotRef.current = updated;

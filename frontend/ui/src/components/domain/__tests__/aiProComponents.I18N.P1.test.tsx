@@ -315,14 +315,14 @@ describe("AiProPanel — kedi hattı", () => {
     };
     let r = await kos("AI Pro otonom seansı başlat");
     expect(r.bekleme).toContain("Hazırlık başladı, ilk ölçüm bekleniyor…");
-    expect(r.ilk).toContain("Hayvan aranıyor… kamerayı hastaya doğrultun");
-    expect(r.ikinci).toContain("Hayvan görünüyor, Tüm Vücut aranıyor… (kamerayı biraz çevirin)");
+    expect(r.ilk).toContain("Hayvan aranıyor… hastayı yeşil halkaların içine alın");
+    expect(r.ikinci).toContain("Hayvan görünüyor, Tüm Vücut aranıyor… (hastanın duruşunu biraz değiştirin)");
     r.u.unmount();
     await enYap();
     r = await kos("Start the AI Pro autonomous session");
     expect(r.bekleme).toContain("Preparation started, waiting for the first measurement…");
-    expect(r.ilk).toContain("Looking for the animal… point the camera at the patient");
-    expect(r.ikinci).toContain("The animal is visible, looking for Whole Body… (turn the camera slightly)");
+    expect(r.ilk).toContain("Looking for the animal… place the patient inside the green rings");
+    expect(r.ikinci).toContain("The animal is visible, looking for Whole Body… (change the patient's posture slightly)");
   });
   it("KRİTİK: organ değiştirme / yeniden konumlama / hazırlık komutu ulaşmadı → uyarılar iki dilde", async () => {
     const hepsi = ["/ai/pro/organ", "/ai/pro/calibrate", "/ai/pro/hazirlik/baslat"];
@@ -625,13 +625,13 @@ describe("AiSpecApprovalModal", () => {
 describe("AiReviewControls / ReviewBadge", () => {
   it("TR: değerlendirilmedi, düğmeler, form etiketleri; rozet etiketleri göç öncesiyle aynı", async () => {
     const u = render(<AiReviewControls onSubmit={jest.fn()} />);
-    expect(u.getByText("Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.")).toBeTruthy();
-    expect(u.getByLabelText("AI sonucunu onayla")).toBeTruthy();
+    expect(u.getByText("Bu yapay zekâ sonucu değerlendirilmedi. Klinik karar hekimindir.")).toBeTruthy();
+    expect(u.getByLabelText("Yapay zekâ sonucunu onayla")).toBeTruthy();
     expect(u.getByText("Onayla")).toBeTruthy();
     expect(u.getByText("Reddet")).toBeTruthy();
     expect(u.getByText("Düzelt")).toBeTruthy();
     await act(async () => {
-      fireEvent.press(u.getByLabelText("AI sonucunu reddet"));
+      fireEvent.press(u.getByLabelText("Yapay zekâ sonucunu reddet"));
     });
     expect(u.getByText("Red gerekçesi")).toBeTruthy();
     expect(u.getByPlaceholderText("Örn. klinik bulgularla uyuşmuyor")).toBeTruthy();

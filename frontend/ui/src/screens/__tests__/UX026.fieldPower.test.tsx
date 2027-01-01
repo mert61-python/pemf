@@ -4,6 +4,7 @@
  * "1.22 mT" (nokta) yazılıyordu; Ana Ekran / Kontrol aynı türden sayıyı "1,22 mT" (Y306 virgül) gösteriyor. Öneri (sahip onaylı):
  * TEK ad "Alan şiddeti (kayıt)" (EN "Field strength (recorded)", terim sözlüğü "alan şiddet" ↔ "field strength") + Türkçede ondalık virgül.
  * Kapsam: D'nin ekranları — Geçmiş kartı + Seans Detayı bobin tablosu (reçete + ölçülen + kabin satırı). "(kayıt)" ayrımı (D1.89) KALIR.
+ * Göz bulgusu R2-20: Seans ve Ana Ekran da aynı adı söyler (eskiden «YOĞUNLUK (kayıt)»).
  * Veri: GERÇEK uçlardan üretilen `__fixtures__/recordView.D189.json` (reçete 1,5 mT · bobin 1 ölçülen 0,8 mT).
  * ⚠️ MUTASYON: iki addan biri geri gelirse ya da ondalık yeniden noktaya dönerse KIRMIZI.
  */

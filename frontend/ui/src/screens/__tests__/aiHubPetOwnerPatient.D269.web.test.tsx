@@ -75,7 +75,7 @@ afterEach(async () => {
 async function evSahibiMiaIle() {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, ozel: analizYanitlari });
   await hastaSec(s, "Mia");
-  expect(s.metin()).toContain("Dostunuzun fotoğrafını çekin"); // ARA: hasta kapısı geçildi, ev sahibi ekranı çizildi
+  expect(s.metin()).toContain("Dostunuzun bir yüz fotoğrafını seçin"); // ARA: hasta kapısı geçildi, ev sahibi ekranı çizildi
 }
 
 it("KRİTİK D2.69: ev sahibi FGS analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
