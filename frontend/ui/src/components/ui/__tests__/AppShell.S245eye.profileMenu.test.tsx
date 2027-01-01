@@ -65,13 +65,24 @@ it("KRİTİK: satıra basınca pencere açılır, menü kapanır; pencere menü 
   expect(shown(u, "operator-penceresi")).toEqual([false]);
 });
 
+/** Menünün çizildiği katmanın saydamlığı; hiçbir katman saydam değilse null. */
+const menuOpacity = (u: Awaited<ReturnType<typeof open>>) => {
+  let n = u.queryByTestId("profil-menu-kart");
+  while (n && StyleSheet.flatten(n.props.style as never as object as { opacity?: number })?.opacity === undefined) n = n.parent;
+  return n ? (StyleSheet.flatten(n.props.style as never as object) as { opacity?: number }).opacity : null;
+};
+
+it("KARŞIT: üstüne pencere açılmadan kapanan menü soluk ama görünür bekler (kaybolup boş kalmaz)", async () => {
+  const u = await open();
+  await act(async () => { markWindowPress(); fireEvent.press(within(u.getByTestId("profil-menu-kart")).getByLabelText("Kapat")); });
+  expect([shown(u, "profil-menu-kart"), menuOpacity(u)]).toEqual([[true], 0.6]);
+  await settle();
+  expect(shown(u, "profil-menu-kart")).toEqual([false]);
+});
+
 it.each([["operator-cipi", "operator-penceresi"], ["profil-menu-hesaplar", "hesap-menusu"]])("KRİTİK: menüden pencere (%s) açılır açılmaz menü görünmez; iki başlık ve iki X birlikte okunmaz", async (row, opened) => {
   const u = await open();
-  const opacity = () => {
-    let n = u.queryByTestId("profil-menu-kart");
-    while (n && StyleSheet.flatten(n.props.style as never as object as { opacity?: number })?.opacity === undefined) n = n.parent;
-    return n ? (StyleSheet.flatten(n.props.style as never as object) as { opacity?: number }).opacity : null;
-  };
+  const opacity = () => menuOpacity(u);
   expect(opacity()).toBeNull();
   await act(async () => { markWindowPress(); fireEvent.press(u.getByTestId(row)); }); // gerçek basış pencereyi yarım saniye tutar
   expect([shown(u, opened, "profil-menu-kart"), opacity()]).toEqual([[true, true], 0]); // koruma sürer, menü görünmez

@@ -370,10 +370,13 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
 
   // Kayıtlar sunucuda şifreli durur, orada aranamaz: arama yüklenmiş kayıtlardadır (eksikse boş sonuç "daha fazla yükleyin" der).
   const operatorler = op?.operators;
-  const hekimAdi = useCallback(
-    (eposta: string) => operatorler?.find((o) => o.email.toLowerCase() === (eposta || "").toLowerCase())?.display_name || eposta,
-    [operatorler],
-  );
+  // P3-10: cihaza kaydolmamış kişinin kendi kaydında e-posta yerine hesabındaki ad yazar (seansta da ad yazıyor).
+  const ownEmail = (session?.email || "").toLowerCase();
+  const ownName = session?.profile?.full_name || [session?.profile?.first_name, session?.profile?.last_name].filter(Boolean).join(" ");
+  const hekimAdi = useCallback((eposta: string) => {
+    const email = (eposta || "").toLowerCase();
+    return operatorler?.find((o) => o.email.toLowerCase() === email)?.display_name || (email && email === ownEmail ? ownName : "") || eposta;
+  }, [operatorler, ownEmail, ownName]);
   const arama = evSahibi ? "" : query.trim();
   const { exact, similar } = useMemo(
     () => splitBySearch(scoped, arama, (it) => [

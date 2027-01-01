@@ -63,7 +63,7 @@ const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o
 
 const IDLER = [1, 2, 3, 4, 5, 6, 7];
 const bobin = (id: number) => ({
-  id, running: true, connected: true, stm32Driven: id <= 7, frequencyHz: 100, dutyCycle: 0.25,
+  id, running: true, connected: true, stm32Driven: id <= 7, frequencyHz: 100, dutyCycle: 25,
   objectTemp: 0, magneticMt: 0, currentA: 0, ambientTemp: 0, measuredFields: [],
 });
 const SNAP = {
@@ -120,7 +120,8 @@ it("KRITIK: bobin kartı 0 Hz → 'bobin durduruldu' söylenir (güncellenemedi 
   const u = await manuelEkran();
   await yaz(u, "kontrol.panel.frekansHz", 3, "0");
   await uygula(u);
-  const [batch] = cagrilar("/coil/batch");
+  const [dur, batch] = cagrilar("/coil/batch");
+  expect(dur).toMatchObject({ coil_ids: [3], freq: 0, start: false }); // başka yerden başlayan seansta süre sorulur; durdurma sorudan önce gider (GB-8)
   expect(batch.bobin_parametreleri[2]).toMatchObject({ coil_id: 3, frequency: 0 }); // sunucu 0 Hz'i DURDURMA sayar
   const kayitlar = cagrilar("/session/parametre_guncelle");
   expect(kayitlar).toEqual([

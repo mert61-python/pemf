@@ -116,6 +116,19 @@ describe("eşleştirme rehberi", () => {
     expect(mockToast.mock.calls).toEqual([["mesaj", "success"]]);
   });
 
+  it("KRİTİK SIRA (B1): neden yazarken bağlantı kendiliğinden kurulursa neden silinir", async () => {
+    mockCihazaBaglan.mockResolvedValue({ durum: "adres_yok" });
+    const u = await setup();
+    const shown = () => u.queryAllByTestId("eslesme-rehberi-hata").length;
+    fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
+    fireEvent.press(u.getByText("Bağlan"));
+    await waitFor(() => expect(shown()).toBe(1));
+    mockWsBagli = true;
+    u.rerender(<DevicePairingGuide visible onClose={u.onClose} />);
+    await act(async () => {});
+    expect(shown()).toBe(0);
+  });
+
   it("kod BÜYÜK HARFE çevrilir (kullanıcı küçük yazsa da)", async () => {
     const u = await setup();
     const alan = u.getByLabelText("Eşleştirme kodu");

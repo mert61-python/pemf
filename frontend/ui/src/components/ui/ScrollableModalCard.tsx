@@ -70,6 +70,8 @@ export interface ScrollableModalCardProps {
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
   footer?: ReactNode;
+  /** Uzun içerikte kaydırma çubuğu görünür: son düğme pencerenin kenarında kesildiğinde altta devamı olduğu anlaşılsın. */
+  scrollBar?: boolean;
   children: ReactNode;
   maxWidth?: number;
   /** "center" (varsayılan) · "bottom" (yaprak) · "auto" (telefonda yaprak, ötekilerde ortada). */
@@ -94,6 +96,7 @@ export function ScrollableModalCard({
   closeTestID,
   header,
   footer,
+  scrollBar = false,
   children,
   maxWidth,
   align = "center",
@@ -187,7 +190,7 @@ export function ScrollableModalCard({
                 style={[s.body, beside && s.bodyBeside]}
                 contentContainerStyle={[s.bodyContent, contentStyle, tight && s.bodyTight]}
                 keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={scrollBar}
               >
                 {children}
               </ScrollView>

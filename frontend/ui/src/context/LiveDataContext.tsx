@@ -260,17 +260,18 @@ const NO_PROVIDER: LiveDataContextValue = {
 const LiveDataContext = createContext<LiveDataContextValue>(NO_PROVIDER);
 
 const READ_KEY = "@pemf_read_notifications";
-/** Telefonda sekme deposu yoktur: okundu bilgisi uygulama açık kaldıkça durur. */
+/** Sekme deposu yalnız tarayıcıda: telefonda okundu bilgisi uygulama açık kaldıkça durur. */
+const tabStore = (): Storage | undefined => (Platform.OS === "web" ? globalThis.sessionStorage : undefined);
 function storedReadIds(): Set<string> {
   try {
-    return new Set<string>(JSON.parse(globalThis.sessionStorage?.getItem(READ_KEY) ?? "[]"));
+    return new Set<string>(JSON.parse(tabStore()?.getItem(READ_KEY) ?? "[]"));
   } catch {
     return new Set();
   }
 }
 function storeReadIds(ids: Set<string>): void {
   try {
-    globalThis.sessionStorage?.setItem(READ_KEY, JSON.stringify([...ids].slice(-200)));
+    tabStore()?.setItem(READ_KEY, JSON.stringify([...ids].slice(-200)));
   } catch { /* depo kapalı ya da dolu: bilgi yalnız bu sayfada durur */ }
 }
 

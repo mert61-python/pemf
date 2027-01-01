@@ -15,6 +15,7 @@
   },
   "bildirim": {
     "baslik": "Notifications",
+    "butunSeanslar": "Notices for every session on this device are kept here; names are left out for privacy.",
     "cozuldu": "Resolved",
     "merkezBaslik": "Notifications",
     "okunduIsaretle": "Mark as read",

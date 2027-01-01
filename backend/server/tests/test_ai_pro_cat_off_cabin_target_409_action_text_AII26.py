@@ -2,7 +2,7 @@
 """AII-2.6 (AI incelemesi, A2) — KLİNİK METİN: kedi AI Pro'da organ konumu kabin DIŞINDA ölçülünce `/propose` 409 DOĞRU EYLEMİ söyler.
 
 KUSUR [ÖLÇTÜM K4.kabin_disi_409; AI-1 açık #3]: organ güvenle bulunup (güven 0,7 ≥ 0,3) konumu kabin dışında ölçülünce
-(`_extract_organ_target` D1.85 reddi) 409 metni "Hayvan görünüyor ama Böbrek seçilemedi — kamerayı biraz çevirip açıyı değiştirin"
+(`_extract_organ_target` D1.85 reddi) 409 metni "Hayvan görünüyor ama Böbrek seçilemedi: kabindeyse hastanın duruşunu biraz değiştirin"
 diyor. Gerçek neden ölçülen konumun kabin dışında olması (kabin işareti pozu / kabin yapılandırması) — açıyı değiştirmek çözmez,
 veteriner aynı hataya kilitlenir ("hata mesajı EYLEM söylesin"). Sürüş DEĞİŞMEZ (hedef yine reddedilir; plan §3.10).
 Sahte EN ALT katta (cat_organ `predict` sonucu); `KediSaglayici.localize` → `_localize_organ_cpu` → `_extract_organ_target` → `/propose` GERÇEK.
@@ -90,16 +90,18 @@ def test_KRITIK_kabin_disi_hedefte_409_KABIN_ISARETI_eylemini_soyler(kedi):
     assert "kabin" in metin.lower() and "işaret" in metin.lower(), (
         f"409 metni gerçek nedeni / eylemi söylemiyor: {metin}"
     )
-    assert "açıyı değiştirin" not in metin, f"409 metni YANLIŞ eylem söylüyor (açı değiştirmek çözmez): {metin}"
+    assert "duruşunu" not in metin and "kamerayı" not in metin, (
+        f"409 metni YANLIŞ eylem söylüyor (açı değiştirmek çözmez): {metin}"
+    )
 
 
 def test_KARSIT_organ_GORUNMUYORSA_aci_eylemi_ve_kedi_yoksa_kamera_eylemi_aynen(kedi):
     air, sag, durum = kedi
     _r, kod, metin = _propose(air, sag, durum, {3: {"coord_cabin_cm": [1.0, 1.0, 1.0], "reliability": 0.7}})
-    assert kod == 409 and "kamerayı biraz çevirip açıyı değiştirin" in metin, metin
+    assert kod == 409 and "kabindeyse hastanın duruşunu biraz değiştirin" in metin, metin
     _r, kod, metin = _propose(air, sag, durum, {2: {"coord_cabin_cm": [1.0, 1.0, 1.0], "reliability": 0.1}})
-    assert kod == 409 and "kamerayı biraz çevirip açıyı değiştirin" in metin, f"düşük güven karşıtı: {metin}"
+    assert kod == 409 and "kabindeyse hastanın duruşunu biraz değiştirin" in metin, f"düşük güven karşıtı: {metin}"
     _r, kod, metin = _propose(air, sag, durum, {})
-    assert kod == 409 and "hayvan kadrajda görünmüyor" in metin, metin
+    assert kod == 409 and "Hayvan kadrajda görünmüyor" in metin, metin
     r, kod, _m = _propose(air, sag, durum, {2: {"coord_cabin_cm": [1.0, 1.0, 1.0], "reliability": 0.7}})
     assert r[0] is True and kod == 200, "kabin içi hedef önerilmeli (sürüş değişmez)"

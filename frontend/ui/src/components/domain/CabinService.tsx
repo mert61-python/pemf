@@ -82,6 +82,7 @@ export function CabinService({ visible, onKapat, notice, children }: {
       onBackdropPress={onKapat}
       maxWidth={CABIN_DIALOG_WIDTH}
       testID="kabin-servisi"
+      scrollBar
       accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
       header={<CabinDialogHeader title={t("ai.kalibrasyon.servis.baslik")} hint={t("ai.kalibrasyon.servis.kim")} onClose={onKapat} closeTestID="kabin-servisi-kapat" />}
       footer={notice}

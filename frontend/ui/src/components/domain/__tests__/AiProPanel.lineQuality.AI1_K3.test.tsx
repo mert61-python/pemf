@@ -81,8 +81,8 @@ it("KRİTİK K3: poz türü Türkçe, PnP uyum hatası, ayna ve anatomik tutars�
   // AII-2.7: çözünürlükten bağımsız ≈ cm; px (kamerayı ölçen sayı) gösterilmez.
   expect(s).toContain("PnP uyum hatası ≈ 2,6 cm");
   expect(s).not.toContain("px");
-  expect(s).toContain("sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin");
-  expect(s).toContain("anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın");
+  expect(s).toContain("sağ-sol (ayna) belirsizliği — kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirin");
+  expect(s).toContain("anatomik tutarsızlık — organ yerleşimi doğrulanamadı; kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirip yeniden konumlayın");
 });
 
 it("KARŞIT K3: anatomik kontrol geçti ve ayna yok → uyarı/eylem metni YOK", async () => {

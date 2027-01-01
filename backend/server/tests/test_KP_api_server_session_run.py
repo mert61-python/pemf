@@ -223,7 +223,9 @@ def test_KRITIK_PC4_durdurulan_seansin_zil_satiri_bitti_der_gercek_uclarla(o, mo
     assert [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
     assert o.c.post("/api/session/stop").status_code == 200
     assert not [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
-    assert len([m for m in metinler() if re.fullmatch(r"📄 Seans bitti · \d\d:\d\d – \d\d:\d\d", m)]) == 1, metinler()
+    assert len([m for m in metinler() if re.fullmatch(r"📄 Seans \d+ sona erdi · \d\d:\d\d – \d\d:\d\d", m)]) == 1, (
+        metinler()
+    )
 
 
 @pytest.mark.parametrize("an", ["satirdan_once", "satirdan_sonra"])
@@ -250,4 +252,4 @@ def test_KRITIK_GC5_baslatma_surerken_durdurulan_seansin_satiri_da_bitti_der(o, 
     o.c.post("/api/session/start", json=GOVDE)
     metinler = [n["message"] for n in ls._live_state["notifications"]]
     assert not [m for m in metinler if m.startswith("📄 Seans başladı")], metinler
-    assert len([m for m in metinler if m.startswith("📄 Seans bitti · ")]) == 1, metinler
+    assert len([m for m in metinler if m.startswith("📄 Seans ") and " sona erdi · " in m]) == 1, metinler

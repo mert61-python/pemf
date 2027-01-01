@@ -39,6 +39,7 @@ import { screenJustChanged } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
+import { inResearchProfile } from "@/services/activeProfile";
 import { apiPost, platformConfirm } from "@/services/apiClient";
 import { STM_BOBIN_SAYISI as STM_BOBIN } from "@/services/coilVisibility";
 import i18n from "i18next";
@@ -79,7 +80,11 @@ export function kipOzeti(coils: CoilStatus[]): string {
   const secilebilir = coils.filter((c) => c.id <= STM_BOBIN && c.bipolarYetenek === true);
   const tek = secilebilir.filter(kayitliKip).map((c) => c.id).sort((a, b) => a - b);
   if (secilebilir.length === 0) return i18n.t("kontrol.surus.ozet.bilinmiyor");
-  if (tek.length === 0) return i18n.t("kontrol.surus.ozet.cift");
+  if (tek.length === 0) {
+    // Yedi bobinin yedisi de çift yönlü sanılmasın: sürücüsü hep tek yönlü olanlar adıyla yazar (göz T3-12).
+    const sabit = coils.filter((c) => c.id <= STM_BOBIN && c.bipolarYetenek === false).map((c) => c.id).sort((a, b) => a - b);
+    return sabit.length ? i18n.t("kontrol.surus.ozet.ciftSabit", { liste: sabit.join(", ") }) : i18n.t("kontrol.surus.ozet.cift");
+  }
   if (tek.length === secilebilir.length) return i18n.t("kontrol.surus.ozet.tek");
   return i18n.t("kontrol.surus.ozet.karisik", { liste: tek.join(", ") });
 }
@@ -97,6 +102,7 @@ export function DriveModePicker({
   katli?: boolean;
 }) {
   const { t } = useTranslation();
+  const deney = inResearchProfile(); // Y861: araştırmada seansın adı «deney»
   const s = useDesignStyles(createStyles);
   const stmCoils = useMemo(
     () =>
@@ -226,8 +232,8 @@ export function DriveModePicker({
     <Section title={t("kontrol.surus.baslik")} hint={t("kontrol.surus.aciklama")}>
       {/* KT1-f (istem 89 · Y395): seans sürerken kilit SESSİZ değil — kip ancak durdurup yeniden başlatınca değişir; seçilen kip
           İLK Başlat'ın paketinde karta gider (sunucu kaydeder, başlatma paketi taşır). Kilit nedeni: tek çağıran `isActive` verir. */}
-      {disabled && <Text style={s.note}>{t("kontrol.surus.seansKilitli")}</Text>}
-      {!disabled && surusVar && <Text style={s.note}>{t("kontrol.surus.seansDisiAninda")}</Text>}
+      {disabled && <Text style={s.note}>{deney ? t("kontrol.surus.seansKilitliArastirma") : t("kontrol.surus.seansKilitli")}</Text>}
+      {!disabled && surusVar && <Text style={s.note}>{deney ? t("kontrol.surus.seansDisiAnindaArastirma") : t("kontrol.surus.seansDisiAninda")}</Text>}
 
       {/* Sonuç basılan düğmenin üstünde: kutuların altındayken kısa ekranda görünmüyordu (YE-9 ile aynı kusur). */}
       {durum && <Text style={[s.note, s.result]} testID="surus-kipi-sonuc">{durum.metin}</Text>}

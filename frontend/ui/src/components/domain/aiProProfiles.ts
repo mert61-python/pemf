@@ -44,7 +44,7 @@ export const MODUL_GEREKSINIMI: Record<HedefModeli, string[]> = {
 
 export const VARSAYILAN_MODEL: HedefModeli = "kedi";
 
-import i18n from "i18next";
+import i18n, { type TFunction } from "i18next";
 import { Cat, Grid3x3, Target, type LucideIcon } from "lucide-react-native";
 
 export interface ModelProfili {
@@ -113,3 +113,8 @@ export function modelProfili(model?: string | null): ModelProfili {
   const profiller = modelProfilleri();
   return profiller[(model as HedefModeli) ?? VARSAYILAN_MODEL] ?? profiller[VARSAYILAN_MODEL];
 }
+
+/** Hazırlıkta hasta aranırken ne yapılacağı. Kabin kamerası sabittir: «kamerayı doğrultun» sözüne uyup onu oynatan hekim kabin kalibrasyonunu bozar
+ *  → hasta yer değiştirir. Telefonun kendi kamerasında kamera doğrultulur. */
+export const aramaSozu = (t: TFunction, kabin: boolean) =>
+  kabin ? { ara: t("ai.pro.asama.araKabin"), don: t("ai.pro.asama.donKabin") } : { ara: t("ai.pro.asama.araTelefon"), don: t("ai.pro.asama.donTelefon") };

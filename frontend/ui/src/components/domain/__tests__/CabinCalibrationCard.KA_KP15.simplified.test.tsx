@@ -7,7 +7,8 @@
  * kilitliyken düğmeler pasif. testID'ler korunur. TR + EN. Sahte yalnız ağ sınırında. Beklenen metinler BURADA sabit.
  */
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
 import i18n from "i18next";
 import { StyleSheet } from "react-native";
 
@@ -114,7 +115,12 @@ it("KRİTİK KP15 + UX-094 / UX-095: Kabin servisinde elle kalibrasyon notları,
   expect(e.getByText("Kabin servisi")).toBeTruthy();
   // paket dışa / içe aktarma yalnız web yüzeyinde çizilir — Gelişmiş içindeki yeri KK1 web testinde
   for (const id of ["kamera", "gorus", "sahne-yok", "elle-ac"]) expect(e.getByTestId(`kabin-kalibrasyonu-${id}`)).toBeTruthy();
+  // Göz P3-5, P3-6: kapalı bölümün oku sağa bakar (aşağı ok «açık ama boş» okunuyordu); pencerede kaydırma çubuğu görünür.
+  const ok = () => [ChevronRight, ChevronDown].map((I) => within(e.getByTestId("kabin-kalibrasyonu-elle-ac")).UNSAFE_queryAllByType(I).length);
+  expect(ok()).toEqual([1, 0]);
+  expect(e.getByTestId("kabin-servisi-govde").props.showsVerticalScrollIndicator).toBe(true);
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
+  expect(ok()).toEqual([0, 1]);
   expect(e.getByText("Elle kalibrasyonu gizle")).toBeTruthy();
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-devam-et")); });
   expect(mockPost.mock.calls.some((c) => c[0] === "/ai/pro/kalibrasyon/sahne-yenile")).toBe(true);

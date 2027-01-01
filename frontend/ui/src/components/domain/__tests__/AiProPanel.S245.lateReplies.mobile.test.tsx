@@ -61,7 +61,7 @@ const ilerlet = async (sn: number) => {
 const sec = (h: SelectedPatient | null) => act(async () => { nav.setSelectedPatient(h); });
 const baslat = () => act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
 const hazirlikta = () => screen.queryByTestId("ai-pro-hazirlik-durdur") !== null;
-const pencere = () => screen.queryByLabelText("AI seans önerisi onay penceresi") !== null;
+const pencere = () => screen.queryByLabelText("Yapay zekâ seans önerisi onay penceresi") !== null;
 let kare: () => unknown = () => KARE;
 /** `yol`a giden ilk istek testin elinde bekler. */
 function askida(yol: string) {

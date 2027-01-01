@@ -537,6 +537,7 @@
     "paylasEtiketi": "{{ad}} sonucunu paylaş",
     "pdfEtiketi": "{{ad}} sonucunu PDF olarak al",
     "pdfKaydet": "PDF olarak kaydet",
+    "pdfKaydetEtiketi": "{{ad}} sonucunu PDF olarak kaydet",
     "profil": "Profil",
     "sahipIpucu": "Bir sonuca dokunun: PDF'i oradan alır, veterinerinize gönderirsiniz.",
     "secilenlerdenKalanArastirma_one": "Başka bir araştırmacıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
@@ -844,7 +845,7 @@
     "baslik": "Kabin kalibrasyonu",
     "birimCm": "cm",
     "devam": {
-      "aciklama": "Yalnız \"Kamera oynamış olabilir\" uyarısı çıktıysa: yeniden kalibre edin ya da kayma küçükse (~2 cm'ye kadar) kalibre etmeden devam edin — konumlar ~1–2 cm sapabilir.",
+      "aciklama": "Yalnız \"Kamera oynamış olabilir\" uyarısı sürüyorsa \"İşaretleri denetle\"ye basın: konum işaretlerden yeniden bulunur. İşaretler bulunamıyor ve kayma küçükse (~2 cm'ye kadar) kalibre etmeden devam edin; konumlar ~1–2 cm sapabilir.",
       "baslik": "Kamera oynadıysa",
       "dugme": "Kalibre etmeden devam et",
       "tamam": "Sahne yenilendi (kayma {{px}} px) — kalibrasyon \"eski\" olarak işaretlendi."
@@ -1050,7 +1051,7 @@
   "kosul": {
     "etiket": "Analiz koşulları",
     "kosullu": "Koşullu",
-    "kosulluAciklama": "Koşullu (önerilen): görüntü denetimlerden geçmezse analiz ve bobin sürüşü yapılmaz.",
+    "kosulluAciklama": "Koşullu (önerilen): görüntü hiç uymuyorsa analiz yapılmaz; denetimlerden geçmeyen sonuç uyarıyla gösterilir, bobin sürülmez.",
     "kosulsuz": "Koşulsuz",
     "kosulsuzUyari": "Koşulsuz: engeller analizi kesmez, uyarı olarak gösterilir; sonuç doğrulanmamıştır. AI Pro'da koşulsuz öneri bobin sürebilir — kabinde konum yoksa yine sürülmez."
   },
@@ -1131,6 +1132,8 @@
     "ayna": "Ayna belirsizliği: bu karede sağ/sol organ ayrımı güvenilir olmayabilir — farklı açıdan ikinci kare önerilir.",
     "ayrinti": "Ayrıntı — koordinatlar ve teknik bilgi",
     "bulunamadiMetin": "Bu görüntüde kedi/organ net seçilemedi. Kedinin tümü kadraja girsin, ışık iyi ve görüntü net olsun; yandan/üstten daha yakın bir kare deneyin.",
+    "bulunduOlasi_one": "{{count}} organın olası yeri (güven düşük)",
+    "bulunduOlasi_other": "{{count}} organın olası yeri (güven düşük)",
     "bulundu_one": "{{count}} organ bulundu",
     "bulundu_other": "{{count}} organ bulundu",
     "canliIpucu": "Canlı mod açık — kediyi kadraja alıp sabit tutun. Organ haritası her kare analizi bitince güncellenir (3 modelli hat — makinenin hızına bağlı); büyük görüntü son analiz karesidir, canlı önizleme köşededir.",
@@ -1305,6 +1308,8 @@
     "sonuc": {
       "baslikDogrulanmamis_one": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)",
       "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyusu olmadan — doğrulanmamış)",
+      "baslikIzgara_one": "{{count}} kuyu · ızgara doğrulanmadı, kanser sonucuna güvenmeyin",
+      "baslikIzgara_other": "{{count}} kuyu · ızgara doğrulanmadı, kanser sonucuna güvenmeyin",
       "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyusu olmadan — doğrulanmamış)",
       "baslikKontrolYanlis_one": "{{count}} kuyu · kontrol kuyusu yanlış çıktı, bu sonucu kullanmayın",
@@ -1313,9 +1318,10 @@
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "hepsiSaglikli_one": "{{count}} kuyu, hepsi sağlıklı",
       "hepsiSaglikli_other": "{{count}} kuyu, hepsi sağlıklı",
+      "izgaraMetin": "Kuyu adları ve kanser / sağlıklı ayrımı yanlış yerden okunmuş olabilir. Plakayı dik, yakından ve iyi ışıkta yeniden çekin.",
       "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
       "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
-      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
+      "kanserYok": "Hiçbir kuyu kanserli olarak sınıflandırılmadı.",
       "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyusu yanlış sınıflandı; öteki kuyuların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyularını ve ışığı denetleyip yeniden çekin."
     },
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",
@@ -1333,9 +1339,13 @@
       "seansArastirma": "Deney"
     },
     "asama": {
+      "araKabin": "hastayı yeşil halkaların içine alın",
+      "araTelefon": "kamerayı hastaya doğrultun",
       "dogrulaniyor": "{{organAdi}} görüldü — doğrulanıyor ({{ardisik}}/{{onay}}) · ikinci ölçüm bekleniyor…",
-      "hayvanAraniyor": "Hayvan aranıyor… kamerayı hastaya doğrultun{{gecikmeIpucu}}",
-      "hayvanGorunuyor": "Hayvan görünüyor, {{organAdi}} aranıyor… (kamerayı biraz çevirin){{gecikmeIpucu}}",
+      "donKabin": "hastanın duruşunu biraz değiştirin",
+      "donTelefon": "kamerayı biraz çevirin",
+      "hayvanAraniyor": "Hayvan aranıyor… {{yap}}{{gecikmeIpucu}}",
+      "hayvanGorunuyor": "Hayvan görünüyor, {{organAdi}} aranıyor… ({{yap}}){{gecikmeIpucu}}",
       "konumlandi": "{{organAdi}} konumlandı — güven %{{guvenYuzde}}{{sinirda}} · öneri hesaplanıyor…",
       "sinirda": " · sınırda"
     },
@@ -1412,8 +1422,8 @@
     "gecikmeIpucuPetri": " · Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
     "guven": {
       "anatomikGecti": " · anatomik kontrol geçti",
-      "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
-      "ayna": " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin",
+      "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirip yeniden konumlayın",
+      "ayna": " · sağ-sol (ayna) belirsizliği — kabindeyse hastanın duruşunu, telefonla çekiyorsanız açıyı biraz değiştirin",
       "dokum": "Güven dökümü: poz %{{poz}} × derinlik {{derinlik}}{{maske}} × belirsizlik {{belirsizlik}}{{kalibrasyon}}",
       "kalibrasyonsuz": " · kalibrasyonsuz — tavan %{{tavan}}",
       "maskeDisi": " × maske-dışı ×0,6",
@@ -1430,10 +1440,10 @@
       "bobinNotu": "Bobinler çalışmıyor. Öneri hazır olunca onayınız istenir.",
       "kameraAcik": "Kamera açık",
       "kameraAciliyor": "Kamera açılıyor",
-      "konumBekliyor": "Kabin konumu, {{ozne}} görününce ölçülür",
-      "konumDogrulanamadi": "Kabin konumu doğrulanamadı",
-      "konumOlculdu": "Kabin konumu ölçüldü",
-      "konumOlculuyor": "Kabin konumu ölçülüyor",
+      "konumBekliyor": "Hedefin kabindeki yeri, {{ozne}} görününce ölçülür",
+      "konumDogrulanamadi": "Hedefin kabindeki yeri doğrulanamadı",
+      "konumOlculdu": "Hedefin kabindeki yeri ölçüldü",
+      "konumOlculuyor": "Hedefin kabindeki yeri ölçülüyor",
       "ozneAraniyor": "{{ozne}} aranıyor",
       "ozneDogrulanamadi": "{{ozne}} doğrulanamadı",
       "ozneGorunuyor": "{{ozne}} görünüyor",
@@ -1476,7 +1486,7 @@
     },
     "kalibrasyonYok": "Kabin kalibre edilmedi — konum ölçülemez. Kabin kalibrasyonu kartında «Kabini hazırla»ya basın (hazırlık sürüyorsa önce durdurun).",
     "kamera": {
-      "baslatIpucu": "Başlat → kamera açılır.",
+      "baslatIpucu": "AI Pro'yu başlatınca kamera açılır.",
       "baslik": "Kabin görüntüsü",
       "baslikTelefon": "Kamera görüntüsü",
       "cevirEtiketi": "Kamerayı çevir (ön/arka)",
@@ -1661,7 +1671,8 @@
       "surusKapali": "Sürüş kapalı",
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
       "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>.",
-      "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}"
+      "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}",
+      "yenidenHesapNotu": "Seans boyunca hedef kıpırdadıkça bobin güçleri ve fazları yeniden hesaplanır; onayladığınız doz aynı kalır."
     },
     "oneriKapali": {
       "goster": "Öneriyi göster",

@@ -141,12 +141,12 @@ it("KRİTİK C2-1.13: p1 ASKIDAYKEN 'Yeniden konumla' → p2; p1'in red formu a�
   expect(askidakiOneriler.length).toBe(2); // ARA: p2 de istendi (p1 hâlâ askıda)
   await act(async () => { askidakiOneriler[0].coz(null); });
   await s.bosalt(10);
-  expect(s.varMi("AI seans önerisi onay penceresi")).toBe(true); // ARA: p1 penceresi açık
+  expect(s.varMi("Yapay zekâ seans önerisi onay penceresi")).toBe(true); // ARA: p1 penceresi açık
   await s.tikla("Öneriyi reddet");
   await s.yaz("Red gerekçesi", "P1-GEREKCESI");
   await act(async () => { askidakiOneriler[1].coz(null); });
   await s.bosalt(10);
-  expect(s.varMi("AI seans önerisi onay penceresi")).toBe(true);
+  expect(s.varMi("Yapay zekâ seans önerisi onay penceresi")).toBe(true);
   expect(s.varMi("Red gerekçesi")).toBe(false);
   expect(s.varMi("Öneriyi onayla ve seansı başlat")).toBe(true);
 });

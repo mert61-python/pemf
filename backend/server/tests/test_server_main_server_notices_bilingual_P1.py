@@ -259,7 +259,7 @@ BILDIRIMLER = [
     (
         "yedek.hata.geriYuklemeOnay",
         {},
-        'Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM seans kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {"confirm":"REPLACE_ALL"} gönderin.',
+        'Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM seans kayıtlarını (seanslar, bobin çalışmaları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {"confirm":"REPLACE_ALL"} gönderin.',
     ),
     (
         "yedek.uyari.yedekteOlmayan",

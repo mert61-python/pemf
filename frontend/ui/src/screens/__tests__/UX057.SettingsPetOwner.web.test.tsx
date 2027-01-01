@@ -76,7 +76,7 @@ const CIHAZ = () => [
 it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Hesabım · Hayvanlarım (yanda Dil · Hakkında); HİÇBİR bölümde cihaz öğesi yok (ESP etkin)", async () => {
   mockYerel = false; // backend bu makinede DEĞİL (LAN tarayıcısı; telefon kolu SHP7 native'de)
   await ekran();
-  expect(liste()).toEqual(["Hesabım", "Hayvanlarım"]);
+  expect(liste()).toEqual(["Hesabım", "Hayvanlarım sayfasına git"]);
   expect(yanda()).toEqual(["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]);
   const m = await tumBolumlerMetni(s);
   expect(CIHAZ().filter((c) => m.includes(c))).toEqual([]);
@@ -88,7 +88,7 @@ it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Hesabım · H
 it("KRİTİK INC-E-35: cihaz ekranında Ev Sahibi'ne 'Telefonlar' — YALNIZ eşleştirme kodu + Eşleşmiş cihazlar; öteki bölümlerde cihaz öğesi yok", async () => {
   mockSaglikEk = { cloudRegistry: "secret_mismatch" }; // bulut rozeti üretir (veterinerde görünür — aşağıdaki KARŞIT)
   await ekran();
-  expect(liste()).toEqual(["Hesabım", "Hayvanlarım", "Telefonlar"]);
+  expect(liste()).toEqual(["Hesabım", "Telefonlar", "Hayvanlarım sayfasına git"]);
   const bolumMetni: Record<string, string> = {};
   const rozet: Record<string, boolean> = {};
   for (const id of ["ayar-bolum-hesap", "ayar-bolum-baglanti"]) { // dil ve hakkında ikisinde de yanda görünür → ikisinin metnine girer
@@ -175,6 +175,8 @@ it("KRİTİK INC-E-38 (3): Eşleşmiş cihazlar açıklaması profile göre — 
 
 it("KRİTİK UX-057: 'Hayvanlarım' satırı Hayvanlarım ekranına geçer (Ayarlar içinde boş bölüm açmaz)", async () => {
   await ekran();
+  // P3-16: başka sayfaya geçiş sekme değildir (sekme gibi durunca geri dönüş aranıyordu)
+  expect([...document.querySelectorAll('[role="tab"]')].map((e) => e.getAttribute("data-testid"))).not.toContain("ayar-bolum-hayvanlarim");
   const once = document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid");
   await s.testIdTikla("ayar-bolum-hayvanlarim");
   expect(mockGit).toHaveBeenCalledWith("patients");

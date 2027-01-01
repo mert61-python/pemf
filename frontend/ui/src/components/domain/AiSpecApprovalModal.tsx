@@ -170,11 +170,15 @@ export function AiSpecApprovalModal({
   const guvenSatiri = guven !== null && !dusukGuven ? (
     <DetailRow label={t("ai.pro.onay.guvenAdi")} value={t("ai.ortak.yuzde", { deger: Math.round(guven * 100) })} testID="ai-onay-guven" />
   ) : null;
+  /** Y860: döngü her ölçümde planı hedefin yeni yerine göre, AYNI dozla yeniden çözer (sunucu `_odak_predict`) → seansta görünen duty / faz buradakinden
+   *  farklıdır; hekim bunu hata sanmasın. Değerlerin yazdığı yerin hemen altında, bir kez. */
+  const yenidenHesapNotu = <Text style={s.note} testID="ai-onay-yeniden-hesap">{t("ai.pro.onay.yenidenHesapNotu")}</Text>;
   /** UX-085: kirliyken bobin değerleri SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */
   const bobinSatirlari = (
     <View style={kirli && s.stale} testID="ai-onay-tablo">
       <DetailRow label={t("ai.pro.onay.dutySatiri")} value={rows.map((r) => ondalikMetni(r.duty * 100, 1).replace(/[.,]0$/, "")).join(" · ")} testID="ai-onay-duty" />
       <DetailRow label={t("ai.pro.onay.fazSatiri")} value={rows.map((r) => ondalikMetni(r.phase, 0)).join(" · ")} testID="ai-onay-faz" />
+      {yenidenHesapNotu}
     </View>
   );
   const ayrintiDugmesi = arastirma ? (
@@ -188,6 +192,7 @@ export function AiSpecApprovalModal({
           })}
         </Text>
       )}
+      {ayrintiAcik ? null : yenidenHesapNotu}
       <View style={s.start}>
         <Button
           variant="link" icon={ayrintiAcik ? <ChevronDown /> : <ChevronRight />} expanded={ayrintiAcik} onPress={() => setAyrintiAcik((a) => !a)}

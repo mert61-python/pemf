@@ -1378,7 +1378,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
   it("Kedi Organ sonucu iki dilde (çoğul başlık / organ adları / teknik satır / yüzde); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", ORGAN);
-    expect(tr.getByRole("header", { name: "2 organ bulundu" })).toBeTruthy();
+    expect(tr.getByRole("header", { name: "2 organın olası yeri (güven düşük)" })).toBeTruthy();
     expect(rowLabels(tr, "organ-guvenleri")).toEqual(["Kalp %80", "Akciğer (sağ) %30"]); // en güvenilir ilk sırada
     // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı" katında — kapalı başlar
     expect(tr.queryByText("Teknik: poz epnp · PnP 1,2px")).toBeNull();
@@ -1399,7 +1399,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await enYap();
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", ORGAN);
-    expect(en.getByRole("header", { name: "2 organs found" })).toBeTruthy();
+    expect(en.getByRole("header", { name: "Possible places of 2 organs (low confidence)" })).toBeTruthy();
     expect(rowLabels(en, "organ-guvenleri")).toEqual(["Heart 80%", "Lung (right) 30%"]);
     fireEvent.press(en.getByText("Details — coordinates and technical info"));
     expect(en.getByText("Technical: pose epnp · PnP 1.2px")).toBeTruthy();

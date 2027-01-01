@@ -70,7 +70,7 @@ it("KRITIK UX-051: bilgisayarda paylaş → ileti Seans Geçmişi'ni ANMAZ; kayd
   await act(async () => {
     fireEvent.press(u.getByTestId("ai-klasoru-ac-7"));
   });
-  expect(mockApiPost).toHaveBeenCalledWith("/history/raporlar_klasoru/ac", {}, null);
+  expect(mockApiPost).toHaveBeenCalledWith("/history/raporlar_klasoru/ac", {}, null, expect.anything());
   await waitFor(() => expect(mockToast).toHaveBeenLastCalledWith("Raporlar klasörü açıldı: C:\\Kullanici\\PEMF Vet\\Raporlar", "success"));
 });
 
@@ -85,7 +85,7 @@ it("UX-051: klasör uzak makinedeyse yolu söyler, açılamazsa hata — sessiz 
   await act(async () => {
     fireEvent.press(u.getByTestId("ai-klasoru-ac-7"));
   });
-  expect(mockToast).toHaveBeenLastCalledWith("Raporlar klasörü açılamadı.", "error");
+  expect(mockToast).toHaveBeenLastCalledWith("Raporlar klasörü açılamadı: bilgisayardan yanıt gelmedi. Yeniden deneyin.", "error");
 });
 
 it("UX-051: sunucu yolu vermezse ileti yine çıkar (boş yol, çökme yok)", async () => {

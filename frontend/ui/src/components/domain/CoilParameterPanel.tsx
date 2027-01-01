@@ -16,6 +16,7 @@ import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useLock } from "@/hooks/useLock";
 import { screenJustChanged, withinTapGuard } from "@/hooks/useTapGuard";
+import { useUntouchedValues } from "@/hooks/useUntouchedValues";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
@@ -23,6 +24,7 @@ import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
+import { clockText } from "@/utils/clockText";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { measureText } from "@/utils/measureText";
 import type { CoilDeviceAck } from "@/types/domain";
@@ -51,6 +53,8 @@ interface Props {
   dutyCycle: number;
   /** Y69: kartın UYGULADIĞI duty (%, ACK `E=`); null/undefined = bildirilmedi ("-"), 0 = sürülmüyor. */
   dutyEtkin?: number | null;
+  /** Bobinin kendi süresinin bitmesine kalan sn (`CoilStatus.remainingSec`); yoksa kalan süre çizilmez. */
+  remainingSec?: number | null;
   magneticMt: number;
   currentA: number;
   defaultFreq?: number;
@@ -129,6 +133,7 @@ export function CoilParameterPanel({
   frequencyHz,
   dutyCycle,
   dutyEtkin,
+  remainingSec,
   magneticMt,
   currentA,
   defaultFreq = 50,
@@ -230,6 +235,11 @@ export function CoilParameterPanel({
     wasRunning.current = running;
   }, [running]);
 
+  // Satırın «Uygula»sı da bütün kutuları gönderir (T3-1): yazılmayan değer değişecekse sorulur.
+  const { confirm: confirmUntouched, applied } = useUntouchedValues(
+    () => ({ bulk: { freq, duty, phase, duration }, cards: {} }), [{ id: coilId, running, frequencyHz, dutyCycle, phase: fazDerece ?? undefined }], running,
+  );
+
   const sendCommand = useCallback(async (start: boolean): Promise<boolean> => {
     // Yalnız DURAN bobini başlatan basış; durdurma ve çalışan bobinde "Uygula" beklemez.
     if (start && !running && (screenJustChanged() || withinTapGuard(stoppedAt.current))) return false;
@@ -245,6 +255,10 @@ export function CoilParameterPanel({
         setError(`${neden} ${running ? t("kontrol.ekran.degisiklikUygulanmadi") : t("kontrol.panel.bobinBaslamadi")}`);
         setExpanded(true); // telefonda düzeltilecek kutu kapalı satırda kalmasın
         return false;
+      }
+      if (running) {
+        const c = clampTherapyParams({ freq: okunan.freq!, duty: okunan.duty!, phase: okunan.phase!, duration: sureDk! }).values;
+        if (!(await confirmUntouched([{ coilId, frequency: c.freq, duty: c.duty, phase: c.phase, durationMinutes: c.duration }]))) return false;
       }
     }
     if (start) {
@@ -317,6 +331,7 @@ export function CoilParameterPanel({
       // korumasızlıktan tehlikeli; o zamanki en ağır yüzey A-47 ile kaldırılan 48 °C otomatik
       // durdurmasıydı). Kilit: __tests__/coilStopAsk.test.tsx.
       const ok = !!res && res.status === "success";
+      if (ok && start) applied();
       // Süren bobine gelen yeni değer yazıyı açmaz: sürüşü başka ekran, hastası seçiliyken başlatmış olabilir (sunucu o kayda yazar).
       if (ok) setUnrecorded((vardi) => start && f !== 0 && !record?.fields && (vardi || !running));
       // ESP bobini: broker aldı (PUBACK) ≠ cihaz uyguladı. Yanıttaki command_id ile `coil_ack` eşlenir;
@@ -343,7 +358,7 @@ export function CoilParameterPanel({
       }
       setLoading(false);
     }
-  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, record, t]);
+  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, record, t, confirmUntouched, applied]);
 
   /** Bu alan GERÇEKTEN ölçülüyor mu? (bkz. readings bloğundaki gerekçe) */
   const olcum = useCallback(
@@ -426,6 +441,7 @@ export function CoilParameterPanel({
      bildirdiğidir, giriş kutusu değil. */
   const okumalar = running ? (
     <View style={s.readings}>
+      {connected && typeof remainingSec === "number" ? <TimeLeft seconds={remainingSec} /> : null}
       <Reading label="Hz" value={frequencyHz > 0 ? measureText(frequencyHz) : "-"} />
       <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? yuzde(dutyCycle) : "-"} />
       <Reading label={t("kontrol.panel.uygYuzde")} value={yuzde(dutyEtkin, 1)} />
@@ -585,6 +601,20 @@ function Message({ text, testID, live = "assertive" }: { text: string; testID?: 
       <Text style={s.messageText} testID={testID} accessibilityRole="alert" accessibilityLiveRegion={live}>{text}</Text>
     </View>
   );
+}
+
+/** Kalan süre sunucudan saniye olarak gelir (saat değil: telefonun saati kayık olabilir); iki yayın arasında burada sayılır. Süreyi kart ve sunucu uygular. */
+function TimeLeft({ seconds }: { seconds: number }): ReactNode {
+  const { t } = useTranslation();
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    const end = Date.now() + seconds * 1000;
+    const tick = () => setLeft(Math.ceil((end - Date.now()) / 1000));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [seconds]);
+  return <Reading label={t("kontrol.panel.kalan")} value={clockText(left)} />;
 }
 
 function Reading({ label, value }: { label: string; value: string }): ReactNode {

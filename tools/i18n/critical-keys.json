@@ -522,6 +522,34 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanBaslik",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "kullanıcının yazmadığı değer değişecek — onay başlığı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanSatir",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "hangi bobinde hangi değer neye dönüyor"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanSure",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "kalan süre neye dönüyor"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.dokunulmayanGovde",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/hooks/useUntouchedValues.ts",
+   "aciklama": "yazılmayan değerin onay gövdesi"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.kartTazelenemedi",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
@@ -529,10 +557,24 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.kartTazelenemediArastirma",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "araştırma profili (Y861): uygulandı — seans özeti güncellenemedi (başlık)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.kartTazelenemediGovde",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
    "aciklama": "bobinler yeni frekansa geçti ama kart güncellenemedi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.kartTazelenemediGovdeArastirma",
+   "tur": "bobin",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "araştırma profili (Y861): bobinler yeni frekansa geçti ama kart güncellenemedi"
   },
   {
    "yuzey": "arayuz",
@@ -561,6 +603,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
    "aciklama": "AKTİF SEANS kartın dışında başlatıldı (başka istemci / AI Pro) — bobin enerjili, ACİL DURDUR yönlendirmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.seansKartDisindaArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "araştırma profili (Y861): AKTİF SEANS kartın dışında başlatıldı (başka istemci / AI Pro) — bobin enerjili, ACİL DURDUR yönlendirmesi"
   },
   {
    "yuzey": "arayuz",
@@ -4096,6 +4145,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
    "aciklama": "hedef önerisiz seçildi — alanlar önceki hedefin dozu, yazılana dek başlatılamaz (DA-04)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriElleBekliyorArastirma",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "araştırma profili (Y861): hedef önerisiz seçildi — alanlar önceki hedefin dozu, yazılana dek başlatılamaz (DA-04)"
   },
   {
    "yuzey": "arayuz",

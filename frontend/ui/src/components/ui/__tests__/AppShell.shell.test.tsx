@@ -161,9 +161,13 @@ describe("HASTA GÜVENLİĞİ — klavye açıkken ACİL DURDUR", () => {
     const u = setup();
     const area = u.UNSAFE_getAllByType(ScrollView).find((n) => n.props.keyboardShouldPersistTaps === "handled" && n.props.onMomentumScrollEnd)!;
     const visible = jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+    const focused = jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue(null as never);
     act(() => { area.props.onFocus(); });
-    expect(visible).toHaveBeenCalled();
+    expect(focused).not.toHaveBeenCalled(); // alan daralmadan ölçülmez
+    act(() => { area.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 280 } } }); });
+    expect(focused).toHaveBeenCalledTimes(1);
     visible.mockRestore();
+    focused.mockRestore();
   });
 
   it("KRİTİK (GE-7): pencere açıkken klavye haberi arkadaki sayfayı kaydırmaz; pencere kapanınca yeniden kaydırır", () => {

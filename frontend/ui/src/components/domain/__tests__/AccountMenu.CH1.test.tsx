@@ -136,7 +136,7 @@ it("metin hesap (e-posta) ile hekimi (PIN) AYIRIR; pencere açıkken ACİL DURDU
   const { u } = ciz();
   const aciklama = u.getByTestId("hesap-menusu-aciklama").props.children as string;
   expect(aciklama).toContain("Hesap = giriş yaptığınız e-posta");
-  expect(aciklama).toContain("Hekim Değiştir (bu cihaz)");
+  expect(aciklama).toContain("üst çubuktaki kişi simgeli düğmeye dokunun (PIN sorulur)");
   expect(u.getByText("ACIL-DURDUR")).toBeTruthy();
 });
 
@@ -179,11 +179,18 @@ describe("BG45 — açıklama profile göre", () => {
 
   it("araştırmacı: kendi düğmesinin adı söylenir", () => {
     const m = aciklama("researcher");
-    expect(m).toContain('araştırmacılar arasında geçmek için "Araştırmacı Değiştir (bu cihaz)"');
+    expect(m).toContain("araştırmacılar arasında geçmek için üst çubuktaki kişi simgeli düğmeye");
     expect(m).not.toMatch(/hekim/i);
   });
 
   it.each([["veterinarian" as const], [null], [undefined]])("klinik / profil henüz bilinmiyor (%s): hekim adıyla", (kip) => {
-    expect(aciklama(kip)).toContain('hekimler arasında geçmek için "Hekim Değiştir (bu cihaz)"');
+    expect(aciklama(kip)).toContain("hekimler arasında geçmek için üst çubuktaki kişi simgeli düğmeye");
   });
+
+  it.each([["researcher" as const, 'araştırmacılar arasında geçmek için profil menüsündeki "Araştırmacı Değiştir (bu cihaz)" satırına'],
+    ["veterinarian" as const, 'hekimler arasında geçmek için profil menüsündeki "Hekim Değiştir (bu cihaz)" satırına']])(
+    "P3-9: telefonda tek kullanıcılı kurulum → düğme profil menüsünün satırıdır, adıyla söylenir (%s)", (kip, soz) => {
+      mockOp = { multiUser: false, active: null, lock: jest.fn() };
+      expect(aciklama(kip)).toContain(soz);
+    });
 });

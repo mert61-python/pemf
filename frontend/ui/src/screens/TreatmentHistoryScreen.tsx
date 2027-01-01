@@ -368,7 +368,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
    * "Benim Seanslarım" olduğu için düğme aslında EKRANDA GÖRÜNEN alt kümeyi indiriyor —
    * sabit "Tümünü" yazısı o hâlde YALAN olurdu.
    *
-   * SHP-10 (Y550): "Görünenleri" sözcüğü kalktı — menü satırı KAÇ seansın ineceğini yazar ("Excel olarak indir · 27 seans");
+   * SHP-10 (Y550): "Görünenleri" sözcüğü kalktı — menü satırı KAÇ seansın ineceğini yazar ("Excel için indir (.csv) · 27 seans");
    * sunucu-tarafı tam döküm (Tüm klinik + aramasız) "· tüm seanslar" der (sayısı yüklü listeden bilinemez — uydurulmaz).
    *
    * ⚠️ KURAL `downloadCsv` İÇİNDEKİYLE BİREBİR AYNI KAYNAKTAN (`kapsamDaraltilmis`): ayrışırsa etiket bir şey der,

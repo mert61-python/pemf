@@ -18,6 +18,7 @@ import { Keyboard, ScrollView, StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 
 import { DevicePairingGuide, YEDEK_KAYDIRMA_MS } from "@/components/domain/DevicePairingGuide";
+import { cihazaBaglan } from "@/services/pairing";
 
 type Dinleyici = (e?: object) => void;
 let dinleyiciler: Record<string, Dinleyici[]> = {};
@@ -98,6 +99,24 @@ it("SHP-5: yerleşim DEĞİŞMEZSE (dolgu gerekmedi) yedek zamanlayıcı kaydır
     fireEvent(u.getByTestId("eslesme-rehberi-kaydirici"), "layout", { nativeEvent: { layout: { height: 300 } } });
     act(() => jest.advanceTimersByTime(YEDEK_KAYDIRMA_MS));
     expect(yeni.scrollToEnd).not.toHaveBeenCalled();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("KRİTİK (B1): kodun neden kabul edilmediği yazarken belirince gövde sona kayar (satır klavyenin altında kalmaz)", async () => {
+  jest.useFakeTimers();
+  try {
+    (cihazaBaglan as jest.Mock).mockResolvedValueOnce({ durum: "kod_gecersiz" });
+    const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
+    await act(async () => {});
+    const scroller = u.UNSAFE_getByType(ScrollView).instance as { scrollToEnd: jest.Mock };
+    fireEvent.changeText(u.getByTestId("eslesme-rehberi-kod"), "YANLIS");
+    scroller.scrollToEnd.mockClear();
+    await act(async () => void fireEvent(u.getByTestId("eslesme-rehberi-kod"), "submitEditing"));
+    expect([u.queryAllByTestId("eslesme-rehberi-hata").length, scroller.scrollToEnd.mock.calls.length]).toEqual([1, 0]); // satır henüz yerleşmedi
+    act(() => jest.advanceTimersByTime(100));
+    expect(scroller.scrollToEnd.mock.calls).toEqual([[{ animated: true }]]);
   } finally {
     jest.useRealTimers();
   }

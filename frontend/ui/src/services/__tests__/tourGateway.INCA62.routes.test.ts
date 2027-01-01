@@ -52,9 +52,9 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /auth/eslesmis-cihazlar/<encodeURIComponent(c.kimlik)>/kaldir": "RET", "POST /auth/eslestirme-kodu/yenile": "RET",
   "POST /patients/<id>/delete": "RET", "POST /patients/delete_all": "RET", "POST /patients/delete_bulk": "RET",
   "POST /history/delete": "RET", "POST /history/update_notes": "RET", // yalnız ÖRNEK kayıtta SAHTE (`tourCard.INCA57.history`)
-  "POST /history/delete_bulk": "RET", "POST /history/raporlar_klasoru/ac": "RET",
+  "POST /history/delete_bulk": "RET",
   "POST /history/csv_kaydet": "RET", // tanıtımda çağrılmaz da (`resultExport.csvIndir` tarayıcı yolunu kullanır)
-  "POST <uc> @TreatmentHistoryScreen.tsx": "RET",
+  "POST <uc> @reportFolder.ts": "RET", // klasör açma uçları (`/history/raporlar_klasoru/ac`, `/history/pemf_vet_klasoru/ac`): tek yardımcıdan gider
   "POST /history/<seansId>/sensor_konumu": "RET", "DELETE /history/<seansId>/sensor_konumu/<kayitId>": "RET", "POST /session/sensor_konumu": "RET",
   "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/delete_bulk": "RET", "POST /ai/log/review": "RET",
   "POST /ai/disease": "RET", "POST /ai/disease/kidney": "RET", "POST /ai/vision/scratch/isit": "RET",

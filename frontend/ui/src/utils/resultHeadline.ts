@@ -64,11 +64,15 @@ export function petriOzeti(r: ArastirmaSonucu) {
   const dogrulanmamis = !!r.pemf_kapisi?.varsayimlar?.some((v) => v?.kod === "kanser_esikleri");
   // BG55: sonucu bilinen kontrol kuyucuğu yanlış sınıflandıysa kanser / sağlıklı sayıları bu plakada anlamsız → sayı başlıkta yazmaz.
   const kontrolYanlis = !!r.pemf_kapisi?.nedenler?.some((n) => n === "control_cancer_missed" || n === "control_healthy_flagged");
+  // Göz P3-2 / GA-4: ızgara görüntüden doğrulanamadıysa ya da plaka kadrajdan taşıyorsa kuyular yanlış yerden okunmuş, bir kısmı hiç
+  // görülmemiş olabilir: «kanser bulgusu yok» denmez.
+  const izgaraSupheli = !kontrolYanlis && !!r.pemf_kapisi?.nedenler?.some((n) => n === "few_candidates" || n === "ecc_failed" || n === "plate_cropped");
   const sayilar = { count, nc, n_healthy };
   const baslik = kontrolYanlis ? i18n.t("ai.petri.sonuc.baslikKontrolYanlis", { count })
+    : izgaraSupheli ? i18n.t("ai.petri.sonuc.baslikIzgara", { count })
     : nc > 0 ? (dogrulanmamis ? i18n.t("ai.petri.sonuc.baslikDogrulanmamis", sayilar) : i18n.t("ai.petri.sonuc.baslik", sayilar))
       : dogrulanmamis ? i18n.t("ai.petri.sonuc.baslikKanserYokDogrulanmamis", sayilar) : i18n.t("ai.petri.sonuc.hepsiSaglikli", sayilar);
-  return { ...sayilar, kontrolYanlis, baslik };
+  return { ...sayilar, kontrolYanlis, izgaraSupheli, baslik };
 }
 
 /** Kabin karesinde fantom kalınlığı girilmemiş: fantomun dışındaki yerler de odak sayılabilir → tespit için kesin konuşulmaz (sahip kararı Y789).

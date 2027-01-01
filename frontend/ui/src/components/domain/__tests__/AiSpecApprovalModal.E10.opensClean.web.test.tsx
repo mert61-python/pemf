@@ -138,7 +138,7 @@ it("KRİTİK E10: p1 gerekçeyle reddedildikten sonra gelen p2 TEMİZ açılır 
   expect(redler()).toEqual([{ proposal_id: "p1", operator_email: "dr.a@klinik.com", reason: "G1 lokalizasyon hatali" }]);
   await oneriyiAl();
   expect(durum.oneriNo).toBe(2); // ARA: p2 geldi, pencere yeniden açıldı
-  expect(s.varMi("AI seans önerisi onay penceresi")).toBe(true);
+  expect(s.varMi("Yapay zekâ seans önerisi onay penceresi")).toBe(true);
   expect(s.varMi("Öneriyi onayla ve seansı başlat")).toBe(true);
   expect(s.varMi("Red gerekçesi")).toBe(false);
   expect(s.varMi("Reddi onayla")).toBe(false);

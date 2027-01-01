@@ -15,7 +15,7 @@ const activity = read("android/app/src/main/java/com/pemf/vet/MainActivity.kt");
 const deviceInfo = read("node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt");
 
 it("KRİTİK: yapılandırma değişince React Native'in kendi yazı boyu denetimi o an istenir", () => {
-  expect(activity).toMatch(/override fun onConfigurationChanged\(newConfig: Configuration\) \{\n {4}super\.onConfigurationChanged\(newConfig\)\n {4}\(reactHost\?\.currentReactContext\?\.getNativeModule\("DeviceInfo"\) as\? LifecycleEventListener\)\?\.onHostResume\(\)\n {2}\}/);
+  expect(activity).toMatch(/override fun onConfigurationChanged\(newConfig: Configuration\) \{\n {4}super\.onConfigurationChanged\(newConfig\)\n {4}\(reactHost\?\.currentReactContext\?\.getNativeModule\("DeviceInfo"\) as\? LifecycleEventListener\)\?\.onHostResume\(\)\n/);
 });
 
 it("KRİTİK: o denetim yalnız oran değiştiyse yeni ölçüleri JavaScript'e yollar", () => {
