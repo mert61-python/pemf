@@ -80,7 +80,7 @@ export function onWindowContent(target: unknown): boolean {
   try {
     const up = hosts(fiberOf(target));
     const modal = up.findIndex(isWindow);
-    if (modal < 0) throw new Error("pencerenin yerel öğesi bulunamadı (adı değişmiş olabilir)");
+    if (modal < 0) throw new Error("ModalHostView");
     return up.slice(0, modal).some((u) => !seeThrough(StyleSheet.flatten(u.memoizedProps?.style)?.backgroundColor));
   } catch (e) {
     console.warn("[secondFingerStop] penceredeki öğe okunamadı; arkada görünen ACİL DURDUR'a ikinci basış gerekir:", e);
