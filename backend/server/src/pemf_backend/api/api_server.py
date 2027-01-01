@@ -280,11 +280,16 @@ def update_live_session_state(*args, e_baglam_nesli: int | None = None, **kwargs
             kwargs.setdefault(alan, str(_active_session.get(kayit) or "").strip() or None)
     yazildi = live_state.update_live_session_state(*args, **kwargs)
     if not _aktif:
-        try:  # «Seans başladı · bitiş 12:52» durdurulan seanstan sonra da duruyordu, seans sürüyor sanılıyordu
-            live_state.satirlari_kapat("seans", _biten_seans_satiri)
-        except Exception:
-            logging.exception("biten seansın satırı kapatılamadı (durdurma etkilenmez)")
+        _seans_satirini_kapat()
     return yazildi
+
+
+def _seans_satirini_kapat() -> None:
+    """«Seans başladı · bitiş 12:52» durdurulan seanstan sonra da duruyordu, seans sürüyor sanılıyordu. Durdurmayı etkilemez."""
+    try:
+        live_state.satirlari_kapat("seans", _biten_seans_satiri)
+    except Exception:
+        logging.exception("biten seansın satırı kapatılamadı (durdurma etkilenmez)")
 
 
 def _biten_seans_satiri(dil: str, satir: dict) -> str:
@@ -5634,6 +5639,10 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 "info",
                 {"cozum": "seans", "yalniz_zil": True},
             )
+            # Seans bu arada durdurulduysa onun kapatacağı satır henüz yoktu. Durdurma önce canlı durumu yazar, sonra satırları kapatır:
+            # burada etkin görünüyorsa satırı o kapatır.
+            if not live_state._live_state["activeTreatment"]["isActive"]:
+                _seans_satirini_kapat()
         else:
             _bildir(lambda d: ceviri.t("bildirim.alanKaydiAcilamadi", dil=d), "warning")
     except Exception:
