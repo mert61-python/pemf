@@ -35,7 +35,8 @@ export const ikizKesifOnbellegi = new Map<string, boolean>();
 /** Y812: Studio'ya bobin durumu dışında yalnız ölçülen akımlar gider; kamera, arşiv, hedef ve konum hastaya aittir. */
 const STUDIO_CAPABILITIES = ["sensor"] as const;
 
-export function DemaSimulatorScreen() {
+/** `account`: oturumdaki hesabın anahtarı; Studio'nun son projeleri hesap başına saklanır. Hesap değişince ekran yeniden kurulur (`PemfApp`). */
+export function DemaSimulatorScreen({ account = "" }: { account?: string }) {
   const s = useDesignStyles(createStyles);
   const { t } = useTranslation();
   const [key, setKey] = useState(0); // WebView'ı yeniden yüklemek için
@@ -159,7 +160,7 @@ export function DemaSimulatorScreen() {
   const studioIstegi = useStudioBridge({
     onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START), onShow: setPart,
     onPlace: (inner) => setInnerPage(inner ? cerceveAnahtari : null),
-  });
+  }, account);
   useBackTarget(gonder !== null && innerPage === cerceveAnahtari, () => gonder?.(STUDIO_BACK));
   useEffect(() => {
     const port = kanal?.port;
