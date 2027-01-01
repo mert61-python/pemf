@@ -722,7 +722,7 @@
       "gecersiz": "Invalid camera number: {{indeks}}. Scan for cameras and choose one from the list.",
       "kareAlinamadi": "Could not capture an image from the cabin camera (camera {{indeks}}). Check its cable and try again, or rescan the cameras in the \"Cabin camera\" section.",
       "kareMesgul": "AI Pro is using the camera right now. Stop the preparation or session, then capture again.",
-      "kimlikBulunamadi": "The selected cabin camera ({{ad}}, {{vidpid}}) is not connected — the camera was not opened. Plug it in, or scan the cameras in the \"Cabin camera\" section and select it again.",
+      "kimlikBulunamadi": "The selected cabin camera ({{ad}}) is not connected — the camera was not opened. Plug it in, or scan the cameras in the \"Cabin camera\" section and select it again.",
       "taramaCanliAcik": "Cameras cannot be scanned while the live camera is on. Stop the live camera, then scan again.",
       "taramaMesgul": "AI Pro is using the camera right now. Stop the preparation or session, then scan for cameras again.",
       "yazilamadi": "The camera selection could not be saved ({{neden}}). Check that the data folder is writable."

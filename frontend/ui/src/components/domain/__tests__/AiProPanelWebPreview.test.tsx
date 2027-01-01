@@ -69,7 +69,7 @@ async function poll(u: ReturnType<typeof render>, n = 2) {
 it("KRİTİK: hazırlıkta kamera kutusu 'AI Pro durdu.' DEMEZ (durdu ≠ aranıyor çelişkisi)", async () => {
   const u = await baslat();
   expect(u.queryByText("AI Pro durdu.")).toBeNull();
-  expect(u.getByText(/Sunucu kamerası açılıyor/)).toBeTruthy();
+  expect(u.getByText(/Kabin kamerası açılıyor/)).toBeTruthy();
   expect(u.getByText(/Hazırlanıyor/)).toBeTruthy();
 });
 
@@ -86,7 +86,7 @@ it("KRİTİK: WS önizleme karesi (preview) gelince kutu GÖRÜNTÜ gösterir", 
   mockVision = { imageBase64: "AAAA", preview: true, detected: false, catDetected: false };
   await poll(u);
   expect(u.queryByText("AI Pro durdu.")).toBeNull();
-  expect(u.queryByText(/Sunucu kamerası açılıyor/)).toBeNull();
+  expect(u.queryByText(/Kabin kamerası açılıyor/)).toBeNull();
 });
 
 it("KRİTİK: sunucu kamerası AÇILAMAZSA (status hazirlikHata) hazırlık biter + NEDEN görünür + uyarı", async () => {
@@ -97,7 +97,7 @@ it("KRİTİK: sunucu kamerası AÇILAMAZSA (status hazirlikHata) hazırlık bite
   expect(u.queryByText(/Hazırlanıyor/)).toBeNull();               // düğme takılı değil
   expect(u.getByText(/AI Pro Başlat/)).toBeTruthy();
   expect(u.getByText(/Sunucu kamerası açılamadı/)).toBeTruthy();  // kamera kutusunda neden
-  expect(platformAlert).toHaveBeenCalledWith("Sunucu kamerası başlatılamadı", expect.stringMatching(/kamera/));
+  expect(platformAlert).toHaveBeenCalledWith("Kabin kamerası açılamadı", expect.stringMatching(/kamera/));
 });
 
 // 2.4.5 İNC A-1: eskiden burada hazırlık 120 sn sürüyormuş gibi kalıyordu. propose→durdur arası yoklamanın onu kesmediği `S245.lateReplies.web`de.

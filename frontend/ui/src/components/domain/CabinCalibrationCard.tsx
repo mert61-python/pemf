@@ -97,6 +97,8 @@ interface Durum {
   sahneDenetimi?: boolean;
   eski?: boolean;
   eskiTarih?: string | null;
+  /** Seçili kabin kamerası şu an takılı mı (null = bilinmiyor; 2.4.5 öncesi sunucu göndermez). */
+  kameraBagli?: boolean | null;
   tabanYukseltmesiCm?: number;
   fantom?: { kalinlikCm: number | null; tumorDerinligiCm: number | null; boyCm: (number | null)[] | null };
 }
@@ -541,8 +543,12 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const konumYokMetni = durum && !durum.hata && (isr?.gorunen ?? 0) > 0
     ? t("ai.kalibrasyon.isaret.konumHesaplanmadi")
     : (durum?.hataMetni ?? t("ai.kalibrasyon.durumYok"));
+  // İşaret özeti SON denetimindir: kamera sonradan çıkarıldıysa «görünüyor · konum hazır» yazmak yanlış güven verirdi.
+  const kameraYok = durum?.kameraBagli === false;
   const isaretMetni = !durum
     ? null
+    : isaretSayili && kameraYok
+      ? t("ai.kalibrasyon.isaret.durumKameraYok", { n: isr?.gorunen, toplam: isr?.toplam, tarih: tarihSaatMetni(isr?.zaman) })
     : isaretSayili && sonGecersiz
       ? t("ai.kalibrasyon.isaret.durumSonGecerli", { n: isr?.gorunen, toplam: isr?.toplam, neden: isr?.eylem ?? "" })
     : isaretSayili && durum.gecerli // konum hazır = SUNUCU durumu geçerli (son iyi poz kayıtlı) ve son denetim geçersiz değil
@@ -655,7 +661,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   ) : isaretMetni && (isaretSayili || durum?.gecerli) ? (
     // INC-B-24 (b) (Y660): kabin KURULMAMIŞKEN (geçerli değil + işaret sayımı yok) "henüz denetlenmedi — 'İşaretleri denetle'ye basın" satırı
     // ÇİZİLMEZ: o düğme günlük kartta yok (sihirbazın 2. adımında — orada satır AYNEN); tek yönerge kurulum satırı + "Kabini hazırla".
-    <Text style={[s.headStatus, durum?.gecerli ? (sonGecersiz ? s.warn : s.good) : s.bad]} testID="kabin-kalibrasyonu-isaret-durum">
+    <Text style={[s.headStatus, durum?.gecerli ? (sonGecersiz || kameraYok ? s.warn : s.good) : s.bad]} testID="kabin-kalibrasyonu-isaret-durum">
       {isaretMetni}
     </Text>
   ) : null;
@@ -838,6 +844,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       anahtar: "kamera",
       baslik: t("ai.kalibrasyon.kurulum.kamera.baslik"),
       aciklama: t("ai.kalibrasyon.kurulum.kamera.aciklama"),
+      eksik: kameraYok,
       // Y190: kamera seçimi AI Pro'da (Ayarlar'da değil) — kart bu makinede (kabin kamerası backend'in makinesinde)
       govde: kabinKamerasiKullanilir() ? (
         <CabinCameraCard />
@@ -849,7 +856,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
       anahtar: "isaret",
       baslik: t("ai.kalibrasyon.kurulum.isaret.baslik"),
       aciklama: t("ai.kalibrasyon.kurulum.isaret.aciklama"),
-      durum: isaretMetni ? { metin: isaretMetni, iyi: !!durum?.gecerli && isr?.gecerli === true } : null,
+      durum: isaretMetni ? { metin: isaretMetni, iyi: !!durum?.gecerli && isr?.gecerli === true && !kameraYok } : null,
       govde: (
         <View
           style={s.group}

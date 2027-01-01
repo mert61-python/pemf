@@ -16,7 +16,7 @@
     "tumBobinlerEtiketi": "Emergency stop all coils"
   },
   "mandal": {
-    "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}}",
+    "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}} The lock only blocks new starts; EMERGENCY STOP keeps working.",
     "baslik": "EMERGENCY STOP LOCKED — new starts are disabled",
     "dosyaOkunamadi": "lock file could not be read",
     "eylem": {
@@ -41,6 +41,8 @@
     "sifirlaBaslik": "Unlock the emergency stop?",
     "sifirlaEtiketi": "Unlock the emergency stop",
     "sifirlaGovde": "Unlocking does NOT start the coils. Check that the coils have stopped and that the patient is safe; to continue the session, press Start separately.",
+    "sifirlaGovdeArastirma": "Unlocking does NOT start the coils. Check that the coils have stopped and that the sample is safe; to continue the session, press Start separately.",
+    "sifirlaGovdeSahip": "Unlocking does NOT start the coils. Check that the coils have stopped and that your animal is safe. Your veterinarian starts the session again.",
     "sifirlaIpucu": "Removes the lock; does not start the coils",
     "sifirlamaBaslatmaz": "Unlocking does not start the coils.",
     "sifirlanamadi": "The lock could not be released",

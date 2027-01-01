@@ -16,7 +16,7 @@
  *   4. Seçim oturum boyunca korunur (AppNavContext) → her modülde yeniden sorulmaz.
  */
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Check, ChevronDown, ChevronUp, PawPrint, Plus, RefreshCw, Search } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -24,10 +24,12 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { ListDivider } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
+import { STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { PatientPickerProvider } from "@/components/domain/PatientPickerOutlet";
 import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
 import { useAppNav } from "@/context/AppNavContext";
+import { useScrollTo } from "@/context/ScrollToContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
@@ -64,6 +66,23 @@ async function readAllPatients(): Promise<Hasta[] | null> {
   return Array.isArray(r?.data) ? r.data : null;
 }
 
+/** Listenin başı: arama kutusu ve ilk satırlar. Bu kadarı görünüyorsa sayfa yerinde kalır. */
+const LIST_HEAD = 240;
+/** Tarayıcıda ACİL DURDUR kaydırılan sayfanın tepesinde yapışık durur: liste onun altına denk gelmesin. Android'de düğme sayfanın dışındadır. */
+const STICKY_STOP = Platform.OS === "web" ? STOP_BAR_MIN_HEIGHT : 0;
+
+/** Seans'ta liste ACİL DURDUR'un altında açılır (tasarım s. 21); seans sürerken ekranın altında kalıp görülmüyordu. Başı görünmüyorsa sayfa ona
+ *  gider: açılınca ve kayıtlar gelince (kutu o an büyür). */
+function useShowList(active: boolean, loaded: boolean) {
+  const box = useRef<View>(null);
+  const scrollTo = useScrollTo();
+  useEffect(() => {
+    if (!active) return;
+    scrollTo({ measureInWindow: (cb) => box.current?.measureInWindow((x, y, w, h) => cb(x, y - STICKY_STOP, w, Math.min(h, LIST_HEAD) + STICKY_STOP)) }, { ifHidden: true });
+  }, [active, loaded, scrollTo]);
+  return box;
+}
+
 /** Profile göre terimler — ev sahibi "hasta" demez, "evcil hayvanım" der. */
 // ⚠️ SÖZLÜK TAŞINDI (Faz 3): metinler `@/utils/profileTerms` içinde. AI Pro paneli de aynı
 // terimlere ihtiyaç duyuyor; iki kopya, iki metnin sessizce ayrışması demekti. Metinler AYNEN.
@@ -88,7 +107,7 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
   return petOwner ? t("kabuk.menu.hayvanlarim") : researcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar");
 }
 
-export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
+export function OrnekSecici({ onKapat, inContent = false }: { onKapat: () => void; /** Liste açan satırın yanında değil, içeriğin içinde çizilir. */ inContent?: boolean }) {
   const { t } = useTranslation();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
@@ -113,6 +132,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const [rest, setRest] = useState<"loading" | "failed" | "done">("loading");
   const [attempt, setAttempt] = useState(0);
   const [ara, setAra] = useState("");
+  const box = useShowList(inContent, liste !== null);
   const { wsConnected } = useLiveData();
   const complete = useRef(false);
   const selectedId = useRef(selectedPatient?.id);
@@ -175,15 +195,16 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
         <View style={s.rowText}>
           <Text style={s.rowName}>{h.name}</Text>
           {tur ? <Text style={s.quiet}>{tur}</Text> : null}
+          {sahip && d.phone ? <Text style={s.quiet}>{sahip}</Text> : null}
         </View>
-        {sahip ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
+        {sahip && !d.phone ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
         {selected ? <Check color={colors.accent} size={d.control.icon} /> : null}
       </Pressable>
     );
   };
 
   return (
-    <View style={s.picker}>
+    <View ref={box} style={s.picker}>
       <View style={s.pickerHead}>
         <View style={s.fill}>
           {kapsamli.length > 0 ? (
@@ -294,7 +315,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
   useEffect(() => { if (pickerElsewhere || otherListOpen) setAcik(false); }, [pickerElsewhere, otherListOpen]);
-  const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
+  const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} inContent={pickerInContent && (!!selectedPatient?.name || !seansSuruyor)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
   const cardTaps = useTapGuard();
@@ -363,8 +384,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
 
   const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
   const ayrinti = d.phone ? speciesLabel(t, selectedPatient.species) : animalDetails(t, selectedPatient);
-  // Büyük yazıda sahip adın altına iner; yanında durursa ikisi de ortadan bölünür.
-  const owner = sahip ? <Text style={[s.quiet, !large && s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null;
+  // Telefonda ve büyük yazıda sahip / grup adın altına iner; yanında durursa ikisi de ortadan bölünür (göz R2-30).
+  const below = large || d.phone;
+  const owner = sahip ? <Text style={[s.quiet, !below && s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null;
   // ── Seçili hasta var → üstte tek satır + içerik ─────────────────────────────
   return (
     <>
@@ -375,9 +397,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
           <Text style={[s.quiet, s.fill]}>
             <Text style={s.selectedName}>{selectedPatient.name}</Text>
             {ayrinti ? ` · ${ayrinti}` : null}
-            {large && owner ? <>{"\n"}{owner}</> : null}
+            {below && owner ? <>{"\n"}{owner}</> : null}
           </Text>
-          {large ? null : owner}
+          {below ? null : owner}
           {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
         </Pressable>
         {pickerInContent ? null : secici}

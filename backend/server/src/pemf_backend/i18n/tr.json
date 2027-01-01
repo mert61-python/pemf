@@ -722,7 +722,7 @@
       "gecersiz": "Geçersiz kamera numarası: {{indeks}}. Kameraları tarayıp listeden seçin.",
       "kareAlinamadi": "Kabin kamerasından görüntü alınamadı (kamera {{indeks}}). Kablosunu denetleyip yeniden deneyin ya da \"Kabin kamerası\" bölümünden kameraları yeniden tarayın.",
       "kareMesgul": "AI Pro kamerayı şu anda kullanıyor. Hazırlığı ya da seansı durdurup yeniden çekin.",
-      "kimlikBulunamadi": "Seçili kabin kamerası ({{ad}}, {{vidpid}}) bağlı değil — kamera açılmadı. Kamerayı takın ya da \"Kabin kamerası\" bölümünden kameraları tarayıp yeniden seçin.",
+      "kimlikBulunamadi": "Seçili kabin kamerası ({{ad}}) bağlı değil — kamera açılmadı. Kamerayı takın ya da \"Kabin kamerası\" bölümünden kameraları tarayıp yeniden seçin.",
       "taramaCanliAcik": "Canlı kamera açıkken kameralar taranamaz. Canlı kamerayı durdurup yeniden tarayın.",
       "taramaMesgul": "AI Pro kamerayı şu anda kullanıyor. Hazırlığı ya da seansı durdurup kameraları yeniden tarayın.",
       "yazilamadi": "Kamera seçimi kaydedilemedi ({{neden}}). Veri klasörünün yazılabilir olduğunu kontrol edin."

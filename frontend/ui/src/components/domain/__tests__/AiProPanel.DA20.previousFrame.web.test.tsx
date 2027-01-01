@@ -109,7 +109,7 @@ it("KRİTİK DA-20 (sıra): 1. hazırlık kare verdi → durdu → 2. hazırlık
   expect(goruntuVar(u)).toBe(false);
   expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-pending")).not.toBeNull();
   expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-done")).toBeNull();
-  expect(metin(u)).toContain("Sunucu kamerası açılıyor");
+  expect(metin(u)).toContain("Kabin kamerası açılıyor");
   await ilerle(9000);
   expect(metin(u)).toContain(GORUNTU_YOK);
   kareVer({ detected: false, reliability: 0 });

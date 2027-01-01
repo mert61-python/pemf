@@ -73,10 +73,10 @@ export function BackupPassphraseDialog({
       <Text style={s.note}>{olustur ? t("ayarlar.yedekParola.belirleAciklama", { min: MIN_PAROLA }) : t("ayarlar.yedekParola.girAciklama")}</Text>
       <TextField label={olustur ? t("ayarlar.yedekParola.parolaEnAzYer", { min: MIN_PAROLA }) : t("ayarlar.yedekParola.parolaYer")}
         accessibilityLabel={t("ayarlar.yedekParola.parolaEtiketi")} icon={<Lock />} value={p1} onChangeText={setP1}
-        error={kisa ? t("ayarlar.yedekParola.enAz", { min: MIN_PAROLA }) : undefined} secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false} />
+        error={kisa ? t("ayarlar.yedekParola.enAz", { min: MIN_PAROLA }) : undefined} secureTextEntry={gizli} ownReveal autoCapitalize="none" autoCorrect={false} />
       {olustur ? (
         <TextField label={t("ayarlar.yedekParola.tekrarYer")} accessibilityLabel={t("ayarlar.yedekParola.tekrarEtiketi")} icon={<Lock />} value={p2} onChangeText={setP2}
-          error={uyusmuyor ? t("ayarlar.yedekParola.uyusmuyor") : undefined} secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false} />
+          error={uyusmuyor ? t("ayarlar.yedekParola.uyusmuyor") : undefined} secureTextEntry={gizli} ownReveal autoCapitalize="none" autoCorrect={false} />
       ) : null}
       <View style={s.show}>
         <Button variant="link" icon={gizli ? <Eye /> : <EyeOff />} label={gizli ? t("ayarlar.yedekParola.goster") : t("ayarlar.yedekParola.gizle")} onPress={() => setGizli((g) => !g)} />

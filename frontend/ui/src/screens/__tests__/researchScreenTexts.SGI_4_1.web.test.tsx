@@ -106,7 +106,7 @@ const BEKLENEN: [EkranAdi, string, string][] = [
   // dili aşağıdaki "Yeni … Kayıt" satırıyla ölçülmeye devam eder.
   ["hasta", "Yeni Hasta Kayıt", "Yeni Örnek Kaydı"],
   // TG2e: ekranın giriş cümlesi kalktı → profil dili arama kutusunun adında ölçülür.
-  ["seans", "Hasta, Not veya Tarih ara...", "Örnek, not veya tarih ara..."],
+  ["seans", "Hasta, not veya tarih ara...", "Örnek, not veya tarih ara..."],
   ["ai", "Tüm hastalar", "Tüm örnekler"],
 ];
 

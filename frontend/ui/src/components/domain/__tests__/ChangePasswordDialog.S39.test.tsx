@@ -46,9 +46,27 @@ it("şifre gizlidir, düğmeyle üç kutu birden görünür; ötekilerin oturumu
   expect(hidden()).toEqual([true, true, true]);
 });
 
-it("boş gönderilirse her kutunun altında ne yazılacağı söylenir, istek gitmez; yazınca hatalar silinir", async () => {
+it("KRİTİK (göz R1-20): üç kutu dolana dek düğme kapalı, dolunca açık", async () => {
   await open();
-  await submit();
+  const off = () => screen.getByTestId("sifre-kaydet").props.accessibilityState.disabled;
+  const seen = [off()];
+  for (const [name, v] of [["current", "Eski1234"], ["next", "Yeni1234"], ["repeat", "Yeni1234"]] as const) { await type(name, v); seen.push(off()); }
+  expect(seen).toEqual([true, true, true, false]);
+});
+
+it("KRİTİK (göz R2-28): yeni şifre eskisinin aynısıysa bu yazarken söylenir; değişince uyarı gider", async () => {
+  await open();
+  await type("next", "Eski1234");
+  expect(screen.queryByText(t("hesap.sifre.hata.ayniSifre"))).toBeNull();
+  await type("current", "Eski1234");
+  expect(screen.getByText(t("hesap.sifre.hata.ayniSifre"))).toBeTruthy();
+  await type("next", "Eski12345");
+  expect(screen.queryByText(t("hesap.sifre.hata.ayniSifre"))).toBeNull();
+});
+
+it("klavyenin 'Git' tuşuyla boş gönderilirse her kutunun altında ne yazılacağı söylenir, istek gitmez; yazınca hatalar silinir", async () => {
+  await open();
+  await act(async () => { screen.getByTestId("sifre-repeat").props.onSubmitEditing(); });
   for (const k of ["hesap.sifre.hata.mevcutYaz", "giris.hata.sifreKurallari", "giris.hata.sifreTekrarYaz"]) expect(screen.getByText(t(k))).toBeTruthy();
   expect(mockChange).not.toHaveBeenCalled();
   await type("current", "x");

@@ -111,10 +111,10 @@ it("KRİTİK UX-046 (a): kalibrasyon yok → nedeni başlatmadan ÖNCE söylenir
 it("KRİTİK UX-046 (b): web hazırlığında 10 sn kare yok → kamera kutusunda 'görüntü vermiyor'; numune ipucu YOK; kare gelince normale döner", async () => {
   const u = await fantomHazirlik();
   await ilerle(3000);
-  expect(metin(u)).toContain("Sunucu kamerası açılıyor");
+  expect(metin(u)).toContain("Kabin kamerası açılıyor");
   await ilerle(6000);
   expect(metin(u)).toContain(GORUNTU_YOK);
-  expect(metin(u)).not.toContain("Sunucu kamerası açılıyor");
+  expect(metin(u)).not.toContain("Kabin kamerası açılıyor");
   expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
   await ilerle(3000);

@@ -87,6 +87,11 @@ test("KRİTİK: 'E-posta hesapları' bağlantısı hesap menüsünü açar (onBa
 test("KRİTİK: 'Bu cihaza kaydol' amacını ve SONUCUNU söyler; ad alanı PIN gibi davranmaz (harf aralığı yok, gizlenmez)", async () => {
   await ac([], { kip: "veterinarian" });
   await s.tikla("Bu cihaza kaydol");
+  // Göz R1-25: iki önemli sonuç baştan, kısa; uzun açıklama «Ayrıntı»da.
+  expect(s.metin()).toContain("Yeni kayıtlar dr.a@klinik.com adına yazılır.");
+  expect(s.metin()).toContain("Kaydolduktan sonra hekim seçilmeden listeler boş görünür ve kayıt yazılamaz.");
+  expect(metin("operator-aciklama")).toBe("");
+  await s.testIdTikla("operator-ayrinti");
   const a = metin("operator-aciklama");
   expect(a).toContain("Bu cihazı başka hekimlerle ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir");
   expect(a).toContain("kayıt yazan işlemler seçili hekim ister, hekim seçilmeden listeler kayıt göstermez ve 10 dk hareketsizlikte seçim düşer (seans sürerken düşmez)");
@@ -101,7 +106,13 @@ test("KRİTİK: araştırma profilinde terim 'araştırmacı' (hekim DEĞİL —
   await ac([], { kip: "researcher" });
   expect(s.metin()).toContain("Araştırmacı Değiştir (bu cihaz)");
   await s.tikla("Bu cihaza kaydol");
+  await s.testIdTikla("operator-ayrinti");
   expect(metin("operator-aciklama")).toContain("başka araştırmacılarla ortak kullanıyorsanız");
+  expect(metin("operator-aciklama")).toContain("örnek, seans ve AI kayıtları adınıza işlenir");
+  // Listeye dönüp yeniden açınca ayrıntı kapalı başlar.
+  await s.tikla("Listeye dön");
+  await s.tikla("Bu cihaza kaydol");
+  expect(metin("operator-aciklama")).toBe("");
 });
 
 test("KRİTİK: Ev Sahibi + tek kullanıcılı cihaz → yalnız hesap penceresi (hekim listesi / PIN / kaydol YOK)", async () => {

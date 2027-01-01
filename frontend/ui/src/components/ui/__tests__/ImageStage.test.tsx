@@ -435,7 +435,7 @@ test("KRITIK: KAYNAK zaten sigdirilmisken yakinlastirma KAPALI", () => {
   olc(api);
   tamEkranAc(api, { width: 1900, height: 1000 });
   expect(api.getByTestId("gorsel-sahne-yakinlastir").props.accessibilityState.disabled).toBe(true);
-  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("%100");
+  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("Sığdır");
 });
 
 test("KRITIK: tam ekran gorseli KAYDIRILABILIR (transform tasir)", () => {
@@ -475,7 +475,7 @@ test("KRITIK: %200'de SAYISAL boyut 2 kat, son basamak 1:1 KAYNAK PIKSEL", () =>
   // Son basamak: kaynak pikselin TAM kendisi — kutu genişliğinden bağımsız 3000 px.
   fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
   expect(api.getByTestId("gorsel-sahne-gorsel-tam").props.style.width).toBe(3000);
-  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("1:1");
+  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe(`%${Math.round((3000 / k.width) * 100)}`);
 
   // ⚠️ Daha ileri gitmez — 1:1'i aşmak yalnız JPEG bloklarını büyütür.
   fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
@@ -562,7 +562,7 @@ test("sayfa degisince zoom SIFIRLANIR", () => {
   fireEvent.press(api.getByTestId("gorsel-sahne-tam-ekran-kapat"));
   fireEvent.press(api.getByTestId("gorsel-sahne-cip-03_phantom_mask"));
   fireEvent.press(api.getByTestId("gorsel-sahne-tam-ekran"));
-  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("%100");
+  expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("Sığdır");
 });
 
 // ============================================================================

@@ -507,7 +507,8 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     expect(u.queryByPlaceholderText(t("ayarlar.hesap.klinikAdi"))).toBeNull();
     const kutu = u.getByLabelText(t("ayarlar.hesap.veterinerTelefonu"));
-    expect(kutu.props.placeholder).toBe(t("ayarlar.hesap.veterinerTelefonuOrnek"));
+    expect(kutu.props.placeholder).toBe(t("ayarlar.hesap.klinikAcilTelefonOrnek")); // göz R2-27: örnek numara; ne işe yaradığı altında
+    expect(u.getByText(t("ayarlar.hesap.veterinerTelefonuOrnek"))).toBeTruthy();
     fireEvent.changeText(kutu, "0232 555 00 11");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ data: { clinic_phone: "0232 555 00 11" } }));

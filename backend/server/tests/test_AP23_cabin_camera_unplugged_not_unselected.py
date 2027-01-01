@@ -129,6 +129,42 @@ def test_KRITIK_secili_kamera_TAKILI_DEGILKEN_hazirlik_hatasi_KIMLIGI_istek_dili
         assert st["hazirlikHata"] == beklenen and st["hazirlikHata"] != secilmedi[dil], (dil, st["hazirlikHata"])
 
 
+def test_KRITIK_kamera_TAKILI_DEGILKEN_model_YUKLENMEDEN_hemen_soylenir(ortam, monkeypatch):
+    """Model kameradan önce yükleniyor (saniyeler): kullanıcı olmayan kamerayı «açılıyor… görüntü bekleniyor» diye bekliyordu."""
+    import pemf_backend.ai.ai_pro_target as hedef
+
+    air, kk, aygitlar, acilan, c, _kok = ortam
+    yuklenen = []
+    monkeypatch.setattr(hedef.SAGLAYICILAR["sahte"], "yukle", lambda: yuklenen.append(1), raising=False)
+    aygitlar[:] = _liste(HP, PUSAT)
+    kk.kamera_sec(1)
+    for bagli in (False, None, True):
+        aygitlar[:] = {False: _liste(HP), None: [], True: _liste(HP, PUSAT)}[bagli]
+        yuklenen.clear()
+        assert c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 0, "model": "sahte"}).status_code == 200
+        assert _bekle(lambda: air._ai_hazirlik_active is False and air._ai_hazirlik_hata_kodu != "")
+        assert (air._ai_hazirlik_hata_kodu, bool(yuklenen)) == (
+            "kamera_bulunamadi" if bagli is False else "kamera",
+            bagli is not False,
+        ), bagli  # bilinmiyorsa (liste okunamadı) eskisi gibi denenir
+    assert len(acilan) >= 1
+
+
+def test_KRITIK_kalibrasyon_durumu_kameranin_takili_olup_olmadigini_soyler(ortam, monkeypatch):
+    """Kart işaretleri «görünüyor» der; o bilgi SON denetimindir. Alan kalibrasyon varken de yokken de gelir."""
+    from pemf_backend.cabin import cabin_calibration as kal
+
+    _air, kk, aygitlar, acilan, c, kok = ortam
+    monkeypatch.setattr(kal, "_veri_koku", lambda: kok)
+    assert c.get("/api/ai/pro/kalibrasyon").json()["kameraBagli"] is None  # seçim yok
+    aygitlar[:] = _liste(HP, PUSAT)
+    kk.kamera_sec(1)
+    assert c.get("/api/ai/pro/kalibrasyon").json()["kameraBagli"] is True
+    aygitlar[:] = _liste(HP)
+    j = c.get("/api/ai/pro/kalibrasyon").json()
+    assert j["var"] is False and j["kameraBagli"] is False and acilan == []
+
+
 def test_KARSIT_secim_HIC_YOKKEN_kod_ve_metin_SECILMEDI_kalir(ortam):
     from pemf_backend.common import translate as ceviri
 

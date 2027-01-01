@@ -105,6 +105,20 @@ describe("hasta seçilmemişken", () => {
     expect(u.queryByText("Sahip: Örnek Sahip")).not.toBeNull();
     expect(u.getByLabelText("Seç: Maviş")).toHaveTextContent("Maviş");
   });
+
+  it("KRİTİK (göz R2-30): sahip / grup genişte satırın sağında, telefonda adın altında tam genişlikte", async () => {
+    const owner = async (size: typeof WIDE) => {
+      windowSize(size);
+      const u = render(<Screen />);
+      await open(u);
+      const text = u.getByText("Sahip: Örnek Sahip");
+      const got = [StyleSheet.flatten(text.props.style).maxWidth, text.parent?.parent === u.getByText("Boncuk").parent?.parent];
+      u.unmount();
+      return got;
+    };
+    expect(await owner(WIDE)).toEqual(["45%", false]);
+    expect(await owner(PHONE)).toEqual([undefined, true]);
+  });
 });
 
 describe("hasta seçiliyken", () => {
@@ -119,8 +133,9 @@ describe("hasta seçiliyken", () => {
     wide.unmount();
     windowSize(PHONE);
     const phone = render(<Screen />);
-    expect(phone.queryByText("Boncuk · Kedi")).not.toBeNull();
-    expect(phone.queryByTestId("hasta-seridi-sahip")).not.toBeNull();
+    // Göz R2-30: telefonda sahip / grup adın ALTINDA; yanında dururken ad ve numara üç satıra bölünüyordu.
+    expect(phone.getByRole("button", { name: /Değiştir/ })).toHaveTextContent("Boncuk · Kedi Sahip: Örnek Sahip");
+    expect(StyleSheet.flatten(phone.getByTestId("hasta-seridi-sahip").props.style).maxWidth).toBeUndefined();
   });
 
   it("KRİTİK (yazı büyütülmüş telefon): sahip adın altına iner, ad ortadan bölünmez", () => {

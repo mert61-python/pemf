@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-083 (istem 136B G5b-3a, B1 AZ; mercek B): hazırlığın 2. saniyesinde 3 ileti — kamera kutusunda "Sunucu kamerası açılıyor…", rozette
+ * UX-083 (istem 136B G5b-3a, B1 AZ; mercek B): hazırlığın 2. saniyesinde 3 ileti — kamera kutusunda "Kabin kamerası açılıyor…", rozette
  * "3B konum ölçülüyor — kamera açık, ilk ölçüm bekleniyor", şeritte "Fantomu tepsinin ortasına düz yerleştirin" (fantom yerindeyken).
  * SÖZLEŞME: şeritte TEK ilerleyen satır "◌/✓ kamera · ◌/✓ kabin konumu · ◌/✓ <özne>" (konumlanana dek, yalnız araştırma); rozet konum
  * yöntemi gelmeden çizilmez; yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa. GEÇ GELEN VERİ: kare / yöntem / özne sonradan gelince

@@ -270,7 +270,7 @@
       "baglanti": "Could not reach the server — check the connection and try again.",
       "baslatmaIptal": "Start canceled — a stop command arrived in the meantime; start the module again if needed.",
       "etkinModulYok": "No module selected — select a module first.",
-      "gizli": "Developer modules are off — turn them on in Settings → Service (installer) → Developer modules.",
+      "gizli": "Developer modules are off — turn them on in Settings → Service → Developer modules.",
       "modulYok": "Module not found — check the module folder and its modul.json file.",
       "surucuHatasi": "The module board rejected the command ({{neden}}).",
       "surucuOldu": "The module driver has closed — select the module again.",

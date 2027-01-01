@@ -6,7 +6,7 @@
  * `Button size="sm"` 40 px. Öneri (sahip onaylı "hepsi önerilen"): ≥ 44 px. Taban ölçekle AŞAĞI inmez (320 px telefon = ölçek 0,85).
  * Dar telefonda ölçülür; çağıranın stili tabanı EZEMEZ (taban dizide SONRA).
  * ⚠️ MUTASYON: Chip / Button sm tabanı yeniden `touch.sm` (40) olursa ya da giriş kutusunun tabanı silinirse KIRMIZI.
- * Hasta satırı / PatientScreen kutusu (C:G5-H), Kontrol sekmeleri (A:G5b-2), AiHistory "Geçmişi Sil" (D:G5b-4b) AYRI kollar.
+ * Hasta satırı / PatientScreen kutusu (C:G5-H), Kontrol sekmeleri (A:G5b-2), AiHistory "Tüm Analiz Geçmişini Sil" (D:G5b-4b) AYRI kollar.
  */
 import { cihaziKur } from "@/theme/__tests__/scale";
 

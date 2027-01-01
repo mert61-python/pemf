@@ -54,6 +54,24 @@ export function gorunenAd(c: EslesmisCihaz, t: TFunction): string {
 const tarayiciMi = (c: EslesmisCihaz, t: TFunction): boolean =>
   UA_TARAYICI.test(c.ad || "") || (c.ad || "").startsWith(t("ayarlar.eslesmisCihazlar.varsayilanAdTarayici"));
 
+/** Ayarlar listesindeki «Telefonlar» satırı: kaç cihaz eşleşmiş? `null` = bilinmiyor. Liste ekrandayken (`active`) kart gibi tazelenir; yeni
+ *  eşleşen ya da kaldırılan cihaz satırda da görünür (göz R2-8: satır kartın bağlantısını yazıp «Cihaz bağlı» diyordu). */
+export function usePairedCount(active: boolean): number | null {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!active) return undefined;
+    let live = true;
+    const read = async () => {
+      const r = await apiGet<{ cihazlar?: EslesmisCihaz[] } | null>("/auth/eslesmis-cihazlar", null, { silent: true });
+      if (live) setCount(Array.isArray(r?.cihazlar) ? r.cihazlar.length : null);
+    };
+    void read();
+    const timer = setInterval(() => void read(), LISTE_YENILEME_MS);
+    return () => { live = false; clearInterval(timer); };
+  }, [active]);
+  return count;
+}
+
 /** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). `profilKipi`: INC-E-38 (3) — açıklamanın dili
  *  (ev sahibinde "hayvanlarınızın bilgileri", araştırmada "örnek kayıtları" — sahip kararı #12; verilmezse klinik metni). */
 export function PairedDevicesCard({ onKodYenilendi, profilKipi }: { onKodYenilendi?: (kod: string) => void; profilKipi?: UserMode }) {

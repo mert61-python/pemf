@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 23
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -1749,7 +1749,16 @@
    "metin": 70,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir,",
+     "sonra": [
+      "hesap.operator.kayitAciklama",
+      "hesap.terim.hekim.kayit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-24 (istem 161 GE, gd'nin isteği): «hasta» profilin sözcüğüyle yazılır (araştırma örnek, ev sahibi hayvan); veterinerde metin aynen"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/context/AuthContext.tsx": {
@@ -3222,6 +3231,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "Türü (örn: Kedi)",
+     "sonra": [
+      "hasta.form.turYer"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R2-26 (istem 161 GE): kutu yalnız «Diğer» seçilince açılır, Kedi zaten ayrı seçenektir; örnek Tavşan oldu"
+    },
+    {
      "once": "Hasta başarıyla {{deger1}}.",
      "sonra": [
       "hasta.form.guncellendi",
@@ -3263,6 +3279,28 @@
       "hasta.form.yasEtiketi"
      ],
      "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): yaş listede kendi sütununda; adı sütun başlığı ('Yaş')"
+    },
+    {
+     "once": "Tümünü Sil",
+     "sonra": [
+      "hasta.sil.tumunuSil"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-4 / R2-11 (istem 161 GC): seçim çubuğundaki 'Tümünü Sil' seçilenlerin tümü sanılıyordu; düğme onay penceresinin adını taşır ve listenin altında durur"
+    },
+    {
+     "once": "Veritabanındaki TÜM HASTALARI silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!",
+     "sonra": [
+      "hasta.sil.tumuGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y854 (2.4.5 göz R2-11, istem 161 GC): kaç kaydın ve kimin silineceğini, seansların ve analizlerin kalacağını yazar"
+    },
+    {
+     "once": "{{length}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{deger1}}",
+     "sonra": [
+      "hasta.sil.topluGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y854 (2.4.5 göz R2-12, istem 161 GC): seansların ve analizlerin silinmediği eklendi",
+     "tasindi": "frontend/ui/src/utils/deletionWording.ts"
     }
    ],
    "not": ""
@@ -5421,6 +5459,57 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "RNA-seq → KIRC sınıflandırma",
+     "sonra": [
+      "ai.modul.bobrekRna.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Klinik değerlerden CKD tahmini",
+     "sonra": [
+      "ai.modul.bobrekHastaligi.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Histopatoloji derece (grade 0–4)",
+     "sonra": [
+      "ai.modul.bobrekPatoloji.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Hücre segmentasyonu + kapanma metrikleri",
+     "sonra": [
+      "ai.modul.yaraKapanma.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Organ 3B lokalizasyon (10 organ)",
+     "sonra": [
+      "ai.modul.kediOrgan.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Grade 0 (en hafif)",
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
+     "sonra": [
+      "ai.patoloji.derece.g0"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
+     "once": "Grade 4 (en ileri)",
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
+     "sonra": [
+      "ai.patoloji.derece.g4"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz bulgusu R1 27 (2.4.5): analiz sözcükleri Türkçe, kısaltma açık adının yanında"
+    },
+    {
      "once": "Sarı bant = ROI (yarayı içine alır) · kırmızı = maks gap hattı · mavi = ort. gap hattı",
      "sonra": [
       "ai.scratch.galeri.kapanma.not"
@@ -7159,6 +7248,69 @@
       "ai.organ.koordinatNotu"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): renk sözü kalktı (listede renk ayrımı yok)"
+    },
+    {
+     "once": "Sunucu kamerası bekleniyor…",
+     "sonra": [
+      "ai.otonom.sunucuKamerasiBekleniyor"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
+    },
+    {
+     "once": "Ölçek plakanın kuyucuk aralığından (19,3 mm) gelir. Kabin işareti (ArUco) kadrajda değilse kuyucuk konumu PLAKA çerçevesindedir ve PEMF değerleri geçersiz sayılır.",
+     "sonra": [
+      "ai.petri.plakaNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: sonucu söyler, iç terim (ArUco, plaka çerçevesi) kalktı (2.4.5 GA R1-26)"
+    },
+    {
+     "once": "Model girdisi 640 px'e SABİT; çok büyük fotoğrafta kuyucuklar kaybolur. 0 = kapalı. Ölçek etkilenmez (mm/px kuyu çapından ya da kabin işaretinden gelir).",
+     "sonra": [
+      "ai.petri.ayar.resizeMax.ipucu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "kontrol kuyucuğu",
+     "sonra": [
+      "ai.petri.sonuc.kontrolYanlisMetin"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Sağlıklı kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.saglikliKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Boyalı (kanser) kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.boyaliKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Boyalı kontrol kuyucukları",
+     "sonra": [
+      "ai.petri.boyaliKontrolEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Kanser eşikleri yalnız yapay boyayla doğrulandı (laboratuvar maddesi): kontrol kuyucukları eşikleri bu plakaya göre ayarlar; kontrol yanlış sınıflanırsa sonuç kullanılmaz.",
+     "sonra": [
+      "ai.petri.kontrolNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "Plaka kipi pembe besiyeri / boyalı kuyucuklardan plakayı arar; plaka kenarları kadrajda kalsın.",
+     "sonra": [
+      "ai.petri.plakaKipiNotu"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
     }
    ],
    "not": ""
@@ -7469,6 +7621,20 @@
       "ai.pro.uyari.gerekceKaydedilemediGovde"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Sunucu kamerası başlatılamadı",
+     "sonra": [
+      "ai.pro.uyari.sunucuKamerasi"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
+    },
+    {
+     "once": "Sunucu kamerası açılıyor… görüntü bekleniyor",
+     "sonra": [
+      "ai.pro.kamera.sunucuAciliyor"
+     ],
+     "neden": "TR DEĞİŞTİ: ürünün her yerinde «kabin kamerası» denir (2.4.5 GA R2-29)"
     }
    ],
    "not": ""
@@ -7765,7 +7931,15 @@
    "metin": 217,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Plaka ızgarası (kuyucuk aralığı ölçekli)",
+     "sonra": [
+      "ai.deger.plate_grid"
+     ],
+     "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/utils/aiErrorInfo.ts": {
@@ -8440,6 +8614,14 @@
       "seans.gecmis.secimKipiEtiketi"
      ],
      "gerekce": "TR DEĞİŞTİ — DA-56: okunan ad düğmede yazan 'Seç' ile başlar"
+    },
+    {
+     "once": "Hasta, Not veya Tarih ara...",
+     "sonra": [
+      "seans.gecmis.araPlaceholder"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-35 (istem 161 GC): arama kutusunda büyük / küçük harf karışıktı; araştırmadaki eşi gibi küçük",
+     "tasindi": "frontend/ui/src/utils/profileTerms.ts"
     }
    ],
    "not": ""
@@ -8633,6 +8815,20 @@
       "ai.gecmis.kaydiSilGovde"
      ],
      "gerekce": "TR DEĞİŞTİ — TG2e (DA3 notu; seanstaki BG12 ile aynı): silme sorusu hangi kaydın silineceğini (modül · hasta · tarih) söyler"
+    },
+    {
+     "once": "Geçmişi sil",
+     "sonra": [
+      "ai.gecmis.gecmisiSilBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 GC-1 (istem 161 GC): yalnız yapay zekâ analizlerini siler; pencerenin başlığı düğmeyle aynı adı taşır"
+    },
+    {
+     "once": "Geçmişi Sil",
+     "sonra": [
+      "ai.gecmis.gecmisiSil"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-5 / R2-10 + GC-1 (istem 161 GC): seçilenleri siler sanılıyordu; ne sildiğini söyler"
     }
    ],
    "not": ""
@@ -21416,7 +21612,7 @@
      ]
     },
     {
-     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tümünü Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Geçmişi Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
+     "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin. Seans CSV dosyaları, indirilen raporlar ('PEMF Vet' klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) bu klasörün DIŞINDADIR; onları da ayrıca silin. Veteriner profilinde: yeniden kurup uygulama içinden de silebilirsiniz (Hastalar → Seç → 'Tüm Hastaları Sil', Geçmiş › Seanslar › Seç → 'Tümünü Seç' → 'Seçilenleri Sil', Geçmiş › Yapay zekâ › Seç → 'Tüm Analiz Geçmişini Sil'). 'Tümünü Seç' yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
      "gerekce": "`$(PEMF_…)` LangString BAŞVURUSU — metin değil; metin üretilmiş blokta (kaynak katalog nsis.*), dil kurulum diline göre seçilir",
      "turler": [
       "nsis"
@@ -25063,6 +25259,17 @@
    "birlesikIstisna": [],
    "not": "Y832 menü altı çubuğun çizildiği bilgisi — ekran metni yok"
   },
+  "frontend/ui/src/components/ui/stopBehindWindow.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
+  },
   "frontend/ui/src/tutorial/sections/stopTargets.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -25139,6 +25346,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/utils/analysisSpecies.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }

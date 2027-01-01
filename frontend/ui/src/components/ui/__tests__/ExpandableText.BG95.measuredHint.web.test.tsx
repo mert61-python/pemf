@@ -48,13 +48,16 @@ it("KRİTİK: uzun ama TAMAMI görünen metinde «Tümünü gör» YOK; dokunuş
   await ciz(UZUN);
   expect(ipucu()).toBe(false);
   await s.testIdTikla("m");
-  expect(document.querySelector('[data-testid="m-ipucu"]')?.textContent).toMatch(/Daha az/);
+  expect(document.querySelector('[data-testid="m"]')?.getAttribute("aria-expanded")).toBe("true");
+  expect(ipucu()).toBe(false); // göz R1-30: ek yazı gelmedi, «Daha az» da yazmaz
 });
 
 it.each([["alttan", { scrollHeight: 90 }], ["sağdan (tek satır)", { scrollWidth: 900 }]])("KRİTİK: kutudan %s taşan metinde ipucu VAR — kısa olsa da", async (_ad, tasma) => {
   Object.assign(kutu, tasma);
   await ciz("kısa");
   expect(ipucu()).toBe(true);
+  await s.testIdTikla("m");
+  expect(document.querySelector('[data-testid="m-ipucu"]')?.textContent).toMatch(/Daha az/); // kırpılmış metin açılınca kapatma yolu yazar
 });
 
 it("testID verilmeyen metin de çizilir ve iç öğelere uydurma kimlik yazmaz", async () => {

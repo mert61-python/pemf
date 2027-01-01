@@ -182,6 +182,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // CH1 · Y151: bu cihazda açık e-posta hesapları (etkin dahil). >1 iken "Çıkış Yap" TÜM hesaplardan çıkar → etiket bunu söyler.
   const hesapSayisi = hesaplar?.length ?? (session ? 1 : 0);
   const [hesapMenusuAcik, setHesapMenusuAcik] = useState(false);
+  const [operatorOpen, setOperatorOpen] = useState(false);
+  const closeOperator = useCallback(() => setOperatorOpen(false), []);
   const { unreadCount, connectionQuality, reconnect, snapshot } = useLiveData();
   const deviceState = useDeviceState();
   // Y226 (BE 2a): bağlantı, PC'deki uygulamanın BOŞTAKİ kapanışıyla koptu → kırmızı "bağlanılamıyor" yerine tek NÖTR satır.
@@ -617,7 +619,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           ) : null}
           {/* SHP-13 a: başlıkta çizilmeyen hekim çipi (telefonda tek kullanıcılı kurulum) burada — hekim penceresi / operatör kaydı yolu kaybolmaz. */}
           {!cipBaslikta ? (
-            <OperatorSwitcher onBaskaHesap={() => { setProfileMenuOpen(false); setHesapMenusuAcik(true); }} kip={userMode} chip="row" />
+            <OperatorSwitcher onOpen={() => { setProfileMenuOpen(false); setOperatorOpen(true); }} kip={userMode} chip="row" />
           ) : null}
           <MenuDivider />
           {/* HASTA GÜVENLİĞİ: çıkış kabuğu (ve ACİL DURDUR erişimini) söker → seans sürerken önce onay + durdurma; boştayken de onay. */}
@@ -628,6 +630,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         <ToursDialog acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
         <AccountMenu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
+        {/* Menüdeki hekim / araştırmacı satırının penceresi: menü kapandıktan sonra da durur. */}
+        <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip="none" open={operatorOpen} onClose={closeOperator} />
 
         {/* ⚠️ 2026-08-13 — İKİNCİ TUR. İlk denemede şerit "daha önce eşleşilmiş mi" diye
             `getStoredDeviceId()`e bakıyordu ve eşleşme yoksa rehberi açıyordu. YANLIŞ SİNYALDİ:

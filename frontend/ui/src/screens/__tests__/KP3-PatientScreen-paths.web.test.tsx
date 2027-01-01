@@ -185,8 +185,8 @@ describe("silme + seans", () => {
   it("tümünü sil başarısız → ileti", async () => {
     ozel = (yol, _g, y) => (y === "POST" && yol === "/patients/delete_all" ? [500, { status: "error" }] : undefined);
     await kur();
-    await s.tikla(T("hasta.liste.sec")); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
-    await s.metneTikla(T("hasta.sil.tumunuSil"));
+    await s.tikla(T("hasta.liste.sec")); // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE
+    await s.testIdTikla("hasta-hepsini-sil");
     await s.bosalt(6);
     expect(postlar("/patients/delete_all")).toHaveLength(1);
     expect(tostlar()).toContainEqual([T("hasta.sil.topluBasarisiz"), "error"]);

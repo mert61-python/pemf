@@ -120,7 +120,7 @@ describe.each([
   it("Başlat'ın listesi ekranın dışında kaldıysa sayfa ona gider: açılınca ve kayıtlar gelince", async () => {
     const u = await ciz();
     await ustuAc(u);
-    expect(mockKaydir).not.toHaveBeenCalled();
+    mockKaydir.mockClear(); // üstteki listenin kendi istekleri: PatientGate.GOZ_R2_13
     const ustuAcikken: boolean[] = [];
     mockKaydir.mockImplementation(() => { ustuAcikken.push(listeler(u)[0]); });
     await altiAc(u);

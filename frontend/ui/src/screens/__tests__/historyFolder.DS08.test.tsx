@@ -39,6 +39,7 @@ jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false),
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+import { Platform } from "react-native";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { disaAktarMenusunuAc, klasoruAc, pdfIndir } from "./historyScreenRig";
@@ -102,6 +103,15 @@ it.each([
   await act(async () => { fireEvent.press(u.getByTestId("gecmis-kaydedildi-klasor")); });
   expect(mockApiPost.mock.calls).toEqual([["/history/raporlar_klasoru/ac", {}, null]]);
   expect(mockToast).toHaveBeenLastCalledWith(ileti, tur);
+});
+
+it("KRİTİK (2.4.5 göz R2-41): telefonda, sunucunun adresi daha bulunmamışken de (adres bu cihazı gösterir) klasör satırı yok", async () => {
+  const phone = jest.replaceProperty(Platform, "OS", "android");
+  const u = await ekran();
+  await disaAktarMenusunuAc(u);
+  const shown = ["gecmis-disa-pdf", "gecmis-klasor"].map((id) => u.queryByTestId(id) !== null);
+  phone.restore();
+  expect(shown).toEqual([true, false]);
 });
 
 it("telefon / uzak tarayıcıda klasör satırı yok", async () => {

@@ -70,7 +70,7 @@ const bolumu = () => document.querySelector('[data-testid^="ayar-bolumu-"]')?.ge
 describe("B5 — bölümlü Ayarlar (ekran)", () => {
   it("KRİTİK: veteriner — bölüm listesi + yalnız SEÇİLİ bölüm; açılışta 'Hesap ve klinik' (profil + hesap kartı)", async () => {
     await ekran();
-    expect(liste()).toEqual(["Hesap ve klinik ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
+    expect(liste()).toEqual(["Hesap ve klinik ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis"]);
     expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-hesap", ["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]]);
     expect(s.metin()).toContain("Farklı Bir Profile Geçiş Yap");
     // öteki bölümlerin içeriği ÇİZİLMEZ (tek uzun sayfa değil)
@@ -154,7 +154,7 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
   it("araştırma: 'Hesap ve kurum'; yedek / servis VAR (SG.G3)", async () => {
     mockKip = { isExpert: false, isResearcher: true };
     await ekran();
-    expect(liste()).toEqual(["Hesap ve kurum ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
+    expect(liste()).toEqual(["Hesap ve kurum ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis"]);
   });
 
   it("Dil bölümü dil seçimi görünürken (Y161) vardır (bilgisayarda yanda, telefonda kendi sayfasında); bayrak KAPALIYKEN hiç yok", async () => {

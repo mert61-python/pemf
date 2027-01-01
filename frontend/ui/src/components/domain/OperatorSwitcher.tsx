@@ -23,10 +23,11 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ArrowRightLeft, Check, KeyRound, Lock, LogOut, Mail, User, UserPlus, Users } from "lucide-react-native";
+import { ArrowRightLeft, Check, ChevronDown, ChevronRight, KeyRound, Lock, LogOut, Mail, User, UserPlus, Users } from "lucide-react-native";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { InfoLine } from "@/components/ui/InfoLine";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
@@ -45,19 +46,24 @@ const PIN_UZUNLUK = 6;
 
 /** Profile göre kişi terimi (karar #12: araştırmacı bir HEKİM değildir). Varsayılan: klinik (hekim). */
 export const terimler = (t: TFunction) => ({
-  veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik"), secin: t("hesap.terim.hekim.secin"), sec: t("hesap.terim.hekim.sec") },
-  researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik"), secin: t("hesap.terim.arastirmaci.secin"), sec: t("hesap.terim.arastirmaci.sec") },
-  pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik"), secin: t("hesap.terim.kisi.secin"), sec: t("hesap.terim.kisi.sec") },
+  veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik"), secin: t("hesap.terim.hekim.secin"), sec: t("hesap.terim.hekim.sec"), kayit: t("hesap.terim.hekim.kayit") },
+  researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik"), secin: t("hesap.terim.arastirmaci.secin"), sec: t("hesap.terim.arastirmaci.sec"), kayit: t("hesap.terim.arastirmaci.kayit") },
+  pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik"), secin: t("hesap.terim.kisi.secin"), sec: t("hesap.terim.kisi.sec"), kayit: t("hesap.terim.kisi.kayit") },
 });
 
 export type Kip = "veterinarian" | "researcher" | "pet_owner";
 
 /** `full`: ad ya da e-posta · `account`: "Hesap" · `icon`: yalnız simge · `row`: menü satırı (uzun e-posta alt satıra iner) ·
- * `line`: telefon başlığının altındaki satır (tek satır; TE-14 g). Sesli okuma hepsinde aynı. */
-export type OperatorChip = "full" | "account" | "icon" | "row" | "line";
+ * `line`: telefon başlığının altındaki satır (tek satır; TE-14 g) · `none`: yalnız pencere, açık mı çağıran söyler (`open`). */
+export type OperatorChip = "full" | "account" | "icon" | "row" | "line" | "none";
 
-export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
+export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full", onOpen, open, onClose }: {
   chip?: OperatorChip;
+  /** Profil menüsündeki satır pencereyi kendi açmaz: menü kapanır, pencere dışarıda (`chip="none"`) açılır. İçinde açılınca altta menünün
+   *  başlığı ve X'i de kalıyordu (göz R1-32). */
+  onOpen?: () => void;
+  open?: boolean;
+  onClose?: () => void;
   /** CH1: e-posta hesapları menüsünü aç (AppShell → `AccountMenu`) — "E-posta hesapları" bağlantısı onu çağırır. */
   onBaskaHesap?: () => void;
   /** Etkin arayüz profili (yalnız metin ve Ev Sahibi tek-kullanıcı sadeleştirmesi için; erişim kapısı DEĞİL). */
@@ -71,7 +77,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   // uygulamayı çökertmek yerine görünmez olur. Kayıt yazan tüketiciler `useOperator` kullanır
   // ve orada sağlayıcı ZORUNLUDUR (bkz. OperatorContext).
   const ctx = useOperatorOptional();
-  const [acik, setAcik] = useState(false);
+  const [kendiAcik, setAcik] = useState(false);
+  const acik = open ?? kendiAcik;
+  const [ayrinti, setAyrinti] = useState(false);
   const [secili, setSecili] = useState<string>("");
   const [pin, setPin] = useState("");
   const [ad, setAd] = useState("");
@@ -94,8 +102,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
 
   const kapat = useCallback(() => {
     setAcik(false); setPin(""); setHata(""); setSecili(""); setKayitKipi(false);
-    setEskiPin(""); setEskiPinGerek(false);
-  }, []);
+    setEskiPin(""); setEskiPinGerek(false); setAyrinti(false);
+    onClose?.();
+  }, [onClose]);
 
   // DA-35 (K-d53): telefonda sürüş başlayınca pencere kapanır — kabuğun ACİL DURDUR'u altında kalmasın.
   const cizilir = useCloseDialogOnDrive(acik, kapat);
@@ -166,31 +175,37 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   // Kayıt yazan işlemler seçili kişi ister: kimse seçili değilken çip uyarı renginde (tek kullanıcılı cihazda e-posta uyarı değildir).
   const secilmeli = !active && (multiUser || kimlikDbOkunamiyor);
   const renk = secilmeli ? colors.warn : colors.textSecondary;
+  const windowName = t("hesap.operator.baslikDegistir", { baslik: terim.baslik });
   const baslik = kayitKipi
     ? (eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol"))
-    : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik });
-  const listeyeDon = () => { setKayitKipi(false); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(false); };
+    : yalnizHesap ? t("hesap.operator.hesap") : windowName;
+  const listeyeDon = () => { setAyrinti(false); setKayitKipi(false); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(false); };
   const kayitAc = () => {
     setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(!!benimKaydim);
     if (benimKaydim) setAd(benimKaydim.display_name);
   };
   const hesaplariAc = () => { kapat(); onBaskaHesap?.(); };
   const wide = chip === "row" || chip === "line";
+  // Menüde e-posta bir üstteki «E-posta hesapları» satırında yazar: bu satır e-postayı yinelemez, açtığı pencerenin adını söyler; pencere yalnız
+  // hesabı gösterecekse hiç çizilmez (göz R1-31).
+  const nameless = chip === "row" && !active && !multiUser && !kimlikDbOkunamiyor;
   const rakam = (v: string) => v.replace(/\D/g, "").slice(0, PIN_UZUNLUK);
 
   return (
     <>
-      <Pressable style={wide ? s.row : s.chip} testID="operator-cipi" onPress={() => setAcik(true)}
+      {chip === "none" || (nameless && yalnizHesap) ? null : (
+      <Pressable style={wide ? s.row : s.chip} testID="operator-cipi" onPress={onOpen ?? (() => setAcik(true))}
         accessibilityRole="button"
         accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { tekil: terim.tekil, display_name: active.display_name })
-          : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : terim.sec}>
+          : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : nameless ? windowName : terim.sec}>
         <User color={renk} size={s.icon.width} />
         {chip === "icon" ? null : (
           <Text style={[wide ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={chip === "row" ? undefined : 1}>
-            {chip === "account" ? t("hesap.operator.hesap") : etiket}
+            {chip === "account" ? t("hesap.operator.hesap") : nameless ? windowName : etiket}
           </Text>
         )}
       </Pressable>
+      )}
 
       <ScrollableModalCard
         visible={cizilir}
@@ -215,13 +230,24 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
           </ModalActions>
         )}
       >
-        <Text style={s.note} testID="operator-aciklama">
+        {/* Kaydolmanın iki önemli sonucu kısa; gerisi «Ayrıntı»da: yedi satırlık tek parça okunmadan geçiliyordu (göz R1-25). */}
+        {kayitKipi && !eskiPinGerek ? (
+          <>
+            <InfoLine text={t("hesap.operator.kayitSonucAd", { email: sessionEmail })} />
+            <InfoLine text={t("hesap.operator.kayitSonucListe", { tekil: terim.tekil })} />
+            <View style={s.links}>
+              <Button variant="link" size="sm" icon={ayrinti ? <ChevronDown /> : <ChevronRight />} label={t("ortak.hata.ayrinti")} expanded={ayrinti}
+                onPress={() => setAyrinti((a) => !a)} testID="operator-ayrinti" />
+            </View>
+          </>
+        ) : null}
+        {kayitKipi && !eskiPinGerek && !ayrinti ? null : <Text style={s.note} testID="operator-aciklama">
           {yalnizHesap
             ? `${session?.email ? t("hesap.operator.girisYapilanHesap", { email: session.email }) : ""}${t("hesap.operator.baskaHesapAciklama")}`
             : !kayitKipi ? t("hesap.operator.ortakKullanimAciklama", { cogul: terim.cogul })
             : eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: sessionEmail })
-            : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
-        </Text>
+            : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, kayit: terim.kayit, dakika })}
+        </Text>}
 
         {yalnizHesap ? null : kayitKipi ? (
           <>

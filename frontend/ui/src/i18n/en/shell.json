@@ -54,6 +54,7 @@
     "dokunmaIpucu": "Zoom with + and − · drag with your finger to pan",
     "oncekiPanel": "Previous panel",
     "panel": "{{ad}} panel",
+    "sigdir": "Fit",
     "sonrakiPanel": "Next panel",
     "tamEkran": "Full screen",
     "tamEkranIpucu": "Opens the panel enlarged and zoomed in",
@@ -110,6 +111,7 @@
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",
     "gizliSayisi_other": "{{count}} records are not on screen — they can't be selected",
+    "kayitSecin": "Select records",
     "onayNotu": "You will be asked once more before anything is deleted.",
     "secilenler": "Selected",
     "seciliSayisi_one": "{{count}} record selected",

@@ -71,10 +71,10 @@ function showError(title: string, message: string, job?: string) {
   else if (job) noteJobError(job, metin);
 }
 
-/** Sunucunun reddi. Erişim reddi ve 404 bir arıza değildir: "Sunucu Hatası" diye başlamaz, cümlesi tek başına yazar. Öteki retlerde sunucunun
- *  gerekçesi yalnız `apiPost`ta yazar (`withReason`); okuma ve silmede genel cümle. */
+/** Sunucunun reddi. Erişim reddi, 404 ve gerekçeli 409 (cihaz ya da kamera o an başka işte) bir arıza değildir: "Sunucu Hatası" diye başlamaz,
+ *  cümlesi tek başına yazar. Öteki retlerde sunucunun gerekçesi yalnız `apiPost`ta yazar (`withReason`); okuma ve silmede genel cümle. */
 function showApiError(error: ApiError, generic: string, { withReason = false, job }: { withReason?: boolean; job?: string } = {}): void {
-  const plain = error.kind === "access" || error.kind === "notFound" || error.kind === "noRoute";
+  const plain = error.kind === "access" || error.kind === "notFound" || error.kind === "noRoute" || (withReason && error.status === 409);
   if (!plain || !error.text) return showError(i18n.t("ortak.hata.sunucuHatasi"), (withReason && error.text) || generic, job);
   if (!emitToast(error.text, "error")) platformAlert(i18n.t("ortak.hata.yapilamadi"), error.text);
   else if (job) noteJobError(job, error.text);

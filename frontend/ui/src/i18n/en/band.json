@@ -18,6 +18,7 @@
     "dosyaYolu": "The code's file on this computer: {{yol}}",
     "ekranUyarisi": "Use the device's own screen to see and save the code.",
     "eslesmedi": "That does not match — please check the code you saved.",
+    "gosterBaslik": "Your backup key (recovery code)",
     "kapat": "Close",
     "kaydedildi": "Saved: {{yol}}",
     "kaydedilemedi": "Could not save — please try again.",
