@@ -83,11 +83,20 @@ it("KRİTİK (GB-8): yazılan 0 Hz bobini durdurur, soru onu bekletmez; karış�
   expect(mockConfirm).not.toHaveBeenCalled();
   s.type({ bulk: box(), cards: { 1: box("0") } });
   const order: string[] = [];
-  const stopNow = (ids: number[]) => void order.push(`dur ${ids}`);
+  const stopNow = async (ids: number[]) => { order.push(`dur ${ids}`); return true; };
   mockConfirm.mockImplementation(async () => { order.push("soru"); s.coils([coil(1, { running: false }), coil(2)]); return true; });
   expect(await s.h.result.current.confirm([stop(1), sent(2)], { stopNow })).toBe(true); // durdurulan bobin «durdu, gönderme» saydırmaz
   expect(order).toEqual(["dur 1", "soru"]);
   expect(body()).not.toContain("Bobin 1");
+});
+
+it.each([[true, "Bobin durduruldu (0 Hz)"], [false, "Durdurma onaylanamadı"]])("KRİTİK (GB-11): önden giden durdurma teyitli=%s → vazgeçilse de sonucu söylenir", async (done, title) => {
+  const s = started({ bulk: box(), cards: {} });
+  s.type({ bulk: box(), cards: { 1: box("0") } });
+  mockConfirm.mockResolvedValue(false);
+  expect(await s.h.result.current.confirm([sent(1, { frequency: 0 }), sent(2)], { stopNow: async () => done })).toBe(false);
+  expect(mockAlert.mock.calls.map(([t]) => t)).toEqual([title]);
+  expect(mockAlert.mock.calls[0][2]).toEqual(done ? undefined : { guvenlik: true });
 });
 
 it("KRİTİK (GB-8): kutuda baştan beri duran, yazılmamış 0 Hz sorulur", async () => {
@@ -107,7 +116,7 @@ it("GB-10: kendi başlattığı seansta ekrandan çıkıp dönünce süre sorulm
   const form = { bulk: box("50", "20"), cards: {} };
   const mount = (session: number | null) => renderHook(({ id }: { id: number | null }) => useUntouchedValues(() => form, both as never, true, id, memory), { initialProps: { id: session } });
   const first = mount(null);
-  first.result.current.applied();
+  first.result.current.applied(true);
   first.rerender({ id: 5 });
   first.unmount();
   const same = [sent(1, { frequency: 50, duty: 20 })];
@@ -117,4 +126,45 @@ it("GB-10: kendi başlattığı seansta ekrandan çıkıp dönünce süre sorulm
   back.unmount();
   await mount(6).result.current.confirm(same, { remainingMin: 7 });
   expect(body()).toContain("Kalan süre: 7 dk → 20 dk");
+});
+
+/** Ekran açık: bobinler durur / çalışır, seansın numarası biten seanstan sonra geç gelir. */
+const screen = (form: () => FormValues, session: number | null, running = false, memory: { current: { calisan?: RunMemory } } = { current: {} }) =>
+  renderHook(({ id, on }: { id: number | null; on: boolean }) => useUntouchedValues(form, both as never, on, id, memory), { initialProps: { id: session, on: running } });
+
+it("GB-12: aynı ekranda başlatılan ikinci kendi seansında süre sorulmaz (biten seansın numarası ekranda kalır)", async () => {
+  const h = screen(() => ({ bulk: box("50", "20"), cards: {} }), 5);
+  h.result.current.applied(true);
+  h.rerender({ id: 5, on: true });
+  h.rerender({ id: 6, on: true });
+  expect(await h.result.current.confirm([sent(1, { frequency: 50, duty: 20 })], { remainingMin: 15 })).toBe(true);
+  expect(mockConfirm).not.toHaveBeenCalled();
+});
+
+it.each([["bobinlerden önce", true], ["bobinlerle birlikte, «başlatıldı»dan önce", false]])("KRİTİK SIRA (GB-12): yeni seansın numarası %s gelirse de kendi seansında süre sorulmaz; sonra başlayan başka seansta sorulur", async (_name, appliedFirst) => {
+  const memory: { current: { calisan?: RunMemory } } = { current: {} };
+  const h = screen(() => ({ bulk: box("50", "20"), cards: {} }), 5, false, memory);
+  const { applied } = h.result.current; // düğmeye basıldığı andaki çizim: biten seansın numarası görünüyor
+  if (appliedFirst) applied(true);
+  h.rerender({ id: 6, on: !appliedFirst }); // numara başlatma yanıtında, bobinler canlı veriyle gelir; hangisinin önce olacağı belli değil
+  if (!appliedFirst) applied(true);
+  h.rerender({ id: 6, on: true });
+  const same = [sent(1, { frequency: 50, duty: 20 })];
+  expect(await h.result.current.confirm(same, { remainingMin: 15 })).toBe(true);
+  expect(mockConfirm).not.toHaveBeenCalled();
+  h.unmount();
+  await screen(() => ({ bulk: box("50", "20"), cards: {} }), 7, true, memory).result.current.confirm(same, { remainingMin: 15 });
+  expect(body()).toContain("Kalan süre: 15 dk → 20 dk");
+});
+
+it("KRİTİK (GB-13): ekrandan uzaktayken başka seans başladıysa önceki seansta yazılıp uygulanmamış değer «yazılmış» sayılmaz", async () => {
+  const memory: { current: { calisan?: RunMemory } } = { current: {} };
+  let form = { bulk: box("50", "20"), cards: {} };
+  const first = screen(() => form, 5, true, memory);
+  form = { bulk: box("150", "20"), cards: {} };
+  first.unmount();
+  const back = screen(() => form, null, true, memory);
+  back.rerender({ id: 6, on: true });
+  await back.result.current.confirm([sent(1, { frequency: 150, duty: 20 })]);
+  expect(body()).toContain("Bobin 1: 50 Hz → 150 Hz");
 });

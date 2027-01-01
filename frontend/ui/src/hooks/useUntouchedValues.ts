@@ -26,8 +26,11 @@ const RUNNING: Record<Field, (c: RunningCoil) => number | undefined> = {
 };
 const SENT: Record<Field, (b: SentValues) => number> = { freq: (b) => b.frequency, duty: (b) => b.duty, phase: (b) => b.phase };
 
-/** Seans sürerken saklanan: `before` bobinler çalışmaya başladığında kutularda duran, `own` bu formla başlatıldı ya da uygulandı, `session` hangi seans. */
-export interface RunMemory { before: FormValues; own: boolean; session: number | null }
+/**
+ * Seans sürerken saklanan: `before` bobinler çalışmaya başladığında kutularda duran, `own` bu formla başlatıldı ya da uygulandı, `session` hangi seans
+ * (numarası gelmediyse `null`), `previous` başlatıldığı anda görünen, biten seansın numarası.
+ */
+export interface RunMemory { before: FormValues; own: boolean; session: number | null; previous: number | null }
 
 /** Boş bobin kutusu üst satırın değeriyle sürülür (KT1). `bulkOnly`: «Toplu Başlat» seansında bobin kutuları okunmaz. */
 const written = (form: FormValues, coil: number, field: keyof BobinPanelDegerleri, bulkOnly: boolean) =>
@@ -50,23 +53,36 @@ export function untouchedChanges(before: FormValues, now: FormValues, sent: Sent
   return [...changes.values()];
 }
 
+type Store = { current: { calisan?: RunMemory } };
+const remember = (store: Store, run: RunMemory) => { store.current.calisan = run; };
+
+/** Ekranda görünen numara saklanan kayda yazılır; kayıt başka seansınsa şu anki kutularla yeniden başlar. */
+function matchSession(store: Store, session: number, now: FormValues): void {
+  const run = store.current.calisan;
+  if (!run) return;
+  // Seansın numarası başlatmadan sonra gelir; bitenin numarası o ana dek ekranda kalır.
+  if (run.session === null && session !== run.previous) run.session = session;
+  // Ekrandan uzaktayken başka seans başlamış: saklanan kutular ona ait değil.
+  else if (run.session !== null && session !== run.session) remember(store, { before: now, own: false, session, previous: null });
+}
+
 /** `form`: şu an kutularda yazan. `coils`: canlı bobinler, süzülmeden. `memory`: ekran sökülüp dönünce de dursun diye Kontrol'ün belleği. */
-export function useUntouchedValues(form: () => FormValues, coils: readonly RunningCoil[], running: boolean, session: number | null = null, memory?: { current: { calisan?: RunMemory } }) {
+export function useUntouchedValues(form: () => FormValues, coils: readonly RunningCoil[], running: boolean, session: number | null = null, memory?: Store) {
   const { t } = useTranslation();
-  const local = useRef<{ calisan?: RunMemory }>({});
+  const local = useRef<Store["current"]>({});
   const store = memory ?? local;
   const live = useRef(coils);
   live.current = coils;
   const read = useRef(form);
   read.current = form;
+  const shown = useRef(session);
+  shown.current = session;
   useEffect(() => {
     if (!running) store.current.calisan = undefined;
-    else store.current.calisan ??= { before: read.current(), own: false, session: null };
+    else store.current.calisan ??= { before: read.current(), own: false, session: null, previous: null };
   }, [running, store]);
-  useEffect(() => {
-    const run = store.current.calisan;
-    if (run?.own && run.session === null) run.session = session; // seansın numarası başlatmadan sonra gelir
-  }, [session, store]);
+  // Yukarıdakiyle birleşmez: numara bobinler çalışmaya başlamadan gelir, birleşseydi kendi seansının kaydı o anda silinirdi.
+  useEffect(() => { if (session !== null) matchSession(store, session, read.current()); }, [running, session, store]);
 
   const text: Record<Field, (n: number) => string> = {
     freq: (n) => t("kontrol.sablon.deger.frekansDegeri", { hz: measureText(n) }),
@@ -75,9 +91,9 @@ export function useUntouchedValues(form: () => FormValues, coils: readonly Runni
   };
   /**
    * Gönderilebilir mi. `remainingMin`: seansın kalan süresi; seans yoksa verilmez. Yazılmış 0 Hz o bobini DURDURUR (A-05): hiç sorulmaz, başka bobin
-   * için soru açılacaksa `stopNow` ile ondan önce gider.
+   * için soru açılacaksa `stopNow` ile ondan önce gider ve sonucu söylenir: teyitsizse hemen, teyitliyse değişiklikten vazgeçilince.
    */
-  const confirm = async (all: SentValues[], { remainingMin, bulkOnly = false, stopNow }: { remainingMin?: number; bulkOnly?: boolean; stopNow?: (coils: number[]) => void } = {}): Promise<boolean> => {
+  const confirm = async (all: SentValues[], { remainingMin, bulkOnly = false, stopNow }: { remainingMin?: number; bulkOnly?: boolean; stopNow?: (coils: number[]) => Promise<boolean> } = {}): Promise<boolean> => {
     const now = read.current();
     const run = store.current.calisan;
     const old = run?.before ?? now;
@@ -93,17 +109,23 @@ export function useUntouchedValues(form: () => FormValues, coils: readonly Runni
       lines.push(t("kontrol.ekran.dokunulmayanSure", { once: remainingMin, sonra: minutes }));
     }
     if (!lines.length) return true;
-    if (stops.length) stopNow?.(stops.map((b) => b.coilId));
+    const ids = stops.map((b) => b.coilId);
+    const stopped = ids.length && stopNow ? stopNow(ids) : undefined;
+    void stopped?.then((done) => {
+      if (!done) platformAlert(t("kontrol.ekran.durdurmaOnaylanamadi"), t("kontrol.ekran.durdurmaOnaylanamadiGovde"), { guvenlik: true });
+    });
     const ok = await platformConfirm(t("kontrol.ekran.dokunulmayanBaslik"), [...lines, "", t("kontrol.ekran.dokunulmayanGovde")].join("\n"),
       t("kontrol.ekran.dokunulmayanOnay"), { seansaBagli: true });
-    if (!ok) return false;
-    if (sent.every((b) => live.current.some((c) => c.id === b.coilId && c.running))) return true;
-    platformAlert(t("kontrol.ekran.parametreleriUygula"), t("kontrol.ekran.degisiklikUygulanmadi"));
+    const unchanged = sent.every((b) => live.current.some((c) => c.id === b.coilId && c.running));
+    if (ok && unchanged) return true;
+    if (ok) platformAlert(t("kontrol.ekran.parametreleriUygula"), t("kontrol.ekran.degisiklikUygulanmadi"));
+    if (await stopped) platformAlert(t("kontrol.ekran.bobinlerDurduruldu"), t("kontrol.ekran.bobinDurdurulduGovde", { bobinler: ids.join(", ") }));
     return false;
   };
-  /** Kutulardaki değerler artık çalışan değerlerdir: bu formla başlatıldı ya da uygulandı. */
-  const applied = () => {
-    store.current.calisan = { before: read.current(), own: true, session };
+  /** Kutulardaki değerler artık çalışan değerlerdir. `started`: yeni seans başlatıldı (numarası daha gelmedi), değilse süren seansa uygulandı. */
+  const applied = (started = false) => {
+    const arrived = shown.current === session ? null : shown.current; // yeni numara, düğmeye basılan çizimden sonra gelmiş olabilir
+    remember(store, { before: read.current(), own: true, session: started ? arrived : session, previous: started ? session : null });
   };
   return { confirm, applied };
 }

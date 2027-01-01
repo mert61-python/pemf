@@ -13,6 +13,7 @@ const mockAlert = jest.fn();
 const mockConfirm = jest.fn(async (..._a: unknown[]) => true);
 const mockStart = jest.fn(async (..._a: unknown[]) => true);
 let mockAktif = false;
+let mockNumara: number | null = null;
 let mockKart: Record<string, unknown> = {};
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
@@ -23,7 +24,7 @@ jest.mock("@/services/apiClient", () => ({
 }));
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
-    isActive: mockAktif, treatment: null, elapsedSec: 0, remainingSec: 0,
+    isActive: mockAktif, dbSessionId: mockNumara, treatment: null, elapsedSec: 0, remainingSec: 0,
     loading: false, stopping: false, error: null, lastError: () => null,
     startSession: (...a: unknown[]) => mockStart(...a), stopSession: jest.fn(async () => true), emergencyStop: jest.fn(),
     benimse: jest.fn(),
@@ -106,6 +107,7 @@ const sonBaslatma = () => mockStart.mock.calls[mockStart.mock.calls.length - 1]?
 
 beforeEach(() => {
   mockAktif = false;
+  mockNumara = null;
   mockKart = {};
   mockSnap = SNAP;
   mockApiPost.mockReset();
@@ -141,6 +143,41 @@ it("KRİTİK (GB-8): başka yerden başlayan seansta bir bobine 0 Hz yazılırsa
   expect(String(mockConfirm.mock.calls[0][1])).toMatch(/^Bobin 2: 50 Hz → 100 Hz/);
   expect(sent()).toEqual([[[1], false]]);
   mockConfirm.mockReset().mockResolvedValue(true);
+});
+
+it.each([
+  ["yanıt yok", null, "kontrol.ekran.durdurmaOnaylanamadi"],
+  ["bobin satırı ulaşmadı", { status: "success", results: [{ coilId: 1, status: "invalid" }] }, "kontrol.ekran.durdurmaOnaylanamadi"],
+  ["kartla bağlantı yok", { status: "mqtt_unavailable" }, "kontrol.ekran.durdurmaOnaylanamadi"],
+  ["durdu", { status: "success", results: [{ coilId: 1, status: "stopped" }] }, "kontrol.ekran.bobinlerDurduruldu"],
+])("KRİTİK (GB-11): sorudan önce giden durdurma (%s) → soruda vazgeçilse de sonucu söylenir", async (_name, reply, title) => {
+  mockAktif = true;
+  mockSnap = { ...SNAP, coils: SNAP.coils.map((c) => ({ ...c, running: c.id <= 2, frequencyHz: c.id <= 2 ? 50 : 0, dutyCycle: c.id <= 2 ? 25 : 0 })) };
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.frekansHz", 1, "0");
+  mockApiPost.mockResolvedValue(reply);
+  mockConfirm.mockReset().mockResolvedValue(false);
+  await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.parametreleriUygula"))); });
+  expect(mockAlert.mock.calls.map(([x]) => x)).toEqual([T(title)]);
+  mockConfirm.mockReset().mockResolvedValue(true);
+});
+
+it("GB-12: aynı ekranda başlatılan ikinci kendi seansında «Uygula» kalan süreyi sormaz", async () => {
+  mockNumara = 5; // biten seansın numarası ekranda kalır
+  const u = await manuelEkran();
+  await baslat(u);
+  mockNumara = 6;
+  u.rerender(<ControlScreen />);
+  await act(async () => {});
+  mockAktif = true;
+  mockSnap = { ...SNAP, coils: SNAP.coils.map((c) => ({ ...c, running: true, frequencyHz: 100, dutyCycle: 25 })) };
+  u.rerender(<ControlScreen />);
+  await act(async () => {});
+  mockConfirm.mockClear();
+  laterPress();
+  await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.parametreleriUygula"))); });
+  expect(mockConfirm).not.toHaveBeenCalled();
+  expect(mockApiPost.mock.calls.filter(([path]) => String(path) === "/coil/batch").length).toBe(1);
 });
 
 it("KRITIK: 7 bobine 7 FARKLI frekans / duty / faz → TEK başlatma, her bobin KENDİ değeriyle", async () => {
