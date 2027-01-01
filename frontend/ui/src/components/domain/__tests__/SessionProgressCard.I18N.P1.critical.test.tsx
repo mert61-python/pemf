@@ -44,7 +44,7 @@ it("Türkçe: göç öncesiyle aynı etiketler ve ACİL DURDUR düğmesi", () =>
   expect(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur")).toBeTruthy();
   expect(u.getByText("VERİ DOĞRULANMADI")).toBeTruthy();
   expect(u.getByText("Bağlantı bayat/çevrimdışı — gösterilen süre ve değerler gerçek zamanlı doğrulanamıyor.")).toBeTruthy();
-  expect(u.getByText("YOĞUNLUK (kayıt)")).toBeTruthy();
+  expect(u.getByText("ALAN ŞİDDETİ (kayıt)")).toBeTruthy();
   expect(u.getByLabelText("Seansı durdur")).toBeTruthy();
 });
 
@@ -54,7 +54,7 @@ it("İngilizce: EMERGENCY STOP düğmesi + etiketler; basış AYNI işlevi çağ
   const u = render(<SessionProgressCard {...temel} stale />);
   expect(u.getByText("EMERGENCY STOP ALL COILS")).toBeTruthy();
   expect(u.getByText("DATA NOT VERIFIED")).toBeTruthy();
-  expect(u.getByText("INTENSITY (record)")).toBeTruthy();
+  expect(u.getByText("FIELD STRENGTH (recorded)")).toBeTruthy();
   expect(u.getByLabelText("Stop the session")).toBeTruthy();
   fireEvent.press(u.getByLabelText("Emergency stop — stop all coils immediately"));
   expect(temel.onEmergencyStop).toHaveBeenCalledTimes(1);

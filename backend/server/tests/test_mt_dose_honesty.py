@@ -292,7 +292,7 @@ def test_KRITIK_UI_alani_YALNIZ_KAYIT_oldugunu_soyler():
     from pemf_testkit import i18n_helper as iy
 
     iy.metin_kapisi(
-        "frontend/ui/src/screens/ControlScreen.tsx", "kontrol.ekran.yogunlukKayit", "Yoğunluk (mT, yalnız kayıt)"
+        "frontend/ui/src/screens/ControlScreen.tsx", "kontrol.ekran.yogunlukKayit", "Alan şiddeti (mT, yalnız kayıt)"
     )
     assert 'label={t("kontrol.ekran.yogunlukKayit")}' in cs, "UI etiketi hala cihaza gidiyormus gibi gosteriyor"
 

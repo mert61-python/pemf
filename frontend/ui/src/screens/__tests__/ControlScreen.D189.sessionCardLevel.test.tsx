@@ -75,7 +75,7 @@ async function kart(aktif: unknown, at: unknown) {
 
 it("KRİTİK (İG-6.11 b): elle seansta WS'teki ÖLÇÜLEN yoğunluk kartta '(ölçülen)' olarak çizilir", async () => {
   const u = await kart(F.aktifElle, F.canliElle);
-  expect(u.queryByText("YOĞUNLUK (ölçülen)")).not.toBeNull();
+  expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).not.toBeNull();
   // Anlık ölçülen ve "TEPE (seans)" bu fikstürde aynı sayı (0.80) — ikisi de WS'ten gelir, iki çip. Y306: TR ondalık virgül.
   expect(u.queryAllByText("0,80 mT")).toHaveLength(2);
   expect(u.queryByText("TEPE (seans)")).not.toBeNull();
@@ -86,13 +86,13 @@ it("KRİTİK (§10 #5): AI Pro'da kart bobin 1 duty'sini '%' ve DUTY etiketiyle 
   const u = await kart(F.aktifAiPro, F.canliAiPro);
   expect(u.queryByText("DUTY (AI planı, bobin 1)")).not.toBeNull();
   expect(u.queryByText(`%${duty}`)).not.toBeNull();
-  expect(u.queryByText("YOĞUNLUK (kayıt)")).toBeNull();
+  expect(u.queryByText("ALAN ŞİDDETİ (kayıt)")).toBeNull();
   expect(u.queryByText(/^0 mT$/)).toBeNull();
 });
 
 it("KARŞIT: WS'te seans AKTİF DEĞİLSE önceki ölçüm karta taşınmaz (reçete '(kayıt)')", async () => {
   const u = await kart(F.aktifElle, { ...F.canliElle, isActive: false });
-  expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeNull();
-  expect(u.queryByText("YOĞUNLUK (kayıt)")).not.toBeNull();
+  expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).toBeNull();
+  expect(u.queryByText("ALAN ŞİDDETİ (kayıt)")).not.toBeNull();
   expect(u.queryByText("1,5 mT")).not.toBeNull(); // INC-D-2 (Y306): TR ondalık virgül
 });
