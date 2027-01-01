@@ -44,6 +44,8 @@ export const OGRETICI_WEB_KATMANI = GES_WEB_KATMAN - 1000;
 const webKatman = { position: "fixed", zIndex: OGRETICI_WEB_KATMANI } as unknown as ViewStyle;
 
 const OLCUM_ARALIGI_MS = 400;
+/** Adım başlarken kapanmakta olan pencere (ör. «Tanıtımlar») bu kadar beklenir: balon önce anlattığı öğenin üstünde belirip sonra yerine zıplıyordu. */
+const PENCERE_PAYI_MS = 1000;
 /** Hedef bu kadar ölçüm boyunca ekranda yoksa (≈ 1 sn) adım [İleri] ile de geçilir — kullanıcı takılmaz. */
 const HEDEF_YOK_ESIGI = 3;
 const BALON_AZAMI = 400;
@@ -198,6 +200,9 @@ interface EkranOlcumu {
   yok: number;
   /** Hedef ekranda ama soluk. */
   off: boolean;
+  /** Adım, hedefi içermeyen pencere açıkken başladıysa balonun o pencereyi beklediği son an (pencere bir kez kapandıysa 0). */
+  bekle: number;
+  bekliyor: boolean;
 }
 
 /** Web: dokunuş örtüsü + vurgu + balon (yeri ölçülür). Ölçüm adım değişince ve kısa aralıkla (kaydırma / yerleşim / pencere değişir). */
@@ -233,7 +238,9 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
       setOlcum((onceki) => {
         const off = !!id && !!hedef && olcucu.kapali(id);
         const yok = id && (!hedef || off) ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
-        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, halka, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok, off };
+        const ilk = onceki?.adim !== (adim?.id ?? null);
+        const bekle = !id || !pencere || pencere.hedefIcinde ? 0 : ilk ? Date.now() + PENCERE_PAYI_MS : onceki!.bekle;
+        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, halka, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok, off, bekle, bekliyor: Date.now() < bekle };
         return JSON.stringify(yeni) === JSON.stringify(onceki) ? onceki : yeni;
       });
     };
@@ -249,9 +256,9 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   const tamGenislik = olcum.ekran.w - 2 * d.space.md;
   const balonAzami = !adim ? d.layout.dialog : d.large ? BALON_AZAMI * LARGE_SCALE : BALON_AZAMI;
   const yerBul = (b: Boyut) => balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], b, width < 600, !adim);
-  const balonYeri = yerBul({ w: Math.min(balonAzami, tamGenislik), h: yukseklik });
+  const balonYeri = olcum.bekliyor ? null : yerBul({ w: Math.min(balonAzami, tamGenislik), h: yukseklik });
   // DA-38 (K-G82-5): yan tutulan telefonda ACİL DURDUR kartı açıkken balon sığmaz → aynı adım tam genişlikte ince şerit olarak.
-  const tekSatir = !balonYeri && !!adim;
+  const tekSatir = !balonYeri && !!adim && !olcum.bekliyor;
   const yer = tekSatir ? yerBul({ w: tamGenislik, h: seritYuksekligi }) : balonYeri;
   const skippable = olcum.yok >= HEDEF_YOK_ESIGI;
   cizilenRef.current = !yer ? null : tekSatir ? "serit" : "balon";

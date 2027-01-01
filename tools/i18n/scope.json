@@ -8150,6 +8150,27 @@
       "ai.deger.plate_grid"
      ],
      "neden": "TR DEĞİŞTİ: petri metinlerinde tek söz «kuyu» (2.4.5 GA-2)"
+    },
+    {
+     "once": "ArUco PnP (3B kalibre)",
+     "sonra": [
+      "ai.deger.aruco_pnp"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
+    },
+    {
+     "once": "Kabin (ArUco)",
+     "sonra": [
+      "ai.deger.cabin_aruco"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
+    },
+    {
+     "once": "ArUco kabin işareti",
+     "sonra": [
+      "ai.deger.aruco"
+     ],
+     "neden": "TR DEĞİŞTİ: açıklaması olmayan kısaltma (ArUco) yerine ürünün sözü «kabin işareti» (2.4.5 göz PC 16)"
     }
    ],
    "not": ""

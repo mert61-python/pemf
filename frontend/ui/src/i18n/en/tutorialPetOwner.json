@@ -10,7 +10,7 @@
   },
   "sp1": {
     "a1": "Choose a photo here; the assessment starts by itself. You do not need to choose one now.",
-    "a2": "The answer comes first, e.g. \"{{ornek}}\"; details below.",
+    "a2": "Result: answer first, e.g. \"{{ornek}}\"; details below.",
     "a3": "\"{{dugme}}\" makes a PDF of the result; send it by e-mail or WhatsApp. Your veterinarian decides.",
     "a4": "Earlier results are in History; you can get their PDFs there too. End of this part!",
     "baslik": "Photo and PDF"
@@ -27,7 +27,7 @@
   "st2": {
     "a1": "Checks your cat's face for signs of pain. Photograph from the front, close up. No need to do it now.",
     "a2": "You can also choose an existing photo. The assessment then starts by itself; it may take a little while.",
-    "a3": "The answer comes first, e.g. \"{{ornek}}\"; advice below.",
+    "a3": "Result: answer first, e.g. \"{{ornek}}\"; advice below.",
     "a4": "The result is not a diagnosis; your veterinarian decides. If you are worried, call without waiting for a result.",
     "a5": "Only \"{{satir}}\" means no result; retake it from the front. End of this part!",
     "baslik": "Pain assessment from a photo"
