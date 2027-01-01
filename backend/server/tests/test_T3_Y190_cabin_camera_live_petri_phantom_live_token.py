@@ -88,11 +88,15 @@ def test_KRITIK_canli_kare_ISTENMEZSE_kendiliginden_kapanir_ve_kamerayi_birakir(
     assert kk.canli_acik()
     assert _bekle(lambda: not kk.canli_acik()), "kare istenmeyen canlı oturum kapanmadı"
     assert _bekle(lambda: cv.capler[0].sira[-1] == ("release",)), "zaman aşımında kamera bırakılmadı"
-    # KARŞIT: kare istendikçe oturum AÇIK kalır
-    kk.canli_baslat(cv)
-    for _ in range(12):
-        time.sleep(0.05)
-        kk.canli_kare(cv2=cv)
+    # KARŞIT: kare istendikçe oturum AÇIK kalır. Takılan makinede iki istek arası sınırı aşabilir → aynı oranla daha uzun sınırda yinelenir.
+    for sinir in (0.25, 1.0, 4.0):
+        monkeypatch.setattr(kk, "CANLI_ZAMAN_ASIMI_SN", sinir)
+        kk.canli_baslat(cv)
+        for _ in range(12):
+            time.sleep(sinir / 5)
+            kk.canli_kare(cv2=cv)
+        if kk.canli_acik():
+            break
     assert kk.canli_acik(), "kare istenirken canlı oturum zaman aşımına düştü"
 
 

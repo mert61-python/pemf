@@ -125,7 +125,12 @@ def _db_yok_iddialari(s: dict, sebep_kalibi: str, kok: Path) -> None:
 
 
 def _duz_metin_yerinde(app: Path, ad: str) -> None:
+    """Çocuk süreç, arka plandaki göç denemesi iki taşımanın arasındayken kapanmış olabilir (`db` yok, veri `.plain.bak`ta); sonraki açılışın
+    ilk işi onu geri koymaktır → sahadaki gibi önce o koşar. Dosya yerindeyse hiçbir şey yapmaz."""
+    from pemf_backend.database.sqlcipher_util import _yarim_goc_toparla
+
     db = app / ad
+    _yarim_goc_toparla(str(db))
     assert db.exists(), f"{ad} YERİNDE DEĞİL — düz-metin DB taşındı (sahip kararı: karantina YOK)"
     assert db.read_bytes()[:16] == _SQLITE_BASLIK, f"{ad} artık düz-metin değil (dokunuldu)"
     c = sqlite3.connect(str(db))

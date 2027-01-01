@@ -487,6 +487,11 @@ def test_KRITIK_Y809_seans_bitince_ya_da_kilit_acilinca_denetim_YENIDEN_kosar(te
 
 
 def test_KRITIK_Y809_internet_GELINCE_bir_kez_yeniden_denenir_yayina_ulasilamasa_da_DONMEZ(tetik):
+    goruldu, asil = (
+        [],
+        tetik.bs._internet_var,
+    )  # yoklamanın gördüğü: "internet geldi" ancak yokluğu görüldükten sonra bir haberdir
+    tetik.mp.setattr(tetik.bs, "_internet_var", lambda: (goruldu.append(asil()), goruldu[-1])[1])
     tetik.sonuc = lambda: tetik.fm._kart_durumu_yaz("internet_bekleniyor", "internet")
     tetik.kur()
     tetik.tak()
@@ -494,13 +499,14 @@ def test_KRITIK_Y809_internet_GELINCE_bir_kez_yeniden_denenir_yayina_ulasilamasa
     bekle(lambda: len(tetik.karar) == 1)
     time.sleep(0.1)
     assert len(tetik.karar) == 1, "internet yokken yinelendi"
+    assert bekle(lambda: goruldu), "aparat: yoklama başlamadı"
     tetik.ls._live_state["internet"] = "online"
     assert _bekle(lambda: len(tetik.karar) == 2), "internet geldi ama ertelenen denetim koşmadı"
     bekle(lambda: len(tetik.karar) == 2)
     time.sleep(0.15)
     assert len(tetik.karar) == 2, "internet var, yayına ulaşılamıyor → her yoklamada yeniden denendi"
     tetik.ls._live_state["internet"] = "offline"
-    time.sleep(0.1)
+    assert bekle(lambda: goruldu[-1] is False), "aparat: yoklama internetin gittiğini görmedi"
     tetik.ls._live_state["internet"] = "online"
     assert _bekle(lambda: len(tetik.karar) == 3), "ikinci kez gelen internet görülmedi"
 

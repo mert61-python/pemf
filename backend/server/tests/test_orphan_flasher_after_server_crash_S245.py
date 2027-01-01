@@ -105,11 +105,12 @@ def test_KRITIK_yakici_yasarken_SEANS_ve_bobin_baslamaz_ACIL_DURDUR_calisir(y, t
 
 def test_KRITIK_ASILI_yakici_OLDURULMEZ_ekran_YENIDEN_BASLAT_der_bitince_denetim_surer(y):
     """#Z4: kilidi yalnız yakıcının bitmesi ya da yeniden başlatma açar; ekran yalnız «destek» diyordu."""
-    y.mp.setattr(y.fm, "YETIM_SINIR_S", 0.1)
+    y.mp.setattr(y.fm, "YETIM_SINIR_S", 600.0)
     y.surecler["STM32_Programmer_CLI.exe"] = [(7, "")]
     del y.surecler["st-flash.exe"]
     y.kur()
     assert y.ekran() == ("guncelleniyor", "yok"), "süre dolmadan destek istendi"
+    y.mp.setattr(y.fm, "YETIM_SINIR_S", 0.1)
     assert bekle(lambda: y.ekran() == ("basarisiz", "yeniden_baslat")), y.ekran()
     y.fm._kart_durumu_yaz("uyumlu")
     bekle(lambda: y.ekran() == ("uyumlu", "yok"))
