@@ -74,6 +74,8 @@ def kur(config) -> None:
     from _pytest.raises import AbstractRaises
     from _pytest.recwarn import WarningsChecker
 
+    if not hasattr(rewrite, "_olculdu"):
+        return  # kök conftest'siz iç koşu (`-p pemf_testkit.plugin`): iddia sayılmıyor, kural konursa dolu testler de düşer (TS-4)
     sayac = OlcumSayaci()
     rewrite._olculdu = sayac.olculdu
     for sinif in (*AbstractRaises.__subclasses__(), WarningsChecker):

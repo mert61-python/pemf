@@ -387,8 +387,7 @@ def test_KRITIK_alt_dizinde_KOK_DISI_github_yapilandirmasi_KALMAZ(dizin):
     `frontend/ui/.github/dependabot.yml` alt dizinde kaldi -> ikisi de SESSIZCE etkisizdi (hata yok,
     sadece yokluk). Koke tasindilar; bu kapi geri kaymayi engeller."""
     alt = W.parent.parent / dizin / ".github"
-    if not alt.exists():
-        return
+    assert alt.parent.is_dir(), "VAKUM: dizin yok, hiçbir şeye bakılmadı"
     artik = [p.name for p in alt.rglob("*") if p.is_file() and p.suffix in (".yml", ".yaml")]
     assert not artik, (
         f"{dizin}/.github altinda kok-disi yapilandirma var: {artik} — GitHub bunlari OKUMAZ, "

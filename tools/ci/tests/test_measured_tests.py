@@ -81,6 +81,22 @@ def test_KRITIK_olcmeyen_test_KIRMIZI_olcen_atlanan_ve_dusen_aynen(tmp_path):
     assert "1 skipped" in r.stdout
 
 
+def test_KRITIK_TS4_sayac_acilmadiysa_kural_da_konmaz(tmp_path):
+    """Eklentiyi kendi kök klasörüyle yükleyen iç koşu kök conftest'i okumaz: sayaç kapalıyken dolu test «ölçmedi» diye düşmemeli."""
+    (tmp_path / "conftest.py").write_text(_CONFTEST.replace("measured.saymayi_ac()\n", ""), encoding="utf-8")
+    (tmp_path / "test_ornek.py").write_text("def test_dolu(): assert 1\n", encoding="utf-8")
+    r = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_ornek.py"],
+        cwd=tmp_path,
+        env={k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+    assert r.returncode == 0 and "1 passed" in r.stdout, r.stdout[-2000:]
+
+
 def test_KRITIK_duzenek_bu_suitte_ACIK_ve_eski_derlenmis_dosya_kullanilmaz(pytestconfig):
     """Ayrı önbellek adı olmazsa eski `.pyc`ler sayaçsız okunur, bütün testler düşer."""
     sayac = pytestconfig.pluginmanager.get_plugin("testkit-olcum")
