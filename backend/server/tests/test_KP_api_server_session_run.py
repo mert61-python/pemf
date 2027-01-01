@@ -204,3 +204,21 @@ def test_KRITIK_UX009_INCA10_seans_baslangic_bildirimi_DOSYA_YOLU_gostermez_biti
     assert en == "📄 Session started · ends 23:38", (  # INC-D-50 + INC-D-54 (Ana Ekran satırına sığar)
         f"EN bildirim yolu / eski metni taşıyor: {en}"
     )
+
+
+def test_KRITIK_PC4_durdurulan_seansin_zil_satiri_bitti_der_gercek_uclarla(o, monkeypatch, tmp_path):
+    """2.4.5 göz turu 2: seans 1-3 sn'de durdurulsa da zilde «Seans başladı · bitiş 12:52» duruyordu."""
+    import re
+
+    from pemf_backend.device import live_state as ls
+
+    monkeypatch.setitem(ls._live_state, "notifications", [])
+    monkeypatch.setattr(ls, "_cozum_bekleyen", {})
+    monkeypatch.setattr(o.api, "_push_notification", ls._push_notification)
+    monkeypatch.setattr(o.api._seans_alan, "seans_basladi", lambda *a, **k: tmp_path / "kayit.csv")
+    metinler = lambda: [n["message"] for n in ls._live_state["notifications"]]  # noqa: E731
+    assert o.c.post("/api/session/start", json=GOVDE).status_code == 200
+    assert [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
+    assert o.c.post("/api/session/stop").status_code == 200
+    assert not [m for m in metinler() if m.startswith("📄 Seans başladı")], metinler()
+    assert len([m for m in metinler() if re.fullmatch(r"📄 Seans bitti · \d\d:\d\d – \d\d:\d\d", m)]) == 1, metinler()

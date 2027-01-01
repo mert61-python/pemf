@@ -278,7 +278,19 @@ def update_live_session_state(*args, e_baglam_nesli: int | None = None, **kwargs
             ("baslatma_turu", "baslatma_turu"),
         ):
             kwargs.setdefault(alan, str(_active_session.get(kayit) or "").strip() or None)
-    return live_state.update_live_session_state(*args, **kwargs)
+    yazildi = live_state.update_live_session_state(*args, **kwargs)
+    if not _aktif:
+        try:  # «Seans başladı · bitiş 12:52» durdurulan seanstan sonra da duruyordu, seans sürüyor sanılıyordu
+            live_state.satirlari_kapat("seans", _biten_seans_satiri)
+        except Exception:
+            logging.exception("biten seansın satırı kapatılamadı (durdurma etkilenmez)")
+    return yazildi
+
+
+def _biten_seans_satiri(dil: str, satir: dict) -> str:
+    """Seansın başladığı satır bitince iki saati de yazar; başlangıç satırın kendi saatidir."""
+    bas = datetime.fromisoformat(satir["timestamp"]).strftime("%H:%M")
+    return ceviri.t("bildirim.alanKaydiBitti", dil=dil, baslangic=bas, bitis=datetime.now().strftime("%H:%M"))
 
 
 # Headless Core State referansı (Singleton Bridge)
@@ -5617,7 +5629,11 @@ async def start_session(payload: SessionStartPayload, request: Request):
             _bitis = datetime.fromtimestamp(
                 float(_active_session.get("started_epoch") or time.time()) + 60 * payload.duration_minutes
             ).strftime("%H:%M")
-            _bildir(lambda d: ceviri.t("bildirim.alanKaydiBasladi", dil=d, bitis=_bitis), "info")
+            _bildir(
+                lambda d: ceviri.t("bildirim.alanKaydiBasladi", dil=d, bitis=_bitis),
+                "info",
+                {"cozum": "seans", "yalniz_zil": True},
+            )
         else:
             _bildir(lambda d: ceviri.t("bildirim.alanKaydiAcilamadi", dil=d), "warning")
     except Exception:
@@ -9480,8 +9496,10 @@ async def estop_mandalini_sifirla(request: Request):
     # parçacığında — `asyncio.to_thread` DEĞİL (asılı diskte ortak havuzu tüketip ACİL DURDUR'u bekletiyordu, B-1.2);
     # süresinde bitmezse yanıt ve bildirim bunu söyler ("sorun yok" demez, B-1.1).
     _yazim_bitmedi = False
+    _yazim = None
     try:
-        await asyncio.wait_for(asyncio.wrap_future(estop_latch.diske_yaz_ayri_is_parcaciginda()), timeout=2.0)
+        _yazim = estop_latch.diske_yaz_ayri_is_parcaciginda()
+        await asyncio.wait_for(asyncio.wrap_future(_yazim), timeout=2.0)
     except Exception:  # asyncio.TimeoutError dahil (iş parçacığı açılamadı da "bitmedi")
         _yazim_bitmedi = True
         _md_bitmedi = estop_latch.yazim_durumu(yol_dahil=True, bitmedi=True)
@@ -9489,7 +9507,15 @@ async def estop_mandalini_sifirla(request: Request):
             "Sıfırla: mandal dosyası yazımı 2 sn'de bitmedi (arka planda sürüyor): %s", _md_bitmedi.get("yol")
         )
         if _md_bitmedi.get("mesaj"):
-            _bildir(lambda d: "⚠️ " + (_md_bitmedi.get("mesajlar") or {}).get(d, _md_bitmedi["mesaj"]), "error")
+            _bildir(
+                lambda d: "⚠️ " + (_md_bitmedi.get("mesajlar") or {}).get(d, _md_bitmedi["mesaj"]),
+                "error",
+                {"cozum": "dosya", "yalniz_zil": True},
+            )
+    if _yazim is not None:
+        _yazim.add_done_callback(
+            _kilit_dosyasi_yazildi
+        )  # satırdan SONRA bağlanır: yazım bu arada bittiyse hemen çağrılır
     _durum = estop_latch.durum()
     if _kurulu:
         try:
@@ -9522,6 +9548,13 @@ async def estop_mandalini_sifirla(request: Request):
         "estopMandali": _durum,
         "mandalDosyasi": estop_latch.yazim_durumu(yol_dahil=True, bitmedi=_yazim_bitmedi),  # Y59 (kimlikli — yol var)
     }
+
+
+def _kilit_dosyasi_yazildi(yazim) -> None:
+    """Sıfırla'nın yazımı (geç de olsa) BİTTİ: «yazım sürüyor» satırı bunu söyler. Yazım düştüyse satır kalır (hatasını `yazim_hatasi_kancasi`
+    ayrıca yazar). Bu arada yeniden ACİL DURDUR'a basıldıysa da kalır: diskteki kayıt artık kilidin bugünkü hâli değildir."""
+    if yazim.result() is True and not estop_latch.mandalli_mi():
+        live_state.satirlari_kapat("dosya", lambda d, _satir: ceviri.t("estop.yazimBitti", dil=d), cozuldu=True)
 
 
 # Y59: mandal dosyası yazılamazsa ekran bildirimi (her yazım yolu: E-stop arka plan yazımı, Sıfırla, Y45). Geç bağlama:
