@@ -87,7 +87,7 @@ describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () =>
     const u = await teshis(p);
     expect(u.queryAllByText(UYUMLU)).toHaveLength(0);
     expect(u.queryAllByText(BIRDEN_COK)).toHaveLength(1);
-    expect(u.queryAllByText("En olası · düşük olasılık")).toHaveLength(1);
+    expect(u.queryAllByText("Değerlendirme: düşük olasılık")).toHaveLength(1);
     expect(rowLabels(u, "hastalik-olasiliklar")[0]).toBe(`Gastroenterit ${yuzde(deger)}`);
     expect([renk(u, BIRDEN_COK), renk(u, yuzde(deger))]).toEqual([colors.text, colors.text]);
   });
@@ -96,7 +96,7 @@ describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () =>
     const u = await teshis(p);
     expect(u.queryAllByText(BIRDEN_COK)).toHaveLength(0);
     expect(u.queryAllByText(/düşük olasılık/)).toHaveLength(0);
-    expect(u.queryAllByText(`En olası · ${soz}`)).toHaveLength(1);
+    expect(u.queryAllByText(`Değerlendirme: ${soz}`)).toHaveLength(1);
     expect(u.queryAllByText(UYUMLU)).toHaveLength(0); // hekime "hekim muayenesi önerilir" denmez
     expect(rowLabels(u, "hastalik-olasiliklar")).toEqual([`Gastroenterit ${yuzde(deger)}`, expect.stringMatching(/ %5$/)]);
   });

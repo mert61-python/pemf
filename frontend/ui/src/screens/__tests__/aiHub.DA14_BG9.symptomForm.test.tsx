@@ -137,7 +137,7 @@ describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
     fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39");
     fireEvent.changeText(u.getByLabelText("Nabız (atım/dk)"), "150");
     await degerlendir(u);
-    expect(u.getByText(/En olası/)).toBeTruthy();
+    expect(u.getByText(/^Değerlendirme: /)).toBeTruthy();
     expect(not(u)).toBeUndefined();
   });
 });
