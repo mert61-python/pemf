@@ -4,7 +4,8 @@
  * sorunun bütün ekranı kaplayan görünmez katmanı basışı alıyor, yalnız pencere kapanıyor, bobin ikinci basışta duruyordu (karttan ölçüldü).
  *  · Basılan noktada düğmenin üstünde yalnız saydam katman varsa aynı basış düğmenin KENDİSİNE de gider; pencere kendi işini (kapanma) yapar.
  *  · Düğmeyi pencerenin dolu zemini ya da başka bir düğme örtüyorsa, basış bir kartın içinde başladıysa (yazı seçmek) karışmaz. Aranan yalnız ACİL DURDUR'dur: altta kalan başka düğmeye basılmaz.
- *  · Pencere kapanırken içeriği kısa süre yerinde durur (`TapGuardLayer`): o sırada da durdurur. Pencereyi kapatan çift basışın ikincisi sayılmaz.
+ *  · Pencere kapanırken içeriği kısa süre soluk durur (`TapGuardLayer`), altındaki düğme seçilir: o sırada da durdurur. Yalnız kartın içine basıp
+ *    pencereyi kapatan çift basışın aynı yere düşen ikincisi sayılmaz.
  *  · Tarayıcıda belge dinlenir, katmanın türü fark etmez. Telefon uygulamasında her pencerenin içeriği `TapGuardLayer`ın içindedir, dokunuşu o verir.
  */
 import type { GestureResponderEvent } from "react-native";
@@ -20,25 +21,17 @@ function hides(el: Element): boolean {
   return el.matches(PICTURES) || color.startsWith("rgb(") || /, 1\)$/.test(color);
 }
 
-/**
- * Kapanmakta olan pencere basış almaz, `elementsFromPoint` içindekileri saymaz; ama ikinci basışın altında hâlâ o görünür. Yalnız en dıştaki dolu
- * kutuya bakılır: içindeki uzun listenin kırpılmış, görünmeyen satırları örtmez. Açık pencereyi `elementsFromPoint` zaten bilir.
- */
-function closingCovers(el: Element, at: Spot): boolean {
-  if (!hides(el)) return [...el.children].some((child) => closingCovers(child, at));
-  const r = el.getBoundingClientRect();
-  return getComputedStyle(el).pointerEvents === "none" && at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom;
-}
+const WINDOW = '[aria-modal="true"]';
 
-/** Saydam katmanın altında görünen ACİL DURDUR; düğmenin üstünde katman yoksa `null` (olağan yol işler). */
-function stopBehind(at: Spot): HTMLElement | null {
-  const [top, ...below] = document.elementsFromPoint(at.x, at.y);
-  for (const el of [top, ...below]) {
+/** Çift basışın ikincisi ilkinden en çok bu kadar uzağa düşer. */
+const DOUBLE_TAP = 32;
+const near = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) < DOUBLE_TAP;
+
+/** Noktada görünen ACİL DURDUR: üstünde en çok saydam katman var. `layers`: noktadaki öğeler, üstten alta; kapanmakta olan kart aralarında yoktur. */
+function visibleStop(layers: Element[]): HTMLElement | null {
+  for (const el of layers) {
     const button = el.closest<HTMLElement>('[role="button"],button');
-    if (button) {
-      const emergency = button.querySelector(`[data-testid="${STOP_LABEL_ID}"]`) !== null && !button.contains(top);
-      return emergency && ![...document.querySelectorAll('[aria-modal="true"]')].some((w) => closingCovers(w, at)) ? button : null;
-    }
+    if (button) return button.querySelector(`[data-testid="${STOP_LABEL_ID}"]`) ? button : null;
     if (hides(el)) return null;
   }
   return null;
@@ -50,29 +43,54 @@ function startedOnCard(from: Element | null, stop: Element): boolean {
   return false;
 }
 
+/**
+ * Basışın ulaşmadığı ACİL DURDUR. `start`: basışın başladığı öğe (bilinmiyorsa `null`), `hit`: olağan yolun gittiği öğe. Düğmenin üstünde katman
+ * yoksa iki hâl ayrılır: basış bir pencerede başlayıp pencere tam o sırada kalktıysa (`click` ortak kaba düşer) iletilir, sayfada yazı seçip fareyi
+ * düğmenin üstünde bırakmak iletilmez.
+ */
+function missedStop(start: Element | null, hit: EventTarget | null, at: Spot): HTMLElement | null {
+  const layers = document.elementsFromPoint(at.x, at.y);
+  const stop = visibleStop(layers);
+  if (!stop || stop.contains(hit as Node)) return null;
+  const throughWindow = !stop.contains(layers[0]) || !!start?.closest(WINDOW);
+  return throughWindow && !startedOnCard(start, stop) ? stop : null;
+}
+
 /** Tarayıcı: uygulamanın kökü bir kez çağırır; dönen işlev dinlemeyi bitirir. */
 export function watchStopsBehindWindows(): () => void {
   let sending = false;
   let from: Element | null = null;
+  /** Kartın içine son basış: pencereyi kapattıysa aynı yere ikincisi (çift basış) karta aittir. */
+  let onCard: { el: Element; at: Spot } | null = null;
+  const second = (at: Spot) => onCard !== null && near(onCard.at, at) && getComputedStyle(onCard.el).pointerEvents === "none";
   let finger: { at: Spot; stop: HTMLElement } | null = null;
   const press = (stop: HTMLElement) => {
     sending = true;
     stop.click();
     sending = false;
   };
-  const onPointerDown = (e: PointerEvent) => { from = e.target as Element; };
+  const onPointerDown = (e: PointerEvent) => {
+    from = e.target as Element;
+    if (from.closest(WINDOW) && startedOnCard(from, document.body)) onCard = { el: from, at: spotOf(e) };
+  };
+  // Fare inerken duran menü kalkarken sökülmüşse (`ActionMenu`) tarayıcı hiç `click` üretmez: beklenir, gelmezse basılır. Farenin `click`i geç
+  // gelmez, yutucu kurulmaz: hemen ardından gelen ikinci basış kaybolmasın. Parmağınkini aşağıdaki dokunma olayları izler.
+  const onPointerUp = (e: PointerEvent) => {
+    const stop = e.pointerType === "touch" || !from || second(spotOf(e)) ? null : missedStop(from, from, spotOf(e));
+    if (stop) awaitClick(spotOf(e), () => press(stop), () => {});
+  };
   // `body`de: `awaitClick` belgeyi daha önce dinler, tıklamadan önceki sayıyı o an alır.
   const onClick = (e: MouseEvent) => {
-    if (sending) return;
+    if (sending || second(spotOf(e))) return;
     const start = from;
     from = null; // başlangıcı bilinmeyen tıklama durdurma yönünde sayılır
-    const stop = stopBehind(spotOf(e));
-    if (stop && !startedOnCard(start, stop)) press(stop);
+    const stop = missedStop(start, e.target, spotOf(e));
+    if (stop) press(stop);
   };
   // Savrulan liste varken ilk dokunuş `click` üretmez (`useStopPress`): kıpırdamadan kalkan parmağın `click`i beklenir, gelmezse basılır.
   const onTouchStart = (e: TouchEvent) => {
     const at = spotOf(e.touches[0]);
-    const stop = e.touches.length === 1 ? stopBehind(at) : null;
+    const stop = e.touches.length === 1 && !second(at) ? missedStop(e.target as Element, e.target, at) : null;
     finger = stop && { at, stop };
   };
   const onTouchEnd = (e: TouchEvent) => {
@@ -87,12 +105,14 @@ export function watchStopsBehindWindows(): () => void {
   const onTouchCancel = () => { finger = null; };
   const { body } = document;
   body.addEventListener("pointerdown", onPointerDown, true);
+  body.addEventListener("pointerup", onPointerUp, true);
   body.addEventListener("click", onClick, true);
   body.addEventListener("touchstart", onTouchStart, true);
   body.addEventListener("touchend", onTouchEnd, true);
   body.addEventListener("touchcancel", onTouchCancel, true);
   return () => {
     body.removeEventListener("pointerdown", onPointerDown, true);
+    body.removeEventListener("pointerup", onPointerUp, true);
     body.removeEventListener("click", onClick, true);
     body.removeEventListener("touchstart", onTouchStart, true);
     body.removeEventListener("touchend", onTouchEnd, true);
@@ -100,26 +120,22 @@ export function watchStopsBehindWindows(): () => void {
   };
 }
 
-/** Çift basışın ikincisi ilkinden en çok bu kadar uzağa düşer (dp). */
-const DOUBLE_TAP = 32;
-
 /** Telefon uygulaması: bir pencerenin dokunuşları (`TapGuardLayer`). */
 export function createWindowTap() {
   let tap: Spot | null = null;
-  let closedBy: Spot | null = null;
+  let onCard: Spot | null = null;
   const spot = ({ nativeEvent: { pageX: x, pageY: y } }: GestureResponderEvent): Spot => ({ x, y });
   return {
     start: (e: GestureResponderEvent, closing: boolean): void => {
       tap = e.nativeEvent.touches.length === 1 ? spot(e) : null;
-      if (!closing) closedBy = tap;
+      if (!closing) onCard = onWindowContent(e.target) ? tap : null;
     },
     end: (e: GestureResponderEvent, closing: boolean): void => {
       const from = tap;
       const at = spot(e);
       tap = null;
       if (!from || moved(from, at)) return;
-      const again = closedBy !== null && Math.hypot(closedBy.x - at.x, closedBy.y - at.y) < DOUBLE_TAP;
-      if (closing ? again : onWindowContent(e.target)) return;
+      if (closing ? onCard !== null && near(onCard, at) : onWindowContent(e.target)) return;
       emergencyStopBehind(at.x, at.y)?.press();
     },
   };
