@@ -22,6 +22,7 @@ const SAFE: Record<string, "no wrap" | "all flexible" | "neighbour shrinks" | "a
   "components/domain/PetOwnerTourCards.tsx:kart": "all flexible",
   "components/domain/aipro/ModelChoiceCards.tsx:card": "all flexible",
   "components/ui/ActionMenu.tsx:label": "no wrap",
+  "components/ui/ActionMenu.tsx:texts": "no wrap",
   "components/ui/LaunchNotice.tsx:notice": "all flexible",
   "components/ui/Panel.tsx:title": "neighbour shrinks",
   "components/ui/SettingRow.tsx:words": "no wrap",

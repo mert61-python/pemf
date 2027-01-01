@@ -15,7 +15,7 @@ jest.mock("@/services/supabaseAuth", () => ({
 let mockSaved: unknown = null;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => false, clearDesktopSession: jest.fn(async () => {}), pushDesktopSession: jest.fn() }));
 jest.mock("@/services/accountHop", () => ({ etkinOturum: jest.fn(), hesabaGec: jest.fn(), hesapKimliginiDusur: jest.fn(), parkHesabindanCik: jest.fn(), tumParkHesaplardanCik: jest.fn(async () => {}) }));
-jest.mock("@/services/accountBox", () => ({ epostaAnahtari: (e?: string) => (e || "").trim().toLowerCase(), parkEt: jest.fn(), parkHesaplari: jest.fn(async () => []), parktanCikar: jest.fn(async () => {}) }));
+jest.mock("@/services/accountBox", () => ({ ...jest.requireActual("@/services/accountBox"), parkEt: jest.fn(), parkHesaplari: jest.fn(async () => []), parktanCikar: jest.fn(async () => {}) }));
 const mockPost = jest.fn();
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async (yol: string) => (yol === "/patients" ? { status: "success", data: [{ id: "h1", name: "Mia", species: "Kedi", weight: "4", operator_email: "a@x.com" }] } : null)),
