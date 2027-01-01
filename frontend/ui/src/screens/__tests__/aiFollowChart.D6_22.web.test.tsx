@@ -137,7 +137,7 @@ async function kur(satirlar: unknown[]) {
   const [y, a, g] = (satirlar[0] as { created_at: string }).created_at.slice(0, 10).split("-");
   expect(s.metin()).toContain(`${g}.${a}.${y}`);
   await s.testIdTikla("ai-suzgec");
-  await s.tikla("Filtre: Mia");
+  await s.tikla("Süzgeç: Mia");
 }
 
 const grafik = () => document.querySelector('[data-testid="takip-grafigi"]') as HTMLElement | null;
@@ -162,7 +162,7 @@ test("KRİTİK B-6.10: güveni saklanmamış (null) Böbrek CT kayıtları 0 diy
     kayit(12, "12", "kidney_ct", "Böbrek CT", { n_detections: 0, class_counts: {} }),
     kayit(11, "11", "kidney_ct", "Böbrek CT", { n_detections: 2, class_counts: { "Kidney Stone": 2 } }),
   ]);
-  expect(s.metin()).toContain("2 kayıt (filtreli)");
+  expect(s.metin()).toContain("2 kayıt (süzülmüş)");
   expect(cubukDegerleri()).toEqual([]);
   expect(grafik()).toBeNull();
 });

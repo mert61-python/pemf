@@ -104,6 +104,6 @@ it("KRİTİK K-2: araştırma sözlüğü Örnek / Numune dili; klinik AYNEN", (
   ]);
   const k = profilSozlugu({});
   expect([k.menuAd, k.araYer, k.bosListe, k.gecmisAraYer, k.sahipsizKayit]).toEqual([
-    "Hastalar", "Hasta veya Sahip Ara...", "Henüz hasta kaydı yok.", "Hasta, not veya tarih ara...", "Bilinmeyen Hasta",
+    "Hastalar", "Hasta veya sahip ara...", "Henüz hasta kaydı yok.", "Hasta, not veya tarih ara...", "Bilinmeyen Hasta",
   ]);
 });

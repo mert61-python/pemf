@@ -119,7 +119,7 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
     await kartiAcKapa();
     await pinleSec(s, "Dr. B");
     await s.bosalt(10);
-    await s.tikla("AI sonucunu onayla");
+    await s.tikla("Yapay zekâ sonucunu onayla");
     const d = degerlendirmeler();
     expect(d.length).toBe(1);
     expect((d[0].govde as { reviewed_by?: string }).reviewed_by).toBe(B);
@@ -135,7 +135,7 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
       // indirilince kart görünür, bu dal koşar ve kapı "Hekim seçin" der — ikisi birden indirilince KIRMIZI).
       if (document.querySelector('[aria-label^="Kedi FGS kaydı"]')) {
         await kartiAcKapa();
-        await s.tikla("AI sonucunu onayla");
+        await s.tikla("Yapay zekâ sonucunu onayla");
         expect(onay).toHaveBeenCalledWith(expect.stringContaining("Hekim seçin"));
       }
       expect(degerlendirmeler().length).toBe(0);
@@ -149,7 +149,7 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
     const T = "tek@klinik.com";
     await kur(T, []);
     await kartiAcKapa();
-    await s.tikla("AI sonucunu onayla");
+    await s.tikla("Yapay zekâ sonucunu onayla");
     const d = degerlendirmeler();
     expect(d.length).toBe(1);
     expect((d[0].govde as { reviewed_by?: string }).reviewed_by).toBe(T);
@@ -158,7 +158,7 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
 
 describe("D2.E12 · İG-6.115 — gerekçe sunucu BAŞARI dönene dek korunur", () => {
   async function reddetVeYaz() {
-    await s.tikla("AI sonucunu reddet");
+    await s.tikla("Yapay zekâ sonucunu reddet");
     await s.yaz("Red gerekçesi", GEREKCE);
     await s.tikla("Reddi kaydet");
     await s.bosalt(10);
@@ -182,7 +182,7 @@ describe("D2.E12 · İG-6.115 — gerekçe sunucu BAŞARI dönene dek korunur", 
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     await kartiAcKapa();
-    await s.tikla("AI sonucunu reddet");
+    await s.tikla("Yapay zekâ sonucunu reddet");
     await s.yaz("Red gerekçesi", GEREKCE);
     expect(gerekceAlani()?.value).toBe(GEREKCE); // ARA DOĞRULAMA: taslak yazıldı
     await pinleSec(s, "Dr. B");

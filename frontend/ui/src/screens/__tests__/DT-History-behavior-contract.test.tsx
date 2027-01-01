@@ -57,7 +57,7 @@ it("KRITIK akış 7 — geçmiş satırı 'Frekans' alanı karta GİDEN bobin fr
   const u = await gecmisEkrani();
   const hz = new Set(surulen.flatMap(([, d]) => d.map((v) => v[0])));
   expect(hz.has(S.kusur_DT_K2.surulmemis_frekans_hz)).toBe(false); // sözleşmenin ön koşulu
-  // SHP-10 (Y550 "frekans tek yerde"): bobin ayarlı satırda frekans yalnız rozetin yanındaki aralık ipucunda ("63–147 Hz · %20–50 · …").
+  // SHP-10 (Y550 "frekans tek yerde"): bobin ayarlı satırda frekans yalnız rozetin yanındaki aralık ipucunda ("63–147 Hz · Duty %20–50 · …").
   const ipucu = within(u.getByTestId(`gecmis-baslatma-${S.liste.yanit[0].id}`));
   expect(ipucu.getByText(new RegExp(`^${S.kusur_DT_K2.frekans_metni} ·`))).toBeTruthy();
   expect(u.queryByText(new RegExp(`(^|[^0-9–])${S.kusur_DT_K2.surulmemis_frekans_hz} Hz`))).toBeNull();

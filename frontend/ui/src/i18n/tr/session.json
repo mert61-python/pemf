@@ -26,7 +26,7 @@
     "baslatmaToplu": "Toplu Başlat",
     "baslik": "Seans Detayı",
     "bilgiYok": "Seans bilgisi yok.",
-    "bobinAyarAraligi": "{{frekans}} Hz · %{{duty}} · {{faz}}° · {{sure}} dk",
+    "bobinAyarAraligi": "{{frekans}} Hz · Duty %{{duty}} · {{faz}}° · {{sure}} dk",
     "bobinAyari": "Bobin başına ayar",
     "bobinCalismalari": "Bobin Çalışmaları",
     "bobinKaydiYok": "Bu seansta bobin çalışma kaydı yok.",
@@ -173,7 +173,7 @@
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} seansları",
     "yalnizYuklenen": "Yalnızca yüklenen kayıtlar",
     "yuklenemedi": "Geçmiş yüklenemedi. Bağlantıyı kontrol edin.",
-    "yuklenenOnayCsv": "Filtre aktif olduğu için dışa aktarım YALNIZ yüklenmiş {{adet}} kaydı içerecek; listede daha fazlası var.\n\nTümü için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
+    "yuklenenOnayCsv": "Süzgeç açık olduğu için dışa aktarım YALNIZ yüklenmiş {{adet}} kaydı içerecek; listede daha fazlası var.\n\nTümü için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
     "yuklenenOnayRapor": "Şu ana kadar {{yuklenen}} seans yüklendi ve daha fazlası var. Rapor YALNIZ yüklenmiş {{liste}} kaydı içerecek.\n\nTümünü almak için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
     "yuklenenleriAktar": "Yüklenenleri aktar"
   },

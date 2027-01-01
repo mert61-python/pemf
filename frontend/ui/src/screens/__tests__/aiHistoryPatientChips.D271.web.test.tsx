@@ -88,15 +88,15 @@ async function kur(mod: UserMode, oturum: string) {
   await s.bosalt(10);
 }
 
-/** Hasta süzgecinin seçenekleri: "Filtre: Tüm hastalar" ile modüllerin "Filtre: Tümü" seçeneği ARASINDAKİLER. Hayvan sahibinde sekme, hekimde
+/** Hasta süzgecinin seçenekleri: "Süzgeç: Tüm hastalar" ile modüllerin "Süzgeç: Tümü" seçeneği ARASINDAKİLER. Hayvan sahibinde sekme, hekimde
  *  süzgeç menüsündedir (menü açık kalır). */
 async function hastaCipleri(): Promise<string[]> {
-  if (!document.querySelector('[aria-label^="Filtre: "]')) await s.testIdTikla("ai-suzgec");
-  const etiketler = Array.from(document.querySelectorAll('[aria-label^="Filtre: "]')).map((e) => e.getAttribute("aria-label") || "");
-  const bas = etiketler.findIndex((e) => /^Filtre: Tüm (hastalar|hayvanlarım)$/.test(e)); // BG43: ev sahibinde "hayvanlarım"
+  if (!document.querySelector('[aria-label^="Süzgeç: "]')) await s.testIdTikla("ai-suzgec");
+  const etiketler = Array.from(document.querySelectorAll('[aria-label^="Süzgeç: "]')).map((e) => e.getAttribute("aria-label") || "");
+  const bas = etiketler.findIndex((e) => /^Süzgeç: Tüm (hastalar|hayvanlarım)$/.test(e)); // BG43: ev sahibinde "hayvanlarım"
   if (bas < 0) return [];
-  const son = etiketler.indexOf("Filtre: Tümü", bas);
-  return etiketler.slice(bas + 1, son < 0 ? undefined : son).map((a) => a.replace(/^Filtre: /, ""));
+  const son = etiketler.indexOf("Süzgeç: Tümü", bas);
+  return etiketler.slice(bas + 1, son < 0 ? undefined : son).map((a) => a.replace(/^Süzgeç: /, ""));
 }
 
 it("KRİTİK D2.71 (B-6.18 · O-B.2): ev sahibi başka hekimin hastasının ADINI çipte GÖRMEZ", async () => {
@@ -116,16 +116,16 @@ it("KRİTİK D2.71 (B-6.20): aynı adlı iki hayvan AYRI çip; biri seçilince y
   expect(new Set(mia).size).toBe(3); // iki kimlik + kimliksiz eski kayıt — üçü ayrı ve ayırt edilebilir
   const m1 = mia.find((c) => c.includes("4a11"));
   expect(m1).toBeDefined();
-  await s.tikla(`Filtre: ${m1!}`);
-  expect(s.metin()).toContain("2 kayıt (filtreli)");
+  await s.tikla(`Süzgeç: ${m1!}`);
+  expect(s.metin()).toContain("2 kayıt (süzülmüş)");
   expect(days()).toEqual(["01.10.2026", "02.10.2026"]); // aynı adlı ÖTEKİ hayvan (03.10) ile kimliksiz eski kayıt (04.10) ayrı çipte
 });
 
 it("KRİTİK D2.71 (kapsam, hekim): \"Benim\" kapsamında hekim YALNIZ kendi hastasının çipini görür", async () => {
   await kur("veterinarian", "dr.b@klinik.com");
   expect(await hastaCipleri()).toEqual(["Pamuk"]);
-  await s.tikla("Filtre: Pamuk");
-  expect(s.metin()).toContain("1 kayıt (filtreli)");
+  await s.tikla("Süzgeç: Pamuk");
+  expect(s.metin()).toContain("1 kayıt (süzülmüş)");
 });
 
 it("KARŞIT D2.71: hekim \"Tüm Klinik\"e geçince kliniğin TÜM hastaları çipte (A-01/A-28 açık model) — aynı adlılar ayrı", async () => {
@@ -135,9 +135,9 @@ it("KARŞIT D2.71: hekim \"Tüm Klinik\"e geçince kliniğin TÜM hastaları çi
   const cipler = await hastaCipleri();
   expect(cipler).toContain("Pamuk");
   expect(cipler.filter((c) => c.startsWith("Mia"))).toHaveLength(3);
-  await s.tikla("Filtre: Pamuk");
+  await s.tikla("Süzgeç: Pamuk");
   await s.testIdTikla("ai-suzgec");
   await s.tikla("Benim analizlerim");
   expect(await hastaCipleri()).toEqual(["Pamuk"]); // seçili çip kapsamda kalıyor → süzgeç korunur
-  expect(s.metin()).toContain("1 kayıt (filtreli)");
+  expect(s.metin()).toContain("1 kayıt (süzülmüş)");
 });

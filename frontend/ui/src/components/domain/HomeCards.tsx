@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { GraduationCap, Play, Plus, Upload } from "lucide-react-native";
+import { Check, GraduationCap, Play, Plus, Upload } from "lucide-react-native";
 import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
 import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
@@ -308,7 +308,7 @@ function TanitimiIzle() {
 }
 
 /** UX-071: hiç kayıt yokken 3 adım + "Tanıtımı izle". İlk açılış önerisi ayrı (`TourRecommend`, sırası PemfApp'te). */
-export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boolean; onEkle: () => void; onBaslat: () => void }) {
+export function KarsilamaKarti({ arastirma, kayitVar = false, onEkle, onBaslat }: { arastirma: boolean; /** Kaydı olan kişide ilk adım yapılmış görünür. */ kayitVar?: boolean; onEkle: () => void; onBaslat: () => void }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const adimlar = arastirma
@@ -335,11 +335,11 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
             key={a}
             title={a}
             leading={
-              <View style={s.step}>
-                <Text style={s.stepNumber}>{i + 1}</Text>
+              <View style={s.step} testID={i === 0 && kayitVar ? "ana-karsilama-tamam" : undefined}>
+                {i === 0 && kayitVar ? <Check color={colors.good} size={s.stepNumber.fontSize} /> : <Text style={s.stepNumber}>{i + 1}</Text>}
               </View>
             }
-            trailing={i === 0 ? <Button variant="secondary" icon={<Plus />} label={ekle} accessibilityLabel={ekle} onPress={onEkle} locked={yazmaKilidi} testID="ana-karsilama-ekle" /> : undefined}
+            trailing={i === 0 && !kayitVar ? <Button variant="secondary" icon={<Plus />} label={ekle} accessibilityLabel={ekle} onPress={onEkle} locked={yazmaKilidi} testID="ana-karsilama-ekle" /> : undefined}
           />
         ))}
       </List>

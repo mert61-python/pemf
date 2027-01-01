@@ -144,7 +144,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     expect(["yuz", "ses", "belirti"].map((b) => u.getByTestId(`pet-${b}-baslik`).props.accessibilityLabel)).toEqual(["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?", "Belirtileri ne olabilir?"]);
     for (const kisa of ["Ağrı", "Ses", "Belirti"]) expect(u.getByText(kisa)).toBeTruthy();
     openSection(u, "ses");
-    expect(u.getByText("Dostunuzun miyavını kaydedin, yapay zekâ ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.")).toBeTruthy();
+    expect(u.getByText("Dostunuzun miyavını kaydedin, yapay zekâ ruh hâlini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.")).toBeTruthy();
     expect(u.getByText("Ses kaydedilmedi")).toBeTruthy();
     expect(u.getByText("Ses Yükle")).toBeTruthy();
     expect(u.getByText("Sesi değerlendir")).toBeTruthy();
@@ -231,7 +231,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
       expect(field(u, e)).toBeTruthy();
     }
     for (const p of ["ör. 140", "ör. 38,5", "ör. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    for (const i of ["bilmiyorsanız boş bırakın", "En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Yaş ve kilo hasta kaydından gelir"])
+    for (const i of ["Bilmiyorsanız boş bırakın", "En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Yaş ve kilo hasta kaydından gelir"])
       expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_TR) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Belirtileri değerlendir")).toBeTruthy();
@@ -247,7 +247,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
       expect(field(u, e)).toBeTruthy();
     }
     for (const p of ["e.g. 140", "e.g. 38.5", "e.g. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    for (const i of ["leave blank if you do not know", "Selecting at least 2 signs is enough", "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct", "Age and weight come from the patient record"])
+    for (const i of ["Leave blank if you do not know", "Selecting at least 2 signs is enough", "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct", "Age and weight come from the patient record"])
       expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_EN) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Evaluate signs")).toBeTruthy();
@@ -862,7 +862,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(u.getByText("Satır = örnek, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
     expect(u.getByText("1. sütun = örnek adı (metin)")).toBeTruthy();
     expect(u.getByText("CSV Seç")).toBeTruthy();
-    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
+    expect(u.getByText("Sonucu etkileyen genleri göster (en fazla 25 örnek)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -876,7 +876,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     expect(u.getByText("Row = sample, column = 20531 genes (in the training order)")).toBeTruthy();
     expect(u.getByText("Column 1 = sample name (text)")).toBeTruthy();
     expect(u.getByText("Choose CSV")).toBeTruthy();
-    expect(u.getByText("Show driver genes (up to 25 samples)")).toBeTruthy();
+    expect(u.getByText("Show the genes that influenced the result (up to 25 samples)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 

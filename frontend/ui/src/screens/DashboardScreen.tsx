@@ -192,7 +192,8 @@ export function DashboardScreen() {
   const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), kart: snapshot.stm, veriGeldi: haveRealData };
   // BG80 · TG 9: kart takılı değilken yeşil "CANLI" ve öne çıkan "Yeni seans" yok (karar her çizimde canlı durumdan — kart takılınca döner).
   const kartYok = cihazYok(cihazDurumu);
-  const ozetHam = cihazOzeti(t, {
+  // Okunmamış hata cihazın satırını kırmızıya çevirmez ("⚠ Cihaz hazır" çelişkiydi): hatanın kendisi katın dışında, kendi simgesiyle durur.
+  const ozet = cihazOzeti(t, {
     ...cihazDurumu,
     eslesmemis: eslesmemis === true,
     bagli: connectedCount,
@@ -205,7 +206,6 @@ export function DashboardScreen() {
         ? t("ana.cihaz.kilitli") // bant başlığını ("ACİL DURDUR KİLİTLİ …") YİNELEMEZ — durum + eylem
         : null,
   });
-  const ozet = hataBildirimi ? { ...ozetHam, ton: "tehlike" as const } : ozetHam;
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
   // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
@@ -258,6 +258,10 @@ export function DashboardScreen() {
   const hamDeneyler = useAnaEkranListesi<AnaSeans>(
     arastirmaProfili ? `/history/?limit=${ANA_LISTE_SAYFASI}` : null, false, ANA_LISTE_SAYFASI, tazele,
   );
+  // Karşılamanın ilk adımı ("Örneği kaydedin"): deney yokken örnek olabilir.
+  const hamOrnekler = useAnaEkranListesi<AnaHasta>(
+    arastirmaProfili && ilkKurulumMu(hamDeneyler) ? `/patients?limit=${ANA_LISTE_SAYFASI}` : null, true, ANA_LISTE_SAYFASI, tazele,
+  );
   const hamAnalizler = useAnaEkranListesi<AnaAnaliz>(
     arastirmaProfili ? `/ai/log?limit=${ANA_LISTE_SAYFASI}` : null, true, ANA_LISTE_SAYFASI, tazele,
   );
@@ -273,6 +277,7 @@ export function DashboardScreen() {
   const kartKimlikIstemi = kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor);
   const hastalar = gorunenListe(hamHastalar, kimlikVar, (h) => inScope(h, kapsam, myEmail), SON_HASTA_SAYISI);
   const deneyler = gorunenListe(hamDeneyler, kimlikVar, (s) => inScope(s, kapsam, myEmail), SON_DENEY_SAYISI);
+  const ornekler = gorunenListe(hamOrnekler, kimlikVar, (h) => inScope(h, kapsam, myEmail), 1);
   const analizler = gorunenListe(hamAnalizler, kimlikVar, (a) => kapsamda(a, kapsam, myEmail), SON_ANALIZ_SAYISI);
   // Kartlar seansı BAŞLATMAZ: Kontrol'ü açar (sürüşten önce değerleri gösteren onay orada); seçilen hasta Kontrol'e taşınır.
   const seansAc = (h?: AnaHasta) => {
@@ -320,7 +325,7 @@ export function DashboardScreen() {
   const sonDeneylerKarti = <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("seanslar")} />;
   const isKartlari = arastirmaProfili ? (
     <>
-      {kayitYok ? <KarsilamaKarti arastirma onEkle={yeniKayitAc} onBaslat={deneyAc} /> : sonDeneylerKarti}
+      {kayitYok ? <KarsilamaKarti arastirma kayitVar={ornekler.tur === "tamam" && ornekler.liste.length > 0} onEkle={yeniKayitAc} onBaslat={deneyAc} /> : sonDeneylerKarti}
       <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("yapayZeka")} />
     </>
   ) : kayitYok ? (

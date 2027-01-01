@@ -213,8 +213,8 @@
     "uygulandi": "Parameters applied",
     "uygulandiGovdeBobinBasina_one": "{{count}} coil updated with the values in its own row · {{duration}} min",
     "uygulandiGovdeBobinBasina_other": "{{count}} coils updated with the values in their own rows · {{duration}} min",
-    "uygulandiGovde_one": "{{count}} coil updated: {{freq}} Hz · {{duty}}% · {{phase}}° · {{duration}} min",
-    "uygulandiGovde_other": "{{count}} coils updated: {{freq}} Hz · {{duty}}% · {{phase}}° · {{duration}} min",
+    "uygulandiGovde_one": "{{count}} coil updated: {{freq}} Hz · Duty {{duty}}% · {{phase}}° · {{duration}} min",
+    "uygulandiGovde_other": "{{count}} coils updated: {{freq}} Hz · Duty {{duty}}% · {{phase}}° · {{duration}} min",
     "yogunlukKayit": "Intensity (mT, record only)"
   },
   "emDoz": {

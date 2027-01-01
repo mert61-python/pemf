@@ -26,7 +26,7 @@
     "baslatmaToplu": "Bulk Start",
     "baslik": "Session Details",
     "bilgiYok": "No session information.",
-    "bobinAyarAraligi": "{{frekans}} Hz · {{duty}}% · {{faz}}° · {{sure}} min",
+    "bobinAyarAraligi": "{{frekans}} Hz · Duty {{duty}}% · {{faz}}° · {{sure}} min",
     "bobinAyari": "Per-coil settings",
     "bobinCalismalari": "Coil Runs",
     "bobinKaydiYok": "There is no coil run record for this session.",

@@ -1748,7 +1748,12 @@
    "durum": "tamam",
    "metin": 70,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Önce \"Bu cihaza kaydol\".",
+     "gerekce": "TR DEĞİŞTİ — göz Y8 (2.4.5): yarım cümle tamamlandı"
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "ortak kullanıyorsanız kaydolun: hasta, seans ve AI kayıtları adınıza işlenir, \"Benim …\" süzgeçleri sizi gösterir,",
@@ -2311,6 +2316,13 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Hasta kayıtları, seans geçmişi ve AI analiz geçmişi tek bir ŞİFRELİ dosyaya aktarılır.",
+     "sonra": [
+      "ayarlar.veriTasima.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
     {
      "once": "Eşleştirme kodu (örn: A3F9K2) veya cihaz kimliği",
      "sonra": [
@@ -3203,6 +3215,10 @@
    "metin": 76,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "Hasta veya Sahip Ara...",
+     "gerekce": "TR DEĞİŞTİ — göz TEL 20 (2.4.5): arama kutuları aynı yazımda"
+    },
     {
      "metin": "/patients/{{id}}/delete",
      "gerekce": "API yolu (/patients/<id>/delete) — kullanıcı metni değil",
@@ -4971,6 +4987,14 @@
    "metin": 758,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "Tespit hedefli HiRes-CAM — hücre tespitlerini sürükleyen bölgeler · numaralı mavi kutular: en etkili 10 hücre (kenara değen hücreler değerlendirme dışı)",
+     "gerekce": "TR DEĞİŞTİ — göz Y9 (2.4.5): «sürükleyen» yerine «etkileyen»"
+    },
+    {
+     "metin": "ön-değerlendirmedir",
+     "gerekce": "TR DEĞİŞTİ — göz PC 14 (2.4.5): tek yazım, «ön değerlendirme»"
+    },
     {
      "metin": "FGS {{fgs_total}}/10{{deger2}}",
      "gerekce": "kalıcı AI geçmişi kaydına (ai_analyses.summary) giden özet — veri; EN iken de TR gider (S-I18N-P1.2 deseni), gösterimde 06c/07b",
@@ -7723,7 +7747,24 @@
    "durum": "tamam",
    "metin": 21,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "AI sonucunu düzelt",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "AI sonucunu reddet",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "AI sonucunu onayla",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -7735,6 +7776,10 @@
    "metin": 51,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "AI seans önerisi onay penceresi",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
     {
      "metin": "E (öngörü)",
      "gerekce": "Y764 (2.4.4): öneri yolu bu alanı doldurmaz (sunucu hep 0 yazar), 'E (öngörü) 0.0000' kutusu öneri penceresinden kalktı",
@@ -8656,6 +8701,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "Filtre aktif olduğu için dışa aktarım YALNIZ yüklenmiş {{length}} kaydı içerecek; listede daha fazlası var. Tümü için önce \"Daha Fazla Yükle\" ile listeyi tamamlayın.",
+     "sonra": [
+      "seans.gecmis.yuklenenOnayCsv"
+     ],
+     "gerekce": "TR DEĞİŞTİ — göz TEL 20 (2.4.5): ekrandaki adı «Süzgeç»"
+    },
+    {
      "once": "Görünenleri",
      "sonra": [
       "seans.gecmis.pdfIndir",
@@ -8785,6 +8837,42 @@
    "metin": 55,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "Filtre: {{label}}",
+     "gerekce": "TR DEĞİŞTİ — göz TEL 20 (2.4.5): ekrandaki adı «Süzgeç»"
+    },
+    {
+     "metin": "Daha fazla AI analizi yükle",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Bu filtre için kayıt yok. Farklı bir hasta/modül seçin ya da \"Tümü\"ye dönün.",
+     "gerekce": "TR DEĞİŞTİ — göz TEL 20 (2.4.5): ekrandaki adı «Süzgeç»"
+    },
+    {
+     "metin": "Kliniğin tüm AI analiz geçmişini sil",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Kendi AI analiz geçmişimi sil",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Kliniğin TÜM AI analiz geçmişi",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
+    {
+     "metin": "Kendi AI analiz kayıtlarınızın TAMAMI",
+     "gerekce": "TR DEĞİŞTİ — göz PC 13 (2.4.5): «AI» yalnız AI Pro'nun adında"
+    },
     {
      "metin": "/ai/log?limit={{AI_HISTORY_LIMIT}}&before_id={{beforeId}}",
      "gerekce": "API yolu (sunucuya giden) — metin değil",

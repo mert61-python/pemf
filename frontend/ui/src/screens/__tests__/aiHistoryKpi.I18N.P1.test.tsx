@@ -104,10 +104,10 @@ describe("AiHistoryScreen", () => {
     let m = metin(u);
     for (const s of ["1 kayıt", "Seç", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
     // UX-076: yıkıcı "Tüm Analiz Geçmişini Sil" yalnız Seç kipinde
-    expect(u.queryByLabelText("Kendi AI analiz geçmişimi sil")).toBeNull();
+    expect(u.queryByLabelText("Kendi yapay zekâ analiz geçmişimi sil")).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Tüm Analiz Geçmişini Sil");
-    expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
+    expect(u.getByLabelText("Kendi yapay zekâ analiz geçmişimi sil")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
@@ -188,11 +188,11 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return { tekil, toplu };
     };
-    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi yapay zekâ analiz geçmişimi sil");
     expect(tr.tekil).toEqual(["Kaydı sil", "Hastalık Analizi · Tekir · 01.10.2026 10:00 analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
       "Tüm Analiz Geçmişini Sil",
-      "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
+      "Kendi ve sahipsiz (eski) yapay zekâ analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
       "Sil",
       { tehlikeli: true },
     ]);

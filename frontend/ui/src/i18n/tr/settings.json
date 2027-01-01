@@ -290,7 +290,7 @@
     "unvan": "Ünvan",
     "unvanOrnek": "Örn. Vet. Hekim",
     "veterinerTelefonu": "Veterinerinizin telefonu",
-    "veterinerTelefonuOrnek": "Ağrı sonucunda buradan aranır"
+    "veterinerTelefonuOrnek": "Ağrı çıkarsa «Veteriner Kliniğini Ara» düğmesi bu numarayı arar"
   },
   "ikizKamerasi": {
     "aciklama": "Açıkken ve Simülasyon sekmesi görünürken kabin kamerasının canlı görüntüsü dijital ikize aktarılır; görüntü hiçbir yere kaydedilmez. AI Pro kamerayı kullanırken öncelik AI Pro'dadır.",
@@ -462,8 +462,8 @@
     "baslik": "Uzaktan Erişim Bağlantısı"
   },
   "veriTasima": {
-    "aciklama": "Hasta kayıtları, seans geçmişi ve AI analiz geçmişi tek bir ŞİFRELİ dosyaya aktarılır. ",
-    "aciklamaArastirma": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / örnek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır. ",
+    "aciklama": "Hasta kayıtları, seans geçmişi ve yapay zekâ analiz geçmişi tek bir ŞİFRELİ dosyaya aktarılır. ",
+    "aciklamaArastirma": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / örnek kartları, seans geçmişi ve yapay zekâ analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır. ",
     "baslik": "Veri Taşıma (Cihaz Değişimi)",
     "disaAgHatasi": "Bağlantı koptu — yedek bu cihaza ulaşmadı, yedek OLUŞTURULMADI sayın. Bağlantıyı denetleyip yedeği yeniden alın.",
     "disaAktarEtiketi": "Klinik verilerini şifreli dosyaya aktar",
@@ -489,7 +489,7 @@
     "aktarilamadi_other": "{{count}} hasta AKTARILAMADI",
     "geriYukleBaslik": "Yedekten geri yükle",
     "geriYukleDugme": "Geri yükle",
-    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi (seanslar, bobin koşuları, sensör verisi, AI analizleri) SİLİNİP yedektekiyle değiştirilecek. Hasta kartları silinmez: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
+    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi (seanslar, bobin koşuları, sensör verisi, yapay zekâ analizleri) SİLİNİP yedektekiyle değiştirilecek. Hasta kartları silinmez: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
     "geriYuklendi": "Geri yüklendi: {{hasta}} hasta, {{seans}} seans, {{analiz}} analiz.",
     "geriYuklenmedi": "Geri yüklenmedi. {{neden}} Cihazdaki kayıtlar değişmedi.",
     "icerikYok": "Yedek alınamadı — cihaz dosya içeriğini döndürmedi.",
@@ -505,7 +505,7 @@
   "yedekArastirma": {
     "aktarilamadi_one": "{{count}} hasta / örnek AKTARILAMADI",
     "aktarilamadi_other": "{{count}} hasta / örnek AKTARILAMADI",
-    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi — klinik ve araştırma (seanslar, bobin koşuları, sensör verisi, AI analizleri) — SİLİNİP yedektekiyle değiştirilecek. Hasta / örnek kartları silinmez: yedekte olmayanların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
+    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi — klinik ve araştırma (seanslar, bobin koşuları, sensör verisi, yapay zekâ analizleri) — SİLİNİP yedektekiyle değiştirilecek. Hasta / örnek kartları silinmez: yedekte olmayanların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
     "geriYuklendi": "Geri yüklendi: {{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz.",
     "sayim": "{{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz",
     "zatenVardi_one": "{{count}} hasta / örnek zaten vardı",
