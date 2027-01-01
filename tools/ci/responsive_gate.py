@@ -812,8 +812,6 @@ def launcher_varyanti_hazirla(cikti: Path) -> str:
     enjeksiyon = LAUNCHER_INJECT
     for yer, veri in (("%KALDIR%", _kaldirma_sorusu()), ("%SORU%", _guncelleme_sorusu())):
         enjeksiyon = enjeksiyon.replace(yer, json.dumps(veri, ensure_ascii=False).replace("</", "<\\/"))
-    # TG 61: sayfa yazı tipini yanındaki `fonts/`tan okur — kopyalanmazsa yedek yazı tipiyle (başka genişlikte) ölçülürdü.
-    shutil.copytree(kaynak.parent / "fonts", hedef.parent / "fonts", dirs_exist_ok=True)
     shutil.copy2(kaynak.parent / "logo.png", hedef.parent / "logo.png")
     hedef.write_text(html.replace("</body>", enjeksiyon + "</body>"), encoding="utf-8")
     return hedef.resolve().as_uri()
