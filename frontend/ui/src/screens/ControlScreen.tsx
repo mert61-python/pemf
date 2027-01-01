@@ -576,7 +576,7 @@ export function ControlScreen() {
     <Notice tone={seansBayat && !coilsStopped ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
       action={durdurlu ? (
         <Button variant="dangerOutline" stops icon={<StopSquare />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : (deney ? t("kontrol.ekran.seansiDurdurArastirma") : t("kontrol.ekran.seansiDurdur"))}
-          accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
+          accessibilityLabel={deney ? t("seans.kart.durdurEtiketiArastirma") : t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
       ) : undefined} />
   ) : null);
 

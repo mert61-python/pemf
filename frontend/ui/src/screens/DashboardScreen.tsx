@@ -355,7 +355,7 @@ export function DashboardScreen() {
       research={arastirmaProfili}
       start={bosta ? {
         hint: arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden"),
-        explanation: !cihazBagli ? t("kontrol.ekran.onceBaglanin") : arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.yeniSeans.aciklama"),
+        explanation: !cihazBagli ? (arastirmaProfili ? t("kontrol.ekran.onceBaglaninArastirma") : t("kontrol.ekran.onceBaglanin")) : arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.yeniSeans.aciklama"),
         onPress: arastirmaProfili ? deneyAc : () => seansAc(),
       } : undefined}
       detailsOpen={ayrintiAcik}

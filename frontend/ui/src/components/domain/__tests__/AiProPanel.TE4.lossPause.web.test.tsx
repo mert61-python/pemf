@@ -178,13 +178,13 @@ it("KRİTİK SIRA (2.4.5 #15): seansı başka cihaz başlattıysa Sürdür yok, 
   mockDurum = { ...kayip, ownerClientId: "telefon-id" };
   const u = await seansPaneli();
   expect(u.queryByTestId("aipro-kayip-surdur")).toBeNull();
-  expect(u.getByText(i18n.t("ai.pro.kayip.baskaCihaz"))).toBeTruthy();
+  expect(u.getByText(i18n.t("ai.pro.kayip.baskaCihazArastirma"))).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-bitir")); });
   expect(apiPost).toHaveBeenCalledWith("/ai/pro/stop", {}, null, { durdurma: true });
   mockDurum = { ...kayip, ownerClientId: "web-id" };
   await ilerle(3);
   expect(u.getByTestId("aipro-kayip-surdur")).toBeTruthy();
-  expect(u.queryByText(i18n.t("ai.pro.kayip.baskaCihaz"))).toBeNull();
+  expect(u.queryByText(i18n.t("ai.pro.kayip.baskaCihazArastirma"))).toBeNull();
   // Sahibi bilinmeyen seansı (boş kimlik, eski sunucu) sunucu herkese sürdürtür → düğme kalır.
   for (const ownerClientId of ["", undefined]) {
     mockDurum = { ...kayip, ownerClientId };

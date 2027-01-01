@@ -255,7 +255,7 @@ describe("BG68 — kapatılan ve reddedilen öneri", () => {
     expect(u.queryByTestId("aipro-oneri-reddedildi")).toBeNull();
     await reddet(u);
     expect(u.queryByTestId("odak-ozeti")).toBeNull();
-    expect(u.getByText("Öneri reddedildi, seans başlamadı. Yeni öneri için hazırlığı yeniden başlatın.")).toBeTruthy();
+    expect(u.getByText("Öneri reddedildi, deney başlamadı. Yeni öneri için hazırlığı yeniden başlatın.")).toBeTruthy();
     await baslat(u);
     expect(u.queryByTestId("aipro-oneri-reddedildi")).toBeNull();
     await durdur(u);

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import { Notice } from "@/components/ui/Notice";
 import { useLiveData } from "@/context/LiveDataContext";
+import { inResearchProfile } from "@/services/activeProfile";
 import { gecenSn } from "@/services/twinBridge";
 import { liveSessionPatient } from "@/utils/liveSession";
 import { adVeSahip } from "@/utils/patientIdentity";
@@ -38,16 +39,19 @@ export function RunningSessionStrip({ children = null }: {
   // Bağlantı yokken ad da eskidir (o arada başka hayvanın seansı başlamış olabilir) → yazılmaz.
   const patient = liveSessionPatient(live);
   const name = wsConnected ? adVeSahip(patient.name, patient.owner, null) : "";
-  const title = stale
+  const sessionTitle = stale
     ? (name ? t("kontrol.ekran.seansSuruyorBayat", { ad: name }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
     : (name ? t("kontrol.ekran.seansSuruyor", { ad: name }) : t("kontrol.ekran.seansSuruyorAdsiz"));
+  const experimentTitle = stale
+    ? (name ? t("kontrol.ekran.seansSuruyorBayatArastirma", { ad: name }) : t("kontrol.ekran.seansSuruyorBayatAdsizArastirma"))
+    : (name ? t("kontrol.ekran.seansSuruyorArastirma", { ad: name }) : t("kontrol.ekran.seansSuruyorAdsizArastirma"));
   const elapsed = stale || !(session.durationSec > 0) ? null : gecenSn(session, Date.now() / 1000);
   const remaining = elapsed === null ? "" : `${t("giris.hosGeldin.seansKalan", { dk: Math.ceil((session.durationSec - elapsed) / 60) })} · `;
   return (
     <Notice
       tone={stale ? "warn" : "info"}
       icon={stale ? undefined : <Radio />}
-      title={title}
+      title={inResearchProfile() ? experimentTitle : sessionTitle}
       text={`${remaining}${t("giris.hosGeldin.seansaDon")}`}
       live="polite"
       testID="karsilama-seans-suruyor"

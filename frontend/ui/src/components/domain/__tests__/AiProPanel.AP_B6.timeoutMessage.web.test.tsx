@@ -116,7 +116,7 @@ it("B6: kapı nedeni şeritte NEDEN + EYLEM (aranıyor değil); 45 sn ipucu kabi
 it("B6: kedi + web (kabin / sunucu kamerası) 2 dk → kabin iletisi, telefon YOK", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
-  { const b = u.queryByLabelText("AI Pro otonom deneyi başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
+  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   await ilerle(122);
   const g = govde();
   expect(g).toContain("kabin kamerasında");

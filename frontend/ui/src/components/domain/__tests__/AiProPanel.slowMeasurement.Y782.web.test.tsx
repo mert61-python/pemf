@@ -77,9 +77,9 @@ async function seansPaneli() {
 const AYRINTI =
   "Konum ölçümü bu bilgisayarda çok uzun sürdü — bobinler durduruldu. Açık başka programları kapatın; kabin güvenliyse Sürdür'e basın. Yinelenirse teknik desteğe bildirin.";
 const ACIKLAMA_TR =
-  "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.";
+  "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; deneyi bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.";
 const ACIKLAMA_EN =
-  "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.";
+  "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the experiment. If it happens again, tell technical support.";
 const GORUNTU = /Görüntü geri gelse de/;
 /** Uyarı kutusunun ilk yazısı: başlık. */
 const baslik = (u: Awaited<ReturnType<typeof seansPaneli>>) => within(u.getByTestId("aipro-kayip-duraklatildi")).getAllByText(/./)[0].props.children;

@@ -6,6 +6,7 @@
  * Kalan süreyi sayar (WS session_update mesajıyla senkronize edilir).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { inResearchProfile } from "@/services/activeProfile";
 import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { recordSession, screenAsksSession, type SessionActiveResponse } from "@/services/sessionReading";
 import { emitToast } from "@/services/toastBridge";
@@ -440,7 +441,7 @@ export function useSessionControl(): SessionControlResult {
         startTimer(totalSec);
         return true;
       }
-      setErrorBoth(sunucuGerekce || t("kontrol.ekran.seansBaslatilamadi"));
+      setErrorBoth(sunucuGerekce || (inResearchProfile() ? t("kontrol.ekran.seansBaslatilamadiArastirma") : t("kontrol.ekran.seansBaslatilamadi")));
       return false;
     } catch (e) {
       setErrorBoth(e instanceof Error ? e.message : t("seans.denetim.hataOlustu"));
