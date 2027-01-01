@@ -15,7 +15,8 @@
     "bobinBilinmiyor": "The status of the coils is unknown.",
     "bulunamadi": "Device not found. Check its USB cable and power.",
     "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected",
-    "kilitli": "Device locked — release the EMERGENCY STOP lock before a new session"
+    "kilitli": "Device locked — release the EMERGENCY STOP lock before a new session",
+    "uyariVar": "Unread warning · {{bagli}}/{{toplam}} coils connected"
   },
   "cihazaBagliDegil": "Not connected to the device",
   "dakika": "{{dk}} min",
