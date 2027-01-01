@@ -71,9 +71,9 @@ export function createOwnFields(scene: Scene, ask: Ask, decode: (base64: string)
       const next = missing();
       clearTimeout(timer);
       if (run && run.key !== next?.key) stop();
-      if (!next || failed.has(next.key)) return;
+      if (!next) return;
       timer = setTimeout(() => {
-        // Beklerken hesap başlamış, hatta başarısız olmuş olabilir: nedeni silinip kendiliğinden yeniden başlamaz.
+        // Karar o anda verilir: hesap sürüyor ya da bu arada başarısız olmuş olabilir; nedeni silinip kendiliğinden yeniden başlamaz (KB-3).
         if (missing()?.key === next.key && !run && !failed.has(next.key)) void solve(next.key, next.shape);
       }, times.settle);
     },
