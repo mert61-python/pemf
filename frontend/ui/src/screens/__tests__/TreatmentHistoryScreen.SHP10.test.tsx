@@ -204,7 +204,8 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     const u = await ekran([SEANS(1, "Tekir")]);
     expect(u.queryByTestId("gecmis-kaydedildi")).toBeNull();
     await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.pdfEtiketi"))); });
-    expect(mockToast).toHaveBeenCalledWith(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }), "success");
+    // 2.4.5 göz R1-34, R2-32: dosya adı yalnız banttadır; aynı cümle iki yerde yazınca iki dosya kaydedildi sanılıyordu.
+    expect(mockToast.mock.calls).toEqual([[T("seans.indir.raporlaraKaydedildiKisa"), "success"]]);
     expect(u.queryByTestId("gecmis-kaydedildi")).not.toBeNull();
     expect(within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }))).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-kaydedildi-klasor")); });

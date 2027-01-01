@@ -191,6 +191,7 @@
     "klasoruAcEtiketi": "Open the Reports folder on this computer",
     "paylas": "Share",
     "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “Open folder” in the “Export” menu under History › Sessions.",
+    "raporlaraKaydedildiKisa": "Saved to the Reports folder.",
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response.",
     "sureDoldu": "No response for {{dakika}} minutes, so the app stopped waiting. Check the connection and try again.",

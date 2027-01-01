@@ -102,7 +102,7 @@
   },
   "durumNedenli": "{{durum}} ({{neden}})",
   "gecmis": {
-    "araPlaceholder": "Hasta, Not veya Tarih ara...",
+    "araPlaceholder": "Hasta, not veya tarih ara...",
     "araniyor": "Bütün geçmişte aranıyor…",
     "ayrinti": "Seans ayrıntısı",
     "benim": "Benim Seanslarım",
@@ -191,6 +191,7 @@
     "klasoruAcEtiketi": "Raporlar klasörünü bu bilgisayarda aç",
     "paylas": "Paylaş",
     "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar» menüsündeki «Klasörü aç» ile açın.",
+    "raporlaraKaydedildiKisa": "Raporlar klasörüne kaydedildi.",
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi.",
     "sureDoldu": "{{dakika}} dakikadır yanıt gelmedi, beklemek bırakıldı. Bağlantıyı denetleyip yeniden deneyin.",

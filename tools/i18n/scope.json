@@ -8399,6 +8399,14 @@
       "seans.gecmis.secimKipiEtiketi"
      ],
      "gerekce": "TR DEĞİŞTİ — DA-56: okunan ad düğmede yazan 'Seç' ile başlar"
+    },
+    {
+     "once": "Hasta, Not veya Tarih ara...",
+     "sonra": [
+      "seans.gecmis.araPlaceholder"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-35 (istem 161 GC): arama kutusunda büyük / küçük harf karışıktı; araştırmadaki eşi gibi küçük",
+     "tasindi": "frontend/ui/src/utils/profileTerms.ts"
     }
    ],
    "not": ""

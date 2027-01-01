@@ -55,6 +55,11 @@ describe("şerit", () => {
     expect(c.u.queryByTestId("s-temizle")).toBeNull();
     expect(c.u.queryByText(T("kabuk.secim.tumunuSec"))).not.toBeNull();
   });
+  it("KRİTİK (2.4.5 göz R2-23): seçilenlerle silmekten başka iş de yapılıyorsa başlık yalnız 'silmek için' demez", () => {
+    expect(bar({ seciliSayi: 0 }).u.queryByText(T("kabuk.secim.kayitSecin"))).not.toBeNull();
+    const only = render(<SelectBar testID="t" seciliSayi={0} hepsiSecili={false} onSil={onSil} onTumunuSec={jest.fn()} onTemizle={jest.fn()} onVazgec={jest.fn()} />);
+    expect(only.queryByText(T("kabuk.secim.silmekIcinSecin"))).not.toBeNull();
+  });
   it("telefon: kapatma sayacın yanında X (adı okunur); 'Seçimi Temizle' ayrıca yer kaplamaz", () => {
     mockWidth = 340;
     const { u, onVazgec } = bar();

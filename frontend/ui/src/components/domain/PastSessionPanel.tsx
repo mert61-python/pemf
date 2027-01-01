@@ -50,6 +50,7 @@ export function PastSessionPanel({ session, onNote, onDetails, onPdf, onCsv }: P
           <Button label={t("seans.detay.csv")} accessibilityLabel={t("seans.detay.csvEtiketi")} icon={<Sheet />} variant="secondary" onPress={onCsv} grow testID="gecmis-ozet-csv" />
         </>
       }
+      pinFooter // kısa pencerede PDF / CSV yarım kesik duruyordu
       testID="gecmis-ozet-paneli"
     >
       <View>

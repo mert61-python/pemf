@@ -52,6 +52,12 @@ describe("geniş pencere", () => {
     expect(u.UNSAFE_getAllByType(ScrollView).filter((n) => n.props.horizontal)).toHaveLength(0);
   });
 
+  it("KRİTİK (2.4.5 göz R1-41): uygulayan kişi kayıtta yoksa 'Hekim —' yazmaz; sağdaki özet ve telefon da yazmıyor", async () => {
+    const u = await open(WIDE_DETAIL_MIN, details({ session: session({ operator_name: "" }) }));
+    const fields = u.getAllByTestId(/^seans-ozet-(tarih|deger)$/).map((n) => texts(within(n))[0]);
+    expect([fields.includes("Hekim"), fields.includes("Hedef"), fields.includes("Durum")]).toEqual([false, true, true]);
+  });
+
   it("eski ESP kaydı: 'Donanım' sütunu ve uyarı çıkar, satır soluk; kabin satırı aynı sütunlarla hizalı", async () => {
     const u = await open(1280, details({ coil_runs: [run(1), run(6, { summary: { field_avg: 1.2 } }), run(8, { hw_type: "esp" }), run(3, { hw_type: undefined })] }));
     expect(u.getByText("Donanım")).toBeTruthy();

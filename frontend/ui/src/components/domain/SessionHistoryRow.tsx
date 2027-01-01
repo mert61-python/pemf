@@ -134,7 +134,7 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
   ];
 
   return (
-    <View style={[s.row, selected && s.rowSelected]} testID={`gecmis-satir-${id}`}>
+    <View style={[s.row, choosing && s.rowChoosing, selected && s.rowSelected]} testID={`gecmis-satir-${id}`}>
       {selected ? <View style={s.marker} pointerEvents="none" /> : null}
       <Pressable
         style={s.main}
@@ -201,9 +201,11 @@ const createStyles = (d: Design) =>
       paddingLeft: d.layout.pad,
       paddingRight: d.phone ? d.space.xs : d.space.sm,
     },
+    // Seçim kipinde sağda ⋮ yok: durum etiketi kenara yapışmaz.
+    rowChoosing: { paddingRight: d.layout.pad },
     rowSelected: { backgroundColor: colors.surfaceSelected },
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
-    main: { flexGrow: 1, flexShrink: 1, flexBasis: NAME_MIN_WIDTH, minWidth: NAME_MIN_WIDTH, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    main: { flexGrow: 1, flexShrink: 1, flexBasis: NAME_MIN_WIDTH, minWidth: NAME_MIN_WIDTH, minHeight: d.control.min, paddingVertical: d.space.xs, flexDirection: "row", alignItems: "center", gap: d.space.md },
     box: { width: d.control.icon + 3, height: d.control.icon + 3, borderRadius: 4, borderWidth: 2, borderColor: colors.controlLine, alignItems: "center", justifyContent: "center" },
     boxChecked: { backgroundColor: colors.accent, borderColor: colors.accent },
     boxIcon: { width: d.type.small + 1 },
@@ -226,6 +228,6 @@ const createStyles = (d: Design) =>
     endCompact: { flexWrap: "nowrap" },
     statusCompact: { flexShrink: 1, minWidth: 0 },
     duration: { color: colors.text, fontSize: d.type.body, textAlign: "right", fontVariant: ["tabular-nums"] },
-    status: { minWidth: d.type.small * 9.5, flexShrink: 1 },
+    status: { minWidth: d.type.small * 9.5, flexShrink: 1, alignItems: "flex-end" },
     moreIcon: { width: d.control.icon },
   });

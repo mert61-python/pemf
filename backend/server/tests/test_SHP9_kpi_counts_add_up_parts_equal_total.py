@@ -71,7 +71,9 @@ def test_KARSIT_SHP9_a1_tamamlanan_ve_acik_seans_tamamlanmayan_SAYILMAZ(tmp_path
     [
         # (kayıtlı dakika, damganın süresi sn, AI Pro'nun sürüş saniyesi)
         ([(1, 110, None), (1, 110, None)], 1.8),  # kayıtlı dakika aşağı kesilmiş: eskiden 1,0
-        ([(0, 4, None)], 0.07),  # eskiden 0 → ekranda "< 1 dk"
+        ([(0, 4, None)], 0.0667),  # eskiden 0 → ekranda "< 1 dk"
+        ([(0, 12.6, None)], 0.21),  # ayrıntıda "12 sn"; ortalama da 12 yazar (2.4.5 göz R2-21)
+        ([(0, 11, None)], 0.1833),  # iki ondalık 0,18 = 10,8 sn olurdu
         ([(2, 600, 150.0)], 2.5),  # AI Pro: bobinlerin sürdüğü süre, duvar saati değil
         ([(0, 600, 0.0)], 0.0),  # hiç sürülmeyen AI Pro
         ([(5, 3000, None)], 5.0),  # uykuda geçen süre: düzeltilmiş dakika geçerli

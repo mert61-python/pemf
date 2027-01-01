@@ -175,7 +175,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     });
   // SHP-10: bilgisayarda kaydedilen dosya ekranda "Kaydedildi — [📂 Klasörü aç]" (telefonda paylaş penceresi / tarayıcı indirmesi AYNEN).
   const kaydedildi = (ad: string) => {
-    showToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
+    // Dosyanın adı ve [Klasörü aç] ekrandaki satırda; aynı cümle iki yerde yazınca iki dosya kaydedildi sanılıyordu.
+    showToast(t("seans.indir.raporlaraKaydedildiKisa"), "success");
     setSonKayit(ad);
   };
   const indir = (url: string, ad: string) => downloadFileWithAuth(url, ad, showToast, { kaydedildi });
@@ -543,16 +544,14 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     ] : []),
   ];
   // INC-D-48: boşken yalnız klasör satırı (bilgisayarda; klasörlerde hasta dosyası olabilir) — uzak istemcide boş listede düğme de yok.
+  const disaAktarDugme = {
+    label: t("seans.gecmis.disaAktar"), accessibilityLabel: t("seans.gecmis.disaAktarEtiketi"), icon: <Download />, onPress: () => setMenuAcik(true),
+    expanded: menuAcik, testID: "gecmis-disa-aktar",
+  };
   const disaAktar = disaAktarilanlar.length > 0 ? (
     <View ref={disaAktarDugmesi} collapsable={false}>
-      <ToolbarButton
-        label={t("seans.gecmis.disaAktar")}
-        accessibilityLabel={t("seans.gecmis.disaAktarEtiketi")}
-        icon={<Download />}
-        onPress={() => setMenuAcik(true)}
-        expanded={menuAcik}
-        testID="gecmis-disa-aktar"
-      />
+      {/* Seçim çubuğunda telefonda da yazılı: yalnız simgeyken ne yaptığı anlaşılmıyordu. */}
+      {secim.secimModu ? <Button variant="secondary" {...disaAktarDugme} /> : <ToolbarButton {...disaAktarDugme} />}
       <ActionMenu visible={menuAcik} onClose={() => setMenuAcik(false)} anchor={disaAktarDugmesi} title={t("seans.gecmis.disaAktar")} items={disaAktarilanlar} testID="gecmis-disa-aktar-menu" />
     </View>
   ) : null;

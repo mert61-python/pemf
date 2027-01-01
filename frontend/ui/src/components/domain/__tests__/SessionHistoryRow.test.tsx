@@ -194,3 +194,24 @@ describe.each(["tr", "en"])("GK6 YENİ-B3 (%s): başlatma adı mod yazısının 
     expect(screen.getByTestId("gecmis-tur-7").props.children).toBe(T("seans.gecmis.rozetAiPro"));
   });
 });
+
+it("KRİTİK (2.4.5 göz R1-18, R2-34): satırın yazısı kenara yapışmaz; seçim kipinde (⋮ yokken) durum etiketi kenar payı kadar içeride ve sağa hizalı", () => {
+  const css = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style) as Record<string, number | string>;
+  for (const open of [sahteMasaustu, sahteTelefon]) {
+    mockWindow = open();
+    const plain = draw();
+    const before = css("gecmis-satir-7");
+    expect(Number(css("gecmis-ac-7").paddingVertical)).toBeGreaterThan(0);
+    plain.unmount();
+    const u = draw({ checked: false });
+    expect(css("gecmis-satir-7").paddingRight).toBe(css("gecmis-satir-7").paddingLeft);
+    expect(Number(css("gecmis-satir-7").paddingRight)).toBeGreaterThan(Number(before.paddingRight));
+    u.unmount();
+  }
+  mockWindow = sahteMasaustu();
+  draw({ checked: true });
+  type Node = { props: { style?: unknown }; parent: Node | null };
+  let n: Node | null = screen.getByTestId("gecmis-durum-7") as unknown as Node;
+  while (n && !(StyleSheet.flatten(n.props.style as never) as { alignItems?: string; minWidth?: number } | undefined)?.minWidth) n = n.parent;
+  expect(StyleSheet.flatten(n!.props.style as never)).toMatchObject({ alignItems: "flex-end" });
+});

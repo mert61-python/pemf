@@ -82,7 +82,7 @@ export function SelectBar({
    * bunu FARK ETMİYOR. Sayı biliniyorsa açıkça söylenir.
    */
   gizliSayi?: number;
-  /** Ekranın seçilenlerle yaptığı kendi işi ("Dışa aktar"). Seçime bakmayan silme burada DURMAZ: `DeleteAllRow`. */
+  /** Ekranın seçilenlerle yaptığı kendi işi ("Dışa aktar"): varsa başlık yalnız "silmek için" demez. Seçime bakmayan silme burada DURMAZ: `DeleteAllRow`. */
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -93,7 +93,7 @@ export function SelectBar({
   const sayac = (
     <View style={s.counter}>
       <Text style={s.count} testID={`${testID}-sayac`}>
-        {bosSecim ? t("kabuk.secim.silmekIcinSecin") : t("kabuk.secim.seciliSayisi", { count: seciliSayi })}
+        {!bosSecim ? t("kabuk.secim.seciliSayisi", { count: seciliSayi }) : children ? t("kabuk.secim.kayitSecin") : t("kabuk.secim.silmekIcinSecin")}
       </Text>
       {gizliSayi > 0 ? (
         <Text style={s.hiddenNote} testID={`${testID}-gizli`}>
