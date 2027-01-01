@@ -498,7 +498,7 @@ def termal_girdi_dogrulamasi(img: np.ndarray) -> dict:
 # SONRA — ölçülmeden yazılmaz. Renksiz (akromatik) girdide not YOK: beyaz-sıcak / siyah-sıcak yönü ölçülmedi, `uyari` zaten "doğrulanamadı".
 TERMAL_YON_VARSAYILAN = "soğuk = koyu / mor, sıcak = sarı / beyaz"
 TERMAL_YON_IPUCLARI = {
-    "inferno": "soğuk = siyah / mor, sıcak = sarı",
+    "inferno": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
     "magma": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
     "plasma": "soğuk = lacivert / mor, sıcak = sarı",
     "iron": "soğuk = siyah / mor, sıcak = sarı / beyaz",
@@ -514,7 +514,10 @@ def termal_yon_notu(durum: str, olcum: dict) -> str | None:
     if durum == TERMAL_AKROMATIK:
         return None
     ipucu = TERMAL_YON_IPUCLARI.get(str((olcum or {}).get("palet") or ""), TERMAL_YON_VARSAYILAN)
-    return f"Paletin kamera yönünde olduğundan emin olun ({ipucu}) — ters palette sonuç tersine dönebilir."
+    return (
+        f"Renk sırasını denetleyin: {ipucu} olmalı. Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — "
+        "ters renk sırasında sonuç tersine dönebilir."
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════

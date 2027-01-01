@@ -699,7 +699,7 @@
       "uyumsuz": "Bu görüntü termal kamera görüntüsüne benzemiyor (renk paleti / sıcaklık eşlemesi yok). Termal kameradan çekin ya da termal görüntü yükleyin.",
       "yon": {
         "hot": "soğuk = siyah, sıcak = sarı / beyaz",
-        "inferno": "soğuk = siyah / mor, sıcak = sarı",
+        "inferno": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
         "iron": "soğuk = siyah / mor, sıcak = sarı / beyaz",
         "jet": "soğuk = mavi, sıcak = kırmızı",
         "magma": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
@@ -708,7 +708,7 @@
         "turbo": "soğuk = mavi / mor, sıcak = kırmızı",
         "varsayilan": "soğuk = koyu / mor, sıcak = sarı / beyaz"
       },
-      "yonNotu": "Paletin kamera yönünde olduğundan emin olun ({{ipucu}}) — ters palette sonuç tersine dönebilir."
+      "yonNotu": "Renk sırasını denetleyin: {{ipucu}} olmalı. Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — ters renk sırasında sonuç tersine dönebilir."
     }
   },
   "ayarlar": {

@@ -23,10 +23,10 @@ KOK = kok()
 SAGLIKLI = KOK / "backend" / "ai" / "tests" / "xai_data" / "thermal_well_03a_224.png"
 HASTA = KOK / "backend" / "ai" / "tests" / "xai_data" / "thermal_sick_03b_224.png"
 
-ON = "Paletin kamera yönünde olduğundan emin olun ("
-SON = ") — ters palette sonuç tersine dönebilir."
+ON = "Renk sırasını denetleyin: "
+SON = " olmalı. Tersse kameranın renk ayarını çevirip görüntüyü yeniden alın — ters renk sırasında sonuç tersine dönebilir."
 BEKLENEN_IPUCU = {
-    "INFERNO": "soğuk = siyah / mor, sıcak = sarı",
+    "INFERNO": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
     "MAGMA": "soğuk = siyah / mor, sıcak = açık sarı / beyaz",
     "PLASMA": "soğuk = lacivert / mor, sıcak = sarı",
     "HOT": "soğuk = siyah, sıcak = sarı / beyaz",
