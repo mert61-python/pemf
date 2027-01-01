@@ -125,7 +125,7 @@ describe("INC-D-48 — boş geçmişte klasör düğmeleri KALIR", () => {
     await disaAktarMenusunuAc(u);
     for (const k of ["gecmis-disa-pdf", "gecmis-disa-csv"]) expect([k, u.queryByTestId(k)]).toEqual([k, null]);
     await klasoruAc(u);
-    expect(mockApiPost).toHaveBeenCalledWith("/history/pemf_vet_klasoru/ac", {}, null);
+    expect(mockApiPost).toHaveBeenCalledWith("/history/pemf_vet_klasoru/ac", {}, null, expect.anything());
   });
 
   it("KARŞIT: uzak istemcide (backend bu makinede değil) klasör düğmesi boşken de YOK (Y331 / Y342 AYNEN)", async () => {

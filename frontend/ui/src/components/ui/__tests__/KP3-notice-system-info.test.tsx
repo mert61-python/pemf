@@ -61,6 +61,12 @@ describe("NotificationCenter", () => {
     expect(u.getByText("Bobin 3 sıcak")).toBeTruthy();
     expect(u.getByText("Seans bitti")).toBeTruthy();
     expect(u.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
+    // P3-11: bildirim panelinde ad yazılmadığı ve başkasının seansının da burada olduğu söylenir; Ana Ekran kartında ve boş listede yer kaplamaz
+    const note = "Bu cihazdaki bütün seansların bildirimleri burada durur; gizlilik için ad yazılmaz.";
+    expect(u.queryByText(note) !== null).toBe(false);
+    expect(render(<NotificationCenter />).getByText(note)).toBeTruthy();
+    mockCanli = { ...mockCanli, snapshot: { notifications: [] } };
+    expect(render(<NotificationCenter />).queryByText(note) !== null).toBe(false);
   });
 });
 

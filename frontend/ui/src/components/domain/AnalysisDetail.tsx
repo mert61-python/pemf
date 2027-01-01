@@ -76,7 +76,7 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
   const share = (
     <Button
       label={owner ? raporDugmesiEtiketi() : saves ? t("ai.gecmis.pdfKaydet") : t("ai.gecmis.paylas")}
-      accessibilityLabel={saves ? t("ai.gecmis.pdfEtiketi", { ad: module }) : t("ai.gecmis.paylasEtiketi", { ad: module })}
+      accessibilityLabel={saves ? t("ai.gecmis.pdfKaydetEtiketi", { ad: module }) : t("ai.gecmis.paylasEtiketi", { ad: module })}
       icon={saves ? <FileDown /> : owner ? <Send /> : <Share2 />}
       variant={owner ? "primary" : "secondary"}
       onPress={onShare}

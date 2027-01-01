@@ -126,14 +126,14 @@ def test_KRITIK_biten_seansin_satiri_surmez_iki_saati_yazar_telefona_gitmez(o):
     assert _satirlar(o)[0]["message"] == "📄 Seans başladı · bitiş 12:52", "süren seansın satırı kapandı"
     o.api.update_live_session_state(False)
     satir = _satirlar(o)[0]
-    assert re.fullmatch(r"📄 Seans bitti · \d\d:\d\d – \d\d:\d\d", satir["message"]), satir
+    assert re.fullmatch(r"📄 Seans sona erdi · \d\d:\d\d – \d\d:\d\d", satir["message"]), satir
     assert re.fullmatch(r"📄 Session ended · \d\d:\d\d – \d\d:\d\d", satir["mesajlar"]["en"]), satir
     assert not satir.get("cozuldu") and satir["level"] == "info"
     assert not [y for y in o.yayin if y["type"] == "cihaz_bildirimi"]
     yayin = len([y for y in o.yayin if y["type"] == "snapshot"])
     o.api.update_live_session_state(False)
     _seans_basladi(o)  # 2 sn içinde yeniden başlayan seans kapanmış satıra karışmaz
-    assert [n["message"][:14] for n in _satirlar(o)] == ["📄 Seans başlad", "📄 Seans bitti "]
+    assert [n["message"][:14] for n in _satirlar(o)] == ["📄 Seans başlad", "📄 Seans sona e"]
     assert yayin >= 1
 
 

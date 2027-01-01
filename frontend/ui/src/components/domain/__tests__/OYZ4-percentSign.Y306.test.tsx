@@ -51,15 +51,15 @@ async function ac() {
 it("KRİTİK EN: seans detayında bobin duty'si '50%' (yüzde işareti SONDA), '%50' YOK", async () => {
   await dil("en");
   const u = await ac();
-  expect(u.queryByText("50%")).not.toBeNull();
-  expect(u.queryByText("%50")).toBeNull();
+  expect(u.queryByText(/^\S+ 50%$/)).not.toBeNull(); // sayının adı da yazar (2.4.5 göz)
+  expect(u.queryByText(/%50/)).toBeNull();
 });
 
 it("KARŞIT TR: '%50' AYNEN", async () => {
   await dil("tr");
   const u = await ac();
-  expect(u.queryByText("%50")).not.toBeNull();
-  expect(u.queryByText("50%")).toBeNull();
+  expect(u.queryByText(/^\S+ %50$/)).not.toBeNull();
+  expect(u.queryByText(/50%/)).toBeNull();
 });
 
 it("canlı kart AI Pro duty temsili dile göre (TR %36 · EN 36%)", async () => {

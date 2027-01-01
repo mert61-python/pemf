@@ -24,6 +24,7 @@ jest.mock("@/services/wsClient", () => ({
 }));
 
 import React from "react";
+import { Platform } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 
@@ -41,12 +42,15 @@ const load = async (notifications: unknown[]) => {
   return u;
 };
 const real = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
-const store = (value: unknown) => Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value });
+const store = (value: unknown, os: "web" | "android" = "web") => {
+  jest.replaceProperty(Platform, "OS", os);
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value });
+};
 const memory = () => {
   const m = new Map<string, string>();
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, d: string) => void m.set(k, d) };
 };
-afterEach(() => { if (real) Object.defineProperty(globalThis, "sessionStorage", real); else delete (globalThis as { sessionStorage?: unknown }).sessionStorage; });
+afterEach(() => { jest.restoreAllMocks(); if (real) Object.defineProperty(globalThis, "sessionStorage", real); else delete (globalThis as { sessionStorage?: unknown }).sessionStorage; });
 
 it("KRİTİK: okundu → sayfa yenilendi → rozet 0; yenilenince gelen yeni bildirim sayılır", async () => {
   store(memory());
@@ -58,8 +62,18 @@ it("KRİTİK: okundu → sayfa yenilendi → rozet 0; yenilenince gelen yeni bil
   expect(v.unreadCount).toBe(1);
 });
 
+it("KARŞIT: telefon uygulamasında depoya bakılmaz (oradaki depo bütün ekranların ortağıdır)", async () => {
+  store(memory(), "android");
+  const u = await load([row(1, "a")]);
+  await act(async () => v.markAllRead());
+  expect(v.unreadCount).toBe(0);
+  u.unmount();
+  await load([row(1, "a")]);
+  expect(v.unreadCount).toBe(1);
+});
+
 it.each([
-  ["telefonda depo yok", undefined],
+  ["depo yok", undefined],
   ["depo kapalı", { getItem: () => { throw new Error("kapalı"); }, setItem: () => { throw new Error("kapalı"); } }],
   ["depodaki metin bozuk", { getItem: () => "{", setItem: () => undefined }],
 ])("KARŞIT (%s): okundu bu sayfada çalışır, çökme yok", async (_ad, depo) => {

@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 185
+   "dosyaSayisi": 186
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4746,6 +4746,17 @@
     }
    ],
    "not": ""
+  },
+  "frontend/ui/src/hooks/useUntouchedValues.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "göz T3-1 — metinleri katalogda"
   },
   "frontend/ui/src/utils/measureText.ts": {
    "yuzey": "arayuz",

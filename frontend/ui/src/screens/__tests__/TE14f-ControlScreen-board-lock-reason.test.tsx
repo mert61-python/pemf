@@ -160,7 +160,7 @@ it("TE-14 (f) EN: the lock reason in English", async () => {
   try {
     seans("toplu");
     const u = await manuelEkran();
-    expect(neden(u)).toContain("Rows locked — the session was started with \"Bulk Start\"");
+    expect(neden(u)).toContain("Rows locked: the session was started with \"Bulk Start\"");
   } finally {
     await act(async () => { await i18n.changeLanguage("tr"); });
   }

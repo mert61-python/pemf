@@ -752,7 +752,7 @@
     "alanDoygun": "⚠️ Kabin sensörünün (MLX, kartta kanal {{coil}}) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
     "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi",
     "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}}",
-    "alanKaydiBitti": "📄 Seans bitti · {{baslangic}} – {{bitis}}",
+    "alanKaydiBitti": "📄 Seans sona erdi · {{baslangic}} – {{bitis}}",
     "alanKaydiYazildi": "📄 Seans kaydı hazır",
     "analizHazir": {
       "bobrekCt": "Analiz hazır: Böbrek CT",
