@@ -752,7 +752,7 @@
     "alanDoygun": "⚠️ The field measured by the cabin sensor (MLX, board channel {{coil}}) EXCEEDED the sensor range (±24.6 mT) — the displayed mT is UNRELIABLE (it wraps around, so the value may look LOW)",
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}}",
-    "alanKaydiBitti": "📄 Session ended · {{baslangic}} – {{bitis}}",
+    "alanKaydiBitti": "📄 Session{{no}} ended · {{baslangic}} – {{bitis}}",
     "alanKaydiYazildi": "📄 Session log ready",
     "analizHazir": {
       "bobrekCt": "Analysis ready: Kidney CT",
