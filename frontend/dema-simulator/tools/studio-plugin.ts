@@ -75,7 +75,6 @@ export function assemble(root: string): Files {
   files.set(SPARC_IN_PACKAGE, read(`upstream/${SPARC}`));
   files.set("LICENSE", read("upstream/LICENSE"));
   files.set("app/studio.css", read("src/studio.css"));
-  for (const name of readdirSync(path.join(root, "src/fonts")).sort()) files.set(`app/fonts/${name}`, read(`src/fonts/${name}`));
   if (hasUnitFields(root)) for (const name of UNIT_FIELDS) files.set(`unit-fields/${name}`, read(`unit-fields/${name}`));
   return files;
 }

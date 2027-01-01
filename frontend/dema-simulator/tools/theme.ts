@@ -49,5 +49,5 @@ export function recolour(file: string, source: string): string {
     return COLOURS[name] + alpha;
   });
   // Tuval yazıları da programın yazı tipiyle, okunur boyda.
-  return (css ? page : page.replace(/"(?:11|12)px (Segoe UI|system-ui)/g, '"13px Inter, $1')) + source.slice(end);
+  return (css ? page : page.replace(/"(?:11|12)px (?:(Segoe UI)|system-ui)/g, (_, named) => `"13px system-ui${named ? `, ${named}` : ''}`)) + source.slice(end);
 }

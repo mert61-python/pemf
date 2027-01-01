@@ -14,19 +14,22 @@ test("çevrilen renk programın renk tablosundadır", () => {
 
 test("saydamlık korunur, tuvalde vurgu veri rengi olur, oyunun kuralları ve resimleri çevrilmez, bilinmeyen renk durdurur", () => {
   assert.equal(recolour("a.css", "a{color:#79DED0;background:#18212bdd}.play-layout { color: #ff9db5 }"), "a{color:#ffc24b;background:#0c2628dd}.play-layout { color: #ff9db5 }");
-  assert.equal(recolour("a.js", 'c.font = "12px Segoe UI, sans-serif"; c.fillStyle = "#79ded0"; d = "#f6db74";'), 'c.font = "13px Inter, Segoe UI, sans-serif"; c.fillStyle = "#62aeaa"; d = "#f6db74";');
+  assert.equal(recolour("a.js", 'c.font = "12px Segoe UI, sans-serif"; c.fillStyle = "#79ded0"; d = "#f6db74";'), 'c.font = "13px system-ui, Segoe UI, sans-serif"; c.fillStyle = "#62aeaa"; d = "#f6db74";');
+  assert.equal(recolour("a.js", 'c.font = "12px system-ui";'), 'c.font = "13px system-ui";');
   assert.equal(recolour("puzzle-cat.mjs", '"#123456"'), '"#123456"');
   assert.equal(recolour("cat-room.webp", "#123456"), "#123456");
   assert.throws(() => recolour("a.js", '"#123456"'), /Programda karşılığı olmayan renk: a\.js — #123456/);
 });
 
-test("pakette hocanın eski zemini ve vurgusu kalmaz; yazı tipi pakettedir", () => {
+test("pakette hocanın eski zemini ve vurgusu kalmaz; yazı tipi bilgisayarınkidir, pakete dosya konmaz", () => {
   const files = assemble(process.cwd()), css = String(files.get("style.css")), page = css.slice(0, css.indexOf(".play-layout {"));
   for (const old of Object.keys(COLOURS)) assert.ok(!page.toLowerCase().includes(old), old);
   assert.ok([...KEPT].every((name) => !COLOURS[name]), "bir renk iki listede olamaz");
   const own = String(files.get("app/studio.css"));
-  for (const [, name] of own.matchAll(/url\((fonts\/[^)]+)\)/g)) assert.ok(files.has(`app/${name}`), name);
-  assert.equal([...files.keys()].filter((name) => name.endsWith(".woff2")).length, 3);
+  const stack = readFileSync("../ui/src/theme/fonts.ts", "utf8").match(/WEB_FONT_STACK = '([^']+)'/)![1];
+  assert.ok(own.includes(`--font: ${stack};`), "yığın programınkiyle aynı değil");
+  assert.doesNotMatch(own, /@font-face/);
+  assert.deepEqual([...files.keys()].filter((name) => /\.(woff2?|ttf|otf)$|fonts\//.test(name)), []);
 });
 
 test("yükseklikler `vh` ile verilmez: çerçeve içerik boyundadır, `vh` sayfanın tamamı demek olur", () => {

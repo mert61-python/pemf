@@ -2,12 +2,10 @@
  * Simülasyon sayfasının programa uyan görünümü. Hocanın stil dosyası (upstream/web/style.css) değişmez, renkleri derlemede programınkine çevrilir
  * (tools/theme.ts); ölçüler programın tasarım basamağıdır (frontend/ui/src/theme/design.ts): denetim 44 px, boşluk 4 · 8 · 12 · 16 · 24, yazı 13 / 15 / 17 / 20 / 24.
  * Yükseklik `vh` ile verilmez: çerçeve içerik boyundadır, `vh` sayfanın tamamı demek olurdu.
+ * Yazı tipi bilgisayarda seçili olandır; yığın programınkiyle aynı (frontend/ui/src/theme/fonts.ts).
  */
-@font-face { font-family: Inter; font-weight: 400 500; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
-@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
-
-:root { --raised: #123336; --selected: #1a4144; --edge: #4f8583; --warn: #ffb98a; --small: 13px; --body: 15px; --row: 17px; font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+:root { --raised: #123336; --selected: #1a4144; --edge: #4f8583; --warn: #ffb98a; --small: 13px; --body: 15px; --row: 17px; --font: system-ui, "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.45 var(--font); font-variant-numeric: tabular-nums; }
 /* Yerleşim betikle kurulur: eski düzen bir an görünmesin; betik koşamazsa sayfa yine açılır. */
 html:not(.ready) body { visibility: hidden; animation: unhide 0s 5s forwards; }
 @keyframes unhide { to { visibility: visible; } }
@@ -44,7 +42,7 @@ select, input[type="number"], input:not([type]) { min-height: 46px; border: 1px 
 input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
 input[type="range"] { min-height: 44px; }
 input[type="file"] { width: 100%; min-width: 0; min-height: 44px; font-size: var(--small); color: var(--muted); }
-input[type="file"]::file-selector-button { min-height: 44px; margin-right: 12px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: transparent; font: 600 15px Inter, "Segoe UI", sans-serif; cursor: pointer; }
+input[type="file"]::file-selector-button { min-height: 44px; margin-right: 12px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: transparent; font: 600 15px var(--font); cursor: pointer; }
 summary { min-height: 44px; padding: 8px 0; display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: "›"; width: 14px; flex: none; color: var(--accent); font-size: 20px; line-height: 1; text-align: center; transition: rotate .15s; }
