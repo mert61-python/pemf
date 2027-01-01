@@ -12810,7 +12810,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Kamerayı hastaya doğrultun; hayvan kadrajda görünmüyor.",
+     "sonra": [
+      "ai.pro.ipucu.hayvanYok"
+     ],
+     "neden": "TR DEĞİŞTİ: kabin kamerası sabittir, oynatmak kalibrasyonu bozar (2.4.5 göz T3-2)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/ai/image_domain.py": {
