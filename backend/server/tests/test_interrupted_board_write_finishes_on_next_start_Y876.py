@@ -441,13 +441,14 @@ def test_KRITIK_Y876_seans_ya_da_KILIT_varken_ne_yazilir_ne_karta_sorulur(k, evr
     assert k.bellek() == "yeni"
 
 
-def test_KRITIK_Y876_karsilastirma_surerken_kapanan_KILIT_kaydi_SILDIRMEZ(k):
+@pytest.mark.parametrize("an", ["okumadan_once", "okurken"])
+def test_KRITIK_Y876_karsilastirma_sirasinda_kapanan_KILIT_kaydi_SILDIRMEZ(k, an):
     k.kes = ["kuyruk"]
     k.ac()
     gercek = k.o.sy.stlink_sec
 
     def _sec(cli, sn=None):
-        if sn:  # kart tanındı, karşılaştırma başladı; bellek okunmadan kilit kapandı
+        if an == "okumadan_once" or sn:  # numara karşılaştırmadan önce de (sn yok), karşılaştırırken de sorulur
             k.cihaz.kilit["kapali"] = True
         return gercek(cli, sn)
 

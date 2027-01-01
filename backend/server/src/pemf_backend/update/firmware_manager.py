@@ -1325,9 +1325,6 @@ def _bellek_ayni_mi(boyut: int, ozet: str, kart: str) -> bool | None:
         if engel:
             raise KartMesgul(engel)
         ayni, neden = sy.bellek_ayni_mi(boyut, ozet, stlink_sn=kart or None, kok=_yedek_dizini())
-    bosta, engel = _surec_ici_guvenlik_kontrolu()
-    if ayni is None and not bosta:
-        raise KartMesgul(engel)
     logger.info("yarım yakma kaydı: kartın ilk %d baytı beklenen yazılım mı: %s %s", boyut, ayni, neden)
     return ayni
 
