@@ -104,7 +104,7 @@ KOK = kok()
 | `os.environ[...] =`, `sys.modules[...] =` | `monkeypatch`; modülde kalan hâli her testten önce sıfırla |
 | tohumsuz rastgele, sabit port, kullanıcı klasörü | tohum, port 0, `tmp_path` |
 | `text=True` | `encoding="utf-8"` |
-| ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz |
+| ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz ve biçimden bağımsız ara: `source_strip.bicimsiz` / `bicimsiz_desen`, Rust'ta `rs_strip.bicimsiz_rust` / `ifade_deseni` (biçimlendirici satırı bölünce test kırılmaz) |
 | `for x in bulunan: assert …` | önce `assert bulunan`; tek `assert` koşmadan biten test kırmızıdır |
 
 - Kalıp gerçekten gerekliyse o satıra (ya da bir üstüne) nedeni yazılır: `sağlam: sure-siniri — ACİL DURDUR sözü 0,2 sn`.

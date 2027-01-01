@@ -15,6 +15,7 @@ import json
 import re
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz
 
 KOK = kok()
 _spec = importlib.util.spec_from_file_location("ekran_taramasi_shp13", KOK / "tools" / "ci" / "screen_scan.py")
@@ -496,7 +497,7 @@ def test_KRITIK_INCA79_is_ya_da_olcu_karti_cizilmemisse_2_sessiz_yesil_YOK(tmp_p
     assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t.json"), "--bosta"]) == 2
     assert "seans sürüyor ya da Ayrıntı kapalı" in capsys.readouterr().out
     kaynak = (KOK / "tools/ci/screen_scan.py").read_text(encoding="utf-8")
-    assert 'o["kartlar"] = js(KARTLAR)' in kaynak  # tarayıcı kolu ölçüyü ALIR
+    assert bicimsiz('o["kartlar"] = js(KARTLAR)') in bicimsiz(kaynak)  # tarayıcı kolu ölçüyü ALIR
 
 
 def test_kullanim_hatasi_ve_kuru(capsys):

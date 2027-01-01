@@ -25,6 +25,7 @@ import re
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.rs_strip import bicimsiz_rust, blok_sonu, ifade_deseni, rs_soy
 
 _KOK = kok()
 _FIREWALL_RS = _KOK / "launcher" / "core" / "src" / "firewall.rs"
@@ -47,7 +48,7 @@ def test_KRITIK_firewall_SILME_betigi_VAR():
 def test_KRITIK_eklenen_HER_kural_silme_betiginde_de_VAR():
     """Yeni bir kural eklenip silme listesine yazılmazsa aynı sızıntı tekrar eder."""
     kaynak = _FIREWALL_RS.read_text(encoding="utf-8")
-    sabitler = re.findall(r'pub const (KURAL_\w+): &str = "([^"]+)"', kaynak)
+    sabitler = re.findall(r'pub const (KURAL_\w+): &str =\s*"([^"]+)"', kaynak)
     assert sabitler, "kural adı sabitleri bulunamadı (çıpa kaymış olabilir)"
 
     def _govde(ad: str) -> str:
@@ -61,70 +62,80 @@ def test_KRITIK_eklenen_HER_kural_silme_betiginde_de_VAR():
         assert sabit in silme, f"'{deger}' kuralı ekleniyor ama silme betiğinde YOK → kaldırmadan sonra geride kalır"
 
 
-def test_KRITIK_kaldirma_akisi_firewall_temizligini_CAGIRIYOR():
-    """⚠️ ZAYIF-ÇIPA KORUMASI: silme betiği var olabilir ama ÇAĞRILMIYORSA hiçbir şey değişmez."""
-    kaynak = _MAIN_RS.read_text(encoding="utf-8")
-    i = kaynak.find("async fn uninstall_ile")  # KP-6 D5: komut shell.rs'te ince S kabuğu, gövde `_ile`
+def _kaldirma_govdesi(kaynak: str) -> str:
+    """`uninstall_ile` gövdesi (KP-6 D5: komut shell.rs'te ince S kabuğu): yorumsuz ve biçimden bağımsız. Yorumda kalan çağrı SAYILMAZ (Tur 2,
+    mutant w1) ve sabit uzunlukta pencere yoktur — araya eklenen satır ya da `rustfmt` bölmesi aranan kodu dışarıda bırakmaz."""
+    soy, maske = rs_soy(kaynak), rs_soy(kaynak, dizeleri_bosalt=True)
+    i = soy.find("async fn uninstall_ile")
     assert i != -1, "uninstall komutu bulunamadı"
-    govde = kaynak[i : i + 3000]
-    assert "silme_betigi" in govde, "kaldırma akışı firewall temizliğini çağırmıyor → kurallar makinede kalır"
+    ac = maske.index("{", i)
+    return bicimsiz_rust(soy[ac + 1 : blok_sonu(maske, ac)])
 
 
-def test_KRITIK_firewall_temizligi_kaldirmayi_DUSURMEZ():
-    """Kullanıcı UAC'yi reddederse kaldırma NORMAL devam etmeli.
-
-    Yetim bir firewall kuralı, kaldırmanın yarıda kesilmesini haklı çıkarmaz."""
-    kaynak = _MAIN_RS.read_text(encoding="utf-8")
-    i = kaynak.find("silme_betigi")
-    assert i != -1
-    pencere = kaynak[max(0, i - 400) : i + 400]
-    assert "if let Err" in pencere or "let _ =" in pencere, (
-        "firewall temizliğinin hatası YUTULMUYOR — UAC reddedilirse kaldırma düşer"
-    )
-    assert "?;" not in pencere.split("silme_betigi")[1][:120], (
-        "firewall temizliği `?` ile yayılıyor → hata kaldırmayı düşürür"
-    )
-
-
-def _yorumsuz_rust_satiri(s: str) -> str:
-    """Tur 2 (D67 çürütme): Rust satırından dize DIŞINDAKİ `//` yorumunu atar (çift tırnak sayımı; `\\"` kaçışı atlanır)."""
-    dizede, onceki = False, ""
-    for k, c in enumerate(s):
-        if c == '"' and onceki != "\\":
-            dizede = not dizede
-        elif not dizede and s.startswith("//", k):
-            return s[:k]
-        onceki = c
-    return s
-
-
-def test_KRITIK_firewall_temizligi_CIKIS_KODUNU_gunluge_yazar_DEV_D5b():
-    """DEV-D5.b (D5 'SONRAKİ OTURUM'): temizlik eskiden kodsuz sarmalayıcıyla koşuyordu — yükseltilmiş betiğin çıkış kodu OKUNMUYOR,
-    yalnız UAC reddi görülüyordu. Artık kodlu sarmalayıcı (`ps_yukselterek_kos_kodlu`, `-PassThru`) koşar; kod günlüğe yazılır ve sonuç
-    YİNE yutulur (davranış aynı: kaldırma her durumda sürer)."""
-    kaynak = _MAIN_RS.read_text(encoding="utf-8")
-    i = kaynak.find("async fn uninstall_ile")  # KP-6 D5: komut shell.rs'te ince S kabuğu, gövde `_ile`
-    assert i != -1, "uninstall komutu bulunamadı"
-    govde = kaynak[i : i + 4000]
-    # Tur 2 kolu (D67 çürütme, mutant w1): satır yorumları SOYULUR (dize dışındaki `//`) — çağrı yalnız bir yorumda kalırsa SAYILMAZ.
-    govde = "\n".join(_yorumsuz_rust_satiri(s) for s in govde.splitlines())
+def temizlik_cagrisi_denetle(kaynak: str) -> None:
+    govde = _kaldirma_govdesi(kaynak)
     # SON-A1.53 (22): temizlik BU launcher'ın exe'siyle (uninstall'ın kendi kökü) çağrılır — başka programın aynı adlı kuralı silinmez.
-    j = govde.find("firewall::silme_betigi(&install::backend_path(&root))")
-    assert j != -1, (
-        "kaldırma akışı firewall temizliğini bu kurulumun exe'siyle (install::backend_path(&root)) çağırmıyor"
+    cagri = re.findall(
+        r"let (\w+)=([\w.:]+)\(&pemf_launcher_core::firewall::silme_betigi\(&install::backend_path\(&root\)\)\)(\??);",
+        govde,
     )
-    satir = govde[govde.rfind("\n", 0, j) : govde.find("\n", j)]
-    assert "ps_yukselterek_kos_kodlu(" in satir, (
-        f"temizlik çıkış kodunu okumayan sarmalayıcıyla koşuyor: {satir.strip()}"
+    assert len(cagri) == 1, (
+        f"kaldırma akışı firewall temizliğini bu kurulumun exe'siyle (install::backend_path(&root)) TEK kez çağırmıyor: {cagri}"
     )
-    sonra = govde[j : j + 700]
+    sonuc, sarmalayici, yayilma = cagri[0]
+    assert sarmalayici.endswith("ps_yukselterek_kos_kodlu"), (
+        f"temizlik çıkış kodunu okumayan sarmalayıcıyla koşuyor: {sarmalayici}"
+    )
+    assert not yayilma, "firewall temizliği `?` ile yayılıyor → UAC reddedilirse kaldırma düşer"
     # Tur 2 kolu (mutant w3): `{{kod}}` (kaçışlı — DEĞERİ değil "{kod}" yazısını basar) sayılmaz.
-    assert re.search(r"if let Ok\(kod\)[^\n]*\n[^\n]*eprintln!\([^\n]*(?<!\{)\{kod\}(?!\})", sonra), (
+    assert re.search(rf'if let Ok\(kod\)=&{sonuc}\{{eprintln!\("[^"]*(?<!\{{)\{{kod\}}(?!\}})', govde), (
         "temizliğin çıkış kodu günlüğe YAZILMIYOR (eprintln … {kod})"
     )
-    assert "if let Err(" in sonra and "?;" not in sonra.split("\n", 1)[0], (
+    hata = re.search(rf"if let Err\((\w+)\)={sonuc}\{{(.*?)\}}let ", govde)
+    assert hata and "eprintln!(" in hata[2] and "return" not in hata[2] and "?;" not in hata[2], (
         "temizlik sonucu YUTULMUYOR — kaldırma düşebilir"
     )
+
+
+def test_KRITIK_firewall_temizligi_CAGRILIR_kaldirmayi_DUSURMEZ_CIKIS_KODUNU_gunluge_yazar_DEV_D5b():
+    """DEV-D5.b (D5 'SONRAKİ OTURUM'): temizlik eskiden kodsuz sarmalayıcıyla koşuyordu — yükseltilmiş betiğin çıkış kodu OKUNMUYOR,
+    yalnız UAC reddi görülüyordu. Artık kodlu sarmalayıcı (`ps_yukselterek_kos_kodlu`, `-PassThru`) koşar; kod günlüğe yazılır ve sonuç
+    YİNE yutulur (davranış aynı: kaldırma her durumda sürer; UAC'yi reddeden kullanıcının kaldırması yetim kural yüzünden kesilmez)."""
+    temizlik_cagrisi_denetle(_MAIN_RS.read_text(encoding="utf-8"))
+
+
+_TEMIZLIK = "ortam.ps_yukselterek_kos_kodlu(&pemf_launcher_core::firewall::silme_betigi(&install::backend_path(&root)))"
+
+
+@pytest.mark.parametrize(
+    "eski, yeni",
+    [
+        (
+            f"let fw_temizlik = {_TEMIZLIK};",
+            f"// let fw_temizlik = {_TEMIZLIK};\n let fw_temizlik: Result<i32, String> = Ok(0);",
+        ),
+        (_TEMIZLIK, _TEMIZLIK.replace("_kodlu", "")),
+        (_TEMIZLIK, _TEMIZLIK.replace("(&root)", "(&baska)")),
+        (f"{_TEMIZLIK};", f"{_TEMIZLIK}?;"),
+        ("temizliği çıkış kodu {kod}", "temizliği çıkış kodu {{kod}}"),
+        ("if let Err(e) = fw_temizlik {", "if let Err(e) = fw_temizlik { return Err(e);"),
+    ],
+    ids=[
+        "w1_yalniz_yorumda",
+        "kodsuz_sarmalayici",
+        "baska_kok",
+        "soru_isaretiyle_yayilir",
+        "w3_kacisli_kod",
+        "hata_dondurur",
+    ],
+)
+def test_KRITIK_firewall_temizligi_denetleyicisi_mutantta_KIRMIZI(eski, yeni):
+    # sağlam: kaynak-metni — mutant yalnız kaynak metninde kurulur; gerçek akış süreç başlatır, davranışı Rust testi (KP6_D5) ölçer
+    kaynak = _MAIN_RS.read_text(encoding="utf-8")
+    mutant, n = ifade_deseni(eski).subn(lambda _m: yeni, kaynak)
+    assert n == 1, f"mutant çapası {n} kez"
+    with pytest.raises(AssertionError):
+        temizlik_cagrisi_denetle(mutant)
 
 
 def test_KRITIK_WINDOWSUN_KENDI_kurallarina_DOKUNULMAZ():

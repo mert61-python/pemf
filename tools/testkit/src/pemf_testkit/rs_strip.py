@@ -111,6 +111,45 @@ def rs_soy(src: str, dizeleri_bosalt: bool = False) -> str:
     return sonuc
 
 
+def bicimsiz_rust(src: str) -> str:
+    """Rust kodunun biçimden bağımsız hâli: yorum yok; dize DIŞINDA boşluk yalnız iki sözcüğün arasında kalır, `rustfmt`in satırı bölerken
+    eklediği virgül, `return` / `break` / `continue` noktalı virgülü ve tek ifadelik `=> {…}` / `|x| {…}` ayracı yok. Dize / karakter içeriği
+    AYNEN kalır (`"a b"` ≠ `"ab"`): iki sürümün KODU aynı mı sorusu biçim farkına takılmadan yanıtlanır."""
+    soy, maske = rs_soy(src), rs_soy(src, dizeleri_bosalt=True)
+    kod, dizeler, son = [], [], 0
+    for m in re.finditer(r'"\s*"|\'\s+\'', maske):
+        kod += [
+            soy[son : m.start()],
+            chr(_DIZE_YERI + len(dizeler)),
+        ]  # dize yer tutucuya çıkar: içindeki ayraç kod sanılmaz
+        dizeler.append(soy[m.start() : m.end()])
+        son = m.end()
+    duz = re.sub(r"(?<!\w) | (?!\w)", "", re.sub(r"\s+", " ", "".join([*kod, soy[son:]])))
+    duz = re.sub(r"((?<=[;{}])(?:return|break|continue)\b[^;{}]*);(?=\})", r"\1", duz)
+    duz = re.sub(r",(?=[)\]}])", "", _tek_ifadelik_ayraclar_kalkar(duz))
+    return re.sub(f"[{chr(_DIZE_YERI)}-{chr(_DIZE_YERI + 0xFFFD)}]", lambda m: dizeler[ord(m[0]) - _DIZE_YERI], duz)
+
+
+#: Özel kullanım düzlemi (kaynakta geçmez): n. dizenin yer tutucusu.
+_DIZE_YERI = 0xF0000
+
+
+def _tek_ifadelik_ayraclar_kalkar(kod: str) -> str:
+    """`=>{ifade}` → `=>ifade,` ve `|x|{ifade}` → `|x|ifade`. Kendi düzeyinde `;` taşıyan (birden çok deyimli) ya da boş blok AYNEN kalır."""
+    i = len(kod)
+    while (i := kod.rfind("{", 0, i)) > 0:
+        if not kod.endswith(("=>", "|"), 0, i):
+            continue
+        son, derinlik, tek = blok_sonu(kod, i), 0, True
+        for c in kod[i + 1 : son]:
+            derinlik += (c in "{([") - (c in "})]")
+            tek = tek and not (c == ";" and derinlik == 0)
+        if tek and son > i + 1:
+            virgul = "," if kod.endswith("=>", 0, i) and not kod.startswith(",", son + 1) else ""
+            kod = kod[:i] + kod[i + 1 : son] + virgul + kod[son + 1 :]
+    return kod
+
+
 def blok_sonu(maske: str, ac: int) -> int:
     """`maske[ac] == '{'` için eşleşen `}`'nin dizini (maske = dizeleri boşaltılmış soyulmuş metin)."""
     assert maske[ac] == "{", f"{ac}. karakter '{{' değil: {maske[ac]!r}"
@@ -126,9 +165,10 @@ def blok_sonu(maske: str, ac: int) -> int:
 
 
 def ifade_deseni(ifade: str) -> re.Pattern:
-    """Tam ifade → boşluk-esnek düzenli ifade (belirteçler arasındaki boşluk serbest, belirteçler AYNEN)."""
+    """Tam ifade → biçimden bağımsız düzenli ifade (belirteçler AYNEN; aralarındaki boşluk ve kapanan ayraçtan önceki virgül serbest —
+    `rustfmt` uzun çağrıyı satırlara bölünce o virgülü ekler)."""
     parcalar = re.findall(r"\w+|[^\w\s]", ifade)
-    return re.compile(r"\s*".join(re.escape(p) for p in parcalar))
+    return re.compile(r"\s*".join((r",?\s*" if p in ")]}" else "") + re.escape(p) for p in parcalar))
 
 
 def ust_duzey_eslesmeler(soyulmus: str, maske: str, bas: int, son: int, ifade: str) -> list[int]:

@@ -19,6 +19,7 @@ import pytest
 
 from pemf_testkit import kok
 from pemf_testkit.shared.i18n_key_K3 import _yorumsuz
+from pemf_testkit.source_strip import bicimsiz_desen
 
 KOK = kok()
 
@@ -30,6 +31,17 @@ DINAMIK = json.loads((KOK / "tools" / "i18n" / "dynamic-keys.json").read_text(en
 DINAMIK_CAGRI = re.compile(r"""(?:\bi18n\.t|\bceviri\.t|\bkritikMetin|\blang::t|\bt_ile|(?<![\w.])t)\(\s*(?!["'\s)])""")
 #: Çevirmenin KENDİ tanımı (`def t(`, `pub fn t(`, `export function t(`) çağrı değildir — satırdan çıkarılıp öyle bakılır.
 TANIM = re.compile(r"\b(?:def|fn|function)\s+(?:t|t_ile|kritikMetin)\s*\(")
+
+
+def izinsiz_dinamik_cagrilar(metin: str, izinli_ifadeler: list[str]) -> list[tuple[int, str]]:
+    """(satır no, satır) — metnin BÜTÜNÜNDE aranır: çağrının argümanı alt satıra bölünmüş olabilir. İzinli ifade yalnız KENDİ çağrısını düşürür
+    (yerine aynı sayıda satır sonu konur → satır numarası kaymaz); aynı satırdaki ikinci dinamik çağrı yine bulunur."""
+    kalan = TANIM.sub(lambda m: "\n" * m.group().count("\n"), metin)
+    for ifade in izinli_ifadeler:
+        kalan = bicimsiz_desen(ifade).sub(lambda m: "\n" * m.group().count("\n"), kalan)
+    satirlar = metin.splitlines()
+    nolar = sorted({kalan.count("\n", 0, m.start()) + 1 for m in DINAMIK_CAGRI.finditer(kalan)})
+    return [(no, satirlar[no - 1].strip()[:140]) for no in nolar]
 
 
 def _var(anahtar: str, duz: dict) -> bool:
@@ -54,10 +66,10 @@ def test_K3_dinamik_cagrilar_izin_listesinde_ve_degerleri_katalogda(yuzey):
     sorun = []
     for f in ortak.yuzey_dosyalari(yuzey, KOK):
         metin = _yorumsuz((KOK / f).read_text(encoding="utf-8"), f)
-        for no, satir in enumerate(metin.splitlines(), 1):
-            satir = TANIM.sub("", satir)
-            if DINAMIK_CAGRI.search(satir) and not any(d["dosya"] == f and d["ifade"] in satir for d in izin):
-                sorun.append(f"{f}:{no}: izin listesinde olmayan DİNAMİK çeviri çağrısı: {satir.strip()[:140]}")
+        ifadeler = [d["ifade"] for d in izin if d["dosya"] == f]
+        sorun += [f"{f}: izin bayat (ifade kodda yok): {i}" for i in ifadeler if not bicimsiz_desen(i).search(metin)]
+        for no, satir in izinsiz_dinamik_cagrilar(metin, ifadeler):
+            sorun.append(f"{f}:{no}: izin listesinde olmayan DİNAMİK çeviri çağrısı: {satir}")
     for d in izin:
         for v in d["degerler"]:
             if not _var(d["onek"] + v, duz):
@@ -70,6 +82,16 @@ def test_K3_KARSIT_kapi_eksik_anahtari_ve_dinamik_cagriyi_YAKALAR():
     assert {"olmayan.anahtar", "ayni.yok"} <= iy.kullanilan_anahtarlar(kaynak)
     assert DINAMIK_CAGRI.search('const b = t(`ai.deger.${x}`);') and not DINAMIK_CAGRI.search('t("x.y")')
     assert not DINAMIK_CAGRI.search("setTimeout(f, 1)") and not DINAMIK_CAGRI.search("obj.t(x)")
+
+
+def test_K3_dinamik_cagri_satira_BOLUNSE_de_ayni_yargi():
+    """Biçimleyici uzun çağrıyı satırlara böler: değişmez anahtar dinamik SANILMAZ, izinli ifade izinli KALIR, izinsiz çağrı GÖRÜNÜR."""
+    bolunmus = "a = ceviri.t(\n    'x.y',\n    dil=dil,\n)\nb = ceviri.t(\n    f'ai.engel.{k}',\n    dil=dil,\n)\nc = ceviri.t(\n    anahtar\n)\n"
+    assert izinsiz_dinamik_cagrilar(bolunmus, ['ceviri.t(f"ai.engel.']) == [(9, "c = ceviri.t(")]
+    assert [no for no, _ in izinsiz_dinamik_cagrilar(bolunmus, [])] == [5, 9]
+    # izinli çağrının yanındaki ikinci dinamik çağrı aynı satırda gizlenemez
+    assert izinsiz_dinamik_cagrilar("d = t(izinli) + t(yeni)", ["t(izinli)"]) == [(1, "d = t(izinli) + t(yeni)")]
+    assert izinsiz_dinamik_cagrilar("def t(\n    anahtar,\n):\n    return 1\n", []) == []
 
 
 # ── I18NI-A2.3: TABLODA SAKLANAN anahtarlar (dinamik izinlerin `degerler`i elle kopya — koddaki tablo okunmalı) ──────────────────

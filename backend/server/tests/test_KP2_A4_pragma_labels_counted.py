@@ -26,8 +26,8 @@ ETIKETLER = ("DONANIM", "DONMUS", "YONETICI", "BULUT", "SAVUNMA", "PLATFORM", "U
 #: coverage.py varsayılan dışarıda bırakma deseni (`coverage.config.DEFAULT_EXCLUDE[0]`; pyproject `exclude_lines` TANIMLAMAZ).
 PRAGMA = re.compile(r"#\s*(pragma|PRAGMA)[:\s]?\s*(no|NO)\s*(cover|COVER)")
 ETIKETLI = re.compile(r"# pragma: no cover — (?P<etiket>[A-Z]+): (?P<neden>\S.{11,})$")
-#: Y242 / KAPSAM.md 8.5 — dosya → (etiket, dışarıda kalması gereken satır sayısı). SABİT (mutant kaynaktan okunmaz). Gerekçeler
-#: (etiket satırı ≤ 120 karakter — uzun yorum `ruff format`'ın `except (…)` sarmasına yol açar, satırlar kayar):
+#: Y242 / KAPSAM.md 8.5 — dosya → (etiket, dışarıda kalması gereken DEYİM sayısı; `except` kolu da sayılır). SABİT (mutant kaynaktan okunmaz).
+#: Deyim sayılır, satır değil: biçimleyici satırları bölünce sayı değişmez. Gerekçeler:
 #:   api_server :5022 sahipsiz bobin STOP · :5060 AI devralmada eski seans kapatma — `_stop_session_coils` / `_bildir_teyitsiz_stop` /
 #:     `_finalize_session_db` hatayı içeride yakalar · history_router :548 toplu silme denetim izi · sync_worker :203 `publish_now`
 #:     (Y240 IA.4 sonrası `_publish_device_registry` her Exception'ı yakalar) · :364 `_decrypt_field` çözülemeyeni '[okunamayan kayıt]'
@@ -42,11 +42,11 @@ BEKLENEN = {
     "backend/server/src/pemf_backend/api/api_server.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
     "backend/server/src/pemf_backend/api/history_router.py": [("SAVUNMA", 2)],
     "backend/server/src/pemf_backend/network/sync_worker.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
-    "backend/server/src/pemf_backend/cabin/camera_id.py": [("DONANIM", 66)],
+    "backend/server/src/pemf_backend/cabin/camera_id.py": [("DONANIM", 46)],
     "backend/server/src/pemf_backend/reports/recovery_sheet.py": [
         ("PLATFORM", 2)
     ],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi
-    "backend/server/src/pemf_backend/security/secrets_manager.py": [("PLATFORM", 8)],
+    "backend/server/src/pemf_backend/security/secrets_manager.py": [("PLATFORM", 7)],
 }
 
 
@@ -98,22 +98,44 @@ def test_KAPI_urun_kodundaki_HER_pragma_GEREKCELI_etiketli_ve_liste_SABIT():
     assert gercek == beklenen
 
 
-def test_KAPI_her_etiket_coverage_ayristiricisinda_BEKLENEN_satiri_disarida_birakir():
-    """coverage.py `PythonParser` (varsayılan desen) ile: her etiketli satır dışarıda ve dışarıda kalan satır sayısı BEKLENEN'deki
-    gibi (blok başındaki etiket bloğu kapsar; yanlış satıra konan etiket tek satırda kalır → KIRMIZI)."""
+def _disarida_kalanlar(kaynak: str, ad: str) -> tuple[set[int], list[tuple[int, set[int]]]]:
+    """(dışarıda kalan BÜTÜN deyimler, [(etiket satırı, etiketin SAHİBİ olan deyimin altında dışarıda kalan deyimler)]) — deyim = ilk satırı."""
     from coverage.python import PythonParser
 
+    p = PythonParser(text=kaynak, filename=ad, exclude=PRAGMA.pattern)
+    p.parse_source()
+    disarida = set(p.raw_excluded) | set(p.excluded)
+    dugumler = [n for n in ast.walk(ast.parse(kaynak)) if isinstance(n, (ast.stmt, ast.ExceptHandler))]
+    hepsi = {n.lineno for n in dugumler if n.lineno in disarida}
+    etiketler = []
+    for no in (i for i, s in enumerate(kaynak.splitlines(), 1) if PRAGMA.search(s)):
+        assert no in disarida, f"{ad}:{no} dışarıda değil"
+        sahip = max((n for n in dugumler if n.lineno <= no <= n.end_lineno), key=lambda n: (n.lineno, -n.end_lineno))
+        etiketler.append((no, {s for s in hepsi if sahip.lineno <= s <= sahip.end_lineno}))
+    return hepsi, etiketler
+
+
+def test_KAPI_her_etiket_coverage_ayristiricisinda_BEKLENEN_deyimi_disarida_birakir():
+    """coverage.py `PythonParser` (varsayılan desen) ile: her etiketli satır dışarıda ve dışarıda kalan deyim sayısı BEKLENEN'deki
+    gibi (blok başındaki etiket bloğu kapsar; yanlış satıra konan etiket tek deyimde kalır → KIRMIZI). Etiketsiz dışarıda kalan deyim yok."""
     for rel, liste in BEKLENEN.items():
         kaynak = (KOK / rel).read_text(encoding="utf-8")
-        p = PythonParser(text=kaynak, filename=str(KOK / rel), exclude=PRAGMA.pattern)
-        p.parse_source()
-        disarida = set(p.raw_excluded) | set(p.excluded)
-        etiket_satirlari = [no for no, s in enumerate(kaynak.splitlines(), 1) if PRAGMA.search(s)]
-        assert len(etiket_satirlari) == len(liste), rel
-        for no, (_, adet) in zip(etiket_satirlari, liste):
-            blok = sorted(s for s in p.excluded if no <= s < no + adet + 1)
-            assert no in disarida, f"{rel}:{no} dışarıda değil"
-            assert blok == list(range(no, no + adet)), f"{rel}:{no} dışarıda kalan {blok} (beklenen {adet} satır)"
+        hepsi, etiketler = _disarida_kalanlar(kaynak, rel)
+        sayilar = {no: len(d) for no, d in etiketler}
+        assert list(sayilar.values()) == [adet for _, adet in liste], f"{rel}: etiket satırı → deyim sayısı {sayilar}"
+        assert hepsi == set().union(*(d for _, d in etiketler)), f"{rel}: etiketin dışında kalan deyim de ölçülmüyor"
+
+
+def test_etiketin_disarida_biraktigi_deyim_sayisi_BICIME_bagli_degil():
+    """Biçimleyici başlığı satırlara bölüp etiketi son satıra kaydırınca sayı AYNI; etiket blok başında değil gövdedeyse sayı DÜŞER."""
+    tek = "for s in x[:3]:  # pragma: no cover — neden\n    f(s)\ng()\n"
+    bolunmus = "for s in x[\n    :3\n]:  # pragma: no cover — neden\n    f(\n        s\n    )\ng()\n"
+    yanlis = "for s in x[:3]:\n    f(s)  # pragma: no cover — neden\ng()\n"
+    assert [[len(d) for _, d in _disarida_kalanlar(k, "ornek.py")[1]] for k in (tek, bolunmus, yanlis)] == [
+        [2],
+        [2],
+        [1],
+    ]
 
 
 def test_OLU_KOD_auth_get_api_token_PEMF_API_TOKEN_ortamini_TEK_kez_okur():

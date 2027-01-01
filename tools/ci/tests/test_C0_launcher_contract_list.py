@@ -15,11 +15,13 @@ import importlib.util
 import json
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.rs_strip import bicimsiz_rust, ifade_deseni
 
 KOK = kok()
 
@@ -63,10 +65,9 @@ def test_KRITIK_rust_kaynagi_DEGISIRSE_ya_da_YALNIZ_YORUMDA_kalirsa_KIRMIZI(pyt,
     sahte.mkdir(parents=True)
     kaynak = (KOK / g["kaynak"][0][0]).read_text(encoding="utf-8")
     kod = 'kok.join("_internal").join("frontend").join("dist").join("index.html").is_file()'
-    assert kod in kaynak
-    (sahte / "flow.rs").write_text(
-        kaynak.replace(kod, "kok.join(\"yeni_web\").is_file()") + f"\n// {kod}\n", encoding="utf-8"
-    )
+    degismis, n = ifade_deseni(kod).subn('kok.join("yeni_web").is_file()', kaynak)
+    assert n >= 1, "sözleşme ifadesi kaynakta yok"
+    (sahte / "flow.rs").write_text(f"{degismis}\n// {kod}\n", encoding="utf-8")
     t = {**taban, "baslatici_sozlesmesi": [g]}
     sorun = pyt.sozlesme_denetle(t, kok=tmp_path)
     assert sorun and "desen YOK" in sorun[0], sorun
@@ -393,15 +394,15 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
 
 
 @pytest.mark.parametrize("dosya", sorted((_C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)) - _R245_KODU_DEGISEN))
-def test_KRITIK_C5_yalniz_YORUM_degisen_baslatici_dosyasinin_KODU_AYNI(pyt, dosya):
-    """Dar listedeki C5 / C12 izni kod değişikliğini GİZLEYEMEZ: yorumsuz metin `_R243_TABAN` (yayındaki 2.4.2) ile birebir (C12 adlarıyla)."""
+def test_KRITIK_C5_yalniz_YORUM_degisen_baslatici_dosyasinin_KODU_AYNI(dosya):
+    """Dar listedeki C5 / C12 izni kod değişikliğini GİZLEYEMEZ: yorumsuz KOD `_R243_TABAN` (yayındaki 2.4.2) ile birebir (C12 adlarıyla). Satır
+    bölünmesi kod değişikliği DEĞİLDİR; dize içeriğindeki tek boşluk bile öyledir (`bicimsiz_rust`)."""
     eski_yol = _C12_ESKI_YOL.get(dosya, dosya)
     r = subprocess.run(["git", "show", f"{_R243_TABAN}:{eski_yol}"], cwd=KOK, capture_output=True, timeout=60)
     assert r.returncode == 0, f"{_R243_TABAN[:8]}:{eski_yol} okunamadı (sığ klon mu?): {r.stderr[:200]!r}"
     eski, yeni = _c12_adlariyla(r.stdout.decode("utf-8")), (KOK / dosya).read_text(encoding="utf-8")
-    if dosya.endswith(".toml"):
-        eski, yeni = (re.sub(r"(?m)^\s*#.*$", "", t) for t in (eski, yeni))
-    assert pyt.rust_yorumsuz(yeni).splitlines() == pyt.rust_yorumsuz(eski).splitlines(), (
+    oku = tomllib.loads if dosya.endswith(".toml") else bicimsiz_rust
+    assert oku(yeni) == oku(eski), (
         f"{dosya}: C5 izni yalnız yorum içindi, KOD değişmiş — maddesiyle bir sonraki sürümün dar listesine yazın"
     )
 

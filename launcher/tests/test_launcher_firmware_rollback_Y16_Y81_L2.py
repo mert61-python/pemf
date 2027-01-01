@@ -107,42 +107,17 @@ def test_KRITIK_L2_arayuz_firmware_nedenini_AYRI_notla_gosterir_iki_dilde():
     assert "açılamadı" not in tr and "teknik destek" in tr, f"TR not yanlış / eylem söylemiyor: {tr}"
 
 
-_FW_IF_SATIRI = "                if backend::firmware_kararini_bekle(port, backend::FIRMWARE_KARAR_BUTCESI, FIRMWARE_KARAR_YOKLAMA)\n"
 _MUTANTLAR = [
-    (
-        "fw_kapisi_YOK",
-        firmware_kapisi_denetle,
-        [(_FW_IF_SATIRI + "                    == backend::FirmwareKarari::GeriAl\n", "                if false\n")],
-    ),
-    (
-        "fw_kapisi_TERS",
-        firmware_kapisi_denetle,
-        [
-            (
-                "                    == backend::FirmwareKarari::GeriAl\n",
-                "                    != backend::FirmwareKarari::GeriAl\n",
-            )
-        ],
-    ),
-    (
-        "fw_kapisi_ONAYDAN_SONRA",
-        firmware_kapisi_denetle,
-        [
-            ("                flow::guncellemeyi_onayla(&root2, &geri);\n", ""),
-            (_FW_IF_SATIRI, "                flow::guncellemeyi_onayla(&root2, &geri);\n" + _FW_IF_SATIRI),
-        ],
-    ),
+    ("fw_kapisi_YOK", firmware_kapisi_denetle, [(FW_IF, "if false {")]),
+    ("fw_kapisi_TERS", firmware_kapisi_denetle, [(FW_IF, FW_IF.replace("==", "!="))]),
+    ("fw_kapisi_ONAYDAN_SONRA", firmware_kapisi_denetle, [(ONAYLA, ""), (FW_IF, ONAYLA + "\n" + FW_IF)]),
     (
         "yardimci_ESTOPSUZ",
         yardimci_sirasi_denetle,
-        [("    stop_backend_for_teardown(Some((child, port)), root, bellek);\n", "    drop(child);\n")],
+        [("stop_backend_for_teardown(Some((child, port)), root, bellek);", "drop(child);")],
     ),
-    ("yardimci_SAYACSIZ", yardimci_sirasi_denetle, [("    flow::geri_almayi_kaydet(root, manifest_raw);\n", "")]),
-    (
-        "yardimci_KODSUZ",
-        yardimci_sirasi_denetle,
-        [("        kod: Some(KOD_FIRMWARE_UYUMSUZ),\n", "        kod: None,\n")],
-    ),
+    ("yardimci_SAYACSIZ", yardimci_sirasi_denetle, [("flow::geri_almayi_kaydet(root, manifest_raw);", "")]),
+    ("yardimci_KODSUZ", yardimci_sirasi_denetle, [("kod: Some(KOD_FIRMWARE_UYUMSUZ),", "kod: None,")]),
 ]
 
 
@@ -150,8 +125,8 @@ _MUTANTLAR = [
 def test_KRITIK_L2_denetleyici_mutantta_KIRMIZI(main_rs, ad, denetleyici, degisiklikler):
     src = main_rs.replace("\r\n", "\n")
     for eski, yeni in degisiklikler:
-        assert src.count(eski) == 1, f"mutant çapası {src.count(eski)} kez: {eski[:70]!r}"
-        src = src.replace(eski, yeni)
+        src, n = ifade_deseni(eski).subn(lambda _m, y=yeni: y, src)  # `rustfmt` satırı bölse de çapa bulunur
+        assert n == 1, f"mutant çapası {n} kez: {eski[:70]!r}"
     with pytest.raises(AssertionError):
         denetleyici(src)
 

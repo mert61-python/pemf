@@ -196,10 +196,15 @@ def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
 
 
 def test_KRITIK_make_base_zip_korumasiz_kapisi_SABITTEN():
-    src = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
-    assert "from package_contract import KORUMALI_PAKET, KORUMALI_UZANTILAR" in src
-    assert "'/_internal/pemf_ai/' in" not in src and "f'/_internal/{KORUMALI_PAKET}/' in" in src
-    assert "'korumali paket BOS DEGIL (.pyd / .pyenc > 0)'" in src
+    dugumler = list(ast.walk(ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))))
+    alinan = {
+        a.name for d in dugumler if isinstance(d, ast.ImportFrom) and d.module == "package_contract" for a in d.names
+    }
+    assert {"KORUMALI_PAKET", "KORUMALI_UZANTILAR"} <= alinan
+    # `<yol parçası> in …` karşılaştırmaları: korumalı paketin yolu sabitten kurulur, düz yazılmaz
+    aranan = {ast.unparse(d.left) for d in dugumler if isinstance(d, ast.Compare) and isinstance(d.ops[0], ast.In)}
+    assert "f'/_internal/{KORUMALI_PAKET}/'" in aranan and "'/_internal/pemf_ai/'" not in aranan
+    assert "korumali paket BOS DEGIL (.pyd / .pyenc > 0)" in {d.value for d in dugumler if isinstance(d, ast.Constant)}
 
 
 def test_KRITIK_build_betigi_KORUMALI_PAKET_literali_YOK():
@@ -249,8 +254,12 @@ def test_KRITIK_calisma_ani_surum_TABLODAKI_yerde(monkeypatch, tmp_path):
 
 def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
     src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
-    assert "packaged_resource_path(_DEMA_DIST)" in src and "packaged_resource_path(_FRONTEND_DIST)" in src
-    assert 'packaged_resource_path("frontend", "dist")' not in src
+    cagrilar = {
+        ", ".join(map(ast.unparse, d.args))
+        for d in ast.walk(ast.parse(src))
+        if isinstance(d, ast.Call) and ast.unparse(d.func).endswith("packaged_resource_path")
+    }
+    assert {"_DEMA_DIST", "_FRONTEND_DIST"} <= cagrilar and "'frontend', 'dist'" not in cagrilar, cagrilar
     import pemf_backend.api.api_server as api
 
     assert api._FRONTEND_DIST == py.FRONTEND_DIST and api._DEMA_DIST == py.DEMA_DIST
