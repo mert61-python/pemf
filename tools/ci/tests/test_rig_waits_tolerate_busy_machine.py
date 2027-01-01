@@ -108,7 +108,7 @@ def test_KRITIK_shortest_attempt_ignores_a_stalled_machine_not_a_slow_product():
 
 
 def test_KRITIK_compiler_is_not_waited_for_after_it_finished(tmp_path):
-    """vcvars64.bat ve cl.exe arka planda süreç bırakır; çıktı borusunu devralan süreç yaşadıkça derleme bitmemiş sayılıyordu."""
+    """cl.exe arka planda `vctip.exe` bırakır; çıktı borusunu devralan süreç yaşadıkça derleme bitmemiş sayılırdı."""
     child = "import time; time.sleep(60)"
     compiler = (
         f"import subprocess, sys; print('built', flush=True); subprocess.Popen([sys.executable, '-c', {child!r}])"
@@ -117,6 +117,21 @@ def test_KRITIK_compiler_is_not_waited_for_after_it_finished(tmp_path):
     r = fw.derleyici_kos([sys.executable, "-X", "utf8", "-c", compiler], tmp_path)
     assert time.monotonic() - started < 50, "geride kalan süreç beklendi"
     assert (r.returncode, r.stdout.strip()) == (0, "built")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="vcvars64.bat yalnız Windows'ta")
+def test_KRITIK_compiler_environment_is_set_up_once_per_process(monkeypatch, tmp_path):
+    """Ortam betiği dolu koşucuda derlemenin 270-300 sn'sini alıyor, her derlemede yeniden koşuyordu."""
+    runs = tmp_path / "runs.txt"
+    script = tmp_path / "vcvars probe.bat"
+    script.write_text(f'@echo off\r\necho x>>"{runs}"\r\nset Pemf_Probe=a=1\r\n', encoding="ascii", newline="")
+    monkeypatch.setenv("PEMF_PROBE_TR", "Çağlar Işık")
+    try:
+        first, second = fw.msvc_ortami(str(script)), fw.msvc_ortami(str(script))
+    finally:
+        fw.msvc_ortami.cache_clear()
+    assert first is second and runs.read_text().count("x") == 1
+    assert (first["PEMF_PROBE"], first["PEMF_PROBE_TR"]) == ("a=1", "Çağlar Işık"), "ad büyük harfle, değer aynen"
 
 
 def test_KRITIK_shared_wait_returns_when_the_event_happens_and_only_then(clock):

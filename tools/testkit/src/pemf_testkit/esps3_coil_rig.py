@@ -35,7 +35,7 @@ def _sha(p: Path) -> str:
 
 def derle(dizin: Path) -> Path:
     """GERÇEK CoilController (ayrı çeviri birimi) + koşum takımı → s3_kosum."""
-    from pemf_testkit.firmware_host_rig import derleyici_gerekli, derleyici_kos
+    from pemf_testkit.firmware_host_rig import derleyici_gerekli, derleyici_kos, msvc_kos
 
     tur, arac = derleyici_gerekli()
     dizin.mkdir(parents=True, exist_ok=True)
@@ -53,15 +53,10 @@ def derle(dizin: Path) -> Path:
     kaynaklar = ["CoilController.cpp", (TAKIM / "s3_run.cpp").as_posix()]
     exe = dizin / ("s3_kosum.exe" if sys.platform == "win32" else "s3_kosum")
     if tur == "msvc":
-        kaynak_satiri = " ".join(f'"{k}"' for k in kaynaklar)
-        (dizin / "derle_s3_kosum.bat").write_text(
-            "@echo off\r\n"
-            f'call "{arac}" >nul || exit /b 91\r\n'
-            f'cl /nologo /std:c++17 /EHsc /O2 /W3 /utf-8 /wd4244 /wd4305 /wd4996 /I "{TAKIM}" /I "{dizin}" '
-            f"{kaynak_satiri} /Fe:{exe.name}\r\n",
-            encoding="ascii",
+        bayrak = ["/std:c++17", "/EHsc", "/O2", "/W3", "/utf-8", "/wd4244", "/wd4305", "/wd4996"]
+        r = msvc_kos(
+            arac, [*bayrak, "/I", str(TAKIM), "/I", str(dizin), *map(str, kaynaklar), f"/Fe:{exe.name}"], dizin
         )
-        r = derleyici_kos(["cmd", "/c", str(dizin / "derle_s3_kosum.bat")], dizin)
     else:
         gpp = shutil.which("g++") or shutil.which("clang++")
         assert gpp, "aparat: C++ derleyicisi (g++/clang++) yok"

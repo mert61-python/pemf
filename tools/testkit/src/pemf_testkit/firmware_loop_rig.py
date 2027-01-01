@@ -113,32 +113,20 @@ def derle(dizin: Path, main_metni: str | None = None, ek_tanimlar: tuple[str, ..
         shutil.copyfile(CMSIS_INC / ad, dizin / ad)
     for ad in ("cmsis_compiler.h", "pemf_host_pre.h", "loop_run.c", "loop_win.c"):
         shutil.copyfile(TAKIM / ad, dizin / ad)
-    ic = " ".join(f'/I "{p}"' for p in (dizin, CORE_INC, HAL_INC, CMSIS_DEV, CMSIS_INC))
-    tanim = " ".join(f"/D{t}" for t in ("STM32F429xx", "USE_HAL_DRIVER", "_CRT_SECURE_NO_WARNINGS", *ek_tanimlar))
-    ortak = f"/nologo /std:c11 /W1 /utf-8 /Od /c {ic} {tanim} /FI pemf_host_pre.h"
-    dogrudan = " ".join(f'"{CORE_SRC / a}"' for a in DOGRUDAN)
+    yollar = [x for p in (dizin, CORE_INC, HAL_INC, CMSIS_DEV, CMSIS_INC) for x in ("/I", str(p))]
+    tanim = [f"/D{t}" for t in ("STM32F429xx", "USE_HAL_DRIVER", "_CRT_SECURE_NO_WARNINGS", *ek_tanimlar)]
+    genel = ["/std:c11", "/utf-8", "/Od", "/c"]
+    ortak = [*genel, "/W1", *yollar, *tanim, "/FI", "pemf_host_pre.h"]
     exe = dizin / "dongu_kosum.exe"
-    (dizin / "derle.bat").write_text(
-        "@echo off\r\n"
-        f'call "{arac}" >nul || exit /b 91\r\n'
-        f"cl {ortak} /Dmain=pemf_fw_main main_host.c || exit /b 92\r\n"
-        f"cl {ortak} pemf_sensor_host.c loop_run.c {' '.join(hal_hedef)} {dogrudan} || exit /b 93\r\n"
-        "cl /nologo /std:c11 /W3 /utf-8 /Od /c loop_win.c || exit /b 95\r\n"
-        f"cl /nologo *.obj /Fe:{exe.name} || exit /b 94\r\n",
-        encoding="utf-8",
-    )
-    r = subprocess.run(
-        ["cmd", "/c", str(dizin / "derle.bat")],
-        cwd=str(dizin),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=600,
-    )
-    assert r.returncode == 0 and exe.is_file(), (
-        f"derleme başarısız (rc={r.returncode}):\n{(r.stdout or '')[-4000:]}\n{(r.stderr or '')[-1500:]}"
-    )
+    for argumanlar in (
+        [*ortak, "/Dmain=pemf_fw_main", "main_host.c"],
+        [*ortak, "pemf_sensor_host.c", "loop_run.c", *hal_hedef, *(str(CORE_SRC / a) for a in DOGRUDAN)],
+        [*genel, "/W3", "loop_win.c"],
+        ["*.obj", f"/Fe:{exe.name}"],
+    ):
+        r = fw.msvc_kos(arac, argumanlar, dizin)
+        assert r.returncode == 0, f"derleme başarısız (rc={r.returncode}): {argumanlar[-1]}\n{r.stdout[-4000:]}"
+    assert exe.is_file(), "cl: dongu_kosum.exe üretilmedi"
     return exe
 
 

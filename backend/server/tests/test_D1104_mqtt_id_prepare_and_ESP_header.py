@@ -389,7 +389,7 @@ def test_KRITIK_iki_firmware_yerel_baglantisi_KIMLIGI_kullanir():
 
 
 def test_KRITIK_ESP_basligi_ana_makinede_DERLENIR_yoksa_bos_varsa_depodaki_ESP_kimligi(mk, tmp_path):
-    from pemf_testkit.firmware_host_rig import derleyici_gerekli
+    from pemf_testkit.firmware_host_rig import derleyici_gerekli, msvc_kos
 
     tur, arac = derleyici_gerekli()
     dizin = tmp_path / "derle"
@@ -407,13 +407,7 @@ def test_KRITIK_ESP_basligi_ana_makinede_DERLENIR_yoksa_bos_varsa_depodaki_ESP_k
     def _derle_kos() -> list[int]:
         exe = dizin / ("k.exe" if sys.platform == "win32" else "k")
         if tur == "msvc":
-            bat = dizin / "d.bat"
-            bat.write_text(
-                f'@echo off\r\ncall "{arac}" >nul || exit /b 91\r\ncl /nologo /W3 k.cpp /Fe:k.exe\r\n', encoding="ascii"
-            )
-            r = subprocess.run(
-                ["cmd", "/c", str(bat)], cwd=str(dizin), capture_output=True, text=True, errors="replace"
-            )
+            r = msvc_kos(arac, ["/W3", "k.cpp", "/Fe:k.exe"], dizin)
         else:
             r = subprocess.run(["g++", "k.cpp", "-o", "k"], cwd=str(dizin), capture_output=True, text=True)
         assert r.returncode == 0, f"derlenmedi: {(r.stdout or '')[-800:]}"

@@ -33,7 +33,7 @@ def _sha(p: Path) -> str:
 
 
 def _derle(dizin: Path, kopyalar: tuple, kaynaklar: list[str], ad: str) -> Path:
-    from pemf_testkit.firmware_host_rig import derleyici_gerekli, derleyici_kos
+    from pemf_testkit.firmware_host_rig import derleyici_gerekli, derleyici_kos, msvc_kos
 
     tur, arac = derleyici_gerekli()
     dizin.mkdir(parents=True, exist_ok=True)
@@ -44,15 +44,10 @@ def _derle(dizin: Path, kopyalar: tuple, kaynaklar: list[str], ad: str) -> Path:
         assert not (dizin / yasak).exists(), f"aparat: {yasak} derleme dizinine girmemeli"
     exe = dizin / (f"{ad}.exe" if sys.platform == "win32" else ad)
     if tur == "msvc":
-        kaynak_satiri = " ".join(f'"{k}"' for k in kaynaklar)
-        (dizin / f"derle_{ad}.bat").write_text(
-            "@echo off\r\n"
-            f'call "{arac}" >nul || exit /b 91\r\n'
-            f'cl /nologo /std:c++17 /EHsc /W3 /utf-8 /wd4244 /wd4305 /wd4996 /I "{TAKIM}" /I "{dizin}" '
-            f"{kaynak_satiri} /Fe:{exe.name}\r\n",
-            encoding="ascii",
+        bayrak = ["/std:c++17", "/EHsc", "/W3", "/utf-8", "/wd4244", "/wd4305", "/wd4996"]
+        r = msvc_kos(
+            arac, [*bayrak, "/I", str(TAKIM), "/I", str(dizin), *map(str, kaynaklar), f"/Fe:{exe.name}"], dizin
         )
-        r = derleyici_kos(["cmd", "/c", str(dizin / f"derle_{ad}.bat")], dizin)
     else:
         gpp = shutil.which("g++") or shutil.which("clang++")
         assert gpp, "aparat: C++ derleyicisi (g++/clang++) yok"

@@ -15,11 +15,13 @@ Dönüşüm sayıları DOĞRULANIR (sıfır dönüşüm = aparat kör → hata).
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from pemf_testkit import kok
@@ -95,10 +97,40 @@ _BSRR = re.compile(r"([A-Za-z_][\w\.\[\]]*)->BSRR\s*=\s*([^;]+);")
 _NOP = '__asm volatile("nop");'
 
 
-def derleyici_kos(komut: list[str], dizin: Path, sinir_sn: float = 300) -> subprocess.CompletedProcess:
-    """Derleme komutunu koşar; `stdout` derleyicinin bütün çıktısıdır. Çıktı boruya değil dosyaya yazılır: vcvars64.bat PowerShell, cl.exe
-    `vctip.exe` başlatır; geride kalan süreç boruyu tutarsa `subprocess.run` biten derlemeyi beklerdi. vcvars'ın kullanım ölçümü kapalı.
-    ⚠️ Bu, GitHub'da işlemci 8 doldurucuyla doluyken görülen 300 sn'lik takılmayı ÇÖZMEDİ (01.01.2027, koşu 53049972951); nedeni açık."""
+@functools.lru_cache(maxsize=None)
+def msvc_ortami(vcvars: str) -> dict[str, str]:
+    """`vcvars64.bat`ın kurduğu ortam, süreç başına BİR kez. Betik yüzlerce satırdır ve her satırda diske gidip işlemci sırası bekler: dolu
+    GitHub koşucusunda 1,4 sn'lik derleme 270-300 sn sürüyor, bu sürede yalnız 0,3 sn işlemci alıyordu (koşu 53056998866) ve her derleme
+    betiği yeniden koşuyordu. Sınır yalnız takılma sigortasıdır. Kullanım ölçümü gönderen PowerShell kapatılır."""
+    with tempfile.TemporaryDirectory(prefix="pemf_vcvars_", ignore_cleanup_errors=True) as d:
+        bat = Path(d) / "ortam.bat"
+        bat.write_text(f'@echo off\r\ncall "{vcvars}" >nul || exit /b 91\r\nset\r\n', encoding="ascii", newline="")
+        # `/u`: `set` çıktısı UTF-16'dır; Türkçe kullanıcı adı taşıyan yol makinenin kod sayfasından geçmez.
+        r = subprocess.run(
+            ["cmd", "/u", "/c", str(bat)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=900,
+            env={**os.environ, "VSCMD_SKIP_SENDTELEMETRY": "1"},
+        )
+    assert r.returncode == 0, f"vcvars64.bat ortamı kuramadı (rc={r.returncode}): {vcvars}"
+    satirlar = r.stdout.decode("utf-16-le").splitlines()
+    return {ad.upper(): deger for ad, _, deger in (s.partition("=") for s in satirlar) if ad}
+
+
+def msvc_kos(vcvars: str, argumanlar: list[str], dizin: Path) -> subprocess.CompletedProcess:
+    """`cl <argümanlar>` — derleyicinin bütün çıktısı `stdout`ta. Çıktı boruya değil dosyaya yazılır: cl.exe'nin geride bıraktığı
+    `vctip.exe` boruyu devralsa `subprocess.run` biten derlemeyi beklerdi."""
+    ortam = msvc_ortami(vcvars)
+    cl = shutil.which("cl", path=ortam["PATH"])
+    assert cl, f"vcvars64.bat koştu ama cl.exe yolda yok: {vcvars}"
+    return derleyici_kos([cl, "/nologo", *argumanlar], dizin, ortam)
+
+
+def derleyici_kos(
+    komut: list[str], dizin: Path, ortam: dict[str, str] | None = None, sinir_sn: float = 300
+) -> subprocess.CompletedProcess:
     gunluk = dizin / "derleyici.log"
     with gunluk.open("wb") as cikis:
         r = subprocess.run(
@@ -108,7 +140,7 @@ def derleyici_kos(komut: list[str], dizin: Path, sinir_sn: float = 300) -> subpr
             stdout=cikis,
             stderr=subprocess.STDOUT,
             timeout=sinir_sn,
-            env={**os.environ, "VSCMD_SKIP_SENDTELEMETRY": "1"},
+            env=ortam,
         )
     return subprocess.CompletedProcess(komut, r.returncode, gunluk.read_text(encoding="utf-8", errors="replace"), "")
 
@@ -134,15 +166,9 @@ def derle(kaynak: str, dizin: Path) -> Path:
     exe = dizin / ("isr_kosum.exe" if sys.platform == "win32" else "isr_kosum")
     stub, inc = (TAKIM / "stub").as_posix(), INC.as_posix()
     if tur == "msvc":
-        # cmd /c'ye alıntılı yol geçirmek kaçış sorununa düşüyor → komutlar bir .bat dosyasından koşar.
-        (dizin / "derle.bat").write_text(
-            "@echo off\r\n"
-            f'call "{arac}" >nul || exit /b 91\r\n'
-            f'cl /nologo /std:c11 /W3 /utf-8 /wd4996 /wd4267 /wd4244 /wd4305 /I "{dizin}" /I "{stub}" /I "{inc}" '
-            f"tu.c /Fe:{exe.name} /Fo:tu.obj\r\n",
-            encoding="ascii",
-        )
-        r = derleyici_kos(["cmd", "/c", str(dizin / "derle.bat")], dizin)
+        bayrak = ["/std:c11", "/W3", "/utf-8", "/wd4996", "/wd4267", "/wd4244", "/wd4305"]
+        yollar = ["/I", str(dizin), "/I", stub, "/I", inc]
+        r = msvc_kos(arac, [*bayrak, *yollar, "tu.c", f"/Fe:{exe.name}", "/Fo:tu.obj"], dizin)
     else:
         # CT1 g (istem 66 · Y326): `PEMF_FW_KAPSAM=1` → gcov ölçümü (`tools/ci/firmware_cov.py` .gcda'ları okur). Yalnız gcc kolu.
         kapsam = ["--coverage"] if os.environ.get("PEMF_FW_KAPSAM") == "1" else []
