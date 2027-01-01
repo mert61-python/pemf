@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Örnek yazılı giriş kutusu: `TextField` ile `SearchField`in ortak kutusu. Samsung'da kutunun kendi örnek yazısı telefonun el yazısı tipiyle
- * çiziliyordu (yazılan değer doğru tipte) → Android'de örneği ekran çizer. Kutunun örneği saydam kalır: ekran okuyucu onu okur.
+ * çiziliyordu (yazılan değer uygulamanın yazı tipindeydi) → Android'de örneği ekran çizer; 2.4.6'dan beri ikisi de telefonun yazı tipidir.
+ * Kutunun örneği saydam kalır: ekran okuyucu onu okur.
  * `disableFullscreenUI`: Android yan çevrik telefonda yazarken kendi tam ekran düzenleyicisini açar; uygulamanın hiçbir öğesi, ACİL DURDUR da,
  * görünmezdi (GE-1). Kapı: `TextInput.GE1.noFullscreenEditor.test.ts`.
  */

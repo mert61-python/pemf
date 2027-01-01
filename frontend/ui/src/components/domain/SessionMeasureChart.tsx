@@ -10,11 +10,9 @@ import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
+import { SVG_TEXT } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 import { eksenAdimlari } from "@/utils/axisSteps";
-
-/** Svg yazısı uygulamanın yazı tipini kendiliğinden almaz. */
-const AXIS_FONT = "Inter_400Regular";
 
 export interface MeasureSeries {
   coil: number;
@@ -40,8 +38,8 @@ const HEIGHT = 220;
 const NARROW = 420;
 /** Sol eksen etiketi ile çizim arası (px). */
 const LABEL_GAP = 8;
-/** Eksen etiketinin eni, yazı boyunun katı olarak (Inter: rakam ve eksi ~0,64 · ondalık işareti ~0,3). */
-const labelEm = (text: string) => [...text].reduce((sum, c) => sum + (/[.,]/.test(c) ? 0.3 : 0.64), 0);
+/** Eksen etiketinin eni, yazı boyunun katı olarak; geniş yazı tipinde de yeter (Verdana: rakam ~0,64 · ondalık işareti ~0,36). */
+const labelEm = (text: string) => [...text].reduce((sum, c) => sum + (/[.,]/.test(c) ? 0.36 : 0.64), 0);
 
 export interface SessionMeasureChartProps {
   series: MeasureSeries[];
@@ -106,12 +104,12 @@ export function SessionMeasureChart({ series, title, unit, digits, nameOf, testI
               <Line key={`g${value}`} x1={pad.left} x2={pad.left + plotW} y1={yAt(value)} y2={yAt(value)} stroke={colors.line} strokeWidth={1} />
             ))}
             {y.degerler.map((value) => (
-              <SvgText key={`y${value}`} x={pad.left - LABEL_GAP} y={yAt(value) + 4} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="end">
+              <SvgText key={`y${value}`} x={pad.left - LABEL_GAP} y={yAt(value) + 4} fill={colors.textSecondary} {...SVG_TEXT} fontSize={s.name.fontSize} textAnchor="end">
                 {ondalikMetni(value, y.basamak)}
               </SvgText>
             ))}
             {x.degerler.map((minute) => (
-              <SvgText key={`x${minute}`} x={xAt(minute)} y={pad.top + plotH + 24} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="middle">
+              <SvgText key={`x${minute}`} x={xAt(minute)} y={pad.top + plotH + 24} fill={colors.textSecondary} {...SVG_TEXT} fontSize={s.name.fontSize} textAnchor="middle">
                 {clock(minute)}
               </SvgText>
             ))}

@@ -1,49 +1,52 @@
 // Author: mertaygn, cglrgrkn
-import { StyleSheet, Text, TextInput } from "react-native";
+/**
+ * YAZI TİPİ SİSTEMİNKİDİR (Y871, sahip: «telefon ve pc de ne seçilmişse o olmalı»).
+ *  - Telefon (Android, iOS): `fontFamily` HİÇ verilmez; telefonda seçilen yazı tipi ancak böyle gelir. Ad vermek ("Roboto", "sans-serif") onu ezer.
+ *  - Tarayıcı ve masaüstü penceresi: `system-ui` başta olan yığın (Windows'ta Segoe UI).
+ * Ağırlık ve italik stilde yazıldığı gibi kalır. Uygulama yazı tipi dosyası taşımaz ve yüklemez: hiçbir ekran yazı tipini beklemez.
+ */
+import { Platform, StyleSheet, Text, TextInput } from "react-native";
 import { MAX_FONT_SCALE } from "@/theme/tokens";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-  Inter_900Black,
-} from "@expo-google-fonts/inter";
 
-/** useFonts'a verilecek Inter kesimleri (premium, profesyonel — sistem/telefon fontundan bağımsız). */
-export const INTER_FONTS = {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-  Inter_900Black,
-};
+/** Tarayıcının yazı tipi yığını; tuvale (canvas) yazan kod da bunu kullanır. Simülasyon ve başlatıcı sayfası aynı yığını kendi stilinde yazar. */
+export const WEB_FONT_STACK = 'system-ui, "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
 
-export { useFonts };
-
-// RN'de ağırlık font DOSYASIYLA gelir (tek aile + fontWeight yetmez) → fontWeight'i doğru Inter kesimine eşle.
-const FAMILY_BY_WEIGHT: Record<string, string> = {
-  "100": "Inter_400Regular",
-  "200": "Inter_400Regular",
-  "300": "Inter_400Regular",
-  "400": "Inter_400Regular",
-  normal: "Inter_400Regular",
-  "500": "Inter_500Medium",
-  "600": "Inter_600SemiBold",
-  "700": "Inter_700Bold",
-  bold: "Inter_700Bold",
-  "800": "Inter_800ExtraBold",
-  "900": "Inter_900Black",
-};
+const web = Platform.OS === "web";
 
 /**
- * Text/TextInput elemanına ağırlık-duyarlı Inter fontFamily'sini enjekte eder (zaten font varsa dokunmaz).
- * KRİTİK: ağırlık font DOSYASIYLA geldiğinden fontWeight'i SİLERİZ — aksi halde Android'de
- * "Inter_800ExtraBold" + fontWeight:800 çakışıp sistem fontuna DÜŞER (yalnız 400/varsayılan çalışırdı).
+ * Ham SVG yazısı (`<SvgText {...SVG_TEXT}>`): yazı tipi aşağıdaki sarmalayıcıdan geçmez, rakam genişliği de Text'teki `fontVariant` ile verilmez.
+ * Rakamlar eşit genişlikte: değişen sayı ve eksen yazısı oynamaz.
  */
-export function injectFont(type: any, props: any): any {
+export const SVG_TEXT = web ? { fontFamily: WEB_FONT_STACK, style: { fontVariant: ["tabular-nums" as const] } } : { fontFeatureSettings: "'tnum'" };
+
+/**
+ * Satır yüksekliği yazı tipinden bağımsız: kutuların ve ACİL DURDUR düğmelerinin boyu, hangi yazı tipi seçili olursa olsun aynı kalır
+ * (oran, arayüzün tasarlandığı yazı tipininkidir: 0,969 üst + 0,241 alt).
+ */
+export const lineHeightFor = (fontSize: number): number => Math.round(fontSize * 0.969) + Math.round(fontSize * 0.241);
+
+/** Harf enleri, yazı boyunun katı (Verdana Bold: bilinen en geniş sistem yazı tiplerinden). Listede olmayan küçük harf ve rakam 0,71. */
+const WIDTHS: [RegExp, number][] = [[/[fijlıt.,:;'’·\s-]/, 0.46], [/[rIİ()]/, 0.56], [/[mwMW&…]/, 1.07], [/%/, 1.27], [/\p{Lu}/u, 0.83]];
+
+/**
+ * Yazının eni, yazı boyunun katı olarak; kalın ve geniş bir yazı tipinde de yetecek üst tahmin. Yer ayıran yerleşim bunu kullanır: yazı tipini
+ * kişi seçtiği için ölçü tek bir yazı tipine göre sabitlenemez.
+ */
+export const widthInEm = (text: string): number =>
+  [...text].reduce((sum, c) => sum + (WIDTHS.find(([letters]) => letters.test(c))?.[1] ?? 0.71), 0);
+
+/** En uzun sözcüğün eni (px), telefondaki yazı boyu ayarıyla birlikte: bu kadar yer varsa hiçbir sözcük ortadan bölünmez. */
+export const longestWordWidth = (text: string, fontSize: number, fontScale: number): number =>
+  Math.ceil(Math.max(...text.split(/\s+/).map(widthInEm)) * fontSize * Math.min(fontScale, MAX_FONT_SCALE));
+
+/** Eşit genişlikte rakam: saniyede değişen sayı ve tablo sütunu oynamaz. */
+const NUMERALS = { fontVariant: ["tabular-nums" as const] };
+
+/**
+ * Her Text / TextInput'un varsayılanları: yazı boyu tavanı, eşit genişlikte rakam ve (yalnız tarayıcıda) sistemin yazı tipi + satır yüksekliği.
+ * Stilde yazılı değer her zaman önceliklidir.
+ */
+export function withTextDefaults(type: any, props: any): any {
   if (!props) return props;
   // TextInput'u referansla VE 'placeholder' prop'uyla yakala (sarmalanmış olsa bile).
   const isInput = type === TextInput || "placeholder" in props;
@@ -59,36 +62,33 @@ export function injectFont(type: any, props: any): any {
   if (props.allowFontScaling !== false && props.maxFontSizeMultiplier == null) {
     out = { ...props, maxFontSizeMultiplier: MAX_FONT_SCALE };
   }
-
-  const flat: any = { ...(StyleSheet.flatten(out.style) || {}) };
-  if (flat.fontFamily) return out; // zaten özel font (ör. ikon) — yalnız tavan uygulandı
-  const w = String(flat.fontWeight ?? "400");
-  flat.fontFamily = FAMILY_BY_WEIGHT[w] || FAMILY_BY_WEIGHT["400"];
-  delete flat.fontWeight; // ağırlık artık aile dosyasında
-  if (flat.fontStyle === "italic") delete flat.fontStyle; // italik Inter yüklü değil → el-yazısı fallback'i önle
-  return { ...out, style: flat };
+  const flat: any = StyleSheet.flatten(out.style) || {};
+  if (flat.fontFamily) return out; // kendi yazı tipi var (ikon, eş aralıklı) — yalnız tavan uygulandı
+  if (!web) return { ...out, style: [NUMERALS, out.style] }; // telefonda yazı tipi verilmez: seçili olan gelir
+  const line = flat.fontSize && flat.lineHeight == null ? { lineHeight: lineHeightFor(flat.fontSize) } : null;
+  return { ...out, style: { ...NUMERALS, ...line, ...flat, fontFamily: WEB_FONT_STACK } };
 }
 
 let _applied = false;
 
 /**
- * Tüm Text/TextInput'a global Inter uygular. RN 0.85'ten beri Text bir FUNCTION component (forwardRef `.render` yok),
+ * `withTextDefaults`'u bütün Text/TextInput'lara uygular. RN 0.85'ten beri Text bir FUNCTION component (forwardRef `.render` yok),
  * bu yüzden otomatik JSX runtime'ı (`react/jsx-runtime` jsx/jsxs) sararız — her JSX çağrısını yakalar.
- * Ayrıca forwardRef bileşenleri için `.render` patch'i de dener (varsa). DEFANSİF: hata → sistem fontuna düşer.
+ * Ayrıca forwardRef bileşenleri için `.render` patch'i de dener (varsa). DEFANSİF: hata → bileşen kendi varsayılanıyla çizilir.
  */
-export function applyGlobalInter(): void {
+export function applyTextDefaults(): void {
   if (_applied) return;
   _applied = true;
 
   // 1) Asıl mekanizma: otomatik JSX runtime'ı sar (function-component Text için).
   const wrap = (mod: any) => {
-    if (!mod || mod.__interPatched) return;
+    if (!mod || mod.__textDefaultsPatched) return;
     try {
       const oj = mod.jsx;
       const ojs = mod.jsxs;
-      if (typeof oj === "function") mod.jsx = (t: any, p: any, k?: any) => oj(t, injectFont(t, p), k);
-      if (typeof ojs === "function") mod.jsxs = (t: any, p: any, k?: any) => ojs(t, injectFont(t, p), k);
-      mod.__interPatched = true;
+      if (typeof oj === "function") mod.jsx = (t: any, p: any, k?: any) => oj(t, withTextDefaults(t, p), k);
+      if (typeof ojs === "function") mod.jsxs = (t: any, p: any, k?: any) => ojs(t, withTextDefaults(t, p), k);
+      mod.__textDefaultsPatched = true;
     } catch {
       /* yok say */
     }
@@ -104,7 +104,7 @@ export function applyGlobalInter(): void {
       const el = old.apply(this, args);
       if (!el || !el.props) return el;
       try {
-        return { ...el, props: injectFont(el.type, el.props) };
+        return { ...el, props: withTextDefaults(el.type, el.props) };
       } catch {
         /* istanbul ignore next -- SAVUNMA: saf nesne kopyası + StyleSheet.flatten geçerli stilde fırlatmaz */
         return el;

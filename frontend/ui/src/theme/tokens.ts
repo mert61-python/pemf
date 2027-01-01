@@ -85,7 +85,7 @@ export const layoutMax = { icerik: 1100, genis: 1200, aiHub: 980, ayar: 900, mod
 /**
  * SİSTEM YAZI ÖLÇEĞİ TAVANI (sahip kararı 2026-09-04: 1,2).  [S6]
  * `allowFontScaling={false}` ASLA kullanılmaz — görme zorluğu olan operatörün tercihi tamamen
- * kapatılmaz, yalnız tavanlanır. Varsayılan `fonts.ts::injectFont` içinde uygulanır.
+ * kapatılmaz, yalnız tavanlanır. Varsayılan `fonts.ts::withTextDefaults` içinde uygulanır.
  */
 export const MAX_FONT_SCALE = 1.2;
 

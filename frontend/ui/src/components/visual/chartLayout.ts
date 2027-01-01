@@ -31,7 +31,7 @@ export function hesaplaPad(width: number, fontSize: number, labelChars: number):
     top: Math.round(fontSize * 0.8),
     bottom: Math.round(fontSize * 2.2),
     left: Math.round(fontSize * 3.6),
-    right: Math.round(Math.min(width * LABEL_SHARE_MAX, fontSize * (labelChars * 0.58 + 1.2))),
+    right: Math.round(Math.min(width * LABEL_SHARE_MAX, fontSize * (labelChars * 0.62 + 1.2))),
   };
 }
 

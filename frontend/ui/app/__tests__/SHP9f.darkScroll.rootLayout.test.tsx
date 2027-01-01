@@ -15,7 +15,7 @@ function yukle(os: string) {
       RN.Platform.OS = os;
       return RN;
     });
-    jest.doMock("@/theme/fonts", () => ({ useFonts: () => [true], INTER_FONTS: {}, applyGlobalInter: jest.fn() }));
+    jest.doMock("@/theme/fonts", () => ({ applyTextDefaults: jest.fn() }));
     jest.doMock("expo-router", () => ({ Stack: () => null }));
     jest.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
     jest.doMock("react-native-safe-area-context", () => ({ SafeAreaProvider: ({ children }: { children: unknown }) => children }));

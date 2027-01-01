@@ -14,6 +14,7 @@ import {
   ANIMAL_TRANSFORM, BACK_COILS, BACK_FRAME, CABIN_VIEW, CAT, type CoilShape, DOG, FLOOR, FRONT_COILS, FRONT_FRAME, PHANTOM_HOLES, PLATE, ROOF, WELLS,
 } from "@/components/ui/cabinPaths";
 import { useDesign } from "@/hooks/useDesign";
+import { SVG_TEXT } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 export type CabinContent = "cat" | "dog" | "plate" | "phantom";
@@ -40,8 +41,6 @@ const BADGE_ROOM = 33;
 const badgeRadius = (fontSize: number) => Math.max(18, fontSize * 0.82);
 
 const RINGS = [1, 0.92, 0.84, 0.76];
-/** Uygulamanın yazı tipi SVG yazısına kendiliğinden geçmez (`theme/fonts` yalnız Text'i sarar); ağırlık dosyanın adındadır. */
-const NUMBER_FONT = "Inter_700Bold";
 
 function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShape; running: boolean; connected: boolean; selected: boolean; fontSize: number | null }) {
   const { no, x, y, rx, ry, angle, badge: [bx, by] } = coil;
@@ -65,7 +64,7 @@ function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShap
       {fontSize === null ? null : (
         <>
           <Circle cx={bx} cy={by} r={badgeRadius(fontSize)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
-          <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontFamily={NUMBER_FONT} fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
+          <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" {...SVG_TEXT} fontWeight="700" fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
             {String(no)}
           </SvgText>
         </>

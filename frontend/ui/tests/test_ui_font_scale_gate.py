@@ -7,7 +7,7 @@ etiketleri, seans süresi, bildirim rozeti ve seans detay tablosu taşıyor/kır
 
 SÖZLEŞME:
   1. Tavan TEK KAYNAKTAN gelir: `tokens.MAX_FONT_SCALE`. Başka dosya bu sayıyı HAM yazmaz.
-  2. Tavan `injectFont` içinde `fontFamily` erken-dönüşünden ÖNCE uygulanır (ikon fontlu Text'ler
+  2. Tavan `withTextDefaults` içinde `fontFamily` erken-dönüşünden ÖNCE uygulanır (ikon fontlu Text'ler
      de kapsansın).
   3. `allowFontScaling={false}` HİÇBİR yerde kullanılmaz: görme zorluğu olan operatör için ölçek
      tamamen KAPATILMAZ, yalnız tavanlanır. (Yerel `maxFontSizeMultiplier` serbesttir — bileşen
@@ -68,7 +68,7 @@ def test_KRITIK_tavan_tek_kaynaktan_ve_erken_donusten_ONCE():
     kod = _kodu(src)
     tavan = kod.find("maxFontSizeMultiplier: MAX_FONT_SCALE")
     erken = kod.find("if (flat.fontFamily) return")
-    assert tavan > -1, "injectFont tavanı uygulamıyor (atama bulunamadı)"
+    assert tavan > -1, "withTextDefaults tavanı uygulamıyor (atama bulunamadı)"
     assert erken > -1, "fontFamily erken-dönüşü bulunamadı (yeniden yazıldıysa kapı güncellenmeli)"
     assert tavan < erken, (
         "Tavan ataması `flat.fontFamily` erken-dönüşünden SONRA: ikon fontlu Text'ler (Ionicons vb.) tavansız kalır."

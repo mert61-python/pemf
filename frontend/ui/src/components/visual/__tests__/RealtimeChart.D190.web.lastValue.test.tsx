@@ -41,6 +41,7 @@ import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
+import { WEB_FONT_STACK } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 const dizi: any[] = require("./__fixtures__/sensorChart.D190.ws.json");
@@ -71,7 +72,7 @@ function kaydediciTuval() {
     },
   });
   const tuval = { width: 0, height: 0, style: {}, getContext: () => ctx };
-  return { tuval, kareler };
+  return { tuval, kareler, durum };
 }
 
 function Grafik({ bobinler, alan }: { bobinler: number[]; alan: Alan }) {
@@ -94,7 +95,7 @@ afterAll(() => {
 });
 
 async function sonKare(bobinler: number[], alan: Alan = "magneticMt"): Promise<Kare> {
-  const { tuval, kareler } = kaydediciTuval();
+  const { tuval, kareler, durum } = kaydediciTuval();
   render(
     <LiveDataProvider>
       <Grafik bobinler={bobinler} alan={alan} />
@@ -111,6 +112,7 @@ async function sonKare(bobinler: number[], alan: Alan = "magneticMt"): Promise<K
     });
   }
   expect(kareler.length).toBeGreaterThan(0);
+  expect(String(durum.font)).toMatch(new RegExp(`^400 \\d+px ${WEB_FONT_STACK}$`)); // tuval de sistemin yazı tipiyle yazar
   return kareler[kareler.length - 1];
 }
 

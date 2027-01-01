@@ -9,6 +9,7 @@ import React from "react";
 import { render } from "@testing-library/react-native";
 import Svg, { Polyline, Text as SvgText, TSpan } from "react-native-svg";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
+import { SVG_TEXT } from "@/theme/fonts";
 
 type Nokta = { timestamp: unknown; magneticMt: number; objectTemp: number; olculen?: string[] };
 const nokta = (i: number, mt: number, c: number): Nokta =>
@@ -29,8 +30,9 @@ it.each([
   const e = eksen(u);
   expect(e.length).toBeGreaterThanOrEqual(2);
   expect(e.every((v) => v > low && v < high)).toBe(true);
-  expect(u.UNSAFE_getAllByType(TSpan).filter((x) => x.props.fontFamily === "Inter_400Regular").map((x) => x.props.children)).toEqual([last]);
-  expect(u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.fontFamily === "Inter_600SemiBold").map((x) => x.props.children[0])).toEqual(["Bobin 6"]);
+  expect(u.UNSAFE_getAllByType(TSpan).filter((x) => x.props.fontWeight === "400").map((x) => x.props.children)).toEqual([last]);
+  expect(u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.fontWeight === "600").map((x) => x.props.children[0])).toEqual(["Bobin 6"]);
+  for (const text of u.UNSAFE_getAllByType(SvgText)) expect(text.props).toMatchObject(SVG_TEXT); // sistemin yazı tipi, eşit genişlikte rakam
 });
 
 it("tek noktalı seri: çizgi yok, 'veri bekleniyor'", () => {

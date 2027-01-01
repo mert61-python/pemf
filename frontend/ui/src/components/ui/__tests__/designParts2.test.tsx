@@ -16,6 +16,7 @@ import { CoilPicker } from "@/components/ui/CoilPicker";
 import { ResultPanel, ResultPanelSkeleton, ScoreScale } from "@/components/ui/ResultPanel";
 import { ExampleInput } from "@/components/ui/ExampleInput";
 import { TextField } from "@/components/ui/TextField";
+import { SVG_TEXT } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 const desktop = { width: 1707, height: 960, shellKind: "sidebar" as const };
@@ -127,7 +128,7 @@ describe("Kabin çizimi", () => {
     expect(onScreen(200)).toBeCloseTo(14, 1);
     expect(onScreen(300)).toBeCloseTo(14, 1);
     expect(onScreen(1100)).toBeGreaterThan(14);
-    expect(screen.UNSAFE_getAllByType(SvgText).map((t) => t.props.fontFamily)).toEqual(Array(7).fill("Inter_700Bold")); // tarayıcıda tırnaklı yazı tipine düşmez
+    for (const text of screen.UNSAFE_getAllByType(SvgText)) expect(text.props).toMatchObject({ ...SVG_TEXT, fontWeight: "700" }); // tarayıcıda tırnaklı yazı tipine düşmez
     onScreen(0); // ölçü 0 gelirse varsayılan genişlik kullanılır, sonsuz büyük yazı çizilmez
     expect(size()).toBeLessThan(30);
   });
