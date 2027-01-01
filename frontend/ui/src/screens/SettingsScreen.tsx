@@ -1088,6 +1088,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             </SettingRow>
           ) : null}
         </Panel>
+      ) : uzmanProfil && retention ? (
+        // Karar yokken de sayfa adının ikinci yarısını karşılar (PC 20). Ad değişmez: sitenin KVKK metni bu yolu söylüyor (Y700).
+        <InfoLine text={t("ayarlar.saklama.durum", { gun: retention.days })} testID="veri-saklama-durum" />
       ) : null}
     </>
   );
@@ -1190,7 +1193,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     <>
       <Page side={d.phone ? undefined : [...bolumler.filter(yandaMi).map(bolumKutusu), cikisDugmesi]}>
         {d.phone ? null : (
-          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({ key: b, label: bolumEtiketi(b), icon: simge(b), testID: `ayar-bolum-${b}` }))}
+          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({
+            // Dört sekme tek satıra sığmayınca kısa ad: «Servis» sayfa boyuna göre bir üstte bir altta duruyordu.
+            key: b, label: bolumEtiketi(b), shortLabel: b === "yedek" ? t("ayarlar.veriTasima.panelBaslik") : undefined, icon: simge(b), testID: `ayar-bolum-${b}`,
+          }))}
             value={bolum as AyarBolumu} onChange={bolumSec} testID="ayar-bolum-listesi" />
         )}
         {bolum ? bolumKutusu(bolum) : (

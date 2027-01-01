@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Şifre değiştirme penceresi (2.4.5 #39): Ayarlar › Hesap, bilgisayar ve telefon. Mevcut şifre sunucuda gerçekten sınanır
- * (`services/accountSecurity`). Üç kutu dolana dek düğme kapalıdır (yedek parolası penceresiyle aynı); dolunca kurala uymayan kutunun nedeni
+ * (`services/accountSecurity`). Üç kutu dolana dek ve yeni şifre eskisinin aynısıyken düğme kapalıdır (yedek parolası penceresiyle aynı); dolunca kurala uymayan kutunun nedeni
  * altında yazar. Yeni şifre eskisinin aynısıysa bu, yazarken söylenir: kurallar yeşil yanınca aynı şifre yeni sanılıyordu (göz R1-20, R2-28).
  */
 import { useRef, useState } from "react";
@@ -96,7 +96,7 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
       footer={(
         <ModalActions>
           <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={onClose} disabled={saving} testID="sifre-vazgec" />
-          <Button size="lg" icon={<Check />} label={t("hesap.sifre.degistir")} onPress={() => void submit()} disabled={empty} loading={saving} testID="sifre-kaydet" />
+          <Button size="lg" icon={<Check />} label={t("hesap.sifre.degistir")} onPress={() => void submit()} disabled={empty || same} loading={saving} testID="sifre-kaydet" />
         </ModalActions>
       )}
     >

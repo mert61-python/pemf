@@ -241,7 +241,7 @@
     "yenidenDene": "Yeniden Dene"
   },
   "gelistiriciModulleri": {
-    "aciklama": "Açıkken Seans (araştırmada Deney) ekranında geliştiricilerin kontrol modülleri seçilebilir. Satılan üründe kapalı kalmalıdır. ACİL DURDUR her durumda çalışan modülleri de durdurur.",
+    "aciklama": "Açıkken Seans (araştırmada Deney) ekranında geliştiricilerin kontrol modülleri seçilebilir. Günlük kullanımda kapalı kalsın; yalnız cihazı kuran açar. ACİL DURDUR her durumda çalışan modülleri de durdurur.",
     "anahtar": "Geliştirici modüllerini göster",
     "baslik": "Geliştirici modülleri",
     "hata": "Ayar kaydedilemedi — yeniden deneyin."
@@ -377,6 +377,7 @@
     "anonimSoru": "Kimlik bilgileri kalıcı olarak silinsin mi?",
     "baslik": "Veri Saklama Süresi",
     "bekleyenOkunamadi": "Maskelenmeyi bekleyen seans kaydı sayısı okunamadı — seans veritabanını kontrol edin. Sayı görülmeden onay verilemez; onay verilene kadar hiçbir kayda dokunulmaz.",
+    "durum": "Veri saklama: {{gun}} günü (5 yıl) dolan kayıt olunca onayınız burada istenir. Onay vermeden hiçbir kayda dokunulmaz.",
     "henuzTurYok": " Henüz anonimleştirme turu yapılmadı.",
     "kapsam": "Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).",
     "kararBekliyor": "Onayınızı bekliyor",
@@ -479,7 +480,7 @@
     "ozet": "Hasta kayıtları, seans geçmişi ve yapay zekâ sonuçları tek bir şifreli dosyada.",
     "ozetArastirma": "Bu cihazdaki bütün kayıtlar (klinik ve araştırma) tek bir şifreli dosyada.",
     "panelBaslik": "Yedek",
-    "parolaUyarisi": "Yeni bilgisayara aynı parolayla geri yüklenir. Dosya parolasız açılamaz — parolayı kaybederseniz yedek kurtarılamaz.",
+    "parolaUyarisi": "Yeni bilgisayara aynı parolayla geri yüklenir. Dosya parolasız açılamaz — parolayı kaybederseniz yedek kurtarılamaz. Yedek anahtarınız (kurtarma kodu) bu dosyayı açmaz; o, otomatik yedekler içindir.",
     "tekSatir": "Yedek al / geri yükle",
     "yedekOlustur": "Şifreli Yedek Oluştur",
     "yukleniyor": "Yükleniyor…"
