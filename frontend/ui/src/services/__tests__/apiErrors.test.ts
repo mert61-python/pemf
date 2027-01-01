@@ -71,8 +71,17 @@ describe.each<[string, (o?: ApiOpts) => Promise<unknown>, string]>([
     await send();
     expect(toast.mock.calls.map((c) => c.slice(0, 2))).toEqual([[MODULE_TEXT, "error"], ["Kayıt bulunamadı.", "error"], [NO_ROUTE, "error"]]);
   });
+  it("KRİTİK: meşguliyet (409) arıza değildir — gerekçesi yazılan istekte cümlesi tek başına yazar", async () => {
+    answer(409, { detail: "AI Pro kamerayı şu anda kullanıyor." });
+    await send();
+    expect(toast.mock.calls.map((c) => c[0])).toEqual([_m === "POST" ? "AI Pro kamerayı şu anda kullanıyor." : `Sunucu Hatası: ${generic}`]);
+    toast.mockClear();
+    answer(409, {}); // gerekçe yoksa genel cümle
+    await send();
+    expect(toast.mock.calls[0][0]).toMatch(/^Sunucu Hatası: /);
+  });
   it("öteki ret bugünkü gibi; sessizken hiçbiri yazmaz; çağırana sınıfı verilir", async () => {
-    answer(409, { detail: "Veritabanı dolu." });
+    answer(507, { detail: "Veritabanı dolu." });
     await send();
     expect(toast.mock.calls.map((c) => c[0])).toEqual([`Sunucu Hatası: ${generic}`]);
     toast.mockClear();

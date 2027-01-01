@@ -21,7 +21,7 @@ beforeEach(() => { saat = 1_000_000; jest.spyOn(Date, "now").mockImplementation(
 afterEach(() => jest.restoreAllMocks());
 
 const adimDurumlari = (u: ReturnType<typeof render>) =>
-  ADIMLAR.map((_, i) => ["done", "now", "next"].find((d) => u.queryByTestId(`kabin-kurulum-adimlar-${i + 1}-${d}`)));
+  ADIMLAR.map((_, i) => ["done", "now", "next", "skipped"].find((d) => u.queryByTestId(`kabin-kurulum-adimlar-${i + 1}-${d}`)));
 
 it("adım gezintisi: ilerleme işaretleri, durum renkleri, Geri / İleri / Bitir; yeniden açılınca 1. adım", () => {
   const kapat = jest.fn();
@@ -35,6 +35,7 @@ it("adım gezintisi: ilerleme işaretleri, durum renkleri, Geri / İleri / Bitir
   expect(adimDurumlari(u)).toEqual(["done", "now", "next"]);
   expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.warn);
   fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  expect(adimDurumlari(u)).toEqual(["done", "skipped", "now"]); // durumu «eksik» olan adım geçilse de tik almaz
   expect(u.queryByTestId("kabin-kurulum-durum")).toBeNull();
   expect(u.queryByTestId("kabin-kurulum-ileri")).toBeNull();
   saat += 500;

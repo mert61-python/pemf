@@ -27,6 +27,8 @@ export interface KurulumAdimi {
   aciklama: string;
   /** Adımın şu anki durumu (ör. "9 / 9 işaret bulundu"); `iyi` yeşil, değilse uyarı rengi. Yoksa satır çizilmez. */
   durum?: { metin: string; iyi: boolean } | null;
+  /** Geçilse de bitmiş sayılmaz (ör. kamera bağlı değil); verilmezse `durum.iyi` söyler. */
+  eksik?: boolean;
   govde?: ReactNode;
 }
 
@@ -84,6 +86,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
               okuyucuda okunmuyordu); çizgi "Adım n / 5" ile şimdiki adımın adını okur. */}
           <StepBar
             names={adimlar.map((a) => a.baslik)} current={sinir + 1} testID="kabin-kurulum-adimlar"
+            unfinished={adimlar.flatMap((a, n) => (a.eksik ?? a.durum?.iyi === false ? [n + 1] : []))}
             label={`${t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}: ${adim.baslik}`}
           />
           <Text style={s.title} accessibilityRole="header">{adim.baslik}</Text>

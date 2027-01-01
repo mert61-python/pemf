@@ -864,6 +864,7 @@
       "durumHazir": "Cabin markers: {{n}} / {{toplam}} visible · position ready",
       "durumHazirDegil": "Cabin markers: {{n}} / {{toplam}} visible · position not ready — {{eylem}}",
       "durumKameraOynamis": "The camera has moved — the cabin position cannot be verified; press «Check markers and continue» in the AI Pro strip.",
+      "durumKameraYok": "The cabin camera is not connected. At the last check ({{tarih}}) {{n}} / {{toplam}} cabin markers were visible.",
       "durumSonGecerli": "Cabin markers: {{n}} / {{toplam}} visible — {{neden}} The last valid position is used.",
       "elleAc": "Manual calibration (old method — only if the markers cannot be found)",
       "elleAciklama": "Normally not needed: the position is found from the cabin markers. This section is only for a ruler calibration when the markers are not visible at all.",
@@ -886,7 +887,7 @@
     "kaydet": "Save calibration",
     "kimlik": {
       "ayni": "Cabin ID: the calibration belongs to this board ({{deger}}).",
-      "bilinmiyor": "Cabin ID could not be checked — the board is not connected (calibration board {{deger}}).",
+      "bilinmiyor": "Cabin ID could not be checked: the ID of the connected board could not be read (calibration board {{deger}}).",
       "farkli": "This calibration may belong to another cabin — if a coil or the board was replaced, recalibrate. Calibration board {{kal}}, connected board {{bagli}}. AI Pro field drive stays off until confirmed.",
       "kimliksiz": "Cabin ID: the calibration has no board ID (older or made on this computer) — not checked.",
       "onayla": "Same cabin — I confirm the warning",
@@ -1033,7 +1034,7 @@
   "kosul": {
     "etiket": "Analysis conditions",
     "kosullu": "Conditional",
-    "kosulluAciklama": "Conditional (recommended): plate, plausibility and image quality checks stop the analysis and the coil drive.",
+    "kosulluAciklama": "Conditional (recommended): if the image does not pass the checks, neither the analysis nor the coil drive runs.",
     "kosulsuz": "Unconditional",
     "kosulsuzUyari": "Unconditional: the checks do not stop the analysis and are shown as warnings; the result is unverified. In AI Pro an unconditional proposal can drive the coils — still not without a position in the cabin."
   },
@@ -1171,7 +1172,7 @@
     "lokalizasyonGuveni": "Localization confidence",
     "onizleme": "Preview — device NOT DRIVEN (AI Pro preparation)",
     "onizlemeRozet": "PREVIEW — COILS NOT DRIVEN",
-    "sunucuKamerasiBekleniyor": "Waiting for the server camera…",
+    "sunucuKamerasiBekleniyor": "Waiting for the cabin camera…",
     "sunucuKamerasiNotu": "The server (clinic) camera is running the session — the phone camera is not used",
     "yayinDurdu": "STREAM STOPPED — NOT CURRENT",
     "yayinDurduNot": "It cannot be confirmed that the session is running. Confirm the status on the Session (Experiment in research) screen.",
@@ -1293,7 +1294,7 @@
     "ornekA1D6": "e.g. A1, D6",
     "ornekB2": "e.g. B2",
     "plakaKipiNotu": "Plate mode looks for the plate from the pink medium / stained wells; keep the plate edges in the frame.",
-    "plakaNotu": "The scale comes from the well spacing of the plate (19.3 mm). If the cabin marker (ArUco) is not in the frame, well positions are in the PLATE frame and the PEMF values are considered invalid.",
+    "plakaNotu": "The scale comes from the plate's well spacing (19.3 mm). If the cabin markers are not in the picture, the well's place in the cabin is unknown and the PEMF values are marked invalid.",
     "plakaYok": "Plate not found",
     "qrNotu": "If a QR marker is in the photo, the position is extracted automatically (QR); otherwise it is scaled with the petri diameter.",
     "saglikliKontrol": "Healthy control wells",
@@ -1491,7 +1492,7 @@
       "modelSecildi": "{{ad}} model selected",
       "sonGoruntu": "AI Pro stopped — last image, not live",
       "sonGoruntuSeanssiz": "Last image, not live",
-      "sunucuAciliyor": "Opening the server camera… waiting for image",
+      "sunucuAciliyor": "Opening the cabin camera… waiting for image",
       "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
     "kapi": {
@@ -1739,7 +1740,7 @@
       "modelSecilmedi": "No model selected",
       "modelSecilmediGovde": "Select the Phantom or Well Plate card first.",
       "organDegistirilemedi": "Could not change the organ",
-      "sunucuKamerasi": "The server camera could not be started",
+      "sunucuKamerasi": "The cabin camera could not be opened",
       "sunucuReddetti": "The server rejected the request ({{durum}}).",
       "surdurulemedi": "Could not resume",
       "surdurulemediGovde": "The server did not accept the resume request. Check the status and try again, or press End.",

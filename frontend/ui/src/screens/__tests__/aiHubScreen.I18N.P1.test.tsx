@@ -692,14 +692,14 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Petri Kuyu"));
     expect(isModuleOpen(u, "Petri Kuyu")).toBe(true);
-    expect(u.getByText("Kuyucukları bulur, her kuyuyu sınıflandırır.")).toBeTruthy(); // Y369
+    expect(u.getByText("Kuyuları bulur ve her birini sınıflandırır.")).toBeTruthy(); // Y369
     expect(u.getByText("Petri fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("Plakayı tam tepeden, dik ve yakın çekin — plaka karenin en az yarısını kaplasın")).toBeTruthy();
-    expect(u.getByText("Her deneyde bilinen bir boyalı ve bir sağlıklı kontrol kuyucuğu çekin")).toBeTruthy();
+    expect(u.getByText("Her deneyde bilinen bir boyalı ve bir sağlıklı kontrol kuyusu çekin")).toBeTruthy();
     // T3 · Y193 (sahip 2026-10-24: "sadece 24 kalsın"): kip seçici YOK
     expect(u.queryByLabelText("Petri analiz kipi")).toBeNull();
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
-    expect(u.getByText("Ölçek plakanın kuyucuk aralığından (19,3 mm) gelir. Kabin işareti (ArUco) kadrajda değilse kuyucuk konumu PLAKA çerçevesindedir ve PEMF değerleri geçersiz sayılır.")).toBeTruthy();
+    expect(u.getByText("Ölçek plakanın kuyu aralığından (19,3 mm) gelir. Karede kabin işaretleri görünmüyorsa kuyunun kabindeki yeri bilinmez; PEMF değerleri geçersiz sayılır.")).toBeTruthy();
     const ayar = u.getByLabelText("Gelişmiş araştırma ayarları");
     expect(ayar.props.accessibilityState).toMatchObject({ expanded: false });
     expect(u.getByText("Gelişmiş (araştırma) ayarları")).toBeTruthy();
