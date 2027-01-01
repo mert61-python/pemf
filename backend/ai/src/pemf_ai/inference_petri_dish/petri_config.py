@@ -114,7 +114,7 @@ def _kuyu_listesi(ad: str, ham) -> list[str] | None:
             continue
         if not _KUYU_RE.match(k):
             raise AyarHatasi(
-                f"{ad} içinde geçersiz kuyucuk adı {parca.strip()!r}; A1–H12 biçiminde virgülle ayırın (ör. A1, D6)"
+                f"{ad} içinde geçersiz kuyu adı {parca.strip()!r}; A1–H12 biçiminde virgülle ayırın (ör. A1, D6)"
             )
         if k not in out:
             out.append(k)

@@ -56,3 +56,20 @@ def test_MT1_D3_eylem_metni_NESNEYI_ve_HATAYI_dogru_soyler_ILK_neden_eylemdir():
     assert hatali["eylem"] == hatali["mesajlar"][0]["metin"] and "pose çözülemedi" in hatali["eylem"], hatali["eylem"]
     hatasiz = pk.degerlendir({"success": False, "pemf_valid": True}, model="petri")
     assert "bilinmeyen hata" in hatasiz["eylem"], hatasiz["eylem"]
+
+
+def test_kullaniciya_giden_petri_metinleri_tek_soz_kullanir():
+    """Ekranda «kuyu» yazarken kapının iletileri «kuyucuk» diyordu: aynı şeyin iki adı vardı (2.4.5 GA-2)."""
+    from pemf_ai.inference_petri_dish import petri_config, plausibility
+
+    metinler = [
+        *pk._EYLEM.values(),
+        *pk._VARSAYIM.values(),
+        plausibility.user_message({}),
+        plausibility.plate_user_message({}),
+    ]
+    with pytest.raises(petri_config.AyarHatasi) as hata:
+        petri_config._kuyu_listesi("Sağlıklı kontrol kuyuları", "Z99")
+    metinler.append(str(hata.value))
+    assert sum("kuyu" in m.lower() for m in metinler) >= 8
+    assert [m for m in metinler if "kuyucu" in m.lower()] == []

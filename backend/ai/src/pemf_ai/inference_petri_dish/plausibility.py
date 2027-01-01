@@ -243,10 +243,10 @@ def user_message(metrics: dict | None = None) -> str:
                 a=100.0 * float(m.get("max_area_frac", 0.0)), ma=100.0 * esik["max_area_frac"])
         except Exception:
             olcum = ""
-    return ("Bu modül petri kuyucuğu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyucuğu "
+    return ("Bu modül petri kuyu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyusu "
             "geometrisi bulunamadı{olcum}. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan "
             "fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır. "
-            "Görüntü gerçekten bir petri plakasıysa kuyucukları tepeden ve tam kadrajda gösteren bir "
+            "Görüntü gerçekten bir petri plakasıysa kuyuları tepeden ve tam kadrajda gösteren bir "
             "fotoğraf deneyin. Araştırma için eşikler Petri modülündeki 'Gelişmiş (araştırma) "
             "ayarları' bölümünden gevşetilebilir ya da denetim tamamen kapatılabilir."
             # AIK K4 (AI incelemesi §8 #8): sunucu ortam değişkeni adı kullanıcı metnine YAZILMAZ — operatör onu değiştiremez
@@ -312,7 +312,7 @@ def plate_user_message(metrics: dict | None = None) -> str:
     del metrics
     # T3 · Y193 (sahip 2026-10-24): tekil petri kabı kipi arayüzden kalktı → metin artık o kipe YÖNLENDİRMEZ (eylem yapılabilir olsun).
     return (
-        "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları "
+        "24 kuyulu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları "
         "kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki "
         "'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir."
         # AIK K4: ortam değişkeni adı kullanıcı metnine yazılmaz (bkz. `user_message`).
