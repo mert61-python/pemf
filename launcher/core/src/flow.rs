@@ -1039,6 +1039,21 @@ fn app_takasini_geri_al(install_root: &Path, yedek_alindi: bool, adim: FlowError
     }
 }
 
+/// Bu takasın getirdikleri (R3-1): yeni paketin, açılmadan ÖNCE diskte olmayan kökleri. Yedeğin içinde durur; geri almanın tek silme kaynağı.
+const ILK_KEZ_GELENLER: &str = "_ilk_kez_gelen_kokler.json";
+
+/// App paketinin kendi sınır dosyasındaki kökler (paket açılmadan). Okunamazsa boş: geri alma hiçbir yeni klasörü silmez.
+fn paketin_kokleri(paket: &Path) -> Vec<String> {
+    use std::io::Read as _;
+    let oku = || {
+        let mut arsiv = zip::ZipArchive::new(fs::File::open(paket).ok()?).ok()?;
+        let mut metin = String::new();
+        arsiv.by_name("PEMF_Backend/_app_roots.json").ok()?.take(1_048_576).read_to_string(&mut metin).ok()?;
+        Some(install::app_koklerini_coz(&metin))
+    };
+    oku().unwrap_or_default()
+}
+
 /// APP katmanını yerine koy: önce DİSKTEKİ eski köklerini sil, sonra yeni paketi aç.
 ///
 /// ⚠️ Silme şart: `extract_zip` salt-ekleme/üzerine-yazma yapar; yeni sürümde KALDIRILAN dosyalar
@@ -1081,6 +1096,9 @@ fn app_katmanini_degistir(
                     fs::create_dir_all(ust)?;
                 }
                 fs::copy(&src, &dst)?;
+                let ilk_kez: Vec<String> =
+                    paketin_kokleri(zip).into_iter().filter(|k| rt.join(k).try_exists().is_ok_and(|var| !var)).collect();
+                fs::write(yedek.join(ILK_KEZ_GELENLER), serde_json::json!({ "roots": ilk_kez }).to_string())?;
             }
         }
         // INC-C-34 (5) (C:G5b-6 DG-2 (b) / GY-4): taşıma ORTADA düşerse (kilitli dosya / AV) o ana dek taşınan kökler geri konur. Eskiden ham
@@ -1384,6 +1402,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
             // DEĞİL: kökler `PEMF_Backend/_internal/ai_hub` gibi İÇ İÇE yollardır ve üst seviye
             // girdisi (`PEMF_Backend`) taşınırsa tüm ağaç — deps dâhil — EZİLİRDİ.
             // Kökleri YEDEKTEN oku: `runtime/`dekiler yeni sürüme aittir.
+            let silinecek = ilk_kez_gelen_kokler(&yedek); // kökler geri konunca yedekte karşılıkları kalmaz
             let mut bekleme = KilitBekleme::yeni();
             for kok in yedek_kokleri(&yedek) {
                 let src = yedek.join(kok.replace('/', std::path::MAIN_SEPARATOR_STR));
@@ -1401,6 +1420,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
                 }
                 bekleme.rename(&src, &dst)?;
             }
+            ilk_kez_gelenleri_sil(install_root, &silinecek);
             let _ = fs::remove_dir_all(&yedek);
         }
     } else if b.app_degisti {
@@ -1416,24 +1436,51 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
     Ok(())
 }
 
+/// Geri almada silinecek kökler: yeni sürümle İLK KEZ gelenler (R3-1: 2.4.5'in `board_firmware`i dönülen 2.4.4'ün içinde kalıyordu).
+///
+/// ⚠️ SİLME KODU. Yalnız takas anında yazılan kayda bakılır: «eski listede yok» yetmez, bağımlılıktan uygulama katmanına geçen bir klasör de
+/// öyledir ama önceki sürümün dosyalarıdır. Yedekte karşılığı olan, eski köklerden birinin kendisi, üstü ya da altı olan kök silinmez. Kayıt
+/// ya da eski liste okunamıyorsa, boşsa ya da eski listede tanınmayan bir kök varsa hiçbir şey silinmez.
+fn ilk_kez_gelen_kokler(yedek: &Path) -> Vec<String> {
+    let eski: Option<Vec<Vec<String>>> = yedek_kokleri(yedek).iter().map(|k| kok_parcalari(k)).collect();
+    let Some(eski) = eski.filter(|e| !e.is_empty()) else { return Vec::new() };
+    let ayri = |p: Vec<String>| eski.iter().all(|e| !p.starts_with(e) && !e.starts_with(&p));
+    fs::read_to_string(yedek.join(ILK_KEZ_GELENLER))
+        .map(|m| install::app_koklerini_coz(&m))
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|k| kok_parcalari(k).is_some_and(ayri) && !yedek.join(k).exists())
+        .collect()
+}
+
+/// Kökün parçaları (küçük harfle: Windows'ta aynı klasördür). `PEMF_Backend/` ile başlayan düz bir göreli yol değilse `None`: boş parça, `.`,
+/// Windows'un yok saydığı sondaki nokta / boşluk. Ters bölü, sürücü harfi, mutlak yol ve `..` daha önce `install::app_koklerini_coz`da elenir.
+fn kok_parcalari(kok: &str) -> Option<Vec<String>> {
+    let p: Vec<String> = kok.split('/').map(str::to_lowercase).collect();
+    let duz = |x: &String| !x.is_empty() && !x.ends_with(['.', ' ']);
+    (p[0] == "pemf_backend" && p.iter().all(duz)).then_some(p)
+}
+
+/// Silinemeyen kök (kilitli dosya) geri almayı düşürmez: dönülen sürüm onu okumaz. Günlüğe yazılır.
+fn ilk_kez_gelenleri_sil(install_root: &Path, kokler: &[String]) {
+    for kok in kokler {
+        let yol = install::runtime_dir(install_root).join(kok);
+        let sonuc = if yol.is_dir() { fs::remove_dir_all(&yol) } else { fs::remove_file(&yol) };
+        match sonuc {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                crate::secret_store::oturum_gunlugune_yaz(install_root, &format!("geri alma: yeni surumun klasoru silinemedi: {kok} ({e})"));
+            }
+            _ => {}
+        }
+    }
+}
+
 /// Yedeklenmiş app köklerinin listesi — yedeğin İÇİNDEKİ `_app_roots.json`'dan okunur.
 ///
 /// Neden diskteki `runtime/`den değil: app açıldıktan sonra oradaki marker YENİ sürüme aittir;
 /// geri alırken ESKİ sürümün sınırı gerekir.
 fn yedek_kokleri(yedek: &Path) -> Vec<String> {
-    #[derive(serde::Deserialize)]
-    struct R {
-        #[serde(default)]
-        roots: Vec<String>,
-    }
-    fs::read_to_string(yedek.join("PEMF_Backend").join("_app_roots.json"))
-        .ok()
-        .and_then(|s| serde_json::from_str::<R>(&s).ok())
-        .map(|r| r.roots)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|r| !r.contains("..") && !r.starts_with('/') && !r.contains(':') && !r.contains('\\'))
-        .collect()
+    fs::read_to_string(yedek.join("PEMF_Backend").join("_app_roots.json")).map(|s| install::app_koklerini_coz(&s)).unwrap_or_default()
 }
 
 /// Manifest ile diskteki kurulumun FARKI — "ne bayat?" sorusunun tek cevabı.

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """C0 → C9 (istem 91 · Y366-1 / Y366-8 · PLAN-C §b 5b) — ad alanı yayını: APP_ROOTS'ta YENİ kök `_internal/pemf_ai` + MEZAR TAŞI `_internal/ai_hub`.
 
-NEDEN İKİSİ DE: (1) Başlatıcının geri alması (`flow.rs`) yalnız YEDEKTEKİ kökleri geri koyar → bu yayından geri alınan bir kurulumda
+NEDEN İKİSİ DE: (1) 2.4.5'ten eski başlatıcının geri alması yalnız YEDEKTEKİ kökleri geri koyar → bu yayından geri alınan bir kurulumda
 yeni-yalnız `pemf_ai` diskte KALIR; geri dönülen sürümün sınırı o kökü taşımıyorsa içinde bayat `.pyd` birikir. Bu yüzden 2.4.0'dan
 (Y1 "uyum yayını") beri her sürüm `pemf_ai` kökünü taşıdı. (2) Sahadaki kurulumda `_internal/ai_hub` DURUR; pakette olmadığı için kimse
 üzerine yazmaz → sınırda KALMAZSA güncelleme onu yedeğe taşımaz, korumalı modüllerin eski kopyası diskte yaşar. Mezar taşı en az iki yayın
 boyunca kalır (2.4.x'ten doğrudan geçen kurulumlar için). Rust tatbikatı:
-`launcher/core/tests/upgrade_drill.rs::KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR` (+ KARŞIT).
+`launcher/core/tests/upgrade_drill.rs::KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR` (ve ileri kök yokken).
 Eski ad pakette HİÇ bulunmaz (yalnız sınırda).
 """
 
@@ -39,7 +39,7 @@ def test_KRITIK_iki_kok_da_RUST_tatbikat_sinirinda_ve_tatbikat_testi_VAR():
     assert f'"{YENI}"' in sinir and f'"{ESKI}"' in sinir
     for ad in (
         "fn KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR",
-        "fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR",
+        "fn C0_ileri_kok_YOKKEN_de_bayat_pemf_ai_KALMAZ",
     ):
         assert ad in rs, f"tatbikat testi yok: {ad}"
 
