@@ -54,12 +54,14 @@ export interface ActionMenuProps {
   /** Telefondaki yaprağın başlığı; bilgisayarda yalnız sesli okunur. */
   title: string;
   items: MenuAction[];
+  /** Bilgisayarda menü düğmenin sol kenarından başlar; verilmezse sağ kenarına dayanır (satır sonundaki «⋮»). */
+  fromLeft?: boolean;
   testID?: string;
 }
 
 interface Box { x: number; y: number; width: number; height: number }
 
-export function ActionMenu({ visible, onClose, anchor, title, items, testID }: ActionMenuProps) {
+export function ActionMenu({ visible, onClose, anchor, title, items, fromLeft, testID }: ActionMenuProps) {
   const insets = useSafeAreaInsets();
   const { width, height } = useResponsive();
   const d = useDesign();
@@ -127,7 +129,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
               s.card,
               sheet
                 ? [s.sheet, { maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + stopSpace }]
-                : menuPlace(box, items.reduce((rows, { detail }) => rows + (detail ? 1.5 : 1), 0), { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
+                : menuPlace(box, items.reduce((rows, { detail }) => rows + (detail ? 1.5 : 1), 0), { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d, fromLeft),
             ]}
           >
             {sheet ? (
@@ -146,8 +148,8 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   );
 }
 
-/** Menü düğmenin sağ kenarına dayanır; altta yer yoksa düğmenin üstünde açılır. Düğmenin yeri ölçülene dek (bir kare) tarayıcıda görünmez. */
-export function menuPlace(box: Box | null, rows: number, screen: { width: number; height: number; top: number; bottom: number }, d: Design) {
+/** Menü düğmenin sağ (`fromLeft`: sol) kenarına dayanır; altta yer yoksa düğmenin üstünde açılır. Düğmenin yeri ölçülene dek (bir kare) tarayıcıda görünmez. */
+export function menuPlace(box: Box | null, rows: number, screen: { width: number; height: number; top: number; bottom: number }, d: Design, fromLeft = false) {
   const gap = d.space.xs;
   const edge = d.space.sm;
   if (!box) return { right: edge, top: screen.top + edge, opacity: Platform.OS === "web" ? 0 : 1 };
@@ -157,7 +159,7 @@ export function menuPlace(box: Box | null, rows: number, screen: { width: number
   const above = screen.height - bottom - screen.top - edge;
   const wanted = rows * d.control.min + 2 * d.space.sm;
   const right = Math.max(edge, screen.width - box.x - box.width);
-  const side = { right, maxWidth: screen.width - right - edge };
+  const side = fromLeft ? { left: box.x, maxWidth: screen.width - box.x - edge } : { right, maxWidth: screen.width - right - edge };
   return below < wanted && above > below
     ? { ...side, bottom, maxHeight: above }
     : { ...side, top: box.y + box.height + gap, maxHeight: below };

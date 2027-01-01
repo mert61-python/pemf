@@ -3,7 +3,9 @@
  *  kamerası kapanmakta olan pencerenin üstünde açılamaz → pencere gidene dek bekler. */
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { Modal, Platform } from "react-native";
+import { menuPlace } from "@/components/ui/ActionMenu";
 import { MenuButton } from "@/components/ui/MenuButton";
+import { getDesign } from "@/theme/design";
 
 jest.mock("@/hooks/useWindowTurn", () => jest.requireActual("@/hooks/useWindowTurn")); // jest.setup beklemeyen sahtesini kurar
 
@@ -62,6 +64,13 @@ it("KRİTİK (iPhone): seçilen iş menünün penceresi gidince başlar; kapanı
   expect(jobs.photo).toHaveBeenCalledTimes(1);
   act(() => { jest.advanceTimersByTime(200); });
   expect(jobs.photo).toHaveBeenCalledTimes(2);
+});
+
+it("bilgisayarda menü düğmenin sol kenarından başlar, ekranın sağına taşmaz", () => {
+  const d = getDesign({ phone: false, owner: false, large: false });
+  const screen = { width: 1366, height: 768, top: 0, bottom: 0 };
+  expect(menuPlace({ x: 427, y: 343, width: 117, height: 52 }, 4.5, screen, d, true)).toMatchObject({ left: 427, maxWidth: 1366 - 427 - d.space.sm });
+  expect(menuPlace({ x: 427, y: 343, width: 117, height: 52 }, 4.5, screen, d)).toMatchObject({ right: 1366 - 427 - 117 });
 });
 
 it("`onPress` verilince menü açılmaz, düğme o işi yapar", () => {

@@ -278,7 +278,7 @@ const createStyles = (d: Design) =>
     satir: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     // Dar panelde düğme alt satıra iner, ad ve seçili kamera ezilmez.
     satirMetni: { ...fillWrapRow(200), gap: 2 },
-    gomulu: { flexBasis: "100%", paddingTop: d.space.sm },
+    gomulu: { width: "100%", paddingTop: d.space.sm }, // satırda da sütunda da çizilir: `flexBasis` sütunda boy olurdu
     baslikSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     simge: { width: d.control.icon },
     baslik: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
