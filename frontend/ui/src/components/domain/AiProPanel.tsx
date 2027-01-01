@@ -14,7 +14,7 @@
  *
  * Kontrol: /api/ai/pro/start | stop | organ | calibrate(=yeniden-konumla) | status
  */
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { boardMissingReason, latchNotice, startLockReason } from "@/services/latchNotice";
@@ -31,7 +31,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
 import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/RunCondition";
 import { CabinCameraCard } from "@/components/domain/CabinCameraCard";
-import { CabinCalibrationCard } from "@/components/domain/CabinCalibrationCard";
+import { CabinCalibrationCard, type CalibrationDraft } from "@/components/domain/CabinCalibrationCard";
 import { colors, radius } from "@/theme/tokens";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { Button } from "@/components/ui/Button";
@@ -2169,6 +2169,8 @@ export function AiProPanel({
   /** KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırmada, HER platformda (kare arka uçtaki kabin kamerasından gelir); hazırlık sürerken
    *  kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */
   const calibrationRow = arastirmaKipi && (mode === "setup" || mode === "preparing");
+  /** Kart aşağıda üç ayrı yerde durabilir; yer değişince yazılanlar burada kalır. Kart kalkınca (seans) yenisi verilir. */
+  const calibrationDraft = useMemo<CalibrationDraft | undefined>(() => (calibrationRow ? new Map() : undefined), [calibrationRow]);
   /** Geniş ekranda kalibrasyon satırı görüntü panelinin altlığıdır; görüntü yokken (model seçilmedi) kamera satırıyla aynı çerçevede durur. */
   const calibrationInFooter = wide && calibrationRow && cameraVisible;
   const cabinGroup = wide && calibrationRow && !cameraVisible;
@@ -2181,6 +2183,7 @@ export function AiProPanel({
     <CabinCalibrationCard
       model={hedefModeli === "fantom" ? "fantom" : "petri"}
       cercevesiz={calibrationInFooter || cabinGroup}
+      draft={calibrationDraft}
       kilitli={modelKilitli}
       onFantomEksik={setFantomEksik}
       onKalibrasyonYok={setKalibrasyonYok}

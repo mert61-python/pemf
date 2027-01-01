@@ -18,7 +18,7 @@
  * penceresinde (`CabinService`, yeni rota yok); kabin kurulmamışsa "Kabini hazırla" → `CabinSetupWizard` (5 adım). İstekler, durum
  * ve iletiler bu kartta TEK kaynak.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Camera, ChevronDown, ChevronRight, Crosshair, RefreshCw, Ruler, ScanLine } from "lucide-react-native";
@@ -150,7 +150,21 @@ export const DOGRULAMA_SONUCU_MS = 60000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
-export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, onKalibrasyonYok, kameraOynamis = false, cercevesiz = false }: {
+/**
+ * Kartın sakladıkları. Ekran genişleyince / daralınca kart başka yere taşınır ve baştan kurulur: kaydedilmemiş sayılar kayboluyordu (telefon yan
+ * çevrilince; 2.4.5 YT-26). Kutuyu çağıran tutar, kart oradan başlar; verilmezse kart yalnız kendi belleğini kullanır.
+ */
+export type CalibrationDraft = Map<string, unknown>;
+
+/** `useState` gibi; değeri `draft`ta da durur ve yeniden kurulunca oradan başlar. */
+function useKept<T>(draft: CalibrationDraft | undefined, name: string, initial: T) {
+  const pair = useState<T>(() => (draft?.has(name) ? (draft.get(name) as T) : initial));
+  const [value] = pair;
+  useLayoutEffect(() => void draft?.set(name, value), [draft, name, value]);
+  return pair;
+}
+
+export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, onKalibrasyonYok, kameraOynamis = false, cercevesiz = false, draft }: {
   model: "petri" | "fantom";
   kilitli?: boolean;
   /** UX-034: fantom modelinde kalibrasyon geçerli ama fantom kalınlığı girilmemiş → true (AI Pro "Hazırlığı Başlat"ı kapatır). */
@@ -161,19 +175,20 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   kameraOynamis?: boolean;
   /** Çerçeveyi çağıran çizer (görüntü panelinin altlığı, kabin paneli). */
   cercevesiz?: boolean;
+  draft?: CalibrationDraft;
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const [durum, setDurum] = useState<Durum | null>(null);
-  const [kip, setKip] = useState<Kip | null>(null);
-  const [kare, setKare] = useState<Kare | null>(null);
+  const [kip, setKip] = useKept<Kip | null>(draft, "kip", null);
+  const [kare, setKare] = useKept<Kare | null>(draft, "kare", null);
   const [aliniyor, setAliniyor] = useState(false);
-  const [olcum, setOlcum] = useState<Olcu[]>(bosOlcu());
-  const [konumlar, setKonumlar] = useState<Konum[]>([]);
-  const [lens, setLens] = useState({ sol: "", on: "", taban: "" });
-  const [plakaYuk, setPlakaYuk] = useState("2");
-  const [sonuc, setSonuc] = useState<Sonuc | null>(null);
-  const [lensOnay, setLensOnay] = useState(false);
+  const [olcum, setOlcum] = useKept<Olcu[]>(draft, "olcum", bosOlcu());
+  const [konumlar, setKonumlar] = useKept<Konum[]>(draft, "konumlar", []);
+  const [lens, setLens] = useKept(draft, "lens", { sol: "", on: "", taban: "" });
+  const [plakaYuk, setPlakaYuk] = useKept(draft, "plakaYuk", "2");
+  const [sonuc, setSonuc] = useKept<Sonuc | null>(draft, "sonuc", null);
+  const [lensOnay, setLensOnay] = useKept(draft, "lensOnay", false);
   const [dogrulama, setDogrulama] = useState<Dogrulama | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
   /** Hangi bölümün düğmesine basıldı: ileti orada çizilir, kartın dibinde değil (ekranın altında kalıp görülmüyordu). null = genel yer. */
@@ -190,16 +205,16 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   // bölümü kapalı Servis'e taşımaz); Servis açılınca bölümler pencereye geçer.
   const [isaretGunlukte, setIsaretGunlukte] = useState(false);
   const [dogrulaGunlukte, setDogrulaGunlukte] = useState(false);
-  const [fantom, setFantom] = useState(BOS_FANTOM);
-  const [tabanUzaklik, setTabanUzaklik] = useState("");
+  const [fantom, setFantom] = useKept(draft, "fantom", BOS_FANTOM);
+  const [tabanUzaklik, setTabanUzaklik] = useKept(draft, "tabanUzaklik", "");
   // KK1 f (İ2): son kalibrasyonda ÖLÇÜLEN lens (dile göre ondalık) — kutular boşsa bununla dolar; eşitken "son kalibrasyondan" etiketi
   const [lensSon, setLensSon] = useState<{ sol: string; on: string; taban: string } | null>(null);
   // KI1: işaret denetimi (normal ekran) + eski elle kalibrasyon bölümü (kapalı başlar)
-  const [elleAcik, setElleAcik] = useState(false);
+  const [elleAcik, setElleAcik] = useKept(draft, "elleAcik", false);
   // KA KP15 (istem 112 · Y473): "Numune ayarları" ve "Gelişmiş" katları kapalı başlar; açık / kapalı durumu bellekte (kart açık kaldıkça).
-  const [numuneAcik, setNumuneAcik] = useState(false);
+  const [numuneAcik, setNumuneAcik] = useKept(draft, "numuneAcik", false);
   // UX-094 / UX-095 (G5b-3b): eski "Gelişmiş" katı → "Kabin servisi" penceresi; kurulum sihirbazı (kabin hazır değilse "Kabini hazırla")
-  const [servisAcik, setServisAcik] = useState(false);
+  const [servisAcik, setServisAcik] = useKept(draft, "servisAcik", false);
   const [kurulumAcik, setKurulumAcik] = useState(false);
   // INC-B-23 (Y660, YÜKSEK — Y221): donanım AI Pro DIŞINDAN sürülürken / durumu belirsizken (Manuel, Otomatik, başka istemci, modül) bu iki
   // tam ekran pencere AÇILMAZ (düğmeler pasif + neden); açıkken sürüş başlarsa pencere kendi ACİL DURDUR'unu çizer (web) ya da kapanır (native).
@@ -220,7 +235,8 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
   const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
 
   /** R4-B.2: kutusuna sunucudan EN AZ BİR KEZ değer gelmiş alanlar (kart açık kaldıkça). */
-  const gelenAlanlarRef = useRef(new Set<string>());
+  const [gelenAlanlar] = useKept(draft, "gelenAlanlar", new Set<string>());
+  const gelenAlanlarRef = useRef(gelenAlanlar);
   /**
    * R4-B.2: `yoklama` (açılış + 5 sn'lik arka plan okuması) kutuya yalnız sunucudan İLK KEZ gelen değeri yazar (GEÇ GELEN VERİ); bir kez gelmiş
    * alana dokunmaz — yoksa kullanıcının değiştirmek için SİLDİĞİ değer geri geliyordu. Kullanıcı eylemi (İşaretleri denetle, içe aktarma) boş
