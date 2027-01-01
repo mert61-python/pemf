@@ -43,7 +43,7 @@ import { AboutPanel } from "@/components/domain/AboutPanel";
 import { ChangePasswordDialog } from "@/components/domain/ChangePasswordDialog";
 import { DeleteAccountDialog } from "@/components/domain/DeleteAccountDialog";
 import { LangCard } from "@/components/domain/LangCard";
-import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
+import { PairedDevicesCard, usePairedCount } from "@/components/domain/PairedDevicesCard";
 import { PairingCodeRenewButton } from "@/components/domain/PairingCodeRenewButton";
 import { PairingQrCode } from "@/components/domain/PairingQrCode";
 import { eslesmeRehberiniAc, openChangeDeviceGuide } from "@/services/pairingState";
@@ -702,7 +702,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   }, [bolumSecimi]);
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
-    hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
+    hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servisKisa"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
     moduller: t("ayarlar.bolum.moduller"), ekip: t("ayarlar.bolum.ekip"),
   } as const;
   const bolumEtiketi = (b: AyarBolumu): string =>
@@ -712,7 +712,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     : b === "baglanti" ? (cihazEkrani ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
     : BOLUM_ANAHTARI[b];
   const simge = (b: AyarBolumu) => (b === "baglanti" && cihazEkrani ? <Smartphone /> : SIMGE[b]);
-  useSubPage(d.phone && bolum ? (bolum === "servis" ? t("ayarlar.bolum.servisKisa") : bolumEtiketi(bolum)) : null, () => setBolumSecimi(null));
+  useSubPage(d.phone && bolum ? bolumEtiketi(bolum) : null, () => setBolumSecimi(null));
   const cihazDurumu = useDeviceState();
   const cihazaBagli = gercekWsConnected ?? wsConnected;
   // Bildirim izni telefonun kendi ayarından da değişir → listeye dönünce ve uygulama öne gelince yeniden okunur.
@@ -726,12 +726,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     return () => { canli = false; };
   }, [izinOkunur]);
 
+  const pairedCount = usePairedCount(d.phone && !bolum && cihazEkrani && onPlanda && bolumler.includes("baglanti"));
+
   const kayitliAd = prof.full_name || [prof.first_name, prof.last_name].filter(Boolean).join(" ");
   const degerler: Partial<Record<AyarBolumu, string>> = {
     hesap: kayitliAd || session?.email || undefined,
     moduller: useModuleCount(),
     ekip: access.view?.clinic?.name,
-    baglanti: deviceStateText(t, cihazDurumu),
+    // «Telefonlar» satırı eşleşmiş cihazı sayar, kartın bağlantısını değil; sayı okunana dek boş kalır.
+    baglanti: !cihazEkrani ? deviceStateText(t, cihazDurumu)
+      : pairedCount === null ? undefined : pairedCount ? t("ayarlar.eslesmisCihazlar.satirSayi", { count: pairedCount }) : t("ayarlar.eslesmisCihazlar.satirYok"),
     bildirimler: izin === null ? undefined : izin === "verildi" ? t("ayarlar.deger.acik") : izin === "sorulmadi" ? t("bildirim.izin.dugme") : t("ayarlar.deger.kapali"),
     dil: i18n.language === "en" ? t("ayarlar.dil.secenekEn") : t("ayarlar.dil.secenekTr"),
     yedek: retention?.needsDecision ? t("ayarlar.saklama.kararBekliyor") : undefined,
@@ -779,9 +783,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           )}
         >
           <View style={s.form}>
-            {kutu("first_name", t("ayarlar.hesap.ad"))}
-            {kutu("last_name", t("ayarlar.hesap.soyad"))}
-            {kutu("title", t("ayarlar.hesap.unvan"), { placeholder: t("ayarlar.hesap.unvanOrnek") })}
+            {kutu("first_name", t("ayarlar.hesap.ad"), { placeholder: t("ayarlar.hesap.adOrnek") })}
+            {kutu("last_name", t("ayarlar.hesap.soyad"), { placeholder: t("ayarlar.hesap.soyadOrnek") })}
+            {/* Yalnız hekimde: araştırmacının «Akademik Ünvan»ı var, hayvan sahibinin ünvanı yok (göz R1-23, R2-27). */}
+            {isExpert ? kutu("title", t("ayarlar.hesap.unvan"), { placeholder: t("ayarlar.hesap.unvanOrnek") }) : null}
             {kutu("phone", t("ayarlar.hesap.telefon"), { placeholder: t("ayarlar.hesap.cepTelefonu"), keyboardType: "phone-pad" })}
             {isExpert ? kutu("clinic_name", t("ayarlar.hesap.klinik"), { placeholder: t("ayarlar.hesap.klinikAdi") }) : null}
             {isResearcher ? (
@@ -793,11 +798,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             ) : (
               // BG37: ev sahibinde de sorulur — ağrı sonucunda «Veteriner Kliniğini Ara» bu numarayı arar.
               kutu("clinic_phone", klinikTelefonuAdi, {
-                placeholder: isExpert ? t("ayarlar.hesap.klinikAcilTelefonOrnek") : t("ayarlar.hesap.veterinerTelefonuOrnek"), keyboardType: "phone-pad", wide: !isExpert,
+                placeholder: t("ayarlar.hesap.klinikAcilTelefonOrnek"), hint: isExpert ? undefined : t("ayarlar.hesap.veterinerTelefonuOrnek"), keyboardType: "phone-pad", wide: !isExpert,
               })
             )}
-            {kutu("city", t("ayarlar.hesap.sehirIl"))}
-            {kutu("district", t("ayarlar.hesap.ilce"))}
+            {kutu("city", t("ayarlar.hesap.sehirIl"), { placeholder: t("ayarlar.hesap.sehirOrnek") })}
+            {kutu("district", t("ayarlar.hesap.ilce"), { placeholder: t("ayarlar.hesap.ilceOrnek") })}
             {kutu("address", t("ayarlar.hesap.adres"), { placeholder: t("ayarlar.hesap.acikAdres"), wide: true })}
           </View>
           {session?.email ? <InfoLine text={t("ayarlar.hesap.epostaDegismez", { eposta: session.email })} /> : null}
@@ -811,7 +816,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         >
           <List>
             {bilgi(t("ayarlar.hesap.adSoyad"), kayitliAd)}
-            {prof.title ? bilgi(t("ayarlar.hesap.unvan"), prof.title) : null}
+            {isExpert && prof.title ? bilgi(t("ayarlar.hesap.unvan"), prof.title) : null}
             {bilgi(t("ayarlar.hesap.eposta"), session?.email)}
             {isExpert && prof.clinic_name ? bilgi(t("ayarlar.hesap.klinik"), prof.clinic_name) : null}
             {isResearcher && prof.institution ? bilgi(t("ayarlar.hesap.kurum"), prof.institution) : null}
@@ -1182,7 +1187,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             value={bolum as AyarBolumu} onChange={bolumSec} testID="ayar-bolum-listesi" />
         )}
         {bolum ? bolumKutusu(bolum) : (
-          <SettingsSections onSec={bolumSec} entries={bolumler.map((b) => ({ key: b, label: bolumEtiketi(b), value: degerler[b], icon: simge(b) }))} />
+          <SettingsSections onSec={bolumSec} entries={bolumler.map((b) => ({ key: b, label: b === "servis" ? t("ayarlar.bolum.servis") : bolumEtiketi(b), value: degerler[b], icon: simge(b) }))} />
         )}
         {d.phone ? cikisDugmesi : null}
       </Page>

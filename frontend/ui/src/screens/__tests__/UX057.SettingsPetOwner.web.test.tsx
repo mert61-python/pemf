@@ -192,7 +192,7 @@ it("derin bağlantı 'hayvanlarim' istenirse Ayarlar İLK SEÇİLEBİLİR bölü
 it("KARŞIT: veteriner Ayarlar'ında bağlantı bölümü ve 'Hayvanlarım' geçişi yok değişmedi — uzman sırası AYNEN", async () => {
   mockKip = { isExpert: true, isResearcher: false };
   await ekran();
-  expect(liste()).toEqual(["Hesap ve klinik", "Telefonlar", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
+  expect(liste()).toEqual(["Hesap ve klinik", "Telefonlar", "Yedek ve veri saklama", "Servis"]);
 });
 
 it("profil SEÇİLMEDEN (userMode null) bağlantı bölümü KALIR — eşleştirme profil seçiminden önce gerekebilir", async () => {

@@ -42,7 +42,7 @@ import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import type { SahneSayfasi } from "@/utils/imageStagePages";
 import { varsayilanSayfa } from "@/utils/imageStagePages";
 import {
-  basamakEtiketi,
+  basamakYuzdesi,
   birebirOrani,
   oncekiBasamak,
   sonrakiBasamak,
@@ -229,6 +229,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
     sinirlaRef.current = sinirla;
   });
 
+  const yuzde = basamakYuzdesi(zoom);
   /** Zoom'u sınırlar içinde değiştirir ve kaydırmayı yeni ölçeğe göre toparlar. */
   const zoomla = (yeni: number) => {
     const z = zoomSinirla(yeni, birebir, basamaklar);
@@ -452,7 +453,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
                   <Minus color={colors.text} size={control.icon} />
                 </IconButton>
                 <Text style={styles.zoomEtiket} testID={`${testID}-zoom-etiket`}>
-                  {basamakEtiketi(zoom, birebir)}
+                  {yuzde === null ? t("kabuk.gorsel.sigdir") : t("ai.ortak.yuzde", { deger: yuzde })}
                 </Text>
                 <IconButton
                   label={t("kabuk.gorsel.yakinlastir")}

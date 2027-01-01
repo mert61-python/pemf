@@ -10,7 +10,7 @@
  *   ve yeni grup sorulur (sunucu 10 dakikada 5 yanlışta kilitler).
  */
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, type TextStyle, View } from "react-native";
 import { Check, FileText, KeyRound, Printer, Usb } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -97,7 +97,7 @@ export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dos
   const usb = kod?.usbSuruculeri ?? [];
   return (
     <ScrollableModalCard visible={cizilir} onRequestClose={kapat} icon={<KeyRound />} testID="kurtarma-penceresi"
-      title={kip === "dogrula" ? t("bant.kurtarma.dogrulaBaslik") : t("bant.kurtarma.pencereBaslik")}
+      title={kip === "dogrula" ? t("bant.kurtarma.dogrulaBaslik") : t("bant.kurtarma.gosterBaslik")}
       footer={(
         <ModalActions>
           <Button label={t("bant.kurtarma.kapat")} variant="secondary" size="lg" onPress={kapat} />
@@ -111,7 +111,9 @@ export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dos
       )}>
       {kip === "goster" && kod?.kod ? (
         <>
-          <Text style={s.kod} selectable accessibilityLabel={t("bant.kurtarma.pencereBaslik")}>{kod.kod}</Text>
+          <Text style={s.kod} selectable accessibilityLabel={t("bant.kurtarma.pencereBaslik")} testID="kurtarma-kodu">
+            {halves(kod.kod).map((part) => <Text key={part} style={HALF}>{part}</Text>)}
+          </Text>
           <Text style={s.not}>{talimat}</Text>
           {dosyaYolu ? <Text style={s.not} selectable>{t("bant.kurtarma.dosyaYolu", { yol: dosyaYolu })}</Text> : null}
           <View style={s.satir}>
@@ -133,6 +135,16 @@ export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dos
       {ileti ? <Notice text={ileti} tone={kaydedildi ? "good" : "warn"} /> : null}
     </ScrollableModalCard>
   );
+}
+
+/** Kod tek yazıdır (tek seferde seçilir), satırı yalnız ortadan kırılır: dar pencerede 3 + 3 grup alt alta iner, son grup tek başına kalmaz
+ *  (kâğıda yazarken atlanıyordu, göz R1-22). Kod yalnız bilgisayar ekranında gösterilir → tarayıcı kuralı yeter. */
+const HALF = { whiteSpace: "nowrap" } as unknown as TextStyle;
+function halves(code: string): string[] {
+  const groups = code.split("-");
+  if (groups.length < 2) return [code];
+  const half = Math.ceil(groups.length / 2);
+  return [`${groups.slice(0, half).join("-")}-`, groups.slice(half).join("-")];
 }
 
 const createStyles = (d: Design) =>

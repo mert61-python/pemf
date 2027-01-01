@@ -508,6 +508,7 @@
       "kendiSahipsiz": "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI",
       "kendiSahipsizSahip": "AI analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)",
       "klinik": "Kliniğin TÜM AI analiz geçmişi",
+      "klinikArastirma": "Bu cihazdaki TÜM AI analiz geçmişi",
       "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)",
       "uzaktanDiger": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka araştırmacıların kayıtları yalnız cihazın kendi ekranından silinebilir)"
     },

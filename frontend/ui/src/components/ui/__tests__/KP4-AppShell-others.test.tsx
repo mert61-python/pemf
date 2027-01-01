@@ -199,7 +199,7 @@ it("KRİTİK: içerik genişliği ölçülür, iki yan iç boşluk düşülerek 
   expect(u.getByTestId("icerik-genisligi").props.children).toBe("0"); // negatif genişlik olmaz
 });
 
-it("KRİTİK: Ev Sahibi tek-kullanıcı operatör penceresindeki 'E-posta hesapları' hesap menüsünü açar", async () => {
+it("KRİTİK: tek kullanıcılı kurulumda hekim penceresindeki 'E-posta hesapları' hesap menüsünü açar; Ev Sahibi'nde o satır yok, yol menünün kendi satırı", async () => {
   mockKip = "pet_owner";
   mockOperator = { operators: [], active: null, multiUser: false, lock: jest.fn(), kimlikDbOkunamiyor: false,
     refresh: jest.fn(async () => undefined), operatorEmail: "" };
@@ -207,11 +207,20 @@ it("KRİTİK: Ev Sahibi tek-kullanıcı operatör penceresindeki 'E-posta hesapl
   expect(u.queryByTestId("hesap-menusu-aciklama")).toBeNull();
   // SHP-13 a (22-12): tek kullanıcılı kurulumda hekim çipi başlıkta değil, profil menüsünde.
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.profil.degistirEtiketi"))); });
-  await act(async () => { fireEvent.press(u.getByLabelText(T("hesap.terim.kisi.sec"))); });
-  // profil menüsünün kendi "E-posta hesapları" satırı da açık (testID profil-menu-hesaplar) → operatör penceresindeki bağlantı seçilir
-  const pencereBaglantisi = u.getAllByLabelText(T("kabuk.profil.epostaHesaplari")).find((e) => e.props.testID !== "profil-menu-hesaplar");
-  await act(async () => { fireEvent.press(pencereBaglantisi!); });
+  // Göz R1-31: ev sahibinde ikinci satır aynı e-postayı yineliyordu.
+  expect(u.queryByTestId("operator-cipi")).toBeNull();
+  await act(async () => { fireEvent.press(u.getByTestId("profil-menu-hesaplar")); });
   expect(u.getByTestId("hesap-menusu-aciklama")).toBeTruthy();
+  u.unmount();
+
+  mockKip = "veterinarian";
+  const { u: v } = await kur();
+  await act(async () => { fireEvent.press(v.getByLabelText(T("kabuk.profil.degistirEtiketi"))); });
+  await act(async () => { fireEvent.press(v.getByTestId("operator-cipi")); });
+  // profil menüsünün kendi "E-posta hesapları" satırı da açık (testID profil-menu-hesaplar) → operatör penceresindeki bağlantı seçilir
+  const pencereBaglantisi = v.getAllByLabelText(T("kabuk.profil.epostaHesaplari")).find((e) => e.props.testID !== "profil-menu-hesaplar");
+  await act(async () => { fireEvent.press(pencereBaglantisi!); });
+  expect(v.getByTestId("hesap-menusu-aciklama")).toBeTruthy();
 });
 
 // INC-A-24 (Bİ-3c 22-12, jest işlev kapsamı %99,96): SHP-13 a'dan sonra hekim çipi başlıkta YALNIZ aktif operatör / çok kullanıcılı / kimlik DB

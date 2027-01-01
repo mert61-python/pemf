@@ -10,7 +10,7 @@ import { useBoardFirmwareText } from "@/components/domain/SystemInfoPanel";
 import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
-import { FIRMA } from "@/config/company";
+import { copyrightYear, FIRMA } from "@/config/company";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { appVersion } from "@/services/updates";
@@ -44,7 +44,7 @@ export function AboutPanel({ device }: { device: boolean }) {
           <Text style={s.line}>{FIRMA.eposta}</Text>
           <Text style={s.line}>{labelled(t("ayarlar.hakkinda.mersis"), FIRMA.mersis)}</Text>
           <Text style={s.line}>{labelled(t("ayarlar.hakkinda.vkn"), FIRMA.vkn)}</Text>
-          <Text style={s.line}>© {FIRMA.yil} {FIRMA.kisaUnvan}</Text>
+          <Text style={s.line}>© {copyrightYear()} {FIRMA.kisaUnvan}</Text>
         </View>
       </Panel>
       {device ? <DeviceIdentity /> : null}

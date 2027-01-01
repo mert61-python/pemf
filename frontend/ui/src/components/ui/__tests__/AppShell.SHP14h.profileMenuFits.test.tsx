@@ -78,6 +78,8 @@ describe("SHP-14 h — profil menüsü ekran dışına taşmaz", () => {
   it("menüdeki hesap satırı uzun e-postayı KESMEZ, alt satıra indirir (başlıktaki çip tek satır kalır: TE-14 g)", () => {
     const u = ciz();
     fireEvent.press(u.getByLabelText("Profil değiştir"));
-    expect(within(u.getByTestId("operator-cipi")).getByText("aygun.ornek@klinik-ornek.com").props.numberOfLines).toBeUndefined();
+    // Göz R1-31: e-posta yalnız «E-posta hesapları» satırında; hekim satırı açtığı pencerenin adını söyler.
+    expect(within(u.getByTestId("profil-menu-hesaplar")).getByText(/aygun\.ornek@klinik-ornek\.com/).props.numberOfLines).toBeUndefined();
+    expect(within(u.getByTestId("operator-cipi")).getByText("Hekim Değiştir (bu cihaz)").props.numberOfLines).toBeUndefined();
   });
 });

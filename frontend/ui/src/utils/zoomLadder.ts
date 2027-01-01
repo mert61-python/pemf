@@ -83,16 +83,13 @@ export function oncekiBasamak(basamaklar: number[], simdiki: number): number {
 }
 
 /**
- * "%100" / "%200" / "1:1" etiketi.
+ * Ekrana sığan basamakta `null` (çağıran «Sığdır» yazar), ötekilerde ekrana sığan boyun yüzdesi.
  *
- * @param birebir `birebirOrani()` sonucu (yoksa `null`).
- *
- * ⚠️ "1:1" ETİKETİ ÖNEMLİ: "%500" kullanıcıya hiçbir şey söylemez; "1:1" ise "daha fazlası yok,
- * gerçek piksellere bakıyorsun" der — zoom'un neden orada durduğunu açıklar.
+ * Göz R2-33: "%100" ile ondan BÜYÜK duran "1:1" yan yana, hangisinin gerçek boyut olduğunu belirsiz bırakıyordu. Büyütmenin bittiğini
+ * soluk "+" düğmesi söyler.
  */
-export function basamakEtiketi(deger: number, birebir: number | null): string {
-  if (birebir !== null && Math.abs(deger - birebir) < BASAMAK_TOLERANSI) return "1:1";
-  return `%${Math.round(deger * 100)}`;
+export function basamakYuzdesi(deger: number): number | null {
+  return Math.abs(deger - 1) < BASAMAK_TOLERANSI ? null : Math.round(deger * 100);
 }
 
 /**

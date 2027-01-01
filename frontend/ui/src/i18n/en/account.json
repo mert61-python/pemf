@@ -42,7 +42,9 @@
     "hesap": "Account",
     "kaydediliyor": "Saving…",
     "kaydol": "Register",
-    "kayitAciklama": "You will be registered as {{email}}. If you share this device with other {{cogulIle}}, register: patient, session and AI records are saved under your name, the \"My …\" filters show you, and switching between {{cogul}} uses a PIN (offline). Once registered, the device switches to multi-user mode: actions that write records require a selected {{tekil}}, lists show no records until a {{tekil}} is selected, and the selection clears after {{dakika}} min of inactivity (not while a session is running).",
+    "kayitAciklama": "You will be registered as {{email}}. If you share this device with other {{cogulIle}}, register: {{kayit}}, session and AI records are saved under your name, the \"My …\" filters show you, and switching between {{cogul}} uses a PIN (offline). Once registered, the device switches to multi-user mode: actions that write records require a selected {{tekil}}, lists show no records until a {{tekil}} is selected, and the selection clears after {{dakika}} min of inactivity (not while a session is running).",
+    "kayitSonucAd": "New records are saved under {{email}}.",
+    "kayitSonucListe": "After you register, lists look empty and no record can be saved until a {{tekil}} is selected.",
     "kayitYapilamadi": "Registration failed. The PIN must be 6 digits.",
     "kayitliKisi": "Registered {{tekil}}",
     "kayitliYok": "No {{tekil}} is registered on this device.",
@@ -131,6 +133,7 @@
       "baslik": "Researcher",
       "cogul": "researchers",
       "cogulIle": "researchers",
+      "kayit": "sample",
       "sec": "Select researcher",
       "secin": "Select a researcher",
       "tekil": "researcher"
@@ -139,6 +142,7 @@
       "baslik": "Veterinarian",
       "cogul": "veterinarians",
       "cogulIle": "veterinarians",
+      "kayit": "patient",
       "sec": "Select veterinarian",
       "secin": "Select a veterinarian",
       "tekil": "veterinarian"
@@ -147,6 +151,7 @@
       "baslik": "Person",
       "cogul": "people",
       "cogulIle": "people",
+      "kayit": "animal",
       "sec": "Select person",
       "secin": "Select a person",
       "tekil": "person"

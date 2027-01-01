@@ -175,8 +175,9 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
         <View style={s.rowText}>
           <Text style={s.rowName}>{h.name}</Text>
           {tur ? <Text style={s.quiet}>{tur}</Text> : null}
+          {sahip && d.phone ? <Text style={s.quiet}>{sahip}</Text> : null}
         </View>
-        {sahip ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
+        {sahip && !d.phone ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
         {selected ? <Check color={colors.accent} size={d.control.icon} /> : null}
       </Pressable>
     );
@@ -363,8 +364,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
 
   const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
   const ayrinti = d.phone ? speciesLabel(t, selectedPatient.species) : animalDetails(t, selectedPatient);
-  // Büyük yazıda sahip adın altına iner; yanında durursa ikisi de ortadan bölünür.
-  const owner = sahip ? <Text style={[s.quiet, !large && s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null;
+  // Telefonda ve büyük yazıda sahip / grup adın altına iner; yanında durursa ikisi de ortadan bölünür (göz R2-30).
+  const below = large || d.phone;
+  const owner = sahip ? <Text style={[s.quiet, !below && s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null;
   // ── Seçili hasta var → üstte tek satır + içerik ─────────────────────────────
   return (
     <>
@@ -375,9 +377,9 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
           <Text style={[s.quiet, s.fill]}>
             <Text style={s.selectedName}>{selectedPatient.name}</Text>
             {ayrinti ? ` · ${ayrinti}` : null}
-            {large && owner ? <>{"\n"}{owner}</> : null}
+            {below && owner ? <>{"\n"}{owner}</> : null}
           </Text>
-          {large ? null : owner}
+          {below ? null : owner}
           {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
         </Pressable>
         {pickerInContent ? null : secici}

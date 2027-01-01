@@ -18,6 +18,7 @@
     "dosyaYolu": "Kodun bu bilgisayardaki dosyası: {{yol}}",
     "ekranUyarisi": "Kodu görmek ve kaydetmek için cihazın kendi ekranını kullanın.",
     "eslesmedi": "Kod eşleşmedi — kaydettiğiniz kodu kontrol edin.",
+    "gosterBaslik": "Yedek anahtarınız (kurtarma kodu)",
     "kapat": "Kapat",
     "kaydedildi": "Kaydedildi: {{yol}}",
     "kaydedilemedi": "Kaydedilemedi — yeniden deneyin.",
