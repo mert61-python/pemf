@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, KeyboardAvoidingView, LayoutRectangle, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Image, LayoutRectangle, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, RefreshCw, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -27,7 +27,9 @@ import { ShellBand } from "@/components/ui/ShellBand";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
 import { useNavLabelFit } from "@/hooks/useNavLabelFit";
 import { bottomMenuSpace, contentEndSpace, STOP_BAR_CONTENT_GAP, STOP_BAR_GAP, STOP_BAR_MENU_MARGIN } from "@/components/ui/stopBarPlacement";
-import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
+import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { RouteKey } from "@/types/domain";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAuth } from "@/context/AuthContext";
@@ -261,10 +263,11 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // Y832: çubuk çiziliyken ekranın ortadaki şeridi gerekmez. Yalnız bilgisayar: tablet uygulamasının düzeni değişmez.
   const [menuStopDrawn, setMenuStopDrawn] = useState(false);
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
-  const klavye = useKeyboard();
+  // Yan çevrik telefonda ve tablette de (ray / kenar çubuğu): pay orada 0 kalıyor, düğme yazarken klavyenin altında duruyordu (GE-5).
+  const typing = useKeyboardLift();
   // Kaydırma alanının altını örten bant: telefonda alt menü (kısa ekranda alçak), klavye açıkken klavye; masaüstünde yok. Kayan ACİL
   // DURDUR'un ofseti (`bottomOffset` + güvenli alan) ve UX-098 görünürlük ölçümü (`altOrtuRef`) AYNI kaynağı kullanır.
-  const altOrtu = desktop ? 0 : klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
+  const altOrtu = typing.open ? typing.lift : desktop ? 0 : bottomMenuSpace(responsive.isShort);
   // INC-G1-3: ölçü payı alt GÜVENLİ ALANI da sayar (APK kenardan kenara: kök alt dolgu almaz, kaydırma alanı pencerenin altına dek uzanır;
   // alt menü ve kayan çubuk `insets.bottom`ı ekler, 3 tuşlu gezinmede ≈ 48 px) — eksikken menünün / sistem çubuğunun ARKASINDAKİ şerit
   // "görünür" sayılıyor, düğme örtülüyken kayan ACİL DURDUR gizleniyordu. Rayda / tablette sistem gezinme çubuğu da aynı pay.
@@ -419,7 +422,10 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     return () => setShellStopSpace(0);
   }, [windowStopSpace]);
   // DA-51: yan çevrilmiş telefonda çubuk seans kartının "GEÇEN" süresini örtüyordu → çubuk çizilirken içerik alanı onun üstünde biter (yeri aynı).
-  const landscapeStopSpace = rail && responsive.isShort && floatingBarHeight > 0 ? insets.bottom + STOP_BAR_GAP + floatingBarHeight + STOP_BAR_CONTENT_GAP : 0;
+  // Yazarken ayrılmaz: klavyenin üstünde kalan şerit zaten alçak, düğme sağda yüzer.
+  const landscapeStopSpace = rail && responsive.isShort && !typing.open && floatingBarHeight > 0 ? insets.bottom + STOP_BAR_GAP + floatingBarHeight + STOP_BAR_CONTENT_GAP : 0;
+  // Sayfada yazılan kutu çerçevesiyle klavyenin (ve yüzen ACİL DURDUR'un) üstünde kalır; yan çevrik telefonda düğme sağdadır, yer istemez.
+  const { events: fieldEvents } = useFocusedFieldScroll(true, !desktop && floatingBarHeight > 0 ? floatingBarHeight + STOP_BAR_GAP : 0, kaydirmaRef);
   // GK6 YENİ-A10: web'de açılan HER pencere (soru, uyarı, menü, kart) ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez. Telefon
   // uygulamasında pencere kendi çubuğunu çizer (`ModalEmergencyStop`).
   const coveredByWindow = useTopWindow() !== null && Platform.OS === "web";
@@ -555,14 +561,11 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         </View>
       ) : null}
 
-      {/* [S4] KAV `main`in YERİNE geçer (root'un doğrudan çocuğu) → frame alt kenarı pencere
-          altıdır; keyboardVerticalOffset yalnız tanıtımın üst bandı kadardır (DA-37 — bant kabuğu aşağı iter). [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
+      {/* [S4] Alt kenarı pencerenin altıdır (root'un doğrudan çocuğu). [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
           web'de fare sürüklemesi (metin seçimi) sekme değiştiriyordu. */}
-      <KeyboardAvoidingView
+      <KeyboardRoom
         style={s.main}
-        behavior={KAV_BEHAVIOR_PENCERE}
-        keyboardVerticalOffset={tanitimBandi}
-        enabled={responsive.isNative}
+        testID="kabuk-alan"
         {...(!desktop && responsive.isNative ? panResponder.panHandlers : {})}
       >
         {/* Tek satır: ekranın adı + sağ blok. SHP-13 a / SHP-20: ad kesilmez (yer kalmazsa ikinci satıra iner). TE-14 (g): sağ blok telefonda
@@ -692,6 +695,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           ref={kaydirmaRef}
           // UX-098: kaydırma / içerik boyu / kabuk boyutu değişince "ekranın kendi ACİL DURDUR'u görünür mü" yeniden ölçülür.
           onScroll={gorunurAlanDegisti}
+          onFocus={fieldEvents.onFocus}
           scrollEventThrottle={SCROLL_THROTTLE_MS}
           // INC-G1-4: Android yerelde kısılan SON kaydırma olayı sonradan gönderilmez → savrulma / sürükleme bitişinde de yeniden ölç.
           onMomentumScrollEnd={gorunurAlanDegisti}
@@ -705,6 +709,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           onLayout={(e) => {
             setIcerikGenislik(Math.max(0, Math.round(e.nativeEvent.layout.width) - 2 * s.content.paddingHorizontal));
             gorunurAlanDegisti();
+            fieldEvents.onLayout?.(e);
           }}
         >
           <ShellLayoutProvider value={icerikGenislik}>
@@ -712,7 +717,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           </ShellLayoutProvider>
         </ScrollView>
         </PinnedStopProvider>
-      </KeyboardAvoidingView>
+      </KeyboardRoom>
 
       {/* HASTA GÜVENLİĞİ: donanım çalışırken HER rotada erişilebilir durdurma. Alt navigasyonun
           üstünde konumlanır (mobil); masaüstünde alt bar yok. */}
@@ -735,7 +740,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
 
       {/* [S4] Klavye açıkken alt bar UNMOUNT edilir: edge-to-edge'de zaten klavyenin altında
           kalıyordu, eski Android'de ise klavyenin üstüne binip 64 px çalıyordu. */}
-      {!desktop && !(klavye.acik && responsive.isNative) ? (
+      {!desktop && !(typing.open && responsive.isNative) ? (
         <View
           testID="kabuk-alt-menu"
           ref={navFit.bar}

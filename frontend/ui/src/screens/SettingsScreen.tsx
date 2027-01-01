@@ -420,6 +420,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     };
     pIlk.current = kayitli;
     setPForm(kayitli);
+    setSaveFailure("");
     setEditP(true);
   };
   // GEÇ GELEN VERİ: form açıkken profil sonradan gelir / tazelenirse dokunulmamış alanlar yeni değeri alır, yazılanlar korunur.
@@ -431,10 +432,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     pIlk.current = yeni;
     setPForm((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === once[k] ? yeni[k] : v])) as typeof f);
   }, [gelenProfil, editP]);
+  /** Kaydedilememenin nedeni formda yazar (Y05): hata balonu ekranda kalıyor, sonra açılan «Şifreyi değiştir» penceresinin kutularını örtüyordu. */
+  const [saveFailure, setSaveFailure] = useState("");
   const saveProfile = async () => {
-    const show = startJob("profile-save", showToast); // GK6 YENİ-8
+    setSaveFailure("");
     if (!pForm.first_name.trim() || !pForm.last_name.trim()) {
-      show(t("ayarlar.hesap.adSoyadBos"), "error");
+      setSaveFailure(t("ayarlar.hesap.adSoyadBos"));
       return;
     }
     const duz = { ...pForm, first_name: pForm.first_name.trim(), last_name: pForm.last_name.trim() };
@@ -448,7 +451,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     const r = await updateProfile(meta);
     setSavingP(false);
     if (r.ok) { showToast(t("ayarlar.hesap.guncellendi"), "success"); setEditP(false); }
-    else show(r.error || t("ayarlar.hesap.guncellenemedi"), "error");
+    else setSaveFailure(r.error || t("ayarlar.hesap.guncellenemedi"));
   };
 
   useEffect(() => {
@@ -749,7 +752,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const bilgi = (label: string, value?: string) => <ValueRow key={label} label={label} value={<Text selectable style={s.value}>{value || "—"}</Text>} />;
   const kutu = (alan: keyof typeof pForm, label: string, { wide, ...ek }: Partial<TextFieldProps> & { wide?: boolean } = {}) => (
     <View style={[s.field, wide && s.wideField]}>
-      <TextField label={label} value={pForm[alan]} onChangeText={(v) => setPForm({ ...pForm, [alan]: v })} {...ek} />
+      <TextField label={label} value={pForm[alan]} onChangeText={(v) => { setPForm({ ...pForm, [alan]: v }); setSaveFailure(""); }} {...ek} />
     </View>
   );
 
@@ -809,6 +812,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {kutu("address", t("ayarlar.hesap.adres"), { placeholder: t("ayarlar.hesap.acikAdres"), wide: true })}
           </View>
           {session?.email ? <InfoLine text={t("ayarlar.hesap.epostaDegismez", { eposta: session.email })} /> : null}
+          {saveFailure ? <Notice tone="danger" text={saveFailure} live="assertive" testID="hesap-kaydet-hata" /> : null}
         </Panel>
       ) : (
         <Panel

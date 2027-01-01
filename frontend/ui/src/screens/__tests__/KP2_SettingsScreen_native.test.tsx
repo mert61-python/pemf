@@ -55,12 +55,11 @@ jest.mock("react-native-zeroconf", () => ({
 import React from "react";
 import { Alert, Platform, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { acikFormVarMi } from "@/tutorial/openForm";
 import { SettingsScreen } from "@/screens/SettingsScreen";
-import { setToastHandler } from "@/services/toastBridge";
 import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";
 
@@ -536,8 +535,12 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.soyad")), "   ");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     expect(mockUpdateUser).not.toHaveBeenCalled();
-    expect(toastlar()).toEqual([[t("ayarlar.hesap.adSoyadBos"), "error"]]);
+    expect(within(u.getByTestId("hesap-kaydet-hata")).getByText(t("ayarlar.hesap.adSoyadBos"))).toBeTruthy();
     expect(u.getByLabelText(t("ayarlar.hesap.soyad")).props.value).toBe("   ");
+    // Y05: neden formda yazar, balon çıkmaz (sonra açılan şifre penceresinin kutularını örtüyordu); kutu değişince silinir.
+    expect(toastlar()).toEqual([]);
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.soyad")), "Kaya");
+    expect(u.queryAllByTestId("hesap-kaydet-hata")).toHaveLength(0);
   });
 
   test("Supabase ağ hatası → eşlenmiş 'sunucuya ulaşılamadı' metni (error); eksik profil alanları forma boş gelir, yazılmaz; form AÇIK", async () => {
@@ -548,7 +551,8 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("");
     fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.sehirIl")), "İzmir");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
-    await waitFor(() => expect(toastlar()).toEqual([[t("giris.hata.sunucuyaUlasilamadi"), "error"]]));
+    await waitFor(() => expect(within(u.getByTestId("hesap-kaydet-hata")).getByText(t("giris.hata.sunucuyaUlasilamadi"))).toBeTruthy());
+    expect(toastlar()).toEqual([]);
     expect(mockUpdateUser.mock.calls[0][0].data).toEqual({ city: "İzmir" });
     expect(u.getByLabelText(t("ayarlar.hesap.ad")).props.value).toBe("Ali");
   });
@@ -560,19 +564,16 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.sehirIl")), "Bursa");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
-    expect(toastlar()).toEqual([[t("ayarlar.hesap.guncellenemedi"), "error"]]);
+    expect(within(u.getByTestId("hesap-kaydet-hata")).getByText(t("ayarlar.hesap.guncellenemedi"))).toBeTruthy();
     expect(u.getByLabelText(t("ayarlar.hesap.ad"))).toBeTruthy();
-    // GK6 YENİ-8: ikinci "Kaydet" yalnız kendi eski hatasını kapatır, başarı iletisi görünür.
-    const closed: string[] = [];
-    setToastHandler(null, (m) => { closed.push(m); });
+    // İkinci "Kaydet" eski nedeni siler; başarı iletisi bastırılmaz (hata balonu hiç çıkmadı).
     sahte.mockResolvedValue({ ok: true } as never);
     const sonra = Date.now() + 1000; // düğme aynı eylemi 400 ms içinde ikinci kez çalıştırmaz
     const saat = jest.spyOn(Date, "now").mockImplementation(() => sonra);
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     saat.mockRestore();
-    setToastHandler(null);
-    expect(closed).toEqual([t("ayarlar.hesap.guncellenemedi")]);
-    expect(toastlar().at(-1)).toEqual([t("ayarlar.hesap.guncellendi"), "success"]);
+    expect(u.queryAllByTestId("hesap-kaydet-hata")).toHaveLength(0);
+    expect(toastlar()).toEqual([[t("ayarlar.hesap.guncellendi"), "success"]]);
     sahte.mockRestore();
   });
 
