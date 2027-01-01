@@ -41,7 +41,7 @@ const temel = {
 describe("yoğunluk çipi — reçete / ölçüm ayrımı", () => {
   it("KRİTİK: ölçüm varsa SENSÖR değeri ve '(ölçülen)' etiketi gösterilir", () => {
     const u = render(<SessionProgressCard {...temel} measuredIntensityMt={7.253} />);
-    expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeTruthy();
+    expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).toBeTruthy();
     expect(u.queryByText("7,25 mT")).toBeTruthy();
     // Reçete sayısı çipte GÖRÜNMEMELİ — iki sayı yan yana operatörü yanıltır.
     expect(u.queryByText(/^1[.,]5 mT$/)).toBeNull(); // INC-D-2: reçete hiçbir ondalık biçimde görünmez
@@ -49,15 +49,15 @@ describe("yoğunluk çipi — reçete / ölçüm ayrımı", () => {
 
   it("KRİTİK: ölçüm YOKSA reçeteye düşülür ve etiket '(kayıt)' KALIR", () => {
     const u = render(<SessionProgressCard {...temel} measuredIntensityMt={null} />);
-    expect(u.queryByText("YOĞUNLUK (kayıt)")).toBeTruthy();
+    expect(u.queryByText("ALAN ŞİDDETİ (kayıt)")).toBeTruthy();
     expect(u.queryByText("1,5 mT")).toBeTruthy(); // INC-D-2 (Y306): reçete de dile göre ondalık (eskiden "1.5 mT")
-    expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeNull();
+    expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).toBeNull();
   });
 
   it("KRİTİK: prop hiç verilmezse de '(kayıt)' — eski çağrı yerleri sessizce 'ölçüldü' demez", () => {
     const u = render(<SessionProgressCard {...temel} />);
-    expect(u.queryByText("YOĞUNLUK (kayıt)")).toBeTruthy();
-    expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeNull();
+    expect(u.queryByText("ALAN ŞİDDETİ (kayıt)")).toBeTruthy();
+    expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).toBeNull();
   });
 
   it("KARŞIT-KANIT: ölçülen 0 mT ise bu GERÇEK bir ölçümdür ve öyle gösterilir", () => {
@@ -65,7 +65,7 @@ describe("yoğunluk çipi — reçete / ölçüm ayrımı", () => {
     // 0 mT ölçüldüyse (bobin kapalı) bunu "ölçüm yok" sayıp reçeteyi göstermek YALAN olur —
     // operatör alan olmadığını göremez ve reçeteye bakıp "veriliyor" sanır.
     const u = render(<SessionProgressCard {...temel} measuredIntensityMt={0} />);
-    expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeTruthy();
+    expect(u.queryByText("ALAN ŞİDDETİ (ölçülen)")).toBeTruthy();
     expect(u.queryByText("0,00 mT")).toBeTruthy();
     expect(u.queryByText(/^1[.,]5 mT$/)).toBeNull(); // INC-D-2: reçete hiçbir ondalık biçimde görünmez
   });
@@ -83,7 +83,7 @@ test("KRITIK: ANLIK ile SEANS TEPESI AYRI rozetlerde gosterilir", () => {
   //
   // MUTASYON: `measuredPeakMt` rozetini sil → KIRMIZI.
   const u = render(<SessionProgressCard {...temel} measuredIntensityMt={1.84} measuredPeakMt={3.26} />);
-  expect(u.getByText("YOĞUNLUK (ölçülen)")).toBeTruthy();
+  expect(u.getByText("ALAN ŞİDDETİ (ölçülen)")).toBeTruthy();
   expect(u.getByText("1,84 mT")).toBeTruthy();
   expect(u.getByText("TEPE (seans)")).toBeTruthy();
   expect(u.getByText("3,26 mT")).toBeTruthy();

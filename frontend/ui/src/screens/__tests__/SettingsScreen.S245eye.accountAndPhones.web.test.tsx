@@ -33,6 +33,7 @@ import { AltSayfaKabugu, bilgisayarPenceresi, telefonPenceresi } from "./setting
 
 let s: Sahne;
 let paired: unknown[] | "error" = [];
+let retention: object | null = null;
 /** Doluysa liste cevabı bu söz çözülene dek gelmez. */
 let held: Promise<void> | null = null;
 const asked = jest.fn();
@@ -41,13 +42,14 @@ beforeEach(() => {
   mockMode = "pet_owner";
   paired = [];
   held = null;
+  retention = null;
   asked.mockClear();
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
   (global as unknown as { fetch: unknown }).fetch = jest.fn(async (url: string) => {
     const list = String(url).includes("/auth/eslesmis-cihazlar");
     if (list) { asked(); await held; }
     const ok = !(list && paired === "error");
-    const body = JSON.stringify(list && ok ? { cihazlar: paired } : {});
+    const body = JSON.stringify(list && ok ? { cihazlar: paired } : String(url).includes("/settings/retention") ? retention : {});
     return { ok, status: ok ? 200 : 500, headers: { get: () => "application/json" }, text: async () => body, json: async () => JSON.parse(body) };
   });
   s = new Sahne();
@@ -139,6 +141,23 @@ describe("hesap formu profile uyar", () => {
     expect(["Ad", "Soyad", "Şehir (İl)", "İlçe", "Veterinerinizin telefonu"].map(example)).toEqual(["Örn. Ayşe", "Örn. Yılmaz", "Örn. Eskişehir", "Örn. Tepebaşı", "Örn. 0222 123 45 67"]);
     expect(s.metin()).toContain("Ağrı çıkarsa «Veteriner Kliniğini Ara» düğmesi bu numarayı arar");
   });
+});
+
+it("KRİTİK (PC 20): «Yedek ve veri saklama» karar yokken de veri saklamayı anlatır; karar bekliyorsa kart gelir, bilinmiyorsa uydurulmaz", async () => {
+  mockMode = "veterinarian";
+  bilgisayarPenceresi();
+  const shown = () => ["veri-saklama-durum", "veri-saklama"].map((id) => document.querySelectorAll(`[data-testid="${id}"]`).length);
+  const seen: number[][] = [];
+  for (const r of [null, { days: 1825, acknowledged: true, pending: 0 }, { days: 1825, acknowledged: false, pending: 3, needsDecision: true }]) {
+    retention = r;
+    await s.sok();
+    s = new Sahne();
+    await open();
+    await s.testIdTikla("ayar-bolum-yedek");
+    seen.push(shown());
+    if (r && !("needsDecision" in r)) expect(s.metin()).toContain("Veri saklama: 1825 günü (5 yıl) dolan kayıt olunca onayınız burada istenir.");
+  }
+  expect(seen).toEqual([[0, 0], [1, 0], [0, 1]]);
 });
 
 it("bilgisayarda sekmenin adı «Servis»: dört sekme tek satıra sığsın; kimin kullandığı telefondaki satırda yazar", async () => {

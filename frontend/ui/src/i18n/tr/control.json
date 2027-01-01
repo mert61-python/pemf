@@ -215,7 +215,7 @@
     "uygulandiGovdeBobinBasina_other": "{{count}} bobin kendi satırındaki değerlerle güncellendi · {{duration}} dk",
     "uygulandiGovde_one": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
     "uygulandiGovde_other": "{{count}} bobin güncellendi: {{freq}} Hz · Duty %{{duty}} · {{phase}}° · {{duration}} dk",
-    "yogunlukKayit": "Yoğunluk (mT, yalnız kayıt)"
+    "yogunlukKayit": "Alan şiddeti (mT, yalnız kayıt)"
   },
   "emDoz": {
     "alanSatiri": "Alan: {{alan}}",
@@ -411,7 +411,7 @@
     "faz": "Faz",
     "frekans": "Frekans",
     "sure": "Süre",
-    "yogunluk": "Yoğunluk"
+    "yogunluk": "Alan şiddeti"
   },
   "surus": {
     "aciklama": "Çift yönlü (Bipolar): alan iki yönde sırayla değişir · Tek yönlü (Unipolar): alan hep aynı yönde kalır",
@@ -459,13 +459,13 @@
   "yogunluk": {
     "duty": "Duty (AI planı, bobin 1)",
     "dutyBuyuk": "DUTY (AI planı, bobin 1)",
-    "kayit": "Yoğunluk (kayıt)",
-    "kayitBuyuk": "YOĞUNLUK (kayıt)",
+    "kayit": "Alan şiddeti (kayıt)",
+    "kayitBuyuk": "ALAN ŞİDDETİ (kayıt)",
     "odak": "ODAK dozu (hedef)",
     "odakBuyuk": "ODAK DOZU (hedef)",
     "odakDeger_one": "{{doz}} mT · {{count}} bobin",
     "odakDeger_other": "{{doz}} mT · {{count}} bobin",
-    "olculen": "Yoğunluk (ölçülen)",
-    "olculenBuyuk": "YOĞUNLUK (ölçülen)"
+    "olculen": "Alan şiddeti (ölçülen)",
+    "olculenBuyuk": "ALAN ŞİDDETİ (ölçülen)"
   }
 }

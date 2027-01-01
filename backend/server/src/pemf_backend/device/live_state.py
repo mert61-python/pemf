@@ -749,6 +749,7 @@ def cihaz_meta(tur: str, olay: str | None = None) -> dict:
 # ── 2.4.5 #58 / #22 — ÇÖZÜLEN UYARI: neden ortadan kalkınca zil satırı `cozuldu` + `read` olur (Ana Ekran kırmızı kalmaz) ────────────
 #: «durma»: bobinler durmamış olabilir — kartın GERÇEK tüm-sıfır yanıtı ya da teyitli ACİL DURDUR çözer. «kilit»: kopma / kesinti / ACİL
 #: DURDUR uygulandı — ayrıca kilit AÇILMALI. Sınıf telefon türünden gelir; meta `cozum` verirse o geçerli. Listede olmayan tür ÇÖZÜLMEZ.
+#: «seans» ve «dosya» süren iştir, kanıtla değil iş bitince kapanır (`satirlari_kapat`).
 _COZUM_SINIFI = {"BLD-1": "durma", "BLD-3": "kilit", "ACIL-DURDUR": "kilit"}
 #: Çözüm bekleyen satırlar: bildirim kimliği → {"sinif", "durdu": bu satırdan SONRA durma kanıtı geldi mi}. `_live_state_lock` altında.
 _cozum_bekleyen: dict[int, dict] = {}
@@ -795,7 +796,11 @@ def uyarilari_coz(durdu: bool = False) -> bool:
     with _live_state_lock:
         for b in _cozum_bekleyen.values():
             b["durdu"] = b["durdu"] or durdu
-        cozulen = {k for k, b in _cozum_bekleyen.items() if b["durdu"] and (b["sinif"] == "durma" or not kilitli)}
+        cozulen = {
+            k
+            for k, b in _cozum_bekleyen.items()
+            if b["durdu"] and (b["sinif"] == "durma" or b["sinif"] == "kilit" and not kilitli)
+        }
         for k in cozulen:
             del _cozum_bekleyen[k]
         satirlar = _live_state["notifications"]
@@ -804,6 +809,30 @@ def uyarilari_coz(durdu: bool = False) -> bool:
             satirlar[i] = {**satirlar[i], "cozuldu": True, "read": True}
         for k in [k for k, (kimlik, _t0) in _son_bildirim.items() if kimlik in cozulen]:
             del _son_bildirim[k]  # aynı uyarı yeniden gelirse çözülmüş satırın sayacı değil YENİ satır
+    if degisen:
+        _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
+    return bool(degisen)
+
+
+def satirlari_kapat(sinif: str, uret, cozuldu: bool = False) -> bool:
+    """Süren bir işin satırını iş BİTİNCE kapatır (meta `cozum`): «seans» (Seans başladı · bitiş …) ve «dosya» (kilit dosyasının yazımı
+    sürüyor). `uret(dil, satir)` metni satırınkinin YERİNE geçer. İşin bittiğini çağıran bilir; durma kanıtı ve kilit bunları
+    kapatmaz (`uyarilari_coz`). Yalnız görünürlük; durdurmaya dokunmaz. @return değişti mi."""
+    if not any(b["sinif"] == sinif for b in list(_cozum_bekleyen.values())):
+        return False  # her durdurma yolu çağırır: bekleyen yokken kilit de yayın da yok
+    with _live_state_lock:
+        kapanan = {k for k, b in _cozum_bekleyen.items() if b["sinif"] == sinif}
+        for k in kapanan:
+            del _cozum_bekleyen[k]
+        satirlar = _live_state["notifications"]
+        degisen = [i for i, n in enumerate(satirlar) if n.get("id") in kapanan]
+        for i in degisen:
+            mesajlar = {dil: uret(dil, satirlar[i]) for dil in ceviri.DILLER}
+            satirlar[i] = {**satirlar[i], "message": mesajlar[ceviri.YEDEK_DIL], "mesajlar": mesajlar}
+            if cozuldu:
+                satirlar[i].update(cozuldu=True, read=True)
+        for k in [k for k, (kimlik, _t0) in _son_bildirim.items() if kimlik in kapanan]:
+            del _son_bildirim[k]  # iş yeniden başlarsa kapanmış satırın sayacı değil YENİ satır
     if degisen:
         _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
     return bool(degisen)

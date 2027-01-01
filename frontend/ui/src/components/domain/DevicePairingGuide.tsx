@@ -1,11 +1,12 @@
 // Author: mertaygn, cglrgrkn
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RefreshCw } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
@@ -20,7 +21,7 @@ import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
-import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_shell_inner_scroll_gate`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
@@ -71,6 +72,9 @@ export function DevicePairingGuide({
   const wsConnected = gercekWsConnected ?? gorunenBaglanti; // DA-37: tanıtımın örnek kartı "bağlı" sayılmaz
   const [kod, setKod] = useState("");
   const [baglaniyor, setBaglaniyor] = useState(false);
+  // Kodun neden kabul edilmediği kutunun altında yazar (B1). Bildirim balonu kutuyu ve «Bağlan»ı örtüyor, bağlandıktan sonra da ekranda kalıyordu:
+  // hata balonu dururken başarı iletisi gösterilmez.
+  const [failure, setFailure] = useState("");
   const [tani, setTani] = useState<AgTanisi | null>(null);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0);
   const closing = useClosingWindow(visible);
@@ -78,17 +82,17 @@ export function DevicePairingGuide({
   // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
   // klavyenin altındadır (sayfa klavyenin üstünde biter).
   const insets = useSafeAreaInsets();
-  const bottomSpace = durdurmaYeri + (useKeyboard().acik ? 0 : insets.bottom);
+  const bottomSpace = durdurmaYeri + (useKeyboardLift().open ? 0 : insets.bottom);
   // S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h, S23 Ultra / Android 16): klavye kod alanını ve "Cihaza Bağlan"ı ÖRTÜYORDU. Uygulama
   // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
-  // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
-  // gövde sona kaydırılır (alan + düğme görünür). Web'de KAV no-op.
+  // klavye kadar yukarı itilir (`KeyboardRoom`, bütün pencerelerle aynı) ve kod alanı odaklanınca / klavye açılınca gövde sona kaydırılır
+  // (alan + düğme görünür).
   const kaydirRef = useRef<Kaydirici>(null);
   const kodOdakta = useRef(false);
   const bekleyenKaydirma = useRef(false);
   const sonaKaydir = () => kaydirRef.current?.scrollToEnd({ animated: true });
   // SHP-5 (sahip 21-12, S23 Ultra / Android 16 oturmuş kare `7_klavye_oturmus.png`): S-242.2'nin kaydırması YARIM kalıyordu — "Cihaza Bağlan"
-  // klavyenin ALTINDA. KÖK: KeyboardAvoidingView alt dolgusunu klavye olayından SONRA (yükseklik ölçümü `await` + setState) uygular; bizim
+  // klavyenin ALTINDA. KÖK: alt dolgu klavye olayından SONRA (setState ile) gelir; bizim
   // `keyboardDidShow` dinleyicimiz aynı olayda eşzamanlı koşup DARALMAMIŞ alana göre kaydırıyordu, dolgu gelince görünür alan alttan kısalıp
   // düğme klavyenin altında kalıyordu. Artık klavye olayı yalnız kaydırmayı BEKLETİR; kaydırma kaydırıcının yerleşimi bitince (`onLayout` —
   // dolgu onu daraltır) yapılır; yerleşim değişmezse (dolgu gerekmedi) yedek zamanlayıcı. Düğme de kod alanının hemen altında.
@@ -117,7 +121,13 @@ export function DevicePairingGuide({
   const eslesmemis = neden === "eslesmemis";
   const changing = neden === "change";
   const [scanning, setScanning] = useState(false); // DA-58: karekod kamerası açık
-  useEffect(() => { if (!visible) setScanning(false); }, [visible]);
+  useEffect(() => { if (!visible) { setScanning(false); setFailure(""); } }, [visible]);
+  // Hata satırı alttadır: yazarken belirince o da klavyenin üstünde görünsün.
+  useEffect(() => {
+    if (!failure) return undefined;
+    const drawn = setTimeout(() => kaydirRef.current?.scrollToEnd({ animated: true }), 50);
+    return () => clearTimeout(drawn);
+  }, [failure]);
 
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
@@ -169,6 +179,7 @@ export function DevicePairingGuide({
       baglantiNesli.current += 1;
       hazirlikSaatiniSifirla();
       setTani(null);
+      if (!changing) setFailure("");
       return;
     }
     if (!bagliydi.current) return;
@@ -179,7 +190,7 @@ export function DevicePairingGuide({
       .then((t) => { if (!iptal) setTani(t); })
       .catch(() => { /* ilk tanıdaki gibi sessiz */ });
     return () => { iptal = true; };
-  }, [wsConnected, visible, neden]);
+  }, [wsConnected, visible, neden, changing]);
 
   // INC-E-16 (E-G4b-PUI-2): tanı "neden bağlanamıyor"un kanıtıdır — bağlantı SONRADAN kurulunca bayattır; eskiden kutu "Cihaz
   // hazırlanıyor…" / izolasyon demeye devam ediyor, giriş metniyle çelişiyordu. Her çizimde yeniden hesaplanır (GEÇ GELEN VERİ).
@@ -192,6 +203,7 @@ export function DevicePairingGuide({
     const girdi = raw.trim();
     if (!girdi) return;
     setBaglaniyor(true);
+    setFailure("");
     try {
       const sonuc = await cihazaBaglan(girdi);
       if (sonuc.durum === "ok") {
@@ -201,7 +213,7 @@ export function DevicePairingGuide({
         onClose();
       } else {
         // Y42: rehber çevrimdışıyken açılır → "önceki cihazda kaldı" yalnız bağlantı GERÇEKTEN varsa
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected, ...(changing && { changingDevice: true }) }), "error");
+        setFailure(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected, ...(changing && { changingDevice: true }) }));
       }
     } finally {
       setBaglaniyor(false);
@@ -211,7 +223,7 @@ export function DevicePairingGuide({
   return (
     <Modal visible={turn.visible} onDismiss={turn.onDismiss} transparent animationType="slide" onRequestClose={closing ? undefined : () => (scanning ? setScanning(false) : onClose())}>
       <TapGuardLayer closing={closing}>
-        <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
+        <KeyboardRoom style={s.backdrop} testID="eslesme-rehberi-klavye">
           <View style={[s.sheet, { paddingBottom: bottomSpace }]}>
             <View style={s.header}>
               <Text style={s.title} accessibilityRole="header">{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
@@ -281,7 +293,8 @@ export function DevicePairingGuide({
                   <TextField
                     label={t("ayarlar.eslestirmeRehberi.kodGirin")}
                     value={kod}
-                    onChangeText={(v) => setKod(v.toUpperCase())}
+                    onChangeText={(v) => { setKod(v.toUpperCase()); setFailure(""); }}
+                    invalid={!!failure}
                     placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
                     autoCapitalize="characters"
                     autoCorrect={false}
@@ -301,11 +314,12 @@ export function DevicePairingGuide({
                 </View>
                 <Button label={t("ayarlar.eslestirme.baglan")} onPress={() => void bagla()} loading={baglaniyor} disabled={!kod.trim()} />
               </View>
+              {failure ? <Notice tone="danger" text={failure} live="assertive" testID="eslesme-rehberi-hata" /> : null}
               <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.ayniWifiKodGerekmez")}</Text>
               {eslesmemis ? null : <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}</Text>}
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardRoom>
       </TapGuardLayer>
       {/* DA-35: bu pencere sürüşte KAPANMAZ — bağlantı sürüş sırasında koptuğunda cihaza dönüş yolu burasıdır; durdurması kendi içinde. */}
       <ModalToast />

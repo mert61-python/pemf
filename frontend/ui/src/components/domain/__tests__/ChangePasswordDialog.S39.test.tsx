@@ -60,13 +60,16 @@ it("KRİTİK (göz R2-28): yeni şifre eskisinin aynısıysa bu yazarken söylen
   expect(screen.queryByText(t("hesap.sifre.hata.ayniSifre"))).toBeNull();
   await type("current", "Eski1234");
   expect(screen.getByText(t("hesap.sifre.hata.ayniSifre"))).toBeTruthy();
+  await type("repeat", "Eski1234");
+  expect(screen.getByTestId("sifre-kaydet").props.accessibilityState.disabled).toBe(true); // PC 18: uyarı dururken düğme açık değil
   await type("next", "Eski12345");
   expect(screen.queryByText(t("hesap.sifre.hata.ayniSifre"))).toBeNull();
 });
 
 it("klavyenin 'Git' tuşuyla boş gönderilirse her kutunun altında ne yazılacağı söylenir, istek gitmez; yazınca hatalar silinir", async () => {
   await open();
-  await act(async () => { screen.getByTestId("sifre-repeat").props.onSubmitEditing(); });
+  const go = () => act(async () => { screen.getByTestId("sifre-repeat").props.onSubmitEditing(); });
+  await go();
   for (const k of ["hesap.sifre.hata.mevcutYaz", "giris.hata.sifreKurallari", "giris.hata.sifreTekrarYaz"]) expect(screen.getByText(t(k))).toBeTruthy();
   expect(mockChange).not.toHaveBeenCalled();
   await type("current", "x");
@@ -75,7 +78,6 @@ it("klavyenin 'Git' tuşuyla boş gönderilirse her kutunun altında ne yazılac
 
 it.each([
   ["kurala uymayan yeni şifre", ["Eski1234", "kisa", "kisa"], "giris.hata.sifreKurallari"],
-  ["eskisiyle aynı", ["Eski1234", "Eski1234", "Eski1234"], "hesap.sifre.hata.ayniSifre"],
   ["tekrar farklı", ["Eski1234", "Yeni1234", "Yeni12345"], "giris.hata.sifrelerEslesmiyor"],
 ] as const)("%s: istek gitmez, nedeni yazar", async (_ad, [a, b, c], key) => {
   await open();

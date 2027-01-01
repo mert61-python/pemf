@@ -64,7 +64,7 @@ it("seans kartı: katalog (tr + en) yok — ACİL DURDUR yedekten DOLU, ham anah
   bozuk(["tr", "en"]);
   kart.onEmergencyStop.mockClear();
   const u = render(<SessionProgressCard {...kart} />);
-  expect(u.getByText("ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR TÜM BOBİNLER")).toBeTruthy();
   expect(u.queryByText(/guvenlik\.acilDurdur\./)).toBeNull();
   fireEvent.press(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur"));
   expect(kart.onEmergencyStop).toHaveBeenCalledTimes(1);
@@ -93,7 +93,7 @@ it("mandal bandı katalog bozukken: GÖRÜNÜR, Sıfırla basılabilir ve AYNI u
   mockConfirm.mockReset().mockResolvedValue(true);
   const u = render(<EstopLatchBand />);
   expect(u.UNSAFE_getAllByProps({ accessibilityRole: "alert" }).length).toBeGreaterThan(0); // bant çizildi (accessible olmayan View)
-  fireEvent.press(u.UNSAFE_getByProps({ accessibilityRole: "button" }));
+  fireEvent.press(u.getByTestId("estop-mandal-kilidi-ac"));
   await waitFor(() => expect(mockPost).toHaveBeenCalled());
   expect(mockPost.mock.calls[0][0]).toBe(SIFIRLA_YOLU);
   expect(mockPost.mock.calls[0][1]).toEqual({ onay: true });

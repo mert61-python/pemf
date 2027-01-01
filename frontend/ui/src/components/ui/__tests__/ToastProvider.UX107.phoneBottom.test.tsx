@@ -119,10 +119,17 @@ describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin
 // kabuk ACİL DURDUR'u klavyenin ÜSTÜNE taşır ama tost sabit alt ofsette kalıp ≈ 300 px'lik klavyenin ARKASINDA çiziliyordu (eski üst konum
 // klavye açıkken de görünürdü — gerileme). Tost da klavyeyi sayar: klavye açıkken alt menü payının YERİNE klavye yüksekliği (kabukla aynı kural).
 describe("INC-A-2 — klavye açıkken alttaki tost klavyenin ve ACİL DURDUR'un ÜSTÜNDE", () => {
-  it("KRİTİK: klavye açık (300 px) → bottom = güvenli alan + klavye + ACİL DURDUR yeri + 2 boşluk", () => {
-    mockKlavye = { acik: true, yukseklik: 300 };
-    cubuk = Math.max(touch.min, rs(52));
-    expect(konum().bottom).toBe(20 + 300 + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+  // Android'in bildirdiği yükseklik gezinme çubuğunu saymaz, iPhone'unki alt güvenli alanı (20) sayar: ikisinde de tost klavyenin hemen üstünde (GE-5).
+  it.each([["android", 20 + 300], ["ios", 300]] as const)("KRİTİK (%s): klavye açık (300 px) → bottom = klavyenin üst kenarı + ACİL DURDUR yeri + 2 boşluk", (os, keyboardTop) => {
+    const real = Platform.OS;
+    (Platform as { OS: string }).OS = os;
+    try {
+      mockKlavye = { acik: true, yukseklik: 300 };
+      cubuk = Math.max(touch.min, rs(52));
+      expect(konum().bottom).toBe(keyboardTop + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+    } finally {
+      (Platform as { OS: string }).OS = real;
+    }
   });
 
   it("KARŞIT: rayda klavye açıkken de tost üstte (eski konum AYNEN)", () => {

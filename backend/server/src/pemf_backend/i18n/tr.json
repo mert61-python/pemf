@@ -752,6 +752,7 @@
     "alanDoygun": "⚠️ Kabin sensörünün (MLX, kartta kanal {{coil}}) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
     "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi",
     "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}}",
+    "alanKaydiBitti": "📄 Seans bitti · {{baslangic}} – {{bitis}}",
     "alanKaydiYazildi": "📄 Seans kaydı hazır (Seans CSV klasörü)",
     "analizHazir": {
       "bobrekCt": "Analiz hazır: Böbrek CT",
@@ -866,6 +867,7 @@
       "korunmayacak": "KORUNMAYACAK",
       "kuruluGelecek": "kurulu gelecek (dosya güncellenemedi)"
     },
+    "yazimBitti": "Kilit dosyası yazıldı.",
     "yazimSuruyor": "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor.",
     "yazimSuruyorSonuc": "Kilit dosyası henüz yazılmadı: disk geç yanıt veriyor, yazım sürüyor. Bitmeden program kapanırsa yeniden başlatmada kilit {{sonuc}}.",
     "yazimYazilamadi": "Kilit dosyası yazılamadı — yeniden başlatmada kilit {{sonuc}}; dosya iznini düzeltin."

@@ -27,6 +27,7 @@
     "koduGoster": "Show",
     "koduGosterEtiketi": "Show the recovery code on this screen",
     "onayEtiketi": "I confirm that I have saved the recovery code somewhere other than this computer",
+    "parolaliYedek": "A backup file you create in Settings with a password opens with that password, not with this code. Keep both.",
     "pdfKaydet": "Save as PDF",
     "pencereBaslik": "Recovery code",
     "sonraHatirlat": "Remind me later",

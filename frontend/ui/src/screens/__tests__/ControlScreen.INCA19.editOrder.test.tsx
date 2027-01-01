@@ -82,7 +82,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     ["frekans", "Frekans (Hz)", "33", "87"],
     ["duty", "Duty (%)", "34", "47"],
     ["süre", "Süre (dk)", "35", "27"],
-    ["yoğunluk", "Yoğunluk", "1,5", "1,25"],
+    ["yoğunluk", "Alan şiddeti", "1,5", "1,25"],
   ])("KRİTİK: %s elle yazılınca geç yanıt o alanı ve kaynak satırını yazmaz; öteki üç alan yeni hedefin değerini alır", async (_ad, etiket, yeni, onerilen) => {
     let coz!: (v: unknown) => void;
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (coz = r)) as never);

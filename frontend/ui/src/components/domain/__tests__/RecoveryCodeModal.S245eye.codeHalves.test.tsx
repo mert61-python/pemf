@@ -12,7 +12,10 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 import { StyleSheet, Text } from "react-native";
 import { RecoveryCodeModal } from "@/components/domain/RecoveryCodeModal";
 import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
+import { setActiveProfile } from "@/services/activeProfile";
 import tr from "@/i18n/tr/band.json";
+import settingsEn from "@/i18n/en/settings.json";
+import settingsTr from "@/i18n/tr/settings.json";
 
 const CODE = "ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2-34567";
 const open = async (kod: string) => {
@@ -29,6 +32,18 @@ it("KRİTİK: altı grup 3 + 3 iki parça, parçalar kendi içinde bölünmez; k
   // Baskıya kodun tamamı, tek parça gider.
   await act(async () => { fireEvent.press(screen.getByText(tr.kurtarma.yazdir)); });
   expect(kurtarmaKodunuYazdir).toHaveBeenCalledWith(CODE, tr.kurtarma.pencereBaslik, tr.kurtarma.talimat);
+});
+
+it.each([["veterinarian", 1], ["researcher", 1], ["pet_owner", 0]] as const)("KRİTİK (PC 8, %s): kod ile parolalı yedeğin iki ayrı sır olduğu yazar; o yedeği olmayan hayvan sahibinde yazmaz", async (profile, n) => {
+  const undo = setActiveProfile(profile);
+  try {
+    await open(CODE);
+    expect(screen.queryAllByText(tr.kurtarma.parolaliYedek)).toHaveLength(n);
+  } finally {
+    undo();
+  }
+  // Öteki yer de bunu söyler.
+  for (const [a, b] of [[settingsTr, /kurtarma kodu\) bu dosyayı açmaz/], [settingsEn, /recovery code\) does not open this file/]] as const) expect(a.veriTasima.parolaUyarisi).toMatch(b);
 });
 
 it("tiresiz kod olduğu gibi yazılır", async () => {

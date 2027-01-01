@@ -384,6 +384,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     : bulutKayitRozeti(cloudRegistry);
   // Uzak cihaza bağlanmak için girilen kod/kimlik.
   const [remoteInput, setRemoteInput] = useState("");
+  /** Kodun neden kabul edilmediği kutunun altında (B1): bildirim balonu sonraki başarıyı da bastırıyordu. */
+  const [remoteFailure, setRemoteFailure] = useState("");
   const [connecting, setConnecting] = useState(false);
   // SHP-7: bulunulan yer — cihazın kendi ekranı (web + backend bu makinede) · telefon (yerel uygulama) · tarayıcıdan uzaktan erişim.
   const telefon = Platform.OS !== "web";
@@ -418,6 +420,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     };
     pIlk.current = kayitli;
     setPForm(kayitli);
+    setSaveFailure("");
     setEditP(true);
   };
   // GEÇ GELEN VERİ: form açıkken profil sonradan gelir / tazelenirse dokunulmamış alanlar yeni değeri alır, yazılanlar korunur.
@@ -429,10 +432,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     pIlk.current = yeni;
     setPForm((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === once[k] ? yeni[k] : v])) as typeof f);
   }, [gelenProfil, editP]);
+  /** Kaydedilememenin nedeni formda yazar (Y05): hata balonu ekranda kalıyor, sonra açılan «Şifreyi değiştir» penceresinin kutularını örtüyordu. */
+  const [saveFailure, setSaveFailure] = useState("");
   const saveProfile = async () => {
-    const show = startJob("profile-save", showToast); // GK6 YENİ-8
+    setSaveFailure("");
     if (!pForm.first_name.trim() || !pForm.last_name.trim()) {
-      show(t("ayarlar.hesap.adSoyadBos"), "error");
+      setSaveFailure(t("ayarlar.hesap.adSoyadBos"));
       return;
     }
     const duz = { ...pForm, first_name: pForm.first_name.trim(), last_name: pForm.last_name.trim() };
@@ -446,7 +451,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     const r = await updateProfile(meta);
     setSavingP(false);
     if (r.ok) { showToast(t("ayarlar.hesap.guncellendi"), "success"); setEditP(false); }
-    else show(r.error || t("ayarlar.hesap.guncellenemedi"), "error");
+    else setSaveFailure(r.error || t("ayarlar.hesap.guncellenemedi"));
   };
 
   useEffect(() => {
@@ -555,6 +560,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     /* istanbul ignore if -- ULASILAMAZ: Bağlan düğmesi kutu boşken pasif, kutu boşluk tutmaz */
     if (!input) return;
     setConnecting(true);
+    setRemoteFailure("");
     try {
       // ⚠️ Bağlantı kararı `services/pairing` içinde, TEK YERDE verilir (çözümleme sebebi →
       // health + kimlik doğrulama → token takası → kalıcı yazma). Buradaki iş yalnız arayüz.
@@ -571,7 +577,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       } else {
         setConnectionStatus("fail");
         // Y42: "bağlantı önceki cihazda kaldı" yalnız uygulama gerçekten bir cihaza bağlıyken
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }), "error");
+        setRemoteFailure(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }));
       }
     } finally {
       setConnecting(false);
@@ -746,7 +752,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const bilgi = (label: string, value?: string) => <ValueRow key={label} label={label} value={<Text selectable style={s.value}>{value || "—"}</Text>} />;
   const kutu = (alan: keyof typeof pForm, label: string, { wide, ...ek }: Partial<TextFieldProps> & { wide?: boolean } = {}) => (
     <View style={[s.field, wide && s.wideField]}>
-      <TextField label={label} value={pForm[alan]} onChangeText={(v) => setPForm({ ...pForm, [alan]: v })} {...ek} />
+      <TextField label={label} value={pForm[alan]} onChangeText={(v) => { setPForm({ ...pForm, [alan]: v }); setSaveFailure(""); }} {...ek} />
     </View>
   );
 
@@ -806,6 +812,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {kutu("address", t("ayarlar.hesap.adres"), { placeholder: t("ayarlar.hesap.acikAdres"), wide: true })}
           </View>
           {session?.email ? <InfoLine text={t("ayarlar.hesap.epostaDegismez", { eposta: session.email })} /> : null}
+          {saveFailure ? <Notice tone="danger" text={saveFailure} live="assertive" testID="hesap-kaydet-hata" /> : null}
         </Panel>
       ) : (
         <Panel
@@ -937,12 +944,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <View style={s.connect}>
             <View style={s.connectField}>
               <TextField label={t("ayarlar.eslestirme.uzakBaglanBaslik")} accessibilityLabel={t("ayarlar.eslestirme.uzakBaglanEtiketi")} value={remoteInput}
-                onChangeText={(v) => setRemoteInput(v.replace(/\s+/g, "").toUpperCase())} placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
+                onChangeText={(v) => { setRemoteInput(v.replace(/\s+/g, "").toUpperCase()); setRemoteFailure(""); }} placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
+                invalid={!!remoteFailure}
                 autoCapitalize="characters" autoCorrect={false} />
             </View>
             <Button size="lg" icon={<Link2 />} label={connecting ? t("ayarlar.eslestirme.baglaniyor") : t("ayarlar.eslestirme.baglan")}
               onPress={() => void handleRemoteConnect()} disabled={connecting || !remoteInput} />
           </View>
+          {remoteFailure ? <Notice tone="danger" text={remoteFailure} live="assertive" testID="uzak-baglan-hata" /> : null}
           {/* SHP-7: tarama YALNIZ TELEFONDA (web kolu yalnız kendi kökenini yokluyordu — tarama değil). */}
           {telefon ? (
             <Button variant="secondary" size="lg" block icon={<RefreshCw />} label={searching ? t("ayarlar.baglanti.araniyor") : t("ayarlar.baglanti.yenidenTara")}
@@ -1083,6 +1092,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             </SettingRow>
           ) : null}
         </Panel>
+      ) : uzmanProfil && retention ? (
+        // Karar yokken de sayfa adının ikinci yarısını karşılar (PC 20). Ad değişmez: sitenin KVKK metni bu yolu söylüyor (Y700).
+        <InfoLine text={t("ayarlar.saklama.durum", { gun: retention.days })} testID="veri-saklama-durum" />
       ) : null}
     </>
   );
@@ -1185,7 +1197,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     <>
       <Page side={d.phone ? undefined : [...bolumler.filter(yandaMi).map(bolumKutusu), cikisDugmesi]}>
         {d.phone ? null : (
-          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({ key: b, label: bolumEtiketi(b), icon: simge(b), testID: `ayar-bolum-${b}` }))}
+          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({
+            // Dört sekme tek satıra sığmayınca kısa ad: «Servis» sayfa boyuna göre bir üstte bir altta duruyordu.
+            key: b, label: bolumEtiketi(b), shortLabel: b === "yedek" ? t("ayarlar.veriTasima.panelBaslik") : undefined, icon: simge(b), testID: `ayar-bolum-${b}`,
+          }))}
             value={bolum as AyarBolumu} onChange={bolumSec} testID="ayar-bolum-listesi" />
         )}
         {bolum ? bolumKutusu(bolum) : (
