@@ -134,7 +134,9 @@ def test_COUNTER_with_calibration_file_the_reason_is_not_calibration(o):
     assert measure(o) is False
     assert o.air._ai_organ_cache["kapi_eylem_kodu"] == ""
     r = propose(o)
-    assert r.status_code == 409 and "X-PEMF-Neden" not in r.headers and "biraz çevirip" in r.json()["detail"]
+    assert (
+        r.status_code == 409 and "X-PEMF-Neden" not in r.headers and "duruşunu biraz değiştirin" in r.json()["detail"]
+    )
 
 
 def frame_with_marker(dictionary="DICT_5X5_50") -> np.ndarray:

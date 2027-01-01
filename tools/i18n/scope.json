@@ -12828,6 +12828,13 @@
       "ai.pro.ipucu.hayvanYok"
      ],
      "neden": "TR DEĞİŞTİ: kabin kamerası sabittir, oynatmak kalibrasyonu bozar (2.4.5 göz T3-2)"
+    },
+    {
+     "once": "Hayvan görünüyor ama {{ad}} seçilemedi — kamerayı biraz çevirip açıyı değiştirin.",
+     "sonra": [
+      "ai.pro.ipucu.hayvanGorunuyor"
+     ],
+     "neden": "TR DEĞİŞTİ: kabin kamerası sabittir, oynatmak kalibrasyonu bozar (2.4.5 GA-5)"
     }
    ],
    "not": ""

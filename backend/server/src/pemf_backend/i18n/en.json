@@ -554,7 +554,7 @@
       "hedefOtomatik": "{{onek}} (automatic)",
       "ipucu": {
         "fantomYok": "The phantom is not visible in frame — place it flat in the middle of the tray and bring it into frame together with the cabin marker.",
-        "hayvanGorunuyor": "The animal is visible but {{ad}} could not be selected — turn the camera a little and change the angle.",
+        "hayvanGorunuyor": "The animal is visible but {{ad}} could not be selected: in the cabin, change the patient's posture slightly; with the phone, turn the camera slightly.",
         "hayvanYok": "The animal is not in frame: in the cabin, place it inside the green rings; with the phone, point the camera at the patient.",
         "hedefSecilemedi": "{{hedef_adi}} could not be selected — move the target to the middle of the tray, increase the cabin light and make sure there is no glare on the marker.",
         "kabinDisi": "The position of {{ad}} was measured OUTSIDE the cabin — changing the angle will not fix this: check that the cabin marker (the square code on the back wall) is in frame, flat and free of glare; if it persists, have the cabin configuration checked by technical support.",
