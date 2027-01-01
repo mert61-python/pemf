@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 100,
-   "dosyaSayisi": 92
+   "dosyaSayisi": 93
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 186
+   "dosyaSayisi": 187
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -10956,6 +10956,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
+  },
+  "frontend/ui/src/services/analysisSaved.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/services/toastBridge.ts": {
    "yuzey": "arayuz",
@@ -24904,6 +24915,17 @@
    "not": ""
   },
   "frontend/ui/src/components/ui/LockReason.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/MenuButton.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,

@@ -3,7 +3,7 @@
  * Geçmiş › Yapay zekâ (tasarım s. 40, 118–121, 143): güne göre gruplu sonuçlar, sağda basılan sonucun ayrıntısı; dar ekranda ayrıntı satırın
  * altında açılır. Hayvan sahibinin listesi günlük dilledir ve hayvana göre süzülür. Karar, silme ve kapsam kuralları `utils/patientScope`tadır.
  */
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Cat, History, ListChecks, RefreshCw, ScanSearch, Unplug } from "lucide-react-native";
 import i18n from "i18next";
@@ -34,6 +34,7 @@ import { useRetryOnReconnect } from "@/hooks/useRetryOnReconnect";
 import { useSidePanel } from "@/hooks/useSidePanel";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { deleteAiRecords } from "@/services/aiRecordDelete";
+import { onAnalysisSaved } from "@/services/analysisSaved";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { IDENTITY_DB_CODE } from "@/services/apiErrors";
 import { serviceConfig } from "@/services/config";
@@ -89,6 +90,22 @@ function useSpeciesOf(items: AnalysisRecord[], scope: PatientScope, myEmail: str
     return () => { live = false; };
   }, [needed, items, view, scope, myEmail]);
   return (record) => (record.patient_uuid ? species?.get(record.patient_uuid) : undefined);
+}
+
+/** Listenin okumaları sıradadır: okuma sürerken gelen haber (`look`), okuma bitince bir kez daha baktırır; o okumanın cevabında yeni kayıt olmayabilir. */
+function createLateLook() {
+  let busy = 0;
+  let missed = false;
+  let read: (() => Promise<void>) | null = null; // yalnız ekran açıkken
+  const begin = () => {
+    busy += 1;
+    return () => { busy -= 1; if (missed) look(); };
+  };
+  const look = () => {
+    missed = busy > 0;
+    if (!missed && read) void read().then(begin());
+  };
+  return { begin, look, attach: (f: () => Promise<void>) => { read = f; return () => { read = null; }; } };
 }
 
 export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
@@ -209,7 +226,9 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   // ÖNCE erişim, React Compiler'ın tüm bileşende iyileştirmeyi bırakmasına yol açıyordu
   // (`react-hooks/immutability` + 6 adet `preserve-manual-memoization` hatası). Çalışma
   // anında zararsızdı (bağımlılıksız, kararlı) ama yakalanan referans bayat kalabilirdi.
+  const [late] = useState(createLateLook);
   const load = useCallback(async () => {
+    const done = late.begin();
     setLoading(true);
     setError(false);
     const res = await apiGet<{ status: string; data: AnalysisRecord[] }>(
@@ -222,8 +241,26 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       setHasMore(data.length === AI_HISTORY_LIMIT); // tam sayfa → daha fazlası olabilir
     } else setError(true);
     setLoading(false);
+    done();
     return res.status === "success";
-  }, []);
+  }, [late]);
+  // YT-23 · GEÇ GELEN VERİ: ekran açıkken yazılan kayıt (`onAnalysisSaved`) listenin başına eklenir. Liste yeniden çizilmez, yalnız ekrandaki en yeni
+  // kayıttan sonrakiler girer: açık ayrıntı, seçim, süzgeç ve sonradan yüklenen eski sayfalar yerinde kalır, bu arada silinen kayıt geri gelmez.
+  const newest = useRef(0);
+  useEffect(() => { newest.current = items.reduce((max, x) => Math.max(max, x.id), 0); }, [items]);
+  useEffect(() => {
+    const detach = late.attach(async () => {
+      const after = newest.current;
+      const res = await apiGet<{ status: string; data: AnalysisRecord[] }>(`/ai/log?limit=${AI_HISTORY_LIMIT}`, { status: "error", data: [] }, { silent: true });
+      if (res.status !== "success" || !Array.isArray(res.data)) return;
+      const { data } = res;
+      setItems((prev) => [...data.filter((x) => x.id > after && !prev.some((p) => p.id === x.id)), ...prev]);
+      if (after === 0) setHasMore(data.length === AI_HISTORY_LIMIT);
+      setError(false);
+    });
+    const stop = onAnalysisSaved(late.look);
+    return () => { detach(); stop(); };
+  }, [late]);
   /** «Yenile»: liste aynı kalınca basıldığı anlaşılmıyordu (YE-6). Okunamazsa nedenini liste yazar. */
   const reload = async () => { if (await load()) emitToast(t("ai.gecmis.yenilendi"), "success"); };
   const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti

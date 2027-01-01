@@ -92,6 +92,7 @@ import { jetonBakiyesiGetir } from "@/services/tokenFunds";
 import { CKD_CATEGORICAL, CKD_NUMERIC, ckdEtiket } from "@/utils/ckdFields";
 import { CKD_CEKIRDEK, CKD_MIN_ALAN, ckdOnKontrol } from "@/utils/ckdPrecheck"; // B5: CKD gönderim-öncesi eyleme dönük ön-kontrol (klinik_asgari paritesi)
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { announceAnalysisSaved } from "@/services/analysisSaved";
 import { serviceConfig } from "@/services/config";
 import { deviceDataGeneration } from "@/services/deviceData";
 import { useUserMode, UserMode } from "@/context/UserModeContext";
@@ -228,6 +229,7 @@ async function aiKaydiYaz(hasta: HastaAnligi, module: string, summary: string, e
   } catch {
     /* audit başarısız — kullanıcı akışını bozma */
   }
+  if (yanit) announceAnalysisSaved(); // açık duran Geçmiş yeni kaydı gösterir (YT-23)
   return yanit?.id ?? null;
 }
 
