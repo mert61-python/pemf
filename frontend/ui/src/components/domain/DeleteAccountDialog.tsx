@@ -25,7 +25,7 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { useAcikForm } from "@/tutorial/openForm";
 
-/** `keptRecords`: kayıtların kaldığını ve hangi ekrandan silindiğini söyleyen cümle, profilin sözcükleriyle (Y853). */
+/** `keptRecords`: kalan kayıtları ve silindikleri iki ekranı söyleyen cümle, profilin sözcükleriyle (Y856): hasta silinince seansları ve analizleri kalır. */
 export function DeleteAccountDialog({ email, keptRecords, onClose }: { email: string; keptRecords: string; onClose: () => void }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
