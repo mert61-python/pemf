@@ -267,7 +267,7 @@ const UYARI_KODLARI: Record<string, string> = {
  */
 function uyariMetni(uyarilar: unknown[]): string {
   const satirlar = uyarilar.map((u) => {
-    let metin = String(u ?? "").trim();
+    let metin = String(u).trim();
     for (let m: RegExpExecArray | null, kodlu = false; ; kodlu = true) {
       m = /^([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?::|$)/.exec(metin);
       if (!m) return kodlu ? "" : metin;

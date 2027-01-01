@@ -6,6 +6,7 @@
  *  · Düğmeyi pencerenin dolu zemini ya da başka bir düğme örtüyorsa, basış bir kartın içinde başladıysa (yazı seçmek) karışmaz. Aranan yalnız ACİL DURDUR'dur: altta kalan başka düğmeye basılmaz.
  *  · Pencere kapanırken içeriği kısa süre soluk durur (`TapGuardLayer`), altındaki düğme seçilir: o sırada da durdurur. Yalnız kartın içine basıp
  *    pencereyi kapatan çift basışın aynı yere düşen ikincisi sayılmaz.
+ *  · Kapanmış, yalnız solan pencere (tarayıcıda Esc; 0,25 sn) basışı hâlâ alır ama düğmeyi örtmez (YT-29): yalnız ACİL DURDUR basılır.
  *  · Telefonda pencere parmak kalkmadan sökülürse kalkış bildirilmez: basış sökülürken tamamlanır (YT-27; tarayıcıdaki karşılığı GB-5).
  *  · Tarayıcıda belge dinlenir, katmanın türü fark etmez. Telefon uygulamasında her pencerenin içeriği `TapGuardLayer`ın içindedir, dokunuşu o verir.
  */
@@ -23,6 +24,11 @@ function hides(el: Element): boolean {
 }
 
 const WINDOW = '[aria-modal="true"]';
+/** Öğe, kapanmış ve yalnız solmakta olan bir pencerede mi: react-native-web çıkış canlandırmasında pencereyi basış almaz yapar, `TapGuardLayer` içeride geri açar. */
+const fading = (el: Element): boolean => {
+  const pane = el.closest(WINDOW);
+  return pane !== null && getComputedStyle(pane).pointerEvents === "none";
+};
 
 /** Çift basışın ikincisi ilkinden en çok bu kadar uzağa düşer. */
 const DOUBLE_TAP = 32;
@@ -31,6 +37,7 @@ const near = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) < DOUBLE_TAP
 /** Noktada görünen ACİL DURDUR: üstünde en çok saydam katman var. `layers`: noktadaki öğeler, üstten alta; kapanmakta olan kart aralarında yoktur. */
 function visibleStop(layers: Element[]): HTMLElement | null {
   for (const el of layers) {
+    if (fading(el)) continue;
     const button = el.closest<HTMLElement>('[role="button"],button');
     if (button) return button.querySelector(`[data-testid="${STOP_LABEL_ID}"]`) ? button : null;
     if (hides(el)) return null;
@@ -40,6 +47,7 @@ function visibleStop(layers: Element[]): HTMLElement | null {
 
 /** Basış dolu bir kutunun (kartın) içinde mi başladı: yazı seçerken fare düğmenin üstünde bırakılabilir, o bir basış değildir. */
 function startedOnCard(from: Element | null, stop: Element): boolean {
+  if (from && fading(from)) return false;
   for (let el = from; el && !el.contains(stop); el = el.parentElement) if (hides(el)) return true;
   return false;
 }

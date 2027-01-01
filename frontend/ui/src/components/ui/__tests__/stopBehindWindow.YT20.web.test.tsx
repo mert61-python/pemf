@@ -215,6 +215,58 @@ it("KRİTİK: pencere kapanırken, solan kartın altında kalan yerde de durduru
 });
 
 
+describe("YT-29: pencere kapandı, kartı hâlâ soluyor (react-native-web, 0,25 sn)", () => {
+  let shut: () => void;
+  function Card() {
+    const [open, setOpen] = React.useState(true);
+    shut = () => setOpen(false);
+    return <ScrollableModalCard visible={open} onRequestClose={() => setOpen(false)} title="Kart"><MenuItem testID="satir" icon={Bell} label="Satır" onPress={() => setOpen(false)} /></ScrollableModalCard>;
+  }
+  /** Esc'in sonucu: pencere basış işareti olmadan kapanır (jsdom canlandırma bitişini bildirmez, tuş bu yüzden doğrudan verilmez). */
+  const esc = () => act(async () => shut());
+  /** Tarayıcının ölçülen hâli: solan kart noktanın en üstündedir ve basışı alır. */
+  const over = (under: string) => {
+    const leaf = byId(under).querySelector("*") ?? byId(under);
+    document.elementsFromPoint = () => [...up(card()).filter((e) => e !== document.body && e !== document.documentElement), ...up(leaf)];
+  };
+  const fades = () => getComputedStyle(document.querySelector('[aria-modal="true"]')!).pointerEvents === "none" && getComputedStyle(card()).pointerEvents !== "none";
+
+  it("KRİTİK: Esc'den sonra kartın örttüğü ACİL DURDUR ilk basışta durdurur, bir kez; «Başlat» ve «Durdur»a basılmaz", async () => {
+    await show(<Card />);
+    await esc();
+    expect(fades()).toBe(true); // ARA DOĞRULAMA
+    for (const other of ["baslat", "durdur"]) {
+      over(other);
+      await down(card());
+      await click(card());
+    }
+    expect(calls).toEqual([]);
+    over("acil");
+    await down(card());
+    await upAt(card());
+    await click(card());
+    await pass(CLICK_WAIT_MS + SETTLE_MS);
+    expect(calls).toEqual(["acil"]);
+  });
+
+  it("KRİTİK: basışla kapanan pencere beklerken aynı yere ikinci basış durdurmaz; bekleyiş bitip kart solarken ilk basış durdurur", async () => {
+    await show(<Card />);
+    const row = byId("satir");
+    await down(row);
+    await click(row);
+    const outer = document.querySelector('[aria-modal="true"]')!;
+    aim(outer, "acil"); // bekleyişte kart basış almaz
+    await down(outer, 110, 105);
+    await click(outer, 110, 105);
+    expect(calls).toEqual([]);
+    await pass(600); // 0,5 sn bekleyiş bitti, kart soluyor
+    expect(fades()).toBe(true); // ARA DOĞRULAMA
+    over("acil");
+    await down(card(), 110, 105);
+    await click(card(), 110, 105);
+    expect(calls).toEqual(["acil"]);
+  });
+});
 
 it("KRİTİK (GB-1): yazı seçerken fare ACİL DURDUR'un üstünde bırakılırsa durdurmaz; perdede başlayan basış durdurur", async () => {
   await show(WINDOWS["ScrollableModalCard.tsx"][0]);
