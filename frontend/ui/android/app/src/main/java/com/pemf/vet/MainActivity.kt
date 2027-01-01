@@ -10,6 +10,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.facebook.react.uimanager.DisplayMetricsHolder
 
 import expo.modules.ReactActivityDelegateWrapper
 
@@ -25,10 +26,19 @@ class MainActivity : ReactActivity() {
   /**
    * Uygulama ÖNDEYKEN yazı boyu değişince JavaScript yeni oranı hemen öğrensin («büyük yazıda üç satır» gibi kararlar ona dayanır). React Native 0.88
    * bunu yalnız uygulama öne gelince yapar (#60497): aynı denetim burada da istenir, oran değişmediyse bir şey göndermez.
+   *
+   * Ekran YOĞUNLUĞU değişince (Ekran yakınlaştırma, katlanan telefon) pencerenin piksel boyu aynı kalır, kök görünüm kendiliğinden yeniden ölçülmez:
+   * yerleşim eski ende kalır, sağdaki simgeler ve alt sekmeler ekran dışına taşardı (YT-21). Ölçüler tazelenir ve kök bir kez yeniden ölçülür; JavaScript
+   * yeni boyu o yerleşimden öğrenir. Uygulama yeniden başlamaz. `post`: Expo `super` çağrısını kilitli bir eşyordamda sürdürür, bizimki ondan sonra koşar.
    */
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     (reactHost?.currentReactContext?.getNativeModule("DeviceInfo") as? LifecycleEventListener)?.onHostResume()
+    val root = reactDelegate?.reactRootView ?: return
+    root.post {
+      DisplayMetricsHolder.initDisplayMetrics(this)
+      root.requestLayout()
+    }
   }
 
   /** Olay tüketilmez, değiştirilmez (`OtherFingers`). */

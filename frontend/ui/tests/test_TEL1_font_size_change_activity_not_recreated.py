@@ -58,6 +58,35 @@ def test_KRITIK_ana_etkinlik_YAZI_BOYUTU_ve_YOGUNLUK_degisikligini_kendisi_karsi
     )
 
 
+def _degisiklik_govdesi() -> str:
+    """`onConfigurationChanged` gövdesi, açıklamalar olmadan."""
+    kaynak = _ETKINLIK.read_text(encoding="utf-8")
+    govde = re.search(r"override fun onConfigurationChanged\([^)]*\)\s*\{(.*?)\n  \}", kaynak, re.S)
+    assert govde, "onConfigurationChanged yok"
+    return re.sub(r"//[^\n]*", "", govde.group(1))
+
+
+def test_KRITIK_yogunluk_degisince_kok_gorunum_yeniden_OLCULUR():
+    """YT-21 (gerçek telefon 01-01): yoğunluk değişince piksel boyu aynı kaldığından kök ölçülmüyor, yerleşim eski ende kalıyordu (alt sekmeler ekran
+    dışında). Sıra: `super` → ölçüleri tazele → yeniden ölç; son ikisi kuyrukta (Expo `super`i eşyordamda sürdürür)."""
+    govde = _degisiklik_govdesi()
+    yerler = [
+        govde.find(x)
+        for x in (
+            "super.onConfigurationChanged(newConfig)",
+            "root.post {",
+            "DisplayMetricsHolder.initDisplayMetrics(",
+            "root.requestLayout()",
+        )
+    ]
+    assert -1 not in yerler and yerler == sorted(yerler), yerler
+    assert "val root = reactDelegate?.reactRootView" in govde, (
+        "yeniden ölçülen React'in kök görünümü değil (üst görünüm istemek çocuğu ölçtürmez)"
+    )
+    kaynak = _ETKINLIK.read_text(encoding="utf-8")
+    assert "import com.facebook.react.uimanager.DisplayMetricsHolder" in kaynak
+
+
 def test_KRITIK_ana_etkinlik_degisiklikte_KENDINI_yeniden_YARATMAZ():
     """`onConfigurationChanged` içinde `recreate()` / `finish()` olursa `configChanges` boşa çıkar (aynı belirti)."""
     kaynak = _ETKINLIK.read_text(encoding="utf-8")
@@ -65,5 +94,4 @@ def test_KRITIK_ana_etkinlik_degisiklikte_KENDINI_yeniden_YARATMAZ():
         "ana etkinlik ReactActivity değil — RN yapılandırma iletimi yok"
     )
     assert not re.search(r"\brecreate\s*\(", kaynak), "MainActivity recreate() çağırıyor"
-    govde = re.search(r"override fun onConfigurationChanged\([^)]*\)\s*\{(.*?)\n  \}", kaynak, re.S)
-    assert govde is None or "finish(" not in govde.group(1), "onConfigurationChanged finish() çağırıyor"
+    assert "finish(" not in _degisiklik_govdesi(), "onConfigurationChanged finish() çağırıyor"
