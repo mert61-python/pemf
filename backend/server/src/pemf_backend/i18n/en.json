@@ -752,6 +752,7 @@
     "alanDoygun": "⚠️ The field measured by the cabin sensor (MLX, board channel {{coil}}) EXCEEDED the sensor range (±24.6 mT) — the displayed mT is UNRELIABLE (it wraps around, so the value may look LOW)",
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}}",
+    "alanKaydiBitti": "📄 Session ended · {{baslangic}} – {{bitis}}",
     "alanKaydiYazildi": "📄 Session log ready (Session CSV folder)",
     "analizHazir": {
       "bobrekCt": "Analysis ready: Kidney CT",
@@ -866,6 +867,7 @@
       "korunmayacak": "will NOT be preserved",
       "kuruluGelecek": "will come back set (the file could not be updated)"
     },
+    "yazimBitti": "The lock file is written.",
     "yazimSuruyor": "The lock file is not written yet: the disk is slow to respond and the write is still running.",
     "yazimSuruyorSonuc": "The lock file is not written yet: the disk is slow to respond and the write is still running. If the program closes before it finishes, after a restart the lock {{sonuc}}.",
     "yazimYazilamadi": "The lock file could not be written — after a restart the lock {{sonuc}}; fix the file permission."
