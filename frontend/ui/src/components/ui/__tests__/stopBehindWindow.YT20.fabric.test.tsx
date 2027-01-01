@@ -57,8 +57,8 @@ beforeEach(() => { origins = {}; rects = LAYOUT; });
 const WINDOW = Object.fromEntries(["pencere", "perde", "kart", "kart-dugme"].map((id) => [id, "pencere"]));
 
 describe.each(["android", "ios"] as const)("%s", (os) => {
-  async function screen({ scrim, modal = "transparent", windowFirst = false, over, layout = LAYOUT }: {
-    scrim?: string; modal?: string; windowFirst?: boolean; over?: string; layout?: Record<string, Rect>;
+  async function screen({ scrim, modal = "transparent", windowFirst = false, over, inWindow = false, layout = LAYOUT }: {
+    scrim?: string; modal?: string; windowFirst?: boolean; over?: string; inWindow?: boolean; layout?: Record<string, Rect>;
   } = {}) {
     rects = layout;
     const calls: string[] = [];
@@ -71,9 +71,9 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
       const Stop = ({ id, emergency }: { id: string; emergency: boolean }) => h(C, { testID: id, ...useStopPress(() => void calls.push(id), true, undefined, emergency) });
       const button = (id: string) => h(C, { testID: id, onPress: () => void calls.push(id) });
       view = (closing) => {
-        const page = h(V, { testID: "alan" }, h(V, { testID: "zemin" }), button("baslat"), h(Stop, { id: "durdur", emergency: false }), h(Stop, { id: "acil", emergency: true }),
+        const page = h(V, { testID: "alan" }, h(V, { testID: "zemin" }), button("baslat"), h(Stop, { id: "durdur", emergency: false }), inWindow ? null : h(Stop, { id: "acil", emergency: true }),
           over ? h(V, { testID: over }) : null);
-        const window = h(MODAL_HOST, null, h(V, { testID: "pencere", style: { backgroundColor: modal } }, h(TapGuardLayer, { closing, children:
+        const window = h(MODAL_HOST, null, h(V, { testID: "pencere", style: { backgroundColor: modal } }, inWindow ? h(Stop, { id: "acil", emergency: true }) : null, h(TapGuardLayer, { closing, children:
           h(V, { testID: "perde", style: [{ flex: 1 }, scrim ? { backgroundColor: scrim } : null] }, h(V, { testID: "kart", style: { backgroundColor: "#0D2626" } }, button("kart-dugme"))) })));
         // Sayfanın zemini doludur: pencerenin sınırı bulunamazsa perde «kart» sayılır.
         return h(V, { testID: "kok", style: { backgroundColor: "#071819" } }, ...(windowFirst ? [window, page] : [page, window]));
@@ -114,7 +114,7 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
   });
 
   it("KRİTİK (GB-14): kaydırılmış sayfada nokta düğmenin yerine göre aranır", async () => {
-    origins = { acil: [0, -500], durdur: [0, -500] };
+    origins = { alan: [0, -500], acil: [0, -900] };
     const s = await screen();
     s.tap("acil", "perde");
     expect(s.calls).toEqual(["acil"]);
@@ -126,6 +126,22 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     const clipped = await screen({ layout: { ...LAYOUT, alan: [0, 400, 400, 400] } });
     clipped.tap("acil", "perde");
     expect([covered.calls, clipped.calls]).toEqual([[], []]);
+  });
+
+  it("KRİTİK (GB-15): aranan ACİL DURDUR pencerenin KENDİ içinde örtülüyse arama biter; aynı yere dönüp uygulamayı dondurmaz", async () => {
+    const s = await screen({ inWindow: true });
+    const find = jest.spyOn(fabric, "findNodeAtPoint");
+    const real = find.getMockImplementation()!;
+    find.mockImplementation((...a) => {
+      if (find.mock.calls.length > 20) throw new Error("arama bitmiyor");
+      real(...a);
+    });
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    s.tap("acil", "perde");
+    expect([s.calls, warn.mock.calls]).toEqual([[], []]);
+    expect(find.mock.calls.length).toBeGreaterThan(1);
+    warn.mockRestore();
+    find.mockRestore();
   });
 
   it("KARŞIT: dolu zeminli pencerede (tam ekran görüntü) arkadaki düğme görünmez, basılmaz", async () => {
@@ -162,6 +178,12 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     tap.end(e, false);
     expect(s.calls).toEqual([]);
     expect(warn).toHaveBeenCalled();
+    // Dokunulan öğe hiçbir pencerenin içinde değilse de (yerel ad yine değişirse) günlüğe düşer.
+    warn.mockClear();
+    const page = { ...(e as object), target: { __internalInstanceHandle: { type: "RCTView", return: null, alternate: null, stateNode: null } } } as never;
+    tap.start(page, false);
+    tap.end(page, false);
+    expect([s.calls, warn.mock.calls.length]).toEqual([[], 2]);
     warn.mockRestore();
   });
 });
