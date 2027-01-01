@@ -19,7 +19,7 @@
     "tumBobinlerEtiketi": "Emergency stop all coils"
   },
   "mandal": {
-    "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}} You can press EMERGENCY STOP at any time.",
+    "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}} The lock only blocks new starts; EMERGENCY STOP keeps working.",
     "baslik": "EMERGENCY STOP LOCKED — new starts are disabled",
     "dosyaOkunamadi": "lock file could not be read",
     "eylem": {
