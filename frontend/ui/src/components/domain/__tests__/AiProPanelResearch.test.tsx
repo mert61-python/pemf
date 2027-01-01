@@ -290,12 +290,12 @@ it("KRİTİK: hazırlık ve seans sürerken model DEĞİŞTİRİLEMEZ (kilitli d
   await act(async () => {});
   await bekle(u);
   // UX-092: neden SÜREKLİ görünmez — yalnız kilitli düğmeye dokununca; öteki model hazırlıkta seçilemez
-  expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).toBeNull();
+  expect(u.queryByText(/Deney\/hazırlık sürerken model değiştirilemez/)).toBeNull();
   expect(u.queryByLabelText(/Petri Kuyu/)).toBeNull();
   const kart = u.getByLabelText(/Fantom Tümör/);
   expect(kart.props.accessibilityHint).toMatch(/model değiştirilemez/); // ekran okuyucu kilidi ipucundan duyar
   await act(async () => { fireEvent.press(kart); });
-  expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).not.toBeNull();
+  expect(u.queryByText(/Deney\/hazırlık sürerken model değiştirilemez/)).not.toBeNull();
   expect(u.queryByLabelText(/Petri Kuyu/)).toBeNull(); // kartlar açılmaz
   expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.selected).toBe(true);
   mockDurum = { active: true, localized: true, model: "fantom", method: "aruco_pnp" };
@@ -374,7 +374,7 @@ it("KARŞIT-KANIT: veterinerde uyarı metni AYNEN 'Hasta seçilmedi' kalır", as
   (platformConfirm as jest.Mock).mockClear();
   const u = render(<AiProPanel patientName="" />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom deneyi başlat")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   const [baslik, govde, dugme] = (platformConfirm as jest.Mock).mock.calls[0];
   expect(baslik).toBe("Hasta seçilmedi");
   expect(String(govde)).toMatch(/hiçbir hastaya bağlanmadan/);

@@ -186,13 +186,13 @@ const ekranda = (uyar: (el: Element) => boolean) =>
 const yazili = (metin: string) => ekranda((el) => !!el.textContent?.includes(metin));
 const dugmeler = (ad: string) => Array.from(document.querySelectorAll('[role="button"]')).filter((el) => (el.getAttribute("aria-label") ?? el.textContent) === ad);
 const etiketli = (parca: string) => ekranda((el) => !!el.getAttribute("aria-label")?.includes(parca));
-const seansKarti = () => [
-  yazili(tanitimDeposu.durum().hastalar.at(-1)!.name), yazili(i18n.t("seans.kart.kalan")), etiketli(i18n.t("seans.kart.durdurEtiketi")),
+const seansKarti = (stopName = i18n.t("seans.kart.durdurEtiketi")) => [
+  yazili(tanitimDeposu.durum().hastalar.at(-1)!.name), yazili(i18n.t("seans.kart.kalan")), etiketli(stopName),
 ];
 /** Balonun "burada" dediği, vurgulanan öğenin İÇİNDE (vurgu yoksa ekranda) olması gereken öğeler — her küme için en az biri. */
 const METNIN_OGELERI: Record<string, () => Element[][]> = {
-  "at1.a1": seansKarti,
-  "gosterim.a2": seansKarti,
+  "at1.a1": () => seansKarti(i18n.t("seans.kart.durdurEtiketiArastirma")),
+  "gosterim.a2": () => seansKarti(),
   "st1.a5": () => [etiketli(`${i18n.t("hasta.sozluk.sahip.tekil")}: `)],
 };
 /** Balon yalnız vurgulanan öğenin kendisini anlatıyor ("sonra" basılacağı söylenen ya da yalnız anılan düğme bilerek karartmanın altında). */

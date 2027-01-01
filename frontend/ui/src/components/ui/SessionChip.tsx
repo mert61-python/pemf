@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useSessionClock } from "@/hooks/useSessionClock";
+import { inResearchProfile } from "@/services/activeProfile";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { clockText } from "@/utils/clockText";
@@ -26,7 +27,7 @@ export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; 
   const paused = clock?.ticking === false;
   const left = clock === null ? null : clock.remainingSec === null ? t("seans.kart.suresiz") : t("kabuk.seansCipi.kalan", { sure: clockText(clock.remainingSec) });
   const time = left !== null && paused ? t("kabuk.seansCipi.durdu", { sure: left }) : left;
-  const name = liveSessionPatient(snapshot).name || t("seans.kart.aktifSeans");
+  const name = liveSessionPatient(snapshot).name || (inResearchProfile() ? t("seans.kart.aktifSeansArastirma") : t("seans.kart.aktifSeans"));
   const full = `${name} · ${time ?? t("kabuk.seansCipi.dogrulanamadi")}`;
   return (
     <Pressable

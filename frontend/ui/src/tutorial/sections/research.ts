@@ -133,7 +133,7 @@ const AT1: Bolum = {
     { id: "at1.a1", ekran: "dashboard", hedef: "ana-seans-karti", metin: () => i18n.t("ogreticiArastirma.at1.a1"), beklenen: "ileri" },
     { id: "at1.a2", ekran: "dashboard", hedef: HOME_STOP, metin: () => i18n.t("ogreticiArastirma.at1.a2"), beklenen: "anladim" },
     {
-      id: "at1.a3", ekran: "dashboard", hedef: { ad: () => i18n.t("seans.kart.durdurEtiketi"), kap: "ana-seans-karti" },
+      id: "at1.a3", ekran: "dashboard", hedef: { ad: () => i18n.t("seans.kart.durdurEtiketiArastirma"), kap: "ana-seans-karti" },
       metin: () => i18n.t("ogreticiArastirma.at1.a3"), beklenen: "hedef", tamam: (d) => d.seans === null, yap: (a) => a.seansBitir(),
     },
     { id: "at1.a4", ekran: "dashboard", hedef: GECMIS_MENUDE, metin: () => i18n.t("ogreticiArastirma.at1.a4"), beklenen: "ileri" },

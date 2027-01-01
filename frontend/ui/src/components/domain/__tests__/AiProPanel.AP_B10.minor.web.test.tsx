@@ -89,7 +89,7 @@ it("KRİTİK AP-10: seans sürerken hedef satırı KİLİTLİ, /organ GİTMEZ, n
   await act(async () => { fireEvent.press(satir); });
   expect((apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/organ")).toHaveLength(0);
   expect(u.getByTestId("ai-pro-hedef-kilit").props.children).toBe(
-    "Seans onaylanan hedefle sürüyor — hedefi değiştirmek için seansı durdurup yeni öneri alın.",
+    "Deney onaylanan hedefle sürüyor — hedefi değiştirmek için deneyi durdurup yeni öneri alın.",
   );
 });
 
