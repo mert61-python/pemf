@@ -45,12 +45,6 @@ if sys.platform == "win32":
     _starlette_tc.TestClient.__init__ = _testclient_selector_init
 
 
-# TS (Y847): her xdist işçisi torch'u makinenin BÜTÜN çekirdekleriyle açar; dolu makinede birbirini bekleyen iş parçacıkları çekirdeği boşa döndürür ve
-# 1 saniyelik ısı haritası testi 4 dakika sürüyordu (koşu 53062189936). Çekirdekler işçilere bölünür (torch yüklenmeden ÖNCE).
-if _isci_sayisi := int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "0")):
-    os.environ.setdefault("OMP_NUM_THREADS", str(max(1, (os.cpu_count() or 1) // _isci_sayisi)))
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # TOPLAMA-ZAMANI KORUMASI (fixture'lardan ÖNCE — MODÜL SEVİYESİNDE ÇALIŞIR)
 # ─────────────────────────────────────────────────────────────────────────────
