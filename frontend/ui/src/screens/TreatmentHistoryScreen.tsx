@@ -547,12 +547,14 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // INC-D-48: boşken yalnız klasör satırı (bilgisayarda; klasörlerde hasta dosyası olabilir) — uzak istemcide boş listede düğme de yok.
   const disaAktarDugme = {
     label: t("seans.gecmis.disaAktar"), accessibilityLabel: t("seans.gecmis.disaAktarEtiketi"), icon: <Download />, onPress: () => setMenuAcik(true),
-    expanded: menuAcik, testID: "gecmis-disa-aktar",
+    expanded: menuAcik,
   };
   const disaAktar = disaAktarilanlar.length > 0 ? (
     <View ref={disaAktarDugmesi} collapsable={false}>
       {/* Seçim çubuğunda telefonda da yazılı: yalnız simgeyken ne yaptığı anlaşılmıyordu. */}
-      {secim.secimModu ? <Button variant="secondary" {...disaAktarDugme} /> : <ToolbarButton {...disaAktarDugme} />}
+      {secim.secimModu
+        ? <Button variant="secondary" {...disaAktarDugme} testID="gecmis-disa-aktar" />
+        : <ToolbarButton {...disaAktarDugme} testID="gecmis-disa-aktar" />}
       <ActionMenu visible={menuAcik} onClose={() => setMenuAcik(false)} anchor={disaAktarDugmesi} title={t("seans.gecmis.disaAktar")} items={disaAktarilanlar} testID="gecmis-disa-aktar-menu" />
     </View>
   ) : null;

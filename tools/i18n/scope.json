@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 22
+   "dosyaSayisi": 23
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -25346,6 +25346,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "2.4.5 (Y839): yeni dosya, metinler katalogda"
+  },
+  "frontend/ui/src/utils/analysisSpecies.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }
