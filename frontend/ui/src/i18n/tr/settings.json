@@ -455,7 +455,8 @@
     "wifiKarekodYok": "Karekod gösterilemedi — parolayı aşağıdan elle yazın.",
     "wifiKarekodYonerge": "Telefonun kamerasıyla bu karekodu okutun; telefon ağa kendisi bağlanır.",
     "wifiTelefonBagli": "Bu telefon cihaza zaten bağlı — Wi-Fi'ye ayrıca bağlamanız gerekmez.",
-    "yenileEtiketi": "Sistem durumunu yenile"
+    "yenileEtiketi": "Sistem durumunu yenile",
+    "yenilendi": "Sistem durumu yenilendi."
   },
   "uzakErisim": {
     "aciklama": "Cihaz OTOMATİK bağlanır — IP girmeniz gerekmez. Aynı Wi-Fi'de anında, farklı ağda bir kez eşleştikten sonra bulunur. Aşağıdakiler yalnız otomatik bağlantı olmazsa gerekir.",

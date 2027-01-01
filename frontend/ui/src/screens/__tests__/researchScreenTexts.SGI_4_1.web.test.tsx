@@ -8,7 +8,7 @@
  * Sahip (G1, 2026-10-13): "metinler de bu profillere göre uyarlanmalı … klinikle araştırma modunun alakası yok". SG.G1 sayfa
  * BAŞLIKLARINI (`config/pageTitles`) ve "Benim / Tüm" kapsam düğmelerini uyarladı; ama kum havuzunda (sahte backend +
  * başsız tarayıcı) araştırma profilinde ekranların İÇİNDE klinik dili kaldığı ölçüldü: Hastalar "Hasta Veritabanı" /
- * "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza ait geçmiş seans kayıtları…", AI Geçmişi "Tüm hastalar" çipi.
+ * "Yeni Hasta Kaydı", Seans Geçmişi "Hastalarınıza ait geçmiş seans kayıtları…", AI Geçmişi "Tüm hastalar" çipi.
  * Tek kaynak karar #12 sözlüğü (`utils/profileTerms`); veteriner (ve ev sahibi) metinleri AYNEN — yalnız araştırma farklı.
  *
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, AppNavProvider, PatientScreen / TreatmentHistoryScreen /
@@ -104,7 +104,7 @@ async function metin(ekran: EkranAdi, mod: UserMode): Promise<string> {
 const BEKLENEN: [EkranAdi, string, string][] = [
   // R243 E:G5-H SHP-12 d: Hastalar ekranının kendi "… Veritabanı" başlığı kaldırıldı (kabuk başlığıyla İKİNCİ başlıktı) — ekranın profil
   // dili aşağıdaki "Yeni … Kayıt" satırıyla ölçülmeye devam eder.
-  ["hasta", "Yeni Hasta Kayıt", "Yeni Örnek Kaydı"],
+  ["hasta", "Yeni Hasta Kaydı", "Yeni Örnek Kaydı"],
   // TG2e: ekranın giriş cümlesi kalktı → profil dili arama kutusunun adında ölçülür.
   ["seans", "Hasta, not veya tarih ara...", "Örnek, not veya tarih ara..."],
   ["ai", "Tüm hastalar", "Tüm örnekler"],

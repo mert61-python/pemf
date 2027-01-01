@@ -203,7 +203,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     return res.status === "success";
   }, []);
   /** «Yenile»: liste aynı kalınca basıldığı anlaşılmıyordu (YE-6). Okunamazsa nedenini liste yazar. */
-  const reload = async () => { if (await load()) emitToast(t("ortak.guncellendi"), "success"); };
+  const reload = async () => { if (await load()) emitToast(t("ai.gecmis.yenilendi"), "success"); };
   const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti
   useRetryOnReconnect(error, load);
 

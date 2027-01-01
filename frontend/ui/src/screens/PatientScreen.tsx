@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Lightbulb, ListChecks, PawPrint, Plus, Unplug } from "lucide-react-native";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
@@ -27,6 +27,7 @@ import { dropHeldForm, holdFormOnLeave, registerOpenForm, takeHeldForm, type Pat
 import type { Patient, RouteKey } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
+import { useLiveData } from "@/context/LiveDataContext";
 import { useAcikForm } from "@/tutorial/openForm";
 import { tanitimDeposu } from "@/tutorial/tourCard";
 import { useUserMode } from "@/context/UserModeContext";
@@ -51,6 +52,7 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { splitBySearch } from "@/utils/searchTier";
+import { liveSessionPatient, type SessionPatientView } from "@/utils/liveSession";
 import { useLock } from "@/hooks/useLock";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
@@ -66,6 +68,8 @@ import { eslesmeDinle, eslesmeGerekliMi } from "@/services/pairingState";
 import { startJob } from "@/services/toastBridge";
 
 const SAVE_JOB = "patient-save";
+/** `apiPost`un yanıt gelmeyince döndürdüğü değer; sunucunun kendi `status: "error"` yanıtıyla karışmasın diye kimliğiyle tanınır. */
+const NO_ANSWER: { status: string; patient_id?: string } = { status: "error" };
 
 const BOS_FORM: Record<"id" | PatientFieldName, string> = {
   id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "",
@@ -110,6 +114,13 @@ export const COLUMNS_MIN = 620;
 export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [speciesLabel(i18n.t, p.species), String(p.breed ?? "").trim()].filter(Boolean).join(" · ");
 const kayitAnahtari = (p: Patient): string => p.id || p.name || "";
 
+/** Süren seansın hastasını ekranı yeniden çizdirmeden tutar: canlı durum saniyede bir değişir, liste uzun olabilir. */
+function LiveSessionPatientProbe({ onChange }: { onChange: (patient: SessionPatientView) => void }) {
+  const { snapshot } = useLiveData();
+  useEffect(() => { onChange(snapshot?.activeTreatment?.isActive ? liveSessionPatient(snapshot) : { name: "" }); }, [snapshot, onChange]);
+  return null;
+}
+
 export function PatientScreen() {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -134,7 +145,7 @@ export function PatientScreen() {
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";
   const arastirmaProfili = !!isResearcher || userMode === "researcher";
-  // UX-058: ev sahibinde ekran dili "Hayvanlarım" — profil sözlüğünün sahip dalı klinik EKRAN metinlerini paylaşıyordu ("Yeni Hasta Kayıt",
+  // UX-058: ev sahibinde ekran dili "Hayvanlarım" — profil sözlüğünün sahip dalı klinik EKRAN metinlerini paylaşıyordu ("Yeni Hasta Kaydı",
   // "Henüz hasta kaydı yok", "Hasta veya sahip ara"); bu ekranın metinleri burada ezilir (sözlük dosyası tablo dışı — K-e24).
   const SK0 = profilSozlugu({ petOwner: evSahibi, researcher: arastirmaProfili });
   const SK = evSahibi
@@ -392,8 +403,9 @@ export function PatientScreen() {
     const savedForm = formKey.current;
     const markBefore = selectionMark?.();
     let reason = "";
-    const res = await apiPost<{ status: string; patient_id?: string }>("/patients", payload, { status: "error" },
-      { gerekceyiCagiranGosterir: true, job: SAVE_JOB, onHttpError: (_status, detail) => { reason = detail || ""; } });
+    let refused = false;
+    const res = await apiPost<{ status: string; patient_id?: string }>("/patients", payload, NO_ANSWER,
+      { gerekceyiCagiranGosterir: true, job: SAVE_JOB, onTimeout: () => {}, onHttpError: (_status, detail) => { refused = true; reason = detail || ""; } });
     setSaving(false);
 
     if (res.status === "success") {
@@ -419,6 +431,10 @@ export function PatientScreen() {
         listTaps.hold(); // BG92: "Kaydet"e çift basışın ikincisi, form kapanınca parmağın altına gelen karta gitmez
         if (returnTo.current?.key === savedForm) navigateTo(returnTo.current.route);
       }
+    } else if (res === NO_ANSWER && !refused) {
+      // TEL Y3: yanıt gelmedi (bağlantı koptu ya da süre doldu), kayıt yazılmış OLABİLİR. Liste yeniden okunur, form açık kalır.
+      show(t("hasta.form.yanitGelmedi"), "error");
+      loadPatients();
     } else {
       show(reason || t("hasta.form.islemHatasi"), "error"); // BG88: sunucunun gerekçesi ("diskte yer kalmadı …")
     }
@@ -450,6 +466,16 @@ export function PatientScreen() {
     setIsAdding(true);
   };
 
+  // TEL 8: silme süren seansı durdurmaz; hastası silinecekler arasındaysa onay bunu söyler. Canlı durum `seansHastasi`na yazılır, ekranı
+  // her saniye yeniden çizdirmez (`LiveSessionPatientProbe`).
+  const seansHastasi = useRef<SessionPatientView>({ name: "" });
+  const seansHastasiniYaz = useCallback((p: SessionPatientView) => { seansHastasi.current = p; }, []);
+  const suruyorNotu = (silinecek: Patient[]): string => {
+    const { name, owner } = seansHastasi.current;
+    const hit = !!name && silinecek.some((p) => p.name === name && (!owner || !p.owner || p.owner === owner));
+    return hit ? ` ${t("hasta.sil.seansSuruyor", { ad: name })}` : "";
+  };
+
   const handleDelete = async (id: string) => {
     // ⚠️ D2.72 (B-6.26 · Y92): tekil silme de YALNIZ kendi kaydına (kural `patientScope.silinebilir`, backend aynısını
     // jetondan uygular). Eskiden her görünen kartta "sil" başka hekimin kaydına istek gönderiyordu.
@@ -459,7 +485,7 @@ export function PatientScreen() {
     if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
     // platformConfirm = web-güvenli onay. (Alert.alert çoklu-buton WEB'de tetiklenmez → "Sil" onPress
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
-    if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
+    if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)) + suruyorNotu([hedef]), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
     // ⚠️ Y108 (S-B.5): 404 → bilgi + liste yenilenir (seans kartıyla aynı — D2.43). Sunucu «kayıt yok» ile «size ait değil»i ayırmaz, cümle
     // onundur. Diğer hatalarda sunucunun gerekçesi (428 kimlik, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
@@ -491,7 +517,7 @@ export function PatientScreen() {
     const silinecek = await readPatients();
     setSayiliyor(false);
     if (!silinecek?.length) return;
-    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde", { count: silinecek.length }), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
+    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde", { count: silinecek.length }) + suruyorNotu(silinecek), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
     // Backend (audit B-8.2) kazara toplu-silmeye karşı confirm ister.
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
@@ -692,7 +718,8 @@ export function PatientScreen() {
     if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
     const ok = await platformConfirm(
       deletion.selectedTitle,
-      deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, !arastirmaProfili)),
+      deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, !arastirmaProfili))
+        + suruyorNotu(patients.filter((p) => kimlikler.includes(kayitAnahtari(p)))),
       t("ortak.sil"), { tehlikeli: true },
     );
     if (!ok) return;
@@ -838,6 +865,7 @@ export function PatientScreen() {
 
   return (
     <Page side={yanda ? sagSutun : undefined} stickySide testID="hastalar">
+      <LiveSessionPatientProbe onChange={seansHastasiniYaz} />
       {/* Dar ekranda form kendi sayfası gibidir: liste altında durmaz, alanlar en üstten başlar (s. 142). */}
       {!yanda && form_ ? form_ : (
         <>

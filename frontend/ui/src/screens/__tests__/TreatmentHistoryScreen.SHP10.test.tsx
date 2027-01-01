@@ -39,6 +39,7 @@ let mockBuMakine = true;
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakine }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 
+import { dosyaAdiYazisi } from "@/services/reportFolder";
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
@@ -208,9 +209,9 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     expect(mockToast.mock.calls).toEqual([[T("seans.indir.raporlaraKaydedildiKisa", { ad: "PEMF_Rapor_1.pdf" }), "success"]]);
     expect(mockToast.mock.calls[0][0]).not.toBe(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }));
     expect(u.queryByTestId("gecmis-kaydedildi")).not.toBeNull();
-    expect(within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }))).toBeTruthy();
+    expect(within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlarda", { ad: dosyaAdiYazisi("PEMF_Rapor_1.pdf") }))).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-kaydedildi-klasor")); });
-    expect(mockApiPost).toHaveBeenCalledWith("/history/raporlar_klasoru/ac", {}, null);
+    expect(mockApiPost.mock.calls.at(-1)!.slice(0, 3)).toEqual(["/history/raporlar_klasoru/ac", {}, null]);
   });
 
   it("KRİTİK (INC-A-79 (3)): 'Kaydedildi' yazısı dar bantta sıkışıp KESİLMEZ — en az genişliği var, sığmayınca düğme alt satıra iner", async () => {
@@ -218,7 +219,7 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     mockIndir.mockImplementation(async (_u: string, _a: string, _t: unknown, sec?: { kaydedildi?: (ad: string) => void }) => sec?.kaydedildi?.("PEMF_Rapor_1.pdf"));
     const u = await ekran([SEANS(1, "Tekir")]);
     await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.pdfEtiketi"))); });
-    const yazi = within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }));
+    const yazi = within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlarda", { ad: dosyaAdiYazisi("PEMF_Rapor_1.pdf") }));
     expect(yazi.props.numberOfLines).toBeUndefined();
     expect(ata(yazi as unknown as Dugum, (x) => Number(x.minWidth) >= 180)).not.toBeNull();
     expect(stil(u.getByTestId("gecmis-kaydedildi"))).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });

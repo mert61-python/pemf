@@ -176,7 +176,7 @@ describe("D2.70 · Y103 — kimliksizken kayıt listeleri fail-closed", () => {
 
 describe("D2.70 · A-61 — hasta eklemek KİMLİK ister", () => {
   async function ekle(ad: string) {
-    await (s.varMi("Yeni Hasta Kayıt") ? s.tikla("Yeni Hasta Kayıt") : s.metneTikla("Yeni Hasta Kayıt")); // dolu listede simge, boş listede yazılı düğme
+    await (s.varMi("Yeni Hasta Kaydı") ? s.tikla("Yeni Hasta Kaydı") : s.metneTikla("Yeni Hasta Kaydı")); // dolu listede simge, boş listede yazılı düğme
     await s.yaz("Hasta adı", ad);
     await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");

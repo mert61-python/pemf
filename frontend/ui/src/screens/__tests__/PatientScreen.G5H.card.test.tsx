@@ -123,7 +123,7 @@ describe("UX-058 — ev sahibinde ekran dili 'Hayvanlarım'", () => {
     expect(bos.queryByText(i18n.t("hasta.liste.bos"))).toBeNull();
   });
 
-  it("KARŞIT: veteriner ekran dili AYNEN ('Yeni Hasta Kayıt', 'N hasta')", async () => {
+  it("KARŞIT: veteriner ekran dili AYNEN ('Yeni Hasta Kaydı', 'N hasta')", async () => {
     const u = await ekran([HASTA("h1", "Mia")], VET);
     expect(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit"))).toBeTruthy();
     expect(u.getByTestId("hasta-sayac").props.children).toBe(i18n.t("hasta.liste.toplam", { count: 1 }));
