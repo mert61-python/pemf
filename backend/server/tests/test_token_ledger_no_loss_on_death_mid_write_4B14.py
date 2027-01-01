@@ -70,8 +70,7 @@ def _cokme(veri: Path) -> subprocess.CompletedProcess:
     veri.mkdir(parents=True, exist_ok=True)
     return subprocess.run(
         [sys.executable, "-c", _COCUK, str(KOK / "backend" / "server" / "src"), str(veri), str(N)],
-        capture_output=True, text=True, timeout=300,
-    )  # fmt: skip
+        capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace")  # fmt: skip
 
 
 def _yarim_defter(j) -> tuple[Path, str]:

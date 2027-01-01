@@ -101,7 +101,7 @@ def test_KRITIK_INCE7_kilit_tutulurken_koşu_BEKLER_durum_olcumu_birakmadan_SONR
         birak_iste.write_text("x", encoding="utf-8")
         p.wait(timeout=60)
     assert birakti.exists()
-    assert _an(kayit) >= int(birakti.read_text()), (
+    assert _an(kayit) >= int(birakti.read_text(encoding="utf-8")), (
         "koşu kilit BIRAKILMADAN hotspot durumunu ölçtü (bekçi / açılış yarışı)"
     )
 
@@ -123,7 +123,9 @@ def test_KARSIT_INCE7_Kontrol_kipi_kilit_BEKLEMEZ(m):
         birak_iste.write_text("x", encoding="utf-8")
         p.wait(timeout=60)
     assert not kilide_vardi, "Kontrol kipi hotspot kilidini kurdu / bekledi"
-    assert birakti.exists() and _an(kayit) < int(birakti.read_text()), "Kontrol kipi tutucu bırakana dek bekledi"
+    assert birakti.exists() and _an(kayit) < int(birakti.read_text(encoding="utf-8")), (
+        "Kontrol kipi tutucu bırakana dek bekledi"
+    )
 
 
 def test_INCE7_TERK_EDILMIS_kilit_alinir_kosu_SURER(m):

@@ -110,13 +110,13 @@ class _ErisilemeyenAday:
 def test_varlik_denetimi_patlayan_aday_atlanir(monkeypatch, tmp_path):
     from pemf_backend.network import platform_support as ps
 
-    (tmp_path / "mosquitto.conf").write_text("x")
+    (tmp_path / "mosquitto.conf").write_text("x", encoding="utf-8")
     gercek_path = ps.Path
     monkeypatch.setattr(ps, "Path", lambda d: _ErisilemeyenAday() if str(d) == "kilitli" else gercek_path(d))
     assert ps.find_bundled_file("mosquitto.conf", ["kilitli", tmp_path]) == tmp_path / "mosquitto.conf"
     monkeypatch.setattr(ps, "Path", gercek_path)
     ikili = tmp_path / ps.binary_name("kp3-arac-olmayan")
-    ikili.write_text("x")
+    ikili.write_text("x", encoding="utf-8")
     bulunan = ps.find_executable(
         "kp3-arac-olmayan", bundle_dirs=[], extra=[_ErisilemeyenAday(), ikili], prefer_system=False
     )

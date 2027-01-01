@@ -56,7 +56,15 @@ _DIZIN_DEGISKENLERI = {"current_dir", "_DIR", "HERE", "base_dir", "BASE_DIR"}
 
 
 def _izlenen_moduller() -> list[str]:
-    ch = subprocess.run(["git", "ls-files", *PAKETLER], cwd=KOK, capture_output=True, text=True, timeout=120)
+    ch = subprocess.run(
+        ["git", "ls-files", *PAKETLER],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+    )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
     return [a for a in ch.stdout.splitlines() if a.endswith(".py") and a not in MUAF]
@@ -175,7 +183,15 @@ def test_KRITIK_cagrilar_CAGIRANIN_dosyasini_gecirir():
     "çekirdek paketten çözülüyor" sanılır — yani kanıtlamak istediğinin TAM TERSİNİ "ispatlar".
     Sessiz yeşil üreten bir kırılma; bu yüzden sözleşme kapıyla kilitlendi.
     """
-    ch = subprocess.run(["git", "ls-files", *PAKETLER], cwd=KOK, capture_output=True, text=True, timeout=120)
+    ch = subprocess.run(
+        ["git", "ls-files", *PAKETLER],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+    )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
 
@@ -271,7 +287,9 @@ def test_KARSIT_KANIT_isaretler_kokU_TEK_BASINA_belirliyor():
     """
     assert len(KOK_ISARETLERI) >= 3, f"işaret kümesi daraltılmış: {KOK_ISARETLERI}"
 
-    ch = subprocess.run(["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120)
+    ch = subprocess.run(
+        ["git", "ls-files"], cwd=KOK, capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     dizinler = {Path(a).parent for a in ch.stdout.splitlines()} - {Path(".")}
     carpisan = [str(d) for d in dizinler if all((KOK / d / ad).exists() for ad in KOK_ISARETLERI)]
     assert not carpisan, f"bu dizinler de kök gibi görünüyor, yürüyüş erken durur: {carpisan}"

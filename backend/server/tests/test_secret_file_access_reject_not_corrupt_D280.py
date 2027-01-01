@@ -36,7 +36,14 @@ _YABANCI_SID = "*S-1-5-19"  # NT AUTHORITY\LOCAL SERVICE — her Windows'ta VAR;
 
 
 def _icacls(*args) -> subprocess.CompletedProcess:
-    return subprocess.run(["icacls", *[str(a) for a in args]], capture_output=True, text=True, timeout=60)
+    return subprocess.run(
+        ["icacls", *[str(a) for a in args]],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        encoding="utf-8",
+        errors="replace",
+    )
 
 
 def _gecerli_doc() -> dict:
@@ -92,7 +99,14 @@ def test_KRITIK_okuma_IZNI_reddedilince_dosya_YERINDE_kalir_ve_erisim_reddedildi
 
 
 def _kendi_sid() -> str:
-    r = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(
+        ["whoami", "/user", "/fo", "csv", "/nh"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        encoding="utf-8",
+        errors="replace",
+    )
     return r.stdout.strip().split(",")[-1].strip().strip('"')
 
 

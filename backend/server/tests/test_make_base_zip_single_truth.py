@@ -341,7 +341,7 @@ def test_KRITIK_SURUM_ZINCIRINDEKI_HER_dosya_APP_kokunde():
 def test_KRITIK_korumasiz_py_PAKETLEMEYI_DURDURUR(ortam):
     """⚠️ Kod koruması kapısı — kaldırılmamalı (sahip ilkesi: pemf_ai daima .pyd)."""
     dist, cikti = ortam
-    (dist / "_internal" / "pemf_ai" / "gizli_model.py").write_text("# duz kaynak")
+    (dist / "_internal" / "pemf_ai" / "gizli_model.py").write_text("# duz kaynak", encoding="utf-8")
     r = _calistir(dist, cikti=cikti)
     assert r.returncode == 1, "korumasiz .py ile paketleme gecti"
     assert "KORUMASIZ" in r.stdout

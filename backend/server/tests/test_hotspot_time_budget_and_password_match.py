@@ -294,7 +294,10 @@ def uc(monkeypatch, tmp_path):
         return TestClient(api_server.app, client=("127.0.0.1", 52901)).get(yol)
 
     return SimpleNamespace(
-        al=al, ag=ag, mp=monkeypatch, isaret=lambda v: (klasor / "hotspot_durum.json").write_text(json.dumps(v))
+        al=al,
+        ag=ag,
+        mp=monkeypatch,
+        isaret=lambda v: (klasor / "hotspot_durum.json").write_text(json.dumps(v), encoding="utf-8"),
     )
 
 

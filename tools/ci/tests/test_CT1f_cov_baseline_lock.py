@@ -193,6 +193,8 @@ def _kapsam_verisi(tmp_path: Path, kos_b: bool) -> Path:
         capture_output=True,
         text=True,
         timeout=120,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0 and (tmp_path / ".coverage").is_file(), r.stderr[-1500:]
     return ayar

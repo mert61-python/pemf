@@ -72,6 +72,8 @@ def test_2_4_olu_conda_calisma_alani_geri_gelmez():
         ["git", "-C", str(KOK), "grep", "-l", "-I", "-F", r".conda\envs\gui\python.exe", "--", ".", ":!docs"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.stdout.strip() in ("", "tools/ci/tests/test_C1_portability_section_B_rows.py"), r.stdout
 
@@ -149,7 +151,14 @@ def test_5_kanca_tek_cozucu_sessiz_dusus_yok(tmp_path):
 
     def kos(**ek):
         return subprocess.run(
-            [BASH, "-c", kanca], cwd=depo, capture_output=True, text=True, env={**temel, **ek}, timeout=60
+            [BASH, "-c", kanca],
+            cwd=depo,
+            capture_output=True,
+            text=True,
+            env={**temel, **ek},
+            timeout=60,
+            encoding="utf-8",
+            errors="replace",
         )
 
     r = kos()
@@ -219,5 +228,5 @@ def test_12_build_apk_parametre_ifadesi_PS51de_degerlenir(tmp_path):
         if deger:
             e["PEMF_APK_KISA_DIZIN"] = deger
         r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(surucu)],
-                           capture_output=True, text=True, env=e, timeout=120)  # fmt: skip
+                           capture_output=True, text=True, env=e, timeout=120, encoding="utf-8", errors="replace")  # fmt: skip
         assert r.stdout.strip() == beklenen, r.stdout + r.stderr

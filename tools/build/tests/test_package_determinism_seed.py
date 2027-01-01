@@ -49,7 +49,15 @@ _KOD = (
 def _derle(tohum: str) -> str:
     ortam = dict(os.environ)
     ortam["PYTHONHASHSEED"] = tohum
-    r = subprocess.run([sys.executable, "-c", _KOD, _KAYNAK], capture_output=True, text=True, env=ortam, timeout=120)
+    r = subprocess.run(
+        [sys.executable, "-c", _KOD, _KAYNAK],
+        capture_output=True,
+        text=True,
+        env=ortam,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+    )
     assert r.returncode == 0, f"derleme basarisiz: {r.stderr[:200]}"
     return r.stdout.strip()
 

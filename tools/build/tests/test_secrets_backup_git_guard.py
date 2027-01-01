@@ -44,6 +44,8 @@ def _git(kok: Path, *args: str) -> subprocess.CompletedProcess:
         ["git", "-C", str(kok), "-c", "user.email=t@t", "-c", "user.name=t", *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
 
@@ -278,6 +280,8 @@ def _gercek_gitleaks_bulgulari(kok: Path) -> list[tuple[str, str]]:
         capture_output=True,
         text=True,
         timeout=180,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode in (0, 1), f"gitleaks koşmadı (rc={r.returncode}) — kapı ölçemiyor"
     bulgular = json.loads(rapor.read_text(encoding="utf-8") or "[]")

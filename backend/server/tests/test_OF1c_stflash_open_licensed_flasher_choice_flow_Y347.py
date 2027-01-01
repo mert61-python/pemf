@@ -388,7 +388,9 @@ GERCEK = os.environ.get("PEMF_STFLASH_GERCEK", "")
 )
 def test_KRITIK_OF1c_GERCEK_st_flash_surum_ve_STLINK_YOK_hata_yolu(tmp_path):
     exe = Path(GERCEK) / STFLASH
-    r = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        [str(exe), "--version"], capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace"
+    )
     assert r.returncode == 0 and r.stdout.strip() == "v1.9.0", (r.returncode, r.stdout, r.stderr)
     # var olmayan seri numarası: st-flash yalnız USB tanımlayıcısını okur, eşleşen prob olmadığından HİÇBİR karta bağlanmaz
     yak = sy.Yakici(exe, "000000000000000000000000")

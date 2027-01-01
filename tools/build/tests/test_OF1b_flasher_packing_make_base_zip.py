@@ -233,7 +233,13 @@ def test_OF1b_ST_ikilileri_DEPOYA_girmez():
             ["git", "-C", str(KOK), "check-ignore", "-q", "--no-index", f"assets/release/stm32prog/{rel}"], timeout=60
         )
         assert r.returncode == 0, f"yakıcı kaynağı depoya açılmış: {rel}"
-    r = subprocess.run(["git", "-C", str(KOK), "ls-files", "assets/release/stm32prog"], capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "-C", str(KOK), "ls-files", "assets/release/stm32prog"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     assert r.stdout.strip() == "", f"ST ikilileri depoda izleniyor: {r.stdout[:200]}"
 
 

@@ -74,7 +74,14 @@ def test_KRITIK_site_yml_adimi_cikis_kodunu_YUTMAZ_D6_56(tmp_path, betik_kodu, b
     assert "tools/ci/responsive_gate.py" in run, "adım responsive_gate.py'yi çağırmıyor — kapı bayat"
     betik = tmp_path / "adim.sh"
     betik.write_text(f"python3() {{ return {betik_kodu}; }}\n" + run, encoding="utf-8", newline="\n")
-    r = subprocess.run([bash, "-e", "-o", "pipefail", str(betik)], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        [bash, "-e", "-o", "pipefail", str(betik)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        encoding="utf-8",
+        errors="replace",
+    )
     assert r.returncode == beklenen, (
         f"responsive_gate {betik_kodu} döndürünce site.yml adımı {r.returncode} ile bitti (beklenen {beklenen}): "
         "sözleşme: sıfır-dışı her kod → KIRMIZI (D5.53 · D6.56 — --zorunlu altında 3 atlanmaz). Çıktı: "

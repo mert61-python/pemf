@@ -96,7 +96,7 @@ def test_cihaz_kimligi_TASINMAZ(ortam, monkeypatch):
     """`device_id.txt` makineye özgüdür; kopyalanırsa iki kurulum aynı kimliği paylaşır ve
     uzaktan eşleştirme/bulut kaydı karışır."""
     eski_kok, eski, hedef = ortam
-    (eski / "device_id.txt").write_text("PEMF-ESKI")
+    (eski / "device_id.txt").write_text("PEMF-ESKI", encoding="utf-8")
     _goc(monkeypatch, eski_kok, hedef)
     assert not (hedef / "device_id.txt").exists(), "cihaz kimligi kopyalandi"
 

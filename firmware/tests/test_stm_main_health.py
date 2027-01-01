@@ -61,6 +61,8 @@ def test_KRITIK_build_ciktisi_Debug_izlenmiyor():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
@@ -75,6 +77,8 @@ def test_KRITIK_build_ciktisi_Debug_izlenmiyor():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert len(ch2.stdout.splitlines()) > 90, (
         "stm32_pemf kaynağı izlenmiyor/eksik — gitignore kuralı projeyi de yutmuş olabilir"

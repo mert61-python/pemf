@@ -40,6 +40,8 @@ def _bulgu_sayisi(tmp_path: Path, icerik: str) -> int:
         capture_output=True,
         text=True,
         timeout=180,
+        encoding="utf-8",
+        errors="replace",
     )
     # 4A-1.8 (A1 incelemesi): eskiden rapor yoksa 0 dönülüyordu — "gitleaks koşmadı" = "0 bulgu" (where.exe ile YANLIS_ALARM testi
     # geçiyordu). Tarama tamamlanmadıysa ölçüm yok: DÜŞ.

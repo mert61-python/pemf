@@ -26,7 +26,9 @@ _USERS_SID = "*S-1-5-32-545"
 
 
 def _icacls(path) -> str:
-    return subprocess.run(["icacls", str(path)], capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["icacls", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace"
+    ).stdout
 
 
 def _users_can_access(path) -> bool:

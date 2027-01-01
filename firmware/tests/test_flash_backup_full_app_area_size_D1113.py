@@ -28,7 +28,9 @@ LINKER = KOK / "firmware" / "stm32_pemf" / "STM32F429ZITX_FLASH.ld"
 
 def _linker_flash_bayt() -> int:
     m = re.search(
-        r"^\s*FLASH\s*\(rx\)\s*:\s*ORIGIN\s*=\s*0x8000000\s*,\s*LENGTH\s*=\s*(\d+)K\s*$", LINKER.read_text(), re.M
+        r"^\s*FLASH\s*\(rx\)\s*:\s*ORIGIN\s*=\s*0x8000000\s*,\s*LENGTH\s*=\s*(\d+)K\s*$",
+        LINKER.read_text(encoding="utf-8"),
+        re.M,
     )
     assert m, "ön koşul: linker betiğinde FLASH bölgesi (ORIGIN 0x8000000) bulunamadı — çapa bayat"
     return int(m.group(1)) * 1024

@@ -33,6 +33,8 @@ def _sddl(p: Path) -> str:
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0 and "D:" in r.stdout, f"aparat: SDDL okunamadı: {r.stdout}{r.stderr}"
     return r.stdout.strip()
@@ -64,6 +66,8 @@ def test_KARSIT_SDDL_takma_adlari_ACIK_SIDe_cozulur_yerlesik_Administrator_LA_YS
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     la = r.stdout.strip()
     assert r.returncode == 0 and la.startswith("S-1-5-21-") and la.endswith("-500"), (
@@ -78,7 +82,14 @@ def _sifirla(p: Path) -> None:
 
 
 def _kendi_sid() -> str:
-    r = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(
+        ["whoami", "/user", "/fo", "csv", "/nh"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        encoding="utf-8",
+        errors="replace",
+    )
     return r.stdout.strip().split(",")[-1].strip().strip('"')
 
 

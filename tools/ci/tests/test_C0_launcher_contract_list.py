@@ -214,6 +214,8 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
             capture_output=True,
             text=True,
             timeout=60,
+            encoding="utf-8",
+            errors="replace",
         )
         if r.returncode == 0:
             break
@@ -371,6 +373,8 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0, f"yayın commit'i ({taban_sha[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]

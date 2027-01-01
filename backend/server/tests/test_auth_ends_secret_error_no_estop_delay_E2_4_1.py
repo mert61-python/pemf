@@ -71,7 +71,11 @@ def sir_okunamaz_icacls_yavas(o):
     o.mp.setattr(file_acl.subprocess, "run", _yavas)
     subprocess.run(["icacls", str(sir), "/reset"], capture_output=True)
     k = subprocess.run(
-        ["icacls", str(sir), "/inheritance:r", "/grant:r", "*S-1-5-19:F"], capture_output=True, text=True
+        ["icacls", str(sir), "/inheritance:r", "/grant:r", "*S-1-5-19:F"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert k.returncode == 0, k.stdout + k.stderr
     try:

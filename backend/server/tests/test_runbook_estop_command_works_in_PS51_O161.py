@@ -91,6 +91,8 @@ def _8000_bos():
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     sayi = (r.stdout or "").strip().splitlines()[-1:] or ["?"]
     if sayi[0] != "0":

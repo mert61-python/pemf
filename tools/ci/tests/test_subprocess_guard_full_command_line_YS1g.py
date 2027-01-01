@@ -36,7 +36,14 @@ _CMD_VER = re.compile(r'subprocess\.Popen:(?:[A-Za-z]:\\(?:[^"\\]+\\)*)?cmd\.exe
 
 
 def _kos() -> dict:
-    c = subprocess.run([sys.executable, "-c", _COCUK, str(TESTKIT_YOLU)], capture_output=True, text=True, timeout=120)
+    c = subprocess.run(
+        [sys.executable, "-c", _COCUK, str(TESTKIT_YOLU)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+    )
     satir = [s for s in c.stdout.splitlines() if s.startswith("SONUC ")]
     assert c.returncode == 0 and satir, f"çocuk düştü rc={c.returncode}: {c.stderr[-800:]}"
     return json.loads(satir[-1][len("SONUC ") :])

@@ -102,6 +102,8 @@ def test_KRITIK_A3_4_ozel_kurulum_dizininde_LAUNCHER_kokundeki_broker_durdurulur
             text=True,
             timeout=120,
             creationflags=_GIZLI,
+            encoding="utf-8",
+            errors="replace",
         )
         time.sleep(0.5)
         durum = [p.poll() is not None for p in sondalar]

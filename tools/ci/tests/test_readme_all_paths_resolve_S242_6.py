@@ -444,7 +444,13 @@ def test_KRITIK_degisenler_ADI_DEGISENIN_eski_yolunu_da_verir(tmp_path, monkeypa
     ]
     subprocess.run([*g, "commit", "-q", "-m", "a"], check=True, timeout=60)
     taban = subprocess.run(
-        [*g, "rev-parse", "HEAD"], check=True, capture_output=True, text=True, timeout=60
+        [*g, "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        encoding="utf-8",
+        errors="replace",
     ).stdout.strip()
     subprocess.run([*g, "mv", "a/eski.py", "a/yeni.py"], check=True, timeout=60)
     subprocess.run([*g, "commit", "-q", "-m", "b"], check=True, timeout=60)

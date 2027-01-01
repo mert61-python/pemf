@@ -60,13 +60,13 @@ def solver(monkeypatch, tmp_path):
         path = home / "bin" / "ElmerSolver.exe"
 
         def mode(self, name):
-            (tmp_path / "mode").write_text(f"{name} {(tmp_path / 'seen.json').as_posix()}")
+            (tmp_path / "mode").write_text(f"{name} {(tmp_path / 'seen.json').as_posix()}", encoding="utf-8")
 
         def seen(self, wait=20):
             end = time.monotonic() + wait
             while time.monotonic() < end:
                 try:
-                    return json.loads((tmp_path / "seen.json").read_text())
+                    return json.loads((tmp_path / "seen.json").read_text(encoding="utf-8"))
                 except (OSError, ValueError):
                     time.sleep(0.02)
             raise AssertionError("çözücü başlamadı")
@@ -158,24 +158,28 @@ def test_settings_outside_the_limits_are_refused(body):
 
 def test_case_carries_one_ampere_turn_over_the_winding(tmp_path):
     radii, heights = cat_field.prepare_case(tmp_path, SETTINGS)
-    rows = [line.split() for line in (tmp_path / "ring" / "mesh.elements").read_text().splitlines()]
+    rows = [line.split() for line in (tmp_path / "ring" / "mesh.elements").read_text(encoding="utf-8").splitlines()]
     nodes = {
         n: (float(r), float(z))
-        for n, _, r, z, _ in (line.split() for line in (tmp_path / "ring" / "mesh.nodes").read_text().splitlines())
+        for n, _, r, z, _ in (
+            line.split() for line in (tmp_path / "ring" / "mesh.nodes").read_text(encoding="utf-8").splitlines()
+        )
     }
     area = 0.0
     for _, body, kind, a, _, c, _ in rows:
         assert kind == "404"
         if body == "2":
             area += (nodes[c][0] - nodes[a][0]) * (nodes[c][1] - nodes[a][1])
-    density = float((tmp_path / cat_field.CASE_FILE).read_text().split("Current Density = Real ")[1].split()[0])
+    density = float(
+        (tmp_path / cat_field.CASE_FILE).read_text(encoding="utf-8").split("Current Density = Real ")[1].split()[0]
+    )
     assert area * density == pytest.approx(1, rel=1e-9)
-    header = (tmp_path / "ring" / "mesh.header").read_text().split()
+    header = (tmp_path / "ring" / "mesh.header").read_text(encoding="utf-8").split()
     edges = 2 * (len(radii) - 1 + len(heights) - 1)
     assert (
         [int(v) for v in header[:3]] == [len(nodes), len(rows), edges] == [len(radii) * len(heights), len(rows), edges]
     )
-    boundary = [line.split() for line in (tmp_path / "ring" / "mesh.boundary").read_text().splitlines()]
+    boundary = [line.split() for line in (tmp_path / "ring" / "mesh.boundary").read_text(encoding="utf-8").splitlines()]
     assert len({frozenset(b[-2:]) for b in boundary}) == edges
     for *_, a, b in boundary:
         ends = [nodes[a], nodes[b]]
@@ -224,7 +228,8 @@ def test_without_width_there_is_no_top_section_and_a_foreign_mesh_is_refused(tmp
         points = "".join(f"{r + shift} {z} 0 " for z in heights for r in radii)
         (tmp_path / "results" / "ring_t0001.vtu").write_text(
             f"<V><UnstructuredGrid><Piece><Points><DataArray>{points}</DataArray></Points><PointData>"
-            f'<DataArray Name="magnetic flux density">{flux}</DataArray></PointData></Piece></UnstructuredGrid></V>'
+            f'<DataArray Name="magnetic flux density">{flux}</DataArray></PointData></Piece></UnstructuredGrid></V>',
+            encoding="utf-8",
         )
 
     write(1e-4)
@@ -430,10 +435,10 @@ def test_KRITIK_solver_dies_when_the_server_process_is_killed(tmp_path):
     )
     try:
         end = time.monotonic() + 40
-        while not (child.exists() and child.read_text()) and time.monotonic() < end:
+        while not (child.exists() and child.read_text(encoding="utf-8")) and time.monotonic() < end:
             assert parent.poll() is None
             time.sleep(0.05)
-        pid = int(child.read_text())
+        pid = int(child.read_text(encoding="utf-8"))
         assert psutil.pid_exists(pid)
     finally:
         parent.kill()

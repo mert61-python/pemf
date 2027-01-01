@@ -75,6 +75,8 @@ def mirassiz(tmp_path, mod):
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0, f"aparat: miras vermeyen dizin kurulamadı: {r.stdout}{r.stderr}"
     try:

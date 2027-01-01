@@ -222,7 +222,7 @@ def test_CRITICAL_two_language_presses_at_once_are_both_saved(tmp_path, monkeypa
 def test_a_busy_file_is_waited_for_a_moment_only(tmp_path, monkeypatch, busy_for, saved):
     from pemf_backend.common import temp_files
 
-    (tmp_path / "new").write_text("yeni")
+    (tmp_path / "new").write_text("yeni", encoding="utf-8")
     real, calls = os.replace, []
 
     def replace(a, b):
@@ -235,7 +235,7 @@ def test_a_busy_file_is_waited_for_a_moment_only(tmp_path, monkeypatch, busy_for
     monkeypatch.setattr(temp_files, "REPLACE_WAIT_S", 0.3)
     if saved:
         temp_files.replace_when_free(tmp_path / "new", tmp_path / "old")
-        assert (tmp_path / "old").read_text() == "yeni" and len(calls) == 4
+        assert (tmp_path / "old").read_text(encoding="utf-8") == "yeni" and len(calls) == 4
     else:
         with pytest.raises(PermissionError):
             temp_files.replace_when_free(tmp_path / "new", tmp_path / "old")

@@ -150,7 +150,12 @@ def test_KRITIK_DI2_teslim_edilen_ikiz_derlemesi_IZLENIR_diger_dist_ciktilari_YU
 
 def test_KRITIK_DI2_depoda_IKIZ_DERLEMESI_yok():
     izlenen = subprocess.run(
-        ["git", "-C", KOK, "ls-files", "frontend/digital-twin"], capture_output=True, text=True, check=True
+        ["git", "-C", KOK, "ls-files", "frontend/digital-twin"],
+        capture_output=True,
+        text=True,
+        check=True,
+        encoding="utf-8",
+        errors="replace",
     ).stdout.split()
     assert (
         sorted(izlenen) == ["frontend/digital-twin/README.md", "frontend/digital-twin/twin-pack.example.json"]

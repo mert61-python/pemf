@@ -82,6 +82,8 @@ _OTURUM_IZOLE = Path(tempfile.mkdtemp(prefix="pemf_test_veri_"))
 # işçide `os.environ["APPDATA"]` başka bir oturumun temp kökü olurdu (ölçüldü: sentinel `p8at\pemf_test_veri_*`i izledi). Ezilmeden
 # önceki değer ortam değişkeniyle taşınır: ilk içe aktaran süreç yazar, işçiler (ve alt süreçler) okur.
 _ORIJINAL_APPDATA = os.environ.setdefault("PEMF_TEST_ORIJINAL_APPDATA", os.environ.get("APPDATA") or "") or None
+# TS (Y847): alt süreçteki Python çıktısını makinenin kod sayfasıyla (cp1254, cp1252) yazmasın; test onu utf-8 okur, GitHub'da da böyledir (tests.yml).
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 os.environ["PEMF_DATA_DIR"] = str(_OTURUM_IZOLE)
 os.environ["APPDATA"] = str(_OTURUM_IZOLE)
 # ⚠️ DENETİM 2026-08-28 #02: `device_registry_secret` artık VERİ KÖKÜNÜN DIŞINDA, makine

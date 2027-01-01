@@ -106,6 +106,8 @@ def test_KRITIK_oturum_kasa_arka_ucu_NULL():
         capture_output=True,
         text=True,
         timeout=120,
+        encoding="utf-8",
+        errors="replace",
     )
     assert (r.stdout or "").strip() == "keyring.backends.null.Keyring", (
         f"conftest'siz alt süreç kasa arka ucu olarak {r.stdout.strip() or r.stderr[-300:]!r} seçti — "

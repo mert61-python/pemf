@@ -84,6 +84,8 @@ def test_KRITIK_gitleaks_config_i_GERCEKTEN_yukluyor(tmp_path):
         capture_output=True,
         text=True,
         timeout=180,
+        encoding="utf-8",
+        errors="replace",
     )
 
     cikti = (r.stdout or "") + (r.stderr or "")

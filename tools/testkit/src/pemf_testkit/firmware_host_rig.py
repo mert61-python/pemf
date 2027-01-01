@@ -48,6 +48,8 @@ def _vswhere_vcvars() -> Path | None:
             capture_output=True,
             text=True,
             timeout=30,
+            encoding="utf-8",
+            errors="replace",
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -214,7 +216,15 @@ def kos(
     r = None
     for sinir in KOSUM_SINIRLARI_SN:
         try:
-            r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, timeout=sinir, env=env)
+            r = subprocess.run(
+                [str(exe), *map(str, args)],
+                capture_output=True,
+                text=True,
+                timeout=sinir,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+            )
             break
         except subprocess.TimeoutExpired:
             continue

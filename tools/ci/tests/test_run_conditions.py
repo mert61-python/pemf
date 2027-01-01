@@ -137,7 +137,7 @@ def test_KRITIK_saat_her_yerde_ayni_kayar_gecen_sure_kaymaz(saat, tmp_path):
     saat(YIL)
     simdi = taban + YIL
     dosya = tmp_path / "yeni.txt"
-    dosya.write_text("x")
+    dosya.write_text("x", encoding="utf-8")
     with os.scandir(tmp_path) as tarama:
         taranan = next(tarama).stat().st_mtime
     sqlite = sqlite3.connect(":memory:").execute("SELECT unixepoch('now')").fetchone()[0]

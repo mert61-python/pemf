@@ -38,6 +38,8 @@ def _ps(komut: str) -> str:
         capture_output=True,
         text=True,
         timeout=60,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r.returncode == 0, f"aparat: powershell düştü: {r.stderr}"
     return r.stdout.strip()

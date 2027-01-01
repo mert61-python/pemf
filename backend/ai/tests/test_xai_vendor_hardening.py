@@ -118,7 +118,9 @@ def test_KRITIK_xai_utils_TORCHSUZ_ortamda_import_edilir():
         "assert rgb.shape == (4, 4, 3)\n"
         "print('TORCHSUZ-OK')\n"
     )
-    r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(
+        [sys.executable, "-c", kod], capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace"
+    )
     assert r.returncode == 0 and "TORCHSUZ-OK" in r.stdout, f"torch'suz ortamda xai_utils kırık:\n{r.stderr[-800:]}"
 
 

@@ -98,10 +98,10 @@ def test_parca_onarimi_hazir_ve_yazilamadi(monkeypatch, tmp_path, caplog):
     hazir = tmp_path / "hazir"
     (hazir / mk.CONF_DIZINI).mkdir(parents=True)
     for ad in (mk.PASSWD_ADI, mk.ACL_ADI, f"{mk.CONF_DIZINI}/{mk.CONF_ADI}"):
-        (hazir / ad).write_text("x")
+        (hazir / ad).write_text("x", encoding="utf-8")
     assert mk.parcayi_onar(hazir) == "hazir"
     depo = tmp_path / "depo.json"
-    depo.write_text("{}")
+    depo.write_text("{}", encoding="utf-8")
     monkeypatch.setattr(mk, "_depo_yolu", lambda: depo)
     monkeypatch.setattr(mk, "kimlikleri_oku", lambda: {mk.BACKEND_KULLANICI: "a", mk.ESP_KULLANICI: "b"})
 
@@ -112,7 +112,7 @@ def test_parca_onarimi_hazir_ve_yazilamadi(monkeypatch, tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger=mk.logger.name):
         assert mk.parcayi_onar(tmp_path / "bos") == "yazilamadi"
     assert any("broker ANONIM kalir" in r.getMessage() for r in caplog.records)
-    assert depo.read_text() == "{}", "depo ezildi"
+    assert depo.read_text(encoding="utf-8") == "{}", "depo ezildi"
 
 
 def test_cli_hazirlama_hatasi_cikis_2_ve_dogrudan_kosu(monkeypatch, tmp_path, capsys):

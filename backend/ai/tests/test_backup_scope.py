@@ -142,7 +142,14 @@ _MANIFEST = _KOK / "docs" / "SSD-ARCHIVE-OLD-Y364.tsv"
 
 
 def _izlenen_dosyalar(dizin: str) -> list[str]:
-    r = subprocess.run(["git", "ls-files", "-z", "--", dizin], cwd=_KOK, capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "ls-files", "-z", "--", dizin],
+        cwd=_KOK,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     return [a for a in r.stdout.split(chr(0)) if a]
 
 
