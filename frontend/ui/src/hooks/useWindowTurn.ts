@@ -24,6 +24,13 @@ function left(id: object): void {
   if (leaving.delete(id) && leaving.size === 0) waiting.forEach((open) => open());
 }
 
+/** Sistemin kendi penceresi de (kamera) sırasını bekler: iPhone'da kapanmakta olan pencere gidince çalışır; öteki yerlerde hemen. */
+export function whenWindowsLeft(run: () => void): void {
+  if (leaving.size === 0) { run(); return; }
+  const once = () => { waiting.delete(once); run(); };
+  waiting.add(once);
+}
+
 export function useWindowTurn(open: boolean, closing: boolean): { visible: boolean; onDismiss?: () => void } {
   const id = useRef({}).current;
   const ios = Platform.OS === "ios";

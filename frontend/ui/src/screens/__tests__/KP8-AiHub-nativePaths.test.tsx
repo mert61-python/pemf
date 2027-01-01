@@ -30,7 +30,7 @@ jest.mock("@/context/AppNavContext", () => ({
   }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }),
 }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
@@ -78,6 +78,7 @@ import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { openCameraMenu } from "./aiHubNavigation";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -169,6 +170,7 @@ function ciz() {
 /** Düğmeye bas. Aynı metin ipucu satırında da geçebilir (Kedi Organ: "… **Fotoğraf Çek** …") → düğme EN SONDAKİ eşleşmedir. */
 async function bas(u: ReturnType<typeof render>, metin: string) {
   saatiIlerlet();
+  if (metin === T("ai.gorsel.fotografCek")) openCameraMenu(u);
   const hepsi = u.getAllByText(metin);
   await act(async () => { fireEvent.press(hepsi[hepsi.length - 1]); });
   await bosalt();
@@ -240,8 +242,9 @@ describe("girdi düğmeleri yan yana: geniş içerik düzeninde başlık şeridi
   const kabi = (o: Oge): Oge => { let k = o.parent!; while (typeof k.type !== "string") k = k.parent!; return k; };
   /** Galeri ve kamera düğmesi aynı satırdadır: düğmelerin, telefondaki gözlerinin ve satırın stili. */
   function dizilis(u: ReturnType<typeof render>, telefon: boolean) {
-    const dugmeler = [T("ai.ortak.galeridenSec"), T("ai.gorsel.fotografCek")].map((ad) => u.getByRole("button", { name: ad }));
-    const gozler = dugmeler.map(kabi);
+    const menulu = !!u.queryByTestId(/^(petri|fantom)-kamera$/); // «Kamera» düğmesi menüsüyle aynı kaptadır (Y861)
+    const dugmeler = [T("ai.ortak.galeridenSec"), menulu ? T("ai.kameraMenusu.dugme") : T("ai.gorsel.fotografCek")].map((ad) => u.getByRole("button", { name: ad }));
+    const gozler = dugmeler.map((b, i) => (menulu && i === 1 ? kabi(kabi(b)) : kabi(b)));
     const satirlar = telefon ? gozler.map(kabi) : gozler;
     expect(satirlar[0] === satirlar[1]).toBe(true);
     expect(gozler[0] === gozler[1]).toBe(!telefon);

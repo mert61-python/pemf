@@ -2,7 +2,7 @@
 /**
  * UX-116 (istem 136B G5-AI): "Fantom sonucunu telefonda okuyamıyorum" — 18 tümör × satır (~9 ekran), "Bu hedefle AI Pro seansı"
  * listenin SONUNDA, analiz düğmesi kamera kartının arkasında 2. ekranda. SONRA: [AI Pro'ya gönder] özetin hemen altında; 5'ten uzun
- * tümör listesi katlı ([Tümörleri göster ▸ (n)]); kabin kamerası kartı katlı ([Kabin kamerası ▸]). Kısa listede davranış AYNEN.
+ * tümör listesi katlı ([Tümörleri göster ▸ (n)]); kabin kamerası kartı katlı («Kamera» menüsünden açılır, Y861). Kısa listede davranış AYNEN.
  */
 jest.mock("@/components/domain/RunCondition", () => ({
   ...jest.requireActual("@/components/domain/RunCondition"),
@@ -34,7 +34,7 @@ let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaId, name: `V2V3-${mockHastaId}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
@@ -133,18 +133,15 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
     katKapali(u, 6);
   });
 
-  it("kabin kamerası kartı katlı başlar (yalnız SORUN varken çizilir — K-b22 #13); [Kabin kamerası] tam kartı açar / katlar", () => {
+  it("kabin kamerası kartı katlı başlar (yalnız SORUN varken çizilir — K-b22 #13); «Kamera» menüsündeki «Kabin kamerası» tam kartı açar, karttaki düğme ya da aynı satır kapatır", () => {
     const kip = () => u.getByTestId("kabin-kamerasi-karti").props.accessibilityLabel;
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Fantom Tümör")[0]);
     expect(kip()).toBe("katli");
-    const dugme = () => u.getByTestId("fantom-kamera-ac");
-    expect(u.getByText("Kabin kamerası")).toBeTruthy();
-    expect(dugme().props.accessibilityState).toMatchObject({ expanded: false });
-    acKapat(u, "fantom-kamera-ac");
+    const satir = (ne: string) => { acKapat(u, "fantom-kamera"); fireEvent.press(u.getByLabelText(`Kabin kamerası. ${ne}`)); };
+    satir("Hangi kameranın kullanılacağını seçin");
     expect(kip()).toBe("false");
-    expect(dugme().props.accessibilityState).toMatchObject({ expanded: true });
-    acKapat(u, "fantom-kamera-ac");
+    satir("Kamera seçimini kapatır");
     expect(kip()).toBe("katli");
   });
 

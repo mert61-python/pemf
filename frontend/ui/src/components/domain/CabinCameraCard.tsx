@@ -14,6 +14,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Camera, Check, RefreshCw } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { fillWrapRow } from "@/theme/layout";
@@ -70,7 +71,7 @@ const secimIzleyicileri = new Set<() => void>();
  * `kimlikBulunamadi` metni GİZLİ karta yönlendiriyordu. `sorun` (YALNIZ AI Pro: kamera kare vermiyor / kamera koptu / hazırlık kamera
  * hatasıyla durdu): kart gizlenmez ve sorun belirdiğinde durum YENİDEN okunur (GEÇ GELEN VERİ); odak yoklaması bağlılığı da tazeler.
  */
-export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, basliksiz = false, satir = false, cercevesiz = false }: {
+export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, gomulu = false, satir = false, cercevesiz = false, onKapat }: {
   kilitli?: boolean;
   /** `"katli"` (AI Hub fantom, K-b22 #13): `ozet` gibi, ayrıca durum okunana dek de çizilmez — katlı kart açılışta bir an görünüp kaybolmaz. */
   ozet?: boolean | "katli";
@@ -79,8 +80,10 @@ export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, 
   satir?: boolean;
   /** Çerçeveyi çağıran çizer (kalibrasyon satırıyla aynı panelde). */
   cercevesiz?: boolean;
-  /** Adını çağıran söylüyorsa (AI Hub «Kabin kamerası» düğmesi) kart başlıksız ve çerçevesiz. */
-  basliksiz?: boolean;
+  /** AI Hub (petri, fantom): çağıranın panelinde, çerçevesiz; ad, seçili kamera ve düğmeler tek satırda. */
+  gomulu?: boolean;
+  /** Verilirse kapatma düğmesi çizilir. */
+  onKapat?: () => void;
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -207,8 +210,8 @@ export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, 
   );
 
   return (
-    <View style={[s.kutu, basliksiz ? s.gomulu : cercevesiz ? s.panelde : s.cerceve]} testID="kabin-kamerasi-bolumu">
-      {satir ? (
+    <View style={[s.kutu, gomulu ? s.gomulu : cercevesiz ? s.panelde : s.cerceve]} testID="kabin-kamerasi-bolumu">
+      {satir || gomulu ? (
         <View style={s.satir}>
           <Camera color={colors.textSecondary} size={s.simge.width} />
           <View style={s.satirMetni}>
@@ -216,17 +219,18 @@ export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, 
             {secim}
           </View>
           {taraDugmesi}
+          {onKapat ? <CloseButton onPress={onKapat} testID="kabin-kamerasi-kapat" /> : null}
         </View>
       ) : (
+        <View style={s.baslikSatiri}>
+          <Camera color={colors.accent} size={s.simge.width} />
+          <Text style={s.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
+        </View>
+      )}
+      {satir ? null : (
         <>
-          {basliksiz ? null : (
-            <View style={s.baslikSatiri}>
-              <Camera color={colors.accent} size={s.simge.width} />
-              <Text style={s.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
-            </View>
-          )}
           {ozet ? null : <Text style={s.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>}
-          {basliksiz ? <View style={s.satir}><View style={s.satirMetni}>{secim}</View>{taraDugmesi}</View> : secim}
+          {gomulu ? null : secim}
           {!ozet && secili && odak?.kip ? (
             <Text style={s.aciklama} testID="kabin-kamerasi-odak">
               {odak.kip === "sabit"
@@ -236,7 +240,7 @@ export function CabinCameraCard({ kilitli = false, ozet = false, sorun = false, 
                   : t("ayarlar.kabinKamerasi.odakOtomatik")}
             </Text>
           ) : null}
-          {basliksiz ? null : <View style={s.dugmeler}>{taraDugmesi}</View>}
+          {gomulu ? null : <View style={s.dugmeler}>{taraDugmesi}</View>}
         </>
       )}
       {taraniyor ? <Text style={s.aciklama} testID="kabin-kamerasi-taraniyor">{t("ayarlar.kabinKamerasi.taraniyor")}</Text> : null}

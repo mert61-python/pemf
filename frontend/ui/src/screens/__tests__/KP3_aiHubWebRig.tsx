@@ -15,6 +15,7 @@
  * Çağıran test dosyası: `@jest-environment jsdom`, `jest.mock("react-native", () => jest.requireActual("react-native-web"))`, bağlam ve
  * expo modül sahteleri (jest.mock dosyada olmalı — hoist).
  */
+import i18n from "i18next";
 import React, { act } from "react";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
@@ -169,6 +170,11 @@ export async function ekraniCiz(s: Sahne) {
 /** Görünen metni tam `metin` olan EN SON (en derin) elemana tıkla — aynı metin ipucu satırında da geçebilir, düğme sonda. */
 export async function metneBas(s: Sahne, metin: string) {
   saatiIlerlet();
+  // Y861: petri / fantomda kameranın işleri «Kamera» menüsündedir.
+  const kamera = document.querySelector<HTMLElement>('[data-testid="petri-kamera"],[data-testid="fantom-kamera"]');
+  if (kamera && ["ai.gorsel.fotografCek", "ai.gorsel.canliKamera"].some((k) => i18n.t(k as never) === metin) && kamera.getAttribute("aria-label") === i18n.t("ai.kameraMenusu.dugme" as never)) {
+    await act(async () => { kamera.click(); });
+  }
   const adaylar = Array.from(document.querySelectorAll("*")).filter(
     (e) => (e.textContent || "").trim() === metin && !Array.from(e.children).some((c) => (c.textContent || "").trim() === metin),
   ) as HTMLElement[];

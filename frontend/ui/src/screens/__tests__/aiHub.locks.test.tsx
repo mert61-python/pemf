@@ -40,6 +40,7 @@ import { AiHubScreen } from "@/screens/AiHubScreen";
 import { onRefusal } from "@/services/accessInfo";
 import { lockOf } from "@/services/__tests__/accessBody";
 import { setToastHandler } from "@/services/toastBridge";
+import { openCameraMenu } from "./aiHubNavigation";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const NONE = lockOf("module_not_licensed", "clinic_not_licensed");
@@ -64,7 +65,11 @@ afterEach(() => { setToastHandler(null); jest.useRealTimers(); });
 
 const flush = async (n = 20) => { for (let i = 0; i < n; i++) await act(async () => { await Promise.resolve(); }); };
 const draw = async () => { const u = render(<Rights><AiHubScreen /></Rights>); await flush(5); return u; };
-const press = async (u: RenderResult, label: string | RegExp) => { await act(async () => { fireEvent.press(u.getAllByLabelText(label)[0]); }); await flush(); };
+const press = async (u: RenderResult, label: string | RegExp) => {
+  if (String(label).startsWith(T("ai.gorsel.canliKamera"))) openCameraMenu(u);
+  await act(async () => { fireEvent.press((u.queryAllByLabelText(label)[0] ?? u.getByLabelText(new RegExp(`^${label}\\. `)))); });
+  await flush();
+};
 const open = async (u: RenderResult, label: string) => {
   if (u.queryAllByLabelText(label).length === 0) await press(u, T("ai.hub.gelismis"));
   await press(u, label);
@@ -115,7 +120,10 @@ it.each(MODULES)("KRİTİK (%s · %s): analiz başlatamayan rolde ekran salt oku
   expect(buttons.some((b: { props: { accessibilityLabel: string } }) => b.props.accessibilityLabel.startsWith(`${name} — `))).toBe(true);
   for (const b of buttons) { await act(async () => { fireEvent.press(b); }); await flush(3); }
   expect([requests, toast.mock.calls.length]).toEqual([[], buttons.length]);
-  if (["yuzAgrisi", "termal", "kediOrgan", "segmentasyon", "petriKuyu", "fantomTumor"].includes(key)) expect(!!u.queryByLabelText(`${T("ai.gorsel.canliKamera")}, kilitli`)).toBe(true);
+  if (["yuzAgrisi", "termal", "kediOrgan", "segmentasyon", "petriKuyu", "fantomTumor"].includes(key)) {
+    openCameraMenu(u); // petri / fantomda menü satırı; adının ardından ne yaptığı okunur
+    expect(!!u.queryByLabelText(new RegExp(`^${T("ai.gorsel.canliKamera")}, kilitli(\\. |$)`))).toBe(true);
+  }
   give({ role: "researcher" });
   expect([readOnly(u), lockedButtons(u).length]).toEqual([false, 0]);
 });

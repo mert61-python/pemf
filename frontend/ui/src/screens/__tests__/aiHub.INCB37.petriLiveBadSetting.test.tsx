@@ -25,7 +25,7 @@ let mockHastaId = 37400;
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaId, name: `B37p-${mockHastaId}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
@@ -63,7 +63,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
-import { isModuleOpen } from "./aiHubNavigation";
+import { isModuleOpen, pressCamera } from "./aiHubNavigation";
 
 jest.setTimeout(20000);
 
@@ -84,7 +84,7 @@ async function petriAc() {
   return u;
 }
 const esikYaz = (u: ReturnType<typeof render>, d: string) => act(async () => { fireEvent.changeText(u.getByLabelText(ESIK), d); });
-const canliyaBas = (u: ReturnType<typeof render>) => act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
+const canliyaBas = (u: ReturnType<typeof render>) => pressCamera(u, "Canlı Kamera");
 
 it("KRİTİK SIRA: geçersiz ayar canlıyı durdurunca nedeni KALICI kutuda görünür", async () => {
   const u = await petriAc();

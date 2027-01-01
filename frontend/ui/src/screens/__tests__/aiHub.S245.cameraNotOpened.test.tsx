@@ -32,7 +32,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false, aiVisionData: null }),
+  useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false, aiVisionData: null }),
 }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
@@ -70,6 +70,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 
 import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { pressCamera } from "./aiHubNavigation";
 
 type Yanit = { ok: boolean; status: number; body: unknown };
 let kuyruk: Yanit[];
@@ -102,7 +103,7 @@ async function canliAc(modul: RegExp) {
   // UX-027: segmentasyon "Gelişmiş" altında katlı — kart yoksa önce bölümü aç.
   if (u.queryAllByLabelText(modul).length === 0) fireEvent.press(u.getByTestId("gelismis-moduller"));
   fireEvent.press(u.getAllByLabelText(modul)[0]);
-  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlı Kamera" })); });
+  await pressCamera(u, "Canlı Kamera");
   return u;
 }
 
@@ -152,7 +153,7 @@ it("KRİTİK: organ bulma ve petri / fantom canlısı da aynı nedeni yazar; can
   expect([shown(petri), petri.queryByTestId("canli-durum"), petri.queryByText(T("ai.canli.kameraAktif"))]).toEqual([true, null, null]);
   await act(async () => { fireEvent.press(petri.getByText(T("ai.gorsel.canliyiDurdur"))); });
   mockError = null;
-  await act(async () => { fireEvent.press(petri.getByText(T("ai.gorsel.canliKamera"))); });
+  await pressCamera(petri, T("ai.gorsel.canliKamera"));
   expect(shown(petri)).toBe(false);
 });
 

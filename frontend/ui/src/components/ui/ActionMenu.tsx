@@ -29,6 +29,8 @@ import { colors, radius } from "@/theme/tokens";
 export interface MenuAction {
   key: string;
   label: string;
+  /** Adın altında: işin ne yaptığı ya da neden kapalı olduğu. */
+  detail?: string;
   icon?: ReactNode;
   onPress: () => void;
   /** Geri alınamayan iş: yazısı kırmızı. */
@@ -81,6 +83,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
         const color = item.disabled || locked ? colors.textTertiary : item.danger ? colors.dangerText : colors.text;
         const symbol = locked ? <Lock /> : item.icon;
         const name = item.accessibilityLabel ?? item.label;
+        const spoken = locked ? locked.named(name) : name;
         return (
           <Fragment key={item.key}>
             {item.divided ? <View style={s.divider} /> : null}
@@ -89,13 +92,18 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
               onPress={() => { onClose(); (locked ? locked.explain : item.onPress)(); }}
               disabled={item.disabled}
               accessibilityRole={item.selected === undefined ? "menuitem" : "radio"}
-              accessibilityLabel={locked ? locked.named(name) : name}
+              accessibilityLabel={item.detail ? `${spoken}. ${item.detail}` : spoken}
               accessibilityHint={locked?.text}
               accessibilityState={item.selected === undefined ? { disabled: !!item.disabled } : { checked: item.selected }}
               testID={item.testID}
             >
               {symbol ? tintIcon(symbol, locked ? colors.textTertiary : item.danger ? colors.dangerText : colors.textSecondary, s.icon.width) : null}
-              <Text style={[s.label, { color }]}>{item.label}</Text>
+              {item.detail ? (
+                <View style={s.texts}>
+                  <Text style={[s.name, { color }]}>{item.label}</Text>
+                  <Text style={[s.detail, { color: item.disabled || locked ? colors.textTertiary : colors.textSecondary }]}>{item.detail}</Text>
+                </View>
+              ) : <Text style={[s.label, { color }]}>{item.label}</Text>}
               {item.selected ? <Check color={colors.accent} size={s.icon.width} /> : null}
             </Pressable>
           </Fragment>
@@ -119,7 +127,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
               s.card,
               sheet
                 ? [s.sheet, { maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + stopSpace }]
-                : menuPlace(box, items.length, { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
+                : menuPlace(box, items.reduce((rows, { detail }) => rows + (detail ? 1.5 : 1), 0), { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
             ]}
           >
             {sheet ? (
@@ -176,5 +184,8 @@ const createStyles = (d: Design) =>
     item: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min, paddingVertical: d.space.sm, paddingHorizontal: d.space.lg },
     icon: { width: d.control.icon },
     label: { flexGrow: 1, flexShrink: 1, fontSize: d.type.body },
+    texts: { flexGrow: 1, flexShrink: 1, gap: 2 },
+    name: { fontSize: d.type.body, fontWeight: "600" },
+    detail: { fontSize: d.type.small },
     divider: { height: 1, backgroundColor: colors.line, marginVertical: d.space.xs },
   });

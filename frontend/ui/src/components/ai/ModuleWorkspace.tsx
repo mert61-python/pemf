@@ -11,10 +11,12 @@
  * Geniş ekranda düğmeler başlık şeridinde; telefonda görüntünün ALTINDA, sığanlar yan yana (başparmağın yanında; yazı büyüyünce alt alta). Tek sütunda sonuç gelince
  * (`resultFirst`) yan sütun ÜSTE çıkar: cevap kaydırmadan görünür. Hangi düğmenin sarı olduğuna modül karar verir — ekranda bir tane.
  */
-import { Children, type ReactNode } from "react";
+import { Children, Fragment, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ArrowRight, type LucideIcon } from "lucide-react-native";
+import type { MenuAction } from "@/components/ui/ActionMenu";
 import { Button, type ButtonProps } from "@/components/ui/Button";
+import { MenuButton } from "@/components/ui/MenuButton";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
 import { tintIcon } from "@/components/ui/tintIcon";
@@ -23,11 +25,15 @@ import { useGaleriYuksekligi } from "@/hooks/useStageHeight";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
+/** `menu`: birkaç iş tek düğmede (`MenuButton`). */
+export type ModuleAction = ButtonProps & { menu?: MenuAction[] };
+const drawAction = ({ menu, ...a }: ModuleAction) => (menu ? <MenuButton {...a} menu={menu} /> : <Button {...a} />);
+
 export interface ModuleWorkspaceProps {
   /** Modülün tek cümlesi. */
   description?: string;
   /** Sırasıyla düğmeler; `false` olan çizilmez. */
-  actions?: (ButtonProps | false | null | undefined)[];
+  actions?: (ModuleAction | false | null | undefined)[];
   /** Düğmeler geniş ekranda da görüntünün altında (Kedim: başlık şeridi yok). */
   actionsBelow?: boolean;
   /** Görüntüden ÖNCE seçilenler. */
@@ -48,12 +54,12 @@ export function ModuleWorkspace({ description, actions = [], actionsBelow, contr
   const s = useDesignStyles(createStyles);
   const { phone } = useDesign();
   const under = phone || actionsBelow;
-  const shown = actions.filter((a): a is ButtonProps => !!a);
+  const shown = actions.filter((a): a is ModuleAction => !!a);
   const buttons = shown.length ? (
     <View style={s.actions}>
       {shown.map((a) => (under
-        ? <View key={a.testID ?? a.label} style={s.actionCell}><Button {...a} size="lg" block /></View>
-        : <Button key={a.testID ?? a.label} {...a} />))}
+        ? <View key={a.testID ?? a.label} style={s.actionCell}>{drawAction({ ...a, size: "lg", block: true })}</View>
+        : <Fragment key={a.testID ?? a.label}>{drawAction(a)}</Fragment>))}
     </View>
   ) : null;
   return (
