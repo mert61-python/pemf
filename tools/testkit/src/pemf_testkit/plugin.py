@@ -623,6 +623,10 @@ def _sensor_birikimi_sizmaz():
             api._sensor_sample_buffer.clear()
         with api._minute_acc_lock:
             api._minute_acc.clear()
+    # Seansın son görülme anı 5 sn'de bir yazılır ve seans kimliğiyle hatırlanır: taze veritabanında kimlik yine 1'dir, ilk yazım atlanırdı.
+    son_gorulme = sys.modules.get("pemf_backend.session.last_seen")
+    if son_gorulme is not None:
+        son_gorulme.reset()
 
 
 @pytest.fixture(autouse=True)

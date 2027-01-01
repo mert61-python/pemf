@@ -83,3 +83,21 @@ def test_2_next_test_starts_without_sensor_rows():
     from pemf_backend.api import api_server as api
 
     assert (api._sensor_sample_buffer, api._minute_acc) == ([], {})
+
+
+def _tick(written: list) -> bool:
+    from types import SimpleNamespace
+
+    from pemf_backend.session import last_seen
+
+    db = SimpleNamespace(set_session_parameter=lambda *a: written.append(a) or True)
+    return last_seen.tick({"is_active": True, "db_session_id": 1}, lambda: db)
+
+
+def test_1_last_seen_mark_of_session_1_was_just_written():
+    assert _tick([]) is True and _tick([]) is False, "aparat: ikinci yazım 5 sn beklemeli"
+
+
+def test_2_next_tests_session_1_is_marked_at_once():
+    written: list = []
+    assert _tick(written) is True and written, "önceki testin 1 numaralı seansı yüzünden ilk yazım atlandı"
