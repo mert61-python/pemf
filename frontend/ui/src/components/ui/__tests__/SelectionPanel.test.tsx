@@ -33,13 +33,13 @@ it("seçim boşken: ne yapılacağı yazar, silme düğmesi kapalı", () => {
 describe("şerit", () => {
   const bar = (p: Partial<React.ComponentProps<typeof SelectBar>> = {}) => {
     const calls = { onTumunuSec: jest.fn(), onTemizle: jest.fn(), onVazgec: jest.fn() };
-    const u = render(<SelectBar testID="s" seciliSayi={1} hepsiSecili={false} onSil={onSil} {...calls} {...p}><Text>Tümünü Sil</Text></SelectBar>);
+    const u = render(<SelectBar testID="s" seciliSayi={1} hepsiSecili={false} onSil={onSil} {...calls} {...p}><Text>Dışa aktar</Text></SelectBar>);
     return { u, ...calls };
   };
   it("KRİTİK: silme düğmesi panelde ise şeritte İKİNCİSİ çizilmez; ekranın kendi işi yine durur", () => {
     const { u } = bar({ silPanelde: true });
     expect(u.queryByTestId("s-sil")).toBeNull();
-    expect(u.queryByText("Tümünü Sil")).not.toBeNull();
+    expect(u.queryByText("Dışa aktar")).not.toBeNull();
   });
   it("bir kısmı seçiliyken hem 'Tümünü Seç' hem 'Seçimi Temizle'; hepsi seçiliyken yalnız 'Seçimi Temizle'; boşken yalnız 'Tümünü Seç'", () => {
     const a = bar();
@@ -54,6 +54,11 @@ describe("şerit", () => {
     const c = bar({ seciliSayi: 0 });
     expect(c.u.queryByTestId("s-temizle")).toBeNull();
     expect(c.u.queryByText(T("kabuk.secim.tumunuSec"))).not.toBeNull();
+  });
+  it("KRİTİK (2.4.5 göz R2-23): seçilenlerle silmekten başka iş de yapılıyorsa başlık yalnız 'silmek için' demez", () => {
+    expect(bar({ seciliSayi: 0 }).u.queryByText(T("kabuk.secim.kayitSecin"))).not.toBeNull();
+    const only = render(<SelectBar testID="t" seciliSayi={0} hepsiSecili={false} onSil={onSil} onTumunuSec={jest.fn()} onTemizle={jest.fn()} onVazgec={jest.fn()} />);
+    expect(only.queryByText(T("kabuk.secim.silmekIcinSecin"))).not.toBeNull();
   });
   it("telefon: kapatma sayacın yanında X (adı okunur); 'Seçimi Temizle' ayrıca yer kaplamaz", () => {
     mockWidth = 340;

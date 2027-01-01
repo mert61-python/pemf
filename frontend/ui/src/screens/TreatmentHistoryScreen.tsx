@@ -4,7 +4,7 @@
  * dışa aktarma ekranda görüneni, seçim kipinde yalnız seçilenleri kapsar.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -175,7 +175,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     });
   // SHP-10: bilgisayarda kaydedilen dosya ekranda "Kaydedildi — [📂 Klasörü aç]" (telefonda paylaş penceresi / tarayıcı indirmesi AYNEN).
   const kaydedildi = (ad: string) => {
-    showToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
+    // Yeşil satırın cümlesi burada yinelenmez (iki dosya kaydedildi sanılıyordu); ad kalır: listenin ortasındayken o satır görünmez.
+    showToast(t("seans.indir.raporlaraKaydedildiKisa", { ad }), "success");
     setSonKayit(ad);
   };
   const indir = (url: string, ad: string) => downloadFileWithAuth(url, ad, showToast, { kaydedildi });
@@ -495,7 +496,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // SHP-10: menü satırlarının sayısı — Seç kipinde seçilenler, değilse görünenler; Excel'in sunucu-tarafı tam dökümü sayısız.
   const pdfSayisi = secim.secimModu ? seciliSeanslar.length : filteredSessions.length;
   const csvSayisi = kapsamDaraltilmis ? pdfSayisi : null;
-  const bilgisayarda = backendBuMakinede();
+  // Telefonda sunucunun adresi bulunana dek bu cihazı gösterir (`config.ts`): klasör satırı yalnız bilgisayarın ekranında.
+  const bilgisayarda = Platform.OS === "web" && backendBuMakinede();
   const ilkSeansYolu = gecmisBos && Boolean(myEmail) && canAccess(userMode, "control"); // ev sahibi seans ekranına giremez → yalnız ileti
   const yanTelefon = useLandscapeList();
   const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;
@@ -543,16 +545,14 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     ] : []),
   ];
   // INC-D-48: boşken yalnız klasör satırı (bilgisayarda; klasörlerde hasta dosyası olabilir) — uzak istemcide boş listede düğme de yok.
+  const disaAktarDugme = {
+    label: t("seans.gecmis.disaAktar"), accessibilityLabel: t("seans.gecmis.disaAktarEtiketi"), icon: <Download />, onPress: () => setMenuAcik(true),
+    expanded: menuAcik, testID: "gecmis-disa-aktar",
+  };
   const disaAktar = disaAktarilanlar.length > 0 ? (
     <View ref={disaAktarDugmesi} collapsable={false}>
-      <ToolbarButton
-        label={t("seans.gecmis.disaAktar")}
-        accessibilityLabel={t("seans.gecmis.disaAktarEtiketi")}
-        icon={<Download />}
-        onPress={() => setMenuAcik(true)}
-        expanded={menuAcik}
-        testID="gecmis-disa-aktar"
-      />
+      {/* Seçim çubuğunda telefonda da yazılı: yalnız simgeyken ne yaptığı anlaşılmıyordu. */}
+      {secim.secimModu ? <Button variant="secondary" {...disaAktarDugme} /> : <ToolbarButton {...disaAktarDugme} />}
       <ActionMenu visible={menuAcik} onClose={() => setMenuAcik(false)} anchor={disaAktarDugmesi} title={t("seans.gecmis.disaAktar")} items={disaAktarilanlar} testID="gecmis-disa-aktar-menu" />
     </View>
   ) : null;

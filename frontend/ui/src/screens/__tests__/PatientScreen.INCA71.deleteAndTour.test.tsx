@@ -56,7 +56,7 @@ const SILMELER: [string, (u: Cizim) => Promise<void>][] = [
   }],
   ["tümünü silme", async (u) => {
     await bas(u.getByText(T("hasta.liste.sec")));
-    await bas(u.getByText(T("hasta.sil.tumunuSil")));
+    await bas(u.getByTestId("hasta-hepsini-sil"));
   }],
 ];
 /** Gerçek hasta seçili → silme isteği uçuşta → tanıtım açılır, örnek hasta seçilir → yanıt gelir. */

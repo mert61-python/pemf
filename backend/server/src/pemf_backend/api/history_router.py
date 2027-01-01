@@ -1,5 +1,6 @@
 # Author: mertaygn, cglrgrkn
 import io
+import itertools
 import logging
 import math
 import os
@@ -147,12 +148,19 @@ def _diske_kaydet(icerik: bytes, ad: str) -> dict:
 
     dizin, gerekce = raporlar_dizini()
     guvenli = "".join(c for c in ad if c.isalnum() or c in ("_", "-", ".")) or "PEMF_disa_aktarim"
-    hedef = Path(dizin) / guvenli
-    # Aynı saniyede iki dışa aktarım üst üste YAZMASIN.
-    if hedef.exists():
-        kok, uzanti = os.path.splitext(guvenli)
-        hedef = Path(dizin) / f"{kok}_{int(time.time() * 1000)}{uzanti}"
-    hedef.write_bytes(icerik)
+    # Aynı adlı dosyanın üstüne YAZILMAZ: ikincisi saatiyle ayrılır ("…_10-15.pdf"), aynı dakikadaki sonrakiler sıra numarasıyla.
+    kok, uzanti = os.path.splitext(guvenli)
+    saat = time.strftime("%H-%M")
+    for ek in itertools.chain(("", f"_{saat}"), (f"_{saat}_{n}" for n in itertools.count(2))):
+        hedef = Path(dizin) / f"{kok}{ek}{uzanti}"
+        try:
+            with open(
+                hedef, "xb"
+            ) as dosya:  # "x": var olan dosyada hata verir; denetim ile yazma arasına başka yazma giremez
+                dosya.write(icerik)
+            break
+        except FileExistsError:
+            continue
     logger.info("Disa aktarim diske yazildi: %s (%s)", hedef, gerekce)
     return {"status": "success", "yol": str(hedef), "ad": hedef.name, "bayt": len(icerik)}
 

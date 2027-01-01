@@ -120,10 +120,10 @@ describe("INC-D-65 — silinen hayvan seçili kalmaz", () => {
     await sec(undefined, "Mia");
     await bas(u.getByText(T("hasta.liste.sec")));
     mockApiPost.mockResolvedValueOnce({ status: "error" });
-    await bas(u.getByText(T("hasta.sil.tumunuSil")));
+    await bas(u.getByTestId("hasta-hepsini-sil"));
     expect(nav.selectedPatient?.name).toBe("Mia");
     await ciftDokunusPayi();
-    await bas(u.getByText(T("hasta.sil.tumunuSil")));
+    await bas(u.getByTestId("hasta-hepsini-sil"));
     expect(nav.selectedPatient).toBeNull();
   });
 

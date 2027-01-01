@@ -64,6 +64,7 @@ jest.mock("expo-linear-gradient", () => {
 import i18n from "i18next";
 import { openSection, rowLabels } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
+import { belirtiDugmeleri } from "@/utils/diseaseSymptoms";
 import ORNEK from "./__fixtures__/symptomRecord.A8.json";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -88,6 +89,7 @@ afterEach(async () => {
 });
 
 const govdeMetni = () => document.body.textContent || "";
+const belirtiler = (): string[] => belirtiDugmeleri(false).map((b) => b.ad);
 /** "Kararı sürükleyenler: …" satırının metni (kart metninde başlıktan "Seçilen N belirti" notuna dek). */
 const driversLine = (body: string): string => {
   const head = T("ai.xai.kararSurukleyenler", { metin: "" }).trim();
@@ -131,6 +133,22 @@ describe("UX-015 — hekim hastalık kartı", () => {
   it("'N belirtiyle sınırlı tahmin' notu (seçilen belirti sayısı)", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] });
     expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
+  });
+  it("KRİTİK (2.4.5 göz R2-9): bütün belirtiler seçiliyken 'daha fazla belirti ekleyin' yazmaz; biri eksikken yazar", async () => {
+    const yanit = { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] };
+    await teshis(yanit);
+    const cipler = [...document.querySelectorAll('[role="button"],[role="checkbox"]')].filter((e) => belirtiler().includes(e.textContent ?? ""));
+    expect(cipler.length).toBe(belirtiler().length);
+    const kalan = cipler.filter((e) => !["İştah Kaybı", "Kusma"].includes(e.textContent!)).map((e) => e.textContent!);
+    for (const ad of kalan.slice(0, -1)) await metneBas(s, ad);
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    await s.bosalt(6);
+    expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: belirtiler().length - 1 }));
+    await metneBas(s, kalan[kalan.length - 1]);
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    await s.bosalt(6);
+    expect(govdeMetni()).not.toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: belirtiler().length }));
+    expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.yuzdeNotu"));
   });
   it("KRİTİK: GİRİLMEYEN vital (yaş, ateş boş) sürükleyen listesinde YOK — ekranda ve kayıtta; girilen belirti KALIR", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: XAI });

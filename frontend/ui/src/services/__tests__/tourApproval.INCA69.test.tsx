@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-69 (1) — VERİ KAYBI KAPISI: tanıtımda açılan onay penceresi tanıtım kapandıktan sonra onaylanırsa hiçbir şey GERÇEK sunucuya gitmez.
- * Onay penceresi kökte yaşar (ekranlar tanıtım nesliyle yeniden kurulur, pencere ve bekleyen söz kalır); "Tümünü Sil" gövdesinde örnek kimlik
+ * Onay penceresi kökte yaşar (ekranlar tanıtım nesliyle yeniden kurulur, pencere ve bekleyen söz kalır); "Tüm Hastaları Sil" gövdesinde örnek kimlik
  * olmadığı için kapalı geçit isteği tanıyamazdı → gerçek hastaların TAMAMI kalıcı silinirdi.
  * GERÇEK platformConfirm + apiPost + tanıtım deposu + ApprovalDialogProvider; sahte olan yalnız ağ.
  */
@@ -25,7 +25,7 @@ const fetchMock = jest.fn(async (_u: string, _i?: RequestInit) => {
   return { ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => JSON.stringify(g), json: async () => g };
 });
 const silme = () => fetchMock.mock.calls.filter(([u]) => String(u).endsWith("/patients/delete_all"));
-/** Hastalar ekranındaki "Tümünü Sil" akışı (PatientScreen.handleDeleteAll): onay → istek. */
+/** Hastalar ekranındaki "Tüm Hastaları Sil" akışı (PatientScreen.handleDeleteAll): onay → istek. */
 async function tumunuSil(): Promise<string> {
   if (!(await platformConfirm("Tüm hastaları sil", "Geri alınamaz.", "Hepsini Sil"))) return "vazgeçildi";
   await apiPost("/patients/delete_all", { confirm: "DELETE_ALL" }, null, { silent: true });

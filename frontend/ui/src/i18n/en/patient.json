@@ -235,8 +235,9 @@
     "topluGovde_other": "{{count}} patient records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
     "tumuBaslik": "Delete All Patients",
     "tumuGovde": "Are you sure you want to delete ALL PATIENTS in the database? This cannot be undone!",
+    "tumuIpucu": "Ignores your selection and deletes all patients.",
     "tumuSilindi": "All patients deleted.",
-    "tumunuSil": "Delete All",
+    "tumunuSil": "Delete All Patients",
     "vacuumTamamlanamadi": "However, the disk cleanup (VACUUM) could not be completed — the deleted data may remain in the file. Check the disk space and try again."
   },
   "silArastirma": {

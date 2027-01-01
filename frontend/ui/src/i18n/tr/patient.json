@@ -235,8 +235,9 @@
     "topluGovde_other": "{{count}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
     "tumuBaslik": "Tüm Hastaları Sil",
     "tumuGovde": "Veritabanındaki TÜM HASTALARI silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!",
+    "tumuIpucu": "Seçiminize bakmaz, bütün hastaları siler.",
     "tumuSilindi": "Tüm hastalar silindi.",
-    "tumunuSil": "Tümünü Sil",
+    "tumunuSil": "Tüm Hastaları Sil",
     "vacuumTamamlanamadi": "Ancak disk temizliği (VACUUM) tamamlanamadı — silinen veri dosyada kalabilir. Disk alanını kontrol edip yeniden deneyin."
   },
   "silArastirma": {

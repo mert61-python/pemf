@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * R243 D:G5b-4b — UX-076 (Y562, K-A4): AI Geçmişi'nde yıkıcı "Geçmişi Sil" başlıkta 85×16 px yazıydı (HEPSİNİ siler) → "Seç" kipine
+ * R243 D:G5b-4b — UX-076 (Y562, K-A4): AI Geçmişi'nde yıkıcı "Tüm Analiz Geçmişini Sil" başlıkta 85×16 px yazıydı (HEPSİNİ siler) → "Seç" kipine
  * taşındı; onay AYNEN. Seç kipinde kayıt kartı SEÇER (ayrıntı açmaz), seçilenler yalnız KİMLİĞİN KENDİ kayıtlarıyla silinir (D2.20 · Y83);
- * kapsamın tamamını silen "Geçmişi Sil" (KVKK silme hakkı) Seç kipinde kalır; liste boşalınca kip kapanır.
+ * kapsamın tamamını silen "Tüm Analiz Geçmişini Sil" (KVKK silme hakkı) Seç kipinde kalır; liste boşalınca kip kapanır.
  */
 const mockApiGet = jest.fn();
 const mockApiPost = jest.fn();
@@ -58,8 +58,8 @@ beforeEach(() => {
   mockToast.mockClear();
 });
 
-describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
-  it("KRİTİK: başlıkta yıkıcı düğme YOK; 'Seç' ≥ 44 px; Seç kipinde 'Geçmişi Sil' onayla (AYNEN) kapsamı siler", async () => {
+describe("UX-076 — 'Tüm Analiz Geçmişini Sil' Seç kipinde", () => {
+  it("KRİTİK: başlıkta yıkıcı düğme YOK; 'Seç' ≥ 44 px; Seç kipinde 'Tüm Analiz Geçmişini Sil' onayla (AYNEN) kapsamı siler", async () => {
     const u = await ekran([kayit(1), kayit(2)]);
     expect(u.queryByLabelText(T("ai.gecmis.kendiSilEtiketi"))).toBeNull();
     expect(u.queryByText(T("ai.gecmis.gecmisiSil"))).toBeNull();
@@ -73,6 +73,17 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect((mockOnay.mock.calls[0] as unknown[])[0]).toBe(T("ai.gecmis.gecmisiSilBaslik"));
     expect(mockApiPost.mock.calls[0][0]).toBe("/ai/log/delete_all");
+  });
+
+  it("KRİTİK (2.4.5 göz R1-5): hepsini silen düğme seçim çubuğunda değil, listenin ALTINDA; seçime bakmadığı yanında yazar", async () => {
+    const u = await ekran([kayit(1), kayit(2)]);
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-1");
+    const sira = JSON.stringify(u.toJSON());
+    const yerler = ["ai-secim-cubugu-sil", "ai-gecmis-liste", "ai-gecmisi-sil-satiri"].map((x) => sira.indexOf(`"${x}"`));
+    expect(yerler.every((x) => x > 0) && yerler[0] < yerler[1] && yerler[1] < yerler[2]).toBe(true);
+    expect(u.queryByText(T("ai.gecmis.tumunuSilIpucu", { kapsamMetni: T("ai.gecmis.kapsam.kendi") }))).not.toBeNull();
+    expect(T("ai.gecmis.tumunuSilIpucu", { kapsamMetni: "" })).toContain("Seçiminize bakmaz");
   });
 
   it("KRİTİK: seçilenler YALNIZ kendi kayıtlarıyla silinir; onay kaç kaydın gideceğini ve başkasınınkinin kalacağını söyler", async () => {
@@ -127,14 +138,14 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     expect(u.queryByTestId("ai-paylas-1")).toBeNull(); // ayrıntı açılmadı
     await bas(u, "ai-secim-cubugu-sil");
     expect(u.queryByText("özet-1")).toBeNull();
-    expect(u.queryByTestId("ai-secim-alani")).toBeNull();
+    expect(u.queryByTestId("ai-gecmisi-sil-satiri")).toBeNull();
     expect(u.queryByTestId("ai-secim-kipi")).toBeNull(); // kayıt yok → Seç de yok
     // SIRA: yenileme yeni kaydı getirir → seçim kipinde DEĞİL (onay kutusu / seçim alanı yok)
     mockVeri = [kayit(5)];
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.yenileEtiketi"))); });
     expect(u.queryByText("özet-5")).not.toBeNull();
     expect(u.queryByTestId("ai-secim-5")).toBeNull();
-    expect(u.queryByTestId("ai-secim-alani")).toBeNull();
+    expect(u.queryByTestId("ai-gecmisi-sil-satiri")).toBeNull();
   });
 
   it("KARŞIT: sahipsiz (eski) kayıt seçilse de tekil yoldan SİLİNMEZ (yalnız kapsam silmesi götürür); adı olmayan modül etiketi yedekle", async () => {
