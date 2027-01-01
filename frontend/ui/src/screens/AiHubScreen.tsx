@@ -3652,7 +3652,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
   const piksel = result.method === "pixel";
   const birim = piksel ? "px" : "mm";
   const kuyular = result.wells || [];
-  const { count: nWells, nc, n_healthy: saglam, kontrolYanlis, baslik } = petriOzeti(result);
+  const { count: nWells, nc, n_healthy: saglam, kontrolYanlis, izgaraSupheli, baslik } = petriOzeti(result);
   const eksik = ortakEksikler(kuyular);
   const sinif = (w: AiWell) => (kanserMi(w) ? t("ai.petri.kanser") : t("kontrol.efield.saglikli"));
   const neden = (w: AiWell, ayrac: string) => (Array.isArray(w.cancer_reasons) ? w.cancer_reasons.join(ayrac) : "");
@@ -3679,7 +3679,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
       } : undefined}
     >
       <Text style={styles.metin}>
-        {kontrolYanlis ? t("ai.petri.sonuc.kontrolYanlisMetin") : piksel ? pikselKipiNotu(t("ai.petri.olcekGirdisi")) : nc > 0 ? t("ai.petri.sonuc.kanserSiniflandi", { count: nc }) : t("ai.petri.sonuc.kanserYok")}
+        {kontrolYanlis ? t("ai.petri.sonuc.kontrolYanlisMetin") : izgaraSupheli ? t("ai.petri.sonuc.izgaraMetin") : piksel ? pikselKipiNotu(t("ai.petri.olcekGirdisi")) : nc > 0 ? t("ai.petri.sonuc.kanserSiniflandi", { count: nc }) : t("ai.petri.sonuc.kanserYok")}
       </Text>
       <CountRow
         testID="petri-ozet"
@@ -5032,7 +5032,7 @@ function OrganSonucu({ result, organlar, numarali }: { result: AiResult; organla
   const numara = (i: number) => (numarali ? String(i + 1) : undefined);
   return (
     <SonucPaneli
-      sonuc={result} headline={t("ai.organ.bulundu", { count: organlar.length })}
+      sonuc={result} headline={guclu ? t("ai.organ.bulundu", { count: organlar.length }) : t("ai.organ.bulunduOlasi", { count: organlar.length })}
       details={{
         label: t("ai.organ.ayrinti"),
         testID: "ai-organ-ayrinti",

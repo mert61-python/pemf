@@ -137,6 +137,8 @@ test("3B kedi telefonda bembeyaz çizilmez: yüzey dikmesi 16 bitlik parça göl
 });
 
 test("«dosyayı bu pencereye bırakabilirsiniz» kutusu yalnız dokunmatik ekranda gizlenir; metin sayfada durur", () => {
+  // Telefonda iki satıra bölünen başlık («İleri örnekler: …») kutunun çizgilerine yapışmaz (göz T3-19).
+  assert.match(readFileSync("src/studio.css", "utf8"), /^summary \{ min-height: 44px; padding: 8px 0;/m);
   const css = readFileSync("src/studio.css", "utf8"), coarse = /@media \(pointer: coarse\) \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g;
   assert.match([...css.matchAll(coarse)].map(([, rules]) => rules).join(""), /\.drop-hint \{ display: none; \}/);
   assert.doesNotMatch(css.replace(coarse, ""), /drop-hint/);
