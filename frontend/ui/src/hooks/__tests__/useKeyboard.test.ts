@@ -7,12 +7,15 @@
  * pencerede aktivite klavyeyle DARALMAZ (gradle.properties edgeToEdgeEnabled=true; manifest
  * adjustResize tek başına yetmez) → Android'de hiçbir kaçınma olmuyordu.
  *
- * TEK DAVRANIŞ, TEK KAYNAK: KAV_BEHAVIOR_PENCERE — ekranlar ve RN Modal pencereleri: iOS veya Android API ≥ 30 → 'padding'. 2.4.5'e dek Modal için
- * Android'de kapalı ayrı bir sabit vardı ("Modal kendi penceresini daraltır"); S23 Ultra'da PIN kutusu klavyenin altında kaldı (GE-K1).
+ * TEK KURAL: kenardan kenara çizimde hiçbir pencere klavyeyle daralmaz → iOS ve Android'in BÜTÜN sürümlerinde 'padding' (GE-2: React Native kenardan
+ * kenarayı sürüm ayırmadan uygular). 2.4.5'e dek Modal için Android'de kapalı ayrı bir sabit vardı; S23 Ultra'da PIN kutusu klavyenin altında kaldı (GE-K1).
  *
- * ⚠️ MUTASYON: sabitin Android dalı silinirse 2. vaka; web dalı (abone olmama) kaldırılırsa web vakası KIRILIR.
+ * ⚠️ MUTASYON: sabit Android'de kapanırsa 2. vaka; web dalı (abone olmama) kaldırılırsa web vakası KIRILIR.
  */
 type Dinleyici = (e?: { endCoordinates?: { height?: number } }) => void;
+
+/** Parça çizilirken klavye zaten açıksa yüksekliği (ölçüsü bilinmiyorsa 0); kapalıysa `null`. */
+let acikYukseklik: number | null = null;
 
 /** Verilen platformda modülü taze yükler; Keyboard dinleyicilerini yakalar. */
 function yukle(os: "ios" | "android" | "web", version: number | string = 34) {
@@ -30,6 +33,8 @@ function yukle(os: "ios" | "android" | "web", version: number | string = 34) {
               kayit[ad] = cb;
               return { remove: () => kaldirildi.push(ad) };
             },
+            isVisible: () => acikYukseklik !== null,
+            metrics: () => (acikYukseklik ? { height: acikYukseklik } : undefined),
           };
         }
         return Reflect.get(hedef, anahtar);
@@ -65,6 +70,7 @@ function kos(os: "ios" | "android" | "web", version: number | string = 34) {
 }
 
 afterEach(() => {
+  acikYukseklik = null;
   jest.resetModules();
   jest.dontMock("react-native");
 });
@@ -75,17 +81,8 @@ describe("KAV davranış sabitleri", () => {
     expect(mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
   });
 
-  it("KRİTİK: Android 11+ (API 30) edge-to-edge pencerede de 'padding'", () => {
-    expect(yukle("android", 34).mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
-    expect(yukle("android", 30).mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
-  });
-
-  it("Android 10 (API 29) legacy resize: kaçınma gereksiz", () => {
-    expect(yukle("android", 29).mod.KAV_BEHAVIOR_PENCERE).toBeUndefined();
-  });
-
-  it("Platform.Version sayı değilse (beklenmedik) kaçınma uygulanmaz", () => {
-    expect(yukle("android", "34").mod.KAV_BEHAVIOR_PENCERE).toBeUndefined();
+  it.each([24, 29, 30, 36])("KRİTİK (GE-2): Android API %i → 'padding'; ACİL DURDUR'un payı da sürüm ayırmaz, ikisi çelişmez", (api) => {
+    expect(yukle("android", api).mod.KAV_BEHAVIOR_PENCERE).toBe("padding");
   });
 
   it("KRİTİK (GE-K1): pencereler için ayrı, Android'de kapalı bir sabit YOK — Modal da klavyeyle daralmaz", () => {
@@ -106,6 +103,18 @@ describe("useKeyboard durumu", () => {
     expect(tut.durum).toEqual({ acik: true, yukseklik: 312 });
     yayinla("keyboardDidHide");
     expect(tut.durum).toEqual({ acik: false, yukseklik: 0 });
+  });
+
+  it("KRİTİK (GE-3): klavye zaten açıkken çizilen parça onu baştan bilir; kapanış haberiyle sıfırlanır", () => {
+    acikYukseklik = 287.6;
+    const { tut, yayinla } = kos("android", 34);
+    expect(tut.durum).toEqual({ acik: true, yukseklik: 288 });
+    yayinla("keyboardDidHide");
+    expect(tut.durum).toEqual({ acik: false, yukseklik: 0 });
+    acikYukseklik = 0;
+    expect(kos("android", 34).tut.durum).toEqual({ acik: true, yukseklik: 0 });
+    acikYukseklik = 300;
+    expect(kos("web").tut.durum).toEqual({ acik: false, yukseklik: 0 });
   });
 
   it("iOS: will* olaylarını dinler (did* değil — animasyonla eşzamanlı)", () => {

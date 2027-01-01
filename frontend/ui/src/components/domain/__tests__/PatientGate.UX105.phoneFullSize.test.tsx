@@ -43,6 +43,8 @@ describe("UX-105 — telefonda tam boy hasta seçici", () => {
   it("KRİTİK: telefonda liste kutusu yükseklik sınırsız; her satır ≥ 48 px; 7 hastanın hepsi + 'Hasta Ekle' çizilir", async () => {
     const u = await seciciAc();
     expect(stil(u.getByTestId("hasta-secici-liste")).maxHeight).toBeUndefined();
+    // GE-4: arama yazarken ilk dokunuş hastayı seçer; varsayılanda yalnız klavyeyi kapatırdı.
+    expect(u.getByTestId("hasta-secici-liste").props.keyboardShouldPersistTaps).toBe("handled");
     for (const h of HASTALAR) expect(stil(u.getByLabelText(`Seç: ${h.name}`)).minHeight ?? 0).toBeGreaterThanOrEqual(48);
     expect(u.queryAllByLabelText(/Hasta Ekle/).length).toBeGreaterThan(0);
   });

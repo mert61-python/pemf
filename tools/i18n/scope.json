@@ -1073,6 +1073,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/KeyboardRoom.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 GE-3 — metin yok"
+  },
   "frontend/ui/src/components/ui/MetricCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1830,6 +1841,20 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Şifre sıfırlama bağlantısı e-postanıza gönderildi. Linke tıklayıp yeni şifrenizi belirleyin.",
+     "sonra": [
+      "giris.sifirlama.gonderildi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 B3 (istem 161 GE): tek söz «bağlantı»"
+    },
+    {
+     "once": "Sıfırlama Linki Gönder",
+     "sonra": [
+      "giris.sifirlama.gonder"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 B3 (istem 161 GE): aynı ekranda «link» ve «bağlantı» vardı, tek söz «bağlantı»"
+    },
     {
      "once": "Lütfen ad, soyad, klinik adı, şehir ve ilçe alanlarını doldurun.",
      "sonra": [

@@ -2,8 +2,7 @@
 /**
  * S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h — S23 Ultra, Android 16, Samsung klavye): eşleştirme rehberinde ("Cihaza bağlanın") klavye kod
  * alanını ve "Cihaza Bağlan" düğmesini ÖRTÜYORDU. Uygulama edge-to-edge (Android 11+): Modal penceresi klavyeyle daralmaz.
- * SÖZLEŞME (düzen): sayfa KeyboardAvoidingView içinde ve davranışı normal ekranlarla AYNI tek kaynak (`KAV_BEHAVIOR_PENCERE`; jest = iOS →
- * "padding"); kod alanı odaklanınca ve klavye açıldığında (alan odaktayken) gövde SONA kaydırılır (alan + düğme görünür); alan odakta
+ * SÖZLEŞME (düzen): sayfa klavyenin üstünde kalan alanda (`KeyboardRoom`, bütün pencerelerle aynı); kod alanı odaklanınca ve klavye açıldığında (alan odaktayken) gövde SONA kaydırılır (alan + düğme görünür); alan odakta
  * değilken klavye olayı kaydırmaz; rehber kapanınca abonelik kalkar. Gerçek cihaz (adb) doğrulaması → [KOORDİNATÖR] (R5 sonrası).
  * SHP-5 (R243 E:G4b; gerçek telefonda S-242.2 YARIM — düğme klavyenin altında): klavye olayı kaydırmayı yalnız BEKLETİR — KAV'ın alt dolgusu
  * olaydan SONRA gelir; kaydırma kaydırıcının yerleşimi (dolgu onu daraltır → `onLayout`) bitince ya da yerleşim değişmezse yedek
@@ -15,13 +14,12 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 jest.mock("@/services/netDiag", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), taniMesaji: () => null }));
 
 import React from "react";
-import { Keyboard, KeyboardAvoidingView, ScrollView } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { Keyboard, ScrollView, StyleSheet } from "react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 
 import { DevicePairingGuide, YEDEK_KAYDIRMA_MS } from "@/components/domain/DevicePairingGuide";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 
-type Dinleyici = () => void;
+type Dinleyici = (e?: object) => void;
 let dinleyiciler: Record<string, Dinleyici[]> = {};
 let kaldirilan: Record<string, number> = {};
 beforeEach(() => {
@@ -36,15 +34,17 @@ afterEach(() => jest.restoreAllMocks());
 
 const klavyeAcildi = () => act(() => (dinleyiciler.keyboardDidShow || []).forEach((d) => d()));
 
-it("KRİTİK S-242.2: sayfa KeyboardAvoidingView içinde, davranış tek kaynak (iOS / Android 11+ 'padding')", async () => {
+it("KRİTİK S-242.2: sayfa klavyenin üstünde kalan alanda; klavye kapanınca yer geri gelir", async () => {
   const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
   await act(async () => {});
-  const kav = u.UNSAFE_getByType(KeyboardAvoidingView);
-  expect(kav.props.testID).toBe("eslesme-rehberi-klavye");
-  expect(kav.props.behavior).toBe(KAV_BEHAVIOR_PENCERE);
-  expect(KAV_BEHAVIOR_PENCERE).toBe("padding"); // jest = iOS; Android API ≥ 30 aynı (useKeyboard tek kaynak)
-  // kod alanı ve "Cihaza Bağlan" KAV'ın İÇİNDE (klavye itince onlar da kalkar)
-  expect(u.getByTestId("eslesme-rehberi-kod")).toBeTruthy();
+  const room = () => StyleSheet.flatten(u.getByTestId("eslesme-rehberi-klavye").props.style).paddingBottom;
+  expect(room()).toBeUndefined();
+  act(() => dinleyiciler.keyboardWillShow.forEach((d) => d({ endCoordinates: { height: 336 } })));
+  expect(room()).toBe(336);
+  act(() => dinleyiciler.keyboardWillHide.forEach((d) => d()));
+  expect(room()).toBeUndefined();
+  // kod alanı ve "Cihaza Bağlan" o alanın İÇİNDE (klavye itince onlar da kalkar)
+  expect(within(u.getByTestId("eslesme-rehberi-klavye")).getByTestId("eslesme-rehberi-kod")).toBeTruthy();
   expect(u.UNSAFE_getAllByType(ScrollView).length).toBeGreaterThan(0);
 });
 

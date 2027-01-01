@@ -223,7 +223,8 @@ export function OrnekSecici({ onKapat, inContent = false }: { onKapat: () => voi
           {liste === "okunamadi" || (none && (waiting || incomplete)) ? null : none ? (
             <Text style={s.quiet}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
-            <ScrollView style={telefon ? s.listFull : s.list} nestedScrollEnabled testID="hasta-secici-liste">
+            // Arama yazarken ilk dokunuş hastayı seçer, yalnız klavyeyi kapatmaz (GE-4).
+            <ScrollView style={telefon ? s.listFull : s.list} nestedScrollEnabled keyboardShouldPersistTaps="handled" testID="hasta-secici-liste">
               {[...bulunan.exact, ...bulunan.similar].map((h, i) => (
                 <Fragment key={h.id}>
                   {h === bulunan.similar[0] ? (

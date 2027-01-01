@@ -36,7 +36,7 @@ jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(() => asla()), d
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { SettingsScreen } from "@/screens/SettingsScreen";
 
@@ -49,7 +49,9 @@ async function kodReddet() {
   await act(async () => {});
   fireEvent.changeText(u.getByLabelText(KOD_ALANI), "MVPDDN");
   fireEvent.press(u.getByText("Bağlan"));
-  await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
+  // B1: neden kutunun altında yazar; balon sonraki başarı iletisini de bastırıyordu.
+  await waitFor(() => expect(within(u.getByTestId("uzak-baglan-hata")).getByText("mesaj")).toBeTruthy());
+  expect(mockToast).not.toHaveBeenCalled();
   return u;
 }
 
@@ -60,6 +62,12 @@ beforeEach(() => {
 });
 
 describe("Y42 — Ayarlar'da kod reddi", () => {
+  it("B1: yeni kod yazılınca neden silinir", async () => {
+    const u = await kodReddet();
+    fireEvent.changeText(u.getByLabelText(KOD_ALANI), "MVPDDX");
+    expect(u.queryAllByTestId("uzak-baglan-hata")).toHaveLength(0);
+  });
+
   it("KRİTİK: bir cihaza BAĞLIYKEN A-52 bağlamı geçilir (bağlantı önceki cihazda kaldı)", async () => {
     await kodReddet();
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true, changingDevice: true });

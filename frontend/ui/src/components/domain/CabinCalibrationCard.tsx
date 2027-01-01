@@ -1259,7 +1259,7 @@ function OlcuGirisi({ ad, birim, testID, editable = true, ...p }: {
     <View style={s.field} testID={`${testID}-alan`}>
       <Text style={s.fieldName} testID={`${testID}-ad`}>{ad}</Text>
       <View style={[s.box, !editable && s.boxLocked]} testID={`${testID}-olcu`}>
-        <TextInput {...p} editable={editable} style={s.input} keyboardType="decimal-pad" testID={testID} />
+        <TextInput {...p} disableFullscreenUI editable={editable} style={s.input} keyboardType="decimal-pad" testID={testID} />
         <Text style={s.unit} testID={`${testID}-birim`}>{birim}</Text>
       </View>
     </View>
