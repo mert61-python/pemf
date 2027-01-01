@@ -171,7 +171,7 @@ export function ControlScreen() {
   } = useSessionControl();
   /** UX-023 gizle mantığı: "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir); yuvadayken hep görünür (C15). */
   const tumAcilDurdurRef = useRef<View>(null);
-  const stopAllPress = useStopPress(emergencyStop, true, tumAcilDurdurRef);
+  const stopAllPress = useStopPress(emergencyStop, true, tumAcilDurdurRef, true);
   const stopPinned = useStopPinned();
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart

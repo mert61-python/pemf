@@ -7,6 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { createSecondFingerStop } from "@/components/ui/secondFingerStop";
+import { watchStopsBehindWindows } from "@/components/ui/stopBehindWindow";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { MobileUpdateGate } from "@/components/domain/MobileUpdateGate";
@@ -43,6 +44,7 @@ export default function RootLayout() {
     const t = setTimeout(() => setFallback(true), 4000);
     return () => clearTimeout(t);
   }, []);
+  useEffect(() => (isWeb ? watchStopsBehindWindows() : undefined), []);
   const ready = !isWeb || fontsLoaded || fallback;
   return (
     <SafeAreaProvider {...secondFinger}>

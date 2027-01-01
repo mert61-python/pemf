@@ -21,13 +21,13 @@ const STILL_PX = 10;
 const CLICK_WAIT_MS = 300;
 const LATE_CLICK_MS = 1500;
 
-interface Spot { x: number; y: number }
-const moved = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > STILL_PX;
-const spotOf = ({ clientX: x, clientY: y }: { clientX: number; clientY: number }): Spot => ({ x, y });
+export interface Spot { x: number; y: number }
+export const moved = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > STILL_PX;
+export const spotOf = ({ clientX: x, clientY: y }: { clientX: number; clientY: number }): Spot => ({ x, y });
 const fingerSpot = (e: GestureResponderEvent) => spotOf((e.nativeEvent as unknown as TouchEvent).changedTouches[0]);
 
 /** Belge düzeyinde: o sırada düğmenin yerine «Başlat» gelmiş olabilir. */
-function swallowLateClick(at: Spot): void {
+export function swallowLateClick(at: Spot): void {
   const onClick = (e: MouseEvent) => {
     if (moved(at, spotOf(e))) return;
     e.preventDefault();
@@ -46,7 +46,7 @@ function swallowLateClick(at: Spot): void {
 
 /** Parmak kalktı: bu dokunuşun `click`i beklenir, ACİL DURDUR'u göndermediyse `run` bir kez çağrılır. Yeni dokunuştan sonraki tıklama bu basışın
  * değildir. `ended`: bekleme bitti. Dönen: vazgeç. */
-function awaitClick(at: Spot, run: () => void, ended: () => void): () => void {
+export function awaitClick(at: Spot, run: () => void, ended: () => void): () => void {
   let before: number | null = null;
   const reached = () => before !== null && emergencyStopsSent() !== before;
   const onClick = (e: MouseEvent) => {
@@ -79,8 +79,9 @@ function awaitClick(at: Spot, run: () => void, ended: () => void): () => void {
   return cancel;
 }
 
-/** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa telefonda dönen `ref` düğmeye takılır (yayılan özelliklerin içinde). */
-export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true, own?: RefObject<View | null>) {
+/** `own`: düğmenin çağıranda zaten bir ref'i varsa o; yoksa telefonda dönen `ref` düğmeye takılır (yayılan özelliklerin içinde).
+ * `emergency`: düğme ACİL DURDUR (açık pencerenin arkasında görünürken de basılır: `stopBehindWindow`). */
+export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true, own?: RefObject<View | null>, emergency = false) {
   const spare = useRef<View>(null);
   const node = own ?? spare;
   const latest = useRef(onPress);
@@ -88,7 +89,7 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
   const presses = useRef(0);
   const native = Platform.OS !== "web";
   const rescue = native && enabled;
-  useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)(), presses: () => presses.current }) : undefined), [rescue, node]);
+  useEffect(() => (rescue ? registerStopTarget({ node, press: () => void (latest.current as () => unknown)(), presses: () => presses.current, emergency }) : undefined), [rescue, node, emergency]);
   const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
   const waiting = useRef<(() => void) | undefined>(undefined);
   if (rescue) {

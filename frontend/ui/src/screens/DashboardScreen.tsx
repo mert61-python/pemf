@@ -107,7 +107,7 @@ export function DashboardScreen() {
   } = useSessionControl();
   // UX-098: kendi düğmesi sayfanın çok altında olabilir (1 034 px) → işaret yalnız düğme görünür alandayken sayılır; yuvadayken hep görünür (C15).
   const acilDurdurRef = useRef<View>(null);
-  const stopAllPress = useStopPress(emergencyStop, true, acilDurdurRef);
+  const stopAllPress = useStopPress(emergencyStop, true, acilDurdurRef, true);
   const stopPinned = useStopPinned();
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
   // Durdur + ACİL DURDUR) — aynı kanca, aynı sayaç: Ana Ekran "KALAN 30 dk" derken Kontrol 29:13 demez. Davranış aynen, yalnız yer.

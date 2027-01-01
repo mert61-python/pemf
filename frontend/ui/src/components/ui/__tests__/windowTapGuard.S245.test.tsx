@@ -21,6 +21,8 @@ import { MenuPopup } from "@/components/ui/MenuPopup";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { closeAfterTapGuard, TAP_GUARD_MS, useHeldAfterPress } from "@/hooks/useTapGuard";
 
+/** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
+const FINGER = { target: null, nativeEvent: { touches: [{}], pageX: 10, pageY: 10 } };
 const anchor = { current: null };
 const pressed = jest.fn();
 /** Penceredeki tek düğme: kapatır. Kapanırken içerik değişir (`open` yanlış → "boş"): bekleyen pencere eski içeriğini göstermeli. */
@@ -44,8 +46,8 @@ function Host({ draw }: { draw: (typeof WINDOWS)[number][1] }) {
 /** Parmak: dokun, kaldır, basış. */
 const tap = (testID: string) => {
   const target = screen.getByTestId(testID);
-  fireEvent(target, "touchStart");
-  fireEvent(target, "touchEnd");
+  fireEvent(target, "touchStart", FINGER);
+  fireEvent(target, "touchEnd", FINGER);
   fireEvent.press(target);
 };
 const wait = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
@@ -76,7 +78,7 @@ describe.each(WINDOWS)("%s", (_name, draw) => {
 
   it("KRİTİK: basışsız kapanış ve süresi dolmuş basış beklemez", () => {
     render(<Host draw={draw} />);
-    fireEvent(screen.getByTestId("kapat"), "touchEnd");
+    fireEvent(screen.getByTestId("kapat"), "touchEnd", FINGER);
     wait(TAP_GUARD_MS);
     act(() => setOpen(false));
     expect(screen.queryByTestId("kapat")).toBeNull();

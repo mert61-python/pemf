@@ -124,7 +124,7 @@ export function SessionProgressCard({
   const { contentWidth } = useResponsive();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
   const stopPress = useStopPress(onStop);
-  const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef);
+  const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef, true);
   // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
