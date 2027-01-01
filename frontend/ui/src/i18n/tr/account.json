@@ -8,8 +8,9 @@
     "seansEngeli": "Seans sürerken (bobinler çalışırken) e-posta hesabı değiştirilemez — önce seansı bitirin. ACİL DURDUR ekranda kalır."
   },
   "menu": {
-    "aciklama": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan {{cogul}} arasında geçmek için \"{{dugme}}\" (PIN) kullanılır.",
+    "aciklama": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan {{cogul}} arasında geçmek için üst çubuktaki kişi simgeli düğmeye dokunun (PIN sorulur).",
     "aciklamaEvSahibi": "Hesap, giriş yaptığınız e-postadır. Birden çok hesap ekleyip aralarında tek dokunuşla geçebilirsiniz.",
+    "aciklamaTelefon": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan {{cogul}} arasında geçmek için profil menüsündeki \"{{dugme}}\" satırına dokunun (PIN sorulur).",
     "cikilamadi": "Hesaptan çıkılamadı.",
     "cikisBaslik": "Hesaptan çık",
     "cikisGovdeBaska": "{{eposta}} bu cihazdan çıkarılacak; etkin hesabınız ({{etkin}}) değişmez.",

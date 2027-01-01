@@ -818,8 +818,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {bilgi(t("ayarlar.hesap.adSoyad"), kayitliAd)}
             {isExpert && prof.title ? bilgi(t("ayarlar.hesap.unvan"), prof.title) : null}
             {bilgi(t("ayarlar.hesap.eposta"), session?.email)}
-            {isExpert && prof.clinic_name ? bilgi(t("ayarlar.hesap.klinik"), prof.clinic_name) : null}
-            {isResearcher && prof.institution ? bilgi(t("ayarlar.hesap.kurum"), prof.institution) : null}
+            {/* P3-17: sekmenin adı «Hesap ve klinik / kurum»: boşken de satırı durur, «—» doldurulacağını söyler. */}
+            {isExpert ? bilgi(t("ayarlar.hesap.klinik"), prof.clinic_name) : null}
+            {isResearcher ? bilgi(t("ayarlar.hesap.kurum"), prof.institution) : null}
             {isResearcher && prof.department ? bilgi(t("ayarlar.hesap.bolum"), prof.department) : null}
             {isResearcher && prof.academic_title ? bilgi(t("ayarlar.hesap.akademikUnvan"), prof.academic_title) : null}
             {prof.city || prof.district ? bilgi(t("ayarlar.hesap.sehirIlce"), [prof.city, prof.district].filter(Boolean).join(" / ")) : null}
@@ -1185,9 +1186,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     <>
       <Page side={d.phone ? undefined : [...bolumler.filter(yandaMi).map(bolumKutusu), cikisDugmesi]}>
         {d.phone ? null : (
-          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({ key: b, label: bolumEtiketi(b), icon: simge(b), testID: `ayar-bolum-${b}` }))}
+          <Tabs items={bolumler.filter((b) => !yandaMi(b) && b !== "hayvanlarim").map((b) => ({ key: b, label: bolumEtiketi(b), icon: simge(b), testID: `ayar-bolum-${b}` }))}
             value={bolum as AyarBolumu} onChange={bolumSec} testID="ayar-bolum-listesi" />
         )}
+        {/* P3-16: başka sayfaya geçiş sekme gibi durmaz; telefonda listenin oklu satırıdır. */}
+        {!d.phone && bolumler.includes("hayvanlarim") ? (
+          <Button variant="link" icon={<PawPrint />} label={t("ayarlar.bolum.hayvanlarimGit")} onPress={() => bolumSec("hayvanlarim")} testID="ayar-bolum-hayvanlarim" />
+        ) : null}
         {bolum ? bolumKutusu(bolum) : (
           <SettingsSections onSec={bolumSec} entries={bolumler.map((b) => ({ key: b, label: b === "servis" ? t("ayarlar.bolum.servis") : bolumEtiketi(b), value: degerler[b], icon: simge(b) }))} />
         )}

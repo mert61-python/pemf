@@ -56,6 +56,7 @@
     "ekip": "Ekibim",
     "hakkinda": "Hakkında",
     "hayvanlarim": "Hayvanlarım",
+    "hayvanlarimGit": "Hayvanlarım sayfasına git",
     "hesabim": "Hesabım",
     "hesapKlinik": "Hesap ve klinik",
     "hesapKurum": "Hesap ve kurum",
@@ -154,7 +155,7 @@
   "eslesmisCihazlar": {
     "aciklama": "Bu cihaza eşleştirme koduyla bağlanan telefonlar ve tarayıcılar. Kaldırılan cihaz yeniden kod girmeden hasta verisine ulaşamaz; ACİL DURDUR her cihazdan çalışmaya devam eder.",
     "aciklamaArastirma": "Bu cihaza eşleştirme koduyla bağlanan telefonlar ve tarayıcılar. Kaldırılan cihaz yeniden kod girmeden örnek kayıtlarına ulaşamaz; ACİL DURDUR her cihazdan çalışmaya devam eder.",
-    "aciklamaEvSahibi": "Bu cihaza eşleştirme koduyla bağlanan telefonlar ve tarayıcılar. Kaldırılan cihaz yeniden kod girmeden hayvanlarınızın bilgilerine ulaşamaz; ACİL DURDUR her cihazdan çalışmaya devam eder.",
+    "aciklamaEvSahibi": "Bu cihaza eşleştirme koduyla bağlanan telefonlar ve tarayıcılar. Kaldırılan cihaz yeniden kod girmeden hayvanlarınızın bilgilerine ulaşamaz; bobinler çalışırken çıkan ACİL DURDUR düğmesi her cihazda çalışmaya devam eder.",
     "adsiz": "Adı bilinmeyen cihaz",
     "baslik": "Eşleşmiş cihazlar",
     "bos": "Eşleşmiş cihaz yok.",

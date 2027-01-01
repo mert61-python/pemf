@@ -36,13 +36,13 @@ afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr");
 
 describe.each([
   ["tr", "Kilidi açmak bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve ", {
-    vet: "hastanın güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
-    researcher: "örneğin güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
+    vet: "hastanın güvende olduğunu kontrol edin; Başlat'a basınca yeni bir seans baştan başlar.",
+    researcher: "örneğin güvende olduğunu kontrol edin; Başlat'a basınca yeni bir seans baştan başlar.",
     owner: "hayvanınızın güvende olduğunu kontrol edin. Seansı veterineriniz yeniden başlatır.",
   }],
   ["en", "Unlocking does NOT start the coils. Check that the coils have stopped and that ", {
-    vet: "the patient is safe; to continue the session, press Start separately.",
-    researcher: "the sample is safe; to continue the session, press Start separately.",
+    vet: "the patient is safe; pressing Start begins a new session from the beginning.",
+    researcher: "the sample is safe; pressing Start begins a new session from the beginning.",
     owner: "your animal is safe. Your veterinarian starts the session again.",
   }],
 ] as const)("%s", (lang, start, end) => {

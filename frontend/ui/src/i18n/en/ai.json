@@ -534,6 +534,7 @@
     "paylasEtiketi": "Share the result of {{ad}}",
     "pdfEtiketi": "Save the {{ad}} result as PDF",
     "pdfKaydet": "Save as PDF",
+    "pdfKaydetEtiketi": "Save the result of {{ad}} as a PDF",
     "profil": "Profile",
     "sahipIpucu": "Tap a result to save its PDF and send it to your vet.",
     "secilenlerdenKalanArastirma_one": "{{count}} record that belongs to another researcher or has no owner will not be deleted.",

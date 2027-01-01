@@ -56,6 +56,7 @@
     "ekip": "My team",
     "hakkinda": "About",
     "hayvanlarim": "My animals",
+    "hayvanlarimGit": "Go to My animals",
     "hesabim": "My account",
     "hesapKlinik": "Account and clinic",
     "hesapKurum": "Account and institution",
@@ -154,7 +155,7 @@
   "eslesmisCihazlar": {
     "aciklama": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach patient data until the code is entered again; EMERGENCY STOP keeps working from every device.",
     "aciklamaArastirma": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach the sample records until the code is entered again; EMERGENCY STOP keeps working from every device.",
-    "aciklamaEvSahibi": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach your animals' information until the code is entered again; EMERGENCY STOP keeps working from every device.",
+    "aciklamaEvSahibi": "Phones and browsers connected to this device with the pairing code. A removed device cannot reach your animals' information until the code is entered again; the EMERGENCY STOP button that appears while the coils run keeps working on every device.",
     "adsiz": "Unnamed device",
     "baslik": "Paired devices",
     "bos": "No paired devices.",
