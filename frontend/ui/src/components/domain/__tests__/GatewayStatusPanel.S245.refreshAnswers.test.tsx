@@ -11,7 +11,7 @@ jest.mock("@/context/LiveDataContext", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { GatewayStatusPanel } from "@/components/domain/GatewayStatusPanel";
 
-it("KRİTİK: basınca «Güncellendi.», okunamazsa nedeni ve çaresi; kendiliğinden yoklama ileti göstermez", async () => {
+it("KRİTİK: basınca neyin yenilendiği, okunamazsa nedeni ve çaresi; kendiliğinden yoklama ileti göstermez", async () => {
   jest.useFakeTimers();
   mockGet.mockResolvedValue({ networkOnline: true, hotspotActive: false });
   const u = render(<GatewayStatusPanel />);
@@ -21,7 +21,7 @@ it("KRİTİK: basınca «Güncellendi.», okunamazsa nedeni ve çaresi; kendili�
   await press();
   mockGet.mockResolvedValue(null);
   await press();
-  expect(mockToast.mock.calls).toEqual([["Güncellendi.", "success"], ["Güncellenemedi. Bağlantıyı kontrol edip yeniden deneyin.", "error"]]);
+  expect(mockToast.mock.calls).toEqual([["Sistem durumu yenilendi.", "success"], ["Güncellenemedi. Bağlantıyı kontrol edip yeniden deneyin.", "error"]]);
   u.unmount();
   jest.useRealTimers();
 });

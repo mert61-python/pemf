@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "baglan": "Connect",
+    "baglantiYok": "Cannot connect to the device. Sessions, analyses and records need the connection.",
     "bekleniyor": "Waiting for device status",
     "cevrimdisi": "Offline",
     "cihazBagli": "Device connected",

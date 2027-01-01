@@ -76,7 +76,7 @@ export function GatewayStatusPanel() {
     return data !== null;
   }, []);
   /** Düğmeye basıldı: değerler aynı kalsa da sonuç söylenir (YE-6). */
-  const pressRefresh = async () => (await refresh() ? emitToast(t("ortak.guncellendi"), "success") : emitToast(t("ortak.guncellenemedi"), "error"));
+  const pressRefresh = async () => (await refresh() ? emitToast(t("ayarlar.sistemDurumu.yenilendi"), "success") : emitToast(t("ortak.guncellenemedi"), "error"));
 
   useEffect(() => {
     refresh();

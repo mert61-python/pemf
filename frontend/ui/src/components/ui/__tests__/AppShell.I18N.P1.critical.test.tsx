@@ -46,9 +46,10 @@ jest.mock("@/services/config", () => ({
 
 const mockReconnect = jest.fn();
 let mockQuality = "offline";
+let mockSession = false;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: { coils: [], activeTreatment: { isActive: false } },
+    snapshot: { coils: [], activeTreatment: { isActive: mockSession } },
     connectionQuality: mockQuality,
     unreadCount: 0,
     reconnect: mockReconnect,
@@ -69,9 +70,9 @@ import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };
 
-const setup = () =>
+const setup = (route: React.ComponentProps<typeof AppShell>["activeRoute"] = "dashboard") =>
   render(
-    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
+    <AppShell activeRoute={route} onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -79,6 +80,7 @@ const setup = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockQuality = "offline";
+  mockSession = false;
   mockDeviceId = null;
 });
 afterEach(async () => {
@@ -97,6 +99,23 @@ describe("KRİTİK: cihaza bağlanılamıyor şeridi — iki dilde metin görün
     expect(within(serit).getByText("Bağlan")).toBeTruthy();
     fireEvent.press(serit);
     expect(u.getByText("REHBER-ACIK")).toBeTruthy();
+  });
+
+  it.each([
+    ["ai", false], ["patients", false], ["gecmis", false], ["settings", false],
+    ["control", true], ["sensors", true], ["kpi", true], ["simulator", true],
+  ] as const)("TEL B2 (%s): «gösterilen değerler GERÇEK DEĞİL» yalnız cihaz değeri gösteren sayfada (%s)", async (route, shown) => {
+    const u = setup(route);
+    await waitFor(() => u.getByTestId("conn-banner"));
+    expect(u.queryByText("Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.") !== null).toBe(shown);
+    expect(u.queryByText("Cihaza bağlanılamıyor. Seans, analiz ve kayıt için bağlantı gerekir.") !== null).toBe(!shown);
+  });
+
+  it("KRİTİK TEL B2: süren seansta her sayfada değer vardır → uyarı aynen kalır", async () => {
+    mockSession = true;
+    const u = setup("ai");
+    await waitFor(() => u.getByTestId("conn-banner"));
+    expect(u.getByText("Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.")).toBeTruthy();
   });
 
   it("İngilizce (bayrak açık): metin ve erişim adı İngilizce; dokunuş AYNI eylem (rehber açılır), dil dönünce Türkçe", async () => {

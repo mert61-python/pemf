@@ -3342,6 +3342,21 @@
      ],
      "gerekce": "TR DEĞİŞTİ — Y854 (2.4.5 göz R2-12, istem 161 GC): seansların ve analizlerin silinmediği eklendi",
      "tasindi": "frontend/ui/src/utils/deletionWording.ts"
+    },
+    {
+     "once": "İşlem sırasında bir hata oluştu.",
+     "sonra": [
+      "hasta.form.islemHatasi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz turu 2 (istem 161 GC): TEL Y3, ne olduğu ve ne yapılacağı yazmıyordu"
+    },
+    {
+     "once": "Hasta veya Sahip Ara...",
+     "sonra": [
+      "hasta.liste.araYer"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz turu 2 (istem 161 GC): R1, arama kutusunda büyük / küçük harf karışıktı; Geçmiş'teki eşi gibi küçük",
+     "tasindi": "frontend/ui/src/utils/profileTerms.ts"
     }
    ],
    "not": ""
@@ -3503,6 +3518,13 @@
       "hasta.sozluk.arastirma.uyari"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B10: kart seans ekranında da çizilir, orada analiz yapılmaz; klinik metninin kalıbı («İşlem için önce …»)"
+    },
+    {
+     "once": "Yeni Hasta Kayıt",
+     "sonra": [
+      "hasta.sozluk.klinikEkran.yeniKayit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — 2.4.5 göz turu 2 (istem 161 GC): PC 11, yazım yanlışı; «Yeni Hasta Kaydı»"
     }
    ],
    "not": ""

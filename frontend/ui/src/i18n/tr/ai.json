@@ -533,6 +533,7 @@
     "paylas": "Sonucu paylaş (PDF)",
     "paylasEtiketi": "{{ad}} sonucunu paylaş",
     "pdfEtiketi": "{{ad}} sonucunu PDF olarak al",
+    "pdfKaydet": "PDF olarak kaydet",
     "profil": "Profil",
     "sahipIpucu": "Bir sonuca dokunun: PDF'i oradan alır, veterinerinize gönderirsiniz.",
     "secilenlerdenKalanArastirma_one": "Başka bir araştırmacıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
@@ -557,6 +558,7 @@
     "tumunuSilIpucu": "Seçiminize bakmaz, listede görünmeyenleri de siler: {{kapsamMetni}}",
     "yenile": "Yenile",
     "yenileEtiketi": "Geçmişi yenile",
+    "yenilendi": "Geçmiş yenilendi.",
     "yuklenemedi": "Geçmiş yüklenemedi. Cihaza bağlı olduğunuzdan emin olun, sonra Yenile'ye dokunun."
   },
   "girdi": {

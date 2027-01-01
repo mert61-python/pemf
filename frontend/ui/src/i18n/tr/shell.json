@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "baglan": "Bağlan",
+    "baglantiYok": "Cihaza bağlanılamıyor. Seans, analiz ve kayıt için bağlantı gerekir.",
     "bekleniyor": "Cihaz durumu bekleniyor",
     "cevrimdisi": "Çevrimdışı",
     "cihazBagli": "Cihaz bağlı",

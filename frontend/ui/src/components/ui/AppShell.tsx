@@ -166,6 +166,8 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+const NO_DEVICE_VALUES: ReadonlySet<RouteKey> = new Set(["ai", "patients", "gecmis", "settings"]);
+
 export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -445,6 +447,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const hesapMenusuAc = () => setHesapMenusuAcik(true);
   const cihazSurer = canAccess(userMode, "control");
   const seansGoster = snapshot.activeTreatment?.isActive === true && cihazSurer;
+  /** TEL B2: cihazdan okunan değer göstermeyen sayfada «gösterilen değerler GERÇEK DEĞİL» denmez; süren seansta her sayfada değer vardır. */
+  const cihazDegeriVar = !NO_DEVICE_VALUES.has(activeRoute) || snapshot.activeTreatment?.isActive === true;
   // Dar telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner. YENİ-B19: 375 px'te bile «Simülasyon» ve
   // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
   const cipAltta = phone && responsive.width / fontScale < 390;
@@ -654,7 +658,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           } />
         )}
         {connectionQuality === "offline" && !eslesmemis && (
-          <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : t("kabuk.baglanti.gercekDegil")} action={
+          <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : cihazDegeriVar ? t("kabuk.baglanti.gercekDegil") : t("kabuk.baglanti.baglantiYok")} action={
             <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={onDeviceScreen ? t("kabuk.baglanti.yenile") : t("kabuk.baglanti.secenekleriAc")}
               loading={retrying} onPress={() => { if (!onDeviceScreen) return setRehberAcik(true); setRetrying(true); reconnect(); }} testID="conn-banner" />
           } />

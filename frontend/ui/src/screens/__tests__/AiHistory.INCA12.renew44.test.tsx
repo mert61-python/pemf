@@ -35,7 +35,7 @@ it("KRİTİK INC-A-12: 'Yenile' ≥ 44 px (yükseklik ve genişlik tabanı), dik
   await act(async () => { fireEvent.press(d); });
   expect(mockApiGet.mock.calls.length).toBeGreaterThan(once);
   // YE-6: liste aynı kalınca basıldığı anlaşılmıyordu; okunamazsa «güncellendi» denmez, nedenini liste yazar.
-  expect(mockToast.mock.calls).toEqual([["Güncellendi.", "success"]]);
+  expect(mockToast.mock.calls).toEqual([["Geçmiş yenilendi.", "success"]]);
   mockApiGet.mockResolvedValue({ status: "error", data: [] });
   await act(async () => { await new Promise((r) => setTimeout(r, 420)); }); // düğme 0,4 sn içindeki ikinci basışı saymaz
   await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.gecmis.yenileEtiketi"))); });

@@ -164,7 +164,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     expect(u.queryByText(i18n.t("hasta.liste.sec"))).not.toBeNull();
   });
 
-  it("KRİTİK UX-079: boş listede 'Seç' / 'Tüm Hastaları Sil' ölü düğme YOK — ileti + tek düğme ('Yeni Hasta Kayıt')", async () => {
+  it("KRİTİK UX-079: boş listede 'Seç' / 'Tüm Hastaları Sil' ölü düğme YOK — ileti + tek düğme ('Yeni Hasta Kaydı')", async () => {
     const u = await ekran([]);
     expect(u.queryByText(i18n.t("hasta.liste.sec"))).toBeNull();
     expect(u.queryByTestId("hasta-hepsini-sil")).toBeNull();
@@ -186,7 +186,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     expect(h.queryByText(i18n.t("hasta.liste.sec"))).toBeNull();
   });
 
-  it("KRİTİK SHP-13 b: düğme satırı SARAR (telefon 360'ta 'Yeni Hasta Kayıt' ekran dışına taşmaz)", async () => {
+  it("KRİTİK SHP-13 b: düğme satırı SARAR (telefon 360'ta 'Yeni Hasta Kaydı' ekran dışına taşmaz)", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     const yeni = u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")) as unknown as Dugum;
     const satir = ata(yeni, (s) => s.flexDirection === "row" && s.gap !== undefined && s.borderWidth === undefined); // araç satırı (düğmenin kendisi değil)

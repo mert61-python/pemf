@@ -175,7 +175,7 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
   it("KRİTİK: kimliksiz hasta ekleme isteği GİTMEZ; toast ARIZA + ÇARE der", async () => {
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, {}, ["hasta"]);
-    await s.tikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kaydı");
     await s.yaz("Hasta adı", "YeniKedi");
     await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");

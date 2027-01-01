@@ -42,6 +42,7 @@ import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiC
 import { backendBuMakinede } from "@/services/backendPlace";
 import { serviceConfig } from "@/services/config";
 import { downloadFileWithAuth } from "@/services/downloadFile";
+import { dosyaAdiYazisi, klasorAcIstegi } from "@/services/reportFolder";
 import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
@@ -155,10 +156,10 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // Y342 (sahip 27-11): İndir düğmelerinin PDF / CSV'si de AYNI kuralla `~/PEMF Vet/Raporlar` — aynı eylem, ayrı klasör.
   type KlasorMesajlari = { acildi: (yol: string) => string; uzak: (yol: string) => string; acilamadi: () => string };
   const klasoruAc = async (uc: string, m: KlasorMesajlari) => {
-    const r = await apiPost<{ status: string; yol?: string } | null>(uc, {}, null);
-    if (r?.status === "success") showToast(m.acildi(r.yol ?? ""), "success");
-    else if (r?.status === "uzak") showToast(m.uzak(r.yol ?? ""), "info");
-    else showToast(m.acilamadi(), "error");
+    const r = await klasorAcIstegi(uc);
+    if (r.status === "success") showToast(m.acildi(r.yol), "success");
+    else if (r.status === "uzak") showToast(m.uzak(r.yol), "info");
+    else showToast(r.neden || m.acilamadi(), "error");
   };
   // DS-08 (K-d43): menüde TEK "Klasörü aç" — ikisini de içeren `~/PEMF Vet`.
   const openPemfVetFolder = () =>
@@ -643,7 +644,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
       {sonKayit ? (
         <Notice
           tone="good"
-          text={t("seans.indir.raporlaraKaydedildiYalin", { ad: sonKayit })}
+          text={t("seans.indir.raporlarda", { ad: dosyaAdiYazisi(sonKayit) })}
           action={
             <Button
               label={t("seans.indir.klasoruAc")}

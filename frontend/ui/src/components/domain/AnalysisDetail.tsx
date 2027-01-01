@@ -72,11 +72,12 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
   const s = useDesignStyles(createStyles);
   const owner = useUserMode().userMode === "pet_owner";
   const module = recordModule(record, owner);
+  const saves = Platform.OS === "web"; // bilgisayarda düğme göndermez, dosya kaydeder: adı ve simgesi bunu söyler (`raporDugmesiEtiketi` ile aynı koşul)
   const share = (
     <Button
-      label={owner ? raporDugmesiEtiketi() : t("ai.gecmis.paylas")}
-      accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: module })}
-      icon={!owner ? <Share2 /> : Platform.OS === "web" ? <FileDown /> : <Send />} // adıyla aynı koşul (`raporDugmesiEtiketi`): bilgisayarda göndermez, kaydeder
+      label={owner ? raporDugmesiEtiketi() : saves ? t("ai.gecmis.pdfKaydet") : t("ai.gecmis.paylas")}
+      accessibilityLabel={saves ? t("ai.gecmis.pdfEtiketi", { ad: module }) : t("ai.gecmis.paylasEtiketi", { ad: module })}
+      icon={saves ? <FileDown /> : owner ? <Send /> : <Share2 />}
       variant={owner ? "primary" : "secondary"}
       onPress={onShare}
       grow

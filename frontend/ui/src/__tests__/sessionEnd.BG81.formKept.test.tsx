@@ -260,7 +260,7 @@ describe("YE-1: menüden başka bölüme geçince", () => {
     await go("dashboard");
     await go("patients");
     expect(kutu(u)).toBeUndefined();
-    await act(async () => void fireEvent.press(u.getByText("Yeni Hasta Kayıt"))); // açıldı, hiçbir şey yazılmadı
+    await act(async () => void fireEvent.press(u.getByText("Yeni Hasta Kaydı"))); // açıldı, hiçbir şey yazılmadı
     expect(kutu(u)).toBe("");
     await go("dashboard");
     await go("patients");
