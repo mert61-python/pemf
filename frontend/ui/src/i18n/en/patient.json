@@ -221,7 +221,7 @@
   },
   "sil": {
     "baslik": "Delete Patient",
-    "govde": "The patient record of {{ad}} will be PERMANENTLY deleted. This cannot be undone.",
+    "govde": "The patient record of {{ad}} will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.",
     "hepsiniSil": "Delete All",
     "kismenSilindi": "{{n}}/{{toplam}} patients deleted.",
     "seciliBaslik": "Delete Selected Patients",
@@ -231,37 +231,39 @@
     "silinemedi": "The patient could not be deleted.",
     "topluBasarisiz": "The bulk delete failed.",
     "topluBasarisizKisa": "Bulk delete failed.",
-    "topluGovde_one": "{{count}} patient record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "topluGovde_other": "{{count}} patient records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
+    "topluGovde_one": "{{count}} patient record will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.{{not}}",
+    "topluGovde_other": "{{count}} patient records will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.{{not}}",
     "tumuBaslik": "Delete All Patients",
-    "tumuGovde": "Are you sure you want to delete ALL PATIENTS in the database? This cannot be undone!",
+    "tumuGovde_one": "All of the clinic's patient records ({{count}}) will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.",
+    "tumuGovde_other": "All of the clinic's patient records ({{count}}) will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.",
+    "tumuIpucu": "Ignores your selection and deletes all patients.",
     "tumuSilindi": "All patients deleted.",
-    "tumunuSil": "Delete All",
+    "tumunuSil": "Delete All Patients",
     "vacuumTamamlanamadi": "However, the disk cleanup (VACUUM) could not be completed — the deleted data may remain in the file. Check the disk space and try again."
   },
   "silArastirma": {
     "baslik": "Delete sample",
-    "govde": "The sample record of {{ad}} will be PERMANENTLY deleted. This cannot be undone.",
+    "govde": "The sample record of {{ad}} will be PERMANENTLY deleted. This cannot be undone. Its sessions and analyses are not deleted; they stay in History.",
     "kismenSilindi": "{{n}}/{{toplam}} samples deleted.",
     "seciliBaslik": "Delete Selected Samples",
     "silindi": "Sample deleted.",
     "silindiSayi_one": "{{count}} sample deleted.",
     "silindiSayi_other": "{{count}} samples deleted.",
     "silinemedi": "The sample could not be deleted.",
-    "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone.{{not}}"
+    "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone. Its sessions and analyses are not deleted; they stay in History.{{not}}",
+    "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone. Their sessions and analyses are not deleted; they stay in History.{{not}}"
   },
   "silSahip": {
     "baslik": "Delete animal",
-    "govde": "The animal record of {{ad}} will be PERMANENTLY deleted. This cannot be undone.",
+    "govde": "The animal record of {{ad}} will be PERMANENTLY deleted. This cannot be undone. Their analyses are not deleted; they stay in History.",
     "kismenSilindi": "{{n}}/{{toplam}} animals deleted.",
     "seciliBaslik": "Delete Selected Animals",
     "silindi": "Animal deleted.",
     "silindiSayi_one": "{{count}} animal deleted.",
     "silindiSayi_other": "{{count}} animals deleted.",
     "silinemedi": "The animal could not be deleted.",
-    "topluGovde_one": "{{count}} animal record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
-    "topluGovde_other": "{{count}} animal records will be PERMANENTLY deleted. This cannot be undone.{{not}}"
+    "topluGovde_one": "{{count}} animal record will be PERMANENTLY deleted. This cannot be undone. Their analyses are not deleted; they stay in History.{{not}}",
+    "topluGovde_other": "{{count}} animal records will be PERMANENTLY deleted. This cannot be undone. Their analyses are not deleted; they stay in History.{{not}}"
   },
   "sozluk": {
     "arastirma": {

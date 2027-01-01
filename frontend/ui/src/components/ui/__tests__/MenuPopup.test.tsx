@@ -2,6 +2,7 @@
 /**
  * Kabuğun açılan menüsü: bilgisayarda üst çubuğun altında kutu, telefonda alttan yaprak. Telefonda son satır ACİL DURDUR'un altında kalmaz,
  * kutu ekrandan taşmaz.
+ * Göz bulgusu R1-6: bilgisayarda bildirim kutusu ekranın ACİL DURDUR'unun sağ yarısını örtüyordu → düğmenin altından başlar.
  */
 let mockPhone = false;
 jest.mock("@/hooks/useResponsive", () => ({
@@ -21,9 +22,10 @@ jest.mock("@/components/ui/ModalEmergencyStop", () => ({
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { Bell, Settings } from "lucide-react-native";
 import { MenuDivider, MenuItem, MenuPopup } from "@/components/ui/MenuPopup";
+import { registerOwnStop } from "@/components/ui/ownStops";
 
 const card = (u: ReturnType<typeof render>) => StyleSheet.flatten(u.getByTestId("menu").props.style) as Record<string, number>;
 const draw = (onClose = jest.fn()) =>
@@ -49,6 +51,44 @@ it("bilgisayarda düğmeler başlıkta, kapat düğmesi yok; kutu ekrandan taşm
   expect(card(u).width).toBe(card(u).maxWidth);
   const plain = render(<MenuPopup visible onClose={jest.fn()} title="Profil" testID="menu"><Text>Hesap</Text></MenuPopup>);
   expect(card(plain).width).toBeUndefined();
+});
+
+const stopAt = (x: number, y: number, width: number, height: number) =>
+  registerOwnStop({ current: { measureInWindow: (cb: (...n: number[]) => void) => cb(x, y, width, height) } });
+/** Kutunun başladığı yer: perdenin üst boşluğu. */
+const top = (u: ReturnType<typeof render>): number => {
+  let n = u.getByTestId("menu").parent;
+  while (n && (StyleSheet.flatten(n.props.style) as { paddingTop?: number } | undefined)?.paddingTop === undefined) n = n.parent;
+  return (StyleSheet.flatten(n!.props.style) as { paddingTop: number }).paddingTop;
+};
+
+it("KRİTİK: bilgisayarda kutu ekranın ACİL DURDUR'unu örtmez; solda ya da uzakta duran düğme yerini değiştirmez", async () => {
+  mockPhone = false;
+  const open = async () => { const u = draw(); await act(async () => {}); const at = { top: top(u), end: top(u) + card(u).maxHeight }; u.unmount(); return at; };
+  const usual = await open();
+  const cases: [number[], Partial<typeof usual>][] = [
+    [[256, 160, 1000, 58], { top: 160 + 58 + 12 }], // sağ yarısı kutunun altında kalıyordu
+    [[256, 160, 300, 58], {}], // kutunun solunda
+    [[256, 700, 1000, 58], { end: 700 - 12 }], // alt yarıda: kutu üstünde biter
+    [[256, 160, 1000, 0], {}], // çizili değil
+    [[256, -400, 1000, 58], {}], // yukarı kaymış
+  ];
+  for (const [[x, y, w, h], expected] of cases) {
+    const drop = stopAt(x, y, w, h);
+    expect(await open()).toEqual({ ...usual, ...expected });
+    drop();
+  }
+});
+
+it("ölçü geç gelirse kapanmış kutu değişmez", async () => {
+  let answer = () => {};
+  const drop = registerOwnStop({ current: { measureInWindow: (cb: (...n: number[]) => void) => { answer = () => cb(256, 160, 1000, 58); } } });
+  const u = draw();
+  u.unmount();
+  const error = jest.spyOn(console, "error");
+  await act(async () => answer());
+  expect(error).not.toHaveBeenCalled();
+  drop();
 });
 
 it("KRİTİK: telefonda yaprak tam ende ve kapat düğmeli; ACİL DURDUR'un yeri altta ayrılır", () => {

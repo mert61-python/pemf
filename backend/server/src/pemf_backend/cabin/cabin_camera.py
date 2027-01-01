@@ -356,6 +356,11 @@ def acilacak_indeks(secim: dict) -> int:
     return int(indeks)
 
 
+def secili_takili_mi() -> bool | None:
+    """Seçili kabin kamerası bu bilgisayara ŞU AN takılı mı (`secim_baglanti`; None = bilinmiyor). Kamera açılmaz."""
+    return secim_baglanti(secili_kamera())["bagli"]
+
+
 def secim_baglanti(secim: dict | None) -> dict:
     """AP-23: seçili kameranın BUGÜN bağlı olup olmadığı — kamera AÇILMAZ (yalnız MSMF aygıt listesi; `acilacak_indeks`le aynı eşleme).
     `bagli`: True / False (liste okundu, kimlik yok) / None (kimliksiz eski seçim, ortam değişkeni ya da liste okunamadı → bilinmiyor);

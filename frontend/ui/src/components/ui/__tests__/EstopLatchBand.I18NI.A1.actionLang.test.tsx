@@ -44,7 +44,7 @@ it("TR: bant göç öncesiyle AYNI (eylem Türkçe, ikinci 'Sıfırla' cümlesi 
   mockSnapshot = yuk({ eylemler: { tr: EYLEM_TR, en: EYLEM_EN } });
   const u = render(<EstopLatchBand />);
   expect(
-    u.getByText(`Neden: kart komutları reddetti. ${EYLEM_TR} Bobinlerin durduğunu cihazda kontrol edin. Kilidi açmak bobinleri başlatmaz.`),
+    u.getByText(`Neden: kart komutları reddetti. ${EYLEM_TR} Bobinlerin durduğunu cihazda kontrol edin. Kilidi açmak bobinleri başlatmaz. Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder.`),
   ).toBeTruthy();
 });
 

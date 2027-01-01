@@ -1,0 +1,217 @@
+/**
+ * @jest-environment jsdom
+ */
+// Author: mertaygn, cglrgrkn
+/**
+ * YT-20 · HASTA GÜVENLİĞİ, tarayıcı: hangi pencere açık olursa olsun ekranda GÖRÜNEN ACİL DURDUR'a ilk basış durdurur. Ölçülen kusur (karttan, 4 / 4):
+ * bildirim paneli ya da profil menüsü açıkken basış görünmez katmana gidiyor, yalnız panel kapanıyor, bobin ikinci basışta duruyordu.
+ * GERÇEK: uygulamanın her pencere türü, react-native-web Modal'ı, `useStopPress`, `StopLabel`, stil sayfaları. SAHTE: noktadaki öğeler
+ * (`elementsFromPoint`; jsdom yerleşim bilmez) ve kutuların yeri.
+ */
+jest.mock("react-native", () => jest.requireActual("react-native-web"));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [], activeTreatment: { isActive: false } } }) }));
+jest.mock("@/components/domain/PairingQrScanner", () => ({ PairingQrScanner: () => null }));
+
+import { readdirSync, readFileSync, statSync } from "fs";
+import { basename, join } from "path";
+import React, { act } from "react";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { createRoot, type Root } from "react-dom/client";
+import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
+import { ActionMenu } from "@/components/ui/ActionMenu";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
+import { ImageStage } from "@/components/ui/ImageStage";
+import { MenuItem, MenuPopup } from "@/components/ui/MenuPopup";
+import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { watchStopsBehindWindows } from "@/components/ui/stopBehindWindow";
+import { StopLabel } from "@/components/ui/StopLabel";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { useStopPress } from "@/hooks/useStopPress";
+import { click, CLICK_WAIT_MS, pass, SETTLE_MS, tap, tapWhileScrolling } from "@/hooks/__tests__/scrollTapRig";
+import { countEmergencyStop } from "@/services/emergencyStopCount";
+import { uygulamaIciOnay } from "@/services/okBridge";
+import { Bell } from "lucide-react-native";
+
+const calls: string[] = [];
+function Page() {
+  const emergency = useStopPress(() => { countEmergencyStop(); calls.push("acil"); });
+  const stop = useStopPress(() => void calls.push("durdur"));
+  return (
+    <>
+      <TouchableOpacity testID="acil" accessibilityRole="button" {...emergency}><StopLabel text="ACİL DURDUR — TÜM BOBİNLER" textStyle={{}} /></TouchableOpacity>
+      <Pressable testID="baslat" accessibilityRole="button" onPress={() => void calls.push("baslat")}><Text>Başlat</Text></Pressable>
+      <Pressable testID="durdur" accessibilityRole="button" {...stop}><Text>Durdur</Text></Pressable>
+    </>
+  );
+}
+
+const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+const up = (el: Element | null): Element[] => (el ? [el, ...up(el.parentElement)] : []);
+const solid = (el: Element) => getComputedStyle(el).backgroundColor.startsWith("rgb(");
+const inWindow = () => [...document.querySelectorAll('[aria-modal="true"] *')];
+/** Pencerenin dolu zeminli kutusu ve onun arkasındaki saydam perde. */
+const card = () => inWindow().find(solid)!;
+const veil = () => card().parentElement!;
+/** Noktada üstten alta: pencerenin öğesi, sonra sayfanın düğmesi. Basış almayan katman (`pointer-events: none`) sayılmaz. */
+const aim = (over: Element | null, under: string) => {
+  const leaf = byId(under).querySelector("*") ?? byId(under);
+  const silent = (el: Element) => up(el).some((e) => getComputedStyle(e).pointerEvents === "none" && !up(e).slice(1).some((p) => getComputedStyle(p).pointerEvents === "auto"));
+  document.elementsFromPoint = () => [...new Set([...up(over).filter((e) => e !== document.body && e !== document.documentElement && !silent(e)), ...up(leaf)])];
+};
+
+let root: Root;
+let off: () => void;
+const close = jest.fn(() => void calls.push("kapat"));
+const anchor = { current: { measureInWindow: (cb: (...n: number[]) => void) => cb(700, 100, 40, 40) } as unknown as View };
+const show = async (window: React.ReactNode) => {
+  await act(async () => root.render(<ToastProvider><ApprovalDialogProvider><Page />{window}</ApprovalDialogProvider></ToastProvider>));
+  await pass(1000);
+};
+beforeEach(() => {
+  jest.useFakeTimers();
+  calls.length = 0;
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+  off = watchStopsBehindWindows();
+});
+afterEach(async () => {
+  await pass(SETTLE_MS);
+  await act(async () => root.unmount());
+  off();
+  document.body.innerHTML = "";
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+/** Dosya → o dosyadaki pencere türü. Yeni pencere dosyası buraya eklenmeden envanter testi geçmez. */
+const WINDOWS: Record<string, [React.ReactNode, boolean]> = {
+  "MenuPopup.tsx": [<MenuPopup key="m" visible onClose={close} title="Bildirimler"><Text>g</Text></MenuPopup>, true],
+  "ActionMenu.tsx": [<ActionMenu key="a" visible onClose={close} anchor={anchor} title="Menü" items={[{ key: "n", label: "Not", onPress: () => void calls.push("not") }]} testID="w" />, true],
+  "ScrollableModalCard.tsx": [<ScrollableModalCard key="s" visible onRequestClose={close} title="Kart"><Text>g</Text></ScrollableModalCard>, false],
+  "DevicePairingGuide.tsx": [<DevicePairingGuide key="d" visible onClose={close} />, false],
+};
+
+describe.each(Object.entries(WINDOWS))("%s", (_file, [window, closes]) => {
+  it("KRİTİK: perdenin altında görünen ACİL DURDUR'a ilk basış durdurur, bir kez; pencere kendi işini yapar", async () => {
+    await show(window);
+    aim(veil(), "acil");
+    await click(veil());
+    expect(calls).toEqual(closes ? ["acil", "kapat"] : ["acil"]);
+  });
+
+  it("KRİTİK: kartın örttüğü düğmeye, «Başlat»a ve «Durdur»a bu yoldan basılmaz", async () => {
+    await show(window);
+    aim(card(), "acil");
+    await click(card());
+    for (const other of ["baslat", "durdur"]) {
+      aim(veil(), other);
+      await click(veil());
+    }
+    expect(calls.filter((c) => c !== "kapat")).toEqual([]);
+  });
+});
+
+it("KRİTİK: onay sorusu açıkken de ilk basış durdurur", async () => {
+  await show(null);
+  await act(async () => { void uygulamaIciOnay({ baslik: "Hastayı sil", govde: "?", tur: "onay" }); });
+  await pass(1000);
+  aim(veil(), "acil");
+  await click(veil());
+  expect(calls).toEqual(["acil"]);
+});
+
+it("KRİTİK: pencere olmayan saydam katman da (ileride eklenecek tür) kapsanır; dolu katman ve resim örter", async () => {
+  await show(<View testID="katman" style={StyleSheet.absoluteFill} />);
+  for (const [el, expected] of [[byId("katman"), 1], [document.createElement("canvas"), 1]] as const) {
+    aim(el, "acil");
+    if (el.tagName === "CANVAS") document.elementsFromPoint = () => [el, ...up(byId("acil"))];
+    await click(byId("katman"));
+    expect(calls).toHaveLength(expected);
+  }
+});
+
+it("KARŞIT: tam ekran görüntü doludur, arkasındaki düğmeye basılmaz", async () => {
+  await show(<ImageStage sayfalar={[{ ad: "Kare", uri: "data:x", width: 100, height: 100 } as never]} tavanY={200} testID="g" />);
+  await click(byId("g-tam-ekran"));
+  const inside = inWindow().at(-1)!;
+  aim(inside, "acil");
+  await click(inside);
+  expect(calls).toEqual([]);
+});
+
+it("KARŞIT: pencere yokken düğmenin kendisine basış bir kez gider; dinleme bitince karışmaz", async () => {
+  await show(null);
+  aim(null, "acil");
+  await click(byId("acil"));
+  expect(calls).toEqual(["acil"]);
+  document.elementsFromPoint = () => [document.body, document.documentElement]; // boş yer
+  await click(document.body);
+  expect(calls).toEqual(["acil"]);
+  await show(WINDOWS["MenuPopup.tsx"][0]);
+  off();
+  aim(veil(), "acil");
+  await click(veil());
+  expect(calls).toEqual(["acil", "kapat"]);
+});
+
+describe("dokunmatik ekran", () => {
+  beforeEach(async () => {
+    await show(WINDOWS["ScrollableModalCard.tsx"][0]);
+    aim(veil(), "acil");
+  });
+
+  it("KRİTİK: liste savrulurken `click` üretilmeyen dokunuş da durdurur, bir kez", async () => {
+    await tapWhileScrolling(veil());
+    expect(calls).toEqual(["acil"]);
+  });
+
+  it("KRİTİK: aynı dokunuşun `click`i gelince tek gönderim", async () => {
+    await tap(veil());
+    await click(veil());
+    await pass(CLICK_WAIT_MS + SETTLE_MS);
+    expect(calls).toEqual(["acil"]);
+  });
+
+  it("KARŞIT: sürükleme, iptal ve iki parmak basış değildir", async () => {
+    const { touch } = jest.requireActual("@/hooks/__tests__/scrollTapRig") as typeof import("@/hooks/__tests__/scrollTapRig");
+    const act1 = (f: () => void) => act(async () => f());
+    await act1(() => { touch(veil(), "touchstart"); touch(veil(), "touchend", 100, 160); });
+    await act1(() => { touch(veil(), "touchstart"); touch(veil(), "touchcancel"); touch(veil(), "touchend"); });
+    await act1(() => { touch(veil(), "touchstart", 100, 100, 2); touch(veil(), "touchend"); });
+    await pass(SETTLE_MS);
+    expect(calls).toEqual([]);
+  });
+});
+
+it("KRİTİK: pencere kapanırken de durdurur; kapanan kartın altında kalan düğmeye çift basışın ikincisi gitmez", async () => {
+  function Closing() {
+    const [open, setOpen] = React.useState(true);
+    return <MenuPopup visible={open} onClose={() => setOpen(false)} title="Menü"><MenuItem testID="satir" icon={Bell} label="Satır" onPress={() => setOpen(false)} /></MenuPopup>;
+  }
+  await show(<Closing />);
+  const [shade, box] = [veil(), card()];
+  await act(async () => { for (const type of ["pointerdown", "pointerup"]) byId("satir").dispatchEvent(new MouseEvent(type, { bubbles: true })); byId("satir").click(); });
+  const outer = document.querySelector('[aria-modal="true"]')!;
+  aim(shade, "acil");
+  const place = jest.spyOn(box, "getBoundingClientRect");
+  place.mockReturnValue({ left: 0, right: 300, top: 0, bottom: 300 } as DOMRect);
+  await click(outer);
+  expect(calls).toEqual([]);
+  place.mockReturnValue({ left: 0, right: 90, top: 0, bottom: 300 } as DOMRect);
+  await click(outer);
+  expect(calls).toEqual(["acil"]);
+});
+
+it("ENVANTER: uygulamadaki her <Modal> ortak katmandan geçer ve yukarıda denenir; dinleyici uygulamanın kökünde bir kez başlar", () => {
+  const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return n === "__tests__" || n === "node_modules" ? [] : files(p);
+    return n.endsWith(".tsx") ? [p] : [];
+  });
+  const ui = join(__dirname, "../../../..");
+  const sources = [...files(join(ui, "src")), ...files(join(ui, "app"))].map((p) => [basename(p), readFileSync(p, "utf8")] as const);
+  const modals = sources.filter(([, text]) => /<Modal\s/.test(text));
+  expect(modals.map(([name]) => name).sort()).toEqual([...Object.keys(WINDOWS), "ImageStage.tsx"].sort());
+  expect(modals.filter(([, text]) => !/<Modal\s[^]*?<TapGuardLayer closing=\{closing\}>/.test(text))).toEqual([]);
+  expect(sources.filter(([, text]) => /watchStopsBehindWindows\(\) :/.test(text)).map(([name]) => name)).toEqual(["_layout.tsx"]);
+});

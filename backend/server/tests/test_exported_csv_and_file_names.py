@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import io
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
 
@@ -166,6 +167,27 @@ def test_saved_files_use_the_same_names(app):
     assert saved["ad"] == f"PEMF_Coils_Boncuk_{DAY}_{one}.csv"
     saved = app.client.get(f"/api/history/export_pdf?session_ids={one}&kaydet=1", headers={"X-PEMF-Dil": "tr"}).json()
     assert saved["ad"] == f"PEMF_Rapor_Boncuk_{DAY}.pdf"
+
+
+def test_same_name_again_is_told_apart_by_the_clock(app, monkeypatch):
+    """2.4.5 göz R1-34, R2-32: aynı gün ikinci dosyanın adı 13 haneli sayıyla bitiyordu. Saatiyle ayrılır; hiçbiri öncekinin üstüne yazılmaz."""
+    from pemf_backend.api import history_router
+
+    one = _session(app.db)
+    gercek = history_router.time.strftime
+    monkeypatch.setattr(history_router.time, "strftime", lambda f, *a: "10-15" if f == "%H-%M" else gercek(f, *a))
+    saved = [
+        app.client.get(f"/api/history/export_pdf?session_ids={one}&kaydet=1", headers={"X-PEMF-Dil": "tr"}).json()
+        for _ in range(4)
+    ]
+    root = f"PEMF_Rapor_Boncuk_{DAY}"
+    assert [s["ad"] for s in saved] == [
+        f"{root}.pdf",
+        f"{root}_10-15.pdf",
+        f"{root}_10-15_2.pdf",
+        f"{root}_10-15_3.pdf",
+    ]
+    assert all(Path(s["yol"]).stat().st_size == s["bayt"] > 0 for s in saved)
 
 
 def test_ai_report_name_says_animal_and_analysis_day(app, monkeypatch):

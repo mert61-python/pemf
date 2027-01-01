@@ -130,7 +130,7 @@ describe("TreatmentHistoryScreen", () => {
     ]) {
       expect(m).toContain(s);
     }
-    expect(u.getByPlaceholderText("Hasta, Not veya Tarih ara...")).toBeTruthy();
+    expect(u.getByPlaceholderText("Hasta, not veya tarih ara...")).toBeTruthy();
     expect(u.getByLabelText("Benim seanslarım")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik seansları")).toBeTruthy();
     for (const eski of ["Bobin detayını gör ›", "Notlar:", "Not eklenmemiş.", "Görünenleri"]) expect(m).not.toContain(eski); // SHP-10: boş alan / ölü sözcük yok

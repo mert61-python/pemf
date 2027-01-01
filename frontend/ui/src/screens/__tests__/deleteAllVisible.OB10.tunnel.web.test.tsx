@@ -4,7 +4,7 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * O-B.10 (2-B §6) — Hastalar ekranındaki "Tümünü Sil" (kliniğin TÜM hasta defteri) YALNIZ cihazın kendi ekranında görünür.
+ * O-B.10 (2-B §6) — Hastalar ekranındaki "Tüm Hastaları Sil" (kliniğin TÜM hasta defteri) YALNIZ cihazın kendi ekranında görünür.
  * A-03 / D2.11: arka uç `/api/patients/delete_all`'u cihaz dışından (telefon, LAN, tünel) 403 ile reddeder; düğme yine de
  * görünüyordu → operatör basıp "yalnız cihazın kendi ekranından" hatası alıyordu (ölü eylem). Bu dosya sayfayı tünel (uzak erişim)
  * adresinden açar (`@jest-environment-options` url — gerçek `window.location`; cihazın kendisi `isDesktopHost()` = loopback).
@@ -52,7 +52,7 @@ it("ARAÇ KANITI: sayfa tünel (uzak erişim) adresinden açık", () => {
   expect(window.location.hostname).toBe("pemf-klinik.trycloudflare.com");
 });
 
-it("KRİTİK: tünelden açılan ekranda 'Tümünü Sil' GÖRÜNMEZ", async () => {
+it("KRİTİK: tünelden açılan ekranda 'Tüm Hastaları Sil' GÖRÜNMEZ", async () => {
   const sunucu = sahteSunucu([], (yol, _g, yontem) => {
     if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: [{ id: "p0", name: "HastaT", species: "Kedi" }] }];
     return undefined;
@@ -74,9 +74,9 @@ it("KRİTİK: tünelden açılan ekranda 'Tümünü Sil' GÖRÜNMEZ", async () =
   await s.ilerlet(50);
   await s.bosalt(10);
   expect(s.metin()).toContain("HastaT"); // ARA DOĞRULAMA: ekran çizildi (veteriner, Kural 2)
-  // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE — kip açılmadan bakmak kapıyı boşa düşürürdü (düğme kip dışında hep gizli).
+  // SHP-12 d (R243 E:G5-H): "Tüm Hastaları Sil" artık "Seç" kipinin İÇİNDE — kip açılmadan bakmak kapıyı boşa düşürürdü (düğme kip dışında hep gizli).
   await s.tikla("Seç");
   await s.bosalt(4);
   expect(s.metin()).toContain("Tümünü Seç"); // ARA DOĞRULAMA: seçim kipi açık
-  expect(s.metin().includes("Tümünü Sil")).toBe(false);
+  expect(s.metin().includes("Tüm Hastaları Sil")).toBe(false);
 });

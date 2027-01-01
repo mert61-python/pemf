@@ -64,7 +64,7 @@ it("seans kartı: katalog (tr + en) yok — ACİL DURDUR yedekten DOLU, ham anah
   bozuk(["tr", "en"]);
   kart.onEmergencyStop.mockClear();
   const u = render(<SessionProgressCard {...kart} />);
-  expect(u.getByText("ACİL DURDUR")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
   expect(u.queryByText(/guvenlik\.acilDurdur\./)).toBeNull();
   fireEvent.press(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur"));
   expect(kart.onEmergencyStop).toHaveBeenCalledTimes(1);

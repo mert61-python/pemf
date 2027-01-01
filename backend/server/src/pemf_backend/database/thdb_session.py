@@ -58,8 +58,8 @@ ORTALAMA_SURE_SQL = """AVG(COALESCE(
 
 
 def ortalama_dakika(dk) -> float:
-    """1 dakikanın altındaki ortalama iki ondalıkla: 4 sn 0,1 dakikaya (6 sn) yuvarlanmaz."""
-    return round(float(dk or 0.0), 2 if (dk or 0) < 1 else 1)
+    """1 dakikanın altındaki ortalama dört ondalıkla: 4 sn 0,1 dakikaya (6 sn) yuvarlanmaz, 11 sn ekranda 11 sn kalır (iki ondalık 10,8 sn)."""
+    return round(float(dk or 0.0), 4 if (dk or 0) < 1 else 1)
 
 
 class SeansKarisimi:

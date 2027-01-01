@@ -124,7 +124,7 @@ describe("D1.E02 / A-51 — kayan ACİL DURDUR gizlemesi görünür durdurma kon
     mockSnap = snap("online", true);
     const u = render(kabuk("dashboard", <DashboardScreen />));
     expect(durdurmaSayisi(u)).toBe(1);
-    expect(u.queryByText(/ACİL DURDUR \(1 bobin\)/)).toBeNull(); // görünen tek düğme Ana Ekran'ınki
+    expect(u.queryByTestId("acil-durdur-cubugu")).toBeNull(); // görünen tek düğme Ana Ekran'ınki
   });
 
   it("KRİTİK: kendi düğmesini ÇİZMEYEN hiçbir rotada GES gizlenmez (tüm rotalar, rota adı yetki vermez)", () => {
@@ -135,7 +135,7 @@ describe("D1.E02 / A-51 — kayan ACİL DURDUR gizlemesi görünür durdurma kon
     expect(rotalar).toEqual(expect.arrayContaining(["control", "dashboard", "ai", "patients"]));
     for (const rota of rotalar) {
       const u = render(kabuk(rota, <></>));
-      expect([rota, u.queryAllByText(/ACİL DURDUR \(1 bobin\)/).length]).toEqual([rota, 1]);
+      expect([rota, u.queryAllByTestId("acil-durdur-cubugu").length]).toEqual([rota, 1]);
       u.unmount();
     }
   });

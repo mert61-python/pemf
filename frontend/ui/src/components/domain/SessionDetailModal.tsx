@@ -264,7 +264,7 @@ function Summary({ session, name, subject, wide }: { session: SessionInfo | null
   const measured = ([, value]: Field) => value !== NONE;
 
   const fields: Field[] = wide
-    ? [[dateLabel, date], [t("seans.detay.saat"), time], [t("kontrol.sinir.sure"), duration], [t("seans.detay.mod"), mode], target, operator, status, purpose, [t("seans.detay.baslatma"), started], range]
+    ? [[dateLabel, date], [t("seans.detay.saat"), time], [t("kontrol.sinir.sure"), duration], [t("seans.detay.mod"), mode], target, ...[operator].filter(measured), status, purpose, [t("seans.detay.baslatma"), started], range]
     : [
         [subject ?? t("hasta.sozluk.klinik.tekil"), name],
         [dateLabel, date, time],

@@ -40,7 +40,7 @@ async function enYap() {
 
 it("Türkçe: göç öncesiyle aynı etiketler ve ACİL DURDUR düğmesi", () => {
   const u = render(<SessionProgressCard {...temel} stale />);
-  expect(u.getByText("ACİL DURDUR")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
   expect(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur")).toBeTruthy();
   expect(u.getByText("VERİ DOĞRULANMADI")).toBeTruthy();
   expect(u.getByText("Bağlantı bayat/çevrimdışı — gösterilen süre ve değerler gerçek zamanlı doğrulanamıyor.")).toBeTruthy();
@@ -52,7 +52,7 @@ it("İngilizce: EMERGENCY STOP düğmesi + etiketler; basış AYNI işlevi çağ
   await enYap();
   temel.onEmergencyStop.mockClear();
   const u = render(<SessionProgressCard {...temel} stale />);
-  expect(u.getByText("EMERGENCY STOP")).toBeTruthy();
+  expect(u.getByText("EMERGENCY STOP — ALL COILS")).toBeTruthy();
   expect(u.getByText("DATA NOT VERIFIED")).toBeTruthy();
   expect(u.getByText("INTENSITY (record)")).toBeTruthy();
   expect(u.getByLabelText("Stop the session")).toBeTruthy();
@@ -68,7 +68,7 @@ it("katalog anahtarları EKSİK / i18n bozuk: ACİL DURDUR yine görünür (KRIT
   const gercek = i18n.exists.bind(i18n);
   jest.spyOn(i18n, "exists").mockImplementation(((k: string, o?: object) => (String(k).startsWith("guvenlik.acilDurdur.") ? false : gercek(k, o as never))) as never);
   const u = render(<SessionProgressCard {...temel} />);
-  expect(u.getByText("EMERGENCY STOP")).toBeTruthy();
+  expect(u.getByText("EMERGENCY STOP — ALL COILS")).toBeTruthy();
   fireEvent.press(u.getByLabelText("Emergency stop — stop all coils immediately"));
   expect(temel.onEmergencyStop).toHaveBeenCalledTimes(1);
 });

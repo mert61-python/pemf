@@ -555,10 +555,13 @@ def _isaret_ozeti(kal) -> dict:
 
 
 def durum_ozeti() -> dict:
+    from pemf_backend.cabin import cabin_camera
+
     sd = _sd()
     kok = _veri_koku()
     kal, hata = sd.yukle(kok)
-    kabin = _kabin_ozeti(kok)
+    # İşaret özeti SON denetimindir: kamera sonradan çıkarıldıysa kart «görünüyor» demez.
+    kabin = {**_kabin_ozeti(kok), "kameraBagli": cabin_camera.secili_takili_mi()}
     if kal is None:
         isaret = _isaret_ozeti(None)
         from pemf_backend.cabin import cabin_marker_pos

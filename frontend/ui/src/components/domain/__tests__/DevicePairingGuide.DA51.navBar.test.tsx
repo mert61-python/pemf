@@ -14,6 +14,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 
+/** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
+const FINGER = { target: null, nativeEvent: { touches: [{}], pageX: 10, pageY: 10 } };
 type Listener = (e?: object) => void;
 const listeners: Record<string, Listener[]> = {};
 beforeEach(() => {
@@ -48,7 +50,7 @@ it("İNC K-2: eşleştirme rehberi beklerken Esc / geri tuşu kapatma işini yin
   const back = () => act(() => { u.UNSAFE_getByType(Modal).props.onRequestClose?.(); });
   back();
   expect(close).toHaveBeenCalledTimes(1);
-  fireEvent(u.getByTestId("eslesme-rehberi-klavye"), "touchStart");
+  fireEvent(u.getByTestId("eslesme-rehberi-klavye"), "touchStart", FINGER);
   u.rerender(<DevicePairingGuide visible={false} onClose={close} />);
   back();
   expect(close).toHaveBeenCalledTimes(1);

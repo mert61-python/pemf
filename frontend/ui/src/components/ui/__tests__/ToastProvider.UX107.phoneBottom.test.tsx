@@ -1,13 +1,15 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-107 (istem 134 UX2, telefon) — başarı iletisi (tost) telefonda BAŞLIĞIN TAMAMINI 4 sn örtüyordu: zil / dişli / profil dokunulamıyordu.
- * KARAR (LISTE §2): telefonda tost ALTTA, alt menünün üstünde. Yüzen ACİL DURDUR çubuğu da alt menünün üstünde durduğu için tost onun
- * yerinin de ÜSTÜNE konur (çubuğu örtmez). Masaüstü / rayda (alt menü yok) tost üstte kalır.
- * SÖZLEŞME: alt menü kabuğunda (shellKind "bottom") `bottom` = güvenli alan + alt menü + ACİL DURDUR yeri + 2 boşluk, `top` YOK; giriş /
+ * KARAR (LISTE §2): telefonda tost ALTTA, alt menünün üstünde; yüzen ACİL DURDUR çubuğu çiziliyse onun da ÜSTÜNDE (çubuğu örtmez).
+ * Masaüstü / rayda (alt menü yok) tost üstte kalır.
+ * Göz bulgusu R2-5 / R2-6: çubuk yokken de yeri boş bırakıldığı için ileti ekranın ortasında, basılacak düğmenin ve yazılan kutunun üstünde
+ * duruyordu; açık menünün başlığını da örtüyordu → çubuk yokken alt menünün hemen üstünde, pencere açıkken ekranın üstünde.
+ * SÖZLEŞME: alt menü kabuğunda (shellKind "bottom") `bottom` = güvenli alan + alt menü + boşluk (+ çubuğun boyu + boşluk), `top` YOK; giriş /
  * çıkış kayması aşağıdan. Öteki kabuklarda eski `top` konumu AYNEN.
  */
 import React from "react";
-import { Animated, StyleSheet } from "react-native";
+import { Animated, Platform, StyleSheet } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { rs, spacing, touch } from "@/theme/tokens";
 
@@ -27,6 +29,7 @@ jest.mock("@/hooks/useResponsive", () => ({
   },
 }));
 
+import { openWindow, useReportFloatingStop } from "@/components/ui/openWindows";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
 
 let goster: ReturnType<typeof useToast>["showToast"];
@@ -35,10 +38,19 @@ function Tuketici() {
   return null;
 }
 
+/** Yüzen ACİL DURDUR'un bildirdiği yükseklik (0: çizili değil). */
+let cubuk = 0;
+const CUBUK = {};
+function Cubuk({ boy }: { boy: number }) {
+  useReportFloatingStop(CUBUK, boy);
+  return null;
+}
+
 function konum() {
   const u = render(
     <ToastProvider>
       <Tuketici />
+      <Cubuk boy={cubuk} />
     </ToastProvider>,
   );
   act(() => goster("Kaydedildi", "success"));
@@ -56,18 +68,35 @@ beforeEach(() => {
   mockKabuk = "bottom";
   mockKisa = false;
   mockKlavye = { acik: false, yukseklik: 0 };
+  cubuk = 0;
 });
 
 describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin üstünde", () => {
   it("KRİTİK: alt menü kabuğunda tost ALTTA (başlığı örtmez) — top YOK", () => {
     const st = konum();
     expect(st.top).toBeUndefined();
-    expect(st.bottom).toBe(20 + rs(76) + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+    expect(st.bottom).toBe(20 + rs(76) + spacing.md);
+  });
+
+  it.each([Math.max(touch.min, rs(52)), 90])("KRİTİK: yüzen ACİL DURDUR çiziliyken (%s px) ileti onun ÜSTÜNDE", (boy) => {
+    cubuk = boy;
+    expect(konum().bottom).toBe(20 + rs(76) + boy + 2 * spacing.md);
+  });
+
+  it("KRİTİK: pencere açıkken ileti ekranın üstünde (menünün başlığını, yazılan kutuyu örtmez); kapanınca alta döner", () => {
+    jest.replaceProperty(Platform, "OS", "web"); // telefon uygulamasında aynı ileti pencerenin içinde çizilir (ModalToast.GK6)
+    let kapat = () => {};
+    act(() => { kapat = openWindow({}); });
+    const st = konum();
+    act(() => kapat());
+    expect([st.top, st.bottom]).toEqual([30 + spacing.md, undefined]);
+    expect(konum().top).toBeUndefined();
+    jest.restoreAllMocks();
   });
 
   it("kısa ekranda (alçak alt menü) aynı kural, alt menü payı rs(60)", () => {
     mockKisa = true;
-    expect(konum().bottom).toBe(20 + rs(60) + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+    expect(konum().bottom).toBe(20 + rs(60) + spacing.md);
   });
 
   it("KRİTİK: giriş kayması aşağıdan (+spacing.md → 0; INC-A-1: ACİL DURDUR çubuğuna binmez), üstten değil", () => {
@@ -92,6 +121,7 @@ describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin
 describe("INC-A-2 — klavye açıkken alttaki tost klavyenin ve ACİL DURDUR'un ÜSTÜNDE", () => {
   it("KRİTİK: klavye açık (300 px) → bottom = güvenli alan + klavye + ACİL DURDUR yeri + 2 boşluk", () => {
     mockKlavye = { acik: true, yukseklik: 300 };
+    cubuk = Math.max(touch.min, rs(52));
     expect(konum().bottom).toBe(20 + 300 + Math.max(touch.min, rs(52)) + 2 * spacing.md);
   });
 

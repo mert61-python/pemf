@@ -76,9 +76,12 @@ const SEANS = {
 const PENCERE_ALT = 824;
 const olcu = { alanY: 88, alanH: 736, dugmeY: 300, dugmeH: 52 };
 const DUGME_ETIKETI = /acil durdur/i;
-const KAYAN = /ACİL DURDUR \(1 bobin\)/;
-/** Tostun pencere altından uzaklığı (UX-107 sözleşmesi, güvenli alan 0) ve ölçülen yüksekliği. */
-const TOST_ALT = rs(76) + Math.max(touch.min, rs(52)) + 2 * spacing.md;
+const KAYAN = "acil-durdur-cubugu";
+/** Yüzen çubuk yokken tostun pencere altından uzaklığı (güvenli alan 0) ve ölçülen yüksekliği. */
+const TOST_ALT = rs(76) + spacing.md;
+/** GES: bottom = altOrtu + inset + md, yükseklik ≥ max(min, rs52). */
+const CUBUK_USTU = rs(76) + spacing.md + Math.max(touch.min, rs(52));
+const tostAlti = (u: ReturnType<typeof render>) => (StyleSheet.flatten(tostKabi(u, "Kaydedildi").props.style as never) as { bottom: number }).bottom;
 const TOST_H = 64;
 type Olcum = (x: number, y: number, g: number, h: number) => void;
 
@@ -164,16 +167,20 @@ describe("INC-A-1 — telefonda alttaki tost ACİL DURDUR'a dokunuşu yutmaz ve 
   it("KRİTİK: kendi ACİL DURDUR'u tostun bandında kalınca kayan ACİL DURDUR GERİ GELİR (tost yokken gizli)", async () => {
     const u = await ciz();
     await kaydir(u, PENCERE_ALT - TOST_ALT - olcu.dugmeH); // düğmenin alt kenarı tostun alt kenarında — eski ölçüye göre "görünür"
-    expect(u.queryByText(KAYAN)).toBeNull(); // aparat: tost yokken düğme görünür → çubuk gizli
+    expect(u.queryByTestId(KAYAN)).toBeNull(); // aparat: tost yokken düğme görünür → çubuk gizli
     await tost(u);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
+    // Geri gelen çubuğun yerinde ileti duruyordu: çubuğun üstüne çıkar, çubuk kalır (gidip gelmez).
+    expect(tostAlti(u)).toBeGreaterThanOrEqual(CUBUK_USTU + spacing.md);
+    await kaydir(u, olcu.dugmeY);
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KARŞIT (A-51): düğme tostun ÜSTÜNDE görünürken tost çıkınca kayan çubuk gizli KALIR", async () => {
     const u = await ciz();
     await kaydir(u, 300);
     await tost(u);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 
   it("KRİTİK (G5K-GY-1): giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu aşmaz (çubuğa binmez)", async () => {
@@ -181,11 +188,11 @@ describe("INC-A-1 — telefonda alttaki tost ACİL DURDUR'a dokunuşu yutmaz ve 
     const { Animated } = require("react-native");
     const deger = jest.spyOn(Animated.Value.prototype, "setValue");
     const u = await ciz();
+    await kaydir(u, 5000); // kendi düğmesi ekranda değil → yüzen çubuk çizili
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
     await tost(u);
     const kaymalar = deger.mock.calls.map((c) => Number(c[0])).filter((v) => v !== 0);
     expect(kaymalar.length).toBeGreaterThan(0);
-    const tostAlti = StyleSheet.flatten(tostKabi(u, "Kaydedildi").props.style as never) as { bottom: number };
-    const cubukUstu = rs(76) + spacing.md + Math.max(touch.min, rs(52)); // GES: bottom = altOrtu + inset + md, yükseklik ≥ max(min, rs52)
-    for (const k of kaymalar) expect(tostAlti.bottom - k).toBeGreaterThanOrEqual(cubukUstu);
+    for (const k of kaymalar) expect(tostAlti(u) - k).toBeGreaterThanOrEqual(CUBUK_USTU);
   });
 });

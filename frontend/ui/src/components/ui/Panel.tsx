@@ -24,6 +24,8 @@ export interface PanelProps {
   icon?: ReactNode;
   /** Başlık şeridinin sağı. */
   action?: ReactNode;
+  /** `action` tek simgedir ("⋮"): başlık uzunsa simge alt satıra inmez, başlık kendi yerinde iki satıra iner. */
+  actionInline?: boolean;
   /** Verilirse başlıkta X çizilir. */
   onClose?: () => void;
   /** Alt şerit: düğmeler. */
@@ -38,7 +40,7 @@ export interface PanelProps {
   testID?: string;
 }
 
-export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, children, style, testID }: PanelProps) {
+export function Panel({ title, icon, action, actionInline, onClose, footer, pinFooter, flush, children, style, testID }: PanelProps) {
   const s = useDesignStyles(createStyles);
   const { phone } = useDesign();
   return (
@@ -46,7 +48,7 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
       {title || action || onClose ? (
         <View style={s.header}>
           {icon ? tintIcon(icon, colors.textSecondary, s.iconBox.width) : null}
-          <Text style={s.title} accessibilityRole="header">{title}</Text>
+          <Text style={[s.title, actionInline && s.titleBesideIcon]} accessibilityRole="header">{title}</Text>
           {action ? <View style={s.action}>{action}</View> : null}
           {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
         </View>
@@ -109,6 +111,7 @@ const createStyles = (d: Design) =>
     },
     iconBox: { width: d.control.icon },
     title: { flexGrow: 1, flexShrink: 1, minWidth: 0, paddingVertical: d.space.sm, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    titleBesideIcon: { flexBasis: 0 },
     action: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: d.space.md, flexShrink: 1, maxWidth: "100%", minHeight: barHeight(d) - 2 * d.space.xs - 1 },
     body: { padding: d.layout.pad, gap: d.space.lg },
     footer: {

@@ -14,7 +14,7 @@ it("KRİTİK: kart sürüşü reddettiyse neden + eylem + kilidi açma adımı",
   await expect(latchNotice()).resolves.toEqual({
     title: "ACİL DURDUR KİLİTLİ — yeni başlatma kapalı",
     body: "Neden: kart komutları reddetti. Çift yönlü kipte duty en fazla %50 olabilir. Bobinlerin durduğunu cihazda kontrol edin. "
-      + "Yeniden başlatmak için önce \"Kilidi aç\"a basın; kilidi açmak bobinleri başlatmaz.",
+      + "Yeniden başlatmak için önce \"Kilidi aç\"a basın; kilidi açmak bobinleri başlatmaz. Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder.",
   });
   expect(mockGet).toHaveBeenCalledWith("/dashboard-snapshot", null, { silent: true, timeoutMs: 1500 });
 });

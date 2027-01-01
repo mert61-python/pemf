@@ -48,6 +48,8 @@ async function kaydet(dil: "tr" | "en") {
   global.fetch = sunucu.fetchSahte as unknown as typeof fetch;
   await s.ciz(<ObservationNotesModal visible session={{ patientName: "Boncuk", mode: "Manuel", obsKey: 1, dbSessionId: 1 }} onClose={jest.fn()} />);
   await s.metneTikla(dil === "tr" ? "Sakinleşti" : "Calmed");
+  await s.metneTikla(dil === "tr" ? "Tepki yok" : "No reaction"); // çelişen seçim kayda gitmez: sonraki tepki onu kaldırır
+  await s.metneTikla(dil === "tr" ? "Sakinleşti" : "Calmed");
   await s.metneTikla(dil === "tr" ? "Uyudu" : "Slept");
   await s.yaz(dil === "tr" ? "Gözlem notları" : "Observation notes", NOT);
   await s.metneTikla(dil === "tr" ? "Kaydet" : "Save");

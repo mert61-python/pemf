@@ -1,9 +1,6 @@
 {
   "acilDurdur": {
-    "dugme": "ACİL DURDUR",
     "dugmeBaglantiYok": "ACİL DURDUR (bağlantı yok)",
-    "dugmeBobin_one": "ACİL DURDUR ({{count}} bobin)",
-    "dugmeBobin_other": "ACİL DURDUR ({{count}} bobin)",
     "dugmeTeyitsiz": "ACİL DURDUR (cihaz durduğunu bildirmedi)",
     "durduruldu": "Tüm bobinler durduruldu",
     "durduruluyor": "DURDURULUYOR…",
@@ -19,7 +16,7 @@
     "tumBobinlerEtiketi": "Tüm bobinleri acil durdur"
   },
   "mandal": {
-    "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}}",
+    "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}} Kilit yalnız yeni başlatmayı kapatır, ACİL DURDUR çalışmaya devam eder.",
     "baslik": "ACİL DURDUR KİLİTLİ — yeni başlatma kapalı",
     "dosyaOkunamadi": "kilit dosyası okunamadı",
     "eylem": {
@@ -44,6 +41,8 @@
     "sifirlaBaslik": "Acil durdurma kilidi açılsın mı?",
     "sifirlaEtiketi": "Acil durdurma kilidini aç",
     "sifirlaGovde": "Kilidi açmak bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hastanın güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
+    "sifirlaGovdeArastirma": "Kilidi açmak bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve örneğin güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
+    "sifirlaGovdeSahip": "Kilidi açmak bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hayvanınızın güvende olduğunu kontrol edin. Seansı veterineriniz yeniden başlatır.",
     "sifirlaIpucu": "Kilidi kaldırır; bobinleri başlatmaz",
     "sifirlamaBaslatmaz": "Kilidi açmak bobinleri başlatmaz.",
     "sifirlanamadi": "Kilit açılamadı",

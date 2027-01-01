@@ -76,7 +76,7 @@ import { kritikMetin } from "@/i18n/critical";
 
 /** 384 × 824 telefon: kaydırma alanı 88…824; kartın ACİL DURDUR'u (kartY) ve Ana Ekran'ın yapışkan düğmesi (yapY) ayrı ölçülür. */
 const olcu = { alanY: 88, alanH: 736, kartY: 300, yapY: 1034, h: 52 };
-const KAYAN = /ACİL DURDUR \(1 bobin\)/;
+const KAYAN = "acil-durdur-cubugu";
 const KART_ETIKETI = () => kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi");
 const YAPISKAN_ETIKETI = () => kritikMetin("guvenlik.acilDurdur.erisimEtiketi");
 type Olcum = (x: number, y: number, g: number, h: number) => void;
@@ -129,20 +129,20 @@ describe("INC-A-32 — seans kartının ACİL DURDUR işareti hedefli (kart alan
   it("KRİTİK (a): kartın ve yapışkan düğmenin ACİL DURDUR'u alan DIŞINDA → kayan ACİL DURDUR VAR", async () => {
     olcu.kartY = -300;
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KARŞIT (b): kartın ACİL DURDUR'u alan İÇİNDE → kayan çubuk YOK (tek düğme — A-51 / UX-023)", async () => {
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 
   it("KRİTİK (c) SIRA: kart görünürken çubuk yok → kaydırınca kart alandan çıkar → çubuk GERİ GELİR; geri kaydırınca yine gizli", async () => {
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
     await kaydir(u, -200);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
     await kaydir(u, 300);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 });

@@ -22,8 +22,9 @@ jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji:
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 
-import React from "react";
+import React, { act } from "react";
 import i18n from "i18next";
+import { gecmisSekmeleri } from "@/config/access";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
@@ -51,11 +52,11 @@ async function openAccount(phone: boolean) {
 }
 
 it.each([
-  ["ev sahibi", { isExpert: false, isResearcher: false }, false, "kabuk.menu.hayvanlarim"],
-  ["veteriner", { isExpert: true, isResearcher: false }, false, "kabuk.menu.hastalar"],
-  ["araştırma", { isExpert: false, isResearcher: true }, false, "kabuk.menu.ornekler"],
-  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true, "kabuk.menu.hastalar"],
-])("%s: satır pencereyi açar, [Vazgeç] kapatır; silme penceresi kayıtların durduğu ekranı menüdeki adıyla söyler", async (_ad, kip, phone, menu) => {
+  ["ev sahibi", { isExpert: false, isResearcher: false }, false, "kabuk.menu.hayvanlarim", "hayvan kayıtları ve analizler", "Animal records and analyses"],
+  ["veteriner", { isExpert: true, isResearcher: false }, false, "kabuk.menu.hastalar", "hasta kayıtları, seanslar ve analizler", "Patient records, sessions and analyses"],
+  ["araştırma", { isExpert: false, isResearcher: true }, false, "kabuk.menu.ornekler", "örnek kayıtları, seanslar ve analizler", "Sample records, sessions and analyses"],
+  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true, "kabuk.menu.hastalar", "hasta kayıtları, seanslar ve analizler", "Patient records, sessions and analyses"],
+])("%s: satır pencereyi açar, [Vazgeç] kapatır; silme penceresi kalan kayıtları profilin sözcüğü ve silindikleri iki ekranın adıyla söyler (Y856)", async (_ad, kip, phone, menu, records, recordsEn) => {
   mockKip = kip;
   await openAccount(phone);
   expect(el("sifre-penceresi")).toBeNull();
@@ -65,7 +66,10 @@ it.each([
   expect(el("sifre-penceresi")).toBeNull();
   expect(el("hesap-sil-penceresi")).toBeNull();
   await s.testIdTikla("ayar-hesap-sil");
-  expect(el("hesap-sil-penceresi")!.textContent).toContain(i18n.t("hesap.sil.kalanKayit", { ekran: t(menu) }));
+  expect(el("hesap-sil-penceresi")!.textContent).toContain(`Kabinin bilgisayarındaki ${records}. Silmek isterseniz önce "${t(menu)}" ve "Geçmiş" ekranlarından silin.`);
+  await act(async () => { await i18n.changeLanguage("en"); });
+  expect(el("hesap-sil-penceresi")!.textContent).toContain(`${recordsEn} on the cabin's computer. To delete them, first use the "${t(menu)}" and "History" screens.`);
+  await act(async () => { await i18n.changeLanguage("tr"); });
   expect(el("hesap-sil-penceresi")!.textContent).toContain("sahip@ornek.com");
   await s.testIdTikla("hesap-sil-iptal");
   expect(el("hesap-sil-penceresi")).toBeNull();
@@ -82,4 +86,13 @@ it("bilgiler düzenlenirken ve oturum yokken satır yok", async () => {
   mockAuth = { ...mockAuth, session: null };
   await openAccount(false);
   expect(el("ayar-sifre-degistir")).toBeNull();
+});
+
+it("KRİTİK (Y856): cümle yalnız o profilin Geçmiş'inden silinebilen kayıtları sayar; seans sekmesi olmayan profilde seans demez", () => {
+  const sentence = { veterinarian: "kalanKayit", researcher: "kalanKayitArastirma", pet_owner: "kalanKayitSahip" } as const;
+  for (const [profile, key] of Object.entries(sentence)) {
+    const tabs = gecmisSekmeleri(profile as keyof typeof sentence);
+    const text = t(`hesap.sil.${key}`);
+    expect([profile, /seanslar/.test(text), /analizler/.test(text)]).toEqual([profile, tabs.includes("seanslar"), tabs.includes("yapayZeka")]);
+  }
 });

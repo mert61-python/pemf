@@ -22,8 +22,8 @@
     "canli": "While the coils run, the page opens in \"Live session\": the running coils and the field on the cat.",
     "deger": "These values are calculated, not device measurements. They do not suggest session settings.",
     "olcu": "\"My cat’s size\": enter length and weight to see the same field on a cat of that size.",
-    "sahne": "The field of the seven coils is drawn on a standard cat model. Drag sideways to turn the scene.",
-    "yer": "The \"{{ad}}\" page is in the \"{{dugme}}\" menu. It opens when you continue."
+    "sahne": "Tap \"Switch coils on and off\": the field is drawn on a cat model. Drag sideways to turn the scene.",
+    "yer": "You reach the \"{{ad}}\" page from the \"{{dugme}}\" menu."
   },
   "olcuSiniri": "Check the measurements: length 150–600 mm, height 60–300 mm, width 50–300 mm.",
   "standartKedi": "The simulation runs on a standard cat model. It does not show the selected patient’s species or size.",

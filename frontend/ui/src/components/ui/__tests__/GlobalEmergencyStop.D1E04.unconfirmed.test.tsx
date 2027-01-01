@@ -73,7 +73,7 @@ async function kur() {
   await act(async () => {
     mockWs.onMessage?.(calisan);
   });
-  expect(u.queryByText(/ACİL DURDUR \(1 bobin\)/)).not.toBeNull(); // aparat: bobin çalışıyor
+  expect(u.queryByTestId("acil-durdur-cubugu")).not.toBeNull(); // aparat: bobin çalışıyor
   return u;
 }
 const gonder = async (mesajlar: any[]) => {

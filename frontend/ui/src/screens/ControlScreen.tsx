@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react
 import { useOperator } from "@/context/OperatorContext";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import {
-  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, History, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
+  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, History, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Star, TriangleAlert,
 } from "lucide-react-native";
 import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
@@ -26,6 +26,7 @@ import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { StopLabel } from "@/components/ui/StopLabel";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
 import { InfoLine } from "@/components/ui/InfoLine";
@@ -171,7 +172,7 @@ export function ControlScreen() {
   } = useSessionControl();
   /** UX-023 gizle mantığı: "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir); yuvadayken hep görünür (C15). */
   const tumAcilDurdurRef = useRef<View>(null);
-  const stopAllPress = useStopPress(emergencyStop, true, tumAcilDurdurRef);
+  const stopAllPress = useStopPress(emergencyStop, true, tumAcilDurdurRef, true);
   const stopPinned = useStopPinned();
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
@@ -572,7 +573,7 @@ export function ControlScreen() {
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <Notice tone={seansBayat && !coilsStopped ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
       action={durdurlu ? (
-        <Button variant="dangerOutline" stops icon={<Square />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
+        <Button variant="dangerOutline" stops icon={<StopSquare />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
           accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
       ) : undefined} />
   ) : null);
@@ -1412,7 +1413,7 @@ export function ControlScreen() {
               {/* ⚠️ D1.82 · Y47 (sahip): durdurma kontrolü HİÇBİR istek sürerken kilitlenmez. Eskiden
                   `disabled={loading}` idi: `/session/start` askıdayken (≤ 8 sn) Durdur basılamıyordu (ölçüldü).
                   Etiket, sessizce yutulan dokunuş yerine geri bildirim verir. */}
-              <Button block variant="dangerOutline" stops size="lg" icon={<Square />} label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
+              <Button block variant="dangerOutline" stops size="lg" icon={<StopSquare />} label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
                 onPress={handleStopManual} testID="kontrol-durdur" />
             </View>
           </View>

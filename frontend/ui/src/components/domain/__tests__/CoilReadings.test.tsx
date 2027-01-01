@@ -4,7 +4,7 @@
  * bağlı olmayan bobin ve bayat değer soluk; 45 °C üstü kırmızı.
  */
 import { StyleSheet } from "react-native";
-import { render } from "@testing-library/react-native";
+import { render, within } from "@testing-library/react-native";
 import { CoilReadings } from "@/components/domain/CoilReadings";
 import { colors } from "@/theme/tokens";
 
@@ -30,6 +30,12 @@ it("ölçülen değer birimiyle, ölçülmeyen '—'; geçmişin son noktası da
   expect(hucre(1)).toEqual(["Sıcaklık: 31,3 °C", "Alan: 1,50 mT"]);
   expect(hucre(2)).toEqual(["Sıcaklık: —", "Alan: —"]);
   expect(hucre(3)).toEqual(["Sıcaklık: 30,0 °C", "Alan: —"]);
+});
+
+it("KRİTİK (2.4.5 göz R2-22): dar ekranda da sütunların adı yazar; durum adın altında olduğu için ayrı sütunu yok", () => {
+  const head = (narrow: boolean) => within(ciz([bobin(1)], { narrow }).getByTestId("report-coils-head", { includeHiddenElements: true })).getAllByText(/./, { includeHiddenElements: true }).map((n) => n.props.children);
+  expect(head(true)).toEqual(["Bobin", "Sıcaklık", "Alan"]);
+  expect(head(false)).toEqual(["Bobin", "Durum", "Sıcaklık", "Alan"]);
 });
 
 it("45 °C üstü kırmızı; kopuk bobinin ve bayat verinin yazısı soluk", () => {

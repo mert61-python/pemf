@@ -5,9 +5,10 @@
  */
 import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing } from "react-native";
 import { useEffect as useEff, useRef as useR, type ReactNode, type RefObject } from "react";
-import { Radio, Square } from "lucide-react-native";
+import { Radio } from "lucide-react-native";
 import { CabinDrawing, type CabinDrawingProps } from "@/components/ui/CabinDrawing";
 import { StopLabel } from "@/components/ui/StopLabel";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useStopPress } from "@/hooks/useStopPress";
@@ -124,7 +125,7 @@ export function SessionProgressCard({
   const { contentWidth } = useResponsive();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
   const stopPress = useStopPress(onStop);
-  const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef);
+  const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef, true);
   // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
@@ -179,7 +180,7 @@ export function SessionProgressCard({
         <View style={styles.header}>
           <View style={[styles.badge, (stale || starting) && styles.staleBadge, stopped && styles.stoppedBadge]}>
             <RNAnimated.View testID="seans-nabiz-noktasi" style={{ transform: [{ scale: pulseAnim }] }}>
-              {stopped ? <Square color={colors.text} size={d.type.small + 1} /> : <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />}
+              {stopped ? <StopSquare color={colors.text} size={d.type.small + 1} /> : <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />}
             </RNAnimated.View>
             <Text style={[styles.badgeText, (stale || starting) && styles.staleText, stopped && styles.stoppedText]}>
               {stopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : t("seans.kart.aktifSeans")}
@@ -242,11 +243,14 @@ export function SessionProgressCard({
               <Text style={styles.figure}>{`${ondalikMetni(measuredPeakMt, 2)} mT`}</Text>
             </Figure>
           )}
-          <Text style={styles.percent}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
         </View>
 
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` as any }]} />
+        {/* Yüzde seansın ilerlemesidir: çubuğun yanında durur. Yoğunluğun satırındayken "12 mT … %4" yoğunluğun yüzdesi sanılıyordu. */}
+        <View style={styles.progress}>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` as any }]} />
+          </View>
+          <Text style={styles.percent}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
         </View>
 
         <View style={styles.buttons}>
@@ -256,7 +260,7 @@ export function SessionProgressCard({
           <TouchableOpacity style={styles.stop} {...stopPress}
             accessibilityRole="button" accessibilityState={{ busy: loading }}
             accessibilityLabel={t("seans.kart.durdurEtiketi")}>
-            <Square color={colors.text} size={d.control.icon - 3} />
+            <StopSquare color={colors.text} size={d.control.icon - 3} />
             <Text style={styles.stopText}>{loading ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}</Text>
           </TouchableOpacity>
           {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. Eni ve boyu eski düğmeden
@@ -267,7 +271,7 @@ export function SessionProgressCard({
             {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. */}
             <StopLabel
               textStyle={styles.emergencyText}
-              text={stopping ? kritikMetin("guvenlik.acilDurdur.durduruluyor") : kritikMetin("guvenlik.acilDurdur.dugme")}
+              text={stopping ? kritikMetin("guvenlik.acilDurdur.durduruluyor") : kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")}
             />
           </TouchableOpacity>
         </View>
@@ -314,8 +318,10 @@ const createStyles = (d: Design) =>
     lastMinute: { color: colors.dangerText },
     quiet: { color: colors.textSecondary },
     figure: { color: colors.text, fontSize: d.type.section, fontWeight: "600", fontVariant: ["tabular-nums"] },
-    percent: { marginLeft: "auto", color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    track: { height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, overflow: "hidden" },
+    // Satır çubuğun boyundadır: yazı üstteki ve alttaki boşluğa taşar, ACİL DURDUR yerinden oynamaz.
+    progress: { height: d.space.sm, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    percent: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    track: { flex: 1, height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, overflow: "hidden" },
     fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.accent },
     buttons: { flexDirection: "row", gap: d.space.md },
     stop: {

@@ -103,10 +103,10 @@ describe("AiHistoryScreen", () => {
     const u = await gecmis();
     let m = metin(u);
     for (const s of ["1 kayıt", "Seç", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
-    // UX-076: yıkıcı "Geçmişi Sil" yalnız Seç kipinde
+    // UX-076: yıkıcı "Tüm Analiz Geçmişini Sil" yalnız Seç kipinde
     expect(u.queryByLabelText("Kendi AI analiz geçmişimi sil")).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
-    expect(metin(u)).toContain("Geçmişi Sil");
+    expect(metin(u)).toContain("Tüm Analiz Geçmişini Sil");
     expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
@@ -138,7 +138,7 @@ describe("AiHistoryScreen", () => {
     let m = metin(u);
     for (const s of ["1 record", "Select", "Refresh", "My Analyses", "All"]) expect(m).toContain(s);
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
-    expect(metin(u)).toContain("Delete History");
+    expect(metin(u)).toContain("Delete All Analyses");
     expect(u.getByLabelText("Delete my AI analysis history")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Refresh history")).toBeTruthy();
@@ -191,7 +191,7 @@ describe("AiHistoryScreen", () => {
     const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
     expect(tr.tekil).toEqual(["Kaydı sil", "Hastalık Analizi · Tekir · 01.10.2026 10:00 analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
-      "Geçmişi sil",
+      "Tüm Analiz Geçmişini Sil",
       "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
       "Sil",
       { tehlikeli: true },
@@ -201,7 +201,7 @@ describe("AiHistoryScreen", () => {
     const en = await kos("Hastalık Analizi record", "Delete the record of Hastalık Analizi", "Delete my AI analysis history");
     expect(en.tekil).toEqual(["Delete record", expect.stringMatching(/^This AI analysis record will be PERMANENTLY deleted: Hastalık Analizi · Tekir · .+2026.+\. This cannot be undone\.$/), "Delete", { tehlikeli: true }]);
     expect(en.toplu).toEqual([
-      "Delete history",
+      "Delete All Analyses",
       "ALL of your own and ownerless (old) AI analysis records will be permanently deleted. This cannot be undone.\n\nPatient records and session history are NOT affected.",
       "Delete",
       { tehlikeli: true },

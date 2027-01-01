@@ -111,6 +111,7 @@
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",
     "gizliSayisi_other": "{{count}} kayıt ekranda değil — seçilmez",
+    "kayitSecin": "Kayıt seçin",
     "onayNotu": "Silmeden önce bir kez daha sorulur.",
     "secilenler": "Seçilenler",
     "seciliSayisi_one": "{{count}} kayıt seçildi",

@@ -138,6 +138,11 @@
    "test": "backend.server.tests.test_OF1c_stflash_open_licensed_flasher_choice_flow_Y347::test_KRITIK_OF1c_GERCEK_st_flash_surum_ve_STLINK_YOK_hata_yolu",
    "sinif": "Y",
    "gerekce": "Gerçek st-flash (stlink 1.9.0, resmî zip) depo DIŞI assets\\release\\stlink'te — yalnız yayın makinesinde; test PEMF_STFLASH_GERCEK=<tools\\stlink> verilince koşar (karta bağlanmaz: --version + ST-Link YOK hata yolu). Y30'da koşar. (istem 64 OF1c; birleştirme 01-12)"
+  },
+  {
+   "test": "backend.server.tests.test_flasher_paths_outside_code_page_KF5::test_KRITIK_KF5_GERCEK_st_flash_cip_tanimini_her_klasorde_bulur",
+   "sinif": "Y",
+   "gerekce": "Gerçek st-flash depo DIŞI assets\\release\\stlink'te, yalnız yayın makinesinde; PEMF_STFLASH_GERCEK=<stlink dizini> verilince koşar (yalnız `read` ve var olmayan seri numarası: karta bağlanmaz). Y30'da koşar."
   }
  ]
 }

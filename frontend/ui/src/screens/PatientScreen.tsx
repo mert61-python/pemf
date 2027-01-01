@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { Fragment, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { Lightbulb, ListChecks, PawPrint, Plus, Trash2, Unplug } from "lucide-react-native";
+import { Lightbulb, ListChecks, PawPrint, Plus, Unplug } from "lucide-react-native";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
 import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +11,7 @@ import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeL
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
-import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
+import { DeleteAllRow, SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -302,9 +302,8 @@ export function PatientScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myEmail]);
 
-  const loadPatients = async () => {
-    setLoading(true);
-    setLoadError(false);
+  /** Listeyi sunucudan okur ve ekrana yazar; okunamadıysa nedeni listenin yerinde görünür, null döner. */
+  const readPatients = async (): Promise<Patient[] | null> => {
     let sunucuGerekcesi = "";
     const res = await apiGet<{ status: string, data: Patient[] }>("/patients", { status: "error", data: [] }, {
       onHttpError: (durum, detay) => { if (durum === 503 && detay) sunucuGerekcesi = detay; },
@@ -312,10 +311,16 @@ export function PatientScreen() {
     // ŞEKİL DOĞRULAMASI: `data` dizi gelmezse aşağıdaki `.filter`/`.map` çöker.
     if (res.status === "success" && Array.isArray(res.data)) {
       setPatients(res.data);
-    } else {
-      setLoadErrorDetail(sunucuGerekcesi);
-      setLoadError(true);
+      return res.data;
     }
+    setLoadErrorDetail(sunucuGerekcesi);
+    setLoadError(true);
+    return null;
+  };
+  const loadPatients = async () => {
+    setLoading(true);
+    setLoadError(false);
+    await readPatients();
     setLoading(false);
   };
 
@@ -474,12 +479,19 @@ export function PatientScreen() {
     }
   };
 
+  const [sayiliyor, setSayiliyor] = useState(false); // okuma sürerken düğme döner, ikinci basış ikinci onay açmaz
   const handleDeleteAll = async () => {
     // ⚠️ Y106 (S-B.3): kayıtlı operatörlü klinikte kliniğin TAMAMINI silmek SEÇİLİ operatör ister (backend 428 der; iz onun
     // adına). Kimliksizken (kimse seçili değil / kilit sonrası) istek GÖNDERİLMEZ, onay penceresi bile açılmaz. Operatörsüz
     // klinikte `myEmail` oturum e-postasıdır (Kural 2). Kapı: __tests__/deleteAll.Y106.web.test.tsx
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
-    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde"), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
+    // Sayı, sunucunun sileceği kayıtlardır (`/patients` ile silme aynı profil koşulunda); ekrandaki arama ya da kapsam onu değiştirmez. Sormadan
+    // önce yeniden okunur: liste açıkken telefondan eklenen hasta da silinir (GC-3). Okunamazsa kaç kaydın gideceği bilinmez, sorulmaz.
+    setSayiliyor(true);
+    const silinecek = await readPatients();
+    setSayiliyor(false);
+    if (!silinecek?.length) return;
+    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde", { count: silinecek.length }), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
     // Backend (audit B-8.2) kazara toplu-silmeye karşı confirm ister.
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
@@ -644,18 +656,18 @@ export function PatientScreen() {
   }, [patients, etkinScope, myEmail]);
 
   // ── TOPLU SİLME (sahip bildirimi 2026-09-12: "hasta veri tabanında da toplu sil butonu lazım") ──
-  // ⚠️ "Tümünü Sil" İLE AYNI ŞEY DEĞİL: bu, operatörün SEÇTİKLERİNİ siler ve o yüzden
+  // ⚠️ "Tüm Hastaları Sil" İLE AYNI ŞEY DEĞİL: bu, operatörün SEÇTİKLERİNİ siler ve o yüzden
   // veteriner-kısıtına (isExpert) tabi değildir — kendi kayıtlarını seçip silmek olağan iştir.
   // ⚠️ Seçim yalnız EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useMultiPick "hayalet seçim"):
   // kapsam/arama değişince operatörün artık göremediği kayıtlar silinmez.
   const secim = useMultiPick<string>(filteredPatients.map(kayitAnahtari));
-  // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
+  // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tüm Hastaları Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
   // ⚠️ Süzülmemiş toplam (`visibleTotal`) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
   const listeDolu = !loading && !loadError && visibleTotal > 0;
   /** Sekmedeki sayı: liste henüz okunmadıysa ya da okunamadıysa "(0)" yazılmaz, sayı bilinmiyor. */
   const count = (n: number) => (loadError || (loading && patients.length === 0) ? "" : ` (${n})`);
   // INC-E-25 (1) (E-G5H-1 / PUI-2): liste BOŞALINCA (tümü silindi) Seç kipi kapanır — yoksa ilk yeni kayıtta ekran kendiliğinden seçim
-  // kipinde, başlıkta "Tümünü Sil" ile açılıyordu (SHP-12 d: yıkıcı düğme yalnız bilerek açılan kipte). (`loadPatients` yeniden yüklemede
+  // kipinde, "Tüm Hastaları Sil" ile açılıyordu (SHP-12 d: yıkıcı düğme yalnız bilerek açılan kipte). (`loadPatients` yeniden yüklemede
   // listeyi boşaltmaz, hatada eskisini tutar → boş liste = gerçekten kayıt yok.)
   const listeBos = visibleTotal === 0;
   const { secimModu, secimModunuDegistir } = secim;
@@ -769,8 +781,8 @@ export function PatientScreen() {
 
   const satir = (p: Patient) => {
     const anahtar = kayitAnahtari(p);
-    // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğu.
-    const kaydeden = etkinScope === "all" && p.operator_email ? t("hasta.kart.kaydeden", { eposta: p.operator_email }) : "";
+    // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğu; kendi kaydında yazılmaz (her satırda yinelenen e-posta listeyi uzatıyordu).
+    const kaydeden = etkinScope === "all" && p.operator_email && p.operator_email.toLowerCase() !== myEmail ? t("hasta.kart.kaydeden", { eposta: p.operator_email }) : "";
     const bilgiler = sutunlar(p);
     const ortak = {
       title: p.name,
@@ -843,17 +855,7 @@ export function PatientScreen() {
               silEtiketi={deletion.selectedTitle}
               silPanelde={yanda}
               testID="hasta-secim-cubugu"
-            >
-              {/* Güvenlik/KVKK (inceleme): "Tümünü Sil" paylaşılan hasta-DB'sini yıkar → yalnız VETERİNER (isExpert).
-                  Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
-                  ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
-                  tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
-                  eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
-                  SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
-              {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
-                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} locked={lockOf({ permission: "record.delete" })} />
-              )}
-            </SelectBar>
+            />
           ) : (
             <ListToolbar
               // Klinik-içi görünüm: hekim varsayılan kendi hastalarını görür, isterse tüm kliniğe geçer.
@@ -938,6 +940,17 @@ export function PatientScreen() {
             {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} locked={yazmaKilidi} block /> : null}
           </View>
           {suzulmus ? null : sayac}
+          {/* Güvenlik/KVKK (inceleme): "Tüm Hastaları Sil" paylaşılan hasta-DB'sini yıkar → yalnız VETERİNER (isExpert).
+              Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
+              ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
+              tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
+              eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
+              SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinde, seçim çubuğundan AYRI, listenin altında (onay penceresi AYNEN).
+              UX-079: liste boşken ne o ne "Seç". Sayı bütün kliniğindir ("Tüm Klinik" sekmesiyle aynı), seçimin değil. */}
+          {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
+            <DeleteAllRow hint={t("hasta.sil.tumuIpucu")} label={`${t("hasta.sil.tumunuSil")}${count(patients.length)}`} onPress={handleDeleteAll} loading={sayiliyor}
+              testID="hasta-hepsini-sil" />
+          )}
           {arastirmaProfili && listeDolu ? <Notice icon={<Lightbulb />} text={t("hasta.liste.ornekIpucu")} /> : null}
         </>
       )}

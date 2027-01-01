@@ -25,7 +25,7 @@ import { profilSozlugu } from "@/utils/profileTerms";
 import { OrnekSecici } from "@/components/domain/PatientGate";
 import { View, Text, StyleSheet, Pressable, Image, Platform, type ViewStyle } from "react-native";
 import {
-  Camera, Check, ChevronDown, ChevronRight, CirclePause, Crosshair, Focus, LoaderCircle, RotateCcw, Square, SwitchCamera, TriangleAlert,
+  Camera, Check, ChevronDown, ChevronRight, CirclePause, Crosshair, Focus, LoaderCircle, RotateCcw, SwitchCamera, TriangleAlert,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
@@ -40,6 +40,7 @@ import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
+import { StopSquare } from "@/components/ui/StopSquare";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { TextField } from "@/components/ui/TextField";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
@@ -2452,7 +2453,7 @@ export function AiProPanel({
           variant="dangerOutline"
           urgent
           loading={busy}
-          icon={<Square />}
+          icon={<StopSquare />}
           label={stopping ? t("kontrol.ekran.durduruluyor") : t("ai.pro.dugme.durdur")}
           accessibilityLabel={t("ai.pro.dugme.durdurEtiket")}
           accessibilityHint={t("ai.pro.dugme.durdurIpucu")}
@@ -2463,7 +2464,7 @@ export function AiProPanel({
           block
           size="lg"
           variant="secondary"
-          icon={<Square />}
+          icon={<StopSquare />}
           label={t("ai.pro.dugme.hazirligiDurdur")}
           accessibilityLabel={t("ai.pro.dugme.hazirligiDurdurEtiket")}
           accessibilityHint={t("ai.pro.hazirlikIptal")}

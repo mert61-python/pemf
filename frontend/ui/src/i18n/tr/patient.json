@@ -221,7 +221,7 @@
   },
   "sil": {
     "baslik": "Hasta Sil",
-    "govde": "{{ad}} adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
+    "govde": "{{ad}} adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.",
     "hepsiniSil": "Hepsini Sil",
     "kismenSilindi": "{{n}}/{{toplam}} hasta silindi.",
     "seciliBaslik": "Seçili Hastaları Sil",
@@ -231,37 +231,39 @@
     "silinemedi": "Hasta silinemedi.",
     "topluBasarisiz": "Toplu silme işlemi başarısız.",
     "topluBasarisizKisa": "Toplu silme başarısız.",
-    "topluGovde_one": "{{count}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "topluGovde_other": "{{count}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
+    "topluGovde_one": "{{count}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.{{not}}",
+    "topluGovde_other": "{{count}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.{{not}}",
     "tumuBaslik": "Tüm Hastaları Sil",
-    "tumuGovde": "Veritabanındaki TÜM HASTALARI silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!",
+    "tumuGovde_one": "Kliniğin bütün hasta kayıtları ({{count}}) KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.",
+    "tumuGovde_other": "Kliniğin bütün hasta kayıtları ({{count}}) KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.",
+    "tumuIpucu": "Seçiminize bakmaz, bütün hastaları siler.",
     "tumuSilindi": "Tüm hastalar silindi.",
-    "tumunuSil": "Tümünü Sil",
+    "tumunuSil": "Tüm Hastaları Sil",
     "vacuumTamamlanamadi": "Ancak disk temizliği (VACUUM) tamamlanamadı — silinen veri dosyada kalabilir. Disk alanını kontrol edip yeniden deneyin."
   },
   "silArastirma": {
     "baslik": "Örneği Sil",
-    "govde": "{{ad}} adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
+    "govde": "{{ad}} adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.",
     "kismenSilindi": "{{n}}/{{toplam}} örnek silindi.",
     "seciliBaslik": "Seçili Örnekleri Sil",
     "silindi": "Örnek silindi.",
     "silindiSayi_one": "{{count}} örnek silindi.",
     "silindiSayi_other": "{{count}} örnek silindi.",
     "silinemedi": "Örnek silinemedi.",
-    "topluGovde_one": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "topluGovde_other": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}"
+    "topluGovde_one": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.{{not}}",
+    "topluGovde_other": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.{{not}}"
   },
   "silSahip": {
     "baslik": "Hayvanı Sil",
-    "govde": "{{ad}} adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
+    "govde": "{{ad}} adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Analizleri silinmez, Geçmiş'te kalır.",
     "kismenSilindi": "{{n}}/{{toplam}} hayvan silindi.",
     "seciliBaslik": "Seçili Hayvanları Sil",
     "silindi": "Hayvan silindi.",
     "silindiSayi_one": "{{count}} hayvan silindi.",
     "silindiSayi_other": "{{count}} hayvan silindi.",
     "silinemedi": "Hayvan silinemedi.",
-    "topluGovde_one": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
-    "topluGovde_other": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}"
+    "topluGovde_one": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Analizleri silinmez, Geçmiş'te kalır.{{not}}",
+    "topluGovde_other": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz. Analizleri silinmez, Geçmiş'te kalır.{{not}}"
   },
   "sozluk": {
     "arastirma": {

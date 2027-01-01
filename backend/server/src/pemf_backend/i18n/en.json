@@ -722,7 +722,7 @@
       "gecersiz": "Invalid camera number: {{indeks}}. Scan for cameras and choose one from the list.",
       "kareAlinamadi": "Could not capture an image from the cabin camera (camera {{indeks}}). Check its cable and try again, or rescan the cameras in the \"Cabin camera\" section.",
       "kareMesgul": "AI Pro is using the camera right now. Stop the preparation or session, then capture again.",
-      "kimlikBulunamadi": "The selected cabin camera ({{ad}}, {{vidpid}}) is not connected — the camera was not opened. Plug it in, or scan the cameras in the \"Cabin camera\" section and select it again.",
+      "kimlikBulunamadi": "The selected cabin camera ({{ad}}) is not connected — the camera was not opened. Plug it in, or scan the cameras in the \"Cabin camera\" section and select it again.",
       "taramaCanliAcik": "Cameras cannot be scanned while the live camera is on. Stop the live camera, then scan again.",
       "taramaMesgul": "AI Pro is using the camera right now. Stop the preparation or session, then scan for cameras again.",
       "yazilamadi": "The camera selection could not be saved ({{neden}}). Check that the data folder is writable."
@@ -751,8 +751,8 @@
     "alanDogrulanamadi": "⚠️ The cabin sensor (MLX, board channel {{coil}}) could not be verified — the measured field (mT) is not shown and is not written to the record. Report it to technical support (code: FW-ALAN).",
     "alanDoygun": "⚠️ The field measured by the cabin sensor (MLX, board channel {{coil}}) EXCEEDED the sensor range (±24.6 mT) — the displayed mT is UNRELIABLE (it wraps around, so the value may look LOW)",
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
-    "alanKaydiBasladi": "📄 Session started · ends {{bitis}} — log: History › Sessions",
-    "alanKaydiYazildi": "📄 Session field log saved to the Session CSV folder: {{name}}",
+    "alanKaydiBasladi": "📄 Session started · ends {{bitis}}",
+    "alanKaydiYazildi": "📄 Session log ready (Session CSV folder)",
     "analizHazir": {
       "bobrekCt": "Analysis ready: Kidney CT",
       "bobrekPatoloji": "Analysis ready: Kidney Pathology",
@@ -791,7 +791,7 @@
     },
     "komutReddetti": "⚠️ Coil {{coil}} REJECTED the command — {{sebep}}",
     "kosuKaydiDuzeltildi": "; the run record was corrected",
-    "mandalSifirlandi": "The EMERGENCY STOP was UNLOCKED — the coils were not started; to continue the session, press Start separately.",
+    "mandalSifirlandi": "The EMERGENCY STOP was UNLOCKED — the coils were not started; the session does not resume by itself, it has to be started again.",
     "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP lock is now on. Check the coils; to start again, first press \"Unlock\".",
     "mandalStmWatchdog": "🔒 While a coil was running, the device board stopped getting a signal from the computer (the computer may have gone to sleep or frozen, or the USB cable may be unplugged) — the EMERGENCY STOP lock is now on. Check the coils, the computer's sleep setting and the USB cable; to start again, first press \"Unlock\".",
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",

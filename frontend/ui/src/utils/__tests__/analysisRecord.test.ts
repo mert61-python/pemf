@@ -131,7 +131,7 @@ describe("GK6 YENİ-B8 — araştırma kaydı sonuç ekranının başlığıyla 
 
   it("patoloji: beş derecenin adı; bilinmeyen sınıf ham", () => {
     expect(["grade0", "grade1", "grade2", "grade3", "grade4", "grade9"].map((top_1_class) => ozet("histopath", { top_1_class })))
-      .toEqual(["Grade 0 (en hafif)", "Grade 1", "Grade 2", "Grade 3", "Grade 4 (en ileri)", "grade9"]);
+      .toEqual(["Derece 0 (en hafif)", "Derece 1", "Derece 2", "Derece 3", "Derece 4 (en ileri)", "grade9"]);
   });
 
   it("KRİTİK böbrek CT: hepsi %50'nin altındaysa 'Olası'; doku görülmediyse 'bulgu yok' denmez", () => {

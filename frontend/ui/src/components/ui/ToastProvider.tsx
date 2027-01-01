@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, Animated, AccessibilityInfo, Platform, type Vie
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
 import { liftOverStops, ownStopTargets } from "@/components/ui/ownStops";
-import { bottomMenuSpace, STOP_BAR_GAP, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
+import { bottomMenuSpace, STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius, WRAP_LONG_PART } from "@/theme/tokens";
@@ -16,7 +16,7 @@ import type { Olculebilir } from "@/utils/visibleArea";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
 import { HeaderToastAreaContext, type HeaderToastArea } from "@/components/ui/headerToastArea";
 import { ToastContentContext } from "@/components/ui/ModalToast";
-import { useTopWindow } from "@/components/ui/openWindows";
+import { useFloatingStopHeight, useTopWindow } from "@/components/ui/openWindows";
 import { TopLayer } from "@/components/ui/TopLayer";
 import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
@@ -70,7 +70,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // UX-107 (telefon): tost başlığın TAMAMINI 4 sn örtüyordu (zil / dişli / profil dokunulamıyordu) → alt menü kabuğunda ALTTA, alt
   // menünün ve yüzen ACİL DURDUR yerinin üstünde (çubuğu örtmez). Masaüstü / rayda (alt menü yok) üstte kalır.
   const responsive = useResponsive();
-  const altta = responsive.shellKind === "bottom";
+  // Açık pencere telefonda alttan gelir ya da ortadadır: ileti menünün başlığını, yazılan kutuyu örtüyordu → pencere varken üstte.
+  const topWindow = useTopWindow();
+  const altta = responsive.shellKind === "bottom" && topWindow === null;
   const klavye = useKeyboard();
   // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (`STOP_BAR_GAP`) AŞMAZ — +20 tostu
   // çubuğun üst ≈ 8 px'ine bindiriyordu.
@@ -145,12 +147,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // GK6 YENİ-A4: telefon uygulamasında pencere açıkken ileti en üstteki pencerenin içinde çizilir.
-  const topWindow = useTopWindow();
   const inWindow = topWindow !== null && Platform.OS !== "web";
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
-  const altBosluk = insets.bottom + altPay + STOP_BAR_MIN_HEIGHT + 2 * STOP_BAR_GAP;
+  // Çubuğun yeri yalnız çubuk çiziliyken boş bırakılır: çizilmediğinde ileti ekranın ortasında, basılacak düğmenin üstünde duruyordu.
+  const stopBar = useFloatingStopHeight();
+  const altBosluk = insets.bottom + altPay + STOP_BAR_GAP + (stopBar > 0 ? stopBar + STOP_BAR_GAP : 0);
   // 2.4.5 #3: sayfanın kendi durdurma düğmesi iletinin yerine denk gelirse ileti onun üstüne çıkar. `bant` bundan etkilenmez: ileti ölçülene
   // dek düğme örtülü sayılır ve yüzen ACİL DURDUR geri gelir.
   const boxRef = useRef<View | null>(null);

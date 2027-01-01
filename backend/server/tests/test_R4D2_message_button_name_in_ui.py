@@ -13,6 +13,7 @@ Jest eşi `CabinCalibrationCard.R4D2.buttonName` iletinin gerçek kartta DÜĞME
 
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -40,7 +41,9 @@ def _etiket(v: str) -> str:
 
 
 def _arayuz_etiketleri(dil: str) -> set[str]:
-    return {_etiket(v) for v in iy.katalog("arayuz", dil).values()}
+    """Arayüzün etiketleri + Simülasyon sayfasının başlangıç kartı (sayfa kendi sözlüğünü kullanır)."""
+    sayfa = json.loads((iy.KOK / f"frontend/dema-simulator/src/i18n/{dil}.json").read_text(encoding="utf-8"))["home"]
+    return {_etiket(v) for v in [*iy.katalog("arayuz", dil).values(), *sayfa.values()] if isinstance(v, str)}
 
 
 def _dugme_anislari(dil: str) -> list[tuple[str, str, str]]:

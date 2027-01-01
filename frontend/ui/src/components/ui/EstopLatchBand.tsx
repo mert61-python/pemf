@@ -23,6 +23,7 @@ import { Lock } from "lucide-react-native";
 
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
+import { activeProfile } from "@/services/activeProfile";
 import { emitToast } from "@/services/toastBridge";
 import type { EstopMandali } from "@/types/domain";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -109,9 +110,12 @@ export function EstopLatchBand() {
   }
 
   const sifirla = async () => {
+    const profil = activeProfile();
     const onay = await platformConfirm(
       t("guvenlik.mandal.sifirlaBaslik"),
-      t("guvenlik.mandal.sifirlaGovde"),
+      // Y853: profilin sözcüğüyle; ev sahibinde Başlat düğmesi yok
+      profil === "pet_owner" ? t("guvenlik.mandal.sifirlaGovdeSahip")
+        : profil === "researcher" ? t("guvenlik.mandal.sifirlaGovdeArastirma") : t("guvenlik.mandal.sifirlaGovde"),
       t("guvenlik.mandal.sifirla")
     );
     if (!onay) return;

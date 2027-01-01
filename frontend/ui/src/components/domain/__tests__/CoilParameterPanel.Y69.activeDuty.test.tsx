@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Y69 (sahip, S-G4) — Kontrol ekranı bobin panelinin canlı okumaları İSTENEN "DC%"nin yanında kartın UYGULADIĞINI
- * ("Uyg.%", canlı durumun `dutyEtkin` alanı = ACK `E=`) gösterir. Bildirilmediyse panelin kısa çizgisi ("-"); 0 gerçek
+ * Y69 (sahip, S-G4) — Kontrol ekranı bobin panelinin canlı okumaları İSTENEN duty'nin yanında kartın UYGULADIĞINI
+ * ("uygulanan", canlı durumun `dutyEtkin` alanı = ACK `E=`) gösterir. Bildirilmediyse panelin kısa çizgisi ("-"); 0 gerçek
  * değerdir ("0.0" — 0 tick'e nicelenmiş bobin SÜRÜLMÜYOR).
  * ⚠️ MUTASYON: okuma kaldırılırsa ya da bildirilmeyen değer 0 gösterilirse KIRMIZI.
  */
@@ -27,21 +27,21 @@ const temel = {
   measuredFields: [] as string[],
 };
 
-/** "Uyg.%" etiketini taşıyan okuma kutusundaki (host View) DEĞER metni — kutuda değer + etiket olmak üzere iki metin. */
+/** "uygulanan" etiketini taşıyan okuma kutusundaki (host View) DEĞER metni — kutuda değer + etiket olmak üzere iki metin. */
 function uygulanan(ekran: ReturnType<typeof render>): string {
-  let kutu: any = ekran.getByText("Uyg.%").parent;
+  let kutu: any = ekran.getByText("uygulanan").parent;
   while (kutu && kutu.type !== "View") kutu = kutu.parent;
   const metinler = (kutu?.findAll((n: any) => n.type === "Text") ?? []).map((n: any) => String(n.props.children));
   expect(metinler).toHaveLength(2);
-  expect(metinler[1]).toBe("Uyg.%");
+  expect(metinler[1]).toBe("uygulanan");
   return metinler[0];
 }
 
-describe("Y69 — CoilParameterPanel: DC% + Uyg.%", () => {
-  it("KRİTİK: istenen DC%'nin yanında uygulanan okunur", () => {
+describe("Y69 — CoilParameterPanel: duty + uygulanan", () => {
+  it("KRİTİK: istenen duty'nin yanında uygulanan okunur", () => {
     const ekran = render(<CoilParameterPanel {...temel} dutyEtkin={46} />);
-    expect(ekran.getByText("DC%")).toBeTruthy();
-    expect(uygulanan(ekran)).toBe("46,0");
+    expect(ekran.getByText("duty")).toBeTruthy();
+    expect(uygulanan(ekran)).toBe("%46,0");
   });
 
   it.each([
@@ -54,6 +54,6 @@ describe("Y69 — CoilParameterPanel: DC% + Uyg.%", () => {
 
   it("KARŞIT: 0 tick'e nicelenen bobin 0,0 okunur", () => {
     const ekran = render(<CoilParameterPanel {...temel} frequencyHz={10000} dutyCycle={10} dutyEtkin={0} />);
-    expect(uygulanan(ekran)).toBe("0,0");
+    expect(uygulanan(ekran)).toBe("%0,0");
   });
 });

@@ -70,11 +70,11 @@ it.each([
   expect(formOpen(u)).toBe(true);
 });
 
-it("KRİTİK: «Tümünü Sil» silme rolü ister; kilitliyken onay penceresi bile açılmaz, hasta listesi okunur", async () => {
+it("KRİTİK: «Tüm Hastaları Sil» silme rolü ister; kilitliyken onay penceresi bile açılmaz, hasta listesi okunur", async () => {
   const u = await patients([HASTA("h1", "Mia"), HASTA("h2", "Pamuk")]);
   give({ role: "researcher" });
   await press(u, i18n.t("hasta.liste.sec"));
-  const all = i18n.t("hasta.sil.tumunuSil");
+  const all = `${i18n.t("hasta.sil.tumunuSil")} (2)`;
   await press(u, `${all}, kilitli`);
   expect([mockConfirm.mock.calls.length, toast.mock.calls]).toEqual([0, [[DELETE, "info"]]]);
   expect(u.queryAllByText("Mia").length).toBeGreaterThan(0);

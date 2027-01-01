@@ -59,7 +59,8 @@ export function hesaplaBobinSayisi(ham: readonly GorunurlukGirdisi[]): number {
 
 /** 2.4.5 #19: 1 dakikadan kısa ortalama saniyeyle; seans var ama sunucu dakikayı aşağı yuvarladıysa "< 1 dk" — "0 dk" seans yapılmamış gibi okunur. */
 function averageDuration(t: TFunction, { averageMinutes, total }: SessionReport): { value: string; unit: string } {
-  const seconds = Math.round(averageMinutes * 60);
+  // Seansın kendi süresi de aşağı keser (`kisaSeansSaniyesi`): tek seansın ortalaması ayrıntıdakinden 1 sn uzun yazmasın. 0,01: sunucunun yuvarlaması.
+  const seconds = averageMinutes < 1 ? Math.floor(averageMinutes * 60 + 0.01) : Math.round(averageMinutes * 60);
   if (seconds > 0 && seconds < 60) return { value: String(seconds), unit: t("kontrol.sinir.birimSn") };
   return { value: seconds === 0 && total > 0 ? "< 1" : String(Math.round(averageMinutes)), unit: t("kontrol.sinir.birimDk") };
 }

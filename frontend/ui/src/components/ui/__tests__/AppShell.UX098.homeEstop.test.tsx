@@ -77,7 +77,7 @@ const SEANS = {
 /** Ekran görüntüsündeki pencere koordinatları (384 × 824): başlık 88 px, kaydırma alanı 88…824. */
 const olcu = { alanY: 88, alanH: 736, dugmeY: 1034, dugmeH: 52 };
 const DUGME_ETIKETI = /acil durdur/i;
-const KAYAN = /ACİL DURDUR \(1 bobin\)/;
+const KAYAN = "acil-durdur-cubugu";
 
 type Olcum = (x: number, y: number, g: number, h: number) => void;
 /**
@@ -126,61 +126,61 @@ describe("UX-098 — Ana Ekran'da kendi düğmesi görünür alanda değilken ka
   it("KIRMIZI (telefon, seans sürüyor): kendi düğmesi 1 034 px'te (alan 824'te biter) → İLK görünümde kayan ACİL DURDUR VAR", async () => {
     const u = await ciz();
     expect(u.queryAllByLabelText(DUGME_ETIKETI).length).toBeGreaterThanOrEqual(1); // aparat: Ana Ekran düğmesi çizili
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("kaydırıp kendi düğmesi görünür alana gelince kayan kutu GİZLENİR (tek düğme); geri kaydırınca GERİ GELİR", async () => {
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
     await kaydir(u, 300);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
     expect(u.queryAllByLabelText(DUGME_ETIKETI)).toHaveLength(1);
     await kaydir(u, 1034);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("düğme alanın ALT kenarına taşıyorsa (yarısı görünür) görünür SAYILMAZ → kayan kutu kalır", async () => {
     const u = await ciz();
     await kaydir(u, olcu.alanY + olcu.alanH - 20);
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("KARŞIT (kendi düğmesi İLK görünümde görünür alanda, ör. bilgisayar): kayan kutu GİZLİ — tek düğme (fazlalık karşıtı)", async () => {
     Object.assign(olcu, { dugmeY: 300 });
     const u = await ciz();
     expect(u.queryAllByLabelText(DUGME_ETIKETI)).toHaveLength(1);
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
   });
 
   it("düğme alanın içinde ama ALT MENÜNÜN arkasında (telefon) → görünür SAYILMAZ, kayan kutu kalır", async () => {
     const u = await ciz();
     await kaydir(u, olcu.alanY + olcu.alanH - olcu.dugmeH - 10); // alanın içinde; alt 10 px alt menü bandında
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
     await kaydir(u, 300);
-    expect(u.queryByText(KAYAN)).toBeNull(); // aparat: aynı ölçü düzeneğinde görünür konum gizler
+    expect(u.queryByTestId(KAYAN)).toBeNull(); // aparat: aynı ölçü düzeneğinde görünür konum gizler
   });
 
   it("içerik boyu değişince (kartlar yüklendi, düğme aşağı kaydı) yeniden ölçülür", async () => {
     Object.assign(olcu, { dugmeY: 400 });
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
     olcu.dugmeY = 1034;
     const sv = u.UNSAFE_root.findAll((n: { props: object }) => typeof (n.props as { onScroll?: unknown }).onScroll === "function")[0];
     await act(async () => {
       (sv.props as { onContentSizeChange: (w: number, h: number) => void }).onContentSizeChange(384, 2400);
     });
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 
   it("kabuk boyutu değişince (döndürme) yeniden ölçülür", async () => {
     Object.assign(olcu, { dugmeY: 400 });
     const u = await ciz();
-    expect(u.queryByText(KAYAN)).toBeNull();
+    expect(u.queryByTestId(KAYAN)).toBeNull();
     Object.assign(olcu, { alanY: 60, alanH: 324, dugmeY: 574 }); // yan çevrik: 384 yükseklik, düğme 574'te
     const sv = u.UNSAFE_root.findAll((n: { props: object }) => typeof (n.props as { onScroll?: unknown }).onScroll === "function")[0];
     await act(async () => {
       fireEvent(sv, "layout", { nativeEvent: { layout: { x: 0, y: 60, width: 824, height: 324 } } });
     });
-    expect(u.queryByText(KAYAN)).not.toBeNull();
+    expect(u.queryByTestId(KAYAN)).not.toBeNull();
   });
 });

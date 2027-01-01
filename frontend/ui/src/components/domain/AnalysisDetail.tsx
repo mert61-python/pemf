@@ -5,8 +5,8 @@
  * (TEL-4, UX-056). Paylaşma düğmesi panelde dipte, satırın altında en üsttedir: kaydırmadan görünür (UX-104).
  */
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { ChevronDown, ChevronRight, FolderOpen, Info, Send, Share2 } from "lucide-react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { ChevronDown, ChevronRight, FileDown, FolderOpen, Info, Send, Share2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { AiReviewControls, reviewEtiketi, type DegerlendirmeTaslagi, type ReviewStatus } from "@/components/domain/AiReviewControls";
 import { AnalysisMenu } from "@/components/domain/AnalysisHistoryRow";
@@ -76,7 +76,7 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
     <Button
       label={owner ? raporDugmesiEtiketi() : t("ai.gecmis.paylas")}
       accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: module })}
-      icon={owner ? <Send /> : <Share2 />}
+      icon={!owner ? <Share2 /> : Platform.OS === "web" ? <FileDown /> : <Send />} // adıyla aynı koşul (`raporDugmesiEtiketi`): bilgisayarda göndermez, kaydeder
       variant={owner ? "primary" : "secondary"}
       onPress={onShare}
       grow
@@ -110,6 +110,8 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
     <Panel
       title={owner ? ownerResult(record) : [module, nameText(t, record.patient_name)].filter(Boolean).join(" — ")}
       action={more}
+      actionInline
+      pinFooter
       footer={<>{share}{folder}</>}
       testID={`ai-ayrinti-${record.id}`}
     >

@@ -20,7 +20,18 @@ jest.mock("@/services/apiClient", () => ({
   platformConfirm: async () => true,
 }));
 
+let mockPhone = true;
+jest.mock("@/hooks/useResponsive", () => ({
+  useResponsive: () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require("@/hooks/__tests__/responsiveMock");
+    return mockPhone ? m.sahteTelefon() : m.sahteMasaustu();
+  },
+}));
+
+import { StyleSheet } from "react-native";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { CoilPicker } from "@/components/ui/CoilPicker";
 import { DriveModePicker } from "@/components/domain/DriveModePicker";
 import type { CoilStatus } from "@/types/domain";
 
@@ -48,6 +59,22 @@ beforeEach(() => mockApiPost.mockClear());
 // ============================================================================
 // 1. YETENEK TAVANI
 // ============================================================================
+
+test("telefonda kutunun eni «Bobin Seçimi»ndekiyle aynı: aynı bobin iki kartta aynı yerde (göz bulgusu R2-35)", () => {
+  const width = (u: ReturnType<typeof render>, name: RegExp) => (StyleSheet.flatten(u.getByLabelText(name).props.style) as { width?: number }).width;
+  const picker = render(<CoilPicker coils={bobinler()} selected={new Set()} onToggle={() => {}} labelFor={(id) => `Seç ${id}`} />);
+  const expected = width(picker, /^Seç 7$/);
+  expect(expected).toBeGreaterThanOrEqual(44);
+  picker.unmount();
+  const u = ciz();
+  expect([width(u, /^Bobin 1,/), width(u, /^Bobin 7,/)]).toEqual([expected, expected]);
+  u.unmount();
+  mockPhone = false;
+  const desktop = ciz();
+  expect(width(desktop, /^Bobin 1,/)).toBeUndefined(); // bilgisayarda yedi kutu tek satırı paylaşır
+  desktop.unmount();
+  mockPhone = true;
+});
 
 test("KRITIK: bobin 6-7 kutusu BASILAMAZ ve daima UNI gosterir", async () => {
   // MUTASYON: `disabled={kilitli || !yetenekli}` → `disabled={kilitli}` yap → KIRMIZI.

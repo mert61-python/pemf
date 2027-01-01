@@ -47,6 +47,8 @@ import { MenuPopup } from "@/components/ui/MenuPopup";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
+/** Parmağın olayı: yeri ve ekrandaki parmaklar (`TapGuardLayer` okur). */
+const FINGER = { target: null, nativeEvent: { touches: [{}], pageX: 10, pageY: 10 } };
 const anchor = { current: null };
 /** Adım adım: her adımın çizimi sonraki adımdan önce biter (tek `act` ara çizimleri sona biriktirir). */
 const wait = (ms: number) => {
@@ -54,8 +56,8 @@ const wait = (ms: number) => {
 };
 const press = (label: string) => {
   const target = screen.getByText(label);
-  fireEvent(target, "touchStart");
-  fireEvent(target, "touchEnd");
+  fireEvent(target, "touchStart", FINGER);
+  fireEvent(target, "touchEnd", FINGER);
   fireEvent.press(target);
 };
 const Card = ({ open, close, text = "Seans notu" }: { open: boolean; close?: () => void; text?: string }) => (
