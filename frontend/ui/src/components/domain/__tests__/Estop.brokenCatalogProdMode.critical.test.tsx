@@ -93,7 +93,7 @@ it("mandal bandı katalog bozukken: GÖRÜNÜR, Sıfırla basılabilir ve AYNI u
   mockConfirm.mockReset().mockResolvedValue(true);
   const u = render(<EstopLatchBand />);
   expect(u.UNSAFE_getAllByProps({ accessibilityRole: "alert" }).length).toBeGreaterThan(0); // bant çizildi (accessible olmayan View)
-  fireEvent.press(u.UNSAFE_getByProps({ accessibilityRole: "button" }));
+  fireEvent.press(u.getByTestId("estop-mandal-kilidi-ac"));
   await waitFor(() => expect(mockPost).toHaveBeenCalled());
   expect(mockPost.mock.calls[0][0]).toBe(SIFIRLA_YOLU);
   expect(mockPost.mock.calls[0][1]).toEqual({ onay: true });
