@@ -614,6 +614,7 @@
     }
   },
   "hastalik": {
+    "acilSolunum": "Solunum güçlüğü acil olabilir. Beklemeden bir veterinere götürün.",
     "aciklama": {
       "astim": "Öksürük nöbetleri ve nefes darlığı",
       "bobrek": "Böbreklerin iyi çalışmaması",
@@ -714,11 +715,13 @@
     "sonuc": {
       "birdenCok": "Belirtiler birden çok olası duruma işaret ediyor; en yükseği \"{{disease}}\" ({{olasilik}}). Güven düşük olduğundan hekim muayenesiyle netleştirmek gerekir.",
       "digerOlasiliklar": "Öteki olasılıklar",
-      "enOlasi": "En olası · {{olasilik}}",
+      "enOlasi": "Değerlendirme: {{olasilik}}",
       "eslesmeYok": "Belirgin bir eşleşme bulunamadı",
       "eslesmeYokMetin": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla belirti ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
+      "eslesmeYokMetinAcil": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Bu, solunum güçlüğünün önemsiz olduğunu göstermez — veteriner hekim muayenesi gerekir.",
       "sinirliBelirti": "Seçilen {{n}} belirtiyle sınırlı tahmin — daha fazla belirti eklemek sonucu netleştirir.",
       "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu ({{olasilik}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
+      "uyumluAcil": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu ({{olasilik}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — veteriner hekim muayenesi gerekir.",
       "uzmanAdi": "({{disease}}) · {{olasilik}}",
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
@@ -742,6 +745,7 @@
   },
   "hayvanSahibi": {
     "aciklama": "Dostunuzun fotoğrafını çekin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
+    "aciklamaDosya": "Dostunuzun bir yüz fotoğrafını seçin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
     "agriSkoru": "Ağrı puanı",
     "belirtiKaydi": "Belirti değerlendirmesi",
     "ipucuIsik": "İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
@@ -789,6 +793,7 @@
     "baskaTur": {
       "fantom": "Bu analiz fantomlar için hazırlandı; seçili örnek: {{ad}} ({{tur}}).",
       "kedi": "Bu analiz kediler için hazırlandı; seçili hasta: {{ad}} ({{tur}}).",
+      "kediSahip": "Bu analiz kediler için hazırlandı. {{ad}} ({{tur}}) için sonucu geçerli saymayın.",
       "petri": "Bu analiz kuyulu plakalar (petri) için hazırlandı; seçili örnek: {{ad}} ({{tur}})."
     },
     "baslik": "Ne değerlendirelim?",
@@ -1783,7 +1788,7 @@
       "kircYok": "KIRC işareti bulunamadı",
       "kircYokMetin": "Örnekler KIRC değil olarak sınıflandı. Bu bir tarama sonucudur, kesin tanının yerine geçmez."
     },
-    "surukleyenGenler": "Sürükleyen genler: {{genler}}",
+    "surukleyenGenler": "Sonucu etkileyen genler: {{genler}}",
     "sutun": {
       "ornek": "Örnek"
     }
@@ -2000,7 +2005,7 @@
     "isiHaritasiSaglikli": "Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiUret": "Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret",
-    "kararSurukleyenler": "Kararı sürükleyenler: {{metin}}",
+    "kararSurukleyenler": "Sonucu etkileyenler: {{metin}}",
     "karsiYonde": "Karşı yönde: {{metin}}",
     "konturBaslik": "Modelin dikkat ettiği bölge",
     "konturBaslikHasta": "Modelin dikkat ettiği bölge — “riskli” kararı",

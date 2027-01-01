@@ -2,7 +2,7 @@
 /**
  * YENİ-B11 — telefonda Kedim › Ses açılınca «Kaydı başlat» ekranın altında kalıyordu: görünen yeri basılamayan «Ses kaydedilmedi» kutusu
  * dolduruyordu. Ses yokken düğmeler kutunun İÇİNDE (ağrı bölümündeki «Kamerayı Aç» gibi); izin nedeni düğmenin yanında, izin reddi kutusu
- * alanın üstünde. Kayıt sürerken, ses varken ve bilgisayarda düzen değişmez.
+ * alanın üstünde. 2.4.5 göz PC 3: 1366×768 pencerede de aynısı oluyordu → kural her genişlikte ve kayıt sürerken aynı; ses varken düğmeler altta.
  */
 let mockMikrofon = true;
 jest.mock("@/services/apiClient", () => ({
@@ -30,7 +30,7 @@ jest.mock("expo-image-picker", () => ({ MediaTypeOptions: { Images: "Images" }, 
 
 import React from "react";
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render, type RenderAPI } from "@testing-library/react-native";
+import { act, fireEvent, render, within, type RenderAPI } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
@@ -74,19 +74,21 @@ it("KRİTİK: telefonda ses yokken «Kaydı başlat» ve «Ses yükle» boş ala
   expect(dugmeler(u)).toEqual([[KAYDET, true], [YUKLE, true], [DEGERLENDIR, false]]);
 });
 
-it("telefonda kayıt sürerken ve kayıttan sonra düzen eskisi gibi: üç düğme alanın altında, birer kez", async () => {
+it("kayıt sürerken «Durdur» alanın içinde; kayıttan sonra üç düğme dalganın altında, birer kez", async () => {
   const u = await sesiAc();
   await bas(u, KAYDET);
-  expect(dugmeler(u)).toEqual([[DURDUR, false], [YUKLE, false], [DEGERLENDIR, false]]);
+  expect(dugmeler(u).map(([ad]) => ad)).toEqual([DURDUR, YUKLE, DEGERLENDIR]);
+  const kayitta = within(u.getByTestId("ses-kayit-alani"));
+  expect([DURDUR, YUKLE, DEGERLENDIR].map((ad) => kayitta.queryByText(ad) !== null)).toEqual([true, true, false]);
   await bas(u, DURDUR);
   expect(u.queryByTestId("ses-dalgasi")).not.toBeNull();
   expect(dugmeler(u)).toEqual([[KAYDET, false], [YUKLE, false], [DEGERLENDIR, false]]);
 });
 
-it("KARŞIT: bilgisayar genişliğinde düğmeler alanın altında, birer kez", async () => {
-  ekran(1440, 900);
+it("KRİTİK (PC 3): bilgisayar genişliğinde de düğmeler boş alanın içinde, birer kez", async () => {
+  ekran(1366, 768);
   const u = await sesiAc();
-  expect(dugmeler(u)).toEqual([[KAYDET, false], [YUKLE, false], [DEGERLENDIR, false]]);
+  expect(dugmeler(u)).toEqual([[KAYDET, true], [YUKLE, true], [DEGERLENDIR, false]]);
 });
 
 it("KRİTİK UX-102: telefonda izin nedeni düğmelerle aynı alanda; ret kutusu alanın üstünde (altta kalsa görünmezdi)", async () => {
@@ -98,11 +100,11 @@ it("KRİTİK UX-102: telefonda izin nedeni düğmelerle aynı alanda; ret kutusu
   expect(sira(u, "izin-kutusu", "izin-nedeni-mikrofon")).toEqual(["izin-kutusu", "izin-nedeni-mikrofon"]);
 });
 
-it("KARŞIT UX-102: bilgisayar genişliğinde neden ve ret kutusu eski yerinde, alanın altında", async () => {
+it("UX-102: bilgisayar genişliğinde de neden düğmelerle aynı alanda, ret kutusu alanın üstünde", async () => {
   ekran(1440, 900);
   mockMikrofon = false;
   const u = await sesiAc();
   await bas(u, KAYDET);
-  expect(alanda(u.getByTestId("izin-nedeni-mikrofon"))).toBe(false);
-  expect(sira(u, "izin-kutusu", "izin-nedeni-mikrofon")).toEqual(["izin-nedeni-mikrofon", "izin-kutusu"]);
+  expect(alanda(u.getByTestId("izin-nedeni-mikrofon"))).toBe(true);
+  expect(sira(u, "izin-kutusu", "izin-nedeni-mikrofon")).toEqual(["izin-kutusu", "izin-nedeni-mikrofon"]);
 });

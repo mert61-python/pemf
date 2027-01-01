@@ -90,7 +90,7 @@ afterEach(async () => {
 
 const govdeMetni = () => document.body.textContent || "";
 const belirtiler = (): string[] => belirtiDugmeleri(false).map((b) => b.ad);
-/** "Kararı sürükleyenler: …" satırının metni (kart metninde başlıktan "Seçilen N belirti" notuna dek). */
+/** "Sonucu etkileyenler: …" satırının metni (kart metninde başlıktan "Seçilen N belirti" notuna dek). */
 const driversLine = (body: string): string => {
   const head = T("ai.xai.kararSurukleyenler", { metin: "" }).trim();
   expect(body).toContain(head);
@@ -198,7 +198,7 @@ describe("UX-015 — girilen vital", () => {
 });
 
 describe("UX-055 — ev sahibi", () => {
-  it("KRİTİK: ev sahibi ekranında 'Kararı sürükleyenler' satırı GİZLİ; hekimde VAR", async () => {
+  it("KRİTİK: ev sahibi ekranında 'Sonucu etkileyenler' satırı GİZLİ; hekimde VAR", async () => {
     mockKip = "pet_owner";
     ozel = (y) => (y === "/ai/disease" ? [200, { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: XAI }] : undefined);
     await ekraniCiz(s);
@@ -237,7 +237,7 @@ describe("GK6 YENİ-A8 — seçilmeyen belirti etken diye yazılmaz", () => {
 
   it.each([
     ["pet_owner", "En çok etkileyen: İshal, Kusma"],
-    ["veterinarian", "Kararı sürükleyenler: İshal, Kusma · Karşı yönde: İştah kaybı"],
+    ["veterinarian", "Sonucu etkileyenler: İshal, Kusma · Karşı yönde: İştah kaybı"],
   ] as const)("KRİTİK (%s): satırda yalnız seçilen üç belirti; Geçmiş'e yazılan ve PDF'i besleyen liste de aynı", async (kip, beklenen) => {
     const { satir, kayit } = await degerlendir(kip, ["İştah Kaybı", "Kusma", "İshal"], ORNEK.yanit);
     expect(satir).toBe(beklenen);

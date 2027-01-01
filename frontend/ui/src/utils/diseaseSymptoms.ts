@@ -26,6 +26,9 @@ export const belirtiDugmeleri = (evSahibi: boolean) => [
   { ozellik: "has_Fever", ad: i18n.t("ai.hastalik.semptom.ates") },
 ] as const;
 
+/** Y858: solunum güçlüğü seçildi mi? Hayvan sahibine beklemeden veterinere gitmesi söylenir. */
+export const solunumGucluguVar = (secili: readonly number[]): boolean => belirtiDugmeleri(true).some((b, i) => b.ozellik === "Labored_Breathing_bin" && secili.includes(i));
+
 export type HastalikOzelligi = (typeof OLCUM_OZELLIGI)[keyof typeof OLCUM_OZELLIGI] | ReturnType<typeof belirtiDugmeleri>[number]["ozellik"];
 
 type Aciklama = { top_features?: { feature: string; attribution: number }[] };

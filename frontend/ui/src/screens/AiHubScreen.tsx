@@ -118,7 +118,7 @@ import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsAutonomous";
 import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
 import { guvenBandi, guvenBandiMetni as guvenDuzeyi, probabilityText as olasilikMetni } from "@/utils/confBand";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
-import { belirtiDugmeleri, girilenEtkenler, OLCUM_OZELLIGI, type HastalikOzelligi } from "@/utils/diseaseSymptoms";
+import { belirtiDugmeleri, girilenEtkenler, OLCUM_OZELLIGI, solunumGucluguVar, type HastalikOzelligi } from "@/utils/diseaseSymptoms";
 import { fgsBandi, fgsVeterinerGerekir, type FgsBant } from "@/utils/fgsBand";
 import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
 import { tarihMetni } from "@/utils/dateFormat";
@@ -838,6 +838,8 @@ function PetOwnerAiScreen() {
   // Tanıtımın fotoğraf adımı başka soru açıkken başladıysa anlattığı düğme ekranda yoktu.
   const tourTarget = useOgretici()?.adim?.hedef;
   useEffect(() => { if (tourTarget === "pet-secim" || tourTarget === "pet-galeri") setBolum("yuz"); }, [tourTarget]);
+  const modul = ({ yuz: "landmark", ses: "cat_sound", belirti: "disease" } as const)[bolum];
+  const baskaTur = secili?.name ? otherSpeciesWarning(t, modul, secili.name, secili.species, true) : "";
   return (
     <>
       {/* UX-052: soruların ortak adı ev sahibinin sorusudur ("Pamuk nasıl?"). */}
@@ -852,6 +854,7 @@ function PetOwnerAiScreen() {
           { key: "belirti", label: t("ai.tanitim.belirti.baslik"), shortLabel: t("ai.hayvanSahibi.kisa.belirti"), icon: ClipboardList, locked: lockOf({ part: "disease" }), testID: "pet-belirti-baslik" },
         ]}
       />
+      {baskaTur ? <Notice tone="warn" text={baskaTur} testID="pet-baska-tur" /> : null}
       <View testID={`pet-bolum-${bolum}`}>
         {bolum === "yuz" ? <ModulAdi.Provider value={t("ai.hayvanSahibi.yuzBaslik")}><AnalysisPart part="landmark" noticeStyle={styles.saltOkunur}><PetOwnerFaceCard /></AnalysisPart></ModulAdi.Provider>
           : bolum === "ses" ? <ModulAdi.Provider value={t("ai.ses.baslik")}><AnalysisPart part="cat_sound" noticeStyle={styles.saltOkunur}><PetOwnerSoundCard /></AnalysisPart></ModulAdi.Provider>
@@ -1001,7 +1004,7 @@ function PetOwnerFaceCard() {
   const sahneninSatirinda = !phone && sayfalar.length > 1; // geniş ekranda "Girdi | Sonuç" ile aynı satırda (tasarım s. 115)
   return (
     <ModuleWorkspace
-      description={imageUri ? undefined : t("ai.hayvanSahibi.aciklama")}
+      description={imageUri ? undefined : kameraVar ? t("ai.hayvanSahibi.aciklama") : t("ai.hayvanSahibi.aciklamaDosya")}
       resultFirst={!!result}
       actionsBelow
       actions={imageUri ? [
@@ -1119,7 +1122,7 @@ function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { k
   const styles = useDesignStyles(createStyles);
   if (kaydediyor) {
     return (
-      <View style={styles.kayitAlani}>
+      <View style={styles.kayitAlani} testID="ses-kayit-alani">
         <Mic color={colors.accent} size={styles.kayitSimge.width} strokeWidth={1.75} />
         {/* Yalnız durum duyurulur; süre de içinde olsa ekran okuyucu her saniye konuşurdu. */}
         <View accessibilityLiveRegion="polite"><Text style={styles.kalin}>{t("ai.ses.kaydediliyor")}</Text></View>
@@ -1212,8 +1215,8 @@ function PetOwnerSoundCard() {
 
   const oneri = soundAdvice(result?.top_1_class);
   const agri = result?.top_1_class === "Paining";
-  // YENİ-B11: telefonda ses yokken düğmeler (ve izin nedeni) boş alanın içindedir; altında ekranın dışında kalıyorlardı.
-  const alanda = phone && !audioUri && !isRecording;
+  // YENİ-B11: ses yokken ve kaydederken düğmeler (ve izin nedeni) alanın içindedir; altında, 1366×768'de de ekranın dışında kalıyorlardı.
+  const alanda = isRecording || !audioUri;
   const kaynakDugmeleri: ButtonProps[] = [
     isRecording
       ? { label: t("ai.ses.durdur"), icon: <StopSquare />, onPress: stopRecording }
@@ -1256,7 +1259,7 @@ function PetOwnerSoundCard() {
     >
       {alanda ? izinKutusu : null}
       <SesAlani kaydediyor={isRecording} kaynak={webFile ?? audioUri} ad={fileName} bosBaslik={t("ai.ses.kayitYok")} bosIpucu={t("ai.ses.kayitIpucu")}>
-        {alanda ? <>{kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block />)}{izinNedeni}</> : null}
+        {alanda ? <>{kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block={phone} />)}{izinNedeni}</> : null}
       </SesAlani>
       {alanda ? null : <>{izinNedeni}{izinKutusu}</>}
     </ModuleWorkspace>
@@ -1772,7 +1775,7 @@ const vitalGirildi = (v: string): boolean => !!formSayisi(v);
  *  Geniş tutuldu: ağır üşüme ve sıcak çarpması aralığın içinde kalır (modelin eğitim verisi 39,0 ± 0,6 °C). */
 const OLASI_ATES = { alt: 32, ust: 43 };
 
-/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük, Süre · Karşı yönde: Nabız" (yön sözle: `attributionText`). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
+/** Ortak XAI satırı: "Sonucu etkileyenler: Öksürük, Süre · Karşı yönde: Nabız" (yön sözle: `attributionText`). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
@@ -1808,28 +1811,34 @@ function DiseaseModule() {
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
   // Sonucun dayandığı ortalama değerler (yazılmayanlar) — DA-14: kilo kayıttan dolu geldiği hâlde "kilo ~4 kg kullanıldı" yazıyordu.
   const [ortalamalar, setOrtalamalar] = useState<("hr" | "temp" | "weight")[]>(moduleCache.disease?.ortalamalar ?? []);
-  // UX-015: sonucun dayandığı belirti sayısı ("N belirtiyle sınırlı tahmin")
-  const [resultBelirtiSayisi, setResultBelirtiSayisi] = useState<number>(moduleCache.disease?.belirtiSayisi ?? 0);
-  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, ortalamalar, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, ortalamalar, resultBelirtiSayisi]);
+  // UX-015: sonucun dayandığı belirtiler ("N belirtiyle sınırlı tahmin"; Y858: aralarında solunum güçlüğü var mı)
+  const [sonucBelirtileri, setSonucBelirtileri] = useState<number[]>(moduleCache.disease?.sonucBelirtileri ?? []);
+  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, ortalamalar, sonucBelirtileri }; }, [result, xai, form, selectedSymptoms, ortalamalar, sonucBelirtileri]);
 
   // DA-16: kaydın sözü sonuç nesnesine bağlıdır → geri dönünce "Veterinere gönder" yerinde.
   const [kayit, setKayit] = useState<KayitSozu>(() => (result && kayitBagi(result)?.soz) ?? null);
 
   // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. YENİ-C1: hatası öteki modüllerdeki gibi kalıcı kutuya yazılır.
-  const ucus = useAnalysisFlight<AnalizHatasi | { hata?: undefined; sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number }>("disease", (y) => {
+  const ucus = useAnalysisFlight<AnalizHatasi | { hata?: undefined; sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiler: number[] }>("disease", (y) => {
     if (y.hata !== undefined) { hataGoster(y); return; }
     setResult(y.sonuclar);
     setKayit(kayitBagi(y.sonuclar)?.soz ?? null);
     setXai(y.xai); // sunum-katmanı XAI (alan yoksa satır gizli)
     setOrtalamalar(y.ortalamalar);
-    setResultBelirtiSayisi(y.belirtiSayisi);
+    setSonucBelirtileri(y.belirtiler);
   });
   const loading = ucus.bas !== null;
   const [olcumlerAcik, setOlcumlerAcik] = useState(() => vitalGirildi(form.hr) || vitalGirildi(form.temp));
 
+  // Y858: kedide solunum güçlüğü acildir. Uyarı seçer seçmez, değerlendirmeyi ve sunucuyu beklemeden çıkar; ekranın altında kalıyorsa sayfa ona gider.
+  const solunumAcil = evSahibi && solunumGucluguVar(selectedSymptoms);
+  const [solunumSecildi, setSolunumSecildi] = useState<object | null>(null);
+  const acilKutusu = useBringIntoView(solunumSecildi);
+  const sonucAcil = solunumAcil || (evSahibi && solunumGucluguVar(sonucBelirtileri));
   const toggleSymptom = (idx: number) => {
-    if (selectedSymptoms.includes(idx)) setSelectedSymptoms(selectedSymptoms.filter(i => i !== idx));
-    else setSelectedSymptoms([...selectedSymptoms, idx]);
+    const sonra = selectedSymptoms.includes(idx) ? selectedSymptoms.filter(i => i !== idx) : [...selectedSymptoms, idx];
+    setSelectedSymptoms(sonra);
+    if (evSahibi && solunumGucluguVar(sonra) !== solunumAcil) setSolunumSecildi(solunumAcil ? null : {});
   };
 
   const analyze = async () => {
@@ -1897,7 +1906,7 @@ function DiseaseModule() {
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
       if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability, sonuc: res.results });
-      return { sonuclar: res.results, xai: suzulmusXai, ortalamalar: yazilmayan, belirtiSayisi: selectedSymptoms.length };
+      return { sonuclar: res.results, xai: suzulmusXai, ortalamalar: yazilmayan, belirtiler: selectedSymptoms };
     });
   };
 
@@ -1918,18 +1927,21 @@ function DiseaseModule() {
     <Page
       sideFirst={!!result}
       side={(
-        <ModulYani
-          durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} onTekrar={analyze} girdi={JSON.stringify([selectedSymptoms, form])}
-          ipuclari={<TipsPanel title={t("ai.hastalik.nasilKullanilir")} items={[t("ai.hastalik.ipucuBelirti"), t("ai.hastalik.ipucuOlcum"), evSahibi ? t("ai.hastalik.ipucuKayitSahip") : t("ai.hastalik.ipucuKayit")]} />}
-          sonAnaliz={evSahibi ? <EvSonAnaliz /> : undefined}
-        >
-          {result ? (
-            <HastalikSonucu
-              sonuclar={result} xai={xai} belirtiSayisi={resultBelirtiSayisi} ortalamalar={ortalamalar} evSahibi={evSahibi}
-              kayit={kayit} onKayit={setKayit}
-            />
-          ) : null}
-        </ModulYani>
+        <>
+          {result && sonucAcil ? <Notice tone="danger" text={t("ai.hastalik.acilSolunum")} testID="hastalik-sonuc-acil" /> : null}
+          <ModulYani
+            durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} onTekrar={analyze} girdi={JSON.stringify([selectedSymptoms, form])}
+            ipuclari={<TipsPanel title={t("ai.hastalik.nasilKullanilir")} items={[t("ai.hastalik.ipucuBelirti"), t("ai.hastalik.ipucuOlcum"), evSahibi ? t("ai.hastalik.ipucuKayitSahip") : t("ai.hastalik.ipucuKayit")]} />}
+            sonAnaliz={evSahibi ? <EvSonAnaliz /> : undefined}
+          >
+            {result ? (
+              <HastalikSonucu
+                sonuclar={result} xai={xai} belirtiSayisi={sonucBelirtileri.length} ortalamalar={ortalamalar} evSahibi={evSahibi} solunumAcil={sonucAcil}
+                kayit={kayit} onKayit={setKayit}
+              />
+            ) : null}
+          </ModulYani>
+        </>
       )}
     >
       <Panel>
@@ -1937,6 +1949,7 @@ function DiseaseModule() {
           <ChipRow>
             {belirtiDugmeleri(evSahibi).map((b, idx) => <Chip key={b.ozellik} label={b.ad} active={selectedSymptoms.includes(idx)} onPress={() => toggleSymptom(idx)} />)}
           </ChipRow>
+          {solunumAcil ? <View ref={acilKutusu}><Notice tone="danger" live="assertive" text={t("ai.hastalik.acilSolunum")} testID="hastalik-acil-solunum" /></View> : null}
         </Section>
         <Section title={evSahibi ? t("ai.hastalik.biliyorsanizYazin") : t("ai.hastalik.olcumler")} hint={evSahibi ? undefined : t("ai.hastalik.olcumlerNotu")}>
           {/* UX-115: etiket kutunun üstünde KALICI; klavyede "İleri" sonraki kutuya. */}
@@ -1975,8 +1988,8 @@ function DiseaseModule() {
  * Hastalık sonucu (tasarım s. 49, 116). UX-015: ad arayüz dilinde (`ai.deger.*`), başlık olasılığı NİTEL; yüzde yalnız hekimin çubuklarında.
  * BG47: ev sahibinde hastalığın günlük dille karşılığı önde, uzman adı ayraçta.
  */
-function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, kayit, onKayit }: {
-  sonuclar: DiseasePrediction[]; xai: DiseaseXai; belirtiSayisi: number; ortalamalar: ("hr" | "temp" | "weight")[]; evSahibi: boolean; kayit: KayitSozu; onKayit: (k: KayitSozu) => void;
+function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, solunumAcil, kayit, onKayit }: {
+  sonuclar: DiseasePrediction[]; xai: DiseaseXai; belirtiSayisi: number; ortalamalar: ("hr" | "temp" | "weight")[]; evSahibi: boolean; /** Y858: uyarı sonucun üstünde yazar; altındaki cümle beklemeyi önermez. */ solunumAcil: boolean; kayit: KayitSozu; onKayit: (k: KayitSozu) => void;
 }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
@@ -1984,7 +1997,7 @@ function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, k
   if (!sonuclar.length) {
     return (
       <SonucPaneli sonuc={sonuclar} headline={t("ai.hastalik.sonuc.eslesmeYok")} onKayit={onKayit}>
-        <Text style={styles.metin}>{t("ai.hastalik.sonuc.eslesmeYokMetin")}</Text>
+        <Text style={styles.metin}>{solunumAcil ? t("ai.hastalik.sonuc.eslesmeYokMetinAcil") : t("ai.hastalik.sonuc.eslesmeYokMetin")}</Text>
       </SonucPaneli>
     );
   }
@@ -2028,7 +2041,7 @@ function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, k
       <Text style={styles.metin}>{gunluk ? t("ai.hastalik.sonuc.uzmanAdi", { disease: ad, olasilik }) : t("ai.hastalik.sonuc.enOlasi", { olasilik })}</Text>
       {/* Hekime "hekim muayenesi önerilir" denmez; düşük güven ise herkese söylenir. */}
       {!guclu ? <Text style={styles.metin}>{t("ai.hastalik.sonuc.birdenCok", { disease: ad, olasilik })}</Text>
-        : evSahibi ? <Text style={styles.metin}>{t("ai.hastalik.sonuc.uyumlu", { disease: ad, olasilik })}</Text> : null}
+        : evSahibi ? <Text style={styles.metin}>{solunumAcil ? t("ai.hastalik.sonuc.uyumluAcil", { disease: ad, olasilik }) : t("ai.hastalik.sonuc.uyumlu", { disease: ad, olasilik })}</Text> : null}
       {evSahibi ? null : (
         <ProbabilityBars
           testID="hastalik-olasiliklar"
