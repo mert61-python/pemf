@@ -93,6 +93,8 @@ export interface CoilStatus {
    * İkisini 0'a eşitlemek "sürülmüyor" yalanıdır.
    */
   dutyEtkin?: number | null;
+  /** Çalışan bobinin kendi süresinin bitmesine kalan sn (sunucu yayın anında hesaplar); süresiz / bilinmiyor → null, eski sunucu → yok. */
+  remainingSec?: number | null;
 }
 
 // ─── Patient ─────────────────────────────────────────────────────────────────

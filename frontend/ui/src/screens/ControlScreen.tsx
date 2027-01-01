@@ -1354,6 +1354,7 @@ export function ControlScreen() {
             frequencyHz={coil.frequencyHz}
             dutyCycle={coil.dutyCycle}
             dutyEtkin={coil.dutyEtkin}
+            remainingSec={coil.remainingSec}
             fazDerece={coil.phase}
             onDegerler={panelDegeriniKaydet}
             onBaslatmaUcusta={bobinUcusu}
