@@ -30,7 +30,7 @@ const temel = {
   defaultDuration: 20,
 };
 
-const BASLAT = /^(Bobini başlat|Start coil)$/i;
+const BASLAT = / · (Bobini başlat|Start coil)$/i;
 
 async function gonderilenYuk(dil: "tr" | "en", girdi: [string, string, string, string]) {
   (apiPost as jest.Mock).mockClear();

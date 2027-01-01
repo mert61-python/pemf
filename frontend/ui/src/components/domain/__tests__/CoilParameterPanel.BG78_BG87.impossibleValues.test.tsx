@@ -7,6 +7,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const temel = {
   coilId: 3, connected: true, running: false, objectTemp: 0, frequencyHz: 0, dutyCycle: 0, magneticMt: 0, currentA: 0,
@@ -15,8 +16,8 @@ const temel = {
 const SURE_OLMAZ = "Süre en az 1 dakika olmalı ve tam sayı yazılmalı.";
 const govdeler = () => mockPost.mock.calls.map((c) => c[1] as Record<string, unknown>);
 type U = ReturnType<typeof render>;
-const yaz = (u: U, etiket: string, v: string) => act(async () => { fireEvent.changeText(u.getByLabelText(etiket), v); });
-const bas = (u: U, etiket: string) => { laterPress(); return act(async () => { fireEvent.press(u.getByLabelText(etiket)); }); };
+const yaz = (u: U, etiket: string, v: string) => act(async () => { fireEvent.changeText(u.getByLabelText(anyCoil(etiket)), v); });
+const bas = (u: U, etiket: string) => { laterPress(); return act(async () => { fireEvent.press(u.getByLabelText(anyCoil(etiket))); }); };
 
 beforeEach(() => mockPost.mockReset().mockResolvedValue({ status: "success" }));
 
@@ -45,7 +46,7 @@ it.each([["Frekans (Hz)", "1.2.3", "1,2.3"], ["Duty (%)", "x", "x"], ["Faz (°)"
   await yaz(u, alan, deger);
   await bas(u, "Bobini başlat");
   expect(govdeler()).toEqual([]);
-  expect(u.getByLabelText(alan).props.value).toBe(gorunen);
+  expect(u.getByLabelText(anyCoil(alan)).props.value).toBe(gorunen);
   expect(u.getByText(`"${gorunen}" sayı olarak okunamadı. Lütfen ${alan} alanını kontrol edin. Bobin başlamadı.`)).toBeTruthy();
 });
 

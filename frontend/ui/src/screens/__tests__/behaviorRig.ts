@@ -9,6 +9,7 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 export const ADRES = "http://192.168.1.50:8123/api"; // LAN (düz-HTTP kapısı izinli); fetch sahte — gerçek ağ YOK
 
@@ -64,7 +65,7 @@ export async function girdiyiYaz(u: ReturnType<typeof render>, g: Girdi) {
     for (const [alan, etiket] of ALANLAR) {
       const deger = s[alan];
       if (deger === undefined) continue;
-      const kutu = u.getAllByLabelText(T(etiket))[sira];
+      const kutu = u.getAllByLabelText(anyCoil(T(etiket)))[sira];
       await act(async () => { fireEvent.changeText(kutu, deger); });
     }
   };
@@ -77,12 +78,12 @@ export async function bas(u: ReturnType<typeof render>, anahtar: string, sira = 
   laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
   const yazan = u.queryAllByText(T(anahtar));
   // Telefonda sekme kısa adını yazar; tam ad sesli okumadadır.
-  await act(async () => { fireEvent.press(yazan.length ? yazan[sira] : u.getAllByLabelText(T(anahtar))[sira]); });
+  await act(async () => { fireEvent.press(yazan.length ? yazan[sira] : u.getAllByLabelText(anyCoil(T(anahtar)))[sira]); });
   await act(async () => {}); // apiPost zincirinin mikro görevleri
 }
 
 /** Erişilebilirlik etiketiyle (ekran okuyucunun okuduğu) `sira`ıncı düğmeye bas — bobin kartları: sıra = bobin − 1. */
 export async function etiketeBas(u: ReturnType<typeof render>, anahtar: string, sira: number) {
-  await act(async () => { fireEvent.press(u.getAllByLabelText(T(anahtar))[sira]); });
+  await act(async () => { fireEvent.press(u.getAllByLabelText(anyCoil(T(anahtar)))[sira]); });
   await act(async () => {});
 }

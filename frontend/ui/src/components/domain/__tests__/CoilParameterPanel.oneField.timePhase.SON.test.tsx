@@ -20,6 +20,7 @@ import React from "react";
 import { Alert } from "react-native";
 import { updateServiceConfig } from "@/services/config";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 type Govde = { freq: number; duty: number; phase: number; duration: number; start: boolean };
 const gidenler: Govde[] = [];
@@ -56,20 +57,20 @@ const temel = {
 
 async function bas(u: ReturnType<typeof render>, etiket: string) {
   await act(async () => {
-    fireEvent.press(u.getByLabelText(etiket));
+    fireEvent.press(u.getByLabelText(anyCoil(etiket)));
   });
 }
 
 it("KRİTİK: operatör YALNIZ SÜREYİ değiştirip Başlat'a basınca GİDEN süre yeni değer (frekans / duty / faz değişmedi)", async () => {
   const u = render(<CoilParameterPanel {...temel} />);
-  fireEvent.changeText(u.getByLabelText("Süre (dk)"), "7");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Süre (dk)")), "7");
   await bas(u, "Bobini başlat");
   expect(gidenler).toEqual([{ freq: 100, duty: 25, phase: 0, duration: 7 * 60, start: true }]);
 });
 
 it("KRİTİK: operatör YALNIZ FAZI değiştirince GİDEN faz yeni değer", async () => {
   const u = render(<CoilParameterPanel {...temel} />);
-  fireEvent.changeText(u.getByLabelText("Faz (°)"), "90");
+  fireEvent.changeText(u.getByLabelText(anyCoil("Faz (°)")), "90");
   await bas(u, "Bobini başlat");
   expect(gidenler).toEqual([{ freq: 100, duty: 25, phase: 90, duration: 20 * 60, start: true }]);
 });

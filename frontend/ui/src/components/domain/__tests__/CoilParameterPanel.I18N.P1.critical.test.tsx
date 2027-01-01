@@ -14,6 +14,7 @@ import { apiPost } from "@/services/apiClient";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
+import { anyCoil } from "./coilLabel";
 
 const depo = { setItem: async () => undefined };
 const temel = {
@@ -56,7 +57,7 @@ it("Durdur onaylanamadı: TR uyarı bayt bayt aynı, EN uyarı doğru; gönderil
     await dilYap(dil);
     const u = render(<CoilParameterPanel {...temel} />);
     await act(async () => {
-      fireEvent.press(u.getByLabelText(etiket));
+      fireEvent.press(u.getByLabelText(anyCoil(etiket)));
     });
     expect(u.getByText(uyari)).toBeTruthy();
     yukler.push(kontrolCagrilari());
@@ -76,7 +77,7 @@ it("Başlat onaylanamadı: TR / EN uyarı; başlatma yükü AYNI", async () => {
     await dilYap(dil);
     const u = render(<CoilParameterPanel {...temel} running={false} />);
     await act(async () => {
-      fireEvent.press(u.getByLabelText(etiket));
+      fireEvent.press(u.getByLabelText(anyCoil(etiket)));
     });
     expect(u.getByText(uyari)).toBeTruthy();
     yukler.push(kontrolCagrilari());

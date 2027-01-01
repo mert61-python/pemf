@@ -18,6 +18,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const K3 =
   "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın " +
@@ -44,7 +45,7 @@ it("KRİTİK K3: kart duty'yi reddederse panel kartın NEDEN + EYLEM metnini gö
   govdeYaniti = { status: "error", transport: "stm32", kartReddetti: true, mesaj: K3 };
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   expect(u.getByText(K3)).toBeTruthy();
   expect(u.queryByText(/Komut onaylanamadı/)).toBeNull();
@@ -54,7 +55,7 @@ it("KARŞIT K3: nedensiz red eski genel metni korur", async () => {
   govdeYaniti = { status: "error", transport: "stm32" };
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   expect(u.getByText(/Komut onaylanamadı — bobin başlatılamamış olabilir/)).toBeTruthy();
 });

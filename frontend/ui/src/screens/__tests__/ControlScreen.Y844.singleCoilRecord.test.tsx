@@ -48,6 +48,7 @@ import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { openCoilRows, pause, textOf } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 const HASTASIZ = "Hasta seçilmedi, bu sürüş kayda yazılmaz.";
 let govdeler: Record<string, unknown>[];
@@ -73,7 +74,7 @@ async function ekran() {
 }
 type Ekran = Awaited<ReturnType<typeof ekran>>;
 const bas = async (u: Ekran, ad: string) => {
-  await act(async () => { fireEvent.press(u.getAllByLabelText(ad)[2]); }); // 3. bobinin satırı
+  await act(async () => { fireEvent.press(u.getAllByLabelText(anyCoil(ad))[2]); }); // 3. bobinin satırı
 };
 const yazi = (u: Ekran) => { const y = u.queryByTestId("coil-unrecorded-3"); return y && textOf(y); };
 const surer = (u: Ekran, evet: boolean) => act(async () => {
@@ -81,7 +82,7 @@ const surer = (u: Ekran, evet: boolean) => act(async () => {
   u.rerender(<ControlScreen />);
 });
 
-const uygula = (u: Ekran) => act(async () => { fireEvent.press(u.getByLabelText("Bobinin parametrelerini güncelle")); });
+const uygula = (u: Ekran) => act(async () => { fireEvent.press(u.getByLabelText(anyCoil("Bobinin parametrelerini güncelle"))); });
 
 it("KRİTİK: hasta seçiliyken kime sürüldüğü başlatmayla gider; durdurma isteği değişmez, uyarı yok", async () => {
   const u = await ekran();
@@ -140,7 +141,7 @@ it("0 Hz durdurma değeridir: sürüş olmadığı için yazı çıkmaz", async 
   mockHasta = null;
   const u = await ekran();
   openCoilRows(u); // telefonda bobin satırı kapalı gelir
-  await act(async () => { fireEvent.changeText(u.getAllByLabelText("Frekans (Hz)")[3], "0"); }); // ilk kutu üst satırın
+  await act(async () => { fireEvent.changeText(u.getAllByLabelText(anyCoil("Frekans (Hz)"))[3], "0"); }); // ilk kutu üst satırın
   await bas(u, "Bobini başlat");
   expect(govdeler[0]).toMatchObject({ start: true, freq: 0 });
   expect(yazi(u)).toBeNull();
