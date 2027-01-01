@@ -4,7 +4,7 @@
  * Gerçek çizici ve ürünün kendi kancası (`fabricTouch.helper`). Android ikinci parmağı ilk parmağın öğesine, iPhone kendi öğesine bildirir. Android'de
  * sayfa kayarken yalnız etkinlik söyler; onun haberi React Native'inkinden önce de sonra da gelse basış BİR kezdir.
  */
-import { draw, fabric, type Control } from "@/__tests__/fabricTouch.helper";
+import { MODAL_HOST, draw, fabric, type Control } from "@/__tests__/fabricTouch.helper";
 
 type Rect = [number, number, number, number];
 const LAYOUT: Record<string, Rect> = { zemin: [0, 0, 400, 800], baslat: [0, 100, 200, 48], dur: [0, 500, 200, 48], "dur-yazi": [50, 510, 100, 28] };
@@ -30,7 +30,7 @@ describe.each([
         h(C, { testID: "dur", ...useStopPress(() => void calls.push(running ? "dur" : "başlat"), running) }, h(rn.View, { key: label, testID: "dur-yazi" }));
       const ground = h(rn.View, { testID: "zemin" });
       view = (running, label = 0, bare = false) => h(rn.View, { testID: "kok", ...root },
-        modal ? h("RCTModalHostView" as never, null, ground) : bare ? null : scrollable ? h(rn.View, page, ground) : ground,
+        modal ? h(MODAL_HOST, null, ground) : bare ? null : scrollable ? h(rn.View, page, ground) : ground,
         h(C, { testID: "baslat", onPress: () => void calls.push("başlat") }), h(rn.View, page, h(Toggle, { running, label })), cover ? h(rn.View, { testID: "ortu" }) : null);
       return view(true);
     }, activityFirst);

@@ -4,31 +4,80 @@
  * Perde saydamdır, kart doludur: kartın içine basış arkadaki düğmeye gitmez. Perdeye basışta yalnız ACİL DURDUR aranır, «Başlat» ve «Durdur» asla
  * çalışmaz. Kapanmakta olan pencere de basışı yutmaz; onu kapatan çift basışın ikincisi sayılmaz. Gerçek çizici (`fabricTouch.helper`), gerçek
  * `TapGuardLayer` ve `useStopPress`.
+ * GB-14 (gerçek telefon, T24): `findNodeAtPoint` çizim ağacını sondan başa gezer, açık pencere de o ağaçtadır → kökten bakınca isabet hep pencereydi;
+ * pencerenin yerel adı da RN 0.88'de `ModalHostView`dur (eski ad aranıyor, perde «kart» sayılıyordu; ad artık RN'in tanımından okunur). Sahte çizici burada ikisini de gerçeği gibi yapar.
  */
-import { draw, type Control } from "@/__tests__/fabricTouch.helper";
+import { draw, fabric, MODAL_HOST, type Control } from "@/__tests__/fabricTouch.helper";
 import "@/components/ui/TapGuardLayer"; // dosyalar ilk testin süresi işlemeden derlensin
 
 type Rect = [number, number, number, number];
 const LAYOUT: Record<string, Rect> = {
-  zemin: [0, 0, 400, 800], baslat: [0, 100, 400, 60], durdur: [0, 200, 400, 60], acil: [0, 300, 400, 60],
+  kok: [0, 0, 400, 800], alan: [0, 0, 400, 800], zemin: [0, 0, 400, 800], baslat: [0, 100, 400, 60], durdur: [0, 200, 400, 60], acil: [0, 300, 400, 60],
   pencere: [0, 0, 400, 800], perde: [0, 0, 400, 800], kart: [0, 280, 400, 400], "kart-dugme": [0, 300, 400, 60],
 };
+
+interface ShadowNode { props: { testID?: string; pointerEvents?: string }; children: ShadowNode[] }
+type Callback = (...n: number[]) => void;
+/** Kaydırılmış alanın içindekilerin ebeveyn başlangıcı; yazılmayan öğe ekranın sol üstüne göredir. */
+let origins: Record<string, [number, number]> = {};
+let rects: Record<string, Rect> = LAYOUT;
+const handles: Record<string, unknown> = {};
+const originOf = (n: ShadowNode) => origins[n.props.testID ?? ""] ?? [0, 0];
+/** `LayoutableShadowNode::findNodeAtPoint`: önce sondaki çocuk, sonra kendisi; kırpan alanın dışındaki nokta içine inmez. */
+const under = (n: ShadowNode, x: number, y: number): string | undefined => {
+  const id = n.props.testID ?? "";
+  const [l, t, w, h] = rects[id] ?? [0, 0, 0, 0];
+  const inside = id in rects && x >= l && x <= l + w && y >= t && y <= t + h;
+  if (n.props.pointerEvents === "none" || (id === "alan" && !inside)) return undefined;
+  for (const child of n.props.pointerEvents === "box-only" ? [] : [...n.children].reverse()) {
+    const hit = under(child, x, y);
+    if (hit) return hit;
+  }
+  return inside ? id : undefined;
+};
+const createNode = fabric.createNode;
+Object.assign(fabric, {
+  createNode: (...a: Parameters<typeof createNode>) => {
+    const id = (a[3] as ShadowNode["props"] | null)?.testID;
+    if (id) handles[id] = a[4];
+    return createNode(...a);
+  },
+  measure: (n: ShadowNode, cb: Callback) => {
+    const [l, t, w, h] = rects[n.props.testID ?? ""] ?? [0, 0, 0, 0];
+    const [ox, oy] = originOf(n);
+    cb(l - ox, t - oy, w, h, l, t);
+  },
+  findNodeAtPoint: (n: ShadowNode, x: number, y: number, cb: (hit: unknown) => void) => {
+    const [ox, oy] = originOf(n);
+    cb(handles[under(n, x + ox, y + oy) ?? ""] ?? null);
+  },
+});
+beforeEach(() => { origins = {}; rects = LAYOUT; });
+
 const WINDOW = Object.fromEntries(["pencere", "perde", "kart", "kart-dugme"].map((id) => [id, "pencere"]));
 
 describe.each(["android", "ios"] as const)("%s", (os) => {
-  async function screen({ scrim, modal = "transparent" }: { scrim?: string; modal?: string } = {}) {
+  async function screen({ scrim, modal = "transparent", windowFirst = false, over, layout = LAYOUT }: {
+    scrim?: string; modal?: string; windowFirst?: boolean; over?: string; layout?: Record<string, Rect>;
+  } = {}) {
+    rects = layout;
     const calls: string[] = [];
     let view!: (closing: boolean) => React.ReactElement;
-    const s = await draw(os, LAYOUT, (rn, h) => {
+    const s = await draw(os, layout, (rn, h) => {
       const { useStopPress } = require("@/hooks/useStopPress") as typeof import("@/hooks/useStopPress");
       const { TapGuardLayer } = require("@/components/ui/TapGuardLayer") as typeof import("@/components/ui/TapGuardLayer");
       const C = rn.TouchableOpacity as unknown as Control;
       const V = rn.View as unknown as React.ComponentType<{ testID?: string; style?: object; children?: React.ReactNode }>;
       const Stop = ({ id, emergency }: { id: string; emergency: boolean }) => h(C, { testID: id, ...useStopPress(() => void calls.push(id), true, undefined, emergency) });
       const button = (id: string) => h(C, { testID: id, onPress: () => void calls.push(id) });
-      view = (closing) => h(V, { testID: "kok" }, h(V, { testID: "zemin" }), button("baslat"), h(Stop, { id: "durdur", emergency: false }), h(Stop, { id: "acil", emergency: true }),
-        h("RCTModalHostView" as never, null, h(V, { testID: "pencere", style: { backgroundColor: modal } }, h(TapGuardLayer, { closing, children:
-          h(V, { testID: "perde", style: [{ flex: 1 }, scrim ? { backgroundColor: scrim } : null] }, h(V, { testID: "kart", style: { backgroundColor: "#0D2626" } }, button("kart-dugme"))) }))));
+      view = (closing) => {
+        const page = h(V, { testID: "alan" }, h(V, { testID: "zemin" }), button("baslat"), h(Stop, { id: "durdur", emergency: false }), h(Stop, { id: "acil", emergency: true }),
+          over ? h(V, { testID: over }) : null);
+        const window = h(MODAL_HOST, null, h(V, { testID: "pencere", style: { backgroundColor: modal } }, h(TapGuardLayer, { closing, children:
+          h(V, { testID: "perde", style: [{ flex: 1 }, scrim ? { backgroundColor: scrim } : null] }, h(V, { testID: "kart", style: { backgroundColor: "#0D2626" } }, button("kart-dugme"))) })));
+        // Sayfanın zemini doludur: pencerenin sınırı bulunamazsa perde «kart» sayılır.
+        return h(V, { testID: "kok", style: { backgroundColor: "#071819" } }, ...(windowFirst ? [window, page] : [page, window]));
+      };
       return view(false);
     }, true, WINDOW);
     /** Parmak `at`in ortasına, pencerenin `on` öğesine iner ve kalkar. */
@@ -56,6 +105,27 @@ describe.each(["android", "ios"] as const)("%s", (os) => {
     s.lift(1);
     s.lift(0);
     expect(s.calls).toEqual(["kart-dugme"]);
+  });
+
+  it.each([false, true])("KRİTİK (GB-14): pencere ağaçta düğmeden önce (%s) ya da sonra gelsin, ilk basış durdurur", async (windowFirst) => {
+    const s = await screen({ windowFirst });
+    s.tap("acil", "perde");
+    expect(s.calls).toEqual(["acil"]);
+  });
+
+  it("KRİTİK (GB-14): kaydırılmış sayfada nokta düğmenin yerine göre aranır", async () => {
+    origins = { acil: [0, -500], durdur: [0, -500] };
+    const s = await screen();
+    s.tap("acil", "perde");
+    expect(s.calls).toEqual(["acil"]);
+  });
+
+  it("KARŞIT (GB-14): düğme sayfada başka bir öğenin altında ya da kaydırma alanının dışındaysa basılmaz", async () => {
+    const covered = await screen({ over: "ortu", layout: { ...LAYOUT, ortu: [0, 280, 400, 100] } });
+    covered.tap("acil", "perde");
+    const clipped = await screen({ layout: { ...LAYOUT, alan: [0, 400, 400, 400] } });
+    clipped.tap("acil", "perde");
+    expect([covered.calls, clipped.calls]).toEqual([[], []]);
   });
 
   it("KARŞIT: dolu zeminli pencerede (tam ekran görüntü) arkadaki düğme görünmez, basılmaz", async () => {
