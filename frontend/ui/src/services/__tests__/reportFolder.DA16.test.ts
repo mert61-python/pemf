@@ -37,6 +37,12 @@ it("KRİTİK PC 21: klasör açılamazsa sunucunun nedeni yazar (yeri ve ne yap�
   expect((apiPost as jest.Mock).mock.calls[0][3].gerekceyiCagiranGosterir).toBe(true);
 });
 
+it("klasör açılamaz ve sunucu neden yazmazsa genel cümle çıkar, boş kutu değil", async () => {
+  (apiPost as jest.Mock).mockImplementation(async (_u, _g, geri, o) => { o.onHttpError(500, ""); return geri; });
+  await raporKlasorunuAc();
+  expect((emitToast as jest.Mock).mock.calls).toEqual([[i18n.t("seans.gecmis.raporKlasoruAcilamadi"), "error"]]);
+});
+
 it("R2-32: uzun dosya adı tarihin ortasından bölünmez, alt çizgiden bölünür; görünen harfler aynı", () => {
   const ad = "PEMF_Gecmis_2027-01-01_12-47.csv";
   const yazi = dosyaAdiYazisi(ad);

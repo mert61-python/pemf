@@ -75,6 +75,19 @@ it("KRİTİK: kimlik değişince öncekinin hayvan kartları bırakılır, liste
   } finally { mockEmail = "a@x.com"; }
 });
 
+it("türü ya da kimliği boş kart uyarı üretmez; ekran kapandıktan sonra gelen liste yok sayılır", async () => {
+  mockMode = "veterinarian";
+  const u = await open();
+  await arrive({ status: "success", data: [{ species: "Köpek" }, { id: "p-dog", species: null }, { id: "p-cat", species: "Köpek" }] });
+  expect(warned(u, /kediler için hazırlan/)).toEqual([2]);
+  const v = await open();
+  v.unmount();
+  const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  await arrive({ status: "success", data: PATIENTS });
+  expect(error).not.toHaveBeenCalled();
+  error.mockRestore();
+});
+
 it("KARŞIT: kedinin ayrıntısında uyarı yok; hayvanlar okunamazsa liste durur, yenilenince yeniden sorulur", async () => {
   mockMode = "pet_owner";
   const u = await open();

@@ -20,6 +20,8 @@ it.each([
   ["satır yok", [], 0],
   ["satırın altına iner, onun altındaki ikinci satırı da geçer (hangi sırayla ölçülürse)", [{ top: 72, height: 40 }, { top: 0, height: 60 }], 110],
   ["henüz yerleşmemiş satır sayılmaz", [{ top: 0, height: 0 }], 0],
+  ["iletinin altında, uzaktaki satır kaydırmaz", [{ top: 200, height: 40 }], 0],
+  ["iletiden önce biten satır kaydırmaz", [{ top: -60, height: 40 }], 0],
   ["ekranın yarısını geçecekse yerinde kalır", [{ top: 0, height: 380 }], 0],
 ])("üstte duran ileti: %s", (_name, rows, expected) => {
   expect(dropBelowRows({ top: 10, height: 60 }, rows, 8, 800)).toBe(expected);

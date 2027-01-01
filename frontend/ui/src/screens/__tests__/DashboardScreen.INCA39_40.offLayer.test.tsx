@@ -170,6 +170,12 @@ describe("GY-3 — okunmamış hata bildirimi katlı kalmaz", () => {
     expect(ozetStili(u).color).not.toBe(iyiRenk);
   });
 
+  it("KRİTİK: okunmamış hata varken bobin çalışıyorsa özet asıl durumu söyler, «Okunmamış uyarı var» onu örtmez", async () => {
+    mockSnap = anlik({ notifications: [HATA], coils: bobinler(1) });
+    const u = await ciz();
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe(i18n.t("ana.donanimCalisiyor"));
+  });
+
   it("KARŞIT: okunmuş hata ya da bilgi bildirimi → kat dışında bildirim YOK", async () => {
     mockSnap = anlik({ notifications: [{ ...HATA, read: true }, { ...HATA, id: 6, level: "info" }] });
     const u = await ciz();

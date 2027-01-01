@@ -73,6 +73,15 @@ it("bilgisayarda menü düğmenin sol kenarından başlar, ekranın sağına ta�
   expect(menuPlace({ x: 427, y: 343, width: 117, height: 52 }, 4.5, screen, d)).toMatchObject({ right: 1366 - 427 - 117 });
 });
 
+it("sınama adı verilmeyen düğmede de menü açılır ve seçilen iş çalışır", () => {
+  Platform.OS = "android";
+  const u = render(<MenuButton label="Kamera" menu={[{ key: "photo", label: "Fotoğraf Çek", onPress: jobs.photo }]} />);
+  fireEvent.press(u.getByText("Kamera"));
+  fireEvent.press(u.getByText("Fotoğraf Çek"));
+  act(() => { jest.advanceTimersByTime(3000); });
+  expect(jobs.photo).toHaveBeenCalledTimes(1);
+});
+
 it("`onPress` verilince menü açılmaz, düğme o işi yapar", () => {
   Platform.OS = "android";
   const u = draw(true);

@@ -8,7 +8,7 @@ const mockAlert = jest.fn();
 jest.mock("@/services/apiClient", () => ({ platformConfirm: (...a: unknown[]) => mockConfirm(...a), platformAlert: (...a: unknown[]) => mockAlert(...a) }));
 
 import { renderHook } from "@testing-library/react-native";
-import { useUntouchedValues, type FormValues, type RunMemory, type SentValues } from "@/hooks/useUntouchedValues";
+import { untouchedChanges, useUntouchedValues, type FormValues, type RunMemory, type SentValues } from "@/hooks/useUntouchedValues";
 
 const box = (freq = "100", duty = "25", phase = "0", duration = "20") => ({ freq, duty, phase, duration });
 const coil = (id: number, over: object = {}) => ({ id, running: true, frequencyHz: 50, dutyCycle: 20, phase: 0, ...over });
@@ -34,6 +34,20 @@ it("KRİTİK: yazılmayan her değer çalışandan farklıysa sorulur; aynı de�
   expect(body()).toContain("Kalan süre: 4 dk → 20 dk");
   expect(body()).not.toContain("Faz");
   expect(mockConfirm.mock.calls[0][3]).toEqual({ seansaBagli: true });
+});
+
+it("KRİTİK: çalışmaya başladığı an görülmemiş bobinde de sorulur (ekran süren seansın ortasında açıldı, kutuların eski hâli bilinmiyor)", async () => {
+  const { result } = renderHook(() => useUntouchedValues(() => ({ bulk: box(), cards: {} }), both as never, false));
+  expect(await result.current.confirm([sent(1)])).toBe(true);
+  expect(body()).toContain("Bobin 1: 50 Hz → 100 Hz");
+});
+
+it("bobinin kendi kutusuna yazılan değer «değişecek» sayılmaz; yalnız toplu kutulara bakılınca sayılır", () => {
+  const before = { bulk: box(), cards: {} };
+  const now = { bulk: box(), cards: { 1: box("150") } } as unknown as FormValues;
+  const only = (over: object) => [sent(1, { frequency: 150, duty: 20, ...over })];
+  expect(untouchedChanges(before, now, only({}), both).map((c) => c.field)).toEqual([]);
+  expect(untouchedChanges(before, now, only({}), both, true).map((c) => [c.field, c.from, c.to])).toEqual([["freq", 50, 150]]);
 });
 
 it("KRİTİK: vazgeçilirse gönderilmez; kullanıcının YAZDIĞI değer sorulmaz", async () => {

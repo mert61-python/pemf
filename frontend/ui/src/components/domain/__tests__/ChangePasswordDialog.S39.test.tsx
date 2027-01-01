@@ -66,6 +66,14 @@ it("KRİTİK (göz R2-28): yeni şifre eskisinin aynısıysa bu yazarken söylen
   expect(screen.queryByText(t("hesap.sifre.hata.ayniSifre"))).toBeNull();
 });
 
+it("KRİTİK: eskisiyle aynı şifre klavyenin 'Git' tuşuyla da gönderilemez (tuş pasif düğmeyi atlar)", async () => {
+  await open();
+  await fill("Eski1234", "Eski1234");
+  await act(async () => { screen.getByTestId("sifre-repeat").props.onSubmitEditing(); });
+  expect(mockChange).not.toHaveBeenCalled();
+  expect(screen.getByText(t("hesap.sifre.hata.ayniSifre"))).toBeTruthy();
+});
+
 it("klavyenin 'Git' tuşuyla boş gönderilirse her kutunun altında ne yazılacağı söylenir, istek gitmez; yazınca hatalar silinir", async () => {
   await open();
   const go = () => act(async () => { screen.getByTestId("sifre-repeat").props.onSubmitEditing(); });
