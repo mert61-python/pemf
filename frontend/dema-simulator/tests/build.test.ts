@@ -8,9 +8,11 @@ import en from "../src/i18n/en.json";
 import tr from "../src/i18n/tr.json";
 import dictionary from "../src/i18n/upstream.json";
 import links from "../src/links.json";
+import { createScene } from "../src/scene";
 import { applyPatches, EXPECTED, EXPECTED_IDS, PATCHES } from "../tools/patches";
 import { assemble, checkLinks, checkSums, untranslated } from "../tools/studio-plugin";
 import { scanHtml, scanScript, translateScript } from "../tools/texts";
+import { same } from "./same";
 
 const root = process.cwd();
 const files = assemble(root);
@@ -169,4 +171,20 @@ test("çevrilmeyecek diye ayrılan listede Türkçe metin yok", () => {
 test("Türkçe ekranda 'tedavi' sözcüğü yok", () => {
   const shown = Object.entries(dictionary.texts as Record<string, { en: string; tr?: string }>).map(([source, entry]) => entry.tr ?? source);
   assert.deepEqual([...shown, ...flat(tr).map(([, value]) => value)].filter((item) => /tedavi/i.test(item)), []);
+});
+
+test("KRİTİK: kayıt dosyası kedinin ölçüsünü taşır; bozuk ölçülü dosya açılmaz, ölçüsüz eski dosya açılır", () => {
+  const page = text("workspace.js"), start = page.indexOf("function validProject("), body = page.slice(start, page.indexOf("\nfunction activateProject("));
+  assert.match(page, /cat: data\.cat \} = window\.catScene\.state\(\)/);
+  const always = () => true;
+  const valid = new Function("CAT_MODEL", "catDriveValid", "validCoils", "validLower", "validComparison", "CAT_PLACEMENTS", "CAT_VIEWS", "el", "studioScene", `${body}\nreturn validProject;`)(
+    "cat-sphinx", always, always, always, always, { coils: "" }, { "3d": "" }, () => ({ options: [{ value: "" }] }), createScene()) as (data: object) => boolean;
+  const old = { version: 3, model: "cat-sphinx", name: "Pamuk", placement: "coils", view: "3d", region: "" };
+  assert.deepEqual([valid(old), valid({ ...old, cat: { length: 28, weight: 3.4 } }), valid({ ...old, cat: { length: "28" } }), valid({ ...old, compare: { cat: { girth: 3 } } })], [true, true, false, false]);
+});
+
+test("sahne: her kedinin alanı ve gövdesi kendi anahtarıyla saklanır; sunucunun okuyacağı ağ pakettedir", () => {
+  const scene = text("cat-scene.mjs");
+  for (const line of ["scenes[slot].torus === torus && scenes[slot].own === own) return", "(own && `|${own}`)", "scenarioFields({ placement, cat: scenario.cat })", "studioScene.cat = next.cat"]) assert.ok(scene.includes(line), line);
+  same(files.get("unit-fields/cat-mesh.npz"), readFileSync(path.join(root, "unit-fields/cat-mesh.npz")), "cat-mesh.npz");
 });

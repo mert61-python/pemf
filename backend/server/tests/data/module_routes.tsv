@@ -159,6 +159,7 @@ path	methods	module	part	permission	reason
 /api/simulation/elmer	GET	-	-	-	durum
 /api/simulation/elmer/download	DELETE	-	-	-	durdurma (indirmeden vazgeç)
 /api/simulation/elmer/download	POST	-	-	-	hesap motorunu indirir; hesap başlatmaz
+/api/simulation/own-cat-runs	POST	simulasyon	-	simulation.run	yeni hesap başlatır
 /api/support/bundle	POST	-	-	-	güncelleme uyarısı / destek
 /api/system/info	GET	-	-	-	durum / bağlantı
 /api/system/recovery-ack	POST	-	-	-	kayıt / kurtarma

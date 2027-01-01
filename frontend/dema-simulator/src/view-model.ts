@@ -1,19 +1,21 @@
 /** Hangi sayfadayız: hocanın sayfası (`setPage`), çalışma alanı, bizim bölümümüz ve canlı seans → tek ad. */
-export type View = 'home' | 'live' | 'cabin' | 'measure' | 'map' | 'slices' | 'coil' | 'play';
+export type View = 'home' | 'live' | 'cabin' | 'measure' | 'single' | 'map' | 'slices' | 'coil' | 'play';
 /** Kedi sayfasının üç bölümü: aynı anda biri görünür. */
-export type Section = 'cabin' | 'measure' | 'slices';
+export type Section = 'cabin' | 'single' | 'slices';
 
-export function currentView({ page, coil, section, live }: { page: string; coil: boolean; section: Section; live: boolean }): View {
+/** `measuring`: kabin sayfası «Kedimin ölçüsü» olarak açıldı (aynı sahne, seçili kedi ölçülü). */
+export function currentView({ page, coil, section, live, measuring }: { page: string; coil: boolean; section: Section; live: boolean; measuring: boolean }): View {
   if (page === 'home' || page === 'play') return page;
   if (coil) return 'coil';
   if (page === 'results') return 'map';
-  return section === 'cabin' && live ? 'live' : section;
+  if (section !== 'cabin') return section;
+  return live ? 'live' : measuring ? 'measure' : 'cabin';
 }
 
 /** Üstteki sekmelerde hangi ad seçili görünür. */
-export const tabOf = (view: View): View => (view === 'map' ? 'measure' : view === 'coil' ? 'home' : view);
-/** Geri tuşu: harita ölçü sayfasına, gerisi başlangıca döner. */
-export const backFrom = (view: View): View => (view === 'map' ? 'measure' : 'home');
+export const tabOf = (view: View): View => (view === 'map' || view === 'single' || view === 'coil' ? 'home' : view);
+/** Geri tuşu: harita tek bobinli hesaba, gerisi başlangıca döner. */
+export const backFrom = (view: View): View => (view === 'map' ? 'single' : 'home');
 
 /**
  * Süren seansta sayfa canlı görünümle açılır; yalnız sayfa yeni açılmışken ve kullanıcı daha bir şeye dokunmamışken. Sonradan başlayan

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) — ana sunucunun YARDIMCI ALT SÜREÇLERİ (canlı alan hesabı; geliştirici modül sürücüleri): aynı çalıştırılabilirin
+"""GA (istem 53) — ana sunucunun YARDIMCI ALT SÜREÇLERİ (canlı alan hesabı; geliştirici modül sürücüleri; ölçülü kedinin elektrik alanı): aynı çalıştırılabilirin
 `--alt-surec <ad>` alt komutu, konsol penceresi AÇMADAN (`pemf_backend.common.hidden_process`), DÜŞÜK öncelikle, JSON satırlarıyla (stdin istek → stdout
 yanıt; port / ağ YOK).
 
@@ -68,6 +68,10 @@ def calistir(argv: list[str]) -> int:
         from pemf_backend.modules.module_driver import main as _modul_main
 
         return _modul_main(kalan)
+    if ad == "kedi-alani":
+        from pemf_backend.simulation.own_cat import main as _kedi_main
+
+        return _kedi_main(kalan)
     return 2
 
 

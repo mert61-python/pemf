@@ -11,6 +11,7 @@ import { Play, RefreshCw } from "lucide-react-native";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { CoilColumnsHeader, CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { colors } from "@/theme/tokens";
+import { anyCoil } from "./coilLabel";
 
 const coil = {
   coilId: 3, connected: true, running: false, objectTemp: 0, frequencyHz: 0, dutyCycle: 0, magneticMt: 0, currentA: 0,
@@ -26,26 +27,26 @@ describe("telefonda satır", () => {
   it("kapalı başlar, değerleri tek yazıda söyler; dokununca kutular açılır, yeniden dokununca kapanır", () => {
     const u = draw({ layout: "compact" });
     expect(u.getByText("100 Hz · 20 dk")).toBeTruthy();
-    expect(u.queryByLabelText("Frekans (Hz)")).toBeNull();
+    expect(u.queryByLabelText(anyCoil("Frekans (Hz)"))).toBeNull();
     const toggle = u.getByLabelText("Bobin 3, 100 Hz · 20 dk");
     expect(height(toggle)).toBeGreaterThanOrEqual(44);
     fireEvent.press(toggle);
-    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("100");
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.value).toBe("100");
     expect(toggle.props.accessibilityState.expanded).toBe(true);
     fireEvent.press(toggle);
-    expect(u.queryByLabelText("Frekans (Hz)")).toBeNull();
+    expect(u.queryByLabelText(anyCoil("Frekans (Hz)"))).toBeNull();
   });
 
   it("KRİTİK: kapalı satırdan başlatılan bobin yazdığı değerlerle sürülür; olmaz değer kutuyu açar ve nedeni yazar", async () => {
     const u = draw({ layout: "compact" });
-    await act(async () => { fireEvent.press(u.getByLabelText("Bobini başlat")); });
+    await act(async () => { fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat"))); });
     expect(mockPost).toHaveBeenLastCalledWith("/coil/3/control", { freq: 100, duty: 25, phase: 0, duration: 1200, start: true }, null);
     u.unmount();
     mockPost.mockClear();
     const y = draw({ layout: "compact", defaultDuration: 0.5 });
-    await act(async () => { fireEvent.press(y.getByLabelText("Bobini başlat")); });
+    await act(async () => { fireEvent.press(y.getByLabelText(anyCoil("Bobini başlat"))); });
     expect(mockPost).not.toHaveBeenCalled();
-    expect(y.getByLabelText("Süre (dk)")).toBeTruthy();
+    expect(y.getByLabelText(anyCoil("Süre (dk)"))).toBeTruthy();
     expect(y.getByText("Süre en az 1 dakika olmalı ve tam sayı yazılmalı. Bobin başlamadı.")).toBeTruthy();
   });
 
@@ -102,12 +103,12 @@ describe("bilgisayarda satır", () => {
 
   it("kutuların adı sütun başlığında yazar, sesli okumada kutuda kalır; duty ve faz yalnız Gelişmiş açıkken", () => {
     const u = draw({ layout: "columns", showAdvanced: false });
-    expect(u.getByLabelText("Frekans (Hz)")).toBeTruthy();
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)"))).toBeTruthy();
     expect(u.queryByText("Frekans (Hz)")).toBeNull();
-    expect(u.queryByLabelText("Duty (%)")).toBeNull();
+    expect(u.queryByLabelText(anyCoil("Duty (%)"))).toBeNull();
     u.rerender(<CoilParameterPanel {...coil} layout="columns" showAdvanced />);
-    expect(u.getByLabelText("Duty (%)")).toBeTruthy();
-    expect(u.getByLabelText("Faz (°)")).toBeTruthy();
+    expect(u.getByLabelText(anyCoil("Duty (%)"))).toBeTruthy();
+    expect(u.getByLabelText(anyCoil("Faz (°)"))).toBeTruthy();
   });
 
   it("KRİTİK: duty / faz kutusu kapalıyken üst satırdan FARKLI değer satırda yazar; aynıysa yazmaz", () => {
@@ -129,8 +130,8 @@ describe("bilgisayarda satır", () => {
 
   it("olmaz süre: kutu kırmızı, neden satırın altında bir kez", () => {
     const u = draw({ layout: "columns" });
-    fireEvent.changeText(u.getByLabelText("Süre (dk)"), "0,5");
-    expect(u.getByLabelText("Süre (dk)").props["aria-invalid"]).toBe(true);
+    fireEvent.changeText(u.getByLabelText(anyCoil("Süre (dk)")), "0,5");
+    expect(u.getByLabelText(anyCoil("Süre (dk)")).props["aria-invalid"]).toBe(true);
     expect(u.getAllByText("Süre en az 1 dakika olmalı ve tam sayı yazılmalı.")).toHaveLength(1);
   });
 
@@ -150,26 +151,26 @@ describe("bilgisayarda satır", () => {
 describe("seans sürerken", () => {
   it.each(["columns", "stacked", "compact"] as const)("KRİTİK Toplu Başlat seansı (%s): kutu ve Uygula yok, kartın değerleri okunur, Durdur çalışır", async (layout) => {
     const u = draw({ ...RUNNING, layout, disabled: true });
-    expect(u.queryByLabelText("Frekans (Hz)")).toBeNull();
-    expect(u.queryByLabelText("Bobinin parametrelerini güncelle")).toBeNull();
+    expect(u.queryByLabelText(anyCoil("Frekans (Hz)"))).toBeNull();
+    expect(u.queryByLabelText(anyCoil("Bobinin parametrelerini güncelle"))).toBeNull();
     expect(u.queryByTestId("coil-row-toggle-3")).toBeNull();
     for (const x of ["100", "25", "24,9", "90"]) expect(u.getByText(x)).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByLabelText("Bobini durdur")); });
+    await act(async () => { fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur"))); });
     expect(mockPost.mock.calls[0][1]).toMatchObject({ start: false });
   });
 
   it("Bobin Ayarlarıyla Başlat seansı: kutular açık, kartın değerleri altta; kilitli Uygula nedenini sesli okumada söyler", () => {
     const u = draw({ ...RUNNING, layout: "columns", disabled: true, girisAcik: true, kilitNedeni: "NEDEN" });
-    expect(u.getByLabelText("Frekans (Hz)").props.editable).toBe(true);
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.editable).toBe(true);
     expect(u.getByText("24,9")).toBeTruthy();
-    const apply = u.getByLabelText("Bobinin parametrelerini güncelle");
+    const apply = u.getByLabelText(anyCoil("Bobinin parametrelerini güncelle"));
     expect(apply.props.accessibilityState.disabled).toBe(true);
     expect(apply.props.accessibilityHint).toBe("NEDEN");
   });
 
   it("bağlantı koparsa kutular kilitli görünür (toplu seansta da); nedeni yalnız istenen satır yazar", () => {
     const u = draw({ layout: "columns", disabled: true, connected: false, cihazBaglantisiYok: true });
-    expect(u.getByLabelText("Frekans (Hz)").props.editable).toBe(false);
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.editable).toBe(false);
     expect(u.getByText("Bağlı değil")).toBeTruthy();
     expect(u.getByText(/^Cihaza bağlantı yok/)).toBeTruthy();
     u.rerender(<CoilParameterPanel {...coil} layout="columns" connected={false} cihazBaglantisiYok connectionNote={false} />);
@@ -202,10 +203,10 @@ it("bilgisayarda çalışan bobinin düğmesi güncelleme simgesi, duranınki ba
 });
 
 it("KRİTİK (2.4.5 #9): cihaz kilitliyken satırın Başlat'ı kapalı ve nedeni okunur; Durdur açık", () => {
-  const start = (u: ReturnType<typeof draw>) => u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi")).props;
+  const start = (u: ReturnType<typeof draw>) => u.getByLabelText(anyCoil(i18n.t("kontrol.panel.baslatEtiketi"))).props;
   const locked = draw({ latchReason: "KİLİT" });
   expect([start(locked).accessibilityState.disabled, start(locked).accessibilityHint]).toEqual([true, "KİLİT"]);
-  expect(locked.getByLabelText(i18n.t("kontrol.panel.durdurEtiketi")).props.accessibilityState?.disabled).toBeFalsy();
+  expect(locked.getByLabelText(anyCoil(i18n.t("kontrol.panel.durdurEtiketi"))).props.accessibilityState?.disabled).toBeFalsy();
   locked.unmount();
   expect(start(draw({})).accessibilityState.disabled).toBe(false);
 });
@@ -218,19 +219,19 @@ describe("2.4.5 #5 — ondalık ayracı satırda da dilinki (üstteki kutu 7,83 
       fireEvent.press(u.getByTestId(`coil-row-toggle-${coil.coilId}`));
     }
     expect(u.getByText(i18n.t("kontrol.panel.ozetGelismis", { duty: "33,5", faz: "0" }))).toBeTruthy();
-    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.value).toBe("7,83");
   });
   it("KRİTİK: virgülle yazılan değer karta doğru gider; okunamayan değer yazıldığı gibi söylenir", async () => {
     const onDegerler = jest.fn();
     const u = draw({ layout: "columns", onDegerler });
-    fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7,83");
-    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
+    fireEvent.changeText(u.getByLabelText(anyCoil("Frekans (Hz)")), "7,83");
+    expect(u.getByLabelText(anyCoil("Frekans (Hz)")).props.value).toBe("7,83");
     expect(onDegerler).toHaveBeenLastCalledWith(coil.coilId, expect.objectContaining({ freq: "7.83" })); // üst ekrana noktalı bildirilir
-    await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi"))); });
+    await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(i18n.t("kontrol.panel.baslatEtiketi")))); });
     expect(mockPost.mock.calls[0][1]).toMatchObject({ freq: 7.83, start: true });
     await act(async () => { await new Promise((done) => setTimeout(done, 420)); }); // Button aynı düğmenin ikinci basışını 400 ms yutar
-    fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7,8,3");
-    await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi"))); });
+    fireEvent.changeText(u.getByLabelText(anyCoil("Frekans (Hz)")), "7,8,3");
+    await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(i18n.t("kontrol.panel.baslatEtiketi")))); });
     expect(u.getByText(new RegExp('"7,8,3"'))).toBeTruthy();
   });
 });

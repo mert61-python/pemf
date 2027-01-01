@@ -244,6 +244,7 @@ GOLDEN_ROUTES = {
     ("/api/simulation/elmer", "DELETE"),
     ("/api/simulation/elmer/download", "POST"),
     ("/api/simulation/elmer/download", "DELETE"),
+    ("/api/simulation/own-cat-runs", "POST"),
     ("/api/update/apply", "POST"),
     ("/api/update/rollback", "POST"),
     ("/api/update/status", "GET"),
@@ -349,4 +350,5 @@ def test_route_contract_unchanged():
     # → 171 (+8 simülasyon hesabı: simulation/cat-runs POST, /{run_id} GET+DELETE, /result GET · simulation/elmer GET+DELETE, /download POST+DELETE), 2026-12-30 (2.4.5 #E1 · Y812)
     # → 172 (+1 #25 sonuç tablosu: history/csv_kaydet POST), 2026-12-30 (2.4.5 C şeridi)
     # → 175 (+3 erişim: access/me GET · access/refresh, access/file POST), 2026-12-31 (2.4.5 · Y839)
-    assert len(current) == len(beklenen) == 175 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 176 (+1 ölçüsü yazılan kedinin elektrik alanı: simulation/own-cat-runs POST), 2027-01-01 (2.4.5 · Y848)
+    assert len(current) == len(beklenen) == 176 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

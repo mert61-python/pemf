@@ -6,10 +6,12 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 2.4.5 — [TARİH] · app 2.4.5 · mobile 2.4.5
+## launcher 2.4.5 — 2027-01-01 · app 2.4.5 · mobile 2.4.5
 
 > **İndirme:** 2.4.4'ten geçen bilgisayarda yaklaşık 0,4 GB iner (uygulama ~0,1 GB, başlatıcı ~0,3 GB). Kitaplıklar ve yapay zekâ paketleri değişmedi, yeniden inmez. 2.4.3 ya da daha eski bir sürümden
-> geçiyorsanız bir kez büyük iner (~1,8 GB; Veteriner Hekim bölümü kuruluysa ~2,2 GB). Hasta ve seans kayıtlarınız yerinde kalır. Kontrol kartının yazılım sürümü değişmedi (v2.6).
+> geçiyorsanız bir kez büyük iner (~1,8 GB; Veteriner Hekim bölümü kuruluysa ~2,2 GB). Hasta ve seans kayıtlarınız yerinde kalır.
+> Kontrol kartının yazılımı v2.7 oldu ve programla birlikte gelir: kart takılıyken, program boştayken kendiliğinden yenilenir (yaklaşık yarım dakika, internet gerekmez).
+> Bu sırada USB kablosunu çıkarmayın.
 >
 > **2.4.2 ya da daha eski bir sürümden geçiyorsanız:** daha önce düzenlediğiniz hasta kartlarını kontrol edin, silinmiş bilgi olabilir (ayrıntı 2.4.3 bölümünde);
 > cihaz Wi-Fi'sinin parolası da bir kez değişir.
@@ -18,15 +20,20 @@
 
 **Simülasyon sekmesi (PEMF / DEMA Studio)**
 
-- Sekme baştan yapıldı: üç boyutlu kabin ve kedi, hazır örnekler, senaryo karşılaştırma, fotoğrafla ölçü. Bilgisayarda ve telefonda, Türkçe ve İngilizce.
+- Sekme baştan yapıldı: üç boyutlu kabin ve kedi, hazır örnekler, iki ayarı karşılaştırma, kedinin ölçüsüyle hesap. Bilgisayarda ve telefonda, Türkçe ve İngilizce.
+- Fizik bilmeden kullanılır: seans sürerken doğrudan canlı görünümle açılır; bir bobini kapatınca neyin ne kadar değiştiği cümleyle yazar, geri alınır; iki yatış yeri tek dokunuşla
+  karşılaştırılır.
+- Kendi kedinizin omuz–sağrı uzunluğunu ve kilosunu yazın: kabindeki yedi bobinin manyetik ve elektrik alanı o ölçüdeki kedide görünür. Doğrulanan aralık (18–38 cm) dışındaki ya da
+  kabine sığmayan kedide sayı gösterilmez, nedeni yazar. Ek program gerekmez.
 - Canlı seansta hangi bobinin çalıştığını ve kediye düşen alanı gösterir. Veri 3 saniye gelmezse sayfa görüntünün canlı olmadığını söyler.
 - Bobin numaraları cihazdakiyle aynı. Manyetik alanın yanında elektrik alan da seçilebilir.
 - Kedinin yüzeyi telefonda da kendi renginde çizilir; bembeyaz görünüyordu.
 - Telefonda yazı alanına girip çıkınca sayfanın üstüne (menü, 3B kedi) yeniden çıkılır; seçilen bölüm ve yazılan alan ekrana gelir.
-- Telefonun geri tuşu önce Studio'nun ana sayfasına döner; açık proje kaybolmaz.
+- Telefonun geri tuşu önce sekmenin Başlangıç sayfasına döner; açık çalışma kaybolmaz.
 - Telefonda oyun başlayınca kedi ekrana gelir.
 - Dokunmatik ekranda dosya bırakma kutusu görünmez; dosya "Dosya aç…" düğmesiyle açılır.
-- Kendi kedinizin kesitini hesaplamak için isteğe bağlı Elmer programı (15 MB) sekmeden indirilir ve kaldırılır. Öteki her şey onsuz çalışır.
+- Omurga kesitinde yönler hayvana göre yazılır: A karın, P sırt tarafı.
+- Araştırma için tek bobinin alan haritası, isteğe bağlı Elmer programıyla (15 MB) hesaplanır; sekmeden indirilir ve kaldırılır. Öteki her şey onsuz çalışır.
 - Gösterilenler hesaplanmış değerlerdir, cihaz ölçümü değildir; seans ayarı önermez. Sayfadan cihaza komut gitmez.
 
 **Hesap**
@@ -46,15 +53,21 @@
 - İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
 - Şifre değişince ya da çıkış yapılınca, program o sırada kapansa bile, eski şifre o bilgisayarı internetsiz açmaz.
 - "Beni hatırla" açıkken çıkış yapınca, program hemen ardından kapansa bile çıkan kişinin hesabı yeniden açılmaz.
-- Güncellemelerden kalan ve artık kullanılmayan 38 yapay zekâ dosyası silinir (en çok ~0,8 GB yer açılır). Kendi eklediğiniz dosyalara dokunulmaz.
+- Kurulum ve güncelleme bitince başlatıcı açıldığını pencere açılır açılmaz yazar; pencere açık olduğu hâlde 30 saniye bekletiyordu.
+- Kart yazılımı yazılırken pencere kapatılırsa neden beklendiği yazar; yazı hiç çıkmıyordu.
+- Güncellemelerden kalan ve artık kullanılmayan 38 yapay zekâ dosyası silinir (en çok ~0,8 GB yer açılır); eski kedi organ modelleri güncelleme biter bitmez gider. Kendi eklediğiniz
+  dosyalara dokunulmaz.
 
 **Kontrol kartı**
 
-- Kart internet yokken de ve program açıkken takıldığında da denetlenir; yazılımı eskiyse program kendi içindeki dosyayla günceller. Seans sürerken, bobin çalışırken ya da ACİL DURDUR
-  kilitliyken karta yazılmaz.
+- Kart yazılımının yeni sürümü (v2.7) programın içinde gelir. Kartınız v2.5 ya da v2.6 ise seans yokken kendiliğinden yenilenir; yenilenemezse eski yazılımıyla çalışmaya devam eder,
+  seanslarınız aksamaz.
+- Kart internet yokken de ve program açıkken takıldığında da denetlenir. Seans sürerken, bobin çalışırken ya da ACİL DURDUR kilitliyken karta yazılmaz ve kart sorgulanmaz.
+- Kart yazılımı yazılırken kablo çıkar ya da elektrik giderse kartı yeniden takmanız yeter; program yarım kalan yazmayı kendiliğinden tamamlar. O zamana dek bobinler kapalı kalır,
+  ekran nedenini söyler.
 - Karta yazılırken program kapanıp yeniden açılırsa yazma yarıda kesilmez; ekran güncellendiğini yazar, bitene dek seans başlamaz. Yazma 10 dakikada bitmezse
   ekran bilgisayarın yeniden başlatılmasını ister.
-- Sanal kartla denendi, gerçek kartta henüz denenmedi.
+- Bu yenileme sanal kartla denendi (gerçek kart yazılımı bilgisayarda koşturuldu), gerçek kartta henüz denenmedi.
 
 **Seans ve durdurma**
 
@@ -69,6 +82,14 @@
 - Bilgisayar karta komut gönderirken uyur ya da donarsa, uyanınca bobinler hemen durdurulur ve seans kesilir; eski ayarla çalışmayı sürdürmez.
 - AI Pro seansında bilgisayar ya da USB birkaç saniye takılırsa Geçmiş'e bobinlerin gerçekten çalıştığı süre yazılır; önceden birkaç saniye fazla yazabiliyordu.
 - Seansın süresi bilgisayar uyurken dolarsa kayıt "Tamamlandı" değil, uyku nedeniyle kesildiğini ve bobinlerin gerçekten çalıştığı süreyi yazar.
+- Hasta seçiliyken tek bir bobini kendi düğmesiyle çalıştırmak da Geçmiş'e yazılır; üst üste çalışan bobinler tek kayıttır. Hasta seçili değilse bobin yine çalışır, kartında sürüşün kayda
+  yazılmadığı söylenir.
+- Tek bobin çalışırken bilgisayar uyursa Geçmiş'teki süre uykuyu saymaz. Bilgisayar donarsa ya da kablo çıkarsa kayıtta bobinin kartça kesildiği an yazar.
+- Kart takılı değilken Başlat düğmeleri sönüktür; nedeni üstünde yazar.
+- Kart takılı değilken ACİL DURDUR'a yeniden basmak Ana Ekran'a aynı uyarıdan bir satır daha eklemez; uyarı tek satırda kalır.
+- ACİL DURDUR kilidi diske yazılamazsa uyarıda dosya yolu yazmaz; disk yalnız geç yanıt veriyorsa yazımın sürdüğü söylenir.
+- Bütün bobinlerin kipi birlikte değişince sonuç düğmenin üstünde yazar; kısa ekranda görünmüyordu.
+- Ekran okuyucu, bobin satırlarındaki alanları ve düğmeleri bobin numarasıyla okur.
 
 **Yapay zekâ**
 
@@ -80,6 +101,12 @@
 - Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
 - Vazgeçilen analiz, bilgisayar o an yavaşlasa da "Analiz hazır" haberi göndermez ve jeton düşürmez.
 - Yara kapanma analizi Intel işlemcili bilgisayarlarda kat kat yavaş sürebiliyordu; düzeltildi, sonuçlar aynı.
+- Kabin kamerası donarsa (görüntü 2 saniye hiç değişmezse) AI Pro bobinleri durdurur ve nedenini yazar; kamera düzelince siz sürdürünce devam eder. Önceden son görülen yere uygulamayı
+  sürdürüyordu.
+- Kabin işareti kamerada görünürken kabin kalibrasyonunun yapılmadığı söylenmez. Petride AI Pro, eski kurulumlardan kalan ayar yüzünden kapalı kalmaz.
+- Yara kapanma, böbrek patoloji, petri ve kedi organ analizleri 15 dakika kullanılmayınca belleği geri verir; sonraki analiz birkaç saniye geç başlar. Bobin çalışırken yapılmaz.
+- Fotoğraf ya da ses dosyası gelmeyince veya bozuk gelince ne yapılacağı yazar. Kamera açılamayınca nedeni yazar: izin kapalı, başka program kullanıyor ya da kamera bulunamadı.
+- Büyütülmüş görselde fare tekerleğinden sonra artı düğmesi görüntüyü küçültmez, büyütür. Kabin servisinde basılan düğmenin sonucu görünür yerde yazar.
 
 **Hastalar, geçmiş ve raporlar**
 
@@ -87,6 +114,10 @@
 - Yeni kaydedilen hasta kendiliğinden seçilir. Çok kayıt seçilince "Seçilenleri Sil" hep görünür yerdedir.
 - Petri tablosu Raporlar klasörüne kaydedilir; "Klasörü aç" düğmesi klasörü gösterir. Kısa seansın süresi raporda 0 görünmez.
 - Raporlar'daki ortalama seans süresi kesirli dakikaları da sayar; 1 dakika 50 saniyelik seanslar 1 dakika görünüyordu.
+- Uzun hasta ve sahip adı PDF'te sayfa kenarında kesilmez, alt satıra iner. İngilizce raporda ve ekranda hastanın seansa tepkisi İngilizce yazar.
+- Yarım kalan hasta formu, başka bölüme geçip dönünce yerinde durur.
+- Silinmiş bir seansa yazılan not kaydedilmiş görünmez. Seansı olmayan hastanın raporu istenince hata yerine bunun nedeni yazar. Raporlar'da süren seans sürdüğü yazarak görünür.
+- Kayıtların klasörüne yazılamıyorsa ekran bunu ve ne yapılacağını hemen söyler; önceden uzun süre bekliyordu.
 
 **Telefon**
 
@@ -102,14 +133,17 @@
 - Android telefonda ACİL DURDUR ve durdurma düğmeleri, sayfa kayarken de, ekranda başka bir parmağınız ya da avucunuz dururken de ilk basışta çalışır (sanal kartla denendi).
   iPhone'da denenmedi: ilk dokunuş durdurmazsa bir kez daha basın.
 - Android uygulamayı arka planda yeniden kurunca (örneğin güncellemeden sonra) onay soruları telefonun kendi penceresiyle açılıyor, ACİL DURDUR arkada kalıyordu; artık kalmaz.
-- Telefonun yazı boyutu uygulama açıkken değişince yazılar kesilmez; yarım form, seçili hasta ve süren seans yerinde kalır (Android telefonda denendi).
+- Telefonun yazı boyutu uygulama açıkken değişince hemen uygulanır, yazılar kesilmez; yarım form, seçili hasta ve süren seans yerinde kalır (Android telefonda denendi).
+- Yazısı büyütülmüş telefonda alt çubuğun, hastaların ve bölümlerin adları sözcüğün ortasından bölünmez; düğmeler üst üste binmez, alt alta geçer.
+- Ekranda başka parmağınız dururken ACİL DURDUR, bir soru penceresi açıkken de ilk basışta çalışır (Android). Yavaş telefonda bir dokunuş durdurma komutunu iki kez göndermez.
 - Uygulamanın altyapısı yenilendi (Expo 58, React Native 0.88); ekranlar ve ayarlar aynı.
 
-**Teknik:** Android sürüm kodu 50. Kart yazılımı v2.6 dosyası uygulama paketinin içinde de gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.10 (kullanım dışı; yalnız sürüm dosyası).
+**Teknik:** Android sürüm kodu 50. Kart yazılımı v2.7 ve geri dönüş için v2.6 dosyası uygulama paketinin içinde gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.10 (kullanım dışı; yalnız sürüm dosyası).
 
-## app 2.4.5 — [TARİH] (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.5 bölümünde)
+## app 2.4.5 — 2027-01-01 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.5 bölümünde)
 
-Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `32954c970c17` · içerik kimliği `62bd991715c7`.
+Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (Veteriner client-app-v2.4.4, Araştırma client-app-v2.4.2; URL korunur — güncellemede yeniden inmez). Bağımlılık katmanı DEĞİŞMEDİ (`22a05053509a`, URL korunur).
 
 ## launcher 2.4.4 — 2026-12-30 · app 2.4.4 · mobile 2.4.4
 

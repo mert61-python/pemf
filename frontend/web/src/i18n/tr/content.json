@@ -34,7 +34,7 @@
     "androidRol": "Kliniğinizdeki cihaza bağlanır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensörleri izleyebilir ve hasta kayıtlarına bakabilirsiniz. Cihazın bağlı olduğu klinik bilgisayarı açık olmalıdır.",
     "androidSurumNotu": "Telefon uygulamasının sürüm numarası bilgisayar uygulamasından ayrıdır; ikisi bağımsız güncellenir.",
     "kanal": "Sürüm 2026.1",
-    "surumTarihi": "30 Ara 2026"
+    "surumTarihi": "1 Oca 2027"
   },
   "karsilastir": {
     "aiPro": "AI Pro otomatik seans",
@@ -226,9 +226,9 @@
     "testNotu": "Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   "surum": {
-    "n1": "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
+    "n1": "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Kendi kedinizin ölçüsünü yazınca yedi bobinin alanı o ölçüdeki kedide görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
     "n2": "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. Daha önce giriş yaptığınız bilgisayarda internet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
-    "n3": "Seans kartında hastanın adı ve hedef bölge yazar; petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
+    "n3": "Kontrol kartının yazılımı (v2.7) programla birlikte gelir ve program boştayken kendiliğinden yenilenir; o sırada USB kablosunu çıkarmayın. Petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
     "n4": "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin; cihazın Wi-Fi şifresi de bir kez değişir."
   },
   "uyari": {

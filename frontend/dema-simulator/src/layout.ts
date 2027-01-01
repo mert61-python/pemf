@@ -12,7 +12,7 @@ const fold = (id: string, label: string, ...children: Child[]): HTMLDetailsEleme
 const find = (selector: string): HTMLElement => document.querySelector(selector) as HTMLElement;
 const within = (page: string, selector: string): HTMLElement => el(page).querySelector(selector) as HTMLElement;
 
-/** Kabin: solda sahne ve bobin düğmeleri, sağda sonuç, karşılaştırma ve kapalı ileri ayarlar. */
+/** Kabin: solda hangi kedi, yatış yeri, sahne ve bobin düğmeleri, sağda sonuç, karşılaştırma ve kapalı ileri ayarlar. */
 function cabin(): HTMLElement {
   const title = build('span', { id: 'cabin-title', textContent: t('cabin.title') }), page = head(title, t('cabin.lead'), el('live-toggle'));
   (page.querySelector('.lead') as HTMLElement).id = 'cabin-lead';
@@ -28,10 +28,11 @@ function cabin(): HTMLElement {
   refused.setAttribute('role', 'alert');
   const stage = build('section', { className: 'panel cabin-stage' },
     el('live-status'),
+    build('div', { id: 'cabin-cat', className: 'cabin-row' }),
     build('div', { id: 'cabin-place', className: 'cabin-row' }),
     within('cat-page', '.plot'),
     build('div', { id: 'cabin-coils', className: 'cabin-row' }),
-    answer, build('p', { id: 'cabin-before' }), build('p', { id: 'cabin-meaning', className: 'muted', textContent: t('cabin.meaning') }),
+    answer, build('p', { id: 'cabin-before' }), build('div', { id: 'cabin-lines' }), build('p', { id: 'cabin-meaning', className: 'muted', textContent: t('cabin.meaning') }),
     build('div', { id: 'cabin-views', className: 'cabin-row' }, frame, el('cat-caption')));
   stage.setAttribute('aria-labelledby', 'cabin-title');
   const side = build('section', { className: 'panel cabin-side' },
@@ -46,8 +47,8 @@ function cabin(): HTMLElement {
   return view;
 }
 
-/** Kedimin ölçüsü: ölçü → hesapla → harita. */
-function measure(): HTMLElement {
+/** Hocanın tek bobinli Elmer hesabı: ölçü → hesapla → harita. */
+function single(): HTMLElement {
   const form = el('cat-field-form'), length = find('label[for="cat-length"]'), unit = el('cat-length').parentElement as HTMLElement;
   const [photos] = form.parentElement!.children, hint = form.querySelector('p') as HTMLElement, legal = find('#cat-drive-settings + p');
   const coil = [find('label[for="cat-coil"]'), el('cat-coil')], step = (title: string, ...children: Child[]) => build('section', { className: 'panel step' }, build('h2', { textContent: title }), ...children);
@@ -55,10 +56,10 @@ function measure(): HTMLElement {
   const open = el('nav-results');
   open.className = 'quiet';
   form.replaceChildren(
-    step(t('measure.size'), build('p', { className: 'muted', textContent: t('measure.sizeHelp') }), length, unit, el('photo-fit'), fold('measure-photo', t('measure.photo'), hint, photos)),
-    step(t('measure.run'), ...run, legal, fold('measure-expert', t('measure.expert'), ...coil, el('cat-drive-settings'))),
-    step(t('measure.map'), map, open));
-  return build('div', { id: 'measure-view', hidden: true }, head(t('measure.title'), t('measure.lead')), form);
+    step(t('single.size'), build('p', { className: 'muted', textContent: t('single.sizeHelp') }), length, unit, el('photo-fit'), fold('single-photo', t('single.photo'), hint, photos)),
+    step(t('single.run'), ...run, legal, fold('single-expert', t('single.expert'), ...coil, el('cat-drive-settings'))),
+    step(t('single.map'), map, open));
+  return build('div', { id: 'single-view', hidden: true }, head(t('single.title'), t('single.lead')), form);
 }
 
 function slices(): HTMLElement {
@@ -67,12 +68,12 @@ function slices(): HTMLElement {
 }
 
 export function installLayout(): void {
-  const views = [cabin(), measure(), slices()], toggle = el('cat-voxel-toggle'), notice = el('cat-notice');
+  const views = [cabin(), single(), slices()], toggle = el('cat-voxel-toggle'), notice = el('cat-notice');
   toggle.hidden = true;
   el('cat-page').replaceChildren(notice, ...views, toggle);
-  el('cat-results-title').textContent = t('measure.mapTitle');
+  el('cat-results-title').textContent = t('single.mapTitle');
   el('work-page').prepend(el('notice'));
-  for (const [page, lead] of [['cat-results-page', t('measure.mapLead')], ['work-page', t('coil.lead')], ['play-page', t('play.lead')]]) {
+  for (const [page, lead] of [['cat-results-page', t('single.mapLead')], ['work-page', t('coil.lead')], ['play-page', t('play.lead')]]) {
     within(page, '.project-heading').after(build('p', { className: 'lead', textContent: lead }));
   }
   const bar = find('.topbar'), files = find('.file-anchor');

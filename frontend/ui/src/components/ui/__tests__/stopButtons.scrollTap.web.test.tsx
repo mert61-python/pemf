@@ -75,7 +75,7 @@ it("seans kartının «Durdur»u ve ACİL DURDUR'u kendi eylemini çağırır", 
 
 it.each([true, false])("bobin satırının «Durdur»u o bobini durdurur (bobin çalışıyor: %s)", async (running) => {
   await draw(<CoilParameterPanel coilId={3} connected running={running} objectTemp={0} frequencyHz={40} dutyCycle={20} magneticMt={0} currentA={0} stm32Driven stmConnected />);
-  await tapWhileScrolling(s.etiket(i18n.t("kontrol.panel.durdurEtiketi")));
+  await tapWhileScrolling(s.etiket(`Bobin 3 · ${i18n.t("kontrol.panel.durdurEtiketi")}`));
   expect(mockApiPost.mock.calls.map((c) => c[1])).toEqual([expect.objectContaining({ start: false })]);
 });
 

@@ -51,6 +51,7 @@ import { AppNavProvider } from "@/context/AppNavContext";
 import { markScreenChange, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { openCoilRows } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 type U = ReturnType<typeof render>;
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -163,10 +164,10 @@ it("KRİTİK: Hazır ayar'da hedef seçiliyken hasta seçilince ya da üstteki p
 
 it("KRİTİK: bobin kartı — ekran yeni açıldıysa «Bobini başlat» bekler, «Bobini durdur» BEKLEMEZ", async () => {
   const u = await manual();
-  const start = () => press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[2]);
+  const start = () => press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[2]);
   markScreenChange();
   await start();
-  await press(u.getAllByLabelText(T("kontrol.panel.durdurEtiketi"))[2]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.durdurEtiketi")))[2]);
   expect(coilCalls()).toEqual([[3, false]]);
   await pass();
   await start();
@@ -178,12 +179,12 @@ it("KRİTİK: bir bobin başlayınca giren uyarı kartları aşağı iter → ik
   mockSnap = snap([1]);
   await act(async () => { u.rerender(app()); });
   expect(u.queryByTestId("kontrol-donanim-uyarisi")).not.toBeNull(); // aparat
-  await press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[0]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[0]);
   expect(coilCalls()).toEqual([]);
-  await press(u.getByLabelText(T("kontrol.panel.guncelleEtiketi")));
+  await press(u.getByLabelText(anyCoil(T("kontrol.panel.guncelleEtiketi"))));
   expect(coilCalls()).toEqual([[1, true]]);
   await pass();
-  await press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[0]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[0]);
   expect(coilCalls()).toEqual([[1, true], [2, true]]);
 });
 
@@ -192,13 +193,13 @@ it("KRİTİK: kartın «Durdur»u yerini «Başlat»a bırakınca (öteki bobin 
   const u = await manual();
   mockSnap = snap([4]);
   await act(async () => { u.rerender(app()); });
-  await press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[0]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[0]);
   expect(coilCalls()).toEqual([]);
   // Öteki duran bobin beklemez: yerleşimi değişen yalnız bu karttır.
-  await press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[1]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[1]);
   expect(coilCalls()).toEqual([[2, true]]);
   await pass();
-  await press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[0]);
+  await press(u.getAllByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))[0]);
   expect(coilCalls()).toEqual([[2, true], [1, true]]);
 });
 

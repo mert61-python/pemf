@@ -61,6 +61,7 @@ import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { openCoilRows, pause } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -82,7 +83,7 @@ function Kabuk({ kontrol }: { kontrol: boolean }) {
   return <AppNavProvider navigateTo={() => {}}>{kontrol ? <ControlScreen /> : null}</AppNavProvider>;
 }
 
-const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(T(anahtar));
+const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(anyCoil(T(anahtar)));
 async function yaz(u: ReturnType<typeof render>, anahtar: string, sira: number, deger: string) {
   await act(async () => { fireEvent.changeText(girisler(u, anahtar)[sira], deger); });
 }

@@ -19,6 +19,7 @@ import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { aralikMetni, bobinAyarOzeti } from "@/utils/coilSettingSpan";
+import { anyCoil } from "./coilLabel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -131,7 +132,7 @@ describe("bobin kartı süre bildirimi", () => {
     };
     const u = render(<CoilParameterPanel {...p} running={false} onDegerler={bildir} />);
     expect(bildir).toHaveBeenLastCalledWith(2, expect.objectContaining({ duration: "20" }));
-    await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.sureDk")), "2"); });
+    await act(async () => { fireEvent.changeText(u.getByLabelText(anyCoil(T("kontrol.panel.sureDk"))), "2"); });
     expect(bildir).toHaveBeenLastCalledWith(2, expect.objectContaining({ duration: "2" }));
     u.rerender(<CoilParameterPanel {...p} running={false} onDegerler={bildir} defaultDuration={7} />);
     expect(bildir).toHaveBeenLastCalledWith(2, expect.objectContaining({ duration: "7" }));

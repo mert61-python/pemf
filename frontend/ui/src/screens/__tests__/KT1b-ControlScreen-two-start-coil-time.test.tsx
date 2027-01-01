@@ -64,6 +64,7 @@ import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { openCoilRows, textOf } from "./controlScreenKit";
+import { anyCoil } from "@/components/domain/__tests__/coilLabel";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -95,7 +96,7 @@ async function manuelEkran() {
   return u;
 }
 /** Etiketteki girişler: [0] = Toplu Uygulama, [1..7] = bobin 1..7 kartları. */
-const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(T(anahtar));
+const girisler = (u: ReturnType<typeof render>, anahtar: string) => u.getAllByLabelText(anyCoil(T(anahtar)));
 async function yaz(u: ReturnType<typeof render>, anahtar: string, sira: number, deger: string) {
   await act(async () => { fireEvent.changeText(girisler(u, anahtar)[sira], deger); });
 }
@@ -248,7 +249,7 @@ it("KRITIK: seans BOBİN ayarlarıyla başladıysa Uygula kartları + bobin baş
   const u = await manuelEkran();
   // bobin seansında kart girişleri AÇIK (Uygula onları okur); kartın kendi Başlat / Güncelle'si kilitli kalır
   expect(girisler(u, "kontrol.panel.frekansHz")[1].props.editable).toBe(true);
-  expect(u.getAllByLabelText(T("kontrol.panel.guncelleEtiketi"))[0].props.accessibilityState?.disabled).toBe(true);
+  expect(u.getAllByLabelText(anyCoil(T("kontrol.panel.guncelleEtiketi")))[0].props.accessibilityState?.disabled).toBe(true);
   await kartlariDoldur(u);
   expect(textOf(u.getByTestId("kontrol-uygula-kaynagi"))).toBe(T("kontrol.ekran.uygulaKaynakBobin"));
   await bas(u, "kontrol.ekran.parametreleriUygula");

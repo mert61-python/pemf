@@ -28,7 +28,7 @@ Kaynak deponun Python sunucusu, Elmer betikleri ve masaüstü başlatıcısı al
 - `src/i18n/upstream.json`: hocanın ekran metinleri iki dilde. Sözlükte olmayan metin derlemeyi durdurur.
 - `tools/theme.ts`: hocanın renklerinin programdaki karşılığı. Karşılığı olmayan renk derlemeyi durdurur.
 - `src/links.json`: sayfada kalan dış adresler. Uygulama yalnız bu adresleri açar; sayfayla uyuşmazsa derleme durur.
-- `src/`: bizim eklerimiz (uygulama kanalı, canlı seans, Elmer, alan kaynağı) ve sayfa düzeni. Başlangıç sayfası (`src/home.ts`) hocanın tanıtım
+- `src/`: bizim eklerimiz (uygulama kanalı, canlı seans, Elmer, alan kaynağı, kendi kedinizin ölçüsü) ve sayfa düzeni. Başlangıç sayfası (`src/home.ts`) hocanın tanıtım
   bölümünün yerine geçer; öteki sayfalarda öğeler hocanındır, yalnız yerleri değişir (`src/layout.ts`). Kullanılan kimlikler `EXPECTED_IDS`'tedir.
 
 ## Yeni sürüm nasıl alınır

@@ -24,6 +24,7 @@ export class Element {
   dataset: Record<string, string>;
   value = '';
   checked = false;
+  validity: object = { valid: true, badInput: false };
   [key: string]: unknown;
   constructor(readonly tagName: string) {
     this.dataset = new Proxy({}, {

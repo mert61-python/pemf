@@ -431,9 +431,11 @@ export function CoilParameterPanel({
   ) : null;
 
   const sureHatasi = !baglantiKilidi && sureDk === null;
+  /** Bütün satırlarda aynı alan ve düğmeler var: ekran okuyucu hangi bobinin olduğunu da okur (YE-12). */
+  const named = (name: string) => `${t("kontrol.bobin.baslik", { id: coilId })} · ${name}`;
   const kutu = (label: string, value: string, onChangeText: (v: string) => void, style: object, hatali = false) => (
     <View style={columns ? style : s.field}>
-      <TextField label={label} hideLabel={columns} invalid={hatali} value={decimalText(value)} onChangeText={(v) => onChangeText(v.replace(",", "."))} editable={!baglantiKilidi} keyboardType="numeric" selectTextOnFocus />
+      <TextField label={label} accessibilityLabel={named(label)} hideLabel={columns} invalid={hatali} value={decimalText(value)} onChangeText={(v) => onChangeText(v.replace(",", "."))} editable={!baglantiKilidi} keyboardType="numeric" selectTextOnFocus />
     </View>
   );
   const kutular = usesBulkValues || (compact && !expanded) ? null : (
@@ -487,7 +489,7 @@ export function CoilParameterPanel({
           variant="secondary"
           icon={d.phone ? undefined : running ? <RefreshCw /> : <Play />}
           label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
-          accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
+          accessibilityLabel={named(running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi"))}
           accessibilityHint={disabled ? kilitNedeni : latchReason}
           onPress={() => void sendCommand(true)}
           disabled={isDisabled || loading || latchReason !== undefined}
@@ -495,10 +497,10 @@ export function CoilParameterPanel({
         />
       )}
       {running ? (
-        <Button variant="dangerOutline" stops icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={t("kontrol.panel.durdurEtiketi")}
+        <Button variant="dangerOutline" stops icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={named(t("kontrol.panel.durdurEtiketi"))}
           onPress={() => void sendCommand(false)} />
       ) : (
-        <IconButton stops label={t("kontrol.panel.durdurEtiketi")} onPress={() => void sendCommand(false)}>
+        <IconButton stops label={named(t("kontrol.panel.durdurEtiketi"))} onPress={() => void sendCommand(false)}>
           <Square color={colors.dangerText} size={d.control.icon} />
         </IconButton>
       )}

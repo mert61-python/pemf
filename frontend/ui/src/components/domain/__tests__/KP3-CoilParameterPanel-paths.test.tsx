@@ -24,6 +24,7 @@ import React from "react";
 import { Alert } from "react-native";
 import i18n from "i18next";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const istekler: { start?: boolean }[] = [];
@@ -53,9 +54,9 @@ const bobin = {
 
 it("yinelenen STOP onaylanmazsa 'DURDURMA ONAYLANAMADI — ACİL DURDUR'a basın' denir", async () => {
   const u = render(<CoilParameterPanel {...bobin} />);
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))); });
   stopYanitlari = [{ status: "success", transport: "stm32" }, { status: "mqtt_unavailable" }];
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.durdurEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.durdurEtiketi")))); });
   await act(async () => { startCoz!({ status: "success", transport: "stm32" }); });
   await act(async () => {});
   expect(istekler.map((i) => i.start)).toEqual([true, false, false]);
@@ -65,17 +66,17 @@ it("yinelenen STOP onaylanmazsa 'DURDURMA ONAYLANAMADI — ACİL DURDUR'a basın
 it("komut hazırlanırken hata: 'Komut gönderilemedi', istek gitmez, Durdur yine basılabilir", async () => {
   mockKiskacAtar = true;
   const u = render(<CoilParameterPanel {...bobin} />);
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.baslatEtiketi")))); });
   expect(u.getByText(T("kontrol.panel.komutGonderilemedi"))).toBeTruthy();
   expect(istekler).toHaveLength(0);
   mockKiskacAtar = false;
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.durdurEtiketi"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(anyCoil(T("kontrol.panel.durdurEtiketi")))); });
   expect(istekler.map((i) => i.start)).toEqual([false]);
 });
 
 it("ana paneldeki faz değişince bobinin faz alanı izler", () => {
   const u = render(<CoilParameterPanel {...bobin} defaultPhase={0} />);
-  const faz = () => u.getByLabelText(T("kontrol.panel.fazDerece"));
+  const faz = () => u.getByLabelText(anyCoil(T("kontrol.panel.fazDerece")));
   expect(faz().props.value).toBe("0");
   u.rerender(<CoilParameterPanel {...bobin} defaultPhase={90} />);
   expect(faz().props.value).toBe("90");

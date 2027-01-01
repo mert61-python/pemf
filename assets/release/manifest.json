@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "version": "2.4.4",
-  "tag": "client-app-v2.4.4",
+  "version": "2.4.5",
+  "tag": "client-app-v2.4.5",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
-        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/base-app.zip",
-        "sha256": "de5d2924f164ed61ef06e0cc8412d34c938e83c4d095b507ee8934ff54299a59",
-        "size": 89460166,
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.5/base-app.zip",
+        "sha256": "32954c970c1742dc753a56a0247d63af268734698c36e675790b4170fa0d3448",
+        "size": 97945853,
         "kind": "zip"
       },
       "deps": {
@@ -21,16 +21,16 @@
     }
   },
   "models": {
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/vet.zip",
-      "sha256": "9214214b3e318888d91f12cbd1e53d4b73463fe9bf999ab892da25092011b95f",
-      "size": 469825207,
-      "kind": "zip"
-    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
+      "kind": "zip"
+    },
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/vet.zip",
+      "sha256": "9214214b3e318888d91f12cbd1e53d4b73463fe9bf999ab892da25092011b95f",
+      "size": 469825207,
       "kind": "zip"
     },
     "research": {
@@ -41,16 +41,16 @@
     }
   },
   "profiles": {
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/vet.zip",
-      "sha256": "9214214b3e318888d91f12cbd1e53d4b73463fe9bf999ab892da25092011b95f",
-      "size": 469825207,
-      "kind": "zip"
-    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
+      "kind": "zip"
+    },
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/vet.zip",
+      "sha256": "9214214b3e318888d91f12cbd1e53d4b73463fe9bf999ab892da25092011b95f",
+      "size": 469825207,
       "kind": "zip"
     },
     "research": {
@@ -74,26 +74,26 @@
   "_layers_note": "KATMANLI PAKET (2026-08-08): client >=1.9.13 'layers' bolumunu OKUR ve tek parca 'runtimes'i YOK SAYAR. Siradan bir surumde yalniz base-app.zip (~71 MB) iner; base-deps.zip (~1,19 GB) yalniz bagimliliklar degisince yenilenir. 'runtimes'/'base' girdileri ESKI launcher'lar (<=1.9.12) icin DURUYOR ve o yayindaki base.zip'i gosterir — DOKUNMAYIN, silerseniz eski client'lar kurulum yapamaz. Eski client acilista zaten kendini gunceller, sonra katmanli yola gecer.",
   "_rollout_note": "GERI CEKME ANAHTARI: layers.<platform>.rollout = 0-100 (varsayilan 100 = herkes). Bozuk bir yayin fark edilirse 0 yazip manifest'i yeniden yukleyin — henuz guncellememis HICBIR cihaz almaz. Kademeli acmak icin once 10, sonra 50, sonra 100. Cihaz dilimi kurulum kimliginden turer, KARARLIDIR (ayni cihaz zaman icinde zipilamaz).",
   "launcher": {
-    "version": "2.4.4",
-    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup.exe",
-    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup-2.4.4.exe",
-    "sha256": "23173ef6f8685fe7b4ae70beb15ffae5bf625f58355736feff32ae18e8788f38",
-    "size": 302604762,
+    "version": "2.4.5",
+    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.5/PEMFVetClient-Setup.exe",
+    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.5/PEMFVetClient-Setup-2.4.5.exe",
+    "sha256": "9448f0f0e810a85c042afa15e3a1dfa87f016bb30fe6692e16c671d68e0aa922",
+    "size": 302672967,
     "rollout": 100,
-    "notes": "Yeni görünüm. İkinci kez açınca yeni pencere gelmez, açık olan öne çıkar. İndirmede tek toplam yüzde var; İptal önce sorar. Hatalar görünür yerde.",
-    "notes_en": "New look. Opening it twice brings the open window forward. Downloads show one total percentage; Cancel asks first. Errors are easy to see."
+    "notes": "Program beklenmedik biçimde kapanırsa kendiliğinden yeniden açılır. İnternet yokken \"Çevrimdışı başlat\", o bilgisayarda daha önce giriş yapılmış hesapla programı açar.",
+    "notes_en": "If the program closes unexpectedly, it reopens by itself. Without internet, \"Start offline\" opens the program for an account that has already signed in on that computer."
   },
   "mobile": {
     "android": {
-      "version": "2.4.4",
-      "versionCode": 49,
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.4/PEMF_Vet_Mobil-2.4.4.apk",
-      "sha256": "c6d715d8215b584765a877d315e2d9b9cfd563349a64a81d88576b322e11224f",
-      "size": 131071646,
-      "notes": "Önce bilgisayardaki PEMF Vet'i 2.4.4'e güncelleyin, sonra telefonu. Yeni görünüm telefonda da. Bilgisayarla karekodla eşleşme: \"Karekodu okut\" düğmesine basıp kamerayı bilgisayarın ekranındaki karekoda tutun; kodu elle yazmak da sürer. Geri tuşu seans sürerken sorar ve önce seansı durdurur. Seans bitince hangi ekranda olursanız olun haber çıkar. Sayfa kayarken ACİL DURDUR'a ilk dokunuş durdurmazsa bir kez daha basın. İsteğe bağlı yeni ayar: \"Seans sürerken telefon kilitliyken de haber ver\" (Bildirimler altında). Kapalı gelir; açarsanız pil daha hızlı azalır. Haber her telefonda zamanında gelmeyebilir: süren seansı cihazın başında izleyin. İnen PDF için \"Aç\" ya da \"Paylaş\" seçilir. Kamera izni reddedilince ne yapılacağı yazar. Eşleşmesi kaldırılan telefonda hasta listesi hemen kapanır.",
-      "notes_en": "Update PEMF Vet on the computer to 2.4.4 first, then the phone. The new look is on the phone too. Pair with the computer by QR code: press \"Scan QR code\" and point the camera at the code on the computer's screen; typing the code still works. The back button asks while a session is running and stops the session first. When a session ends you are told on whichever screen you are. If the first tap on EMERGENCY STOP does not stop while the page is scrolling, tap it again. New optional setting: \"Also notify while the phone is locked during a session\" (under Notifications). It is off by default; turning it on uses more battery. Alerts may not arrive on time on every phone, so watch a running session at the device. For a downloaded PDF you can choose \"Open\" or \"Share\". If camera permission is refused, the screen says what to do. On a phone whose pairing is removed, the patient list closes at once."
+      "version": "2.4.5",
+      "versionCode": 50,
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.5/PEMF_Vet_Mobil-2.4.5.apk",
+      "sha256": "27d84ec96256f7130ed937fb672ff6f786e50f146a5c4a2da19b853836cabca7",
+      "size": 130112720,
+      "notes": "Önce bilgisayardaki PEMF Vet'i 2.4.5'e güncelleyin, sonra telefonu. Alt çubuk yeniden dizildi: en çok kullanılan ekranlar altta, Geçmiş artık \"Daha Fazla\" içinde. Yapay zekâ ekranındayken geri tuşu analiz listesine döner. Yeni Simülasyon sekmesi telefonda da açılır. Canlı seansta hastanın adı ve hedef bölge telefonda da görünür. Kalan süre ACİL DURDUR'un arkasında kalmaz. Hızlı iki kez basınca ikinci basış alttaki ekrana gitmez; durdurma düğmeleri bu beklemeye girmez. Android telefonda ACİL DURDUR sayfa kayarken de ilk basışta çalışır; iPhone'da denenmedi, ilk dokunuş durdurmazsa bir kez daha basın. Telefonun yazı boyutunu değiştirince uygulama hemen uyar: yazılar kesilmez, düğmeler üst üste binmez. Bilgisayar kapalıyken açılamayan listeler, bilgisayar açılınca kendiliğinden yenilenir. Seans bitince izleme bildirimi kalkar. Ses kaydederken geçen süre görünür. Şifrenizi telefondan da değiştirebilir, hesabınızı silebilirsiniz. Bunlar bir Android telefonda denendi, bütün telefon markalarında denenmedi: süren seansı cihazın başında izleyin.",
+      "notes_en": "Update PEMF Vet on the computer to 2.4.5 first, then the phone. The bottom bar is rearranged: the screens you use most are at the bottom, and History is now under \"More\". On an AI screen, the back button returns to the list of analyses. The new Simulation tab opens on the phone too. During a live session the phone also shows the patient's name and the target area. The remaining time is no longer hidden behind EMERGENCY STOP. If you tap twice quickly, the second tap does not reach the screen underneath; the stop buttons are never delayed by this. On an Android phone EMERGENCY STOP works on the first tap even while the page is scrolling; this was not tried on an iPhone, so if the first tap does not stop, tap it again. When you change the text size of the phone, the app follows at once: text is not cut off and buttons do not overlap. Lists that could not open while the computer was off refresh by themselves when it is back. The monitoring notification goes away when the session ends. The elapsed time is shown while recording sound. You can also change your password or delete your account from the phone. This was tested on one Android phone, not on every phone brand: watch a running session at the device."
     }
   },
-  "notes": "Bu güncelleme bir kez büyük iner (1,8–2,2 GB); sonrakiler küçük olur. Kayıtlarınız yerinde kalır. Yeni görünüm, telefonu karekodla eşleştirme, seans bitince her ekranda haber. Kedide AI Pro açıldı; hekim onayı ister, gerçek hayvanda henüz denenmedi.",
-  "notes_en": "This update is a large download once (1.8–2.2 GB); later ones will be small. Your records stay in place. New look, phone pairing by QR code, an alert on every screen when a session ends. AI Pro for cats is on; it needs vet approval and is not yet tested on a real animal."
+  "notes": "Kontrol kartının yazılımı kendiliğinden yenilenir; o sırada USB kablosunu çıkarmayın. Yeni Simülasyon sekmesi: kabin ve kedi üç boyutlu. Şifre değiştirme ve hesap silme Ayarlar'da. 2.4.2 ve öncesinden geçiyorsanız hasta kartlarını kontrol edin. Kayıtlarınız yerinde kalır.",
+  "notes_en": "The control board firmware updates by itself; do not unplug USB meanwhile. New Simulation tab: cabin and cat in 3D. Change your password or delete your account in Settings. From 2.4.2 or older: check your patient cards. Your records stay in place."
 }

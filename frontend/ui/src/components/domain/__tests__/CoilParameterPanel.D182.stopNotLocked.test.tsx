@@ -24,6 +24,7 @@ import React from "react";
 import { Alert } from "react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { tanitimDeposu } from "@/tutorial/tourCard";
+import { anyCoil } from "./coilLabel";
 
 const TANITIM_DILI = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 
@@ -53,10 +54,10 @@ const bobin = {
 it("KRİTİK: START askıdayken 'Bobini durdur' basılabilir ve STOP (start:false) gönderir", async () => {
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   expect(istekler.map((i) => i.start)).toEqual([true]); // aparat: START uçuşta
-  const durdur = u.getByLabelText("Bobini durdur");
+  const durdur = u.getByLabelText(anyCoil("Bobini durdur"));
   expect(durdur.props.accessibilityState?.disabled).not.toBe(true);
   await act(async () => {
     fireEvent.press(durdur);
@@ -67,10 +68,10 @@ it("KRİTİK: START askıdayken 'Bobini durdur' basılabilir ve STOP (start:fals
 it("KRİTİK: START yanıtı durdurmadan SONRA 'success' dönerse STOP YENİDEN gider (son söz durdurmanın)", async () => {
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   await act(async () => {
     startCoz!({ status: "success", transport: "stm32" });
@@ -84,10 +85,10 @@ it("KRİTİK: START yanıtı BAŞARISIZ/BOŞ (zaman aşımı, ret) dönse de dur
   // aşımı sunucunun isteği İŞLEMEDİĞİ anlamına gelmez — geç işlenen START bobini durdurmadan SONRA başlatabilir.
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   await act(async () => {
     startCoz!(null); // apiClient: boş/başarısız yanıt → null (zaman aşımıyla aynı dal)
@@ -100,10 +101,10 @@ it("KRİTİK SIRA (INC-A-69 (2)): START uçuşta → Durdur → TANITIM açılı
   const birak = tanitimDeposu.seridiBagla();
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   await act(async () => void tanitimDeposu.ac(null, TANITIM_DILI));
   expect(tanitimDeposu.acikMi()).toBe(true); // aparat
@@ -121,7 +122,7 @@ it("KRİTİK SIRA (INC-A-69 (2)): START uçuşta → Durdur → TANITIM açılı
 it("KARŞIT: durdurma istenmediyse START yanıtından sonra STOP GÖNDERİLMEZ (gereksiz durdurma yok)", async () => {
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   await act(async () => {
     startCoz!({ status: "success", transport: "stm32" });

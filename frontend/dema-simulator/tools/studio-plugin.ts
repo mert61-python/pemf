@@ -20,7 +20,8 @@ const MODELS = { "cat-sphinx.json": "cat-sphinx.json", "cabinet.json": "cabinet.
 const SPARC = "model/sparc/CatSpine3_predicted.nii.gz";
 /** Paketteki adres: hocanın işçisi örneği `model/` altından ister. */
 const SPARC_IN_PACKAGE = "model/CatSpine3_predicted.nii.gz";
-const UNIT_FIELDS = ["unit-fields.bin", "unit-fields.mjs"];
+/** Üçüncüsünü sayfa değil sunucu okur: ölçüsü yazılan kedinin hazır ağı (`simulation/own_cat.py`). */
+const UNIT_FIELDS = ["unit-fields.bin", "unit-fields.mjs", "cat-mesh.npz"];
 
 export function checkSums(root: string): void {
   const upstream = path.join(root, "upstream");

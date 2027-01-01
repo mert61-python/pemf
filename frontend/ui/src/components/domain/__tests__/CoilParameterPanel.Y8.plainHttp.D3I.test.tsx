@@ -22,6 +22,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { anyCoil } from "./coilLabel";
 
 const istekler: { url: string; start?: boolean }[] = [];
 const yanit = (o: unknown) =>
@@ -46,7 +47,7 @@ const bobin = {
 it("KRİTİK: genel http tabanında 'Bobini durdur' STOP (start:false) GÖNDERİR — Ö.4-Y8 durdurma kapıya bağlanmaz", async () => {
   const u = render(<CoilParameterPanel {...bobin} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini durdur"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini durdur")));
   });
   expect(istekler).toEqual([{ url: "http://203.0.113.5:8000/api/coil/1/control", start: false }]);
 });
@@ -54,7 +55,7 @@ it("KRİTİK: genel http tabanında 'Bobini durdur' STOP (start:false) GÖNDERİ
 it("KARŞIT: genel http tabanında 'Bobini başlat' kapıda KALIR (istek YOK) — bayrak başlatmaya sızmaz", async () => {
   const u = render(<CoilParameterPanel {...bobin} running={false} />);
   await act(async () => {
-    fireEvent.press(u.getByLabelText("Bobini başlat"));
+    fireEvent.press(u.getByLabelText(anyCoil("Bobini başlat")));
   });
   expect(istekler).toEqual([]);
 });

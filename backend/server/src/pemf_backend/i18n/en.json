@@ -1384,6 +1384,9 @@
   "simulasyon": {
     "neden": {
       "acilamadi": "Elmer could not be installed. Your antivirus may be blocking the file; allow it and press Download again.",
+      "ag_yok": "A file needed for this calculation is missing in this installation. Update the program.",
+      "alan": "The electric field could not be calculated. Try again; if it fails again, close and reopen the program.",
+      "bicim": "The cat’s size is outside the range that can be calculated. Check the measurements.",
       "bitmedi": "The calculation has not finished yet. Please wait.",
       "cozucu": "The calculation could not be completed. Run it again; if it fails again, remove Elmer and download it again.",
       "desteklenmiyor": "The Elmer calculation only runs on a Windows computer. Open the program on a Windows computer.",

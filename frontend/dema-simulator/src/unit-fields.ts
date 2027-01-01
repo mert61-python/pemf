@@ -1,11 +1,12 @@
 /**
- * Yedi bobinin kedi içindeki |E| dosyası (`unit-fields/`, derleme aynen kopyalar). Dosya yoksa ya da okunamazsa |E| seçilemez, sayfanın gerisi
+ * Yedi bobinin kedi içindeki |E| dosyası: standart kedininki pakettedir (`unit-fields/`, derleme aynen kopyalar). Dosya yoksa ya da okunamazsa |E| seçilemez, sayfanın gerisi
  * çalışır; geç gelen dosya geldiği anda uygulanır.
  *
  * Dosyanın açılması zayıf bilgisayarda birkaç saniye sürer: ayrı iş parçacığında (`unit-fields-worker.ts`) açılır, sayfa donmaz. Oradan yalnız
  * sayılar gelir (`UnpackedFields`); büyüklük burada hocanın `combine()`'ıyla toplanır, çözücünün `magnitude`'u ile aynı tanımdır.
  */
 import * as formula from '../upstream/web/coil-field.mjs';
+import { t } from './i18n';
 import type { Placement, Points, Scene, UnitFields } from './scene';
 
 type Where = 'surface' | 'volume';
@@ -38,12 +39,13 @@ export function packed({ header, electric, fits }: UnpackedFields, sets: Points[
   };
 }
 
-function read(_base: string, sets: Points[]): Promise<UnitFields> {
+/** `bytes`: sunucunun çözdüğü, ölçüsü yazılan kedinin dosyası; yoksa paketteki standart dosya. */
+function read(_base: string, sets: Points[], bytes?: ArrayBuffer): Promise<UnitFields> {
   const worker = new Worker('app/unit-fields-worker.js');
   return new Promise<UnitFields>((resolve, reject) => {
     worker.onmessage = ({ data }: MessageEvent<UnpackedFields | { problem: string }>) => ('problem' in data ? reject(new Error(data.problem)) : resolve(packed(data, sets)));
     worker.onerror = (event) => reject(new Error(event.message));
-    worker.postMessage(sets.map(flat));
+    worker.postMessage({ sets: sets.map(flat), bytes });
   }).finally(() => worker.terminate());
 }
 
@@ -53,4 +55,13 @@ export async function loadUnitFields(scene: Scene, base: string, packaged: boole
   const file = await load(base, scene.pointSets).catch((error: unknown) => (console.warn('unit-fields', error), null));
   scene.fileComing = false;
   scene.setFile(file);
+}
+
+/** Sunucunun verdiği dosya (base64) → sahnenin kullandığı dosya; noktaları sahneninkilerle tutmayan dosya kabul edilmez. */
+export async function openOwnFields(scene: Scene, base64: string, load: (base: string, sets: Points[], bytes: ArrayBuffer) => Promise<UnitFields> = read): Promise<UnitFields> {
+  const text = atob(base64), sets = scene.pointSets;
+  const file = await load('', sets, Uint8Array.from(text, (letter) => letter.charCodeAt(0)).buffer);
+  const [surface, volume] = (['surface', 'volume'] as const).map((where) => sets.find((points) => points.length === file.header.points[where]));
+  if (!surface || !volume || !file.matches(surface, volume)) throw new Error(t('own.failed'));
+  return file;
 }
