@@ -25116,6 +25116,17 @@
    "birlesikIstisna": [],
    "not": "Y832 menü altı çubuğun çizildiği bilgisi — ekran metni yok"
   },
+  "frontend/ui/src/components/ui/stopBehindWindow.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "pencere açıkken görünen ACİL DURDUR'a ilk basış (ekranda metni yok)"
+  },
   "frontend/ui/src/tutorial/sections/stopTargets.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
