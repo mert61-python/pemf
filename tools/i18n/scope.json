@@ -3270,6 +3270,21 @@
       "hasta.sil.tumunuSil"
      ],
      "gerekce": "TR DEĞİŞTİ — 2.4.5 göz bulgusu R1-4 / R2-11 (istem 161 GC): seçim çubuğundaki 'Tümünü Sil' seçilenlerin tümü sanılıyordu; düğme onay penceresinin adını taşır ve listenin altında durur"
+    },
+    {
+     "once": "Veritabanındaki TÜM HASTALARI silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!",
+     "sonra": [
+      "hasta.sil.tumuGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y854 (2.4.5 göz R2-11, istem 161 GC): kaç kaydın ve kimin silineceğini, seansların ve analizlerin kalacağını yazar"
+    },
+    {
+     "once": "{{length}} hasta kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{deger1}}",
+     "sonra": [
+      "hasta.sil.topluGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y854 (2.4.5 göz R2-12, istem 161 GC): seansların ve analizlerin silinmediği eklendi",
+     "tasindi": "frontend/ui/src/utils/deletionWording.ts"
     }
    ],
    "not": ""

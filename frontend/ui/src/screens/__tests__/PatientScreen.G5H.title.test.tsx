@@ -38,6 +38,7 @@ import React from "react";
 import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
+import { platformConfirm } from "@/services/apiClient";
 import { profilSozlugu } from "@/utils/profileTerms";
 import { HASTA, VET, ata, ciftTikPayi, stil, type Dugum, type Hasta, type Kip } from "./patientScreenRig";
 
@@ -91,6 +92,17 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     const sira = JSON.stringify(u.toJSON());
     expect(sira.indexOf('"hasta-liste"')).toBeGreaterThan(0);
     expect(sira.indexOf('"hasta-hepsini-sil-satiri"')).toBeGreaterThan(sira.indexOf('"hasta-liste"'));
+  });
+
+  it("KRİTİK (Y854, 2.4.5 göz R2-11): hepsini silme onayı kaç kaydın ve kimin silineceğini yazar; sayı arama ve kapsamla değişmez", async () => {
+    const u = await ekran([HASTA("h1", "Mia"), HASTA("h2", "Duman", { operator_email: "b@x.com" }), HASTA("h3", "Tekir")]);
+    await act(async () => { fireEvent.changeText(u.getByLabelText(profilSozlugu({ researcher: false }).araEtiketi), "Mia"); });
+    expect([u.queryByTestId("hasta-kart-h1") !== null, u.queryByTestId("hasta-kart-h3")]).toEqual([true, null]); // ekranda yalnız biri
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("hasta.liste.sec"))); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-hepsini-sil")); });
+    const govde = "Kliniğin bütün hasta kayıtları (3) KALICI olarak silinecek. Bu işlem geri alınamaz. Seansları ve analizleri silinmez, Geçmiş'te kalır.";
+    expect(jest.mocked(platformConfirm).mock.calls).toEqual([[i18n.t("hasta.sil.tumuBaslik"), govde, i18n.t("hasta.sil.hepsiniSil"), { tehlikeli: true }]]);
+    expect(mockApiPost).not.toHaveBeenCalled(); // onay verilmedi
   });
 
   it("KRİTİK UX-079: 'Seç' kipindeyken liste BOŞALINCA (tümü silindi) 'Tüm Hastaları Sil' kalmaz", async () => {

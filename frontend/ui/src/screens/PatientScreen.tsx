@@ -479,7 +479,8 @@ export function PatientScreen() {
     // adına). Kimliksizken (kimse seçili değil / kilit sonrası) istek GÖNDERİLMEZ, onay penceresi bile açılmaz. Operatörsüz
     // klinikte `myEmail` oturum e-postasıdır (Kural 2). Kapı: __tests__/deleteAll.Y106.web.test.tsx
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
-    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde"), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
+    // Sayı, sunucunun sileceği kayıtlardır (`/patients` ile silme aynı profil koşulunda); ekrandaki arama ya da kapsam onu değiştirmez.
+    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde", { count: patients.length }), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
     // Backend (audit B-8.2) kazara toplu-silmeye karşı confirm ister.
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
