@@ -2584,6 +2584,16 @@ def _ai_hazirlik_bitti(dur, kod: str = "", metin: str = "", saglayici=None, kame
         _ai_hazirlik_active = False
 
 
+def _hazirlik_kamerasiz_bitti(dur, e, saglayici) -> None:
+    logger.error("Hazırlık: kabin kamerası SEÇİLMEDİ / kimliği bulunamadı — kamera açılmadı (başka kameraya düşülmez).")
+    # AP-23 (ev denemesi 14 Kasım): seçili kamera TAKILI DEĞİLSE kod ayrı (`kamera_bulunamadi`) — eskiden kod `kamera_secilmedi`
+    # kalıyor, durum yanıtı metni koddan yeniden üretince kimlik kayboluyor ve "seçilmedi" deniyordu.
+    bulunamadi = isinstance(e, cabin_camera.KameraBulunamadi)
+    kod = "kamera_bulunamadi" if bulunamadi else "kamera_secilmedi"
+    takili_olmayan = dict(e.secim.get("kimlik") or {}) if bulunamadi else {}
+    _ai_hazirlik_bitti(dur, kod, _hazirlik_hata_metni(kod, ""), saglayici, takili_olmayan)
+
+
 @reply_priority.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
 def _ai_hazirlik_loop(dur=None, onceki=None):
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
@@ -2607,6 +2617,10 @@ def _ai_hazirlik_loop(dur=None, onceki=None):
     # sağlayıcılarda (petri: 239 MB ONNX + 90 MB YOLO + ısıtma) bu, kameranın yükleme boyunca
     # TUTULMASI demekti; araya /ai/pro/start girerse `_ai_hazirlik_durdur_ic` join'i dolar ve seans
     # loop'u kamerayı alamazdı. Yükleme önce yapılınca kamera tutma süresi yükten bağımsız olur.
+    _secim = cabin_camera.secili_kamera()
+    if cabin_camera.secim_baglanti(_secim)["bagli"] is False:  # takılı değil: model yüklenene dek boşuna bekletilmez
+        _hazirlik_kamerasiz_bitti(dur, cabin_camera.KameraBulunamadi(_secim), _sag)
+        return
     try:
         _sag.yukle()
     except Exception as e:
@@ -2619,15 +2633,7 @@ def _ai_hazirlik_loop(dur=None, onceki=None):
     try:
         cap, _kamera_no = cabin_camera.kamera_ac(cv2)
     except cabin_camera.KameraSecilmedi as e:
-        logger.error(
-            "Hazırlık: kabin kamerası SEÇİLMEDİ / kimliği bulunamadı — kamera açılmadı (başka kameraya düşülmez)."
-        )
-        # AP-23 (ev denemesi 14 Kasım): seçili kamera TAKILI DEĞİLSE kod ayrı (`kamera_bulunamadi`) — eskiden kod `kamera_secilmedi`
-        # kalıyor, durum yanıtı metni koddan yeniden üretince kimlik kayboluyor ve "seçilmedi" deniyordu.
-        _bulunamadi = isinstance(e, cabin_camera.KameraBulunamadi)
-        _kod = "kamera_bulunamadi" if _bulunamadi else "kamera_secilmedi"
-        _takili_olmayan = dict(e.secim.get("kimlik") or {}) if _bulunamadi else {}
-        _ai_hazirlik_bitti(dur, _kod, _hazirlik_hata_metni(_kod, ""), _sag, _takili_olmayan)
+        _hazirlik_kamerasiz_bitti(dur, e, _sag)
         return
     if not cap.isOpened():
         logger.error("Hazırlık: kabin kamerası açılamadı (indeks %s).", _kamera_no)  # ham ayrıntı YALNIZ log'a

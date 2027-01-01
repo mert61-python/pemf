@@ -127,7 +127,7 @@ def test_KRITIK_kimlik_BULUNAMAZSA_kamera_ACILMAZ_ve_EYLEM_metni_kimligi_soyler(
     assert cv.acilan == [], "kimlik yokken başka kamera açıldı"
     assert isinstance(e.value, kk.KameraSecilmedi)  # her yakalayıcı kamerayı açmadan durur
     m = kk.secim_hatasi_metni(e.value)
-    assert "FHD Camera" in m and "VID_1BCF&PID_28C4" in m and m != ceviri.t("ai.pro.hazirlik.kameraSecilmedi"), m
+    assert "FHD Camera" in m and "VID_" not in m and m != ceviri.t("ai.pro.hazirlik.kameraSecilmedi"), m
     assert kk.secim_hatasi_metni(kk.KameraSecilmedi()) == ceviri.t("ai.pro.hazirlik.kameraSecilmedi")
 
 
@@ -164,7 +164,7 @@ def test_KRITIK_kare_ucu_KIMLIK_bulunamazsa_409_EYLEM_metni(kk):
     kk.kamera_sec(0)
     aygitlar[:] = _liste(HP)
     r = TestClient(apis.app).post("/api/settings/kabin-kamerasi/kare")
-    assert r.status_code == 409 and "VID_1BCF&PID_28C4" in r.json()["detail"], r.text
+    assert r.status_code == 409 and "FHD Camera" in r.json()["detail"] and "VID_" not in r.json()["detail"], r.text
 
 
 def test_tarama_KAMERA_ADINI_da_dondurur(kk):

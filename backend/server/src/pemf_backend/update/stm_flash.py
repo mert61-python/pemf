@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -507,6 +508,41 @@ def _karta(cli: Path, argumanlar: list[str], **secenek) -> tuple[int, str]:
         return _kos(cli, argumanlar, **secenek)
 
 
+#: Dar (ANSI) karakterli programın yol okurken kullandığı kod sayfası.
+_KOD_SAYFASI = "mbcs" if os.name == "nt" else "utf-8"
+#: stlink araçlarının çip tanımları, `bin` klasörüne göre.
+STLINK_CIP_DIZINI = "../share/stlink/config/chips"
+
+
+def _dar_okunur(yol: str) -> bool:
+    try:
+        yol.encode(_KOD_SAYFASI)
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _dar_yollar(cli: Path, argumanlar: list[str]) -> tuple[list[str], dict]:
+    """(argümanlar, `subprocess` seçenekleri) — KF-5: `st-flash` / `st-info` yolları dar karakterle okur. Kullanıcı adında bu Windows'un kod
+    sayfasında olmayan harf varsa (İngilizce Windows'ta ş, ğ, ı, İ) ne geçici klasördeki imajı ne kendi çip tanımını açabiliyor, kart eski
+    yazılımıyla kalıyordu → araç kendi klasöründen başlatılır, yollar oraya göre yazılır: kurulum da geçici klasör de aynı kullanıcının
+    klasöründedir, ad yola girmez. Yollar sığıyorsa komut değişmez."""
+    yol = Path(str(cli))
+    if yol.name.lower() not in ("st-flash.exe", "st-info.exe") or all(map(_dar_okunur, [str(yol), *argumanlar])):
+        return argumanlar, {}
+
+    def _goreli(a: str) -> str:
+        try:
+            return a if _dar_okunur(a) else os.path.relpath(a, yol.parent)
+        except ValueError:  # başka sürücü
+            return a
+
+    return [_goreli(a) for a in argumanlar], {
+        "cwd": str(yol.parent),
+        "env": {**os.environ, "STLINK_CHIPS_DIR": STLINK_CIP_DIZINI},
+    }
+
+
 def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int, str]:
     """Yakıcıyı çalıştır; **hiçbir istisna dışarı sızmaz** — hata KODA çevrilir.
 
@@ -524,9 +560,11 @@ def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int,
 
     Kapı: `backend/server/tests/test_stm_flash_timeout_swallowed.py` (çıpa davranışta, kaynakta değil).
     """
+    argumanlar, secenek = _dar_yollar(cli, argumanlar)
     try:
         r = hidden_process.calistir(  # konsolsuz backend'ten: kart güncellenirken siyah pencere açılmaz
             [str(cli), *argumanlar],
+            **secenek,
             capture_output=True,
             text=True,
             encoding="utf-8",
