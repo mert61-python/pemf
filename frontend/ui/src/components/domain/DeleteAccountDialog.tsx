@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { forgetStudioRecords } from "@/hooks/useStudioBridge";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { deleteAccount, deletionStateText, readDeletionInfo, type DeletionInfo } from "@/services/accountSecurity";
 import { forgetOfflineSignIn } from "@/services/desktopSession";
@@ -58,6 +59,7 @@ export function DeleteAccountDialog({ email, keptRecords, onClose }: { email: st
     const r = await deleteAccount(email, password, () => guardTeardown(t("hesap.sil.eylemAdi")));
     if (r.deleted) {
       showToast(t("hesap.sil.silindi"), "success");
+      forgetStudioRecords(email);
       if (op?.multiUser && op.active) op.lock();
       // Başka açık hesap varsa ona geçilir (geçiş olmazsa çıkış); silinen hesabın başlatıcıdaki kaydı yeni oturumla sildirilir.
       const hopped = (hesaplar?.length ?? 1) > 1 && hesaptanCik ? (await hesaptanCik(email)).ok : false;

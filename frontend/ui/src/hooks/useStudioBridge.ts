@@ -9,6 +9,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { apiDelete, apiGet, apiPost, type ApiOpts } from "@/services/apiClient";
+import { hesapAnahtari } from "@/services/accountBox";
 import { STUDIO_KEYS, STUDIO_LINKS, studioRefusal, studioReply, studioRequest, type ElmerCall, type PagePart, type StudioKey } from "@/services/studioBridge";
 import { saveStudioFile } from "@/services/studioFiles";
 import { emitToast } from "@/services/toastBridge";
@@ -59,7 +60,12 @@ async function savedRecords(account: string): Promise<Record<string, string>> {
   return records;
 }
 
-/** `account`: oturumdaki hesabın anahtarı (`PemfApp.hesapAnahtari`). Yalnız bu cihazın deposunda kullanılır; sayfaya ve adrese geçmez. */
+/** Hesap SİLİNİNCE o hesabın kayıtları da cihazdan silinir (proje adında hasta adı olabilir). Çıkışta silinmez: aynı kişi dönünce bulur. */
+export const forgetStudioRecords = (email: string): void => {
+  AsyncStorage.multiRemove(STUDIO_KEYS.map((key) => storeKey(hesapAnahtari(email), key))).catch(() => {}); // depo kapalı: hesabın silinmesini durdurmaz
+};
+
+/** `account`: oturumdaki hesabın anahtarı (`hesapAnahtari`). Yalnız bu cihazın deposunda kullanılır; sayfaya ve adrese geçmez. */
 export function useStudioBridge(page: Page, account: string): StudioReceiver {
   const { t } = useTranslation();
   const pageRef = useRef(page);
