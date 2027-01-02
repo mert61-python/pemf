@@ -23,6 +23,7 @@ _LANGS = ["tr", "en"]
 
 
 def _catalog(lang: str) -> dict:
+    # sağlam: kaynak-metni — metin kataloğu ve uygulamanın yazı tipi sabiti veri olarak okunur; ekranın davranışını sahte DOM ölçer
     js = d.KATALOG.read_text(encoding="utf-8")
     return json.loads(re.search(r"=\s*(\{.*\});?\s*$", js, re.S).group(1))[lang]
 

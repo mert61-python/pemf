@@ -77,21 +77,28 @@ afterEach(() => {
 describe("klavye için tek yer açma yolu", () => {
   // `KeyboardAvoidingView` sonraki haberi bekler ve ACİL DURDUR'un payından ayrı hesap yapar; Modal içinde kapalı unutulunca PIN kutusu klavyenin
   // altında kalmıştı (GE-K1). Sürüm ayıran kural da yok (GE-2): kenardan kenara çizim bütün Android'lerde açık.
-  it("KRİTİK: kaynakta KeyboardAvoidingView ve sürüm ayıran klavye kuralı yok; yeri KeyboardRoom açar", () => {
+  it("KRİTİK: kaynakta KeyboardAvoidingView yok; yeri KeyboardRoom açar", () => {
     const fs = jest.requireActual("fs") as typeof import("fs");
     const path = jest.requireActual("path") as typeof import("path");
     const src = path.resolve(__dirname, "../..");
     const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? (e.name === "__tests__" ? [] : walk(path.join(dir, e.name))) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
+    // sağlam: kaynak-metni — envanter: klavyeye ikinci bir yer açma yolu eklenmesini yakalar; yer açmayı GE-K1 testi ölçer
     const all = walk(src).map((f) => [path.basename(f), fs.readFileSync(f, "utf8")] as const);
     const using = (re: RegExp) => all.filter(([, text]) => re.test(text)).map(([name]) => name).sort();
     expect(using(/<KeyboardAvoidingView|import \{[^}]*\bKeyboardAvoidingView\b/)).toEqual([]);
     expect(using(/<KeyboardRoom\b/)).toEqual(["AppShell.tsx", "AuthScreen.tsx", "DevicePairingGuide.tsx", "ScrollableModalCard.tsx"]);
-    expect(all.find(([name]) => name === "useKeyboard.ts")![1]).not.toMatch(/Platform\.Version/);
   });
 });
 
 describe("useKeyboard durumu", () => {
+  it.each([24, 28, 29, 30, 34, 36])("KRİTİK (GE-2): Android API %i de aynı kuralla çalışır", (api) => {
+    const { kayit, tut, yayinla } = kos("android", api);
+    expect(Object.keys(kayit).sort()).toEqual(["keyboardDidHide", "keyboardDidShow"]);
+    yayinla("keyboardDidShow", { endCoordinates: { height: 300 } });
+    expect(tut.durum).toEqual({ acik: true, yukseklik: 300 });
+  });
+
   it("Android: didShow yüksekliği yuvarlayarak verir, didHide sıfırlar", () => {
     const { tut, yayinla } = kos("android", 34);
     expect(tut.durum).toEqual({ acik: false, yukseklik: 0 });

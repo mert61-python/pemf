@@ -105,9 +105,14 @@ class Klinik:
         e = self.o.ekran()
         return e["durum"], e["eylem"]
 
+    def yeni_surec(self) -> None:
+        """Bellekteki hâl gider, disk kalır."""
+        # sağlam: modul-hali — yeni süreç böyle taklit edilir; `k` bitişte yeniden yükler, sonraki teste hâl kalmaz
+        importlib.reload(self.fm)
+
     def ac(self, uygula: bool = True) -> dict:
         """Program açılır: konuşan kart denetlenir, susan kart nöbette onarılır. Yazarken ölürse None."""
-        importlib.reload(self.fm)
+        self.yeni_surec()
         pencere.yarim_isaretle(False)
         self.mp.setitem(self.o.ls._live_state, "kartGuncelleme", None)
         try:
@@ -133,7 +138,9 @@ def k(o, cihaz):  # noqa: F811
     o.mp.setenv("PEMF_FW_AUTO_UPDATE", "1")
     # USB listesi bu bilgisayarındır; kartın varlığını sahte yakıcı söyler.
     o.mp.setenv("PEMF_STM_PORT", "socket://sahte")
-    yield Klinik(o, cihaz)
+    klinik = Klinik(o, cihaz)
+    yield klinik
+    klinik.yeni_surec()
     pencere.yarim_isaretle(False)
 
 
@@ -353,7 +360,7 @@ def test_KRITIK_Y876_hakki_biten_kartta_acilis_ekrani_KABLOYLA_oyalamaz(k):
     k.kes = ["silindi"] * 9
     for _ in range(6):
         k.ac()
-    importlib.reload(k.fm)
+    k.yeni_surec()
     k.sn = []
     k.olc()
     assert k.ekran() == ("basarisiz", "destek"), "bir daha yazılmayacak kart için «kendiliğinden tamamlanır» deniyor"
@@ -365,7 +372,7 @@ def test_KRITIK_Y876_geri_donus_hakki_YAZILAMAZSA_karta_yazilmaz(k):
     k.kes = ["yarisi", "yarisi"]
     k.ac()
     k.ac()
-    importlib.reload(k.fm)
+    k.yeni_surec()
     gercek = k.fm._kayit_yaz
 
     def _dolu(kok, ad, veri):
@@ -420,7 +427,7 @@ def test_KRITIK_Y876_iki_kart_takiliyken_kartlar_her_yoklamada_yeniden_BASLATILM
     k.kes = ["yarisi"]
     k.ac()
     k.sn = [TEK_SN, BASKA_SN]
-    importlib.reload(k.fm)
+    k.yeni_surec()
     k.mp.setattr(k.fm, "_stlink_sayisi", lambda: len(k.sn))
     soru = k.soru
     for _ in range(4):
@@ -494,7 +501,7 @@ def test_KRITIK_Y876_otomatik_yazim_KAPALIYSA_yarim_karta_dokunulmaz(k):
 def test_KRITIK_Y876_yarim_kart_TAKILINCA_denetim_bitmeden_bobin_ACILMAZ(k):
     k.kes = ["kuyruk"]
     k.ac()
-    importlib.reload(k.fm)
+    k.yeni_surec()
     pencere.yarim_isaretle(False)
     k.fm.kart_takildi()
     assert pencere.baslatma_engeli() != "", "kart konuştu, belleği henüz karşılaştırılmadı ama bobin açık"

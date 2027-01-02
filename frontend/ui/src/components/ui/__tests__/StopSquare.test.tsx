@@ -25,5 +25,6 @@ it("KRİTİK: kare düğmenin yazı renginde DOLU çizilir", () => {
 it("KRİTİK: hiçbir ekran içi boş kareyi doğrudan çizmez", () => {
   const all = files(SRC);
   expect(all.length).toBeGreaterThan(100); // kör tarama olmasın
+  // sağlam: kaynak-metni — envanter: henüz testi olmayan ekranda unutulan içi boş kare yalnız kaynakta görünür; çizimi üstteki test ölçer
   expect(all.filter((f) => /<Square\b/.test(fs.readFileSync(f, "utf8"))).map((f) => path.basename(f))).toEqual(["StopSquare.tsx"]);
 });

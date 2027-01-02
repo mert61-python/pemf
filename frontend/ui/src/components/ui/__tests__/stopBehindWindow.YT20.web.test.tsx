@@ -376,6 +376,7 @@ it("ENVANTER: uygulamadaki her <Modal> ortak katmandan geçer ve yukarıda denen
     return n.endsWith(".tsx") ? [p] : [];
   });
   const ui = join(__dirname, "../../../..");
+  // sağlam: kaynak-metni — envanter: eklenen pencerenin yukarıda denenmesini zorunlu kılar; basışın kendisini üstteki testler ölçer
   const sources = [...files(join(ui, "src")), ...files(join(ui, "app"))].map((p) => [basename(p), readFileSync(p, "utf8")] as const);
   const modals = sources.filter(([, text]) => /<Modal\s/.test(text));
   expect(modals.map(([name]) => name).sort()).toEqual([...Object.keys(WINDOWS), "ImageStage.tsx"].sort());
