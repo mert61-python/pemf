@@ -22,10 +22,10 @@ from pemf_testkit import kok
 KOK = kok()
 NOTLAR = KOK / "docs" / "release_notes.json"
 TASLAK = {
-    "app": "2.4.5",
-    "launcher": "2.4.5",
-    "mobile": "2.4.5",
-}  # istem 147R R3 · Y370: 2.4.5 — app + başlatıcı + mobil (üçü de değişti)
+    "app": "2.4.6",
+    "launcher": "2.4.6",
+    "mobile": "2.4.6",
+}  # istem 162-B · Y370: 2.4.6 — app + başlatıcı + mobil (üçü de değişti)
 
 _TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 _IDDIA_TR = re.compile(r"(?i)(iyileştir|şifa|tedavi eder|tedavi sağlar|ağrıyı (giderir|azaltır|keser)|etkili tedavi)")

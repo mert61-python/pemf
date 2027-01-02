@@ -6,6 +6,35 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## launcher 2.4.6 — [TARİH] · app 2.4.6 · mobile 2.4.6
+
+> **İndirme:** 2.4.5'ten geçen bilgisayarda yaklaşık 0,4 GB iner (uygulama ~0,1 GB, başlatıcı ~0,3 GB). Kitaplıklar ve yapay zekâ paketleri değişmedi, yeniden inmez. 2.4.3 ya da daha eski bir sürümden
+> geçiyorsanız bir kez büyük iner (~1,8 GB; Veteriner Hekim bölümü kuruluysa ~2,2 GB). Hasta ve seans kayıtlarınız yerinde kalır. Kontrol kartının yazılım sürümü değişmedi (v2.7).
+>
+> **2.4.2 ya da daha eski bir sürümden geçiyorsanız:** daha önce düzenlediğiniz hasta kartlarını kontrol edin, silinmiş bilgi olabilir (ayrıntı 2.4.3 bölümünde);
+> cihaz Wi-Fi'sinin parolası da bir kez değişir.
+>
+> **Henüz denenmeyenler:** bu sürüm testlerde ve sanal kartla denendi; gerçek kartla ve gerçek telefonla henüz denenmedi. Seans boyunca cihazın başından ayrılmayın.
+
+**Yazı tipi**
+
+- Uygulama artık telefonunuzda ve bilgisayarınızda seçili olan yazı tipini kullanır. Simülasyon sekmesi ve başlatıcı penceresi de aynı yazı tipiyle çizilir. Site ve PDF raporları değişmedi.
+- Ekran, yazı tipinin yüklenmesini beklemeden açılır.
+- Saniyeler, ölçümler ve grafik sayıları değişirken yazı sağa sola oynamaz.
+- Geniş bir yazı tipi seçildiğinde de düğmeler ve tablolar taşmaz; yazı küçültülmez, yerleşim genişler. ACİL DURDUR düğmeleri aynı yerdedir, hiçbiri küçülmedi.
+
+**Kontrol kartı**
+
+- Kart yazılırken program ya da bilgisayar kapanırsa kart, sonraki açılışta kendiliğinden tamamlanır. Kablo takıp çıkarmak ya da düğmeye basmak gerekmez; o zamana dek bobinler kapalı kalır.
+- Yazımın son parçası eksik kalan kart da anlaşılır: program kartın belleğini karşılaştırır, eksikse yeniden yazar. Önceden böyle bir kart sağlam sayılabiliyordu.
+- Karta yalnız elde sağlam bir yedek varken yazılır. Yedek yoksa ya da yazma üst üste yarıda kalırsa program karta bir daha yazmaz ve teknik desteği aramanızı söyler.
+- Kart takılı değilken, seans sürerken ve ACİL DURDUR kilitliyken karta yazılmaz. ACİL DURDUR onarım sırasında da hemen çalışır.
+- Bu, sanal kartla denendi (gerçek kart yazılımı bilgisayarda koşturuldu), gerçek kartta henüz denenmedi.
+
+**Teknik:** Android sürüm kodu 51. Uygulamanın içindeki Inter yazı tipi dosyaları kalktı. Kart yazılımı v2.7 ve geri dönüş için v2.6 dosyası uygulama paketinin içinde gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.11 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.6 — [TARİH] (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.6 bölümünde)
+
 ## launcher 2.4.5 — 2027-01-01 · app 2.4.5 · mobile 2.4.5
 
 > **İndirme:** 2.4.4'ten geçen bilgisayarda yaklaşık 0,4 GB iner (uygulama ~0,1 GB, başlatıcı ~0,3 GB). Kitaplıklar ve yapay zekâ paketleri değişmedi, yeniden inmez. 2.4.3 ya da daha eski bir sürümden

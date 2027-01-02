@@ -244,9 +244,9 @@ const ALTIN: Record<string, unknown> = {
  "PATCH": {
   "date": "1 Oca 2027",
   "notes": [
-   "Simülasyon sekmesi baştan yapıldı: kabin ve kedi üç boyutlu, seans sürerken çalışan bobin görünür. Kendi kedinizin ölçüsünü yazınca yedi bobinin alanı o ölçüdeki kedide görünür. Değerler hesaplanır, cihaz ölçümü değildir; seans ayarı önermez.",
-   "Şifre değiştirme ve hesap silme artık programda ve bu sitedeki hesap sayfanızda. Daha önce giriş yaptığınız bilgisayarda internet yokken de program açılır, ikinci giriş ekranı çıkmaz.",
-   "Kontrol kartının yazılımı (v2.7) programla birlikte gelir ve program boştayken kendiliğinden yenilenir; o sırada USB kablosunu çıkarmayın. Petride AI Pro her bilgisayarda açık. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
+   "Uygulama artık telefonunuzda ve bilgisayarınızda seçili olan yazı tipini kullanır.",
+   "Kart yazılırken program ya da bilgisayar kapanırsa kart, sonraki açılışta kendiliğinden tamamlanır; tamamlanamıyorsa program ne yapmanız gerektiğini söyler.",
+   "Saniyeler, ölçümler ve grafik sayıları değişirken yazı sağa sola oynamaz. Bu sürüm sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
    "Bilgisayarda yaklaşık 0,4 GB iner; 2.4.3 ya da daha eskiden geçiyorsanız bir kez 1,8–2,2 GB. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin; cihazın Wi-Fi şifresi de bir kez değişir."
   ]
  },

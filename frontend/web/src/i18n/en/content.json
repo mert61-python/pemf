@@ -226,9 +226,9 @@
     "testNotu": "No credits are deducted during the test phase, so analyses currently work offline too."
   },
   "surum": {
-    "n1": "The Simulation tab is completely new: the cabin and the cat are three-dimensional, with the running coil shown during a session. Enter your own cat's size to see the field of the seven coils on a cat of that size. The values are calculated, not device measurements, and do not suggest session settings.",
-    "n2": "Password change and account deletion are now in the program and on your account page on this site. On a computer where you have signed in before, the program also opens without internet, with no second sign-in.",
-    "n3": "The control board firmware (v2.7) comes with the program and updates by itself while the program is idle; do not unplug the USB cable meanwhile. AI Pro for petri dishes is on for every computer. This version was tested with a simulated board; not yet tested with a real board or a real animal.",
+    "n1": "The app now uses the font selected on your phone and computer.",
+    "n2": "If the app or the computer shuts down while the board is being updated, the update finishes by itself the next time you open the app; if it can't, the app tells you what to do.",
+    "n3": "Text no longer shifts from side to side as seconds, readings and chart numbers change. This version was tested with a simulated board; not yet tested with a real board or a real animal.",
     "n4": "About 0.4 GB to download on the computer; 1.8–2.2 GB once if you come from 2.4.3 or older. Your records stay in place. If you come from 2.4.2 or older, check the patient cards you edited before; the device Wi-Fi password also changes once."
   },
   "uyari": {
