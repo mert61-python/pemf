@@ -3497,6 +3497,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "firmware.yarimEngeliDestek",
+   "tur": "firmware",
+   "kaynak": "backend/server/src/pemf_backend/device/firmware_flash_window.py",
+   "aciklama": "programın onaramadığı kart: bobin başlatılamaz, teknik destek, ACİL DURDUR çalışır (2.4.6)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "firmware.operatorPaket",
    "tur": "firmware",
    "kaynak": "backend/server/src/pemf_backend/device/stm32_id.py",

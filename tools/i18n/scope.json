@@ -14015,6 +14015,13 @@
      ]
     },
     {
+     "metin": "Kart yazılımının güncellenmesi tamamlanamadı; bu kartla bobin başlatılamaz. Teknik desteği arayın. ACİL DURDUR çalışır.",
+     "gerekce": "katalog okunamazsa yedek; metin `firmware.yarimEngeliDestek` ile TR + EN (2.4.6)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
      "metin": "cihaz meşgul",
      "gerekce": "kart yazılımı güncelleme servisinin günlük / destek metni; ekrana gitmez (Y843)",
      "turler": [

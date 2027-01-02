@@ -33,6 +33,7 @@ _kilit = threading.Lock()
 _derinlik = 0  # iç içe açılan pencereler; en dıştaki kapanınca kapanır
 _izinli = False  # bu pencerede ön kontrol geçti
 _yarim = False  # takılı kartın yazımı yarıda kaldı (Y843)
+_destek = False  # o kartı program onarmayacak: ekran desteği söylüyor
 _on_kontrol: Callable[[], tuple[bool, str]] | None = None
 
 #: Başlatma reddinin operatöre/günlüğe giden metni.
@@ -47,12 +48,21 @@ YARIM_ENGELI = (
     "takın. ACİL DURDUR çalışır."
 )
 
+#: Programın onarmayacağı kartta: ekran «teknik desteği arayın» derken kabloyla oyalanmaz.
+YARIM_ENGELI_DESTEK = "Kart yazılımının güncellenmesi tamamlanamadı; bu kartla bobin başlatılamaz. Teknik desteği arayın. ACİL DURDUR çalışır."
+
 
 def yarim_isaretle(yarim: bool) -> None:
     """Y843: yazma yarıda kaldı ama USB takılı → COM kapısı açık olduğu için kart «bağlı» görünür. Denetim kartı sağlam görene
     dek bobin başlatma reddedilir (yoksa seans sayacı işler, bobin çalışmaz ya da kart doğrulanmamış yazılımla sürer). ACİL DURDUR kapılanmaz."""
-    global _yarim
-    _yarim = yarim
+    global _yarim, _destek
+    _yarim, _destek = yarim, _destek and yarim
+
+
+def yarim_caresi(destek: bool) -> None:
+    """Kart ekranının söylediği çare (`firmware_manager._kart_durumu_yaz`): başlatma reddi de aynısını söyler. Kapının kararını değiştirmez."""
+    global _destek
+    _destek = destek
 
 
 def acik_mi() -> bool:
@@ -66,11 +76,17 @@ def baslatma_engeli(dil: str | None = None) -> str:
     if not _acik.is_set() and not _yarim:
         return ""
     yaziliyor = _acik.is_set()
+    sabit = BASLATMA_ENGELI if yaziliyor else YARIM_ENGELI_DESTEK if _destek else YARIM_ENGELI
     try:
-        metin = ceviri.t("firmware.yakmaEngeli", dil=dil) if yaziliyor else ceviri.t("firmware.yarimEngeli", dil=dil)
+        if yaziliyor:
+            metin = ceviri.t("firmware.yakmaEngeli", dil=dil)
+        elif _destek:
+            metin = ceviri.t("firmware.yarimEngeliDestek", dil=dil)
+        else:
+            metin = ceviri.t("firmware.yarimEngeli", dil=dil)
     except Exception:
         metin = ""
-    return metin or (BASLATMA_ENGELI if yaziliyor else YARIM_ENGELI)
+    return metin or sabit
 
 
 def on_kontrol_bagla(kontrol: Callable[[], tuple[bool, str]]) -> None:

@@ -539,7 +539,9 @@ function Remove-PemfSystemCredentials([string[]]$TargetNames, [switch]$DryRun) {
                 '}',
                 'Add-Content -LiteralPath $sonuc -Value ''BITTI'' -Encoding UTF8'
             )
-            Set-Content -LiteralPath $kasaPs1 -Value ($satirlar -join "`r`n") -Encoding UTF8 -ErrorAction Stop
+            # BOM ŞART: görev 5.1'dir, BOM'suz dosyayı ANSI okur → yolda Türkçe harf varsa sonuç başka yere yazılırdı.
+            # `Set-Content -Encoding UTF8` PowerShell 7'de BOM koymaz.
+            [System.IO.File]::WriteAllText($kasaPs1, ($satirlar -join "`r`n"), [System.Text.UTF8Encoding]::new($true))
             if (-not (Test-Path -LiteralPath $kasaPs1)) { throw "kasa.ps1 yazılamadı: $kasaPs1 (ProgramData izni / disk)" }
         } catch {
             $script:PemfFailed += "SYSTEM kimlik kasası (hazırlık: $($_.Exception.Message))"

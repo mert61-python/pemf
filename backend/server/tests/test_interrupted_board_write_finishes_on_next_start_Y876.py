@@ -390,8 +390,9 @@ def test_KRITIK_Y876_yedek_ve_hak_karta_yazmadan_ONCE_diske_INER(k):
     yedek = Path(k.kayit()["yedek"]).name
     assert yedek in gorulen[0], "yedek diske inmeden karta yazıldı"
     for g in gorulen:
-        gecici = [i for i, ad in enumerate(g) if ad.endswith(".tmp")]
+        gecici = [i for i, ad in enumerate(g) if ad.startswith("yarim_yakma") and ad.endswith(".tmp")]
         assert gecici and "yarim_yakma.json" in g[gecici[-1] :], f"kayıt diske inmeden karta yazıldı: {g}"
+    assert all("son_yakma.json" in g for g in gorulen[:2]), "yeni yazılımın denemesi diske inmeden karta yazıldı"
 
 
 def test_KRITIK_Y876_yedek_diske_INDIRILEMEZSE_karta_yazilmaz(k):
@@ -464,6 +465,272 @@ def test_KRITIK_Y876_geri_donus_hakki_YAZILAMAZSA_karta_yazilmaz(k):
     k.mp.setattr(k.fm, "_kayit_yaz", _dolu)
     assert k.fm.yarim_karti_onar(k.kaynak) is False
     assert k.yazma == ["yeni", "yeni"] and k.ekran() == ("basarisiz", "destek")
+
+
+def _disk_dolu(k, dolu) -> None:
+    """Kayıt yazılamaz (dolu disk / salt okunur dosya); `dolu(ad)` sorulur. Yeni süreçte de sürer."""
+    gercek = os.replace
+
+    def _replace(kaynak, hedef):
+        if dolu(Path(hedef).name):
+            raise PermissionError(13, "sahte: diske yazılamıyor")
+        gercek(kaynak, hedef)
+
+    k.mp.setattr(os, "replace", _replace)
+
+
+def _yeni_yazilim_tutmaz(k) -> None:
+    """Karta yazılan yeni yazılım geri okumada aynı çıkmaz → yakma akışı eski yazılıma kendisi döner."""
+    gercek = k.o.sy.geri_oku
+    k.mp.setattr(
+        k.o.sy,
+        "geri_oku",
+        lambda cli, ikili, hedef: (
+            (False, "sahte: tutmadı") if ikili.read_bytes() == YENI_IMAJ else gercek(cli, ikili, hedef)
+        ),
+    )
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y876_deneme_kaydi_YAZILAMIYORSA_karta_hic_yazilmaz(k, zorunlu):
+    """Tutmayan yazma geri alınınca yarım kaydı silinir; deneme kaydı da yazılamazsa kart her açılışta yeniden yazılırdı."""
+    if zorunlu:
+        _zorunlu(k)
+    _yeni_yazilim_tutmaz(k)
+    _disk_dolu(k, lambda ad: ad == k.fm.SON_YAKMA_DOSYASI)
+    for _ in range(4):
+        d = k.ac()
+        hata = (d["onerilen"] or {}).get("neden") or d["hata"]
+        assert k.yazma == [] and f"[{k.o.sy.YARIM_KAYIT_YAZILAMADI}]" in hata, (k.yazma, hata)
+    assert k.bellek() == "eski" and k.kayit() == {} and pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize("zorunlu, hak", [(False, 2), (True, 1)])
+def test_KRITIK_Y876_disk_YAZMADAN_SONRA_dolarsa_da_hak_sayilir(k, zorunlu, hak):
+    if zorunlu:
+        _zorunlu(k)
+    _yeni_yazilim_tutmaz(k)
+    # Yalnız geri dönüşten sonraki sonuç kaydı yazılamaz; sonraki açılışta diskte yer vardır.
+    _disk_dolu(k, lambda ad: ad == k.fm.SON_YAKMA_DOSYASI and k.yazma[-1:] == ["eski"] and not k.kayit())
+    for _ in range(5):
+        k.ac()
+    assert k.yazma == ["yeni", "eski"] * hak, k.yazma
+
+
+def test_KRITIK_Y876_araya_giren_YAZILMAYAN_deneme_harcanan_hakki_yenilemez(k):
+    """Sonucu kaydedilemeyen yazmadan sonra bir açılışta yedek alınamıyor (karta yazılmıyor): önceki yazma yine sayılır."""
+    _yeni_yazilim_tutmaz(k)
+    _disk_dolu(k, lambda ad: ad == k.fm.SON_YAKMA_DOSYASI and k.yazma[-1:] == ["eski"] and not k.kayit())
+    gercek, acilis = k.o.sy.yedek_al, [0]
+    k.mp.setattr(k.o.sy, "yedek_al", lambda *a: (False, "sahte: okunamadı") if acilis[0] % 2 else gercek(*a))
+    for acilis[0] in range(8):
+        k.ac()
+    assert k.yazma == ["yeni", "eski"] * k.fm.YAZMA_HAKKI, k.yazma
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y876_kaydi_diske_INMEYEN_ve_yazilmayan_deneme_hak_harcamaz(k, zorunlu):
+    """Kayıt yerine geçti ama diske indirilemedi → karta yazılmadı; sonraki açılışta olağan güncelleme yapılır."""
+    if zorunlu:
+        _zorunlu(k)
+    gercek = k.fm._diske_indir
+
+    def _indir(yol):
+        if yol.name == k.fm.SON_YAKMA_DOSYASI:
+            raise OSError("sahte: disk")
+        gercek(yol)
+
+    with k.mp.context() as m:
+        k.yeni_surec()
+        k.fm.kart_takildi()
+        m.setattr(k.fm, "_diske_indir", _indir)
+        k.fm.acilis_denetimi(firmware_surum=k.surum(), stm_bagli=True, uygula=True, banner_kaynagi=k.kaynak)
+    assert k.yazma == [] and not (k.kok / "son_yakma.json").exists()
+    k.ac()
+    assert k.yazma == ["yeni"] and k.ekran() == ("uyumlu", "yok")
+
+
+@pytest.mark.parametrize("onceki", ["2.4.5", "2.4.6"])
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y876_yarida_kesilip_tutmayan_yazmanin_haklari_kayit_YAZILAMASA_da_biter(k, zorunlu, onceki):
+    """Yarıda kesildi, yinelenince de tutmadı ve sonuç kaydedilemedi: iki hak da harcanmıştır."""
+    if zorunlu:
+        _zorunlu(k)
+    k.kes = ["yarisi"]
+    k.ac()
+    if onceki == "2.4.5":  # yazmadan önce denemeyi kaydetmiyordu
+        (k.kok / "son_yakma.json").unlink()
+    _yeni_yazilim_tutmaz(k)
+    _disk_dolu(k, lambda ad: ad == k.fm.SON_YAKMA_DOSYASI and k.yazma[-1:] == ["eski"])
+    for _ in range(4):
+        d = k.ac()
+    assert k.yazma == ["yeni", "yeni", "eski"] and k.bellek() == "eski", k.yazma
+    assert "(Y80)" in d["hata"] if zorunlu else d["onerilen"]["durum"] == k.fm.OD_BIRAKILDI
+    assert pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+@pytest.mark.parametrize("evre", [None, "yarisi", "bitti"])
+def test_KRITIK_Y876_hedefe_ulasan_yazma_deneme_kaydi_BIRAKMAZ(k, evre, zorunlu):
+    """Kalsaydı aynı yazılım o karta bir daha kendiliğinden yazılmazdı. Başka kartın ve başka yazılımın sonuçlanmış denemesi durur (Y80)."""
+    if zorunlu:
+        _zorunlu(k)
+    baska = {"sha256": _ozet(YENI_IMAJ), "kart": BASKA_SN, "kod": "YAKMA_HATASI", "sayi": 2}
+    k.kok.mkdir(exist_ok=True)
+    tutmayan = {"sha256": "ab" * 32, "kart": TEK_SN, "kod": "YAKMA_HATASI", "sayi": 1}
+    (k.kok / "son_yakma.json").write_text(json.dumps({**baska, "denemeler": [tutmayan, baska]}), encoding="utf-8")
+    k.kes = [evre] if evre else []
+    for _ in range(2):
+        k.ac()
+    assert k.bellek() == "yeni" and k.kayit() == {}
+    kayit = json.loads((k.kok / "son_yakma.json").read_text(encoding="utf-8"))
+    assert {a: kayit[a] for a in baska} == baska and kayit["denemeler"] == [tutmayan, baska]
+
+
+def test_Y876_biten_yazmanin_kaydi_KALDIRILAMAZSA_kart_yine_calisir(k, caplog):
+    baska = {"sha256": "ab" * 32, "kart": BASKA_SN, "kod": "YAKMA_HATASI", "sayi": 1}
+    k.kok.mkdir(exist_ok=True)
+    (k.kok / "son_yakma.json").write_text(json.dumps(baska), encoding="utf-8")
+    _disk_dolu(k, lambda ad: ad == k.fm.SON_YAKMA_DOSYASI and bool(k.yazma))
+    k.ac()
+    assert k.ekran() == ("uyumlu", "yok") and pencere.baslatma_engeli() == ""
+    assert "biten kart yazmasının kaydı kaldırılamadı" in caplog.text
+    k.ac()
+    assert k.yazma == ["yeni"]
+
+
+def test_KRITIK_Y876_yarim_kartin_hakki_YAZILAMAZSA_kart_durmadan_yeniden_BASLATILMAZ(k):
+    """Karta her soru onu yeniden başlatır, kart yine açılış satırını basar ve denetim baştan koşar: bir kez denenir, sonra sorulmaz."""
+    k.kes = ["baslamadi"]
+    k.ac()
+    _disk_dolu(k, lambda ad: ad.endswith(".json"))
+    k.ac()
+    komut, gercek = [], k.o.sy._kos
+    k.mp.setattr(k.o.sy, "_kos", lambda *a, **b: (komut.append(a[1]), gercek(*a, **b))[1])
+    for _ in range(3):
+        d = k.fm.acilis_denetimi(firmware_surum=k.surum(), stm_bagli=True, uygula=True, banner_kaynagi=k.kaynak)
+        assert d["yarimYakma"]["sonuc"] == "basarisiz" and k.ekran() == ("basarisiz", "destek")
+    assert komut == [] and k.yazma == ["yeni"] and k.kayit()["sayi"] == 1
+    assert pencere.baslatma_engeli() != ""
+
+
+def test_KRITIK_Y876_susan_yarim_kartin_hakki_YAZILAMAZSA_bobin_KAPALI_kalir(k):
+    k.kes = ["yarisi"]
+    k.ac()
+    _disk_dolu(k, lambda ad: ad.endswith(".json"))
+    k.ac()
+    assert k.yazma == ["yeni"] and k.ekran() == ("basarisiz", "destek") and pencere.baslatma_engeli() != ""
+
+
+# ══ b2: veri klasörü taşındı ══════════════════════════════════════════════════════════════════════════════════════════════════
+
+
+def _tasi(k, yazili: str | None = None) -> Path:
+    """Kayıt yedeği eski yeriyle yazmıştı; dosya bugünkü veri klasöründe. Gerçek yolunu döndürür."""
+    yol = Path(k.kayit()["yedek"])
+    k.kayit_degistir(yedek=yazili or f"Q:\\Eski Veri\\firmware_yedek\\{yol.name}")
+    return yol
+
+
+@pytest.mark.parametrize("ozetli", [True, False])
+@pytest.mark.parametrize("imajli, sonuc", [(True, "tamamlandi"), (False, "geri_donuldu")])
+def test_KRITIK_Y876_veri_klasoru_TASINSA_da_yedek_adiyla_bulunur_kart_onarilir(k, imajli, sonuc, ozetli):
+    k.kes = ["yarisi"]
+    k.ac()
+    _tasi(k)
+    if not ozetli:  # 2.4.5 ve öncesinin kaydı
+        k.kayit_degistir(yedek_sha256=None)
+    if not imajli:
+        _imajsiz(k)
+    assert k.ac()["yarimYakma"]["sonuc"] == sonuc and k.bellek() == ("yeni" if imajli else "eski")
+    assert pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize("klasordeki", ["baska", "yok"])
+def test_KRITIK_Y876_veri_klasorundeki_yedek_TUTMUYORSA_kayittaki_yol_kullanilir(k, tmp_path, klasordeki):
+    k.kes = ["yarisi"]
+    k.ac()
+    yol = Path(k.kayit()["yedek"])
+    eski_yer = tmp_path / "eski" / yol.name
+    eski_yer.parent.mkdir()
+    eski_yer.write_bytes(yol.read_bytes())
+    _tasi(k, str(eski_yer))
+    if klasordeki == "baska":
+        _yedegi_boz_yerinde(yol)
+    else:
+        yol.unlink()
+    _imajsiz(k)
+    assert k.ac()["yarimYakma"]["sonuc"] == "geri_donuldu" and k.bellek() == "eski"
+
+
+def test_Y876_ozetsiz_eski_kayitta_once_BUGUNKU_veri_klasorundeki_yedek_kullanilir(k, tmp_path):
+    k.kok.mkdir(exist_ok=True)
+    (tmp_path / "eski").mkdir()
+    for yer in (k.kok, tmp_path / "eski"):
+        (yer / "y.bin").write_bytes(ESKI_IMAJ)
+    assert k.fm._yedek_bul({"yedek": str(tmp_path / "eski" / "y.bin")}) == (k.kok / "y.bin", "")
+
+
+@pytest.mark.parametrize("nasil, kod", [("yok", "YEDEK_OKUNAMADI"), ("degismis", "YEDEK_BOZUK"), ("bos", "YEDEK_BOS")])
+def test_KRITIK_Y876_tasinan_klasordeki_yedek_SAGLAM_degilse_karta_yazilmaz(k, nasil, kod):
+    k.kes = ["yarisi"]
+    k.ac()
+    yol = _tasi(k)
+    if nasil == "yok":
+        yol.unlink()
+    elif nasil == "degismis":
+        _yedegi_boz_yerinde(yol)
+    else:
+        yol.write_bytes(b"\xff" * 16384)
+        k.kayit_degistir(yedek_sha256=None)
+    assert f"[{kod}]" in k.ac()["yarimYakma"]["ayrinti"]
+    assert k.yazma == ["yeni"] and k.ekran() == ("basarisiz", "destek") and pencere.baslatma_engeli() != ""
+
+
+def _yedegi_boz_yerinde(yol: Path) -> None:
+    b = bytearray(yol.read_bytes())
+    b[1234] ^= 1
+    yol.write_bytes(b)
+
+
+# ══ c2: ekran ve başlatma reddi aynı çareyi söyler ════════════════════════════════════════════════════════════════════════════
+
+
+@pytest.mark.parametrize(
+    "dil, kablo, destek",
+    [("tr", "USB kablosunu çıkarıp", "Teknik desteği arayın."), ("en", "USB cable", "Call technical support.")],
+)
+def test_KRITIK_Y876_onarilamayan_kartta_baslatma_reddi_KABLOYLA_oyalamaz(k, dil, kablo, destek):
+    k.kes = ["yarisi"]
+    k.ac()
+    k.yeni_surec()
+    k.fm._yarim_isaretle(True)
+    k.fm._yarim_ekrani()
+    metin = pencere.baslatma_engeli(dil)
+    assert k.ekran()[1] == "kabloyu_tak" and kablo in metin and destek not in metin
+    _yedegi_boz(k, "yok")
+    k.ac()
+    metin = pencere.baslatma_engeli(dil)
+    assert k.ekran()[1] == "destek" and destek in metin and kablo not in metin, metin
+
+
+def test_Y876_destek_caresi_kart_SAGLAM_cikinca_biter_sonraki_yarim_kartta_kablo_soylenir():
+    pencere.yarim_isaretle(True)
+    pencere.yarim_caresi(destek=True)
+    assert pencere.baslatma_engeli("tr") == pencere.YARIM_ENGELI_DESTEK
+    pencere.yarim_isaretle(False)
+    assert pencere.baslatma_engeli("tr") == ""
+    pencere.yarim_isaretle(True)
+    assert pencere.baslatma_engeli("tr") == pencere.YARIM_ENGELI
+
+
+def test_KRITIK_Y876_katalog_okunamazsa_da_red_DOGRU_careyi_soyler(k, monkeypatch):
+    k.kes = ["yarisi"]
+    k.ac()
+    _yedegi_boz(k, "yok")
+    k.ac()
+    monkeypatch.setattr(pencere.ceviri, "t", lambda *_a, **_k: "")
+    assert pencere.baslatma_engeli() == pencere.YARIM_ENGELI_DESTEK != pencere.YARIM_ENGELI
 
 
 # ══ d: hangi kart ═════════════════════════════════════════════════════════════════════════════════════════════════════════════

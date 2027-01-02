@@ -35,7 +35,7 @@ function inputs(name: string, text: string): [number, boolean][] {
 it("KRİTİK: kaynaktaki her TextInput tam ekran düzenleyiciyi kapatır", () => {
   // sağlam: kaynak-metni — envanter: unutulan tek kutu ACİL DURDUR'u gizler; öğeler sözdizimi ağacından sayılır, davranışı son test ölçer
   const all = files(SRC).flatMap((f) => inputs(f, fs.readFileSync(f, "utf8")).map(([line, on]) => ({ at: `${path.relative(SRC, f)}:${line}`, on })));
-  expect(all.length).toBeGreaterThanOrEqual(3); // kapı boşa dönmesin
+  expect(all.map((x) => x.at.replace(/:\d+$/, ""))).toContain(path.join("components", "ui", "ExampleInput.tsx")); // kapı boşa dönmesin: ortak kutu sayılıyor
   expect(all.filter((x) => !x.on).map((x) => x.at)).toEqual([]);
 });
 

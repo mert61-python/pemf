@@ -18,10 +18,10 @@
 
 **Yazı tipi**
 
-- Uygulama artık telefonunuzda ve bilgisayarınızda seçili olan yazı tipini kullanır. Simülasyon sekmesi ve başlatıcı penceresi de aynı yazı tipiyle çizilir. Site ve PDF raporları değişmedi.
+- Uygulama artık telefonunuzda ve bilgisayarınızda seçili olan yazı tipini kullanır. Simülasyon sekmesi, başlatıcı penceresi ve e-postadaki bağlantının açtığı sayfalar da aynı yazı tipiyle çizilir. Site ve PDF raporları değişmedi.
 - Ekran, yazı tipinin yüklenmesini beklemeden açılır.
 - Saniyeler, ölçümler ve grafik sayıları değişirken yazı sağa sola oynamaz.
-- Geniş bir yazı tipi seçildiğinde de düğmeler ve tablolar taşmaz; yazı küçültülmez, yerleşim genişler. ACİL DURDUR düğmeleri aynı yerdedir, hiçbiri küçülmedi.
+- Geniş bir yazı tipi seçildiğinde de düğmeler ve tablolar taşmaz; yazı küçültülmez, yerleşim genişler. Yalnız menüdeki adlar, ortasından bölünmesin diye biraz küçülebilir. ACİL DURDUR düğmeleri aynı yerdedir, hiçbiri küçülmedi.
 
 **Kontrol kartı**
 

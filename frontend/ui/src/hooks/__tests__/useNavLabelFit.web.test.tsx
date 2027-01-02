@@ -13,11 +13,11 @@ import { House } from "lucide-react-native";
 import { Platform, View } from "react-native";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
 import { Sahne } from "@/context/__tests__/operatorRig";
-import { useNavLabelFit } from "@/hooks/useNavLabelFit";
+import { RAIL_MIN_FONT, useNavLabelFit } from "@/hooks/useNavLabelFit";
 
 let layout: (width: number) => void;
-function Bar() {
-  const nav = useNavLabelFit();
+function Bar({ names = "Ana Ekran|Deney", selected = "deney", minScale }: { names?: string; selected?: string; minScale?: number }) {
+  const nav = useNavLabelFit(names, selected, minScale);
   layout = (width) => nav.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: 60 } } } as never);
   return (
     <View ref={nav.bar} testID="bar">
@@ -58,12 +58,47 @@ it("KRİTİK: ad en uzun sözcüğünden dar olmaz; yer yetiyorsa yazı küçül
   expect([whole("Ana Ekran"), whole("Deney"), font("Ana Ekran")]).toEqual([true, true, full]);
 });
 
-it("KRİTİK: sığmazsa bütün adlar sığana dek birlikte küçülür; ray etkilenmez", async () => {
-  const [full, rail] = [font("Ana Ekran"), font("ray")];
+it("KRİTİK: sığmazsa bütün adlar sığana dek birlikte küçülür; yan menüde (ray) de", async () => {
+  const full = font("Ana Ekran");
   await measure(320, 336);
   expect(font("Ana Ekran") / full).toBeCloseTo(0.95, 5);
-  expect(font("Deney")).toBe(font("Ana Ekran"));
-  expect([whole("Ana Ekran"), whole("ray"), font("ray")]).toEqual([true, false, rail]);
+  expect([font("Deney"), font("ray")]).toEqual([font("Ana Ekran"), font("Ana Ekran")]);
+  expect([whole("Ana Ekran"), whole("ray")]).toEqual([true, true]);
+});
+
+it("KRİTİK: rayda yazı 11 px'in altına inmez (UX-108); inmesi gerekirse tam boyda kalır, ad bölünür", async () => {
+  const full = font("Ana Ekran");
+  await s.ciz(<Bar minScale={RAIL_MIN_FONT / full} />);
+  await measure(87, 87 * (full / RAIL_MIN_FONT) * 0.99);
+  expect(font("ray")).toBeGreaterThanOrEqual(RAIL_MIN_FONT);
+  expect(font("ray")).toBeLessThan(full);
+  await measure(88, 88 * (full / RAIL_MIN_FONT) * 1.03);
+  expect([font("ray"), whole("ray")]).toEqual([full, false]);
+});
+
+it("KRİTİK: «Daha Fazla» açılınca en değişmez, yerleşim olayı gelmez: yeni adlar için yeniden ölçülür", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 320);
+  Object.defineProperty(el("bar"), "scrollWidth", { get: () => 400 * (font("Ana Ekran") / full), configurable: true });
+  await s.ciz(<Bar names="Ana Ekran|Deney|Simülasyon" />);
+  for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
+});
+
+it("KRİTİK: seçilen ad kalın yazılır ve genişler: en ve adlar aynı kalsa da yeniden ölçülür («Hayvanların / m»); sonra başka ad seçilince yazı büyüyüp oynamaz", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 320);
+  const need = (width: number) => Object.defineProperty(el("bar"), "scrollWidth", { get: () => width * (font("Ana Ekran") / full), configurable: true });
+  const select = async (selected: string) => {
+    await s.ciz(<Bar selected={selected} />);
+    for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+  };
+  need(400);
+  await select("ana-ekran");
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
+  need(320);
+  await select("deney");
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
 });
 
 it("KRİTİK: boşluklar küçülmediği için hâlâ taşıyorsa, yeni yerleşim olayı gelmeden bir daha küçülür (İngilizce Araştırma, 320 px)", async () => {

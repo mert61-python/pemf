@@ -2,10 +2,11 @@
 /**
  * Kabuk menüsünün düğmesi: kenar çubuğunda satır, rayda ve telefonun alt menüsünde simge + altında ad. Rota düğmesi de "Çıkış Yap" da budur.
  */
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { ChevronDown, ChevronRight, Lock, type LucideIcon } from "lucide-react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { LockedItem } from "@/hooks/useLock";
+import { BAR_MIN_SCALE, RAIL_MIN_FONT } from "@/hooks/useNavLabelFit";
 import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -25,7 +26,7 @@ export interface ShellNavButtonProps {
   expanded?: boolean;
   /** UX-072: "Daha Fazla" grubunun öğesi, kenar çubuğunda içeri kayık. */
   nested?: boolean;
-  /** Telefonun alt çubuğu, tarayıcı (`useNavLabelFit`): yazının küçülme oranı ve adın sözcük ortasından bölünmemesi. */
+  /** Telefonun alt çubuğu ve ray, tarayıcı (`useNavLabelFit`): yazının küçülme oranı ve adın sözcük ortasından bölünmemesi. */
   fit?: { scale: number; whole: boolean };
   /** Bu hesapta kapalı: gri; kilit simgesi kenar çubuğunda sağda, ötekilerde simgenin yerinde. Basınca nedeni söylenir. */
   locked?: LockedItem | null;
@@ -37,12 +38,16 @@ export interface ShellNavButtonProps {
 export function ShellNavButton({ label, text = label, icon, active, place, expanded, nested, fit, locked, onPress, testID }: ShellNavButtonProps) {
   const s = useDesignStyles(createStyles);
   const side = place === "sidebar";
-  // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
+  const { fontScale } = useWindowDimensions();
+  const onWeb = Platform.OS === "web";
+  // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde ve rayda tek satırda kalır, sığana dek küçülür.
   const oneWord = !/\s/.test(text);
-  const shrinks = place === "bottom" && Platform.OS !== "web" && oneWord;
+  const shrinks = !side && !onWeb && oneWord;
+  // Sistem oranı büyütülmüş yazıdan hesaplar: rayın alt sınırı (px) ona çevrilir.
+  const minScale = place === "rail" ? Math.min(1, RAIL_MIN_FONT / (s.stackedLabel.fontSize * Math.min(fontScale, NARROW_MAX_ZOOM))) : BAR_MIN_SCALE;
   // Web yazıyı küçültmez: 320 px'te yer daralınca yalnız iki sözcüklü adlar daralır (zaten iki satırdır). Tek sözcük HİÇ daralmaz: 0,1 px
   // eksilince tarayıcı onu ortadan bölüyordu («Hastala / r»).
-  const web = place === "bottom" && Platform.OS === "web";
+  const web = place === "bottom" && onWeb;
   const rigid = web && oneWord;
   const Icon = locked && !side ? Lock : icon;
   const Chevron = expanded ? ChevronDown : ChevronRight;
@@ -57,7 +62,7 @@ export function ShellNavButton({ label, text = label, icon, active, place, expan
       aria-current={active ? "page" : undefined}
       {...press}
       testID={testID}
-      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, web && fit?.whole && s.whole, rigid && s.rigid], nested && side && s.nested, active && s.active]}
+      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, onWeb && fit?.whole && s.whole, rigid && s.rigid], nested && side && s.nested, active && s.active]}
     >
       {active && place !== "bottom" ? <View style={s.marker} pointerEvents="none" /> : null}
       <Icon size={s.icon.width} color={locked ? colors.textTertiary : active ? colors.accent : colors.textSecondary} />
@@ -65,11 +70,11 @@ export function ShellNavButton({ label, text = label, icon, active, place, expan
       <Text
         style={[
           side ? s.rowLabel : s.stackedLabel, active && s.activeLabel, locked && s.lockedLabel,
-          web && fit ? { fontSize: s.stackedLabel.fontSize * fit.scale } : null,
+          onWeb && fit ? { fontSize: s.stackedLabel.fontSize * fit.scale } : null,
         ]}
         numberOfLines={shrinks ? 1 : 2}
         adjustsFontSizeToFit={shrinks}
-        minimumFontScale={0.7}
+        minimumFontScale={minScale}
         maxFontSizeMultiplier={side ? undefined : NARROW_MAX_ZOOM}
       >
         {text}

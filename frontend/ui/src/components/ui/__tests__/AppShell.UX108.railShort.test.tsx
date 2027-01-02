@@ -77,11 +77,13 @@ describe("UX-108 — rayda simge + kısa ad", () => {
     expect(ray.queryByText("Analizler")).not.toBeNull();
   });
 
-  it("ad iki satıra iner (kesilmez), 11 px tabanının altına inmez", () => {
+  it("iki sözcüklü ad iki satıra iner, tek sözcük bölünmez, küçülür (2.4.6); 11 px tabanının altına inmez", () => {
     const u = setup();
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
-    const metin = within(u.getByTestId("kabuk-kenar-cubugu")).getByText("Simülasyon");
-    expect(metin.props.numberOfLines).toBe(2);
+    const ray = within(u.getByTestId("kabuk-kenar-cubugu"));
+    expect(ray.getByText("Yapay zekâ").props.numberOfLines).toBe(2);
+    const metin = ray.getByText("Simülasyon");
+    expect(metin.props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
     const stil = StyleSheet.flatten(metin.props.style) as { fontSize: number; textAlign?: string };
     expect(stil.fontSize).toBeGreaterThanOrEqual(11);
     expect(stil.textAlign).toBe("center");
