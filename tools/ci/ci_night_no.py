@@ -1,108 +1,85 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GECE KOŞUSU ATLAMA KARARI (S-CI0912b · Y470, istem 110 R0) — değişmemiş varsayılan dalda tam süit her gece YENİDEN koşmaz.
+"""GECE KOŞUSU ATLAMA KARARI (Y470 · Y877): aynı uç GitHub'da bir kez koşar.
 
-`nightly.yml` (gece-tam-suit) her gece varsayılan dalın ucunda ~1 sa 20 dk tam süit koşuyordu; dal günlerce değişmese de. Karar:
-  · olay `schedule` VE dal ucu (`--sha`, iş akışında `github.sha`) == son BAŞARILI gece koşusunun `head_sha`'sı → ATLA (`kos=false`;
-    `tam` işi atlanır, koşu YEŞİL biter — tools/ci/ci_state.py gece uyarısı da yeşil görür)
-  · elle tetikleme (`workflow_dispatch`) ve diğer her olay → KOŞ (açık istek)
-  · son başarılı koşu hiç yok / sorulamadı (gh yok, ağ, yetki) → KOŞ (fail-safe: emin değilsek test KAÇMAZ)
-Son koşu KIRMIZIYSA o sha "başarılı" sayılmaz → aynı uçta ertesi gece yeniden koşar: R4-E.2 (istem 120 R2) — atlamadan önce iş akışının
-SON TAMAMLANAN koşusu da sorulur; yeşil değilse (aynı sha'da sonradan kırmızı elle koşu, iptal, zaman aşımı) ya da sorulamazsa KOŞAR
-(eskiden yalnız son BAŞARILI sha'ya bakılıyor, sonraki kırmızı atlamanın yeşili altında kayboluyordu).
-Çıktı: `kos=true|false` (`--cikti` = `$GITHUB_OUTPUT`'a eklenir) + gerekçe satırı (TR + EN). Çıkış kodu her kararda 0.
-Kullanım: python3 tools/ci/ci_night_no.py --olay <event_name> --sha <sha> --depo <sahip/ad> [--dosya nightly.yml] [--cikti <yol>]
-Kapı: tools/ci/tests/test_CT2c_nightly_skips_unchanged.py
+Zamanlanmış gece koşusu, dal ucu (`github.sha`) zaten yeşil TAM koşmuşsa hemen ve yeşil biter: «atlandı, zaten yeşil: <koşu no>».
+  · `nightly.yml`: uçtaki itme, elle ve gece koşuları sayılır (`tests.yml` + `nightly.yml`).
+  · `nightly-conditions.yml`: yalnız kendi zamanlanmış koşuları sayılır; olağan koşu başka tarihin, sıranın, saat diliminin yerine geçmez.
+Yeşil koşu: başarıyla bitmiş ve TAM kip eseri (`ci_contract.json` → `tam_kip_isareti`) olan koşu. Hızlı koşu, atlanmış gece ve tam süit
+koşturmayan deneme de yeşil biter, ama eseri yoktur: SAYILMAZ.
+KOŞAR: uç yeni · uçta biten son koşu kırmızı / iptal / zaman aşımı (R4-E.2) · GitHub'a sorulamadı (emin değilsek test kaçmaz) ·
+zamanlanmış olmayan her olay (elle tetikleme açık istektir, GitHub'a sorulmaz).
+
+Kullanım: python3 tools/ci/ci_night_no.py --olay <event_name> --sha <sha> --depo <sahip/ad> [--dosya nightly.yml] [--cikti <yol>] [--ozet <yol>]
+Çıktı: `kos=true|false` (`--cikti` = `$GITHUB_OUTPUT`) + gerekçe (TR + EN; `--ozet` = `$GITHUB_STEP_SUMMARY`). Çıkış her kararda 0.
+Kapılar: tools/ci/tests/test_CT2c_nightly_skips_unchanged.py · tools/ci/tests/test_R4E2_night_skip_checks_last_finished_run.py
 """
 
 from __future__ import annotations
 
 import argparse
-import shutil
-import subprocess
+import json
 import sys
 from pathlib import Path
 
+import ci_state
 
-def _gh_jq(yol: str, jq: str) -> str | None:
-    """`gh api <yol> --jq <jq>` çıktısı (kırpılmış); gh yok / hata / boş → None."""
-    gh = shutil.which("gh")
-    if not gh:
-        return None
-    try:
-        r = subprocess.run(
-            [gh, "api", yol, "--jq", jq],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
+#: gece iş akışı → (koşuları sayılan iş akışları, sayılan olaylar). `pull_request` koşusu ucu değil birleştirme commit'ini ölçer.
+SAYILAN = {
+    "nightly.yml": (("tests.yml", "nightly.yml"), frozenset({"push", "workflow_dispatch", "schedule"})),
+    "nightly-conditions.yml": (("nightly-conditions.yml",), frozenset({"schedule"})),
+}
+
+
+def biten_kosular(depo: str, dosya: str, sha: str) -> list[dict]:
+    """Uçta biten ve sayılan koşular, son biten önce."""
+    dosyalar, olaylar = SAYILAN[dosya]
+    kosular = []
+    for d in dosyalar:
+        yanit = ci_state._gh(
+            ["api", f"repos/{depo}/actions/workflows/{d}/runs?head_sha={sha}&status=completed&per_page=100"]
         )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    cikti = (r.stdout or "").strip()
-    return cikti if r.returncode == 0 and cikti else None
+        kosular += [k for k in json.loads(yanit)["workflow_runs"] if k["head_sha"] == sha and k["event"] in olaylar]
+    return sorted(kosular, key=lambda k: k["updated_at"], reverse=True)
 
 
-def son_basarili_sha(depo: str, dosya: str) -> str | None:
-    """İş akışının (varsayılan dal dahil bütün dallardaki) son BAŞARILI koşusunun head_sha'sı; hiç yok / sorulamadı → None."""
-    return _gh_jq(
-        f"repos/{depo}/actions/workflows/{dosya}/runs?status=success&per_page=1", '.workflow_runs[0].head_sha // ""'
-    )
-
-
-def son_tamamlanan(depo: str, dosya: str) -> tuple[str, str] | None:
-    """R4-E.2: iş akışının SON TAMAMLANAN koşusu (head_sha, conclusion); hiç yok / sorulamadı / eksik yanıt → None."""
-    cikti = _gh_jq(
-        f"repos/{depo}/actions/workflows/{dosya}/runs?status=completed&per_page=1",
-        '.workflow_runs[0] | "\\(.head_sha // "") \\(.conclusion // "")"',
-    )
-    parca = (cikti or "").split()
-    return (parca[0], parca[1]) if len(parca) == 2 else None
-
-
-def karar(olay: str, uc_sha: str, son_sha: str | None, son_kosu: tuple[str, str] | None) -> tuple[bool, str]:
-    """→ (koş mu, gerekçe). Yalnız zamanlanmış koşu, uç == son başarılı sha VE son tamamlanan koşu yeşilse (R4-E.2) atlar."""
+def karar(olay: str, sha: str, depo: str, dosya: str) -> tuple[bool, str]:
+    """→ (koş mu, gerekçe TR / EN)."""
     if olay != "schedule":
-        return True, f"olay '{olay}' — açık istek, koşar / explicit run ({olay}) — runs"
-    if not son_sha:
-        return True, "son başarılı gece koşusu yok / sorulamadı — koşar / no known successful nightly run — runs"
-    if son_sha.lower() == uc_sha.strip().lower():
-        if son_kosu is None or son_kosu[1] != "success":
-            durum = "bilinmiyor / unknown" if son_kosu is None else f"{son_kosu[0][:12]} {son_kosu[1]}"
-            return True, (
-                f"son tamamlanan gece koşusu yeşil değil ({durum}) — aynı uçta yeniden koşar / "
-                "latest completed nightly run not green — runs again"
-            )
-        return False, (
-            f"dal ucu {uc_sha[:12]} son başarılı gece koşusuyla AYNI — tam süit atlandı / "
-            f"branch tip unchanged since the last successful nightly run — full suite skipped"
-        )
-    return True, (
-        f"dal ucu {uc_sha[:12]} son başarılı koşudan ({son_sha[:12]}) farklı — koşar / branch tip changed since the last "
-        "successful nightly run — runs"
-    )
+        return True, f"koşar: olay '{olay}', açık istek / runs: explicit request ({olay})"
+    try:
+        eser = ci_state.sozlesme_oku()["tam_kip_isareti"]["eser"]
+        for k in biten_kosular(depo, dosya, sha.strip().lower()):
+            if k["conclusion"] != "success":
+                return True, (
+                    f"koşar: uçta biten son koşu yeşil değil ({k['id']} {k['conclusion']}) / "
+                    f"runs: latest completed run on this commit is not green ({k['id']})"
+                )
+            if eser in ci_state.kosu_eserleri(depo, str(k["id"])):
+                return False, f"atlandı, zaten yeşil: {k['id']} / skipped, already green: {k['id']}"
+    except (*ci_state.OKUMA_HATALARI, TypeError) as e:
+        return True, f"koşar: GitHub'a sorulamadı ({str(e)[:200] or type(e).__name__}) / runs: could not ask GitHub"
+    return True, f"koşar: {sha[:12]} ucunda yeşil tam koşu yok / runs: no green full run on this commit"
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="S-CI0912b gece koşusu atlama kararı")
+    ci_state._konsol_utf8()
+    p = argparse.ArgumentParser(description="gece koşusu atlama kararı")
     p.add_argument("--olay", required=True)
     p.add_argument("--sha", required=True)
     p.add_argument("--depo", required=True)
-    p.add_argument("--dosya", default="nightly.yml")
-    p.add_argument("--cikti", default="")
+    p.add_argument("--dosya", default="nightly.yml", choices=sorted(SAYILAN))
+    p.add_argument("--cikti", type=Path)
+    p.add_argument("--ozet", type=Path)
     a = p.parse_args(argv)
-    son = son_basarili_sha(a.depo, a.dosya) if a.olay == "schedule" else None
-    # R4-E.2: son tamamlanan koşu yalnız atlama söz konusuyken sorulur (uç farklıysa zaten koşar)
-    ayni = bool(son) and son.lower() == a.sha.strip().lower()
-    son_kosu = son_tamamlanan(a.depo, a.dosya) if ayni else None
-    kos, neden = karar(a.olay, a.sha, son, son_kosu)
+    kos, neden = karar(a.olay, a.sha, a.depo, a.dosya)
     satir = f"kos={'true' if kos else 'false'}"
-    if a.cikti:
-        with Path(a.cikti).open("a", encoding="utf-8") as f:
-            f.write(satir + "\n")
     print(satir)
     print(neden)
+    for yol, metin in ((a.cikti, satir), (a.ozet, neden)):
+        if yol:
+            with yol.open("a", encoding="utf-8", newline="\n") as f:
+                f.write(metin + "\n")
     return 0
 
 

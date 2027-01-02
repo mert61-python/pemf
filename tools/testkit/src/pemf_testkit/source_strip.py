@@ -16,12 +16,23 @@ siliyordu → aynı satıra konan erken `return` kapıdan GİZLENİYORDU (ölç�
 
 from __future__ import annotations
 
+import re
+
 
 def bicimsiz(metin: str) -> str:
     """Kaynağın biçimden bağımsız hâli: boşluk ve satır bölünmesi yok, tırnak tek tür, kapanan ayraçtan önceki virgül yok. Metin arayan kapı hem
     aradığını hem kaynağı bundan geçirir; yoksa biçimleyici satırı başka yerden bölünce davranış aynıyken kırılır (Y847)."""
     duz = "".join(metin.split()).replace("'", '"')
     return duz.replace(",)", ")").replace(",]", "]").replace(",}", "}")
+
+
+def bicimsiz_desen(ifade: str) -> re.Pattern[str]:
+    """`bicimsiz`in KONUM KORUYAN eşi: belirteçler AYNEN, aralarındaki boşluk / satır sonu serbest, tırnak türü ve kapanan ayraçtan önceki virgül
+    önemsiz. Satır numarası yazan ya da metni değiştiren kapı kaynağı bozmadan bununla arar."""
+    parcalar = []
+    for p in re.findall(r"\w+|[^\w\s]", ifade):
+        parcalar.append("[\"']" if p in "\"'" else (r",?\s*" if p in ")]}" else "") + re.escape(p))
+    return re.compile(r"\s*".join(parcalar))
 
 
 def _bosalt(parca: str) -> str:

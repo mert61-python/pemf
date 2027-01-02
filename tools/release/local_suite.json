@@ -1,0 +1,48 @@
+{
+ "aciklama": "Y877: yayın makinesinde koşan küme = bu dosyalar + GitHub'ın atladıkları (tools/ci/ci_skipped_ledger.json: Y kayıtları ve `ortamda_kosabilir` P kayıtları; betik türetir, buraya YAZILMAZ). Kalan bütün testler GitHub'ın tam koşusunda koşar. Okuyan: tools/release/local_suite.py ← prerelease_suite.ps1. Kapı: tools/build/tests/test_Y877_local_suite.py",
+ "gruplar": {
+  "paket": [
+   "tools/build/tests/test_18K_K4_package_secrets.py",
+   "tools/build/tests/test_package_determinism.py",
+   "tools/build/tests/test_package_determinism_seed.py",
+   "backend/server/tests/test_make_base_zip_single_truth.py",
+   "backend/server/tests/test_YH_A4_package_content_runtime_id.py",
+   "tools/build/tests/test_installer_ships_guarded_ai_hub.py",
+   "tools/build/tests/test_license_surface.py",
+   "tools/build/tests/test_OF1f_board_consistency_gate_Y322.py",
+   "tools/ci/tests/test_C0_package_path_base_exact.py"
+  ],
+  "kurucu": [
+   "launcher/tests/test_18K_K1_nsis_estop_default_port.py",
+   "launcher/tests/test_YH_SYH2_silent_uninstall_backend_port_deleted_data_kept.py",
+   "launcher/tests/test_YH_Y296_interactive_uninstall_unchecked_port_deleted.py",
+   "launcher/tests/test_nsis_estop_sign_YLI_A3_3.py",
+   "launcher/tests/test_nsis_mosquitto_launcher_root_YLI_A3_4.py",
+   "launcher/tests/test_uninstall_KVKK_place_context_L7.py",
+   "launcher/tests/test_uninstall_orphan_process_clean.py",
+   "launcher/tests/test_uninstall_full_clean.py",
+   "tools/build/tests/test_inno_code_builds.py",
+   "tools/build/tests/test_inno_estop_real_order.py",
+   "tools/build/tests/test_inno_install_coil_safety.py",
+   "tools/i18n/tests/test_i18n_launcher_infra.py"
+  ],
+  "guvenlik_duvari": [
+   "backend/server/tests/test_D3_32_mosquitto_1883_rule_narrow_hotspot_subnet_args.py",
+   "backend/server/tests/test_D3_42_mosquitto_1883_rule_verified_by_content_ESP_paths.py",
+   "backend/server/tests/test_install_backend_service_FW_rule_by_content_D5H1.py",
+   "backend/server/tests/test_install_mosquitto_service_FW_rule_by_content_D5G2.py",
+   "backend/server/tests/test_setup_services_API_FW_rule_content_in_summary_D5M1.py",
+   "backend/server/tests/test_setup_services_MOSQ_FW_rule_by_content_DEV_C4.py",
+   "backend/server/tests/test_setup_services_FW_rule_active_allow_in_no_pileup_4B35.py",
+   "backend/server/tests/test_setup_services_FW_rule_by_content_not_name_IG95.py",
+   "backend/server/tests/test_setup_services_firewall_proof.py",
+   "launcher/tests/test_launcher_firewall_tests_never_read_real_firewall_D5.py"
+  ],
+  "kimlik_kasasi": [
+   "backend/server/tests/test_KP_credential_manager_behavior.py",
+   "backend/server/tests/test_recorder_cmdkey_never_real_vault_DEV_C3.py",
+   "backend/server/tests/test_teardown_system_vault.py",
+   "tools/ci/tests/test_vault_sandbox.py"
+  ]
+ }
+}

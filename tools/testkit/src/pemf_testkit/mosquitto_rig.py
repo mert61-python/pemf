@@ -71,7 +71,8 @@ class Broker:
         self.dizin, self.port = Path(dizin), port
         self.yol = self.dizin / "test_broker.conf"
         self.dizin.mkdir(parents=True, exist_ok=True)
-        self.yol.write_text(yapilandirma, encoding="ascii", errors="replace")
+        # Mosquitto yapılandırmadaki yolu Windows'un ANSI kod sayfasıyla açar: «Gönül» adlı klasör ancak o kodlamayla yazılınca bulunur
+        self.yol.write_text(yapilandirma, encoding="mbcs" if sys.platform == "win32" else "utf-8", errors="replace")
         self._p = None
         self.gunluk = ""
 

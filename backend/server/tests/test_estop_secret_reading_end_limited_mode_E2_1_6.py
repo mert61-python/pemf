@@ -26,6 +26,7 @@ from pemf_testkit.shared.O11_STOP_paths_not_on_shared_pool import (  # noqa: F40
     _seanssiz,
     aparat,
 )
+from pemf_testkit.time_limit import onde_kos
 
 ASILI_S = 3.0  # üretimde en çok 10 sn (file_acl timeout); gecikme bu süreyle orantılı
 SINIR_S = 1.0
@@ -106,7 +107,8 @@ def _deneme(o, sm, uc):
                 await gorev
             return r.status_code, round(yanit_s, 3), (None if ts is None else round(ts - t_niyet, 3))
 
-    return asyncio.run(_kos())
+    with onde_kos():
+        return asyncio.run(_kos())
 
 
 @pytest.mark.parametrize("uc", list(_UCLAR))

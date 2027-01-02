@@ -12,10 +12,12 @@ import sys
 import time
 import types
 
+import psutil
 import pytest
+from pemf_backend.common import hidden_process
 
+from pemf_testkit import cocuk_yollari, time_limit
 from pemf_testkit import firmware_host_rig as fw
-from pemf_testkit import time_limit
 from pemf_testkit.shared import hwsender_dead_STOP_confirm_no_lie as dead
 from pemf_testkit.shared import hwsender_revival_no_stale_RUN as revival
 
@@ -107,6 +109,41 @@ def test_KRITIK_shortest_attempt_ignores_a_stalled_machine_not_a_slow_product():
     )
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="öncelik yalnız Windows'ta yetkisiz yükseltilebilir")
+def test_KRITIK_measured_processes_run_ahead_of_other_work_and_go_back():
+    """Tek çekirdekte 4 yabancı işle 50 ms'lik ACİL DURDUR ölçümü beş denemede de düşüyordu: sürücü çocuğu çekirdek bulamıyordu."""
+    me = psutil.Process()
+    before, ahead = me.nice(), psutil.ABOVE_NORMAL_PRIORITY_CLASS
+    child = hidden_process.baslat([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+    try:
+        other = psutil.Process(child.pid)
+        child_before = other.nice()
+        assert child_before != ahead, "Windows çocuğa önceliği geçirmez; geçirseydi pid vermek gereksizdi"
+        with time_limit.onde_kos(child.pid):
+            assert (me.nice(), other.nice()) == (ahead, ahead)
+        assert (me.nice(), other.nice()) == (before, child_before)
+        with pytest.raises(ZeroDivisionError), time_limit.onde_kos(child.pid):
+            child.kill()
+            child.wait(time_limit.DUZENEK_SN)
+            raise ZeroDivisionError
+        assert me.nice() == before, "ölçüm patlasa ve ölçülen süreç ölse de eski öncelik geri gelir"
+    finally:
+        child.kill()
+        child.wait(time_limit.DUZENEK_SN)
+    seen = []
+    time_limit.en_kisa(lambda: seen.append(me.nice()) or 0.01, 0.05)
+    assert seen == [ahead] and me.nice() == before
+
+
+def test_KARSIT_outside_windows_the_block_runs_without_touching_priority(monkeypatch):
+    monkeypatch.setattr(time_limit.sys, "platform", "linux")
+    monkeypatch.setitem(sys.modules, "psutil", None)  # dokunsaydı içe aktarma patlardı
+    ran = []
+    with time_limit.onde_kos(0):
+        ran.append(1)
+    assert ran == [1]
+
+
 def test_KRITIK_compiler_is_not_waited_for_after_it_finished(tmp_path):
     """cl.exe arka planda `vctip.exe` bırakır; çıktı borusunu devralan süreç yaşadıkça derleme bitmemiş sayılırdı."""
     child = "import time; time.sleep(60)"
@@ -132,6 +169,24 @@ def test_KRITIK_compiler_environment_is_set_up_once_per_process(monkeypatch, tmp
         fw.msvc_ortami.cache_clear()
     assert first is second and runs.read_text(encoding="utf-8").count("x") == 1
     assert (first["PEMF_PROBE"], first["PEMF_PROBE_TR"]) == ("a=1", "Çağlar Işık"), "ad büyük harfle, değer aynen"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="vcvars64.bat yalnız Windows'ta")
+def test_KRITIK_compiler_environment_ignores_the_shared_console_code_page(tmp_path):
+    """Yan yana koşan bir PowerShell testi ortak konsolu UTF-8'e çevirince Türkçe harfli klasördeki betik bulunamıyordu (`rc=91`).
+    Konsolu çocuk değiştirir: kendi gizli konsolu vardır, öteki testlerinkine dokunmaz."""
+    script = tmp_path / "Gönül Üçöz.bat"
+    script.write_text("@echo off\r\nset PEMF_PROBE=ok\r\n", encoding="oem", newline="")
+    code = (
+        f"import ctypes, sys; sys.path[:0] = {cocuk_yollari()!r}\n"
+        "assert ctypes.windll.kernel32.SetConsoleOutputCP(65001)\n"
+        "from pemf_testkit import firmware_host_rig as fw\n"
+        "print(fw.msvc_ortami(sys.argv[1])['PEMF_PROBE'])"
+    )
+    r = hidden_process.calistir(
+        [sys.executable, "-X", "utf8", "-c", code, str(script)], capture_output=True, encoding="utf-8", timeout=120
+    )
+    assert r.stdout.strip() == "ok", r.stderr[-800:]
 
 
 def test_KRITIK_shared_wait_returns_when_the_event_happens_and_only_then(clock):

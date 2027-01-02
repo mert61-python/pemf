@@ -67,70 +67,54 @@ def main_rs() -> str:
     return MAIN_RS.read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
-_ERR_KAYDET = (
-    "                flow::geri_almayi_kaydet(&root2, &manifest_raw);\n"
-    "                let geri_hata = flow::guncellemeyi_geri_al(&root2, &geri)"
-)
-_ERR_GERI_AL_SATIRI = (
-    "                let geri_hata = flow::guncellemeyi_geri_al(&root2, &geri).err().map(|x| x.to_string());\n"
-)
-_DB_IF = "                if backend::db_hazir_mi(port) == Some(false) {\n"
-_TEARDOWN = "                    stop_backend_for_teardown(Some((child, port)), &root2, bellek2.clone());\n"
-_ONAYLA = "                flow::guncellemeyi_onayla(&root2, &geri);\n"
+_KAYDET = "flow::geri_almayi_kaydet(&root2, &manifest_raw);\n"
+_GERI_AL = "let geri_hata = flow::guncellemeyi_geri_al(&root2, &geri).err().map(|x| x.to_string());\n"
+#: Err kolunun kuyruk ifadesi; dbReady dalı aynı iki satırdan sonra `return Ok(…)` ile döner → ikili yalnız Err kolunda eşleşir.
+_ERR_DON = "Ok(GuncellemeSonucu::GeriAlindi {"
+_ERR_KAYDET = _KAYDET + _GERI_AL + _ERR_DON
+_DB_IF = "if backend::db_hazir_mi(port) == Some(false) {"
+_TEARDOWN = "stop_backend_for_teardown(Some((child, port)), &root2, bellek2.clone());"
+_ONAYLA = "flow::guncellemeyi_onayla(&root2, &geri);"
 
-# (ad, denetleyici, [(eski, yeni), ...]) — eski metin main.rs'te TAM 1 kez geçmeli.
+# (ad, denetleyici, [(eski, yeni), ...]) — eski ifade main.rs'te (satırlara nasıl bölünmüş olursa olsun) TAM 1 kez geçmeli.
 _MUTANTLAR = [
     # B-10.46 — sağlık kapısı düştüğünde deneme sayacı
-    ("err_kaydet_SILINDI", err_kolu_denetle, [(_ERR_KAYDET, _ERR_KAYDET.split("\n", 1)[1])]),
-    ("err_kaydet_YORUMDA_kopya", err_kolu_denetle, [(_ERR_KAYDET, "                // " + _ERR_KAYDET.lstrip())]),
+    ("err_kaydet_SILINDI", err_kolu_denetle, [(_ERR_KAYDET, _GERI_AL + _ERR_DON)]),
+    ("err_kaydet_YORUMDA_kopya", err_kolu_denetle, [(_ERR_KAYDET, "// " + _ERR_KAYDET)]),
     (
         "err_kaydet_IF_FALSE_icinde",
         err_kolu_denetle,
-        [
-            (
-                _ERR_KAYDET,
-                "                if false { flow::geri_almayi_kaydet(&root2, &manifest_raw); }\n"
-                + _ERR_KAYDET.split("\n", 1)[1],
-            )
-        ],
+        [(_ERR_KAYDET, "if false { " + _KAYDET + "}\n" + _GERI_AL + _ERR_DON)],
     ),
-    (
-        "err_kaydet_geri_almadan_SONRA",
-        err_kolu_denetle,
-        # "\n" öneki: 16 boşluklu satır, 20 boşluklu kardeşlerinin ALT DİZESİ olarak da geçer
-        [
-            ("\n" + _ERR_KAYDET.split("\n", 1)[0] + "\n", "\n"),
-            (_ERR_GERI_AL_SATIRI, _ERR_GERI_AL_SATIRI + _ERR_KAYDET.split("\n", 1)[0] + "\n"),
-        ],
-    ),
+    ("err_kaydet_geri_almadan_SONRA", err_kolu_denetle, [(_ERR_KAYDET, _GERI_AL + _KAYDET + _ERR_DON)]),
     # B-10.47 — dbReady=false geri alma dalı
     (
         "db_AND_FALSE",
         db_kapisi_denetle,
-        [(_DB_IF, "                if backend::db_hazir_mi(port) == Some(false) && false {\n")],
+        [(_DB_IF, "if backend::db_hazir_mi(port) == Some(false) && false {")],
     ),
-    ("db_SOME_TRUE", db_kapisi_denetle, [(_DB_IF, "                if backend::db_hazir_mi(port) == Some(true) {\n")]),
+    ("db_SOME_TRUE", db_kapisi_denetle, [(_DB_IF, "if backend::db_hazir_mi(port) == Some(true) {")]),
     (
         "db_BILINMEYEN_de_geri_alir",
         db_kapisi_denetle,
-        [(_DB_IF, "                if backend::db_hazir_mi(port) != Some(true) {\n")],
+        [(_DB_IF, "if backend::db_hazir_mi(port) != Some(true) {")],
     ),
     (
         "db_kosulu_YORUMDA_kopya",
         db_kapisi_denetle,
-        [(_DB_IF, "                // if backend::db_hazir_mi(port) == Some(false) {\n                if false {\n")],
+        [(_DB_IF, "// if backend::db_hazir_mi(port) == Some(false) {\nif false {")],
     ),
-    ("db_dali_E_STOPSUZ_kill", db_kapisi_denetle, [(_TEARDOWN, "                    let _ = child.kill();\n")]),
+    ("db_dali_E_STOPSUZ_kill", db_kapisi_denetle, [(_TEARDOWN, "let _ = child.kill();")]),
     # onay sırası
-    ("onay_db_denetiminden_ONCE", onay_sirasi_denetle, [(_ONAYLA, ""), (_DB_IF, _ONAYLA + _DB_IF)]),
-    ("onay_ERR_kolunda_da", onay_sirasi_denetle, [(_ERR_GERI_AL_SATIRI, _ERR_GERI_AL_SATIRI + _ONAYLA)]),
+    ("onay_db_denetiminden_ONCE", onay_sirasi_denetle, [(_ONAYLA, ""), (_DB_IF, _ONAYLA + "\n" + _DB_IF)]),
+    ("onay_ERR_kolunda_da", onay_sirasi_denetle, [(_GERI_AL + _ERR_DON, _GERI_AL + _ONAYLA + _ERR_DON)]),
 ]
 
 
 def _uygula(src: str, degisiklikler) -> str:
     for eski, yeni in degisiklikler:
-        assert src.count(eski) == 1, f"mutant çapası main.rs'te {src.count(eski)} kez: {eski[:70]!r}"
-        src = src.replace(eski, yeni)
+        src, n = ifade_deseni(eski).subn(lambda _m, y=yeni: y, src)
+        assert n == 1, f"mutant çapası main.rs'te {n} kez: {eski[:70]!r}"
     return src
 
 

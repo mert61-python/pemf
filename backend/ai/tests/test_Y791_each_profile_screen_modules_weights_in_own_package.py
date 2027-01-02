@@ -39,14 +39,20 @@ def _hub_metni() -> str:
     return (UI / "screens" / "AiHubScreen.tsx").read_text(encoding="utf-8")
 
 
+def _duz(metin: str) -> str:
+    """Yorumsuz, tek boşluklu, çift tırnaklı metin: biçimleyici satırı ya da tırnağı değiştirince okunan modül tablosu aynı kalır."""
+    # `audio/*` yorum başı değil
+    yorumsuz = re.sub(r"(?m)(?<!:)//.*$", "", re.sub(r"(?<!\w)/\*.*?\*/", "", metin, flags=re.S))
+    return " ".join(yorumsuz.split()).replace("'", '"')
+
+
 def _bilesenler(metin: str) -> dict[str, str]:
-    """Üst düzey işlev / sabit → yorumsuz gövdesi."""
+    """Üst düzey işlev / sabit → yorumsuz gövdesi (`_duz`)."""
     govde = {}
     for parca in re.split(r"(?m)^(?=(?:export )?(?:(?:async )?function |const |let ))", metin):
         m = re.match(r"(?:export )?(?:(?:async )?function|const|let) (\w+)", parca)
         if m:
-            # `audio/*` yorum başı değil
-            govde[m[1]] = re.sub(r"(?m)(?<!:)//.*$", "", re.sub(r"(?<!\w)/\*.*?\*/", "", parca, flags=re.S))
+            govde[m[1]] = _duz(parca)
     return govde
 
 
@@ -66,10 +72,11 @@ def _api(uc: str) -> str:
 def ekran_modulleri(metin: str) -> dict[str, dict[str, set[str]]]:
     """Profil kipi → {modül: sunucu uçları}."""
     govde = _bilesenler(metin)
-    tablo = re.findall(r'\{ id: "(\w+)",[^\n]*?modes: \[([^\]]*)\]', govde["modulTablosu"])
-    tur = re.search(r"(?m)^type AiModule = ([^;]+);", metin)
+    duz = _duz(metin)
+    tablo = re.findall(r'\{ id: "(\w+)",[^{}]*?modes: \[([^\]]*)\]', govde["modulTablosu"])
+    tur = re.search(r"\btype AiModule = ([^;]+);", duz)
     assert tur and {i for i, _ in tablo} == set(re.findall(r'"(\w+)"', tur[1])), "modül tablosu eksik okundu"
-    cizim = dict(re.findall(r'case "(\w+)": return <(\w+[^\n]*?)/>;', metin))
+    cizim = dict(re.findall(r'case "(\w+)": return (?:\( )?<(\w+[^<>]*?)/>(?: \))?;', duz))
     sonuc: dict[str, dict[str, set[str]]] = {"pet_owner": {}}
     for kimlik, kipler in tablo:
         bilesen = cizim[kimlik]
@@ -175,9 +182,9 @@ def ucun_dosyalari(uc: str, islev: dict[str, ast.AST], uclar: dict[str, ast.AST]
 
 # ── AI Pro: model → ODAK dosyaları ────────────────────────────────────────────────────────────────────────────────────
 def _ts_tablosu(metin: str, ad: str) -> dict[str, list[str]]:
-    m = re.search(rf"export const {ad}: [^=]+= \{{(.*?)\n\}};", metin, re.S)
+    m = re.search(rf"export const {ad}: [^=]+= \{{(.*?)\}};", _duz(metin))
     assert m, f"{ad} okunamadı"
-    return {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r"(?m)^\s*(\w+): \[([^\]]*)\]", m[1])}
+    return {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r"(\w+): \[([^\]]*)\]", m[1])}
 
 
 def odak_dosyalari(hedef_modeli: str) -> set[str]:
@@ -229,7 +236,7 @@ def _her_kurulumda(yol: str) -> bool:
 def gereken(profil: str) -> dict[str, set[str]]:
     """Profil → {ekran modülü: okuduğu model dosyaları}."""
     kip = dict(
-        re.findall(r'(\w+): "(\w+)"', (UI / "services" / "installedProfiles.ts").read_text(encoding="utf-8")),
+        re.findall(r'(\w+): "(\w+)"', _duz((UI / "services" / "installedProfiles.ts").read_text(encoding="utf-8"))),
     )[profil]
     islev, uclar, envanter = _sunucu()
     sonuc = {
@@ -270,7 +277,7 @@ def test_arayuzde_baska_dosya_yapay_zeka_ucu_CAGIRMAZ():
         y.relative_to(UI).as_posix()
         for y in UI.rglob("*.ts*")
         if "__tests__" not in y.parts and y.name != "AiHubScreen.tsx"
-        if re.search(r'["`][^"`\n]*/ai/(?:vision|sound|disease|rna)/?', y.read_text(encoding="utf-8"))
+        if re.search(r"""["'`][^"'`\n]*/ai/(?:vision|sound|disease|rna)/?""", y.read_text(encoding="utf-8"))
     ]
     assert not kotu
 
@@ -283,7 +290,8 @@ def test_KARSIT_olcum_kor_degil():
     # fantom tespiti klasik görüntü işleme (ağırlıksız)
     assert [m for m in arastirma if not arastirma[m]] == ["em_fantom"]
     metin = _hub_metni()
-    yeni = metin.replace('type AiModule = "disease"', 'type AiModule = "yeni" | "disease"')
+    yeni, n = re.subn(r"\btype AiModule =", 'type AiModule = "yeni" |', metin)
+    assert n == 1
     with pytest.raises(AssertionError, match="modül tablosu"):
         ekran_modulleri(yeni)
     assert PurePosixPath("ai_hub/x/y.onnx").suffix in MODEL_UZANTILARI

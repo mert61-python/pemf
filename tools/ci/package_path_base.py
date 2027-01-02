@@ -161,7 +161,7 @@ def denetle(taban: dict, katmanlar: dict[str, list[str]] | None, modeller: dict[
 # ── başlatıcı sözleşmesi (PLAN-C §b tablo #1–#5, #10) ────────────────────────────────────────────────────────────────────────────
 def rust_yorumsuz(metin: str) -> str:
     """Tam satır yorumlarını (`//`, `///`, `//!`) at: belge yorumları yolu anlatır ama başlatıcı onu KOD olarak aramalı. Satır sonu
-    yorumu bırakılır (dize içi `//` ayrıştırması gerekmesin); desenler kod biçimidir (`.join("…")`, tırnaklı yol) — yorumla eşleşmez."""
+    yorumu bırakılır (dize içi `//` ayrıştırması gerekmesin); desenler kod parçasıdır (`.join("…")`, tırnaklı yol) — yorumla eşleşmez."""
     return "\n".join(s for s in metin.splitlines() if not s.lstrip().startswith("//"))
 
 
@@ -185,7 +185,8 @@ def sozlesme_denetle(taban: dict, kok: Path = KOK) -> list[str]:
             metin = dosya.read_text(encoding="utf-8")
             if kaynak.endswith(".rs"):
                 metin = rust_yorumsuz(metin)
-            if not re.search(desen, metin):
+            # boşluk ve satır sonu atılır: `rustfmt` / `ruff format` uzun zinciri satırlara bölünce sözleşme aynıdır (desenler boşluksuz yazılır)
+            if not re.search(desen, "".join(metin.split())):
                 sorunlar.append(f"sozlesme #{girdi['plan']}: {kaynak} icinde desen YOK: {desen}")
     return sorunlar
 

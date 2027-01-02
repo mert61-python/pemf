@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Y30 · D4.10 · B-10.3 — yayın öncesi ZORUNLU tam süit yayın betiğine BAĞLI; CI atlamaları nedeniyle listeler.
+"""Y30 · D4.10 · B-10.3 — yayın öncesi ZORUNLU süit yayın betiğine BAĞLI; CI atlamaları nedeniyle listeler.
 
 🔴 ÖLÇÜLEN DURUM (2026-10-10, 4-A): `tests.yml`'in pytest satırlarında `-rs` yoktu (≥193 atlama nedensiz "yeşil"
 okunuyordu); `PEMF_CAPRAZ_KAYNAK_ZORUNLU` / `PEMF_GOLDEN_REQUIRED` hiçbir `.ps1`/`.yml`de ayarlanmıyordu — "yayın makinesi
-bayrağı ayarlar" güvencesinin karşılığı YOKTU. Sahip kararı Y30: zorunlu tam süit YAYIN BETİĞİNE BAĞLI adımdır, süit
-geçmeden betik ilerlemez (Ö.4-Y1: betik bugün koşturulmaz — bu kapı onu GÖLGELİ koşumla ölçer).
+bayrağı ayarlar" güvencesinin karşılığı YOKTU. Sahip kararı Y30: zorunlu süit YAYIN BETİĞİNE BAĞLI adımdır, süit
+geçmeden betik ilerlemez (bu kapı betiği GÖLGELİ koşumla ölçer). Y877: süit, yalnız bu bilgisayarın koşabildiği kümedir; kalanı GitHub koşar.
 
 KAPI (davranış):
   · `publish_release.ps1` gerçek pwsh'ta, geçici bir kopyada koşulur; `prerelease_suite.ps1` yerine kayıtçı taslak,
     `git` / `gh` / `Invoke-RestMethod` / `Invoke-WebRequest` kayıtçı GÖLGE fonksiyonlar. ⚠️ Çifte emniyet: alt sürecin
     PATH'i BOŞ bir dizindir — gölge düşse bile gerçek `git` (kimlik deposu) bulunamaz; ağ çağrısı gölgede `throw` eder.
-    Süit düşünce: kayıt yalnız `SUIT`, git/ağ YOK, çıkış ≠ 0. KARŞIT: süit geçince betik ilerler (`SUIT` → `GIT …`).
+    Süit düşünce: git/ağ YOK, çıkış ≠ 0. KARŞIT: süit geçince betik ilerler (bütün kapılar BİTTİKTEN sonra `GIT …`).
   · Gerçek `prerelease_suite.ps1` geçici bir test dizinine karşı koşulur: dış ortamda iki bayrak bilerek "0" iken
     (koşucu maskelemesin) süreçte ikisi de "1", `-rs` atlama nedenini basar, kırmızı test çıkış kodunu TAŞIR.
 """
@@ -24,6 +24,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
@@ -65,14 +67,18 @@ def _rapor_harfleri_kirmiziyi_da_listeler(komut: str) -> bool:
 
 def test_KRITIK_publish_SUIT_GECMEZSE_kimlik_ve_aga_DOKUNMADAN_durur(tmp_path):
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=3)
-    assert kayit == ["SUIT"], f"süit düştüğü hâlde publish ilerledi ya da süiti hiç çağırmadı: {kayit}\n{cikti[-800:]}"
+    assert kayit == ["CI", "MT", "SUIT"], (
+        f"süit düştüğü hâlde publish ilerledi ya da süiti hiç çağırmadı: {kayit}\n{cikti[-800:]}"
+    )
     assert rc == 9 and "Y30" in cikti and "PUBLISH-BITTI" not in cikti, f"rc={rc}\n{cikti[-800:]}"
 
 
 def test_KARSIT_KANIT_publish_SUIT_GECERSE_ILERLER(tmp_path):
-    """Ölçücü kör değil: süit geçince publish kimlik adımına GEÇER (sıra: SUIT → GIT); gölge git boş döner → token yok."""
+    """Ölçücü kör değil: süit geçince publish kimlik adımına GEÇER (kapılar → GIT); gölge git boş döner → token yok."""
     rc, kayit, cikti = _publish_golge(tmp_path, suit_rc=0)
-    assert kayit[:1] == ["SUIT"] and any(s.startswith("GIT credential") for s in kayit[1:]), f"{kayit}\n{cikti[-800:]}"
+    assert kayit[:3] == ["CI", "MT", "SUIT"] and kayit[3:] == ["GIT credential fill .CI.MT.SUIT"], (
+        f"{kayit}\n{cikti[-800:]}"
+    )
     assert "IRM" not in kayit and rc == 9 and "token bulunamadi" in cikti, f"rc={rc} {kayit}\n{cikti[-800:]}"
 
 
@@ -127,30 +133,52 @@ def test_KRITIK_yayin_oncesi_suit_KIRMIZIYI_cikis_koduyla_TASIR(tmp_path):
     assert "1 failed" in cikti and "YAYIN DURDU" in cikti, cikti[-1500:]
     # 4A-4.1: betiğin "kırmızıları ve atlama nedenlerini okuyun" iletisi kısa özete yönlendirir — kırmızı orada ADIYLA görünmeli
     # (4-A'nın ZORUNLU tam süit çıktısında 22 kırmızıya karşı FAILED/ERROR satırı 0, SKIPPED satırı 116'ydı).
-    assert re.search(r"^FAILED \S*test_y30_ornek\.py::test_kirmizi\b", cikti, re.M), (
+    assert re.search(r"^FAILED .*test_y30_ornek\.py::test_kirmizi\b", cikti, re.M), (
         f"kırmızı test kısa özette ADIYLA listelenmedi (`-rs` varsayılan `-rfE`yi siler):\n{cikti[-1500:]}"
     )
 
 
-def test_KRITIK_yayin_oncesi_suit_HEDEFSIZ_cagrida_testpaths_KOSAR(tmp_path):
-    """C10: hedef verilmezse pytest konumsal argüman ALMAZ ve depo kökünde koşar → pyproject `testpaths`teki köklerin HEPSİ. Tek bir
-    köke daralan varsayılan süiti yeşil bitirir, geri kalan testler hiç koşmadan yayın geçerdi."""
+def test_KRITIK_yayin_oncesi_suit_HEDEFSIZ_cagrida_YEREL_KUMEYI_kosar(tmp_path):
+    """Y877: hedef verilmezse pytest depo kökünde `local_suite.py`'nin verdiği hedeflerin HEPSİYLE koşar; tek dosyaya daralan varsayılan
+    kümeyi yeşil bitirir, geri kalanı hiç koşmadan yayın geçerdi."""
     pwsh = _pwsh_gerekli()
     kayit = tmp_path / "kayit.json"
-    kaydedici = tmp_path / "kaydedici.py"
-    kaydedici.write_text(
+    sarmal = (
+        tmp_path / "sarmal.py"
+    )  # `<python> sarmal.py …` pytest yerine; küme betiği `<python> local_suite.py` ile gerçek koşar
+    sarmal.write_text(
         f"import json, os, sys\nopen({str(kayit)!r}, 'w', encoding='utf-8').write(json.dumps([os.getcwd(), sys.argv[1:]]))\n",
         encoding="utf-8",
     )
     komut = [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]
-    komut += [str(BETIKLER / "prerelease_suite.ps1"), "-PytestOnek", f"{sys.executable},{kaydedici}"]
+    komut += [str(BETIKLER / "prerelease_suite.ps1"), "-PytestOnek", f"{sys.executable},{sarmal}"]
     r = subprocess.run(
         komut, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300
     )
     assert r.returncode == 0 and kayit.is_file(), f"rc={r.returncode}\n{(r.stdout + r.stderr)[-1500:]}"
     dizin, argumanlar = json.loads(kayit.read_text(encoding="utf-8"))
     assert Path(dizin).resolve() == KOK.resolve(), f"pytest depo kökünde koşmuyor: {dizin}"
-    assert argumanlar[:1] == ["-q"], f"varsayılan hedef süiti daraltıyor: {argumanlar}"
+    kume = subprocess.run(
+        [sys.executable, str(BETIKLER / "local_suite.py")], capture_output=True, text=True, encoding="utf-8", timeout=60
+    ).stdout.split()
+    assert len(kume) > 40 and argumanlar == ["-q", "-rfEs", "-p", "no:cacheprovider", *kume], argumanlar
+
+
+@pytest.mark.parametrize("govde", ["import sys; sys.exit(2)", "pass"], ids=["hata", "bos"])
+def test_KRITIK_yerel_kume_KURULAMAZSA_pytest_HIC_kosmaz_ve_DURUR(tmp_path, govde):
+    """Hedefsiz kalan pytest bütün süiti (ya da bir yapılandırma hatasında hiçbir şeyi) koşardı; ikisi de yayın kapısı değildir."""
+    d = tmp_path / "depo" / "tools" / "release"
+    d.mkdir(parents=True)
+    shutil.copy2(BETIKLER / "prerelease_suite.ps1", d / "prerelease_suite.ps1")
+    (d / "local_suite.py").write_text(govde + "\n", encoding="utf-8")
+    (tmp_path / "sarmal.py").write_text("print('PYTEST-KOSTU')\n", encoding="utf-8")
+    komut = [_pwsh_gerekli(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]
+    komut += [str(d / "prerelease_suite.ps1"), "-PytestOnek", f"{sys.executable},{tmp_path / 'sarmal.py'}"]
+    r = subprocess.run(
+        komut, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300
+    )
+    cikti = r.stdout + r.stderr
+    assert r.returncode == 2 and "KURULAMADI" in cikti and "PYTEST-KOSTU" not in cikti, f"rc={r.returncode}\n{cikti}"
 
 
 # ── 4) pwsh 7'nin modül yolu pytest'in açtığı Windows PowerShell 5.1'e SIZMAZ ──

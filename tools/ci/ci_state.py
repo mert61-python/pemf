@@ -19,7 +19,10 @@
     adımları ATLAR) yeşili tam koşunun yerine GEÇMEZ; tam koşu yoksa DUR. Eser adları check-run'ın koşusundan (`details_url` → run
     id → `actions/runs/<id>/artifacts`) okunur; testlerde kayıt `eserler` alanını taşır.
 ÇIKIŞ: 0 = yeşil · 1 = DUR · 2 = durum OKUNAMADI (gh yok / oturum yok / ağ) — fail-closed, yayın yine DURUR.
-Kullanım: python tools/ci/ci_state.py [--sha <commit>] [--depo <sahip/ad>]   (yayın betikleri: tools/release/release_ci_gate.ps1)
+  · ADAY UÇ (Y877, Y881-1: tam Python testi yalnız GitHub'da; `aday_sor`): `--sha` verilmezse sorulan uç HEAD ya da HEAD'in, farkı
+    YALNIZ yayın kimliği (sözleşme → `yayin_kimligi.yollar`: manifest, CHANGELOG'daki paket kimliği) olan atasıdır. Ağaç kirliyse,
+    yakın uçta kırmızı / süren iş varsa DUR. Aynı soruyu `tools/release/make_manifest.py` yayın dizinine yazmadan önce sorar.
+Kullanım: python tools/ci/ci_state.py [--sha <commit>] [--dal <dal>] [--depo <sahip/ad>]   (yayın: tools/release/release_ci_gate.ps1)
 Testler için: --checks-json / --gece-json / --onceki-json (gh yanıtının yerine dosya; --checks-json verilince ağa ÇIKILMAZ —
 --onceki-json yoksa uçta koşmayan yol süzgeçli iş için "son koşu yok" sayılır → DUR).
 """
@@ -34,10 +37,15 @@ import subprocess
 import sys
 import urllib.parse
 from pathlib import Path
+from typing import NamedTuple
 
 KOK = Path(__file__).resolve().parents[2]
 SOZLESME = KOK / "tools" / "ci" / "ci_contract.json"
 YESIL = {"success"}
+#: Aday uç HEAD'den en çok bu kadar commit geride aranır (yayın kimliği commit'leri; ölçülen en uzun zincir 2.4.5'te 1).
+ADAY_TAVANI = 20
+#: GitHub / git yanıtı okunamadığında düşen hatalar: her çağıran bunlarda DURUR (çıkış 2).
+OKUMA_HATALARI = (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError)
 
 
 def sozlesme_oku(yol: Path = SOZLESME) -> dict:
@@ -48,6 +56,10 @@ class GhBulunamadi(RuntimeError):
     """`gh api` HTTP 404 — istenen kaynak GitHub'da yok (ör. iş akışı dosyası varsayılan dalda kayıtlı değil)."""
 
 
+class GhCommitYok(RuntimeError):
+    """`gh api` HTTP 422 «No commit found for SHA» — commit GitHub'a hiç itilmedi (ağ / yetki hatası değil)."""
+
+
 def _gh(args: list[str]) -> str:
     gh = shutil.which("gh")
     if not gh:
@@ -56,6 +68,8 @@ def _gh(args: list[str]) -> str:
     if r.returncode != 0:
         hata = (r.stderr or r.stdout).strip()
         sinif = GhBulunamadi if "HTTP 404" in hata else RuntimeError
+        if "HTTP 422" in hata and "No commit found" in hata:
+            sinif = GhCommitYok
         raise sinif(f"gh api düştü (çıkış {r.returncode}): {hata[:300]}")
     return r.stdout
 
@@ -175,11 +189,11 @@ def is_akisi_son_kosu(depo: str, dosya: str, dal: str | None) -> dict | None:
     return _kosu_ya_da_yok(cikti)
 
 
-def alan_degisti(onceki_sha: str, sha: str, yollar: list[str]) -> bool:
+def alan_degisti(onceki_sha: str, sha: str, yollar: list[str], kok: Path = KOK) -> bool:
     """`onceki_sha`..`sha` arasında iş akışının süzgeç yollarından biri değişti mi (git; hata → RuntimeError, fail-closed)."""
     r = subprocess.run(
         ["git", "diff", "--name-only", onceki_sha, sha, "--", *[f":(glob){y}" for y in yollar]],
-        cwd=KOK,
+        cwd=kok,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -278,44 +292,130 @@ def _konsol_utf8(akislar=None) -> None:
             akis.reconfigure(encoding="utf-8", errors="replace")
 
 
-def _git(*a: str) -> str:
-    return subprocess.run(["git", *a], cwd=KOK, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+def _git(*a: str, kok: Path = KOK) -> str:
+    return subprocess.run(["git", *a], cwd=kok, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
-def _onceki_kosular(sozlesme: dict, kosular: list[dict], depo: str, sha: str, dal: str | None) -> dict:
+def _git_zorunlu(kok: Path, *a: str) -> str:
+    """`git` çıktısı; düşerse RuntimeError (okunamayan depo «temiz» / «fark yok» sayılmaz)."""
+    r = subprocess.run(
+        ["git", *a], cwd=kok, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120
+    )
+    if r.returncode != 0:
+        raise RuntimeError(f"git {a[0]} düştü (çıkış {r.returncode}): {(r.stderr or '').strip()[:200]}")
+    return r.stdout
+
+
+def kirli_dosyalar(kok: Path = KOK) -> list[str]:
+    """Commit'lenmemiş değişiklikler, izlenmeyen dosyalar dahil (`.gitignore`'daki derleme çıktıları hariç): GitHub bunları görmedi."""
+    return [s for s in _git_zorunlu(kok, "status", "--porcelain", "--untracked-files=normal").splitlines() if s.strip()]
+
+
+def aday_uclar(kok: Path, yollar: list[str]) -> list[str]:
+    """HEAD ve HEAD'e farkı YALNIZ `yollar` olan ataları, yakından uzağa. İlk ebeveyn zinciri başka bir dosyaya değen ilk commit'te
+    biter: arada ürün kodu değişip geri alındıysa daha eski uca atlanmaz."""
+    zincir = _git_zorunlu(kok, "rev-list", "--first-parent", f"--max-count={ADAY_TAVANI + 1}", "HEAD").split()
+    adaylar = zincir[:1]
+    for sha in zincir[1:]:
+        fark = _git_zorunlu(kok, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", sha, zincir[0])
+        if {y for y in fark.split("\0") if y} - set(yollar):
+            break
+        adaylar.append(sha)
+    return adaylar
+
+
+def bozuk_isler(sozlesme: dict, kosular: list[dict]) -> list[str]:
+    """Kipine bakılmadan: bu uçta süren ya da yeşil bitmeyen işler. Yakın uçta kırmızı varken daha eski ucun yeşiline geçilmez."""
+    son = en_sonlar(kosular)
+    bozuk = []
+    for g in [*sozlesme["gerekli_isler"], *sozlesme.get("kosulluysa_gerekli", [])]:
+        k = son.get(g["ad"])
+        if k is not None and k.get("status") != "completed":
+            bozuk.append(f"iş SÜRÜYOR: '{g['ad']}' ({k.get('status')}) — bitmesini bekleyin: {k.get('html_url', '')}")
+        elif k is not None and k.get("conclusion") not in YESIL:
+            bozuk.append(
+                f"iş YEŞİL DEĞİL: '{g['ad']}' = {k.get('conclusion')} — düzeltin ya da yeniden koşturun: {k.get('html_url', '')}"
+            )
+    return bozuk
+
+
+class Karar(NamedTuple):
+    """Yayın kapısının yanıtı. `dur` boşsa `uc` GitHub'da TAM koşuda yeşildir; `cikis` 0 geçti · 1 durdu · 2 okunamadı."""
+
+    uc: str | None
+    dur: list[str]
+    uyari: list[str]
+    yesil: list[str]
+    cikis: int
+
+
+def aday_sor(sozlesme: dict, depo: str | None = None, dal: str | None = None, kok: Path = KOK) -> Karar:
+    """Y877: bu ağaçtan yayın çıkabilir mi? Aday uç = HEAD ya da farkı yalnız yayın kimliği (`ci_contract.json` → `yayin_kimligi`)
+    olan atası; orada GitHub'ın TAM koşusu ve gerekli işlerin hepsi yeşil olmalı. Ağaç kirli, yanıt yok, koşu sürüyor, kırmızı, tam
+    kipte koşmamış → DURUR. Yakın uçtaki kırmızı / süren iş (hızlı koşu dahil) daha eski ucun yeşiliyle örtülmez."""
+    depo = depo or sozlesme["depo"]
+    try:
+        kirli = kirli_dosyalar(kok)
+        if kirli:
+            ek = " …" if len(kirli) > 5 else ""
+            return Karar(
+                None,
+                [
+                    f"çalışma ağacı KİRLİ ({len(kirli)} dosya: {', '.join(s.strip() for s in kirli[:5])}{ek}) — GitHub bu hâli "
+                    "görmedi; commit'leyip itin ya da geri alın"
+                ],
+                [],
+                [],
+                1,
+            )
+        gece = gece_son_kosu(depo, sozlesme["gece"]["dosya"])
+        kosullu = {g["ad"] for g in sozlesme.get("kosulluysa_gerekli", [])}
+        ilk: Karar | None = None
+        yakin: list[dict] = []
+        for uc in aday_uclar(kok, sozlesme.get("yayin_kimligi", {}).get("yollar", [])):
+            # Yakın uçta yeşil koşmuş yol süzgeçli iş (ör. CHANGELOG'u okuyan site-ci) o ucun alanını zaten ölçtü.
+            try:
+                ham = check_runlari_getir(depo, uc)
+            except GhCommitYok:  # henüz itilmemiş yayın kimliği commit'i: bu uçta koşu yok, yeşil atası aranır
+                ham = []
+            kosular = eserleri_ekle(sozlesme, depo, ham) + yakin
+            dur, uyari, yesil = degerlendir(
+                sozlesme, kosular, gece, _onceki_kosular(sozlesme, kosular, depo, uc, dal, kok)
+            )
+            if not dur:
+                return Karar(uc, [], uyari, yesil, 0)
+            bozuk = bozuk_isler(sozlesme, kosular)
+            if bozuk:
+                return Karar(uc, [*bozuk, *dur], uyari, yesil, 1)
+            ilk = ilk or Karar(uc, dur, uyari, yesil, 1)
+            yakin = [k for k in kosular if k.get("name") in kosullu]
+        return ilk or Karar(None, ["uç commit okunamadı (git rev-list HEAD boş)"], [], [], 2)
+    except OKUMA_HATALARI as e:
+        return Karar(
+            None, [f"CI durumu OKUNAMADI: {e or type(e).__name__} — ağı ve `gh auth status`u denetleyin"], [], [], 2
+        )
+
+
+def _onceki_kosular(sozlesme: dict, kosular: list[dict], depo: str, sha: str, dal: str | None, kok: Path = KOK) -> dict:
     """GI3 · GB-C3: uçta koşmayan her yol süzgeçli iş için daldaki son koşu + o koşudan beri alanı değişti mi."""
     son = en_sonlar(kosular)
     eksik = [g for g in sozlesme.get("kosulluysa_gerekli", []) if g["ad"] not in son]
     if eksik and not dal:
-        dal = _git("rev-parse", "--abbrev-ref", "HEAD")
+        dal = _git("rev-parse", "--abbrev-ref", "HEAD", kok=kok)
     dal = None if dal in (None, "", "HEAD") else dal
     onceki: dict = {}
     for g in eksik:
         o = is_akisi_son_kosu(depo, g["dosya"], dal)
         if o is not None:
-            onceki[g["ad"]] = {**o, "alan_degisti": alan_degisti(str(o.get("head_sha") or ""), sha, g["yollar"])}
+            onceki[g["ad"]] = {**o, "alan_degisti": alan_degisti(str(o.get("head_sha") or ""), sha, g["yollar"], kok)}
     return onceki
 
 
-def main(argv: list[str] | None = None) -> int:
-    _konsol_utf8()
-    ap = argparse.ArgumentParser(description="Yayın CI kapısı — uç commit'in gerekli CI işleri yeşil mi?")
-    ap.add_argument("--sha", help="varsayılan: git HEAD")
-    ap.add_argument("--depo", help="varsayılan: ci_contract.json → depo")
-    ap.add_argument("--sozlesme", type=Path, default=SOZLESME)
-    ap.add_argument("--checks-json", type=Path, help="test: gh check-runs yanıtı yerine (JSON satırları ya da liste)")
-    ap.add_argument("--gece-json", type=Path, help="test: gece son koşu yanıtı yerine ('null' = hiç yok)")
-    ap.add_argument(
-        "--dal", help="yol süzgeçli işlerin son koşusu bu dalda aranır (varsayılan: geçerli dal; ayrık HEAD → dalsız)"
-    )
-    ap.add_argument("--onceki-json", type=Path, help="test: iş adı → {conclusion, html_url, head_sha, alan_degisti}")
-    a = ap.parse_args(argv)
-    sozlesme = sozlesme_oku(a.sozlesme)
-    depo = a.depo or sozlesme["depo"]
+def _tek_uc(a: argparse.Namespace, sozlesme: dict, depo: str) -> Karar:
+    """`--sha` (ya da testlerin sahte yanıtı): yalnız verilen commit sorulur, ağaca ve atalara bakılmaz."""
     sha = a.sha or _git("rev-parse", "HEAD")
     if not sha:
-        print("!!! uç commit okunamadı (git rev-parse HEAD) — yayın DURDU")
-        return 2
+        return Karar(None, ["uç commit okunamadı (git rev-parse HEAD)"], [], [], 2)
     try:
         if a.checks_json:
             metin = a.checks_json.read_text(encoding="utf-8").strip()
@@ -333,19 +433,48 @@ def main(argv: list[str] | None = None) -> int:
             onceki = {}  # test kipi: ağa çıkılmaz → uçta koşmayan yol süzgeçli iş "son koşu yok" (DUR)
         else:
             onceki = _onceki_kosular(sozlesme, kosular, depo, sha, a.dal)
-    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as e:
-        print(f"!!! CI durumu OKUNAMADI: {e} — yayın DURDU (fail-closed)")
-        return 2
+    except OKUMA_HATALARI as e:
+        return Karar(sha, [f"CI durumu OKUNAMADI: {e}"], [], [], 2)
     dur, uyari, yesil = degerlendir(sozlesme, kosular, gece, onceki)
-    print(f"CI durumu · {depo}@{sha[:12]} · yeşil {len(yesil)} / gerekli {len(sozlesme['gerekli_isler'])}")
-    for s in yesil:
+    return Karar(sha, dur, uyari, yesil, 1 if dur else 0)
+
+
+def main(argv: list[str] | None = None) -> int:
+    _konsol_utf8()
+    ap = argparse.ArgumentParser(description="Yayın CI kapısı — uç commit'in gerekli CI işleri yeşil mi?")
+    ap.add_argument(
+        "--sha",
+        help="yalnız bu commit sorulur; verilmezse ADAY UÇ (HEAD ya da yalnız yayın kimliği farklı atası, ağaç temiz)",
+    )
+    ap.add_argument("--depo", help="varsayılan: ci_contract.json → depo")
+    ap.add_argument("--sozlesme", type=Path, default=SOZLESME)
+    ap.add_argument("--checks-json", type=Path, help="test: gh check-runs yanıtı yerine (JSON satırları ya da liste)")
+    ap.add_argument("--gece-json", type=Path, help="test: gece son koşu yanıtı yerine ('null' = hiç yok)")
+    ap.add_argument(
+        "--dal", help="yol süzgeçli işlerin son koşusu bu dalda aranır (varsayılan: geçerli dal; ayrık HEAD → dalsız)"
+    )
+    ap.add_argument("--onceki-json", type=Path, help="test: iş adı → {conclusion, html_url, head_sha, alan_degisti}")
+    a = ap.parse_args(argv)
+    sozlesme = sozlesme_oku(a.sozlesme)
+    depo = a.depo or sozlesme["depo"]
+    if a.sha or a.checks_json:
+        k = _tek_uc(a, sozlesme, depo)
+    else:
+        k = aday_sor(sozlesme, depo, a.dal)
+    if k.cikis == 2:
+        print(f"!!! {k.dur[0]} — yayın DURDU (fail-closed)")
+        return 2
+    print(
+        f"CI durumu · {depo}@{(k.uc or 'HEAD')[:12]} · yeşil {len(k.yesil)} / gerekli {len(sozlesme['gerekli_isler'])}"
+    )
+    for s in k.yesil:
         print(f"  ✓ {s}")
-    for s in uyari:
+    for s in k.uyari:
         print(f"  UYARI: {s}")
-    for s in dur:
+    for s in k.dur:
         print(f"  ✗ {s}")
-    if dur:
-        print("!!! YAYIN DURDU — uç commit'in GitHub CI'ı yeşil değil (yukarıdaki işler). Önce CI'ı yeşile getirin.")
+    if k.dur:
+        print("!!! YAYIN DURDU — GitHub bu ağacı yeşil görmedi. Yukarıdaki nedenleri giderin, sonra yeniden sorun.")
         return 1
     print("CI kapısı: tamam (gerekli işlerin hepsi yeşil)")
     return 0

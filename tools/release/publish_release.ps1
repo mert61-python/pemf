@@ -29,7 +29,8 @@ param(
   [string]$Notes = "",
   [string]$NotesEn = "",                                # YH D1: Ingilizce surum notu (manifest `notes_en`)
   [switch]$Mandatory,
-  [string]$Repo = "mert61-python/pemf-update"
+  [string]$Repo = "mert61-python/pemf-update",
+  [string]$Dal = ""                                     # adayin GitHub'daki dal adi (yerel dal adi farkliysa; Y877)
 )
 $ErrorActionPreference = 'Stop'
 
@@ -64,22 +65,22 @@ foreach ($n in @($Notes, $NotesEn)) {
 }
 if (-not (Test-Path $AssetPath)) { throw "Asset bulunamadi: $AssetPath" }
 
-# --- 0) Y30 / D4.10: YAYIN ONCESI ZORUNLU TAM SUIT (sahip karari) ---
-# Kimlik bilgisine ve aga dokunmadan ONCE: PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 + PEMF_GOLDEN_REQUIRED=1 ile tam suit.
-# Gecmezse hicbir sey yayinlanmaz. Atlama anahtari YOK (kapi: tools/build/tests/test_prerelease_suite_Y30_D410.py).
-& (Join-Path $PSScriptRoot 'prerelease_suite.ps1')
-if ($LASTEXITCODE -ne 0) { throw "Yayin oncesi tam suit GECMEDI (cikis=$LASTEXITCODE) - yayin DURDU (Y30)." }
-
-# --- 0b) CT2 a (Y326 katman 1): uc commit'in GitHub CI'i - GEREKLI islerin hepsi yesil degilse / kosmadiysa DUR ---
-# Liste: tools/ci/ci_contract.json (CT3 dal korumasi ayni listeyi kullanir). Gece kirmizisi UYARI. Kapi: tools/ci/tests/test_CT2a_release_CI_gate.py
-& (Join-Path $PSScriptRoot 'release_ci_gate.ps1')
-if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE; is + baglanti yukarida) - yayin DURDU (CT2 a)." }
-
-# --- 0c) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR ---
-# Taban: tools/ci/mutation_base.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
-# Kapi: tools/ci/tests/test_MT2c_release_mutation_gate.py
-& (Join-Path $PSScriptRoot 'release_mutation.ps1')
-if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE; modul + neden yukarida) - yayin DURDU (MT2 c)." }
+# --- 0) YAYIN KAPILARI: kimlik bilgisine ve aga dokunmadan ONCE, yan yana (run_gates.ps1). Biri gecmezse hicbir sey yayinlanmaz.
+# Atlama anahtari YOK (kapi: tools/build/tests/test_prerelease_suite_Y30_D410.py).
+#   Y30 / D4.10 / Y877: bu bilgisayarin kosabildigi zorunlu test kumesi (paket, kurucu, guvenlik duvari, kimlik kasasi)
+#   CT2 a (Y326) / Y877: aday ucun GitHub TAM kosusu - gerekli isler tools/ci/ci_contract.json. Kapi: tools/ci/tests/test_CT2a_release_CI_gate.py
+#   MT2 c (istem 67 / Y326): guvenlik modullerinin mutasyon skoru tabani. Kapi: tools/ci/tests/test_MT2c_release_mutation_gate.py
+. (Join-Path $PSScriptRoot 'run_gates.ps1')
+$ciArg = @()
+if ($Dal) { $ciArg = @('-Dal', $Dal) }
+Invoke-KapilarYanYana -Dizin (Get-Location).Path -Kapilar @(
+  (New-BetikKapisi -Ad 'yerel suit' -Betik (Join-Path $PSScriptRoot 'prerelease_suite.ps1') `
+    -Hata 'Yayin oncesi yerel suit GECMEDI (cikis={0}) - yayin DURDU (Y30).'),
+  (New-BetikKapisi -Ad 'GitHub tam kosusu' -Betik (Join-Path $PSScriptRoot 'release_ci_gate.ps1') -Argumanlar $ciArg `
+    -Hata 'Aday ucun GitHub TAM kosusu yesil degil (cikis={0}; is + baglanti yukarida) - yayin DURDU (CT2 a).'),
+  (New-BetikKapisi -Ad 'mutasyon' -Betik (Join-Path $PSScriptRoot 'release_mutation.ps1') `
+    -Hata 'Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis={0}; modul + neden yukarida) - yayin DURDU (MT2 c).')
+)
 
 # --- GitHub token (git credential) ---
 $out = ("protocol=https`nhost=github.com`n`n" | git credential fill 2>$null)

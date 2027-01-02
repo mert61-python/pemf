@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.source_strip import bicimsiz_desen
 
 KOK = kok()
 TASINAN = {
@@ -29,7 +30,7 @@ TARIHI = re.compile(
     r"^(?:docs/(?:CHANGELOG|audit-[^/]+|REPO-AUDIT-[^/]+|FAULT-LIST|PEMF_SYSTEM_REPORT|research-[^/]+|scratch-integration-plan|"
     r"xai-integration-plan)\.md)$"
 )
-#: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad): dosya → satırda geçen parça.
+#: Kaynak yolu OLMAYAN ad (kurulu ürünün / paketin içindeki ad): dosya → metinde geçen parça (satıra bölünmüş olabilir).
 PAKET_ICI = {
     "tools/build/make_base_zip.py": (
         "LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md'",
@@ -62,9 +63,14 @@ def _komsu_mu(kok: Path, rel: str, ad: str) -> bool:
     return "/upstream/" in rel or any((kok / ust / ad).is_file() for ust in Path(rel).parents if ust != Path("."))
 
 
+def _muafsiz(rel: str, metin: str) -> str:
+    """Muaf parçanın YALNIZ kendisi düşer (metnin kalanı, ör. Tauri kaynağı, yine aranır); satır sayısı korunur."""
+    for p in PAKET_ICI.get(rel, ()):
+        metin = bicimsiz_desen(p).sub(lambda m: "\n" * m.group().count("\n"), metin)
+    return metin
+
+
 def _eski_yol_mu(rel: str, satir: str) -> bool:
-    for p in PAKET_ICI.get(rel, ()):  # yalnız parçanın kendisi düşer; satırın kalanı (ör. Tauri kaynağı) yine aranır
-        satir = satir.replace(p, "")
     derinlik = rel.count("/")
     for m in GORELI.finditer(satir):
         if m.group(1) == "../" * derinlik or (m.group(1) == "./" and not derinlik):
@@ -83,7 +89,8 @@ def _kalanlar(dosyalar: list[str]) -> list[str]:
             continue  # ikili dosya ya da silinmiş yol
         if not any(ad in metin for ad in TASINAN):
             continue
-        kalan += [f"{rel}:{i}: {s.strip()[:120]}" for i, s in enumerate(metin.splitlines(), 1) if _eski_yol_mu(rel, s)]
+        satirlar = _muafsiz(rel, metin).split("\n")
+        kalan += [f"{rel}:{i}: {s.strip()[:120]}" for i, s in enumerate(satirlar, 1) if _eski_yol_mu(rel, s)]
     return kalan
 
 
@@ -114,7 +121,7 @@ def test_CRITICAL_old_root_paths_are_gone():
     ],
 )
 def test_old_path_forms_are_caught(rel, satir):
-    assert _eski_yol_mu(rel, satir), f"kapı KAÇIRIYOR: {rel}: {satir}"
+    assert _eski_yol_mu(rel, _muafsiz(rel, satir)), f"kapı KAÇIRIYOR: {rel}: {satir}"
 
 
 @pytest.mark.parametrize(
@@ -128,17 +135,18 @@ def test_old_path_forms_are_caught(rel, satir):
         ("launcher/app/tauri.conf.json", '"../../docs/licenses/THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",'),
         ("launcher/core/tests/upgrade_drill.rs", '    "PEMF_Backend/THIRD_PARTY_LICENSES.md",'),
         ("tools/build/make_base_zip.py", "LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md']"),
+        ("tools/build/make_base_zip.py", 'LISANS_DOSYALARI = [\n    "THIRD_PARTY_LICENSES.md",\n]'),
         ("tools/python/lock_hash.py", '    "test": "pins/requirements-test.txt kapanışının kilit DIŞI kısmı",'),
         ("frontend/dema-simulator/upstream/README.md", "python -m pip install -r requirements.txt"),
     ],
 )
 def test_new_path_and_installed_names_are_not_flagged(rel, satir):
-    assert not _eski_yol_mu(rel, satir), f"yanlış kırmızı: {rel}: {satir}"
+    assert not any(_eski_yol_mu(rel, s) for s in _muafsiz(rel, satir).split("\n")), f"yanlış kırmızı: {rel}: {satir}"
 
 
 def test_exemptions_are_still_needed():
     """Muafiyet bayatlamaz: satırı kalkan dosyanın muafiyeti de silinir."""
     for rel, parcalar in PAKET_ICI.items():
-        satirlar = (KOK / rel).read_text(encoding="utf-8").splitlines()
+        metin = (KOK / rel).read_text(encoding="utf-8")
         for p in parcalar:
-            assert any(p in s and YALIN.search(s) for s in satirlar), f"{rel}: muaf satır artık yok: {p}"
+            assert YALIN.search(p) and bicimsiz_desen(p).search(metin), f"{rel}: muaf satır artık yok: {p}"

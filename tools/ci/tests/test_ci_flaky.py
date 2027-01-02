@@ -57,12 +57,23 @@ def test_KRITIK_kararsiz_en_az_iki_degisim(dizi, kararsiz):
 
 @pytest.fixture
 def gh(monkeypatch):
-    """Üç gece: 1. ve 3. yeşil, 2. kırmızı; arayüz eseri hiçbirinde yok. 3. gece sürüyor."""
+    """Üç gece: 1. ve 3. yeşil, 2. kırmızı; arayüz eseri hiçbirinde yok. 3. gece sürüyor. 42 ile 43 arasındaki gece atlandı (no 142)."""
     sonuc = {"11": True, "12": False, "13": True}
+    geceler = [(99, 142, "success"), (12, 42, "failure"), (11, 41, "success")]
 
     def sahte(args, ikili=False):
         if "/workflows/" in args[1]:
-            return json.dumps({"workflow_runs": [{"id": 12, "run_number": 42}, {"id": 11, "run_number": 41}]})
+            return json.dumps({"workflow_runs": [{"id": i, "run_number": n, "conclusion": s} for i, n, s in geceler]})
+        if "/jobs" in args[1]:
+            bitis = "skipped" if "/99/" in args[1] else "success"
+            return json.dumps(
+                {
+                    "jobs": [
+                        {"name": "uç zaten yeşil mi", "conclusion": "success"},
+                        {"name": f.KOSUL_ISI, "conclusion": bitis},
+                    ]
+                }
+            )
         return json.dumps({"run_number": 43})
 
     def junit(kosu, depo, hedef):
@@ -86,6 +97,12 @@ def test_KRITIK_ozette_adi_gecesi_ve_tohumu_yazar_okunamayani_soyler(gh, tmp_pat
     metin = hedef.read_text(encoding="utf-8")
     assert r"| `m::t\|1` | 🟢🔴🟢 | 42 |" in metin
     assert metin.count("Okunamadı, gece") == 3 and "gece 41: arayüz" in metin
+
+
+def test_KRITIK_atlanan_gece_sayilmaz_ve_yerine_eskisi_gelir(gh):
+    """Ucu zaten yeşil gece süit koşturmaz (ci_night_no.py): «okunamadı» diye yazılmaz, istenen gece sayısından da yemez."""
+    assert f.geceleri_bul("a/b", 2, None) == [{"id": "11", "no": 41}, {"id": "12", "no": 42}]
+    assert f.geceleri_bul("a/b", 1, None) == [{"id": "12", "no": 42}]
 
 
 def test_KRITIK_hicbir_gece_okunamazsa_cikis_2(gh, capsys):

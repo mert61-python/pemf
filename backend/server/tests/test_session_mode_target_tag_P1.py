@@ -18,6 +18,7 @@ import pytest
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok
 from pemf_testkit.csv_rows import csv_rows
+from pemf_testkit.source_strip import bicimsiz
 
 KOK = kok()
 
@@ -249,7 +250,7 @@ def test_CSV_TR_eski_degerlerle_AYNI_EN_ingilizce_serbest_metin_ve_AI_aynen(uc):
 def test_PDF_ve_CSV_ham_seans_degerini_BASMAZ_gosterim_islevinden_gecer():
     pdf = (KOK / "backend/server/src/pemf_backend/reports/pdf_report_generator.py").read_text(encoding="utf-8")
     assert pdf.count("mod_etiketi(") >= 3 and pdf.count("hedef_etiketi(") >= 2
-    assert 'ceviri.t("pdf.seans.modu", mode=mod_etiketi(mode))' in pdf
+    assert bicimsiz('ceviri.t("pdf.seans.modu", mode=mod_etiketi(mode))') in bicimsiz(pdf)
     hr = (KOK / "backend/server/src/pemf_backend/api/history_router.py").read_text(encoding="utf-8")
-    assert '_csv_safe(hedef_etiketi(s.get("target_condition", "")))' in hr
-    assert '_csv_safe(mod_etiketi(s.get("treatment_mode", "")))' in hr
+    assert bicimsiz('_csv_safe(hedef_etiketi(s.get("target_condition", "")))') in bicimsiz(hr)
+    assert bicimsiz('_csv_safe(mod_etiketi(s.get("treatment_mode", "")))') in bicimsiz(hr)

@@ -77,7 +77,7 @@
     ],
     [
      "backend/server/src/pemf_backend/backend_service.py",
-     "dizin\\ /\\ \"backend_service\\.log\""
+     "dizin/[\"']backend_service\\.log[\"']"
     ]
    ]
   }

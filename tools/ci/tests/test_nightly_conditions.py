@@ -62,6 +62,7 @@ def test_KRITIK_bilinmeyen_kosul_gecmez(kosul, tmp_path, capsys):
 def test_KRITIK_gece_uc_sutu_da_kosulla_cagirir():
     assert GECE["on"]["schedule"] and "kosul" in GECE["on"]["workflow_dispatch"]["inputs"]
     isler = GECE["jobs"]
+    assert isler["kosul"]["name"] == ci_flaky.KOSUL_ISI, "kararsız listesi atlanan geceyi bu iş adından tanır"
     assert isler["kosul"]["steps"][-1]["env"]["TOHUM"] == "${{ github.run_number }}"
     for ad, dosya in CAGRILAN.items():
         assert isler[ad]["needs"] == "kosul" and isler[ad]["uses"] == f"./.github/workflows/{dosya}"
@@ -102,7 +103,7 @@ def test_KRITIK_arayuz_sirasi_tohumla_karisir():
 
 def test_kararsiz_listesi_kirmizi_gecede_de_yazilir_ve_sonuclari_okuyabilir():
     is_ = GECE["jobs"]["kararsiz"]
-    assert set(is_["needs"]) == {"python", "arayuz"} and is_["if"].startswith("always()")
+    assert set(is_["needs"]) == {"karar", "python", "arayuz"} and is_["if"].startswith("always()")
     assert is_["permissions"] == {"contents": "read", "actions": "read"}
     eserler = {
         a["with"]["name"]: a["with"]["path"]

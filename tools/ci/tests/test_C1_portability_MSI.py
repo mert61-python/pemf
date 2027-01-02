@@ -11,12 +11,14 @@ import importlib.util
 import os
 import struct
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.short_path import arac_yolu
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="msilib / expand.exe yalnız Windows")
 
@@ -55,7 +57,12 @@ def _msi(yol: Path, dosyalar: dict[str, tuple[str, bytes]], kabin: str | None = 
     msilib.add_data(db, "Component", bilesen)
     msilib.add_data(db, "File", dosya + (ek_dosya or []))
     if kabin == "#":
-        cab.commit(db)
+        # Windows'un kabin derleyicisi kendi geçici dosyasını TMP'de ANSI adla açar («FCI error 4»)
+        gecici = arac_yolu(yol.parent)
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setenv("TMP", gecici)
+            mp.setattr(tempfile, "tempdir", gecici)
+            cab.commit(db)
     elif kabin == "dis":
         msilib.add_data(db, "Media", [(1, len(dosya), None, "dis.cab", None, None)])
     db.Commit()

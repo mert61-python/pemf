@@ -16,8 +16,8 @@ Deponun ana sayfası bir üst klasördedir: [`.github/README.md`](../README.md).
 | `launcher.yml` | Tauri launcher **yalnız Windows** paketi (etiket `launcher-v*` / elle; Y320 · CT2 g — macOS / Linux matrisi kaldırıldı) |
 | ~~`upload-testflight.yml`~~ | **ARŞİVLENDİ** (S-4B.4, 2026-10-11): test süitini koşturmadan sırlarla TestFlight'a yükleyen, Y30 DIŞI dağıtım yolu; dalı 2026-08-18'de arşivlenmişti, yüklediği `.ipa` izlenmiyordu. Geri: `git show 83ee5d12:.github/workflows/upload-testflight.yml`. Kapı: dış dağıtım işi pytest/Y30 işine `needs:` ile bağlı olmalı (`tools/ci/tests/test_ci_external_ship_job_needs_test_S4B4.py`) |
 | `supabase-ping.yml` | **Supabase hareketsizlik koruması**: günlük cron (`03:17 UTC`) `resolve_device` RPC'siyle Free-plan projeyi uyanık tutar (~7-gün otomatik durdurmayı önler). 3 denemede de 5xx/540 → iş KIRMIZI = "girişler çökmek üzere" erken uyarısı. Yalnız varsayılan dalda koşar |
-| `nightly.yml` | **Gece tam koşu** (cron 00:30 UTC + elle): `tests.yml`'i `kip: tam` ile çağırır — tam süit + gerçek modeller + kapsam raporu eseri. Gerekli DEĞİL (yayın commit'ine durum yazmaz); kırmızısı yayın betiğinde UYARI (CT2 c) |
-| `nightly-conditions.yml` | **Koşullu gece koşusu** (cron 02:30 UTC + elle): üç süit bir yıl ileri tarihte, karışık sırada ve başka saat diliminde koşar; seneye kırılacak test bugün görünür. Gecelerde bir düşüp bir kalkan testler iş özetinde adıyla. Gerekli DEĞİL ([koşullar](../../tools/testkit/README.md)) |
+| `nightly.yml` | **Gece tam koşu** (cron 00:30 UTC + elle): `tests.yml`'i `kip: tam` ile çağırır — tam süit + gerçek modeller + kapsam raporu eseri. Uç itme, elle ya da gece koşusuyla zaten yeşil TAM koşmuşsa zamanlanmış koşu hemen yeşil biter: «atlandı, zaten yeşil: <koşu no>» (Y877; `tools/ci/ci_night_no.py`); elle tetikleme her zaman koşar. Gerekli DEĞİL (yayın commit'ine durum yazmaz); kırmızısı yayın betiğinde UYARI (CT2 c) |
+| `nightly-conditions.yml` | **Koşullu gece koşusu** (cron 02:30 UTC + elle): üç süit bir yıl ileri tarihte, karışık sırada ve başka saat diliminde koşar; seneye kırılacak test bugün görünür. Uç bu koşullarda zaten yeşil koştuysa atlanır; kırmızı uç her gece yeniden koşar. Gecelerde bir düşüp bir kalkan testler iş özetinde adıyla. Gerekli DEĞİL ([koşullar](../../tools/testkit/README.md)) |
 | `codeql.yml` | **CodeQL** Python + JavaScript/TypeScript, haftalık (CT2 e) |
 
 ## Not
@@ -25,7 +25,7 @@ Deponun ana sayfası bir üst klasördedir: [`.github/README.md`](../README.md).
   (`frontend/ui/.github/` gibi) konan yapılandırmayı GitHub sessizce YOK SAYAR.
   `tools/ci/tests/test_ci_workflow_gate.py` bunu kilitler.
 - macOS/imzalama sırları GitHub **Secrets**'tadır — depo klasöründe yerel kopya tutulmaz (`apple-mac-cert/` yine de gitignore'lu).
-- Windows launcher **yerel** derlenip elle yayınlanır (self-update); `launcher.yml` yalnız Windows (Y320). Yayın betikleri (`publish_release.ps1`, `layered_release_prep.ps1`) Y30'dan sonra **uç commit'in CI'ı yeşil değilse DURUR** (`tools/release/release_ci_gate.ps1` → `tools/ci/ci_state.py`, CT2 a). Her `uses:` tam SHA (yorumda sürüm, CT2 e).
+- Windows launcher **yerel** derlenip elle yayınlanır (self-update); `launcher.yml` yalnız Windows (Y320). Yayın betikleri (`publish_release.ps1`, `layered_release_prep.ps1`) aday ucun **TAM koşusu (`kip: tam`) ve gerekli işleri yeşil değilse DURUR** (`tools/release/release_ci_gate.ps1` → `tools/ci/ci_state.py`, CT2 a). Her `uses:` tam SHA (yorumda sürüm, CT2 e).
 
 ---
 İlgili: [testler](../../tools/testkit/README.md) · [launcher/](../../launcher/README.md) · [docs/BUILD.md](../../docs/BUILD.md)

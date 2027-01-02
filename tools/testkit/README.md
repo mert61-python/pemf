@@ -99,12 +99,13 @@ KOK = kok()
 | Yapma | Yap |
 |---|---|
 | `time.sleep(1)` ile bekleme | olayı bekle: `time_limit.bekle(kosul)`, arayüzde `waitFor` ya da sahte saat |
-| «3 saniyede döndü» | sırayı ölç: yanıt, takılan iş bırakılmadan geldi mi. Söz gerçekten süreyse `time_limit.en_kisa` ve nedeni |
+| «3 saniyede döndü» | sırayı ölç: yanıt, takılan iş bırakılmadan geldi mi. Söz gerçekten süreyse `time_limit.en_kisa` ve nedeni; ölçülen işi ayrı süreç yapıyorsa ölçüm `time_limit.onde_kos(pid)` bloğunda (dolu makinenin öteki işleri ölçüme girmez, sınır büyümez) |
 | bugünün tarihi | günü sabitle: `pinDay`, `jest.setSystemTime`; Python'da günü bir kez oku |
 | `os.environ[...] =`, `sys.modules[...] =` | `monkeypatch`; modülde kalan hâli her testten önce sıfırla |
 | tohumsuz rastgele, sabit port, kullanıcı klasörü | tohum, port 0, `tmp_path` |
+| Türkçe harfli klasörü açamayan dış aracı atlamak | yol `short_path.arac_yolu(...)` ile verilir; NSIS betiği `nsis_rig.BETIK_KODLAMASI` ile yazılır. Kanıt: `TESTKIT_TEMP=1` koşusu |
 | `text=True` | `encoding="utf-8"` |
-| ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz |
+| ürün kodunu metin olarak okumak | davranışı ölç; kaynağa bakmak şartsa nedenini yaz ve biçimden bağımsız ara: `source_strip.bicimsiz` / `bicimsiz_desen`, Rust'ta `rs_strip.bicimsiz_rust` / `ifade_deseni` (biçimlendirici satırı bölünce test kırılmaz) |
 | `for x in bulunan: assert …` | önce `assert bulunan`; tek `assert` koşmadan biten test kırmızıdır |
 
 - Kalıp gerçekten gerekliyse o satıra (ya da bir üstüne) nedeni yazılır: `sağlam: sure-siniri — ACİL DURDUR sözü 0,2 sn`.
@@ -114,7 +115,8 @@ KOK = kok()
 
 ## Başka koşullarda koşturma
 Süit başka bir günde, karışık sırada, başka saat diliminde ya da dolu işlemcide de yeşil kalmalı (Y846, Y847). Koşul ortam değişkeniyle
-verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml).
+verilir, varsayılan kapalıdır; kırmızı koşu yineleyen satırla biter. Gece: [`nightly-conditions.yml`](../../.github/workflows/nightly-conditions.yml)
+(uç bu koşullarda zaten yeşilse atlanır).
 ```bash
 TESTKIT_CLOCK=+366d ..\python.exe -m pytest <dosya>                    # bir yıl sonrası · "2028-02-29T10:00:00" · "-2h"
 TESTKIT_CLOCK=2027-12-31T23:59:59.7@test ..\python.exe -m pytest …    # testler gece yarısına 0,3 sn kala başlar (biri 10,3 sn)

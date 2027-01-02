@@ -6,7 +6,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 |---|---|
 | [`build/`](build/README.md) | derleme reçeteleri (PyInstaller spec, Inno `.iss`, katman ve model zip'leri, APK) |
 | `ci/` | GitHub iş akışlarının koştuğu kapılar ve sözleşmeler |
-| `release/` | yayın hazırlığı, manifest, tam süit, çevrimdışı paket |
+| `release/` | yayın hazırlığı, manifest, yayın kapıları, çevrimdışı paket |
 | `dev/` | geliştirici / tezgâh araçları, simülatör, e2e |
 | `version/` | sürüm numaralarının tek kaynağı `versions.json`; `VERSION` ile `frontend_version.json`u ondan `build/sync_versions.ps1` yazar |
 | [`i18n/`](i18n/RULES.md) | çok dillilik kayıtları ve üreticileri |
@@ -22,10 +22,12 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 ## `release/` — yayın
 | Script | Görev |
 |---|---|
-| `make_manifest.py` | `../assets/release/manifest.json` üretir (sha256/size hesaplı) — elle düzenlemeyi bitirir |
+| `make_manifest.py` | `../assets/release/manifest.json` üretir (sha256/size hesaplı) — elle düzenlemeyi bitirir. Yayın dizinine yalnız aday ucun GitHub TAM koşusu ve gerekli işleri yeşilse, çalışma ağacı temizken yazar (Y877); aday dal başka adla itildiyse `--dal` |
 | `publish_release.ps1` | GitHub release oluştur + asset yükle + `latest.json` güncelle (`-Branch exe\|mobil`) |
-| `prerelease_suite.ps1` | **Y30 — yayın öncesi ZORUNLU tam süit** (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1`, `-rfEs` — kırmızılar ve atlama nedenleri kısa özette); `publish_release.ps1` kimlik/ağdan ÖNCE çağırır, süit geçmezse yayın DURUR (atlama anahtarı yok). Kapı: `tools/build/tests/test_prerelease_suite_Y30_D410.py` |
-| `layered_release_prep.ps1` | launcher KATMANLI yayın hazırlığı: önce `prerelease_suite.ps1`, sonra `make_manifest.py` (yükleme betikte YOK) |
+| `prerelease_suite.ps1` | **Y30 / Y877 — yayın öncesi ZORUNLU yerel süit:** yalnız bu bilgisayarın koşabildiği testler (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1`, `-rfEs`); gerisini GitHub'ın TAM koşusu ölçer. Atlama anahtarı yok. Kapı: `tools/build/tests/test_prerelease_suite_Y30_D410.py` |
+| `local_suite.py` (+ `local_suite.json`) | yerel süitin hedefleri: paket, kurucu, güvenlik duvarı, kimlik kasası grupları + GitHub'da atlanan (`ci/ci_skipped_ledger.json`) ama burada koşabilen testler. Burada da koşamayan her kayıt `kosmayanlar`'da gerekçelidir (kapı `tools/build/tests/test_Y877_local_suite.py`) |
+| `run_gates.ps1` | yayın kapılarını yan yana koşturur; hepsi biter, düşen her kapı ayrı satırda yazılır, biri bile düşerse yayın DURUR |
+| `layered_release_prep.ps1` | launcher KATMANLI yayın hazırlığı: önce bütün kapılar yan yana, sonra `make_manifest.py` (yükleme betikte YOK) |
 | `make_elmer_package.py` | Simülasyon sekmesinin indirdiği küçültülmüş Elmer paketini üretir (aynı girdi → bayt bayt aynı dosya) ve `elmer_package.py`nin sabitlerini basar; yükleme elle, yanına kaynak arşivi konur (GPL) |
 | `restore_assets.ps1` | Boş/yeni makinede depoyu çalışır kılar — yayınlardaki AI model ağırlıklarını (`home/vet/research.zip` + deps katmanından çekirdek `cat_organ`) indirip `../assets/models/ai_models`'a açar |
 | `site_download_check.py` | Yayın **SON adımı** — sitedeki (`frontend/web/src/config.ts`) indirme bağlantıları GERÇEKTEN yayında mı (HTTP 200) doğrular; "yerelde üretildi ama sürümsüz adla yüklendi → 404" tuzağını yakalar |
@@ -45,16 +47,16 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `offline_package_gate.py` | çevrimdışı kurulum paketi (Y366-4) yayın kapısı — kilitlerin (Python · npm · cargo) özeti özel depodaki paketle aynı değilse yayın DURUR |
 | `changelog_version.py` | Pre-commit kancası — `version/versions.json` sürümleri `../docs/CHANGELOG.md`'de geçmeden commit'i durdurur (CI testiyle birebir mantık) |
 | `secret_scan.py` (+ `gitleaks/`) | sır taraması — gitleaks'i deponun kuralları ve yoksayma listesiyle koşar: itmede yeni commit'ler, elle ve gece bütün geçmiş. Aynı ayarı commit kancası da okur (`pre-commit-config.yaml`; kurulum `dev/setup.ps1`) |
-| `ci_contract.json` | CI sözleşmesi — `gerekli_isler` (TEK liste; yayın betiği ve dal koruması aynısını okur) + yayın `on_denetim` maddeleri |
+| `ci_contract.json` | CI sözleşmesi — `gerekli_isler` (TEK liste; yayın betiği ve dal koruması aynısını okur) + yayın `on_denetim` maddeleri + `yayin_kimligi` (yalnız bunlar değişince önceki ucun yeşili geçerli kalan dosyalar) |
 | `ci_quick_set.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi (dalın kendisine itmede itmeden önceki uca göre, `--onceki`); `ESLEME` tablosu addan kestirilemeyen bağımlılığı ekler (README değişince ya da izlenen dosya silinince / adı değişince README yol kapısı `tools/ci/tests/test_readme_all_paths_resolve_S242_6.py` — S-242.6; Rust crate lisans envanteri `rust_crate_licenses.json` tek başına değişince `tools/build/tests/test_TA_T6_rust_crate_and_LGPL_licenses.py` — R4-E.3, veri dosyası yetim kalmaz kapısı `tools/ci/tests/test_R4E3_quick_set_no_orphan_data_file.py`) |
 | `ci_part.py` | Backend süitini K paralel CI parçasına dosya düzeyinde, junit sürelerine göre dengeli ve belirlenimci böler (`tools/ci/ci_part_times.json`) |
 | `ci_junit_merge.py` · `ci_junit_sum.py` · `ci_red_repeat.py` | parçalı süitte junit birleştirme + KAYBOLAN test denetimi · iş sayfası özeti · kırmızı koşunun düşen testlerini hızlı yeniden koşturma |
-| `ci_skipped_gate.py` · `ci_sqlcipher_skip_gate.py` · `ci_night_no.py` | sessiz atlama kapıları (atlanan her test gerekçeli defterde olmalı) · değişmemiş uçta gece koşusunu atlama kararı |
+| `ci_skipped_gate.py` · `ci_sqlcipher_skip_gate.py` · `ci_night_no.py` | sessiz atlama kapıları (atlanan her test gerekçeli defterde olmalı) · zaten yeşil TAM koşmuş uçta zamanlanmış gece koşusunu atlama kararı (`nightly.yml`, `nightly-conditions.yml`) |
 | `ci_limited_token.py` · `ci_temp_acl.py` | Windows CI koşucusunda yükseltilmemiş belirteç + ACL benzetimi ölçülebilen TEMP |
 | `ci_models.py` (+ `ci_models_list.json`) | CI'a gizli anahtarla indirilen AI model paketini SHA-256 doğrulamasıyla yerleştirir |
 | `ci_audit.py` (+ `audit_debt.json`) | bağımlılık denetimi bloklayıcı — yalnız gerekçeli listedeki açıklar yoksayılır |
 | `diff_cov.py` · `cov_baseline_gate.py` · `firmware_cov.py` | değişen satırların %100 kapsamı (dalın kendisine itmede taban = yayındaki commit, `ci_contract.json` `yayindaki_uc`) · kapsam tabanı (`tools/ci/cov_baseline.json`) altına inmeme · kart yazılımı (gcov) kapsamı |
-| `ci_state.py` · `release_ci_gate.ps1` | YAYIN CI kapısı — uç commit'in gerekli işleri yeşil değilse yayın DURUR (`publish_release.ps1` + `layered_release_prep.ps1` çağırır) |
+| `ci_state.py` · `release_ci_gate.ps1` | YAYIN CI kapısı (Y877) — aday ucun (HEAD ya da farkı yalnız `yayin_kimligi` dosyaları olan atası) GitHub TAM koşusu ve gerekli işleri yeşil değilse, ağaç kirliyse ya da GitHub'a sorulamıyorsa yayın DURUR ve ne yapılacağını yazar (`publish_release.ps1`, `layered_release_prep.ps1`, `make_manifest.py` sorar) |
 | `mutation_gate.py` · `release_mutation.ps1` | YAYIN mutasyon kapısı — güvenlik modüllerinin mutasyon skoru tabanın altındaysa yayın DURUR |
 | `lock_check.py` | kurtarma kilidi (`tools/build/myenv-requirements.txt`) sevk paketiyle aynı mı |
 | `responsive_gate.py` | **Responsive kapısı** — görünüm-alanı taşması + dokunma hedefi (WCAG 2.5.8) + kritik eleman görünürlüğü. CI'da `.github/workflows/site.yml` (site) ve `frontend.yml` (uygulama, `--hedef pf`: giriş + kayıt, TR + EN — dil `localStorage pemf.dil` ile sabit, kritik metinler `login.json`'dan; SHP-13 KAPI, INC-A-26) koşturur. Ubuntu koşucusu taklidi `--tarayici-dili en-US` (`--lang` yalnız Windows'ta dili belirler). ⚠️ Ölçüm CDP `Emulation.setDeviceMetricsOverride` ile; `--window-size` tek başına düzen görünüm alanını DEĞİŞTİRMEZ |

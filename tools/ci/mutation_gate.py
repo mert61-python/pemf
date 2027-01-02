@@ -3,7 +3,7 @@
 
 Mutasyon testi kodu bilerek bozar (mutant) ve testlerin bozulmayı yakalayıp yakalamadığını ölçer. Liste dört güvenlik başlığıdır:
 ACİL DURDUR · güvenlik sınırları · sürüm uyumu · AI Pro durdurma kararları (Python / TS / Rust / kart yazılımı). Koşucu depo
-DIŞINDADIR (`DENETIM\\araclar\\mutasyon\\kos.sh` — her yayından ÖNCE, Y30 tam süitinden SONRA); bu betik yalnız koşu SONUÇLARINI
+DIŞINDADIR (`DENETIM\\araclar\\mutasyon\\kos.sh` — her yayından ÖNCE); bu betik yalnız koşu SONUÇLARINI
 okur, ağa çıkmaz, hiçbir şey değiştirmez.
 
 Taban `tools/ci/mutation_base.json` (makinece okunur; insan okur tablo `DENETIM\\MUTASYON-TABANI.md`) — YALNIZ YUKARI gider

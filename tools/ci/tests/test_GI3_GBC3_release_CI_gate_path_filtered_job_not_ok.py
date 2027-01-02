@@ -134,7 +134,7 @@ def test_KRITIK_main_DALDAKI_son_kosuyu_sorar_alan_FARKINI_git_ile_olcer(monkeyp
 def test_KRITIK_main_dal_YOKSA_dal_suzgecsiz_sorar_git_HATASI_fail_closed(monkeypatch, capsys):
     cagri: list = []
     monkeypatch.setattr(cd.shutil, "which", lambda ad: "gh")
-    monkeypatch.setattr(cd, "_git", lambda *a: "HEAD")  # ayrık HEAD
+    monkeypatch.setattr(cd, "_git", lambda *a, **k: "HEAD")  # ayrık HEAD
     monkeypatch.setattr(cd.subprocess, "run", _sahte_run(_gh_ciktisi("success"), "", cagri))
     assert cd.main(["--sha", "c" * 40]) == 0
     assert any("/runs?per_page=1&status=completed" in " ".join(a) for a in cagri if a[0] != "git")

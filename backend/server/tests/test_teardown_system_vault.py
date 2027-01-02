@@ -46,6 +46,7 @@ import pytest
 
 from pemf_testkit import cross as capraz
 from pemf_testkit import kok, recorder_cmdkey
+from pemf_testkit.short_path import kisa_ad
 
 _KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
@@ -759,7 +760,7 @@ def test_KRITIK_n_bosluklu_kok_TRde_bosluklu_yol_yok_kisa_ad_veya_durust_basaris
     """5.1 gömülü çift tırnağı bozuk aktarır → boşluklu /TR ile görev 'başarılı' görünür, 60 sn sonra zaman
     aşımı. Kabul edilen iki davranış: (1) 8.3 kısa ad (boşluksuz) ile stub kasa.ps1'i çözer ve mutlu yol biter;
     (2) 8.3 yoksa /Create'e gidilmeden PemfFailed 'boşluklu'. YASAK: boşluk içeren /TR."""
-    kok = tmp_path / "pemf bosluklu kok"
+    kok = Path(kisa_ad(tmp_path)) / "pemf bosluklu kok"  # ölçülen yalnız boşluk: üst klasörün Türkçe harfi yola girmez
     kok.mkdir()
     t = f"PEMF_GATE_YOK_{uuid.uuid4().hex}@PEMF_GUI"
     s = _kos(tmp_path, kabuk, "mutlu", [t], kok=str(kok))

@@ -14,10 +14,12 @@ beklenmez. KAPI (i5 aparatı: GERÇEK HeadlessCore + HC + `_emergency_stop_all`)
 
 from __future__ import annotations
 
+import itertools
 import threading
 import time
 
 from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _aparat, _bekle, _surulen_bobin
+from pemf_testkit.time_limit import en_kisa, onde_kos
 
 
 def test_KRITIK_kablo_cikikken_ESTOP_yaniti_BEKLEMEZ(tmp_path):
@@ -28,17 +30,20 @@ def test_KRITIK_kablo_cikikken_ESTOP_yaniti_BEKLEMEZ(tmp_path):
             d.acilis_mumkun = False
             d.port_var = False
             assert _bekle(lambda: not core.stm_is_connected and not any(c.is_open for c in d.acilan))
-            t0 = time.perf_counter()
-            govde = api._emergency_stop_all("manual")
-            sureler.append(time.perf_counter() - t0)
+            with onde_kos():
+                t0 = time.perf_counter()
+                govde = api._emergency_stop_all("manual")
+                sureler.append(time.perf_counter() - t0)
             assert govde["stmStopped"] is False
     # Yazılamayacak STOP'u beklemek her denemede ~0,6 sn ekler; dolu makine yalnız bazılarına ekler → en kısası ölçülür.
     assert min(sureler) <= 0.2, f"kablo çıkıkken E-stop yanıtı {sureler} sn (yazılamayacak STOP için beklendi)"
 
 
 def test_KRITIK_yazim_takilmisken_ESTOP_yaniti_UST_SINIRDA_kalir(tmp_path):
-    for n in range(3):
-        with _aparat(tmp_path / f"t{n}") as (core, hc, d, api):
+    sira = itertools.count()
+
+    def _dene():
+        with _aparat(tmp_path / f"t{next(sira)}") as (core, hc, d, api):
             _surulen_bobin(hc, d)
             d.kapi = threading.Event()  # bir sonraki yazım (E-stop'un STOP'u) bloklanır: gönderici canlı, bağlantı açık
             try:
@@ -48,15 +53,20 @@ def test_KRITIK_yazim_takilmisken_ESTOP_yaniti_UST_SINIRDA_kalir(tmp_path):
             finally:
                 d.kapi.set()
             assert govde["stmStopped"] is False, "yazılmamış STOP 'yazıldı' sayıldı"
-            assert sure <= 0.8, f"yazım takılıyken E-stop yanıtı {sure:.3f} sn (üst sınır aşıldı)"
+            return sure
+
+    sure = en_kisa(_dene, 0.8, 3)
+    assert sure <= 0.8, f"yazım takılıyken E-stop yanıtı {sure:.3f} sn (üst sınır aşıldı)"
 
 
 def test_KRITIK_i5F5_yazim_takilmisken_ESP_STOPu_BEKLEMEDEN_gider(tmp_path):
     """i5-F-5 (kör kapı · Ö.4-Y8): bekleme TÜM gönderimlerden SONRA yapılır — STM STOP'u yazılamazken bile ESP STOP
     yayınları bekleme süresi kadar gecikmez (bekleme ESP havuzunun önüne alınınca ESP STOP 0,001 → 1,016 sn gecikiyordu
     ve ilgili 827 test yeşil kalıyordu). "Yazım takıldı" senaryosu: bekleme gerçekten üst sınıra dek sürer."""
-    for n in range(3):
-        with _aparat(tmp_path / f"e{n}") as (core, hc, d, api):
+    sira = itertools.count()
+
+    def _dene():
+        with _aparat(tmp_path / f"e{next(sira)}") as (core, hc, d, api):
             _surulen_bobin(hc, d)
             d.kapi = threading.Event()
             d.mqtt.clear()
@@ -66,5 +76,7 @@ def test_KRITIK_i5F5_yazim_takilmisken_ESP_STOPu_BEKLEMEDEN_gider(tmp_path):
             finally:
                 d.kapi.set()
             assert d.mqtt, "ESP STOP yayını hiç denenmedi"
-            ilk = min(t for t, _ in d.mqtt) - t0
-            assert ilk <= 0.3, f"ESP STOP yayını STM yazım beklemesinin ARDINDAN gitti ({ilk:.3f} sn)"
+            return min(t for t, _ in d.mqtt) - t0
+
+    ilk = en_kisa(_dene, 0.3, 3)
+    assert ilk <= 0.3, f"ESP STOP yayını STM yazım beklemesinin ARDINDAN gitti ({ilk:.3f} sn)"

@@ -1,128 +1,185 @@
 # -*- coding: utf-8 -*-
-"""S-CI0912b (Y470, istem 110 R0) — gece-tam-suit DEĞİŞMEMİŞ varsayılan dalda tam süiti yeniden koşmaz.
+"""Gece koşuları aynı ucu İKİNCİ KEZ koşmaz (Y470 · Y877).
 
-🔴 ÖLÇÜLEN (koordinatör 09-12): `nightly.yml` her gece varsayılan dalın ucunda ~1 sa 20 dk tam süit koşuyordu — dal günlerce aynı uçta
-kalsa da (07/08/09-12 aynı `e8393169`). Sözleşme (tools/ci/ci_night_no.py):
-  · zamanlanmış koşu + uç == son BAŞARILI gece koşusunun sha'sı → `tam` işi ATLANIR (koşu yeşil biter)
-  · elle tetikleme her zaman koşar · son başarılı koşu yok / sorulamadı → KOŞAR (fail-safe) · son koşu kırmızıysa yeniden koşar
+🔴 ÖLÇÜLEN: `nightly.yml` değişmemiş ucu her gece ~1 sa 20 dk yeniden koşuyordu; itmeyle ya da elle yeşil koşmuş ucu da (31 yinelenen koşu,
+~9 saat). Sözleşme (tools/ci/ci_night_no.py):
+  · zamanlanmış koşu + uçta yeşil TAM koşu var → ağır işler ATLANIR, koşu yeşil biter: «atlandı, zaten yeşil: <koşu no>»
+  · uç yeni · hızlı koşu · tam süit koşturmamış yeşil koşu · sorulamadı → KOŞAR; elle tetikleme her zaman koşar
 """
 
 from __future__ import annotations
 
-import importlib.util
 import subprocess
 
+import ci_night_no as ga
+import ci_state
 import pytest
 import yaml
 
 from pemf_testkit import kok
+from pemf_testkit.shared.fake_github import biten, sahte_gh
 
-KOK = kok()
-W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_gece_atla_ct2c", KOK / "tools" / "ci" / "ci_night_no.py")
-ga = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(ga)
-
-UC = "a" * 40
-BASKA = "b" * 40
+W = kok() / ".github" / "workflows"
+UC, BASKA = "a" * 40, "b" * 40
+GECE, KOSULLU = "nightly.yml", "nightly-conditions.yml"
 
 
-@pytest.mark.parametrize(
-    "olay,son,kos",
-    [
-        ("schedule", UC, False),  # değişmemiş dal → atla
-        ("schedule", UC.upper(), False),  # büyük / küçük harf aynı sha
-        ("schedule", BASKA, True),  # dal ilerledi → koş
-        ("schedule", None, True),  # son başarılı yok / sorulamadı → koş (fail-safe)
-        ("schedule", "", True),
-        ("workflow_dispatch", UC, True),  # elle tetikleme her zaman koşar
-        ("push", UC, True),
-    ],
-)
-def test_KRITIK_karar_yalniz_zamanlanmis_ve_AYNI_ucta_atlar(olay, son, kos):
-    # R4-E.2: son tamamlanan koşu yeşil (atlama için ŞART — kırmızı / bilinmiyor kolu test_R4E2_*)
-    k, neden = ga.karar(olay, UC, son, (UC, "success"))
-    assert k is kos, (olay, son, neden)
-    assert neden and " / " in neden, "gerekçe TR + EN olmalı"
+@pytest.fixture
+def github(monkeypatch):
+    """Koşu listesi boş GitHub; `tablo["eserler"]`: koşu no → eser adları (TAM kip: `ci-kip-tam`)."""
+    tablo = {"kosular": {}, "eserler": {}}
+    monkeypatch.setattr(ci_state, "_gh", sahte_gh(ci_state, tablo))
+    return tablo
 
 
-class _Sonuc:
-    def __init__(self, rc: int, out: str):
-        self.returncode, self.stdout = rc, out
+def _ekle(github, dosya: str, no: int, sha: str = UC, sonuc: str = "success", *, tam: bool = True, **k) -> None:
+    github["kosular"].setdefault(dosya, []).append(biten(no, sha, sonuc, **k))
+    github["eserler"][str(no)] = ["pytest-junit-windows-latest", "ci-kip-tam" if tam else "ci-kip-hizli"]
 
 
-def _sahte_gh(monkeypatch, *, var=True, sonuc=None, hata=None):
-    cagri = []
-    monkeypatch.setattr(ga.shutil, "which", lambda ad: "C:/gh/gh.exe" if var else None)
-
-    def calistir(args, **kw):
-        cagri.append(args)
-        if hata:
-            raise hata
-        return sonuc
-
-    monkeypatch.setattr(ga.subprocess, "run", calistir)
-    return cagri
-
-
-def test_son_basarili_sha_gh_yanitindan_ve_sorgu_YALNIZ_basarili_kosular(monkeypatch):
-    cagri = _sahte_gh(monkeypatch, sonuc=_Sonuc(0, f"{UC}\n"))
-    assert ga.son_basarili_sha("sahip/depo", "nightly.yml") == UC
-    assert cagri[0][1:3] == ["api", "repos/sahip/depo/actions/workflows/nightly.yml/runs?status=success&per_page=1"]
+@pytest.mark.parametrize("dosya,olay", [(GECE, "schedule"), (GECE, "workflow_dispatch"), ("tests.yml", "push")])
+def test_KRITIK_uc_yesil_tam_kosmussa_gece_ATLANIR_ve_kosu_no_yazar(github, dosya, olay):
+    _ekle(github, dosya, 501, olay=olay)
+    kos, neden = ga.karar("schedule", UC.upper(), "s/d", GECE)
+    assert kos is False and neden == "atlandı, zaten yeşil: 501 / skipped, already green: 501"
 
 
 @pytest.mark.parametrize(
     "kur",
     [
-        {"var": False},  # gh yok
-        {"sonuc": _Sonuc(1, UC)},  # gh hata (yetki / ağ)
-        {"sonuc": _Sonuc(0, "\n")},  # hiç başarılı koşu yok
-        {"sonuc": _Sonuc(0, None)},
-        {"hata": OSError("yok")},
-        {"hata": subprocess.TimeoutExpired("gh", 120)},
+        {},  # uç yeni: hiç koşu yok
+        {"sha": BASKA},  # yeşil koşu başka uçta
+        {"tam": False},  # hızlı koşu
+        {"olay": "pull_request"},  # birleştirme commit'ini ölçer, ucu değil
+        {"sonuc": "failure"},
+        {"sonuc": "cancelled"},
+        {"sonuc": "timed_out"},
+        {"sonuc": None},
+    ],
+    ids=str,
+)
+@pytest.mark.parametrize("dosya", ["tests.yml", GECE])
+def test_KRITIK_ucta_yesil_tam_kosu_yoksa_KOSAR(github, dosya, kur):
+    if kur:
+        _ekle(github, dosya, 501, **kur)
+    kos, neden = ga.karar("schedule", UC, "s/d", GECE)
+    assert kos is True and " / " in neden, neden
+
+
+def test_KRITIK_eseri_olmayan_yesil_kosu_sayilmaz_arkasindaki_tam_yesil_sayilir(github):
+    """Gerçek kayıt 53056998866: `nightly.yml` başka dalda yalnız deneme işi koşup yeşil bitti. Atlanan gece de böyle görünür."""
+    _ekle(github, GECE, 502, saat=5)
+    github["eserler"]["502"] = []
+    assert ga.karar("schedule", UC, "s/d", GECE)[0] is True
+    _ekle(github, "tests.yml", 501, olay="push", saat=1)
+    assert ga.karar("schedule", UC, "s/d", GECE) == (False, "atlandı, zaten yeşil: 501 / skipped, already green: 501")
+
+
+@pytest.mark.parametrize(
+    "dosya,olay,kos",
+    [
+        (KOSULLU, "schedule", False),
+        (KOSULLU, "workflow_dispatch", True),  # elle verilen koşul başkaydı
+        (GECE, "schedule", True),
+        ("tests.yml", "push", True),
     ],
 )
-def test_son_basarili_sha_sorulamazsa_None_ve_karar_KOSAR(monkeypatch, kur):
-    _sahte_gh(monkeypatch, **kur)
-    son = ga.son_basarili_sha("sahip/depo", "nightly.yml")
-    assert son is None
-    assert ga.karar("schedule", UC, son, (UC, "success"))[0] is True
+def test_KRITIK_kosullu_gece_yalniz_kendi_zamanlanmis_kosusunu_sayar(github, dosya, olay, kos):
+    _ekle(github, dosya, 501, olay=olay)
+    assert ga.karar("schedule", UC, "s/d", KOSULLU)[0] is kos
 
 
-def test_main_ATLA_kararini_github_ciktisina_yazar(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(ga, "son_basarili_sha", lambda depo, dosya: UC)
-    monkeypatch.setattr(ga, "son_tamamlanan", lambda depo, dosya: (UC, "success"))  # R4-E.2
-    cikti = tmp_path / "out.txt"
+@pytest.mark.parametrize("olay", ["workflow_dispatch", "push"])
+@pytest.mark.parametrize("dosya", [GECE, KOSULLU])
+def test_KRITIK_elle_tetikleme_her_zaman_kosar_GitHuba_sorulmaz(github, dosya, olay):
+    _ekle(github, dosya, 501)
+    kos, neden = ga.karar(olay, UC, "s/d", dosya)
+    assert kos is True and olay in neden and "sorulan" not in github
+
+
+@pytest.mark.parametrize(
+    "hata",
+    [
+        RuntimeError("gh api düştü (çıkış 1)"),
+        ci_state.GhBulunamadi("gh yok"),
+        OSError("yok"),
+        subprocess.TimeoutExpired("gh", 120),
+    ],
+    ids=lambda h: type(h).__name__,
+)
+def test_KRITIK_GitHuba_sorulamazsa_KOSAR(monkeypatch, hata):
+    def dus(args):
+        raise hata
+
+    monkeypatch.setattr(ci_state, "_gh", dus)
+    kos, neden = ga.karar("schedule", UC, "s/d", GECE)
+    assert kos is True and "sorulamadı" in neden
+
+
+@pytest.mark.parametrize("yanit", ["", "{}", '{"workflow_runs": null}', '{"workflow_runs": [{"id": 1}]}', "<html>"])
+def test_KRITIK_bozuk_yanitta_KOSAR(monkeypatch, yanit):
+    monkeypatch.setattr(ci_state, "_gh", lambda args: yanit)
+    assert ga.karar("schedule", UC, "s/d", GECE)[0] is True
+
+
+def test_sorgu_yalniz_bu_ucun_biten_kosularini_ister(github):
+    ga.karar("schedule", UC, "s/d", GECE)
+    assert github["sorulan"] == [
+        f"repos/s/d/actions/workflows/{d}/runs?head_sha={UC}&status=completed&per_page=100" for d in ("tests.yml", GECE)
+    ]
+
+
+def test_main_karari_github_ciktisina_gerekceyi_is_ozetine_yazar(github, tmp_path, capsys):
+    _ekle(github, GECE, 501)
+    cikti, ozet = tmp_path / "out.txt", tmp_path / "ozet.md"
     cikti.write_text("onceki=1\n", encoding="utf-8")
-    assert ga.main(["--olay", "schedule", "--sha", UC, "--depo", "s/d", "--cikti", str(cikti)]) == 0
+    arg = ["--sha", UC, "--depo", "s/d", "--cikti", str(cikti), "--ozet", str(ozet)]
+    assert ga.main(["--olay", "schedule", *arg]) == 0
     assert cikti.read_text(encoding="utf-8") == "onceki=1\nkos=false\n"
-    assert capsys.readouterr().out.startswith("kos=false\n")
+    assert ozet.read_text(encoding="utf-8").startswith("atlandı, zaten yeşil: 501 /")
+    assert capsys.readouterr().out.startswith("kos=false\natlandı, zaten yeşil: 501")
+    assert ga.main(["--olay", "workflow_dispatch", *arg]) == 0
+    assert cikti.read_text(encoding="utf-8").endswith("kos=true\n")
 
 
-def test_main_elle_tetiklemede_gh_SORULMAZ_ve_koşar(monkeypatch, capsys):
-    def sorma(depo, dosya):
-        raise AssertionError("elle tetiklemede son koşu sorulmamalı")
-
-    monkeypatch.setattr(ga, "son_basarili_sha", sorma)
-    assert ga.main(["--olay", "workflow_dispatch", "--sha", UC, "--depo", "s/d"]) == 0
-    assert capsys.readouterr().out.startswith("kos=true\n")
-
-
-def test_KRITIK_gece_yml_tam_isi_karar_isine_BAGLI():
-    gece = yaml.safe_load((W / "nightly.yml").read_text(encoding="utf-8"))
-    karar_is = gece["jobs"]["degisti-mi"]
-    assert karar_is["permissions"] == {"contents": "read", "actions": "read"}, "son koşuyu okumak actions: read ister"
+@pytest.mark.parametrize("dosya,is_adi", [(GECE, "degisti-mi"), (KOSULLU, "karar")])
+def test_KRITIK_gece_isleri_karar_isine_BAGLI(dosya, is_adi):
+    isler = yaml.safe_load((W / dosya).read_text(encoding="utf-8"))["jobs"]
+    karar_is = isler[is_adi]
+    assert karar_is["permissions"] == {"contents": "read", "actions": "read"}, "koşuları okumak actions: read ister"
     adim = [s for s in karar_is["steps"] if s.get("id") == "karar"]
     assert len(adim) == 1
     run = adim[0]["run"]
     assert run.startswith("python3 tools/ci/ci_night_no.py ") and '--cikti "$GITHUB_OUTPUT"' in run, run
     assert "${{" not in run, "bağlam değerleri run'a gömülmez (ortam değişkeninden)"
-    env = adim[0]["env"]
-    assert env["GH_TOKEN"] == "${{ github.token }}" and env["OLAY"] == "${{ github.event_name }}"
-    assert env["UC_SHA"] == "${{ github.sha }}" and env["DEPO"] == "${{ github.repository }}"
-    for parca in ('--olay "$OLAY"', '--sha "$UC_SHA"', '--depo "$DEPO"', "--dosya nightly.yml"):
+    assert adim[0]["env"] == {
+        "GH_TOKEN": "${{ github.token }}",
+        "OLAY": "${{ github.event_name }}",
+        "UC_SHA": "${{ github.sha }}",
+        "DEPO": "${{ github.repository }}",
+    }
+    for parca in (
+        '--olay "$OLAY"',
+        '--sha "$UC_SHA"',
+        '--depo "$DEPO"',
+        f"--dosya {dosya} ",
+        '--ozet "$GITHUB_STEP_SUMMARY"',
+    ):
         assert parca in run, parca
     assert karar_is["outputs"]["kos"] == "${{ steps.karar.outputs.kos }}"
-    tam = gece["jobs"]["tam"]
-    assert tam["needs"] == "degisti-mi" and tam["if"] == "needs.degisti-mi.outputs.kos == 'true'"
+
+    # Geri kalan her iş karara bağlı: ya koşulu doğrudan okur ya da `if`siz olarak okuyan bir işe bağlıdır (o atlanınca atlanır).
+    bagli: set[str] = set()
+    for ad, i in list(isler.items()) * len(isler):
+        gerek = [i["needs"]] if isinstance(i.get("needs"), str) else i.get("needs", [])
+        dogrudan = (
+            is_adi in gerek and f"needs.{is_adi}.outputs.kos == 'true'" in i.get("if", "") and "||" not in i["if"]
+        )
+        if dogrudan or ("if" not in i and bagli & set(gerek)):
+            bagli.add(ad)
+    assert bagli == set(isler) - {is_adi}
+
+
+def test_KRITIK_gece_tam_suiti_TAM_kipte_cagirir():
+    tam = yaml.safe_load((W / GECE).read_text(encoding="utf-8"))["jobs"]["tam"]
     assert tam["uses"] == "./.github/workflows/tests.yml" and tam["with"]["kip"] == "tam"

@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.shared.release_chain import kapi_dusunce_manifest_yazilmaz
 
 KOK = kok()
 ARAC = KOK / "tools" / "ci" / "offline_package_gate.py"
@@ -93,11 +94,9 @@ def test_main_yayin_KIRMIZI_gelistirme_UYARI(kp, sha8, tmp_path, capsys, monkeyp
     assert "[OK]" in capsys.readouterr().out
 
 
-def test_yayin_betigi_0e_manifestten_ONCE_ve_sozlesmede(kp):
-    s = (KOK / "tools" / "release" / "layered_release_prep.ps1").read_text(encoding="utf-8-sig")
-    kapi = s.index("tools\\ci\\offline_package_gate.py') --kip yayin")
-    assert s.index("tools\\ci\\package_path_base.py') denetle") < kapi < s.index("# --- 1) MANIFEST ---")
-    assert "throw \"Cevrimdisi kurulum paketi BAYAT" in s[kapi : kapi + 400]
+def test_yayin_betigi_manifestten_ONCE_kosar_ve_sozlesmede(kp, tmp_path):
+    r = kapi_dusunce_manifest_yazilmaz(tmp_path, "cevrimdisi")
+    assert r.argumanlar["cevrimdisi"] == ["--kip", "yayin"], r.argumanlar
     soz = json.loads((KOK / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))
     assert any("offline_package_gate.py --kip yayin" in x for x in soz["on_denetim"])
 

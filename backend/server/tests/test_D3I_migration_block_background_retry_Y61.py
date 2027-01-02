@@ -37,6 +37,7 @@ _SURUCU = r"""
 import sys
 sys.path.insert(0, {testkit!r})
 from pemf_testkit import subprocess_net_guard as _ag
+from pemf_testkit.time_limit import onde_kos
 sys.path.remove({testkit!r})
 import hashlib, json, os, shutil, threading, time
 sys.path[:0] = [{kok!r}, {backend!r}]
@@ -112,10 +113,11 @@ else:
             while not YAVAS["suruyor"] and time.monotonic() < son:
                 time.sleep(0.02)
             sonuc["deneme_surerken"] = YAVAS["suruyor"]
-            sonuc["saglik_surerken"] = saglik()
-            t0 = time.perf_counter()
-            r = c.post("/api/hardware/emergency_stop")
-            sonuc["estop_surerken"] = {{"kod": r.status_code, "sure": round(time.perf_counter() - t0, 3)}}
+            with onde_kos():
+                sonuc["saglik_surerken"] = saglik()
+                t0 = time.perf_counter()
+                r = c.post("/api/hardware/emergency_stop")
+                sonuc["estop_surerken"] = {{"kod": r.status_code, "sure": round(time.perf_counter() - t0, 3)}}
             son = time.monotonic() + (25 if KIP == "gecici" else 0)
             sonuc["sonra"] = saglik()
             while sonuc["sonra"]["dbReady"] is not True and time.monotonic() < son:
