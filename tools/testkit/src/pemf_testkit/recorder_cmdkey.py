@@ -27,6 +27,9 @@ import subprocess
 import types
 from pathlib import Path
 
+#: Kayıtçı test HAZIRLIĞIDIR, ürünün süre sözü değildir: GitHub'da işin ilk PowerShell açılışı 30 sn'yi aştı (koşu 53230564355).
+ACILIS_SINIRI_S = 120
+
 KAYITCI_CMD = (
     "@echo off\r\n"
     'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0kayitci_cmdkey.ps1" %*\r\n'
@@ -174,5 +177,5 @@ def cmdkey(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(betik), *args],
         capture_output=True,
-        timeout=30,
+        timeout=ACILIS_SINIRI_S,
     )

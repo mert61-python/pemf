@@ -133,6 +133,15 @@ def test_KRITIK_kayitci_uctan_uca_SAHTE_kasaya_yazar_gercek_programi_baslatmaz(t
     )
 
 
+def test_kayitci_isin_ILK_powershell_acilisini_bekler(tmp_path, monkeypatch):
+    """GitHub 53230564355: dolu makinede ilk açılış 30 sn'yi aştı, test ürünle ilgisi olmayan hazırlık adımında düştü."""
+    recorder_cmdkey.kur(tmp_path, monkeypatch)
+    sinir: list[float] = []
+    monkeypatch.setattr(recorder_cmdkey.subprocess, "run", lambda *_a, **k: sinir.append(k["timeout"]))
+    recorder_cmdkey.cmdkey("/list")
+    assert sinir and min(sinir) >= 120
+
+
 _KABUKLAR = [pytest.param(_PWSH, id="pwsh7"), pytest.param(_PS51, id="ps51")]
 
 
