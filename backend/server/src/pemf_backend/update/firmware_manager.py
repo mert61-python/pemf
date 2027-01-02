@@ -1335,6 +1335,13 @@ def _hak_dus(kok: Path | None, dosya: str, kayit: dict, alan: str) -> None:
     kayit.update(yeni)
 
 
+def _geri_hakki_dus(kok: Path | None, dosya: str, kayit: dict) -> None:
+    """Yeni yazılım tutmadı, eskisi geri yazılacak: bu da sayılır (en çok `YAZMA_HAKKI` eski yazma). Hak bittiyse ya da yazılamazsa FIRLATIR."""
+    if _hak(kayit, "geri") >= YAZMA_HAKKI:
+        raise RuntimeError("önceki yazılımı yazma hakkı bitti")
+    _hak_dus(kok, dosya, kayit, "geri")
+
+
 def _yedek_bul(kayit: dict) -> tuple[Path | None, str]:
     """Y876 (sahip): yarım kalan karta yalnız SAĞLAM yedek eldeyken kendiliğinden yazılır. (yedek, "") ya da (None, neden kodu).
 
@@ -1448,6 +1455,7 @@ def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, ye
                 yakma_oncesi=_yazmayi_say,
                 stlink_sn=kart or None,
                 mevcut_yedek=yedek,
+                geri_oncesi=lambda: _geri_hakki_dus(kok, dosya, kayit),
             )
     finally:
         _gecici_sil(yol)
@@ -1652,25 +1660,26 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
         return _mesgul_yaz(str(e), kart_surum, plan.hedef_surum)
 
     deneme = {"sha256": sha, "hedef": plan.hedef_surum, "kart": kart_sn, "sayi": 1, "onerilen": onerilen}
+    yarim: dict = {}  # diskteki yarım kaydının eşi: geri dönüş yazmaları onun üstüne sayılır
+
+    def _geri_yazmayi_say() -> None:
+        _geri_hakki_dus(yedek_kok, YARIM_YAKMA_DOSYASI, yarim)
 
     def _yarim_kaydi_yaz(yedek: Path) -> None:
         # Y82: karta ilk yazımdan hemen ÖNCE; yazılamazsa `yakma_akisi` YAKMAZ (YARIM_KAYIT_YAZILAMADI). Y876: yedek de önce diske iner.
         # Yarım kaydı ÖNCE: arada ölen program karta yazmamıştır, açık deneme tek başına kalsaydı yazmış sayılırdı.
         _diske_indir(yedek)
         _yarim_kaydi_ayir(yedek_kok, kart_sn)
-        _kayit_yaz(
-            yedek_kok,
-            YARIM_YAKMA_DOSYASI,
-            {
-                **deneme,
-                "boyut": Path(yol).stat().st_size,
-                "url": str(girdi.get("url", "")),
-                "yedek": str(yedek),
-                "yedek_sha256": hashlib.sha256(yedek.read_bytes()).hexdigest(),
-                "zaman": _zaman(),
-                "ikili": Path(yol).name,
-            },
+        yarim.update(
+            deneme,
+            boyut=Path(yol).stat().st_size,
+            url=str(girdi.get("url", "")),
+            yedek=str(yedek),
+            yedek_sha256=hashlib.sha256(yedek.read_bytes()).hexdigest(),
+            zaman=_zaman(),
+            ikili=Path(yol).name,
         )
+        _kayit_yaz(yedek_kok, YARIM_YAKMA_DOSYASI, yarim)
         _deneme_ac(yedek_kok, deneme)
 
     try:
@@ -1697,6 +1706,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                 yedek_dizin=yedek_kok,
                 yakma_oncesi=_yarim_kaydi_yaz,
                 stlink_sn=kart_sn or None,
+                geri_oncesi=_geri_yazmayi_say,
             )
             if onerilen and _onerilen_tutmadi_mi(sonuc, plan.hedef_surum):
                 geri = yedekten_geri_don(
@@ -1706,6 +1716,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                     banner_kaynagi=banner_kaynagi,
                     kok=yedek_kok,
                     stlink_sn=kart_sn or None,
+                    yazma_oncesi=_geri_yazmayi_say,
                 )
                 sonuc.adimlar += geri.adimlar
                 sonuc.ozet += f" — {geri.ozet}"
