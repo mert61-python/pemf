@@ -36,3 +36,22 @@ it("birim değerin yanında küçük; ad + değer birlikte duyulur; bayat değer
   expect(StyleSheet.flatten(u.getByText("7 / 7").props.style).color).toBe(colors.textTertiary);
   expect(StyleSheet.flatten(u.getByText("10").props.style).color).toBe(colors.text);
 });
+
+it("164-D: ikişer dizilişte yazı kartın kenarına dayanmaz (Durdurulan / iptal iki satıra iner); en uzun sözcüğe yer kalmıyorsa pay yazıya bırakılır", () => {
+  const sagPay = (label: string, en: number, olcek: number) => {
+    setWindow(en, 740, olcek);
+    const u = render(<StatStrip items={[{ label, value: "1" }]} testID="s" />);
+    const p = StyleSheet.flatten(u.getByLabelText(`${label}: 1`).props.style).paddingRight;
+    u.unmount();
+    return p as number;
+  };
+  // Normal yazıda sağ pay sol payla aynı; orta ve büyük yazıda da yazı kenardan uzak durur
+  expect(sagPay("Durdurulan / iptal", 360, 1)).toBe(14);
+  expect(sagPay("Stopped / canceled", 360, 1)).toBe(14);
+  for (const olcek of [1.3, 2]) {
+    expect(sagPay("Durdurulan / iptal", 360, olcek)).toBeGreaterThanOrEqual(12);
+    expect(sagPay("Stopped / canceled", 360, olcek)).toBeGreaterThanOrEqual(12);
+  }
+  // 320 px ve en büyük yazı: "Tamamlanma" ortadan bölünmesin diye bütün en yazınındır
+  expect(sagPay("Tamamlanma", 320, 2)).toBe(0);
+});
