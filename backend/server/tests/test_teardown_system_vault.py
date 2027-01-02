@@ -786,6 +786,31 @@ def test_KRITIK_n_bosluklu_kok_TRde_bosluklu_yol_yok_kisa_ad_veya_durust_basaris
     assert not list(kok.glob("PEMF_KimlikTemizlik_*")), "boşluklu kökte çalışma dizini kalıntısı"
 
 
+# ── (o) Veri yolunda Türkçe harf: SYSTEM görevinin 5.1'i BOM'suz betiği ANSI okur, sonuç yolu bozulurdu ──
+
+
+@pytest.mark.parametrize("kabuk", _KABUKLAR)
+def test_KRITIK_o_turkce_harfli_kokte_kimlik_silinir_yalniz_verilen_hedefler(tmp_path, kabuk, kayitci_kasa):
+    """PowerShell 7'nin `-Encoding UTF8`i BOM koymaz → kasa.ps1 sonucu olmayan bir klasöre yazardı, kimlikler silindiği hâlde kaldırma
+    «SYSTEM kasası temizlenemedi» derdi. Silinen hedefler: YALNIZ verilenler, verilen sırada; kasadaki başka kayıt durur."""
+    kok = Path(kisa_ad(tmp_path)) / "GönülÜçözŞığ"
+    kok.mkdir()
+    silinecek, yok, baska = (f"PEMF_GATE_{ad}_{uuid.uuid4().hex}@PEMF_GUI" for ad in ("SYS", "YOK", "BASKA"))
+    for ad in (silinecek, baska):
+        assert _cmdkey(f"/generic:{ad}", "/user:x", "/pass:y").returncode == 0
+    s = _kos(tmp_path, kabuk, "mutlu", [silinecek, yok], kok=str(kok))
+    assert s.threw is None and s.failed_count == 0, f"{s.failed}\n{s.log}"
+    assert any("1 silindi / 1 yoktu / 0 hata" in ln for ln in s.log), s.log
+    assert s.calisma is not None and s.calisma.parent == kok, (
+        f"düzenek: çalışma dizini Türkçe kökte değil ({s.calisma})"
+    )
+    assert f"$hedefler = @('{silinecek}', '{yok}')" in (s.kasa or "").splitlines(), s.kasa
+    silinen = [c for c in _kayitci_cagrilari(kayitci_kasa) if c.startswith("/delete:")]
+    assert silinen == [f"/delete:{silinecek}", f"/delete:{yok}"], silinen
+    assert _kimlik_var(baska) and not _kimlik_var(silinecek)
+    assert not list(kok.iterdir()), "çalışma dizini geride kaldı"
+
+
 # ── (e2) -DryRun geçersiz adı da gösterir (önizleme = gerçek koşu); boş liste iz bırakır ──
 
 
