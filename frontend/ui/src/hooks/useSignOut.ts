@@ -26,7 +26,9 @@ export function useSignOut(): () => Promise<void> {
           ? { title: t("kabuk.cikis.tumHesaplar"), body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi }), confirmLabel: t("kabuk.cikis.tumunden"), onConfirmed }
           : { title: t("kabuk.cikis.baslik"), body: t("kabuk.cikis.govde"), confirmLabel: t("kabuk.cikis.etiket"), onConfirmed },
       });
-      if (ok) await logout();
+      if (!ok) return;
+      onConfirmed(); // soru saniyeler sürmüş olabilir: yazının süresi çıkış için baştan başlar
+      await logout();
     } finally {
       closeToast(cikiliyor);
     }

@@ -32,10 +32,11 @@ beforeEach(() => {
 afterEach(() => birak());
 const cik = () => renderHook(() => useSignOut()).result.current();
 
-it.each([[["a@klinik.com"]], [["a@klinik.com", "b@klinik.com"]]])("onaydan çıkış bitene dek «Çıkılıyor…» yazar: %j", async (hesaplar) => {
+// İkinci yazı: soru 3 sn sürebilir, yazının kendi süresi biter; çıkış da 3 sn sürerse o arada ekran boş kalırdı.
+it.each([[["a@klinik.com"]], [["a@klinik.com", "b@klinik.com"]]])("KRİTİK: onaydan çıkış bitene dek «Çıkılıyor…» yazar, çıkarken yeniden yazar: %j", async (hesaplar) => {
   mockHesaplar = hesaplar;
   await cik();
-  expect(sira).toEqual(["onay", "yaz:Çıkılıyor…", "sor", "cik", "kapat:Çıkılıyor…"]);
+  expect(sira).toEqual(["onay", "yaz:Çıkılıyor…", "sor", "yaz:Çıkılıyor…", "cik", "kapat:Çıkılıyor…"]);
 });
 
 it("vazgeçilirse yazmaz, sormaz, çıkmaz", async () => {
