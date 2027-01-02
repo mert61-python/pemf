@@ -26,7 +26,7 @@ def test_surum_esitligi_ayristirilamayan_ulasilmis_sayilmaz():
 def _yarim_kayit(monkeypatch, tmp_path):
     monkeypatch.setattr(fm, "_yedek_dizini", lambda: tmp_path)
     yedek = tmp_path / "onceki.bin"
-    yedek.write_bytes(b"\x01" * 16)
+    yedek.write_bytes(b"ESKI-FW-" * 2)
     fm._kayit_yaz(
         tmp_path, fm.YARIM_YAKMA_DOSYASI, {"hedef": "2.5", "yedek": str(yedek), "sha256": "ab" * 32, "zaman": "t"}
     )

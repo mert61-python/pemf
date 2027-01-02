@@ -611,6 +611,27 @@ def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
     return False, f"geri okuma FARKLI: ilk fark ofset {ilk} (okunan {len(okunan)} B / yazılan {boyut} B)"
 
 
+def bellek_ayni_mi(boyut: int, ozet: str, *, stlink_sn: str | None, kok: Path) -> tuple[bool | None, str]:
+    """Y876: kartın belleğinin ilk `boyut` baytı `ozet` (SHA256) mi — karta YAZMADAN. None: bakılamadı (yakıcı / ST-Link yok, okuma olmadı).
+
+    Okuma çekirdeği durdurabilir → ardından kart yeniden başlatılır."""
+    cli = programmer_cli()
+    if cli is None:
+        return None, YAKICI_YOK_METNI
+    sn, bilgi = stlink_sec(cli, stlink_sn)
+    if sn is None:
+        return None, bilgi
+    cli = Yakici(cli, sn)
+    hedef = Path(kok) / "karsilastirma.bin"
+    try:
+        tamam, cikti = yedek_al(cli, hedef, boyut)
+        bulunan = hashlib.sha256(hedef.read_bytes()[:boyut]).hexdigest() if tamam else ""
+    finally:
+        hedef.unlink(missing_ok=True)
+    baslat(cli)
+    return (bulunan == ozet.lower(), "") if tamam else (None, cikti)
+
+
 def baslat(cli: Path) -> tuple[bool, str]:
     """TD1-e: geri okumadan SONRA kartı yeniden başlat (`-c port=SWD -rst` — tezgâhta kullanılan komut): SWD bağlantısı çekirdeği
     durdurmuş olabilir; kart açılış satırlarını basar, doğrulama o satırlarla yapılır."""
@@ -733,6 +754,8 @@ def yakma_akisi(
         adimlar.append(f"yedek: yarım kalan yazmadan önceki kullanılıyor ({yedek})")
     else:
         yedek = kok / f"pemf_yedek_{time.strftime('%Y%m%d_%H%M%S')}.bin"
+        while yedek.exists():  # Y876: aynı saniye / geri giden saat → başka kartın yedeğinin üzerine okunmaz
+            yedek = yedek.with_stem(yedek.stem + "_2")
         tamam, bilgi = yedek_al(cli, yedek, UYGULAMA_ALANI_BAYT)  # D1.113: yeni ikilinin boyu DEĞİL (kesik yedek)
         adimlar.append(f"yedek: {'alındı ' + bilgi if tamam else 'ALINAMADI'}")
     if not tamam:
@@ -871,13 +894,16 @@ def yedekten_geri_don(
     kok: Path | None = None,
     port: str | None = None,
     stlink_sn: str | None = None,
+    yazma_oncesi: Callable[[], None] | None = None,
 ) -> Sonuc:
     """LN L1 · Y82 (sahip) — YARIDA KALAN yakmanın açılış kurtarması: önceki firmware'in YEDEĞİNİ karta geri yazar.
 
     Sıra `yakma_akisi`nın geri dönüşüyle AYNI (D1.112 · SGI-3.4): ön kontrol (seans / bobin — fail-closed) → yakıcı → yaz → BAĞIMSIZ geri
     okuma (yedekle bayt bayt AYNI olmadan "geri dönüldü" denmez) → yeniden başlat → kartın kimliği. Sonuç: `TAMAM` (geri dönüldü ve
     doğrulandı) · `GERI_DONUS_BASARISIZ` (yazılamadı / geri okuma tutmadı) · `GERI_DONUS_DOGRULANAMADI` (kart kimliğini söylemedi) ·
-    `DONANIM_MESGUL` / `YAKICI_YOK` / `BIN_YOK` / `STLINK_SECILEMEDI` (karta dokunulmadı; T-b: ST-Link SN ile seçilir)."""
+    `DONANIM_MESGUL` / `YAKICI_YOK` / `BIN_YOK` / `STLINK_SECILEMEDI` (karta dokunulmadı; T-b: ST-Link SN ile seçilir).
+
+    `yazma_oncesi` (Y876): karta ilk yazımdan hemen önce; fırlatırsa YAZILMAZ (`YARIM_KAYIT_YAZILAMADI`)."""
     adimlar: list[str] = []
     yedek = Path(yedek)
     if not yedek.is_file() or yedek.stat().st_size == 0:
@@ -899,6 +925,16 @@ def yedekten_geri_don(
     cli = Yakici(cli, sn)
     kok = Path(kok or yedek.parent)
     isaret = banner_kaynagi.isaret() if banner_kaynagi is not None else 0
+    try:
+        if yazma_oncesi is not None:
+            yazma_oncesi()
+    except Exception as e:  # noqa: BLE001 — sayılamayan yazma başlamaz
+        return Sonuc(
+            YARIM_KAYIT_YAZILAMADI,
+            f"{type(e).__name__}: {yedek}",
+            yedek=str(yedek),
+            adimlar=adimlar,
+        )
     tamam, cikti = yak(cli, yedek)
     adimlar.append("yedek geri yazma: " + ("yazıldı (-v)" if tamam else "YAKICI HATA"))
     if not tamam:

@@ -241,6 +241,7 @@ def test_KARSIT_Y82_kart_HEDEFI_bildiriyorsa_geri_DONULMEZ_kayit_silinir(ortam):
     _yarim_birak(ortam)
     oncesi = len(ortam.kart.yazilan)
     ortam.d.kart_bildirir = "2.4"
+    ortam.kart.flash[: len(ortam.d.ikili)] = ortam.d.ikili  # Y876: yazma tamamlanmışsa belleği de tamdır
     d = _ac(ortam, surum="2.4")
     assert ortam.kart.yazilan[oncesi:] == [], f"kart hedef sürümü bildirirken yedek geri yazıldı: {ortam.kart.yazilan}"
     assert not (ortam.kok / "yarim_yakma.json").exists()

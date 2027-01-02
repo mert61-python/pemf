@@ -576,6 +576,7 @@ def test_KRITIK_Y843_2_4_4un_KARTSIZ_yarim_kaydi_takili_karta_ayni_yazilimi_yaza
     y.kok.mkdir(parents=True, exist_ok=True)
     y.kart.flash[:64] = b"\xff" * 64
     kayit = {"sha256": SHA, "hedef": YENI, "yedek": str(y.kok / "pemf_yedek_1.bin"), "zaman": "2026"}
+    (y.kok / "pemf_yedek_1.bin").write_bytes(y.kart.eski)  # Y876: yedeği olmayan karta yazılmaz
     (y.kok / "yarim_yakma.json").write_text(json.dumps(kayit), encoding="utf-8")
     assert y.fm.yarim_karti_onar(y.kaynak) is True and bytes(y.kart.flash).startswith(PAKET_IKILISI)
     (y.kok / "yarim_yakma.json").write_text("{bozuk", encoding="utf-8")
@@ -1056,7 +1057,8 @@ def test_KRITIK_INC5_takiliyken_yarim_kalan_kartta_bobin_baslatilmaz_konusmasi_Y
     assert y.fm.yarim_kart_konustu(0) is False, "eski açılış satırı kanıt sayıldı"
     assert y.fm.yarim_kart_konustu(1) is True and y.fm.yarim_kart_konustu(2) is False
     assert pencere.baslatma_engeli() != "", "yazımı doğrulanmamış kart açılış satırı basınca bobin açıldı"
-    y.denetle(YENI)  # denetim: kart hedef yazılımı söylüyor
+    y.kart.flash[: len(PAKET_IKILISI)] = PAKET_IKILISI
+    y.denetle(YENI)  # denetim: kart hedef yazılımı söylüyor, belleği de tam (Y876)
     assert pencere.baslatma_engeli() == "" and y.fm._yarim_kayitlari() == []
 
 
@@ -1174,7 +1176,8 @@ def test_KRITIK_INC8_yedegi_OLMAYAN_yarim_kart_dongude_denenmez_kablo_cikinca_bi
     assert y.ekran() == _ekran("basarisiz", "destek", kart="", hedef=YENI)
     y.sorun[:] = [lambda adim, a: (1, "sahte: ST-Link yok")]  # kablo çıktı
     y.fm.yarim_karti_onar(y.kaynak)
-    assert y.ekran()["durum"] == "yarim_kaldi" and y.fm._surec_kurtarmalari == set()
+    # Y876: yedeği yoksa kabloyu takmak işe yaramaz → ekran desteği söylemeyi sürdürür
+    assert y.ekran()["durum"] == "basarisiz" and y.fm._surec_kurtarmalari == set()
 
 
 def test_KRITIK_INC9_yeni_takilan_SESSIZ_kart_hemen_yazilmaz_el_sikismasi_bozulmaz(y):
@@ -1273,6 +1276,7 @@ def test_KRITIK_KF2_degistirilen_kartin_kablosu_ISTENMEZ_yeniden_takilirsa_onari
     y.denetle(surum=YENI)
     assert yazma == [], "kayıt her denetimde yeniden yazılıyor"
     # eski kart çekmeceden çıktı: görülür görülmez yeniden söylenir ve onarılır
+    (y.kok / "a.bin").write_bytes(y.kart.eski)
     y.kart.flash[:64] = b"\xff" * 64
     _sn(y, BASKA_SN)
     y.fm.kart_ayrildi()
