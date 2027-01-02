@@ -879,7 +879,8 @@
     "operatorKimlik": "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).",
     "operatorPaket": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",
     "yakmaEngeli": "STM32 firmware'i YAZILIYOR (donanım güncellemesi) — bitene kadar bobin başlatılamaz; ACİL DURDUR çalışır.",
-    "yarimEngeli": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır."
+    "yarimEngeli": "Kart yazılımının güncellenmesi yarım kaldı; tamamlanana dek bobin başlatılamaz. Kartın USB kablosunu çıkarıp yeniden takın. ACİL DURDUR çalışır.",
+    "yarimEngeliDestek": "Kart yazılımının güncellenmesi tamamlanamadı; bu kartla bobin başlatılamaz. Teknik desteği arayın. ACİL DURDUR çalışır."
   },
   "gecmis": {
     "adSilindi": "Ad silindi",

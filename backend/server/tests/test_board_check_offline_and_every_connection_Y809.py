@@ -299,7 +299,7 @@ def test_KRITIK_Y80_kayit_YAZILAMASA_da_ayni_surecte_yeniden_YAKILMAZ(o):
     gercek = o.fm._kayit_yaz
 
     def _yaz(kok_, ad, veri):
-        if ad == o.fm.SON_YAKMA_DOSYASI:
+        if ad == o.fm.SON_YAKMA_DOSYASI and o.kart.yazilan:  # yazmadan önce yazılamasaydı karta hiç yazılmazdı (Y876)
             raise OSError("disk dolu (sahte)")
         return gercek(kok_, ad, veri)
 

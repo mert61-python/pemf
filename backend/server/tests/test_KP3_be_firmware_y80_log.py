@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `update/firmware_manager._firmware_uygula` — Y80 kaydı (`son_yakma.json`) YAZILAMAZSA (DAVRANIŞ iddiası):
-açılış denetimi DÜŞMEZ, sonuç yine dürüst ("yakıldı ama kart hedef sürümü bildirmedi", uygulanmadı), günlüğe "aynı ikili sonraki açılışta
-yeniden denenebilir" yazılır ve kayıt dosyası oluşmaz. ⚠️ Ürün kodu (firmware yakma) DEĞİŞMEDİ; yalnız test.
+"""KP-3 C · `update/firmware_manager._firmware_uygula` — yazmanın SONUCU (`son_yakma.json`, Y80) YAZILAMAZSA (DAVRANIŞ iddiası):
+açılış denetimi DÜŞMEZ, sonuç yine dürüst ("yakıldı ama kart hedef sürümü bildirmedi", uygulanmadı), günlüğe yazılır; deneme yazmadan
+ÖNCEKİ kaydıyla sayılır, sonraki açılış aynı ikiliyi yeniden yazmaz (2.4.6; eskiden her açılışta yeniden yazılıyordu).
 
 AYGIT: `test_firmware_auto_preconditions_Y80_Y81_Y82_LN.py` ile aynı — sahte EN ALT katta: ağ (`update_manager._pinli_ac`) ve
-yakıcı CLI (`stm_flash._kos`, sahte STM32F429 belleği). Arıza: `_kayit_yaz` YALNIZ `son_yakma.json` için OSError (disk dolu).
+yakıcı CLI (`stm_flash._kos`, sahte STM32F429 belleği). Arıza: karta yazıldıktan sonra `_kayit_yaz` YALNIZ `son_yakma.json` için OSError (disk dolu).
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def test_y80_kaydi_yazilamazsa_acilis_dusmez_sonuc_durust_gunluk_soyler(ortam, m
     gercek = ortam.fm._kayit_yaz
 
     def _y80_yazilamaz(kok, ad, veri):
-        if ad == ortam.fm.SON_YAKMA_DOSYASI:
+        if ad == ortam.fm.SON_YAKMA_DOSYASI and ortam.kart.yazilan:
             raise OSError(28, "disk dolu (sahte)")
         return gercek(kok, ad, veri)
 
@@ -107,7 +107,10 @@ def test_y80_kaydi_yazilamazsa_acilis_dusmez_sonuc_durust_gunluk_soyler(ortam, m
         d = ortam.fm.acilis_denetimi(firmware_surum="2.3", stm_bagli=True, uygula=True, banner_kaynagi=ortam.banner())
     assert len(ortam.kart.yazilan) == 1, f"aparat: karta yazılmadı {ortam.kart.yazilan}"
     assert d["uygulandi"] is False and "hedef sürümü bildirmedi" in d["hata"], d
-    assert any("YAZILAMADI" in r.getMessage() and "yeniden denenebilir" in r.getMessage() for r in caplog.records), [
+    assert any("YAZILAMADI" in r.getMessage() and "yazmadan önceki" in r.getMessage() for r in caplog.records), [
         r.getMessage() for r in caplog.records
     ]
-    assert not (ortam.kok / "son_yakma.json").exists()
+    assert ortam.fm._denemeler(ortam.fm._kayit_oku(ortam.kok, "son_yakma.json"))[0]["kod"] == ortam.fm.ACIK_DENEME
+    ortam.fm._surec_denemeleri.clear()  # yeni süreç: yalnız diskteki kayıt kalır
+    d = ortam.fm.acilis_denetimi(firmware_surum="2.3", stm_bagli=True, uygula=True, banner_kaynagi=ortam.banner())
+    assert len(ortam.kart.yazilan) == 1 and "Y80" in d["hata"], "aynı ikili sonraki açılışta yeniden yazıldı"
