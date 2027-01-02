@@ -705,6 +705,7 @@ def yakma_akisi(
     yakma_oncesi: Callable[[Path], None] | None = None,
     stlink_sn: str | None = None,
     mevcut_yedek: Path | None = None,
+    geri_oncesi: Callable[[], None] | None = None,
 ) -> Sonuc:
     """Tam akış. Yan etkiler YALNIZ burada; karar mantığı yukarıdaki parçalarda.
 
@@ -716,6 +717,7 @@ def yakma_akisi(
     "yarım yakma" kaydı); istisna fırlatırsa YAKILMAZ (`YARIM_KAYIT_YAZILAMADI`).
     `mevcut_yedek` (Y843): yarıda kesilen yazmanın ÖNCESİNDE alınmış yedek — verilirse karttan yeni yedek ALINMAZ (karttaki yarım
     yazılmış bellek geri dönülecek yazılım değildir); geri dönüş onunla yapılır.
+    `geri_oncesi` (Y876): yeni yazılım tutmayınca eskisi karta geri yazılmadan hemen önce; fırlatırsa YAZILMAZ (`GERI_DONUS_BASARISIZ`).
     `stlink_sn` (T-b): yakılacak kartın ST-Link'i; verilmezse yalnız TEK prob takılıyken onun SN'i (`stlink_sec`) — aksi hâlde
     karta dokunmadan `STLINK_SECILEMEDI`."""
     adimlar: list[str] = []
@@ -803,6 +805,19 @@ def yakma_akisi(
         """⚠️ D1.112 (B-4.7): geri dönüşün SONUCU ve geri dönülen firmware'in KİMLİĞİ sonuç koduna yansır. Eskiden yakıcı
         hatası yalnız adım metnine yazılıp HER durumda UYUMSUZ_GERI_DONULDU dönüyordu — kart ne yeni ne eski firmware'le
         doğrulanmışken durum "geri dönüldü" ile aynıydı. TD1-e: geri okuma tutmazsa da aynı yol (`basari_kodu` farklı)."""
+        try:
+            if geri_oncesi is not None:
+                geri_oncesi()
+        except Exception as e:  # noqa: BLE001 — sayılamayan yazma başlamaz
+            adimlar.append(f"GERİ DÖNÜŞ: yazma hakkı alınamadı ({type(e).__name__}) — karta YAZILMADI")
+            return Sonuc(
+                GERI_DONUS_BASARISIZ,
+                f"{neden} VE eski firmware'e GERİ DÖNÜLMEDİ ({type(e).__name__}: {e}) — ST-Link ile ELLE kurtarın: yedek {yedek} → {YAKMA_ADRESI}",
+                banner=banner_ham,
+                sha256=ozet,
+                yedek=str(yedek),
+                adimlar=adimlar,
+            )
         isaret_geri = banner_kaynagi.isaret() if banner_kaynagi is not None else 0
         geri, geri_cikti = yak(cli, yedek)
         if not geri:

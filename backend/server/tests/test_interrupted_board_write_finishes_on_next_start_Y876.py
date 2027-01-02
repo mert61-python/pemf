@@ -517,6 +517,104 @@ def test_KRITIK_Y876_disk_YAZMADAN_SONRA_dolarsa_da_hak_sayilir(k, zorunlu, hak)
     assert k.yazma == ["yeni", "eski"] * hak, k.yazma
 
 
+def _bozuk_yazilir(k) -> None:
+    """Yeni yazılımın son baytları kartta tutmaz: geri okuma farkı görür, akış kendisi eski yazılıma döner."""
+    gercek = k.o.sy.yak
+
+    def _yak(cli, ikili):
+        sonuc = gercek(cli, ikili)
+        if ikili.read_bytes() == YENI_IMAJ:
+            k.kart.flash[len(YENI_IMAJ) - 8 : len(YENI_IMAJ)] = b"\xff" * 8
+        return sonuc
+
+    k.mp.setattr(k.o.sy, "yak", _yak)
+
+
+def _yakici_hatasi(k) -> None:
+    """Yakıcı yeni yazılımda hata verir: önerilen yazmada eskiye dönüşü yönetici yapar."""
+    _bozuk_yazilir(k)
+    bozuk = k.o.sy.yak
+    k.mp.setattr(
+        k.o.sy,
+        "yak",
+        lambda cli, ikili: (bozuk(cli, ikili), (False, "sahte: yakıcı hatası"))[ikili.read_bytes() == YENI_IMAJ],
+    )
+
+
+def _geri_yazma_kesilir(k, evre: str) -> None:
+    asil = k._yazmada
+
+    def _yazmada(ikili):
+        k.kes = [] if ikili.read_bytes() == YENI_IMAJ else [evre]
+        asil(ikili)
+
+    k.kart.yazmada = _yazmada
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+@pytest.mark.parametrize("evre", ["silindi", "kuyruk"])
+@pytest.mark.parametrize("tutmaz", [_bozuk_yazilir, _yakici_hatasi])
+def test_KRITIK_Y876_eskiye_donus_HER_SEFERINDE_kesilirse_en_cok_iki_yeni_iki_eski_yazilir(k, tutmaz, evre, zorunlu):
+    """Sahip 02-01-2027: en çok iki yeni + iki eski yazma. Yazma akışının kendi geri dönüşü sayılmıyordu (ölçüldü: 2 yeni + 4 eski)."""
+    if zorunlu:
+        _zorunlu(k)
+    tutmaz(k)
+    _geri_yazma_kesilir(k, evre)
+    for _ in range(7):
+        k.ac()
+    assert sorted(k.yazma) == ["eski", "eski", "yeni", "yeni"], k.yazma
+    diskte = [d.get("geri") for ad, d in zip(k.yazma, k.yazarken, strict=True) if ad == "eski"]
+    assert diskte == [1, 2], f"hak karta yazmadan ÖNCE diske inmedi: {diskte}"
+    k.kart.yazmada = k._yazmada
+    k.kes = []
+    d = k.ac()
+    assert len(k.yazma) == 4 and d["yarimYakma"]["ayrinti"].startswith("[HAK_BITTI]"), (k.yazma, d["yarimYakma"])
+    assert k.kayit()["geri"] == 2 and k.ekran() == ("basarisiz", "destek") and pencere.baslatma_engeli() != ""
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y876_tutmayan_yazmadan_sonra_KESILMEYEN_donus_karti_eski_yazilimla_calistirir(k, zorunlu):
+    if zorunlu:
+        _zorunlu(k)
+    _bozuk_yazilir(k)
+    k.ac()
+    assert k.yazma == ["yeni", "eski"] and k.yazarken[1]["geri"] == 1
+    assert k.bellek() == "eski" and k.kayit() == {} and pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize("tutmaz, sonraki", [(_bozuk_yazilir, ["yeni", "eski"]), (_yakici_hatasi, ["yeni", "eski"])])
+def test_KRITIK_Y876_donus_hakki_KAYDEDILEMEZSE_eski_yazilim_yazilmaz_yer_acilinca_TAMAMLANIR(k, tutmaz, sonraki):
+    tutmaz(k)
+    dolu = [True]
+    _disk_dolu(k, lambda ad: ad == k.fm.YARIM_YAKMA_DOSYASI and k.yazma[-1:] == ["yeni"] and dolu[0])
+    k.ac()
+    assert k.yazma == ["yeni"] and k.kayit()["sayi"] == 1 and pencere.baslatma_engeli() != "", k.yazma
+    dolu[0] = False
+    k.ac()
+    assert k.yazma == ["yeni", *sonraki] and k.bellek() == "eski", k.yazma
+    assert k.kayit() == {} and pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize("tutar", [False, True])
+def test_KRITIK_Y876_donus_hakki_BITMISKEN_yinelenen_yeni_yazilim_tutmazsa_UCUNCU_eski_yazilmaz(k, tutar):
+    """İmaj yokken iki geri dönüş de kesildi; imaj gelince kalan yeni yazma hakkı karta yine şans verir."""
+    k.kes = ["yarisi"] * 3
+    k.ac()
+    _imajsiz(k)
+    k.ac()
+    k.ac()
+    assert k.yazma == ["yeni", "eski", "eski"] and k.kayit()["geri"] == 2
+    k.o.paketle(YENI_IMAJ, surum=YENI, onerilen=YENI, revizyon=2)
+    if not tutar:
+        _bozuk_yazilir(k)
+    k.ac()
+    assert k.yazma == ["yeni", "eski", "eski", "yeni"], k.yazma
+    if tutar:
+        assert k.bellek() == "yeni" and k.kayit() == {} and pencere.baslatma_engeli() == ""
+    else:
+        assert k.ekran() == ("basarisiz", "destek") and pencere.baslatma_engeli() != "" and k.kayit()["sayi"] == 2
+
+
 def test_KRITIK_Y876_araya_giren_YAZILMAYAN_deneme_harcanan_hakki_yenilemez(k):
     """Sonucu kaydedilemeyen yazmadan sonra bir açılışta yedek alınamıyor (karta yazılmıyor): önceki yazma yine sayılır."""
     _yeni_yazilim_tutmaz(k)
