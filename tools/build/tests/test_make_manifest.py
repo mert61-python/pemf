@@ -46,12 +46,14 @@ def _app_zip(yol: Path, isaret: bytes, ikili: str = "PEMF_Backend/PEMF_Backend.e
 
 
 def _bozuk_kopya(tmp_path: Path, metin: str) -> Path:
-    """Değiştirilmiş make_manifest kopyası depo düzeninde (`<kök>/tools/release/`) — 18K K4: betik `<kök>/tools/build/package_secrets.py`'yi
-    içe aktarır; kopyanın yanına o da konur (tarayıcısız kopya ModuleNotFoundError ile düşerdi)."""
+    """Değiştirilmiş make_manifest kopyası depo düzeninde (`<kök>/tools/release/`): betik `<kök>/tools/build/package_secrets.py` (18K K4)
+    ile `<kök>/tools/ci/ci_state.py`'yi (Y877) içe aktarır; kopyanın yanına onlar da konur (yoksa kopya ModuleNotFoundError ile düşer)."""
     kok = tmp_path / "kopya_kok"
     (kok / "tools" / "release").mkdir(parents=True)
-    (kok / "tools" / "build").mkdir(parents=True)
-    shutil.copy2(pemf_testkit.kok() / "tools" / "build" / "package_secrets.py", kok / "tools" / "build")
+    for modul in ("build/package_secrets.py", "ci/ci_state.py"):
+        hedef = kok / "tools" / modul
+        hedef.parent.mkdir(parents=True)
+        shutil.copy2(pemf_testkit.kok() / "tools" / modul, hedef)
     bozuk = kok / "tools" / "release" / "make_manifest_bozuk.py"
     bozuk.write_text(metin, encoding="utf-8")
     return bozuk
@@ -286,7 +288,13 @@ def test_KRITIK_mobile_TASINAMAZSA_kapi_HATA_verir(tmp_path, monkeypatch):
         "taşıma bozulduğu hâlde manifest YAZILDI — 'mobile kayboluyor' kapısı hâlâ ölü "
         "(sahadaki tüm APK'lar oto-güncellemeyi sessizce kaybederdi)"
     )
-    assert "mobile" in (r.stderr + r.stdout), "hata mesajı hangi bloğun kaybolduğunu söylemiyor"
+    # Kapının KENDİ cümlesi aranır: yalnız "mobile" kelimesi, betik başka nedenle çökünce basılan yol adında da geçer (sahte yeşil).
+    assert "mobile (sahadaki tüm APK" in r.stderr, (
+        f"kırmızı kapıdan gelmedi ya da hangi blok olduğunu söylemiyor: {r.stderr[-800:]}"
+    )
+    assert (tmp_path / "manifest.json").read_text(encoding="utf-8") == json.dumps(ONCEKI), (
+        "kapı kapalıyken manifest yine de değişti"
+    )
 
 
 def test_KARSIT_KANIT_allow_missing_mobile_kapiyi_ACAR(tmp_path):
