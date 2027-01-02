@@ -6,10 +6,11 @@
  * TG2b — `reset.html` / `verified.html` uygulamanın giriş ekranıyla aynı görünür. Sayfalar derlenmez, renkler elle yazılıdır:
  *  - koyu zeminin renkleri uygulamanın belirteçleridir (`theme/tokens.ts` değişirse bu dosya kırmızı);
  *  - açık ve koyu zeminde her yazı kendi zemininde ≥ 4,5 : 1, kutu kenarı ≥ 3 : 1;
- *  - yazı tipi sayfanın içindedir: dışarıdan yalnız sürümü ve özeti (SRI) sabit supabase-js gelir.
+ *  - yazı tipi uygulamadaki gibi sistemindir (Y871): sayfa yazı tipi taşımaz; dışarıdan yalnız sürümü ve özeti (SRI) sabit supabase-js gelir.
  */
 import fs from "fs";
 import path from "path";
+import { WEB_FONT_STACK } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 const PAGES = ["reset.html", "verified.html"] as const;
@@ -48,8 +49,11 @@ describe.each(PAGES)("%s", (page) => {
     const loaded = [...doc.querySelectorAll("link[href], img[src], script[src]")].map((e) => e.getAttribute("href") ?? e.getAttribute("src")!);
     const outside = loaded.filter((u) => /^(https?:)?\/\//.test(u));
     expect(outside).toEqual(page === "reset.html" ? ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.108.1"] : []);
-    expect([...html.matchAll(/url\(([^)]{0,16})/g)].every((m) => m[1].startsWith("data:font/woff2"))).toBe(true);
-    expect(html).not.toMatch(/gradient|blur\(|googleapis|gstatic/);
+    expect(html).not.toMatch(/url\(|@font-face|@import|gradient|blur\(|googleapis|gstatic/);
+  });
+
+  it("yazı tipi uygulamanınkiyle aynı yığındır: telefonda ve bilgisayarda ne seçiliyse o", () => {
+    expect(read(page).match(/body\{[^}]*font:16px\/1\.5 ([^;]+);/)?.[1]).toBe(WEB_FONT_STACK);
   });
 
   it("kutu ve düğmeler parmakla basılacak boyda (≥ 44 px)", () => {
