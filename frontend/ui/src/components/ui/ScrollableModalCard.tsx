@@ -113,7 +113,9 @@ export function ScrollableModalCard({
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
   const titleRow = useRef<View>(null);
+  const ownHeader = useRef<View>(null);
   useToastAvoids(titleRow, visible);
+  useToastAvoids(ownHeader, visible);
   const closing = useClosingWindow(visible);
   const turn = useWindowTurn(visible, closing);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
@@ -180,7 +182,7 @@ export function ScrollableModalCard({
                   {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
                 </View>
               ) : null}
-              {header && !tight ? <View style={s.header}>{header}</View> : null}
+              {header && !tight ? <View ref={ownHeader} collapsable={false} style={s.header}>{header}</View> : null}
               <ScrollView
                 ref={bodyRef}
                 {...bodyEvents}

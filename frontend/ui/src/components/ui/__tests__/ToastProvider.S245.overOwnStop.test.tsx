@@ -44,6 +44,8 @@ const WINDOW = 844;
 const HEIGHT = 60;
 const stop = { top: 0, height: 62 };
 const row = { top: 0, height: 0 };
+/** Ekranın ortasında açılan sorunun başlığı: üstteki iletiden uzakta. */
+const question = { top: 360, height: 56 };
 let u: ReturnType<typeof render>;
 let message = "";
 const box = () => {
@@ -63,7 +65,8 @@ beforeEach(() => {
   jest.spyOn((View as any).prototype, "measureInWindow").mockImplementation(function (this: any, cb: unknown) {
     const answer = () => (this.props?.testID === "durdur" ? (cb as Measure)(16, stop.top, 352, stop.height)
       : this.props?.testID === "satir" ? (cb as Measure)(16, row.top, 352, row.height)
-      : (cb as Measure)(0, top() ?? WINDOW - bottom() - HEIGHT, 390, HEIGHT));
+      : StyleSheet.flatten(this.props?.style)?.position === "absolute" ? (cb as Measure)(0, top() ?? WINDOW - bottom() - HEIGHT, 390, HEIGHT)
+      : (cb as Measure)(16, question.top, 352, question.height));
     if (late) pending.push(answer); else answer();
   });
   u = render(<ToastProvider><ApprovalDialogProvider><Reader /><Stop /><Row drawn /></ApprovalDialogProvider></ToastProvider>);
