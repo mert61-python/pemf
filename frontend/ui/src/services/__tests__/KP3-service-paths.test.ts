@@ -119,6 +119,8 @@ describe("apiClient", () => {
     global.fetch = ag as unknown as typeof fetch;
     await expect(api.apiGet("/health", { ok: false }, { silent: true, timeoutMs: 50 })).resolves.toEqual({ ok: false });
     expect(ag).toHaveBeenCalledTimes(2);
+    await expect(api.apiGet("/health", { ok: false }, { silent: true, timeoutMs: 50, singleAttempt: true })).resolves.toEqual({ ok: false });
+    expect(ag).toHaveBeenCalledTimes(3); // tek deneme istendi
     global.fetch = jest.fn(() => Promise.resolve({ ok: false, status: 500, json: async () => ({}) })) as unknown as typeof fetch;
     await expect(api.apiDelete("/patients/1", "yedek")).resolves.toBe("yedek");
     expect(toast).toHaveBeenLastCalledWith(`${i18n.t("ortak.hata.sunucuHatasi")}: ${i18n.t("ortak.hata.silmeHatasi")}`, "error");

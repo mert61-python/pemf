@@ -25,6 +25,7 @@
   },
   "cikis": {
     "baslik": "Sign Out",
+    "cikiliyor": "Signing out…",
     "etiket": "Sign out",
     "eylemAdi": "Signing out",
     "govde": "You will be signed out; you will need an internet connection, your email and password to sign in again.",

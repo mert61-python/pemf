@@ -135,6 +135,8 @@ export interface ApiOpts {
    *  "analiz boş döndü" görüyor, ikinci denemede model artık yüklü olduğu için ANINDA çalışıyor.
    *  AI çağrıları için AI_TIMEOUT_MS kullanın. */
   timeoutMs?: number;
+  /** Yalnız `apiGet`: yanıt gelmezse ikinci kez denenmez (kişi bekliyorken; toplam süre `timeoutMs`'i aşmaz). */
+  singleAttempt?: boolean;
   /** Zaman aşımında gösterilecek metin (yalnız `apiPost`; verilmezse varsayılan "Tekrar deneyin — model yüklemesi" metni).
    *
    *  ⚠️ D2.E03 (Y84): varsayılan metin AI çıkarımı içindir; yedek alma / geri yüklemede "Tekrar deneyin" demek kayıtları
@@ -436,7 +438,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
   }
   // audit B-10.3: GET İDEMPOTENT → geçici ağ hatasında (fetch throw/timeout) 1 kez daha dene
   // (400ms sonra). HTTP hatasında (sunucu yanıt verdi) TEKRAR DENENMEZ. POST asla denenmez.
-  const MAX_ATTEMPTS = 2;
+  const MAX_ATTEMPTS = opts?.singleAttempt ? 1 : 2;
   const kusak = _hesapKusagi; // CH1: yanıt başka hesabın kuşağında dönerse atılır
   const istemci = istemciKimligi();
   // TE-14 (i): bu uç bu anahtarla az önce "eşleştirilmemiş" diye reddedildi → ağa çıkmadan aynı ret (yoklamalar durmadan 401 almasın)

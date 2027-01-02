@@ -23,6 +23,7 @@ import { connectPemfWebSocket, WsMessage, type WsKontrol } from "@/services/wsCl
 import type { AlanHaritasiVerisi } from "@/services/fieldMap";
 import type { CihazBildirimi } from "@/services/deviceNotice";
 import { discoverBackend } from "@/services/discovery";
+import { setLiveStateReader } from "@/services/liveState";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/pairingState";
 import { mockSnapshot } from "@/services/mockData";
 import { gelisDamgala } from "@/services/twinBridge";
@@ -308,6 +309,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // Faz3 medikal-güvenlik: GERÇEK veri geldi mi + son veri zamanı → donmuş/örnek veriyi 'canlı' gösterme.
   const [haveRealData, setHaveRealData] = useState(false);
   const lastDataTsRef = useRef(0);
+  const lastNoReplyRef = useRef(0); // son yanıtsız HTTP yoklamasının zamanı (`services/liveState.ts`)
   // ORTA fix (E-stop sticky): acil-durdurma sonrası kısa pencere — soket-tamponundaki GEÇ gelen tick/coil-update
   // acil-durdurmayı görsel GERİ ALMASIN (donanım durmuşken UI "tedavi sürüyor/bobin çalışıyor" göstermesin).
   const emergencyStopTsRef = useRef(0);
@@ -351,7 +353,11 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     // SHP-23 (1): `gercek` — tanıtım açıkken de GERÇEK kartın durumu okunur (gerçek kart sürerse tanıtım kapanır).
     const { apiBaseUrl, apiToken } = serviceConfig;
     const data = await apiGet<DashboardSnapshot | null>("/dashboard-snapshot", null, { silent: true, gercek: true });
-    if (!data || serviceConfig.apiBaseUrl !== apiBaseUrl) return; // bu arada başka cihaza geçildi: geç gelen görüntü ÖNCEKİ cihazın (DA-45)
+    if (serviceConfig.apiBaseUrl !== apiBaseUrl) return; // bu arada başka cihaza geçildi: geç gelen görüntü ÖNCEKİ cihazın (DA-45)
+    if (!data) {
+      lastNoReplyRef.current = Date.now();
+      return;
+    }
     const normalized = normalizeStmCoils(data);
     gelisDamgala(normalized.activeTreatment); // R4-A.3: ikiz geçen süresi sunucu elapsedSec + gelişten bu yana
     snapshotRef.current = normalized;
@@ -630,6 +636,12 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     wsConnectedRef.current = wsConnected;
   }, [wsConnected]);
+  // Yoklama en geç ~22 sn'de bir sonuçlanır (5 sn ara + 2 × 8 sn); ondan eski "yanıt yok" artık bir şey söylemez (ör. telefon uykudaydı).
+  useEffect(() => setLiveStateReader(() => ({
+    connected: wsConnectedRef.current,
+    unreachable: !wsConnectedRef.current && lastNoReplyRef.current > lastDataTsRef.current && Date.now() - lastNoReplyRef.current < 25_000,
+    snapshot: snapshotRef.current,
+  })), []);
 
   // connectionEpoch artınca WS, güncel serviceConfig.websocketUrl ile yeniden kurulur.
   const [connectionEpoch, setConnectionEpoch] = useState(0);

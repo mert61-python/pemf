@@ -25,6 +25,7 @@
   },
   "cikis": {
     "baslik": "Çıkış Yap",
+    "cikiliyor": "Çıkılıyor…",
     "etiket": "Çıkış yap",
     "eylemAdi": "Çıkış yapmak",
     "govde": "Oturum kapatılacak; tekrar girmek için internet, e-posta ve şifre gerekir.",

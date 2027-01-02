@@ -117,6 +117,19 @@ it("KRİTİK SIRA (INC-A-76 (6)): onay penceresi açıkken GERÇEK seans başlad
   expect([mockConfirm.mock.calls.length, mockAuth.hesaptanCik.mock.calls.length]).toEqual([1, 0]);
 });
 
+it.each([["çıkılır", BOSTA, 1], ["seans başladı, iptal", SEANSTA, 0]])("onaydan sonra beklenirken satırda «Çıkılıyor…» yazar, bitince kalkar (%s)", async (_ad, durum, cikis) => {
+  let yanitla: (v: unknown) => void = () => undefined;
+  mockApiGet.mockReturnValue(new Promise((r) => { yanitla = r; }));
+  const { u } = ciz();
+  await act(async () => { fireEvent.press(u.getByLabelText("a@klinik.com hesabından çık")); });
+  expect(u.getByText("Çıkılıyor…")).toBeTruthy();
+  expect(u.getByLabelText("Çıkılıyor…").props.accessibilityState).toMatchObject({ busy: true });
+  expect(u.getByLabelText("b@klinik.com hesabından çık")).toBeTruthy(); // öteki satırın yazısı değişmez
+  await act(async () => { yanitla(durum); });
+  expect(u.queryByText("Çıkılıyor…")).toBeNull();
+  expect(mockAuth.hesaptanCik).toHaveBeenCalledTimes(cikis);
+});
+
 it("KRİTİK (INC-A-74 (4)) tanıtımda örnek kart boşta, GERÇEK seans sürer → kilit KALIR ve neden yazılı", async () => {
   mockSnap = BOSTA;
   mockGercek = SEANSTA;

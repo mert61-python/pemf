@@ -55,6 +55,7 @@ export function AccountMenu({
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const op = useOperatorOptional();
   const [mesgul, setMesgul] = useState(false);
+  const [cikilan, setCikilan] = useState<string | null>(null);
   const [hata, setHata] = useState("");
   const s = useDesignStyles(createStyles);
   // P3-9: kişi değiştirme düğmesinin YERİ söylenir; üst çubuktaki düğme seçili kişinin adını taşır, sabit bir adı yoktur. Kural kabukta (`cipBaslikta`):
@@ -100,12 +101,14 @@ export function AccountMenu({
     );
     if (!ok) return;
     setMesgul(true);
+    setCikilan(eposta);
     setHata("");
     if (etkin) {
       // S-SGI.6: onay penceresi açıkken seans başladıysa etkin hesaptan çıkış (= söküm / geçiş) İPTAL — taze durum backend'den.
       const sonra = await onaySonrasiEngel();
       if (sonra) {
         setMesgul(false);
+        setCikilan(null);
         setHata(sonra);
         return;
       }
@@ -113,6 +116,7 @@ export function AccountMenu({
     }
     const r = await hesaptanCik(eposta);
     setMesgul(false);
+    setCikilan(null);
     if (!r.ok) setHata(r.hata || t("hesap.menu.cikilamadi"));
   };
 
@@ -162,7 +166,8 @@ export function AccountMenu({
                   meta={etkin ? <Badge tone="good" icon={<Check />} label={t("hesap.menu.etkin")} /> : <Text style={s.quiet}>{t("hesap.menu.gec")}</Text>}
                   // 2.4.5 #48: tek hesapta satırdaki "Çıkış" ile alttaki "Çıkış yap" aynı işti; alttaki kalır (o seansı da durdurur).
                   trailing={birdenCok ? (
-                    <Button variant="secondary" icon={<LogOut />} label={t("ortak.cikis")} accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
+                    <Button variant="secondary" icon={<LogOut />} label={cikilan === e ? t("kabuk.cikis.cikiliyor") : t("ortak.cikis")} loading={cikilan === e}
+                      accessibilityLabel={cikilan === e ? t("kabuk.cikis.cikiliyor") : t("hesap.menu.hesaptanCikEtiketi", { e })}
                       onPress={() => void cik(e)} disabled={mesgul || (etkin && !!engel)} />
                   ) : undefined}
                 />

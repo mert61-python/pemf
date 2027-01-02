@@ -18,6 +18,7 @@
 import i18n from "i18next";
 import type { DashboardSnapshot } from "@/types/domain";
 import { apiGet, hesapKusagiArtir, setAuthBearer, setEntitlementHeaders } from "@/services/apiClient";
+import { liveState } from "@/services/liveState";
 import { supabaseAuth } from "@/services/supabaseAuth";
 import {
   epostaAnahtari,
@@ -59,16 +60,23 @@ export const onaySirasindaSeansBasladi = (): string => i18n.t("hesap.gecis.onayA
  * S-SGI.6 (sahip kararı 2026-10-18): onay penceresi KAPANDIKTAN SONRA durumu backend'den TAZE oku. Web'de `window.confirm` JS'i
  * bloklar ve yerelde `Alert` beklerken çağıranın kapanışındaki anlık görüntü güncellenmez → pencere açıkken başlayan seans görülmezdi.
  * Backend'e ulaşılamazsa `null` (bugünkü davranış — çevrimdışı çıkış kilitlenmesin; ön koşul zaten onaydan önce denetlendi).
+ *
+ * Süre (2.4.6): bilgisayar kapalıyken çıkış 16 sn bekliyordu (2 × 8 sn). Ulaşılamadığı zaten biliniyorsa sorulmaz; bilinmiyorsa tek deneme, en çok
+ * 3 sn. Yanıt gecikirse canlı bağlantının getirdiği son duruma bakılır: bilgisayar yavaşken başlayan seans yine yakalanır.
  */
+const ONAY_YANITI_MS = 3000;
 export async function onaySonrasiEngel(): Promise<string | null> {
+  if (liveState()?.unreachable) return null;
   let taze: Pick<DashboardSnapshot, "coils" | "activeTreatment"> | null = null;
   try {
-    taze = await apiGet<Pick<DashboardSnapshot, "coils" | "activeTreatment"> | null>("/dashboard-snapshot", null, { silent: true });
+    taze = await apiGet<Pick<DashboardSnapshot, "coils" | "activeTreatment"> | null>(
+      "/dashboard-snapshot", null, { silent: true, timeoutMs: ONAY_YANITI_MS, singleAttempt: true });
   } catch {
-    return null;
+    /* yanıt yok → canlı bağlantının son durumu */
   }
-  if (!taze) return null;
-  return hesapGecisiEngeli(taze) ? onaySirasindaSeansBasladi() : null;
+  const canli = liveState();
+  const durum = taze ?? (canli?.connected ? canli.snapshot : null);
+  return hesapGecisiEngeli(durum) ? onaySirasindaSeansBasladi() : null;
 }
 
 /** Supabase'in şu an etkin oturumu (park biçiminde) — yoksa null. */

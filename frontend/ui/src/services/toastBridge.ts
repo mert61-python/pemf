@@ -42,6 +42,9 @@ export function startJob<R>(job: string, show: (message: string, type?: ToastTyp
   };
 }
 
+/** Ekrandaki ileti TAM bu metinse kapanır (süren işin iletisi iş bitince ekranda kalmaz). */
+export const closeToast = (message: string): void => _closer?.(message);
+
 /** Analizlerin hepsi tek iştir: hangisi başlarsa başlasın önceki analizin hatası kapanır. */
 export const ANALYSIS_JOB = "analysis";
 export const closeAnalysisError = (): void => closeJobError(ANALYSIS_JOB);

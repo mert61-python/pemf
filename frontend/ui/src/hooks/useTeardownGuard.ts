@@ -32,6 +32,8 @@ export interface IdleConfirm {
   title: string;
   body: string;
   confirmLabel?: string;
+  /** Onaylandı, bilgisayara son kez soruluyor (en çok ~3 sn): çağıran beklediğini ekranda söyler. */
+  onConfirmed?: () => void;
 }
 
 export interface TeardownOpts {
@@ -73,8 +75,9 @@ export function useTeardownGuard() {
       if (!running && !active && !belirsiz) {
         // Boşta: tıbbi risk YOK. Yalnız çağıran açıkça istediyse (kazara dokunuş koruması) sor.
         if (!opts?.confirmWhenIdle) return true;
-        const { title, body, confirmLabel } = opts.confirmWhenIdle;
+        const { title, body, confirmLabel, onConfirmed } = opts.confirmWhenIdle;
         if (!(await platformConfirm(title, body, confirmLabel ?? t("ayarlar.yedekParola.devamEtiketi")))) return false;
+        onConfirmed?.();
         // S-SGI.6: pencere açıkken seans başladıysa (anlık görüntü pencere süresince bayat) söküm İPTAL — taze durum backend'den.
         const engel = await onaySonrasiEngel();
         if (engel) {
