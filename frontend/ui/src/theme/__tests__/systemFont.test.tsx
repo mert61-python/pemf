@@ -31,6 +31,7 @@ function load(os: "android" | "ios" | "web", jsx?: Jsx) {
 afterEach(() => {
   jest.dontMock("react/jsx-runtime");
   jest.dontMock("react/jsx-dev-runtime");
+  jest.resetModules();
 });
 
 it.each(["android", "ios"] as const)("KRİTİK %s: yazı tipi adı HİÇ verilmez; stil (ağırlık, italik) aynen kalır; boy tavanı ve eşit genişlikte rakam eklenir", (os) => {
@@ -100,4 +101,12 @@ it("KRİTİK: JSX çalışma zamanı bir kez sarılır (tek ve çok çocuklu); `
   } finally {
     [RN.Text.render, RN.TextInput.render] = was;
   }
+});
+
+it.each([
+  ["zaten sarılmış çalışma zamanı ikinci kez sarılmaz", { jsx: String, jsxs: String, __textDefaultsPatched: true }, { jsx: String, jsxs: String, __textDefaultsPatched: true }],
+  ["çizim işlevi olmayan modül bozulmaz", {}, { __textDefaultsPatched: true }],
+])("%s", (_, runtime, after) => {
+  load("web", runtime as unknown as Jsx).fonts.applyTextDefaults();
+  expect(runtime).toEqual(after);
 });
