@@ -5,6 +5,7 @@ import { StyleSheet, Text } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { Text as SvgText } from "react-native-svg";
 import { SessionMeasureChart, toSeries, type MeasureSeries } from "@/components/domain/SessionMeasureChart";
+import { SVG_TEXT } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 const START = 1_790_000_000;
@@ -74,10 +75,10 @@ describe("GK6 YENİ-A20: sol eksenin sayıları kesilmez", () => {
   });
 });
 
-it("eksen yazıları uygulamanın yazı tipiyle çizilir (svg yazısı onu kendiliğinden almaz, tarayıcının tırnaklı yazısına düşer)", () => {
-  const fonts = draw([line(1, 33)], 700).UNSAFE_getAllByType(SvgText).map((n) => n.props.fontFamily);
-  expect(fonts.length).toBeGreaterThan(4);
-  expect(new Set(fonts)).toEqual(new Set(["Inter_400Regular"]));
+it("eksen yazıları sistemin yazı tipiyle, eşit genişlikte rakamla çizilir (svg yazısı bunları kendiliğinden almaz)", () => {
+  const texts = draw([line(1, 33)], 700).UNSAFE_getAllByType(SvgText);
+  expect(texts.length).toBeGreaterThan(4);
+  for (const text of texts) expect(text.props).toMatchObject(SVG_TEXT);
 });
 
 it("uzun ad geniş grafikte tek satıra sığacak yer alır; dar grafikte sarar ve alttaki adı itmez", () => {

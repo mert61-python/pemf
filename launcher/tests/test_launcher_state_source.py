@@ -15,6 +15,7 @@ import re
 import pytest
 
 from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit import launcher_order_rig as d
 
 _needs_node = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
@@ -852,13 +853,11 @@ def test_KRITIK_TG60_TG61_sayfa_YERLESIMI_koyu_kaydirma_AYNI_yazi_tipi():
     assert 0 < h.index('id="notice-slot"') < h.index('id="btn-start"') < h.index('id="notice-home"'), (
         "TG 60: kart yeri 'Başlat'ın üstünde değil"
     )
-    assert re.search(r'font:\s*15px/1\.45 "Inter"', h), "TG 61: yazı tipi uygulamadaki (Inter) değil"
-    urls = re.findall(r'src: url\("([^"]+)"\)', h)
-    assert len(urls) == 4 and not any("//" in u for u in urls), f"yazı tipi ağdan isteniyor / eksik: {urls}"
-    for u in urls:
-        f = d.UI.parent / u
-        assert f.read_bytes()[:4] == b"wOF2" and f.stat().st_size > 5000, f"bozuk yazı tipi: {u}"
-    assert (d.UI.parent / "fonts" / "OFL.txt").read_text(encoding="utf-8").count("SIL OPEN FONT LICENSE") >= 1
+    kaynak = (kok() / "frontend" / "ui" / "src" / "theme" / "fonts.ts").read_text(encoding="utf-8")
+    yigin = re.search(r"WEB_FONT_STACK = '([^']+)'", kaynak).group(1)
+    assert yigin.startswith("system-ui,"), "Y871: bilgisayarda seçili yazı tipi başta değil"
+    assert f"font: 15px/1.45 {yigin};" in h, "TG 61 / Y871: başlatıcının yazı tipi uygulamadakiyle aynı değil"
+    assert "@font-face" not in h and not (d.UI.parent / "fonts").exists(), "Y871: başlatıcı yazı tipi dosyası taşıyor"
 
 
 def test_KRITIK_TG61_DUGME_YARICAPI_uygulamadakiyle_AYNI():

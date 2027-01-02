@@ -352,9 +352,6 @@ def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(t
         }
         assert (sorular[durum]["baslik"], sorular[durum]["evet"]) == (x["onayBaslik"], x["onayGuncelle"])
         assert len(sorular[durum]["satirlar"]) == 4 and "{{" not in json.dumps(sorular[durum]), sorular[durum]
-    assert sorted(f.name for f in (kopya.parent / "fonts").glob("*.woff2")) == sorted(
-        f.name for f in (_UI.parent / "fonts").glob("*.woff2")
-    ), "kapı yedek yazı tipiyle ölçer"
     assert (kopya.parent / "logo.png").read_bytes() == (_UI.parent / "logo.png").read_bytes(), "kapı logosuz ölçer"
 
 

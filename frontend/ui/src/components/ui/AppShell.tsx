@@ -6,7 +6,7 @@ import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskCon
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { backendBuMakinede } from "@/services/backendPlace";
@@ -15,6 +15,7 @@ import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/pairingState";
 import type { Design } from "@/theme/design";
 import { isPhoneLayout } from "@/theme/design";
+import { longestWordWidth } from "@/theme/fonts";
 import { colors, radius } from "@/theme/tokens";
 import { ShellLayoutProvider } from "@/context/ShellLayoutContext";
 import { Button } from "@/components/ui/Button";
@@ -163,6 +164,7 @@ const NO_DEVICE_VALUES: ReadonlySet<RouteKey> = new Set(["ai", "patients", "gecm
 export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
+  const d = useDesign();
   const { userMode, setUserMode } = useUserMode();
   const evSahibi = userMode === "pet_owner";
   const allNavItems = navOgeleri(t, userMode === "researcher", evSahibi);
@@ -441,8 +443,9 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   /** TEL B2: cihazdan okunan değer göstermeyen sayfada «gösterilen değerler GERÇEK DEĞİL» denmez; süren seansta her sayfada değer vardır. */
   const cihazDegeriVar = !NO_DEVICE_VALUES.has(activeRoute) || snapshot.activeTreatment?.isActive === true;
   // Dar telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner. YENİ-B19: 375 px'te bile «Simülasyon» ve
-  // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
-  const cipAltta = phone && responsive.width / fontScale < 390;
+  // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px. Geniş bir yazı tipinde ad daha çok yer ister (Y871):
+  // 280 = çip, profil ve zilin kapladığı en.
+  const cipAltta = phone && responsive.width / fontScale < Math.max(390, 280 + longestWordWidth(title, d.type.screen, 1));
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -570,7 +573,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={2} accessibilityRole="header"
+              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={3} accessibilityRole="header"
                 onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
@@ -822,11 +825,11 @@ const createStyles = (d: Design) =>
     headerRight: { flexShrink: d.phone ? 0 : 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", flexWrap: d.phone ? "nowrap" : "wrap", gap: d.phone ? 0 : d.space.sm, marginLeft: "auto" },
     headerExtra: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingBottom: d.space.sm },
     headerIcon: { width: d.control.icon + 1 },
-    title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, lineHeight: Math.round(d.type.screen * 1.35), fontWeight: "700" },
     /** Ekranın adı ile yanında çıkan balon arası. */
     titleGap: { width: d.space.lg },
     // "Yedek ve veri saklama" 384 px'te okla birlikte tek satıra sığar (tasarım s. 149).
-    subTitle: { fontSize: d.type.section, marginLeft: -d.space.sm },
+    subTitle: { fontSize: d.type.section, lineHeight: Math.round(d.type.section * 1.35), marginLeft: -d.space.sm },
     profileButton: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min, paddingHorizontal: d.space.md, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },
     profileText: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     profileIcon: { alignItems: "center", justifyContent: "center", minWidth: d.control.min, minHeight: d.control.min },

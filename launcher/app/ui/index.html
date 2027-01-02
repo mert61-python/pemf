@@ -7,11 +7,7 @@
       /* UX-065 (Y563) + TG2d: renkler uygulamanın belirteçleri — tek kaynak `frontend/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
          YAZILIDIR; `launcher/tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
          `--accent` + `--on-accent`; kırmızı dolgu yalnız silen eylemde; hata yazısı `--danger`. */
-      /* TG 61 (istem 143 DC): uygulamanın yazı tipi (Inter) — uygulamadakiyle aynı dosyadan alt küme (Latin + Türkçe), ağsız, `fonts/OFL.txt`. */
-      @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-400.woff2") format("woff2"); }
-      @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-600.woff2") format("woff2"); }
-      @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-700.woff2") format("woff2"); }
-      @font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("fonts/inter-800.woff2") format("woff2"); }
+      /* Yazı tipi bilgisayarda seçili olandır (Y871): yığın uygulamanınkiyle aynı (`frontend/ui/src/theme/fonts.ts`), dosya taşınmaz. */
       :root {
         color-scheme: dark; /* TG 60: kaydırma çubuğu ve form öğeleri koyu (koyu pencerede beyaz çubuk çiziliyordu) */
         --bg: #071A1C;
@@ -41,7 +37,7 @@
       html, body { height: 100%; }
       body {
         margin: 0;
-        font: 15px/1.45 "Inter", "Segoe UI", -apple-system, system-ui, sans-serif;
+        font: 15px/1.45 system-ui, "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
         font-variant-numeric: tabular-nums;
         color: var(--fg);
         background: var(--bg);

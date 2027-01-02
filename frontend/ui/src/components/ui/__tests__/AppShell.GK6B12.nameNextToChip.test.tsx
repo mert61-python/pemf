@@ -84,6 +84,13 @@ it("KARŞIT: geniş ekranda çip tek satırda, tam cümleyle kalır", () => {
   expect(chipLines(render(shell()))).toEqual(["Boncuk ·", "00:48 kaldı · süre durdu"]);
 });
 
+it("KRİTİK (Y871): telefonda geniş bir yazı tipi seçiliyse de ad bölünmez: uzun adda çip alt satıra iner, kısa adda başlıkta kalır", () => {
+  phone(400);
+  mockLive = live({});
+  const below = (route: RouteKey) => !!render(shell(route)).queryByTestId("kabuk-baslik-alt");
+  expect([below("control"), below("simulator")]).toEqual([false, true]);
+});
+
 it("KRİTİK (araştırma): seans sürerken de bitince de başlık «Deney» (Y861)", () => {
   mockMode = "researcher";
   mockLive = live({});

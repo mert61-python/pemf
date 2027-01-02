@@ -13,6 +13,7 @@ import { canvasBoyutla, type BaglamGibi, type TuvalGibi } from "@/components/vis
 import { chartModel, type ChartInput, type ChartModel } from "@/components/visual/chartModel";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
+import { SVG_TEXT, WEB_FONT_STACK } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
 interface Props extends Pick<ChartInput, "history" | "field" | "name" | "width" | "height" | "pencere"> {
@@ -25,8 +26,6 @@ interface Props extends Pick<ChartInput, "history" | "field" | "name" | "width" 
 
 /** Telefonda çizgi başına en çok nokta. */
 const PHONE_POINTS = 120;
-/** Telefonun SVG yazısı uygulamanın yazı tipini kendiliğinden almaz (2.4.5 #2). */
-const [CHART_FONT, CHART_FONT_BOLD] = ["Inter_400Regular", "Inter_600SemiBold"];
 /** Bundan kısa sürükleme tıklama sayılır. */
 const MIN_DRAG = 6;
 const LINE = 2;
@@ -106,7 +105,7 @@ export function RealtimeChart({ history, visibleCoils, field, name, width, heigh
 type MouseCoordinates = { nativeEvent?: { offsetX?: number } };
 
 function paint(ctx: CanvasRenderingContext2D, m: ChartModel, fontSize: number, width: number, height: number, drag: { from: number; to: number } | null) {
-  const font = (weight: number) => `${weight} ${fontSize}px Inter, sans-serif`;
+  const font = (weight: number) => `${weight} ${fontSize}px ${WEB_FONT_STACK}`;
   const middle = fontSize * 0.35; // yazının ortası çizgiye gelsin
   ctx.clearRect(0, 0, width, height);
   ctx.lineJoin = "round";
@@ -163,11 +162,11 @@ function SvgChart({ model: m, fontSize, width, height }: { model: ChartModel; fo
       {m.ticks.map(({ y, text }) => (
         <G key={text}>
           <Line x1={m.pad.left} y1={y} x2={m.pad.left + m.plotW} y2={y} stroke={colors.line} strokeWidth={1} />
-          <SvgText x={m.pad.left - 8} y={y + middle} fill={colors.textSecondary} fontFamily={CHART_FONT} fontSize={fontSize} textAnchor="end">{text}</SvgText>
+          <SvgText x={m.pad.left - 8} y={y + middle} fill={colors.textSecondary} {...SVG_TEXT} fontSize={fontSize} textAnchor="end">{text}</SvgText>
         </G>
       ))}
       {m.times.map(({ x, text }) => (
-        <SvgText key={text} x={x} y={height - fontSize * 0.5} fill={colors.textSecondary} fontFamily={CHART_FONT} fontSize={fontSize} textAnchor="middle">{text}</SvgText>
+        <SvgText key={text} x={x} y={height - fontSize * 0.5} fill={colors.textSecondary} {...SVG_TEXT} fontSize={fontSize} textAnchor="middle">{text}</SvgText>
       ))}
       {m.lines.map(({ id, segments, end, name, value, labelY }) => (
         <G key={id}>
@@ -175,9 +174,9 @@ function SvgChart({ model: m, fontSize, width, height }: { model: ChartModel; fo
             <Polyline key={i} points={points.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke={colors.data} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round" />
           ))}
           <Circle cx={end.x} cy={end.y} r={DOT} fill={colors.data} />
-          <SvgText x={end.x + 10} y={labelY + middle} fill={colors.text} fontFamily={CHART_FONT_BOLD} fontSize={fontSize}>
+          <SvgText x={end.x + 10} y={labelY + middle} fill={colors.text} {...SVG_TEXT} fontWeight="600" fontSize={fontSize}>
             {name}
-            <TSpan dx={5} fill={colors.textSecondary} fontFamily={CHART_FONT}>{value}</TSpan>
+            <TSpan dx={5} fill={colors.textSecondary} fontWeight="400">{value}</TSpan>
           </SvgText>
         </G>
       ))}

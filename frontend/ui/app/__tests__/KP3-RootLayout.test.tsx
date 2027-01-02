@@ -1,15 +1,14 @@
 /**
  * KP-3 C · app/_layout.tsx (RootLayout) — her test bir DAVRANIŞ iddiası:
- *  - Native: yazı tipleri dosyadan gömülü → BEKLEMEDEN açılış kapısı (MobileUpdateGate) + yönlendirici çizilir; global Inter uygulanır.
- *  - Web: yazı tipi yüklenene dek boş arka plan (yazı tipsiz titreme yok); yüklenince içerik; HİÇ yüklenmezse 4 sn sonra yine açılır
- *    (yazı tipi sunucusu düştü diye uygulama kilitlenmez).
- * SAHTE (platform / çerçeve sınırı): expo-font kancası, expo-router Stack, durum çubuğu, güvenli alan, güncelleme kapısı (yer tutucu).
+ *  - Telefonda da tarayıcıda da İLK çizimde açılış kapısı (MobileUpdateGate) + yönlendirici vardır: hiçbir ekran, dolayısıyla ACİL DURDUR,
+ *    yazı tipini beklemez (Y871). Yazı varsayılanları bir kez uygulanır.
+ * SAHTE (platform / çerçeve sınırı): expo-router Stack, durum çubuğu, güvenli alan, güncelleme kapısı (yer tutucu).
  * Platform.OS modül YÜKLENİRKEN okunduğu için her kip izole yüklenir.
  */
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { render } from "@testing-library/react-native";
 
-type Durum = { fontYuklendi: boolean; inter: jest.Mock; kok?: Record<string, unknown>; emitter?: { listenerCount: (event: string) => number } };
+type Durum = { defaults: jest.Mock; kok?: Record<string, unknown>; emitter?: { listenerCount: (event: string) => number } };
 function yukle(os: string, d: Durum) {
   let Kok: React.ComponentType | undefined;
   jest.isolateModules(() => {
@@ -22,7 +21,7 @@ function yukle(os: string, d: Durum) {
       d.emitter = RN.DeviceEventEmitter; // yalıtılmış kayıttaki kopya: sonradan okunursa başkası gelir
       return RN;
     });
-    jest.doMock("@/theme/fonts", () => ({ useFonts: () => [d.fontYuklendi], INTER_FONTS: { Inter: 1 }, applyGlobalInter: d.inter }));
+    jest.doMock("@/theme/fonts", () => ({ applyTextDefaults: d.defaults }));
     jest.doMock("expo-router", () => {
       const { Text } = jest.requireActual("react-native");
       return { Stack: () => <Text>YONLENDIRICI</Text> };
@@ -51,42 +50,20 @@ const belge = () => {
 let dinlenen: string[];
 beforeEach(() => { dinlenen = belge(); });
 afterEach(() => {
-  jest.useRealTimers();
   delete (globalThis as { document?: unknown }).document;
 });
 
-it("native: beklemeden kapı + yönlendirici; global Inter uygulanır", () => {
-  const d: Durum = { fontYuklendi: false, inter: jest.fn() };
-  const Kok = yukle("ios", d);
+it.each(["android", "ios", "web"])("KRİTİK (Y871) %s: kapı ve yönlendirici İLK çizimde; yazı tipi beklenmez, yazı varsayılanları bir kez uygulanır", (os) => {
+  const d: Durum = { defaults: jest.fn() };
+  const Kok = yukle(os, d);
   const u = render(<Kok />);
   expect(u.getByText("KAPI")).toBeTruthy();
   expect(u.getByText("YONLENDIRICI")).toBeTruthy();
-  expect(d.inter).toHaveBeenCalledTimes(1);
-});
-
-it("web: yazı tipi yüklenene dek boş; yüklenince içerik", () => {
-  const d: Durum = { fontYuklendi: false, inter: jest.fn() };
-  const Kok = yukle("web", d);
-  const u = render(<Kok />);
-  expect(u.queryByText("YONLENDIRICI")).toBeNull();
-  d.fontYuklendi = true;
-  u.rerender(<Kok />);
-  expect(u.getByText("YONLENDIRICI")).toBeTruthy();
-});
-
-it("web: yazı tipi hiç yüklenmezse 4 sn sonra yine açılır (3,999 sn'de değil)", () => {
-  jest.useFakeTimers();
-  const d: Durum = { fontYuklendi: false, inter: jest.fn() };
-  const Kok = yukle("web", d);
-  const u = render(<Kok />);
-  act(() => { jest.advanceTimersByTime(3999); });
-  expect(u.queryByText("YONLENDIRICI")).toBeNull();
-  act(() => { jest.advanceTimersByTime(1); });
-  expect(u.getByText("YONLENDIRICI")).toBeTruthy();
+  expect(d.defaults).toHaveBeenCalledTimes(1);
 });
 
 it("KRİTİK (2.4.5): ikinci parmakla durdurmanın dinleyicileri uygulamanın KÖKÜNDE; tarayıcıda yok", () => {
-  const uygulama: Durum = { fontYuklendi: true, inter: jest.fn() }, web: Durum = { fontYuklendi: true, inter: jest.fn() };
+  const uygulama: Durum = { defaults: jest.fn() }, web: Durum = { defaults: jest.fn() };
   const Uygulama = yukle("android", uygulama), Web = yukle("web", web);
   render(<Uygulama />);
   render(<Web />);
@@ -95,22 +72,22 @@ it("KRİTİK (2.4.5): ikinci parmakla durdurmanın dinleyicileri uygulamanın K�
 });
 
 it("KRİTİK (YT-20): tarayıcıda kök, pencerenin arkasındaki ACİL DURDUR'a basışı BİR kez dinler ve sökülünce bırakır; telefon uygulamasında dinlemez", () => {
-  const Web = yukle("web", { fontYuklendi: false, inter: jest.fn() });
+  const Web = yukle("web", { defaults: jest.fn() });
   const u = render(<Web />);
-  expect(dinlenen).toContain("click"); // yazı tipi beklenirken de
+  expect(dinlenen).toContain("click");
   expect(new Set(dinlenen).size).toBe(dinlenen.length);
   const ilk = [...dinlenen];
   u.rerender(<Web />);
   expect(dinlenen).toEqual(ilk);
   u.unmount();
   expect(dinlenen).toEqual([]);
-  const Uygulama = yukle("android", { fontYuklendi: true, inter: jest.fn() });
+  const Uygulama = yukle("android", { defaults: jest.fn() });
   render(<Uygulama />);
   expect(dinlenen).toEqual([]);
 });
 
 it("KRİTİK (2.4.5): ekran aynı süreçte yeniden kurulunca ikinci parmağın dinleyicisi çoğalmaz: durdurma iki kez gitmez", () => {
-  const d: Durum = { fontYuklendi: true, inter: jest.fn() };
+  const d: Durum = { defaults: jest.fn() };
   const Uygulama = yukle("android", d);
   const listeners = () => d.emitter!.listenerCount("otherFinger");
   const old = render(<Uygulama />);

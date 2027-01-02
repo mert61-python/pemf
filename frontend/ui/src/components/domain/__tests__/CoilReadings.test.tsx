@@ -38,6 +38,17 @@ it("KRİTİK (2.4.5 göz R2-22): dar ekranda da sütunların adı yazar; durum a
   expect(head(false)).toEqual(["Bobin", "Durum", "Sıcaklık", "Alan"]);
 });
 
+it("KRİTİK (Y871): geniş düzende «Temperature» sütunu sözcüğün eninden dar olamaz; başlık ve satır aynı ende (sütun kaymaz)", () => {
+  const widths = (narrow: boolean) => {
+    const u = ciz([bobin(1, { objectTemp: 30, measuredFields: ["objectTemp"] })], { narrow });
+    return [u.getByText("Sıcaklık", { includeHiddenElements: true }), u.getByText("30,0 °C")].map((n) => StyleSheet.flatten(n.props.style).minWidth as number);
+  };
+  const [head, row] = widths(false);
+  expect(head).toBe(row);
+  expect(head).toBeGreaterThanOrEqual(7.26 * 13); // Verdana Bold, 13 px
+  expect(widths(true)).toEqual([80, 80]);
+});
+
 it("45 °C üstü kırmızı; kopuk bobinin ve bayat verinin yazısı soluk", () => {
   const sicak = { objectTemp: 50, measuredFields: ["objectTemp"] };
   expect(renk(ciz([bobin(1, sicak)]).getByText("50,0 °C"))).toBe(colors.dangerText);

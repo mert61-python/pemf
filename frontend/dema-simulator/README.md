@@ -16,7 +16,7 @@ bilgisi almaz, internete bağlanmaz. Dizin CANLI — silinmez (D5.36 kapısı:
 | `tools/patches.ts` | hocanın dosyasında değişen her yer; tutmayan yama derlemeyi durdurur |
 | `tools/theme.ts` | hocanın renkleri → programın renkleri; karşılığı olmayan renk derlemeyi durdurur |
 | `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + renkler + `src/` → `dist/` |
-| `src/` | sayfaların düzeni (aşağıda), uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, yazı tipi, iki dilin metinleri |
+| `src/` | sayfaların düzeni (aşağıda), uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, iki dilin metinleri |
 | `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin, yönü ve ölçüm kazancı (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py), kayıtlı tezgâh ölçümleriyle [`test_studio_gain_bench.py`](../ui/tests/test_studio_gain_bench.py)) |
 | `src/drive-curve.json` | AI Pro'nun kabinde ölçülmüş doluluk → tepe akım eğrisi (canlı seans) |
 | `unit-fields/` | yedi bobinin standart kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu; ayrı iş parçacığında açılır, `src/unit-fields-worker.ts`) ve ölçüsü yazılan kedinin hazır ağı (`cat-mesh.npz`, sunucu okur); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülünden gelir. Yöntem, doğrulama ve sınırlar: [`unit-fields/README.md`](unit-fields/README.md) |

@@ -26,7 +26,7 @@ it("KRİTİK: kök düzen (app/_layout) sağlayıcıyı TAKAR — gerçek uygula
   let kopru: typeof import("@/services/okBridge") | undefined;
   jest.isolateModules(() => {
     jest.doMock("react", () => React);
-    jest.doMock("@/theme/fonts", () => ({ useFonts: () => [true], INTER_FONTS: {}, applyGlobalInter: () => undefined }));
+    jest.doMock("@/theme/fonts", () => ({ applyTextDefaults: () => undefined }));
     jest.doMock("expo-router", () => ({ Stack: () => null }));
     jest.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
     jest.doMock("react-native-safe-area-context", () => ({

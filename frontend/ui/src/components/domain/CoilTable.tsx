@@ -173,7 +173,7 @@ const createStyles = (d: Design) =>
     colSync: { flex: 1.5, minWidth: 0 },
     colNumber: { flex: 1, minWidth: 0 },
     // GK6 YENİ-A18: en uzun başlık ("Temperature") sözcük ortasından bölünmesin.
-    colTemperature: { flex: 1, minWidth: d.type.small * 7 },
+    colTemperature: { flex: 1, minWidth: d.type.small * 7.6 },
     value: { color: colors.text, fontSize: d.type.body - 1 },
     name: { fontWeight: "600" },
     number: { textAlign: "right", fontVariant: ["tabular-nums"] },

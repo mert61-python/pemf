@@ -1301,7 +1301,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "{{weight}} {{fontSize}}px Inter, sans-serif",
+     "metin": "{{weight}} {{fontSize}}px {{WEB_FONT_STACK}}",
      "gerekce": "tuval yazı tipi tanımı — kullanıcı metni değil",
      "turler": [
       "sablon"
@@ -1521,7 +1521,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "system-ui, \"Segoe UI\", -apple-system, Roboto, \"Helvetica Neue\", Arial, sans-serif",
+     "gerekce": "yazı tipi yığını (CSS) — kullanıcı metni değil",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },

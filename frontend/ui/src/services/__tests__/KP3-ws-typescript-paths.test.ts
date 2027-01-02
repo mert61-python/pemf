@@ -1,14 +1,11 @@
 /**
- * KP-3 C · WebSocket istemcisi (services/wsClient) + yazı tipi enjeksiyonu (theme/fonts) kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
+ * KP-3 C · WebSocket istemcisi (services/wsClient) kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
  *  - WebSocket hiç yoksa (eski WebView / test ortamı) bağlantı "yok" bildirilir, kapatıcı zararsızdır.
  *  - Soket kurulumu (yapıcı) patlarsa "yok" + yeniden deneme; soket hatası (onerror) "yok" bildirir.
  *  - Arka plandan dönüş doğrulaması (dogrula): AÇIK sokete ping; süre içinde yanıt yoksa soket half-open sayılır — işleyiciler sökülür,
  *    kapatılır, yeniden kurulur. Art arda iki doğrulama TEK zamanlayıcı bırakır. Kapatıldıktan sonra doğrulama hiçbir şey bildirmez.
  *  - Kuruluyorken kapatılan soket sonra açılırsa kapatılır, "bağlı" BİLDİRİLMEZ.
- *  - injectFont: props yoksa aynen; italik stil SÖKÜLÜR (Inter'in italik kesimi yüklü değil); ağırlık → kesim adı.
- *  - applyGlobalInter: JSX çalışma zamanı BİR KEZ sarılır (Text'e Inter kesimi enjekte edilir), ikinci çağrı yeniden sarmaz; forwardRef
- *    `render`i olan bileşen de yamalanır, çizim hatası olmayan öğe korunur.
- * SAHTE (en alt kat): global WebSocket (MockWS), sahte zamanlayıcı; JSX çalışma zamanı modülü (jest.isolateModules — sızıntı yok).
+ * SAHTE (en alt kat): global WebSocket (MockWS), sahte zamanlayıcı.
  */
 import { connectPemfWebSocket } from "../wsClient";
 import { serviceConfig } from "../config";
@@ -121,45 +118,5 @@ describe("wsClient", () => {
     jest.advanceTimersByTime(60000);
     expect(ws.sent).toEqual([]); // kalp atışı (ping) başlamadı
     expect(MockWS.instances).toHaveLength(1); // yeniden bağlanma da yok
-  });
-});
-
-describe("theme/fonts", () => {
-  it("injectFont: props yok → aynen; italik sökülür; ağırlık kesime çevrilir", () => {
-    const { Text } = require("react-native");
-    const { injectFont } = require("@/theme/fonts");
-    expect(injectFont(Text, null)).toBeNull();
-    const out = injectFont(Text, { style: { fontWeight: "700", fontStyle: "italic", color: "red" } });
-    expect(out.style).toEqual({ fontFamily: "Inter_700Bold", color: "red" });
-  });
-
-  it("applyGlobalInter: JSX çalışma zamanı BİR KEZ sarılır; forwardRef render yaması öğeyi korur", () => {
-    jest.isolateModules(() => {
-      const cagri: unknown[] = [];
-      const jsxMod = { jsx: (t: unknown, p: unknown) => (cagri.push(p), "el"), jsxs: (t: unknown, p: unknown) => (cagri.push(p), "els") };
-      jest.doMock("react/jsx-runtime", () => jsxMod);
-      jest.doMock("react/jsx-dev-runtime", () => {
-        throw new Error("dev runtime yok");
-      });
-      const RN = require("react-native");
-      const ilkRender = { render: () => ({ type: RN.Text, props: { style: { fontWeight: "600" } } }) };
-      const yanlis = { render: () => null };
-      const fonts = require("@/theme/fonts");
-      RN.Text.render = ilkRender.render;
-      RN.TextInput.render = yanlis.render;
-      fonts.applyGlobalInter();
-      const sarilmis = jsxMod.jsx;
-      fonts.applyGlobalInter();
-      expect(jsxMod.jsx).toBe(sarilmis);
-      expect((jsxMod as { __interPatched?: boolean }).__interPatched).toBe(true);
-      jsxMod.jsx(RN.Text, { style: { fontWeight: "800" } });
-      expect((cagri[0] as { style: { fontFamily: string } }).style.fontFamily).toBe("Inter_800ExtraBold");
-      // KP-7 B (işlev ölçüsü): çok çocuklu JSX (`jsxs`) de sarılır — birden çok çocuklu Text de Inter kesimini alır.
-      jsxMod.jsxs(RN.Text, { style: { fontWeight: "700" }, children: ["a", "b"] });
-      expect((cagri[1] as { style: { fontFamily: string } }).style.fontFamily).toBe("Inter_700Bold");
-      const el = RN.Text.render();
-      expect(el.props.style.fontFamily).toBe("Inter_600SemiBold");
-      expect(RN.TextInput.render()).toBeNull();
-    });
   });
 });

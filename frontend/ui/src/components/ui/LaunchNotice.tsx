@@ -8,6 +8,7 @@ import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
+import { longestWordWidth } from "@/theme/fonts";
 import { colors, radius } from "@/theme/tokens";
 
 export interface LaunchNoticeProps {
@@ -26,16 +27,15 @@ export interface LaunchNoticeProps {
   testID?: string;
 }
 
-/** Simge ve en uzun sözcük bu kadar yer ister; yoksa düğmeler alt satıra iner (sözcük ortadan bölünmez). */
-const WORDS_MIN = 160;
-
 /** İlk açılıştaki tek satırlık iş (tasarım s. 10, 79, 113, 146): yedek anahtarı, ad ve kurum, tanıtım. `LaunchNoticeRow` içinde durur. */
 export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, children, testID }: LaunchNoticeProps) {
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   const { fontScale } = useWindowDimensions();
   const { contentWidth } = useResponsive();
-  const wordsWidth = { minWidth: Math.min(WORDS_MIN * fontScale, contentWidth - 2 * d.space.lg) };
+  // Simge(ler) ve en uzun sözcük bu kadar yer ister; yoksa düğmeler alt satıra iner (sözcük ortadan bölünmez).
+  const icons = d.control.icon + 3 + d.space.md + (onToggle ? d.control.icon + d.space.md : 0);
+  const wordsWidth = { minWidth: Math.min(icons + longestWordWidth(title, d.type.body, fontScale), contentWidth - 2 * d.space.lg) };
   const open = !!children;
   const Chevron = open ? ChevronUp : ChevronDown;
   const body = (
