@@ -15251,7 +15251,7 @@
      "metin": "ayrıntı kayıtta yok",
      "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
      "turler": [
-      "sabit"
+      "cagri"
      ]
     },
     {
@@ -15259,6 +15259,13 @@
      "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "önceki yazılımı yazma hakkı bitti",
+     "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
+     "turler": [
+      "istisna"
      ]
     }
    ],
@@ -15520,6 +15527,20 @@
     },
     {
      "metin": "GERİ DÖNÜŞ: YAKICI HATA",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "GERİ DÖNÜŞ: yazma hakkı alınamadı ({{__name__}}) — karta YAZILMADI",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "{{neden}} VE eski firmware'e GERİ DÖNÜLMEDİ ({{__name__}}: {{e}}) — ST-Link ile ELLE kurtarın: yedek {{yedek}} → {{YAKMA_ADRESI}}",
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
       "cagri"
