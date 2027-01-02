@@ -27,7 +27,7 @@
 
 - Kart yazılırken program ya da bilgisayar kapanırsa kart, sonraki açılışta kendiliğinden tamamlanır. Kablo takıp çıkarmak ya da düğmeye basmak gerekmez; o zamana dek bobinler kapalı kalır.
 - Yazımın son parçası eksik kalan kart da anlaşılır: program kartın belleğini karşılaştırır, eksikse yeniden yazar. Önceden böyle bir kart sağlam sayılabiliyordu.
-- Karta yalnız elde sağlam bir yedek varken yazılır. Yedek yoksa ya da yazma üst üste yarıda kalırsa program karta bir daha yazmaz ve teknik desteği aramanızı söyler.
+- Karta yalnız elde sağlam bir yedek varken yazılır. Yedek yoksa ama kart önceki yazılımıyla çalışıyorsa program sonraki açılışta yeni yedek alıp dener. Kart çalışmıyorsa ya da yazma üst üste yarıda kalırsa karta bir daha yazmaz ve teknik desteği aramanızı söyler.
 - Kart takılı değilken, seans sürerken ve ACİL DURDUR kilitliyken karta yazılmaz. ACİL DURDUR onarım sırasında da hemen çalışır.
 - Bu, sanal kartla denendi (gerçek kart yazılımı bilgisayarda koşturuldu), gerçek kartta henüz denenmedi.
 
