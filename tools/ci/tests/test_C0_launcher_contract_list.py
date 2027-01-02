@@ -328,7 +328,7 @@ _R245_TABAN = "31303a7a70dbf09316c79119a3d849a5ac0371e0"
 _R245_KENDI_TABANINDAN = {
     "launcher/app/src/shell.rs": "#40 `auth_offline` · #41 bekçi ve `arka_uc_durumu` · #56 açılışta eski model temizliği (ince kabuklar)",
     "launcher/app/src/main.rs": "#40 çevrimdışı hesap · #41 arka uç bekçisi · #56 onaydan sonra eski model temizliği",
-    "launcher/app/ui/index.html": "#40 «Çevrimdışı başlat» hesabı açar · #41 arka uç durunca ekran söyler",
+    "launcher/app/ui/index.html": "#40 «Çevrimdışı başlat» hesabı açar · #41 arka uç durunca ekran söyler · Y871 bilgisayarın yazı tipi",
     "launcher/app/ui/i18n_catalog.js": "launcher_make.py çıktısı (tr / en.json ile birlikte)",
     "launcher/i18n/tr.json": "#40 · #41 yeni metinler (TR)",
     "launcher/i18n/en.json": "aynı anahtarlar (EN)",
@@ -353,6 +353,11 @@ _R245_KENDI_TABANINDAN = {
     "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.5 (sync_versions)",
     "launcher/README.md": "BAYATLAMA: yeni modüller ve komutlar (belge)",
     _YETKI: "YT-14 (yeni): başlatıcının kendi sayfası olay dinleyebilir (pencere açıldı, kart yazılıyor); başka yetki yok",
+    **{
+        f"launcher/app/ui/fonts/inter-{k}.woff2": "Y871 (kalktı): yazı tipi bilgisayarda seçili olan, dosya gömülmez"
+        for k in (400, 600, 700, 800)
+    },
+    "launcher/app/ui/fonts/OFL.txt": "Y871 (kalktı): gömülü yazı tipinin lisansı",
     **_R245_SEMA,
 }
 
