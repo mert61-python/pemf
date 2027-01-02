@@ -13,8 +13,9 @@ export const RAIL_MIN_FONT = 11;
  * düğmeye basılamaz, bölünen ad okunur. Telefon uygulamasında yazıyı sistem küçültür, burada iş yoktur.
  * Rayda da aynı düzen (2.4.6): menünün eni sabittir, geniş yazı tipinde «Hayvanları / m» oluyordu.
  * `names`: çizilen adlar; değişince (profil, açılan «Daha Fazla») en aynı kaldığı için yerleşim olayı gelmez, ölçüm yine de baştan yapılır.
+ * `selected`: seçili öğe; adı kalın yazılır, yani genişler. Değişince yalnız taşma aranır, yazı büyütülmez: menüde gezinirken boy oynamaz.
  */
-export function useNavLabelFit<T = View>(names: string, minScale = BAR_MIN_SCALE) {
+export function useNavLabelFit<T = View>(names: string, selected: string, minScale = BAR_MIN_SCALE) {
   const bar = useRef<T>(null);
   const width = useRef(0);
   const [fit, setFit] = useState({ scale: 1, whole: true });
@@ -45,6 +46,7 @@ export function useNavLabelFit<T = View>(names: string, minScale = BAR_MIN_SCALE
     setFit({ scale: 1, whole: true });
     measure();
   }, [names, measure]);
+  useEffect(() => { if (width.current) measure(); }, [selected, measure]);
   // Boşluklar yazıyla küçülmez: küçülen yazı da taşabilir, çubuğun kendi eni değişmediği için yeni yerleşim olayı gelmez.
   useEffect(() => { if (fit.scale < 1) measure(); }, [fit, measure]);
   return { bar, onLayout, fit };

@@ -171,7 +171,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const title = allNavItems.find((i) => i.key === activeRoute)?.label ?? "";
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
-  const navFit = useNavLabelFit(allNavItems.map((i) => i.label).join("|"));
+  const navFit = useNavLabelFit(allNavItems.map((i) => i.label).join("|"), activeRoute);
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
@@ -326,7 +326,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const { ana: anaOgeler, kalan: dahaOgeler } = menuyuBol(navItems, rail && responsive.isShort ? menuDuzeni.alt : menuDuzeni.ana);
   const [dahaAcik, setDahaAcik] = useState(false);
   const dahaGorunur = dahaAcik || dahaOgeler.some((i) => i.key === activeRoute);
-  const railFit = useNavLabelFit<ScrollView>([...anaOgeler, ...(dahaGorunur ? dahaOgeler : [])].map((i) => i.label).join("|"), RAIL_MIN_FONT / d.type.small);
+  const railFit = useNavLabelFit<ScrollView>([...anaOgeler, ...(dahaGorunur ? dahaOgeler : [])].map((i) => i.label).join("|"), activeRoute, RAIL_MIN_FONT / d.type.small);
   const railNames = rail ? railFit.fit : undefined;
   // UX-111 / UX-109: alt menü = düzenin `alt` öğeleri (en çok 4) + kalan varsa "Daha Fazla" (5. yer). Ev sahibinde kalan yok → yalnız 4 öğe;
   // çıkış profil menüsünde (başlıktaki profil çipi — iki dokunuş, eskisi gibi).

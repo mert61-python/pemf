@@ -16,8 +16,8 @@ import { Sahne } from "@/context/__tests__/operatorRig";
 import { RAIL_MIN_FONT, useNavLabelFit } from "@/hooks/useNavLabelFit";
 
 let layout: (width: number) => void;
-function Bar({ names = "Ana Ekran|Deney", minScale }: { names?: string; minScale?: number }) {
-  const nav = useNavLabelFit(names, minScale);
+function Bar({ names = "Ana Ekran|Deney", selected = "deney", minScale }: { names?: string; selected?: string; minScale?: number }) {
+  const nav = useNavLabelFit(names, selected, minScale);
   layout = (width) => nav.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: 60 } } } as never);
   return (
     <View ref={nav.bar} testID="bar">
@@ -82,6 +82,22 @@ it("KRİTİK: «Daha Fazla» açılınca en değişmez, yerleşim olayı gelmez:
   Object.defineProperty(el("bar"), "scrollWidth", { get: () => 400 * (font("Ana Ekran") / full), configurable: true });
   await s.ciz(<Bar names="Ana Ekran|Deney|Simülasyon" />);
   for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
+});
+
+it("KRİTİK: seçilen ad kalın yazılır ve genişler: en ve adlar aynı kalsa da yeniden ölçülür («Hayvanların / m»); sonra başka ad seçilince yazı büyüyüp oynamaz", async () => {
+  const full = font("Ana Ekran");
+  await measure(320, 320);
+  const need = (width: number) => Object.defineProperty(el("bar"), "scrollWidth", { get: () => width * (font("Ana Ekran") / full), configurable: true });
+  const select = async (selected: string) => {
+    await s.ciz(<Bar selected={selected} />);
+    for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((done) => requestAnimationFrame(() => done(null))); });
+  };
+  need(400);
+  await select("ana-ekran");
+  expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
+  need(320);
+  await select("deney");
   expect(font("Ana Ekran") / full).toBeCloseTo(0.8, 5);
 });
 
