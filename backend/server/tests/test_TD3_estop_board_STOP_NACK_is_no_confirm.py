@@ -391,9 +391,13 @@ def test_red_metni_backend_ve_arayuzde_AYNI():
         iy.katalog("arayuz", "tr")[anahtar],
         ESTOP_KART_RED_METNI,
     )
-    # metin ekrana GERÇEKTEN bu anahtardan ulaşıyor (çağıranlar kritikMetin ile; EN dolu)
-    for dosya in ("frontend/ui/src/hooks/useSessionControl.ts", "frontend/ui/src/hooks/useTeardownGuard.ts"):
-        iy.metin_kapisi(dosya, anahtar, ESTOP_KART_RED_METNI)
+    # metin ekrana GERÇEKTEN bu anahtardan ulaşıyor (kritikMetin ile; EN dolu). 164-D: seçim tek yerde, üç çağıran da onu gösterir.
+    iy.metin_kapisi("frontend/ui/src/services/estopWarning.ts", anahtar, ESTOP_KART_RED_METNI)
+    for dosya in ("hooks/useSessionControl.ts", "hooks/useTeardownGuard.ts", "components/ui/GlobalEmergencyStop.tsx"):
+        kaynak = (pemf_testkit.kok() / "frontend/ui/src" / dosya).read_text(encoding="utf-8")
+        assert "= estopWarning(result);" in kaynak and "platformAlert(baslik, " in kaynak, (
+            f"{dosya} ortak uyarı kararını göstermiyor"
+        )
 
 
 def test_T2D1_yanitsiz_metni_KRITIK_listede_ve_iki_dilde():
