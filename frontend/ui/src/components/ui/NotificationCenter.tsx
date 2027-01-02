@@ -59,7 +59,7 @@ export function NotificationCenter({ maxVisible = 20, compact = false }: Props) 
         // `n.id` sunucu sayacıdır, sunucu yeniden başlayınca 1'e döner → saat ve sıra ile birlikte anahtar olur.
         <NotificationItem key={`${n.id ?? "n"}-${(n as { timestamp?: string }).timestamp ?? idx}`} notification={n} compact={compact} />
       ))}
-      {compact ? null : <Text style={s.emptyText} testID="bildirim-butun-seanslar">{t("kabuk.bildirim.butunSeanslar")}</Text>}
+      {compact ? null : <Text style={[s.emptyText, s.footnote]} testID="bildirim-butun-seanslar">{t("kabuk.bildirim.butunSeanslar")}</Text>}
     </View>
   );
 }
@@ -130,4 +130,6 @@ const createStyles = (d: Design) =>
     time: { color: colors.textTertiary, fontSize: d.type.small, lineHeight: d.control.min, fontVariant: ["tabular-nums"] },
     empty: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, paddingVertical: d.space.xl, paddingHorizontal: d.space.lg },
     emptyText: { color: colors.textSecondary, fontSize: d.type.body },
+    // Bildirim satırlarının payı: liste altındaki açıklama pencerenin kenarına yapışmaz.
+    footnote: { paddingHorizontal: d.space.lg, paddingVertical: d.space.md },
   });
