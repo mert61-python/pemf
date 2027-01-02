@@ -22,6 +22,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { platformAlert } from "@/services/apiClient";
 import { seansSorulariniKapat } from "@/services/okBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
+import { estopWarning } from "@/services/estopWarning";
 import { emitToast } from "@/services/toastBridge";
 import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/estopReasons";
 import { useModulSuruyor } from "@/services/modules";
@@ -139,15 +140,14 @@ export function GlobalEmergencyStop({
     emitToast(kritikMetin("guvenlik.acilDurdur.gonderiliyor"), "info");
     const stop = performEmergencyStop();
     seansSorulariniKapat(); // YENİ-A16: STOP yola çıktıktan sonra; «7 bobin çalışıyor, durdur ve devam et» sorusu ekranda kalmaz
-    const { confirmed, kartReddetti, calisiyordu } = await stop;
+    const result = await stop;
+    const { confirmed, calisiyordu } = result;
     setBusy(false);
     setYerelTeyitsiz(!confirmed && calisiyordu !== false); // Y227: kendi basışında da aynı kural
     if (confirmed) emitToast(kritikMetin("guvenlik.acilDurdur.durduruldu"), "success");
     else {
-      // TD3: kart STOP'u reddettiyse eylem: gücü kes / USB'yi çıkar.
-      if (kartReddetti)
-        platformAlert(kritikMetin("guvenlik.acilDurdur.kartRedBaslik"), kritikMetin("guvenlik.acilDurdur.kartRedGovde"), { guvenlik: true });
-      else platformAlert(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), { guvenlik: true });
+      const { baslik, govde } = estopWarning(result);
+      platformAlert(baslik, govde, { guvenlik: true });
     }
   };
   const stopPress = useStopPress(onPress, true, undefined, true);

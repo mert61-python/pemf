@@ -21,8 +21,8 @@
 import { useCallback } from "react";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
+import { estopWarning } from "@/services/estopWarning";
 import { stopForExit } from "@/services/exitStop";
-import { kritikMetin } from "@/i18n/critical";
 import { useLiveData } from "@/context/LiveDataContext";
 import { onaySonrasiEngel } from "@/services/accountHop";
 import { useTranslation } from "react-i18next";
@@ -106,7 +106,8 @@ export function useTeardownGuard() {
 
       // Beklenmeyen bir hata da "durmadı" sayılır → ACİL DURDUR.
       if (snapshot.stm === "online" && !belirsiz && (await stopForExit().catch(() => false))) return true;
-      const { confirmed, kartReddetti } = await performEmergencyStop("exit");
+      const result = await performEmergencyStop("exit");
+      const { confirmed } = result;
       if (!confirmed && stmBagliDegil) {
         // Y55: ACİL DURDUR GÖNDERİLDİ (yukarıda); STM paket gelmeyince bobinleri kendi bekçisiyle ~1,5 sn'de durdurur
         // (DENETİM-08 ölçümü). Operatör bilerek İKİNCİ kez onaylarsa çıkılır; vazgeçerse ekranda kalır.
@@ -118,14 +119,8 @@ export function useTeardownGuard() {
       }
       if (!confirmed) {
         // Durdurma teyit edilemedi → kabuğu SÖKME. Operatörün elinde ACİL DURDUR kalsın.
-        // TD3: kart STOP'u reddettiyse eylem metni (gücü kes / USB'yi çıkar).
-        platformAlert(
-          kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedBaslik") : kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"),
-          t("guvenlik.teardown.iptalGovde", {
-            neden: kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedGovde") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde"),
-          }),
-          { guvenlik: true }
-        );
+        const { baslik, govde } = estopWarning(result);
+        platformAlert(baslik, t("guvenlik.teardown.iptalGovde", { neden: govde }), { guvenlik: true });
         return false;
       }
       return true;

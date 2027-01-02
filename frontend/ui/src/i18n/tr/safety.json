@@ -9,6 +9,7 @@
     "gonderiliyor": "Acil durdurma gönderiliyor…",
     "kartRedBaslik": "⛔ KART STOP'U REDDETTİ",
     "kartRedGovde": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
+    "kartYaziliyorGovde": "Kart yazılımı güncelleniyor, kart bu yüzden yanıt veremedi. Bobinler güncellemeden önce kapatıldı, yeni başlatma kilitlendi. USB kablosunu çıkarmayın, güncellemenin bitmesini bekleyin. Bobinlerin çalıştığını fark ederseniz cihazı güç düğmesinden kapatın.",
     "seansKartiEtiketi": "Acil durdurma — tüm bobinleri anında durdur",
     "teyitsizBaslik": "⚠️ ACİL DURDURMA DOĞRULANAMADI",
     "teyitsizGovde": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın.",

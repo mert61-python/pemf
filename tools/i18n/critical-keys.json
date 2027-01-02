@@ -81,6 +81,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.acilDurdur.kartYaziliyorGovde",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/services/estopWarning.ts",
+   "aciklama": "ACİL DURDUR düğmesi / iletisi — çeviri sisteminden bağımsız (critical.ts yedeği)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.acilDurdur.kartRedBaslik",
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",

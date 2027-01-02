@@ -11,6 +11,7 @@ import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { recordSession, screenAsksSession, type SessionActiveResponse } from "@/services/sessionReading";
 import { emitToast } from "@/services/toastBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
+import { estopWarning } from "@/services/estopWarning";
 import { kritikMetin } from "@/i18n/critical";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import { baslatmaTuruOku, type ActiveTreatment, type BaslatmaTuru } from "@/types/domain";
@@ -461,7 +462,8 @@ export function useSessionControl(): SessionControlResult {
     // Durdurma mantığı services/emergencyStop.ts'te (tek kaynak) — çıkış/profil-değiştirme kapıları
     // da aynı fonksiyonu çağırır, böylece davranış hiçbir yerde ayrışmaz.
     durdurmaTeyitsizRef.current = false;
-    const { confirmed, kartReddetti } = await performEmergencyStop();
+    const result = await performEmergencyStop();
+    const { confirmed } = result;
     durdurmaTeyitsizRef.current = !confirmed; // INC-G1-2: seans kapanmadan ÖNCE (mandal gelmeyebilir — sunucuya ulaşılamadı)
     stopTimer();
     setIsActive(false);
@@ -471,12 +473,8 @@ export function useSessionControl(): SessionControlResult {
     setStopping(false);
     if (!confirmed) {
       // Güvenlik: donanımın durduğu teyit edilemedi — web dahil HER platformda göster (Alert.alert web'de no-op).
-      // TD3: kart STOP'u reddettiyse eylem metni (gücü kes / USB'yi çıkar).
-      platformAlert(
-        kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedBaslik") : kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"),
-        kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedGovde") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde"),
-        { guvenlik: true }
-      );
+      const { baslik, govde } = estopWarning(result);
+      platformAlert(baslik, govde, { guvenlik: true });
     } else {
       emitToast(kritikMetin("guvenlik.acilDurdur.durduruldu"), "success");
     }

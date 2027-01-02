@@ -36,6 +36,8 @@ interface EmergencyStopResponse {
   stmRedMesaji?: string | null;
   /** Y227 (BE 2b): durdurma ANINDA bobin / seans var mıydı (false = boştaydı, null = okunamadı). Eski backend göndermez. */
   calisiyordu?: boolean | null;
+  /** D1.114: bu STOP sırasında kartın yazılımı yazılıyordu (kart yanıt veremez). Eski backend göndermez. */
+  firmwareYakiliyor?: boolean;
 }
 interface CommandResponse {
   status?: string;
@@ -51,6 +53,8 @@ const BRIDGE_TIMEOUT_MS = 5000;
  *          `kartReddetti` — TD3: teyit yok VE kart STOP'u NACK'ledi (backend `stmKartYaniti: "red"`).
  *          `calisiyordu` — Y227: durdurma ANINDA bir şey çalışıyor muydu (yanıtlardan biri `true` ise true; okunamadıysa null;
  *          hiçbir yanıt alanı taşımıyorsa undefined → çağıran eski davranışı korur). Yalnız GÖRÜNÜRLÜK — gönderimi etkilemez.
+ *          `kartYaziliyor` — 164-D: gelen yanıtların HEPSİ kart yazılımının yazıldığını söyledi; tek yanıt söylemezse undefined. Yalnız uyarı
+ *          metnini seçer (`services/estopWarning`).
  * @param kaynak BG91: "exit" = çıkarken / profil değiştirirken gönderildi. Yalnız kayıttaki NEDENİ değiştirir ("çıkışta durduruldu");
  *          STOP, kilit ve teyit aynıdır. Eski sunucu bilmediği parametreyi yok sayar.
  */
@@ -58,13 +62,16 @@ export async function performEmergencyStop(kaynak?: "exit"): Promise<{
   confirmed: boolean;
   kartReddetti: boolean;
   calisiyordu?: boolean | null;
+  kartYaziliyor?: boolean;
 }> {
   countEmergencyStop();
   let teyitli = false;
   let kartRed = false;
   // Aynı basış İKİ E-stop isteği gönderir (1. ve 2. adım); ikincisi bobinleri zaten durmuş görür → herhangi biri "çalışıyordu" derse o.
   let calisiyordu: boolean | null | undefined = undefined;
+  let yaziliyor: boolean | undefined = undefined;
   const calismaBilgisi = (r: EmergencyStopResponse | null) => {
+    if (r) yaziliyor = r.firmwareYakiliyor === true && yaziliyor !== false;
     if (!r || !("calisiyordu" in r)) return;
     const c = r.calisiyordu;
     if (c === true || calisiyordu === true) calisiyordu = true;
@@ -119,7 +126,7 @@ export async function performEmergencyStop(kaynak?: "exit"): Promise<{
     /* yut — teyit 1./2. adımdan gelir */
   }
   await stopAll;
-  return { confirmed: teyitli, kartReddetti: !teyitli && kartRed, calisiyordu };
+  return { confirmed: teyitli, kartReddetti: !teyitli && kartRed, calisiyordu, kartYaziliyor: yaziliyor || undefined };
 }
 
 /** 1. adım: bridge ucu (tek atışta STM + ESP). ASLA throw etmez; gövde yoksa / okunamazsa null. */
@@ -165,8 +172,7 @@ async function adim1Bridge(yol: string): Promise<EmergencyStopResponse | null> {
 
 /**
  * Teyit edilemeyen durdurma için ORTAK uyarı metni (tüm çağıranlar aynı sözü versin) — I18N: metin artık katalogda ve çeviri sisteminden BAĞIMSIZ
- * (`kritikMetin("guvenlik.acilDurdur.teyitsizBaslik" | "…teyitsizGovde")`, `i18n/critical.ts` KRITIK_YEDEK); çağıranlar (useSessionControl,
- * useTeardownGuard) doğrudan onu kullanır.
+ * (`i18n/critical.ts` KRITIK_YEDEK). Hangi metnin gösterileceğini `services/estopWarning` seçer; üç çağıran da onu kullanır.
  */
 
 /**

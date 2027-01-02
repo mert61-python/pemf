@@ -28,6 +28,7 @@ export const KRITIK_YEDEK = {
     "guvenlik.acilDurdur.teyitsizGovde": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın.",
     "guvenlik.acilDurdur.kartRedBaslik": "⛔ KART STOP'U REDDETTİ",
     "guvenlik.acilDurdur.kartRedGovde": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
+    "guvenlik.acilDurdur.kartYaziliyorGovde": "Kart yazılımı güncelleniyor, kart bu yüzden yanıt veremedi. Bobinler güncellemeden önce kapatıldı, yeni başlatma kilitlendi. USB kablosunu çıkarmayın, güncellemenin bitmesini bekleyin. Bobinlerin çalıştığını fark ederseniz cihazı güç düğmesinden kapatın.",
   },
   en: {
     "guvenlik.acilDurdur.dugmeTeyitsiz": "EMERGENCY STOP (device did not confirm the stop)",
@@ -44,6 +45,7 @@ export const KRITIK_YEDEK = {
     "guvenlik.acilDurdur.teyitsizGovde": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button.",
     "guvenlik.acilDurdur.kartRedBaslik": "⛔ BOARD REJECTED THE STOP",
     "guvenlik.acilDurdur.kartRedGovde": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
+    "guvenlik.acilDurdur.kartYaziliyorGovde": "The board firmware is being updated, so the board could not respond. The coils were turned off before the update and new starts are locked. Do not unplug the USB cable; wait for the update to finish. If you notice the coils running, switch the device off with its power button.",
   },
 } as const;
 

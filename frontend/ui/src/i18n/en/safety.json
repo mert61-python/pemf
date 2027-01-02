@@ -9,6 +9,7 @@
     "gonderiliyor": "Sending emergency stop…",
     "kartRedBaslik": "⛔ BOARD REJECTED THE STOP",
     "kartRedGovde": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
+    "kartYaziliyorGovde": "The board firmware is being updated, so the board could not respond. The coils were turned off before the update and new starts are locked. Do not unplug the USB cable; wait for the update to finish. If you notice the coils running, switch the device off with its power button.",
     "seansKartiEtiketi": "Emergency stop — stop all coils immediately",
     "teyitsizBaslik": "⚠️ EMERGENCY STOP NOT CONFIRMED",
     "teyitsizGovde": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button.",
