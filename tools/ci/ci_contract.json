@@ -8,7 +8,7 @@
  "cargo_test": ["test", "--workspace", "--all-targets", "--locked"],
  "depo": "mert61-python/pemf",
  "gerekli_isler": [
-  {"is_akisi": "critical-path-tests", "ad": "backend (windows-latest)"},
+  {"is_akisi": "critical-path-tests", "ad": "backend (windows-latest)", "parcalar": ["backend toplama", "backend parça "]},
   {"is_akisi": "critical-path-tests", "ad": "sır taraması (gitleaks)"},
   {"is_akisi": "critical-path-tests", "ad": "launcher (cargo)"},
   {"is_akisi": "critical-path-tests", "ad": "firmware (STM32 + bilgisayar)"},

@@ -42,6 +42,7 @@ GÜVENLİK DEĞİŞMEZLERİ — pazarlığa kapalı
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -626,8 +627,11 @@ def bellek_ayni_mi(boyut: int, ozet: str, *, stlink_sn: str | None, kok: Path) -
     try:
         tamam, cikti = yedek_al(cli, hedef, boyut)
         bulunan = hashlib.sha256(hedef.read_bytes()[:boyut]).hexdigest() if tamam else ""
+    except OSError as e:  # dosyayı başka program tutuyor (virüs tarayıcısı): bakılamadı, «bellek farklı» değil
+        tamam, cikti = False, f"karşılaştırma dosyası okunamadı: {e}"
     finally:
-        hedef.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):  # kalan dosyanın üzerine sonraki okuma yazar
+            hedef.unlink(missing_ok=True)
     baslat(cli)
     return (bulunan == ozet.lower(), "") if tamam else (None, cikti)
 

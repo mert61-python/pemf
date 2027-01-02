@@ -109,6 +109,24 @@ def test_KRITIK_shortest_attempt_ignores_a_stalled_machine_not_a_slow_product():
     )
 
 
+@pytest.mark.parametrize(
+    "seconds, over, asked",
+    [
+        ([0.1, 0.2], [], 2),
+        ([3.0, 0.1, 0.1], [3.0], 3),
+        ([0.1, 3.0, 0.1], [3.0], 3),
+        ([3.0, 3.0, 0.1], [3.0, 3.0], 2),
+        ([3.0, 0.1, 3.0], [3.0, 3.0], 3),
+    ],
+)
+def test_KRITIK_emergency_stop_may_exceed_its_limit_once_in_three_not_twice(seconds, over, asked):
+    """Ara sıra olan gecikme: üç ölçümden ikisi sınırı aşıyorsa tek iyi ölçüm onu örtmez."""
+    attempts, seen = iter(seconds), []
+    assert time_limit.sinir_asanlar(lambda: seen.append(psutil.Process().nice()) or next(attempts), 0.8) == over
+    assert len(seen) == asked, "sonuç kesinleşince durmalı, kesinleşmeden durmamalı"
+    assert sys.platform != "win32" or set(seen) == {psutil.ABOVE_NORMAL_PRIORITY_CLASS}
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="öncelik yalnız Windows'ta yetkisiz yükseltilebilir")
 def test_KRITIK_measured_processes_run_ahead_of_other_work_and_go_back():
     """Tek çekirdekte 4 yabancı işle 50 ms'lik ACİL DURDUR ölçümü beş denemede de düşüyordu: sürücü çocuğu çekirdek bulamıyordu."""

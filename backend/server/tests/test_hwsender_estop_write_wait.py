@@ -19,7 +19,7 @@ import threading
 import time
 
 from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _aparat, _bekle, _surulen_bobin
-from pemf_testkit.time_limit import en_kisa, onde_kos
+from pemf_testkit.time_limit import onde_kos, sinir_asanlar
 
 
 def test_KRITIK_kablo_cikikken_ESTOP_yaniti_BEKLEMEZ(tmp_path):
@@ -55,8 +55,8 @@ def test_KRITIK_yazim_takilmisken_ESTOP_yaniti_UST_SINIRDA_kalir(tmp_path):
             assert govde["stmStopped"] is False, "yazılmamış STOP 'yazıldı' sayıldı"
             return sure
 
-    sure = en_kisa(_dene, 0.8, 3)
-    assert sure <= 0.8, f"yazım takılıyken E-stop yanıtı {sure:.3f} sn (üst sınır aşıldı)"
+    asan = sinir_asanlar(_dene, 0.8)
+    assert len(asan) <= 1, f"yazım takılıyken E-stop yanıtı {asan} sn (üst sınır aşıldı)"
 
 
 def test_KRITIK_i5F5_yazim_takilmisken_ESP_STOPu_BEKLEMEDEN_gider(tmp_path):
@@ -78,5 +78,5 @@ def test_KRITIK_i5F5_yazim_takilmisken_ESP_STOPu_BEKLEMEDEN_gider(tmp_path):
             assert d.mqtt, "ESP STOP yayını hiç denenmedi"
             return min(t for t, _ in d.mqtt) - t0
 
-    ilk = en_kisa(_dene, 0.3, 3)
-    assert ilk <= 0.3, f"ESP STOP yayını STM yazım beklemesinin ARDINDAN gitti ({ilk:.3f} sn)"
+    asan = sinir_asanlar(_dene, 0.3)
+    assert len(asan) <= 1, f"ESP STOP yayını STM yazım beklemesinin ARDINDAN gitti ({asan} sn)"

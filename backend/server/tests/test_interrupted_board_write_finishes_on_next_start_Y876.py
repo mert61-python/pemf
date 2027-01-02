@@ -234,6 +234,24 @@ def test_KRITIK_Y876_bellek_KARSILASTIRILAMAZSA_kartin_sozu_gecerli_kart_yazilma
     assert neden != "otomatik_kapali" or k.soru <= soru + 1, "otomatik yazım kapalıyken kartın belleği okundu"
 
 
+@pytest.mark.parametrize("kilitli", ["unlink", "read_bytes"])
+def test_KRITIK_Y876_karsilastirma_dosyasi_KILITLIYSE_saglam_kart_kapanmaz(k, kilitli):
+    """Virüs tarayıcısı okunan dosyayı tutuyor: bu «bakılamadı» demektir, kartın eksik olduğunu göstermez."""
+    k.kes = ["bitti"]
+    k.ac()
+    gercek = getattr(Path, kilitli)
+
+    def _kilitli(yol, *a, **b):
+        if yol.name == "karsilastirma.bin" and (kilitli == "read_bytes" or yol.exists()):
+            raise PermissionError(13, "sahte: dosya kilitli", str(yol))
+        return gercek(yol, *a, **b)
+
+    k.mp.setattr(Path, kilitli, _kilitli)
+    d = k.ac()
+    assert d["yarimYakma"]["sonuc"] == "tamamlanmis" and k.kayit() == {} and k.yazma == ["yeni"]
+    assert pencere.baslatma_engeli() == "" and k.ekran() == ("uyumlu", "yok")
+
+
 def test_KRITIK_Y876_imaj_YOK_internet_YOK_yedekten_eski_yazilima_doner(k):
     k.kes = ["yarisi"]
     k.ac()
@@ -262,8 +280,12 @@ def _yedegi_boz(k, nasil: str) -> None:
         k.kayit_degistir(yedek_sha256=None)
 
 
-@pytest.mark.parametrize("evre", ["baslamadi", "yarisi"])
-@pytest.mark.parametrize("nasil", ["yok", "yolu_yok", "kirpik", "degismis", "ozetsiz_bos"])
+BOZUK_YEDEK = ["yok", "yolu_yok", "kirpik", "degismis"]
+
+
+@pytest.mark.parametrize(
+    "nasil, evre", [*((n, "yarisi") for n in [*BOZUK_YEDEK, "ozetsiz_bos"]), ("ozetsiz_bos", "baslamadi")]
+)
 def test_KRITIK_Y876_SAGLAM_yedek_yoksa_karta_HIC_yazilmaz_destek_istenir(k, nasil, evre):
     k.kes = [evre]
     k.ac()
@@ -274,6 +296,65 @@ def test_KRITIK_Y876_SAGLAM_yedek_yoksa_karta_HIC_yazilmaz_destek_istenir(k, nas
         assert d["yarimYakma"]["sonuc"] == "basarisiz" and "[YEDEK_" in d["yarimYakma"]["ayrinti"], d["yarimYakma"]
         assert k.ekran() == ("basarisiz", "destek") and k.kayit(), "elle kurtarmanın kaydı silindi"
     assert pencere.baslatma_engeli() != "", "doğrulanmamış kartta bobin açık"
+
+
+def _zorunlu(k) -> None:
+    k.o.paketle(YENI_IMAJ, surum=YENI, onerilen=YENI, revizyon=2, uyumluluk=[{**KURAL[0], "firmwareMin": YENI}])
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+@pytest.mark.parametrize("nasil", BOZUK_YEDEK)
+def test_KRITIK_Y876_yazma_HIC_baslamamissa_yedek_kayipken_de_saglam_kart_ACILIR(k, nasil, zorunlu):
+    """Kartın belleği yazmadan önceki hâliyle birebir aynı: kart sağlamdır, desteğe gerek yok. O açılışta karta yazılmaz; sonraki açılış
+    yeni ve sağlam bir yedek alıp olağan güncellemeyi yapar."""
+    if zorunlu:
+        _zorunlu(k)
+    k.kes = ["baslamadi"]
+    k.ac()
+    _yedegi_boz(k, nasil)
+    d = k.ac()
+    assert d["yarimYakma"] == {"sonuc": "geri_donuldu", "ayrinti": "YAZMA_BASLAMAMIS"} and k.kayit() == {}
+    assert k.yazma == ["yeni"] and k.bellek() == "eski", f"yedek {nasil}: karta yazıldı {k.yazma}"
+    assert pencere.baslatma_engeli() == "" and not d["istemciGeriAlinmali"]
+    # Zorunlu güncellemesi bekleyen kartı uyum kapısı kapalı tutar; önerilende kart eski yazılımıyla çalışır.
+    assert k.ekran() == (("basarisiz", "destek") if zorunlu else ("eski_surumle", "yok"))
+    k.ac()
+    assert k.yazma == ["yeni", "yeni"] and k.bellek() == "yeni" and k.ekran() == ("uyumlu", "yok")
+    assert k.fm._yedek_sorunu({"yedek": str(max(k.kok.glob("pemf_yedek_*.bin"), key=os.path.getmtime))}) == ""
+
+
+@pytest.mark.parametrize("neden", ["bellek_farkli", "okunamadi", "ozet_yok"])
+def test_KRITIK_Y876_yedek_kayipken_bellek_AYNI_cikmazsa_kart_KAPALI_kalir(k, neden):
+    k.kes = ["baslamadi"]
+    k.ac()
+    _yedegi_boz(k, "yok")
+    okuma, gercek = [], k.o.sy.yedek_al
+    k.mp.setattr(k.o.sy, "yedek_al", lambda *a: (okuma.append(1), gercek(*a))[1])
+    if neden == "bellek_farkli":  # kart eski sürümü söylüyor ama açılış satırının ardındaki bir bayt başka
+        k.kart.flash[len(ESKI_IMAJ) - 5] ^= 1
+    elif neden == "ozet_yok":
+        k.kayit_degistir(yedek_sha256=None)
+    else:
+        k.mp.setattr(k.o.sy, "yedek_al", lambda *_a: (okuma.append(1), (False, "sahte: okunamadı"))[1])
+    k.ac()
+    for _ in range(
+        3
+    ):  # okuma kartı yeniden başlatır, kart yine konuşur: her seferinde okunsaydı durmadan yeniden başlardı
+        d = k.fm.acilis_denetimi(firmware_surum=k.surum(), stm_bagli=True, uygula=True, banner_kaynagi=k.kaynak)
+        assert d["yarimYakma"]["sonuc"] == "basarisiz" and k.ekran() == ("basarisiz", "destek")
+    assert len(okuma) == (0 if neden == "ozet_yok" else 1) and k.yazma == ["yeni"] and k.kayit()
+    assert pencere.baslatma_engeli() != "", "doğrulanmamış kartta bobin açık"
+
+
+def test_KRITIK_Y876_yazilip_GERI_ALINMIS_kartin_hakki_yenilenmez(k):
+    """Bellek eski hâliyle aynı ama yazmalar gerçekten yapılmıştı: harcanan hak kalıcı kayda geçer (Y80)."""
+    k.kes = ["yarisi", "yarisi", "bitti"]
+    for _ in range(3):
+        k.ac()
+    _yedegi_boz(k, "yok")
+    assert k.ac()["yarimYakma"] == {"sonuc": "geri_donuldu", "ayrinti": "YEDEK_ZATEN_KARTTA"} and k.kayit() == {}
+    assert pencere.baslatma_engeli() == "" and k.ac()["onerilen"]["durum"] == k.fm.OD_BIRAKILDI
+    assert k.yazma == ["yeni", "yeni", "eski"]
 
 
 def test_KRITIK_Y876_ozetsiz_2_4_5_kaydi_dolu_yedekle_TAMAMLANIR(k):
@@ -329,7 +410,7 @@ def test_KRITIK_Y876_yedek_diske_INDIRILEMEZSE_karta_yazilmaz(k):
 @pytest.mark.parametrize("evre", ["silindi", "kuyruk", "baslamadi"])
 def test_KRITIK_Y876_her_acilis_yarida_kesilirse_HAK_biter_bir_daha_yazilmaz(k, evre, zorunlu):
     if zorunlu:
-        k.o.paketle(YENI_IMAJ, surum=YENI, onerilen=YENI, revizyon=2, uyumluluk=[{**KURAL[0], "firmwareMin": YENI}])
+        _zorunlu(k)
     k.kes = [evre] * 20
     for _ in range(9):
         k.ac()
@@ -397,6 +478,36 @@ def test_KRITIK_Y876_STLINK_takili_degilse_yazilmaz_sonradan_takilinca_TAMAMLANI
     assert k.yazma == ["yeni"] and k.ekran() == ("yarim_kaldi", "kabloyu_tak")
     k.sn = [TEK_SN]
     assert k.fm.yarim_karti_onar(k.kaynak) is True and k.bellek() == "yeni"
+
+
+@pytest.mark.parametrize(
+    "hal, beklenen",
+    [
+        ("takili_degil", ("yarim_kaldi", "kabloyu_tak")),
+        ("kilitli", ("guncellenecek", "kilidi_ac")),
+        ("gizli_kilitli", ("guncellenecek", "kilidi_ac")),
+        ("yedeksiz", ("basarisiz", "destek")),
+    ],
+)
+def test_Y876_kaydi_yalniz_KENDI_dosyasinda_duran_kart_icin_ekran_dogru_yere_gonderir(k, hal, beklenen):
+    """İki kart kullanan klinik: ilk kartın kaydı `yarim_yakma_<SN>.json`'a ayrılmıştır, ortak dosya yoktur."""
+    k.kes = ["yarisi"]
+    k.ac()
+    if hal == "yedeksiz":
+        _yedegi_boz(k, "yok")
+    elif hal == "gizli_kilitli":  # kart değiştirildi, artık ekranda söylenmiyor
+        k.kayit_degistir(gosterme=True)
+    os.replace(k.kok / "yarim_yakma.json", k.kok / k.fm.YARIM_YAKMA_AYRIK.format(TEK_SN))
+    k.sn = []
+    k.yeni_surec()
+    if "kilitli" in hal:
+        k.mp.setattr(k.fm, "guvenlik_engeli", lambda: (k.fm.EY_KILIT, "sahte: ACİL DURDUR kilidi"))
+    if hal != "gizli_kilitli":
+        k.olc()
+        assert k.ekran() == beklenen
+    k.mp.setattr(k.fm, "_stlink_sayisi", lambda: 0)
+    assert k.fm.yarim_karti_onar(k.kaynak) is False
+    assert k.ekran() == beklenen and k.yazma == ["yeni"]
 
 
 def test_KRITIK_Y876_baska_kart_ve_IKI_kart_takiliyken_yazilmaz(k):

@@ -7,13 +7,16 @@ betiklerine bağlı olduğunu kendi testleri ölçer (`pemf_testkit.shared.relea
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
+import psutil
 import pytest
 
 from pemf_testkit import cross as capraz
@@ -25,7 +28,11 @@ SARMAL = r"""param([string]$Betik, [string]$Kapilar)
 $ErrorActionPreference = 'Stop'
 . $Betik
 $liste = @(foreach ($k in (Get-Content -LiteralPath $Kapilar -Raw -Encoding UTF8 | ConvertFrom-Json)) {
-  @{ Ad = $k.Ad; Program = $k.Program; Argumanlar = @($k.Argumanlar); Hata = $k.Hata } })
+  if (-not $k.Bekle) { @{ Ad = $k.Ad; Program = $k.Program; Argumanlar = @($k.Argumanlar); Hata = $k.Hata }; continue }
+  # Argumanlari sorulunca (= tam baslatilacakken) o dosyanin yazilmasini bekleyen kapi
+  $betikMetni = "while (-not (Test-Path -LiteralPath '$($k.Bekle)')) { Start-Sleep -Milliseconds 20 }; 'x'"
+  [pscustomobject]@{ Ad = $k.Ad; Program = $k.Program; Hata = $k.Hata } |
+    Add-Member ScriptProperty Argumanlar ([scriptblock]::Create($betikMetni)) -PassThru })
 try { Invoke-KapilarYanYana -Kapilar $liste -Dizin (Get-Location).Path; Write-Host 'HEPSI-GECTI'; exit 0 }
 catch { Write-Host ('DURDU: ' + $_.Exception.Message); exit 9 }
 """
@@ -112,23 +119,71 @@ def test_argumanlar_bosluk_tirnak_ters_bolu_bozulmadan_gecer(kos):
 
 _BEKLEYEN = """import os, pathlib, subprocess, sys, time
 torun = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])
-pathlib.Path(sys.argv[1]).write_text(f'{os.getpid()} {torun.pid}')
+yol = pathlib.Path(sys.argv[1])
+yol.with_suffix('.yeni').write_text(f'{os.getpid()} {torun.pid}')
+os.replace(yol.with_suffix('.yeni'), yol)
+time.sleep(120)
+"""
+
+#: Durmadan çocuk açan süreç: kapatma hangi anda gelirse gelsin, o sırada doğan bir torun vardır. Çocuk küçük bir Windows programıdır.
+_DOGURAN = """import os, pathlib, subprocess, sys, time
+yol, derinlik = pathlib.Path(sys.argv[1]), int(sys.argv[2])
+if derinlik:
+    subprocess.Popen([sys.executable, sys.argv[3], str(yol), str(derinlik - 1), sys.argv[3]])
+    time.sleep(120)
+son = time.monotonic() + 30
+for n in range(400):
+    subprocess.Popen(['ping.exe', '-n', '60', '127.0.0.1'], stdout=subprocess.DEVNULL, creationflags=subprocess.DETACHED_PROCESS)
+    if n == 3:
+        yol.write_text(str(os.getpid()))
+    if time.monotonic() > son:
+        break
+    time.sleep(0.01)
 time.sleep(120)
 """
 
 
-def test_KRITIK_baslatilamayan_kapi_DURDURUR_ve_kosan_kapiyi_YETIM_birakmaz(kos, tmp_path):
-    import psutil
+def _baslatilamayan(tmp_path: Path, bekle: Path) -> dict:
+    """İkinci kapı: ilki süreç kimliğini yazdıktan SONRA denenir ve başlatılamaz."""
+    return {
+        "Ad": "yok",
+        "Program": str(tmp_path / "olmayan.exe"),
+        "Hata": "yok",
+        "Bekle": str(bekle),
+    }
 
+
+def _yasayan(pid: int) -> bool:
+    return psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+
+
+def test_KRITIK_baslatilamayan_kapi_DURDURUR_ve_kosan_kapiyi_YETIM_birakmaz(kos, tmp_path):
     pid = tmp_path / "pid"
-    # ikinci kapı, birincisi torununu açtıktan sonra başlatılamaz; araya giren üçüncü "bekçi" gerekmesin diye sıra: bekleyen → yok
-    yok = {"Ad": "yok", "Program": str(tmp_path / "olmayan.exe"), "Argumanlar": ["x"], "Hata": "yok"}
-    rc, cikti = kos(_kapi("bekleyen", _BEKLEYEN, str(pid)), yok)
+    rc, cikti = kos(_kapi("bekleyen", _BEKLEYEN, str(pid)), _baslatilamayan(tmp_path, pid))
     assert rc == 9 and "BASLATILAMADI: yok" in cikti and "HEPSI-GECTI" not in cikti, cikti[-1500:]
-    if pid.exists():  # kapatma, süreç kimliğini yazmadan da gelebilir (o zaman torun hiç açılmamıştır)
-        # sağlam: kaynak-metni — testin kendi süreç kimliği dosyası, ürün kodu değil
-        for p in map(int, pid.read_text(encoding="utf-8").split()):
-            assert not psutil.pid_exists(p) or psutil.Process(p).status() == psutil.STATUS_ZOMBIE, f"yetim süreç: {p}"
+    # sağlam: kaynak-metni — testin kendi süreç kimliği dosyası, ürün kodu değil
+    pidler = [int(p) for p in pid.read_text(encoding="utf-8").split()]
+    assert len(pidler) == 2 and not [p for p in pidler if _yasayan(p)], f"yetim süreç: {pidler}"
+
+
+@pytest.mark.parametrize("derinlik", [0, 1], ids=["kapinin_cocugu", "torununun_cocugu"])
+def test_KRITIK_tam_KAPATILIRKEN_dogan_surec_de_yasamaz(kos, tmp_path, derinlik):
+    """Kapatma ağacın resmini önce çekip sonra öldürürse, arada doğan süreç resme girmez ve sahipsiz kalır."""
+    pid, betik = tmp_path / "pid", tmp_path / "doguran.py"
+    betik.write_text(_DOGURAN, encoding="utf-8")
+    kapi = {**_kapi("doguran", ""), "Argumanlar": [str(betik), str(pid), str(derinlik), str(betik)]}
+    bas = time.time()
+    rc, cikti = kos(kapi, _baslatilamayan(tmp_path, pid))
+    # sağlam: kaynak-metni — testin kendi süreç kimliği dosyası, ürün kodu değil
+    doguran = int(pid.read_text(encoding="utf-8"))
+    # Ölen sürecin numarası çocuklarının kaydında kalır; saat, numarayı daha önce taşımış yabancı bir sürecin çocuğunu ayırır.
+    kalan = [s for s in psutil.process_iter(["ppid", "create_time"]) if s.info["ppid"] == doguran]
+    kalan = [s for s in kalan if s.info["create_time"] >= bas]
+    for s in kalan:
+        with contextlib.suppress(psutil.NoSuchProcess):
+            s.kill()
+    assert rc == 9 and not _yasayan(doguran), cikti[-1500:]
+    assert not kalan, f"{len(kalan)} yetim süreç"
 
 
 def test_KRITIK_bos_kapi_listesi_DURDURUR(kos):

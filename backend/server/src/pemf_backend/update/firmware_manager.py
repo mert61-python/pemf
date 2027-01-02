@@ -1207,11 +1207,13 @@ def _yarim_ekrani(kart: str = "") -> None:
     """Yazımı yarıda kesilen kart (`kart` verilmezse son yazılan): bobinler neden kapalı, ne yapılacak (kilidi açmak / kabloyu takmak). Onarımı bu
     takışta tutmadıysa destek."""
     kok = _yedek_dizini()
-    kayit = _kayit_oku(kok, YARIM_YAKMA_DOSYASI) or {}
+    kayit = _kayit_oku(kok, YARIM_YAKMA_DOSYASI)
+    if not kayit:  # iki kart kullanan klinik: kayıt yalnız kartın kendi dosyasında
+        kayit = next((k for _ad, k in _yarim_kayitlari() if not k.get("gosterme")), {})
     if kart and kayit.get("kart") != kart:
         kayit = _kayit_oku(kok, YARIM_YAKMA_AYRIK.format(kart)) or kayit
     hedef = str(kayit.get("hedef", ""))
-    if str(kayit.get("kart") or "") in _surec_kurtarmalari or _onarilamaz(kayit):
+    if kayit and (str(kayit.get("kart") or "") in _surec_kurtarmalari or _onarilamaz(kayit)):
         _kart_durumu_yaz(KD_BASARISIZ, EY_DESTEK, hedef=hedef)
     elif guvenlik_engeli()[0] == EY_KILIT:
         # Öteki engeller kendiliğinden geçer: konuşmayan kartta «seans bitince» denmez.
@@ -1349,6 +1351,15 @@ def _yedek_kartta_mi(yedek: str, kart: str) -> bool:
     return _bellek_ayni_mi(len(veri), hashlib.sha256(veri).hexdigest(), kart) is True
 
 
+def _yazmadan_onceki_halinde_mi(kayit: dict, kart: str) -> bool:
+    """Yedek dosyası kayıp / bozuk ama özeti kayıtta: kartın belleği yedeği alındığı andakiyle BİREBİR aynı mı? Aynıysa kart sağlamdır.
+    Özeti olmayan 2.4.5 kaydında ve okunamayan bellekte False: kart kapalı kalır."""
+    from pemf_backend.update.stm_flash import UYGULAMA_ALANI_BAYT  # yedeğin boyu (`yakma_akisi`)
+
+    ozet = str(kayit.get("yedek_sha256") or "")
+    return bool(ozet) and _bellek_ayni_mi(UYGULAMA_ALANI_BAYT, ozet, kart) is True
+
+
 def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, banner_kaynagi) -> tuple:
     """Y843: yarıda KESİLEN yazma yazılımın bozuk olduğunu göstermez → önce aynı yazılım bir kez daha yazılır, kart yeni yazılımla çalışır.
 
@@ -1404,7 +1415,7 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
       yedekten eski firmware'e GERİ DÖNÜLÜR (`geri_donuldu` / `basarisiz`); deneme Y80 kaydına da işlenir (aynı SHA bir daha otomatik
       yakılmaz).
     * Y876: her iki yazmanın hakkı kayıttadır (`YAZMA_HAKKI`; `_hak_dus`). Hak bittiyse ya da sağlam yedek yoksa karta yazılmaz: kayıt KALIR,
-      ekran desteği söyler.
+      ekran desteği söyler. Yedek yok ama kart yazmadan önceki hâlindeyse (`_yazmadan_onceki_halinde_mi`) yalnız kayıt silinir, bobin açılır.
     * Otomatik yakma KAPALI (Y1 — kill-switch) ya da STM bağlı değil (Y76 — "asla yakmaz") → karta DOKUNULMAZ, kayıt KALIR (`elle`);
       ayrıntı yedeğin yolunu söyler (ST-Link ile elle kurtarma)."""
     kok = _yedek_dizini()
@@ -1448,8 +1459,11 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
     from pemf_backend.device import firmware_flash_window as pencere
     from pemf_backend.update import stm_flash as sy
 
-    sonuc, sorun = None, _yedek_sorunu(kayit)
-    if not sorun:
+    sonuc, sorun, yazilmadi = None, _yedek_sorunu(kayit), False
+    if sorun and firmware_surum and not _ayni_surum(firmware_surum, hedef) and _yazmadan_onceki_halinde_mi(kayit, kart):
+        yazilmadi = _hak(kayit, "sayi") <= 1 and not _hak(kayit, "geri")
+        sonuc, sorun = sy.Sonuc(sy.TAMAM, "YAZMA_BASLAMAMIS" if yazilmadi else "YEDEK_ZATEN_KARTTA"), ""
+    elif not sorun:
         yeniden, sonuc = _hedefi_yeniden_yaz(kayit, kok, dosya, kart, banner_kaynagi)
         if yeniden is not None:
             return yeniden
@@ -1490,24 +1504,25 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
         sayi = _hak(kayit, "sayi") or 1
         _kayit_sil(kok, dosya)
         _takista_denenen[str(kayit.get("sha256", "")).lower()] = EY_YOK if sayi < YAZMA_HAKKI else EY_DESTEK
-        try:
-            _deneme_kaydet(
-                kok,
-                {
-                    "sha256": kayit.get("sha256", ""),
-                    "hedef": hedef,
-                    "kartin_bildirdigi": firmware_surum,
-                    "zaman": kayit.get("zaman") or _zaman(),
-                    "kod": "yarim_kaldi_geri_donuldu",
-                    "kart": kart,
-                    "sayi": sayi,
-                    "onerilen": bool(kayit.get("onerilen")),
-                    "neden": "yazma yarıda kesildi; önceki yazılım geri yazıldı",
-                },
-            )
-        except OSError as e:
-            logger.warning("Y80 kaydı yazılamadı (kurtarma sonrası): %s", e)
-        logger.warning("yarım kalan yakma: önceki firmware geri yazıldı ve doğrulandı (%s)", sonuc.ozet)
+        deneme = {
+            "sha256": kayit.get("sha256", ""),
+            "hedef": hedef,
+            "kartin_bildirdigi": firmware_surum,
+            "zaman": kayit.get("zaman") or _zaman(),
+            "kod": "yarim_kaldi_geri_donuldu",
+            "kart": kart,
+            "sayi": sayi,
+            "onerilen": bool(kayit.get("onerilen")),
+            "neden": "yazma yarıda kesildi; kart önceki yazılımıyla çalışıyor",
+        }
+        if yazilmadi:  # hak harcanmadı; yalnız bu açılışta yazılmaz, sonraki açılış yeni yedek alıp dener
+            _surec_denemeleri.append({**deneme, "yazilmadi": deneme["neden"]})
+        else:
+            try:
+                _deneme_kaydet(kok, deneme)
+            except OSError as e:
+                logger.warning("Y80 kaydı yazılamadı (kurtarma sonrası): %s", e)
+        logger.warning("yarım kalan yakma: kart önceki yazılımıyla çalışıyor, kayıt silindi (%s)", sonuc.ozet)
         return {"sonuc": "geri_donuldu", "ayrinti": sonuc.ozet, "surum": _banner_surumu(sonuc.banner)}
     logger.error("yarım kalan yakma kurtarılamadı [%s]: %s", sonuc.kod, sonuc.ozet)
     if kart in _surec_kurtarmalari:

@@ -204,6 +204,73 @@ def test_KRITIK_kirmizi_ya_da_SUREN_is_durdurur(depo, durum, kelime, yer, tam):
     assert any(kelime in s and BACKEND in s for s in k.dur), k.dur
 
 
+PARCALAR = ["backend toplama", *(f"backend parça {i}/6" for i in range(1, 7))]
+
+
+def _parcali(depo, sha: str, no: int, backend: dict | None = None, **durum: dict) -> None:
+    """İtmenin başlattığı hızlı koşu: `backend (windows-latest)` işi ancak parçalar bitince DOĞAR (`backend` verilmemişse daha doğmamıştır)."""
+    adlar = [g["ad"] for g in SOZ["gerekli_isler"] if g["ad"] != BACKEND or backend is not None]
+    depo.kostu(sha, no=no, tam=False, yalniz=adlar, isler={BACKEND: backend or {}})
+    url = f"https://github.com/o/r/actions/runs/{no}/job/1"
+    biten = {"status": "completed", "conclusion": "success", "html_url": url}
+    for i, ad in enumerate(PARCALAR):
+        depo.tablo["uclar"][sha].append({"id": no * 100 + 20 + i, "name": ad} | biten | durum.get(f"p{i}", {}))
+
+
+SURUYOR = {"status": "in_progress", "conclusion": None}
+
+
+@pytest.mark.parametrize(
+    "durum, kelime",
+    [
+        ({"p3": SURUYOR}, "SÜRÜYOR"),
+        ({"p0": {"status": "queued", "conclusion": None}}, "SÜRÜYOR"),
+        ({"p2": {"conclusion": "failure"}}, "YEŞİL DEĞİL"),
+        ({"p2": {"conclusion": "cancelled"}, "p3": SURUYOR}, "YEŞİL DEĞİL"),
+        ({}, "SÜRÜYOR"),  # parçalar bitti, sonucu veren iş henüz doğmadı
+    ],
+    ids=["parca_suruyor", "toplama_sirada", "parca_kirmizi", "iptal_ve_suren", "hepsi_bitti"],
+)
+def test_KRITIK_backend_isi_DOGMADAN_once_parcalari_sayilir(depo, durum, kelime):
+    """Yayın kimliği commit'i itildi, hızlı koşusu sürüyor: atasının yeşiline o koşu bitmeden geçilmez."""
+    aday = depo.bas()
+    depo.kostu(aday)
+    yakin = depo.commit({MANIFEST: '{"v": 2}\n'})
+    _parcali(depo, yakin, 2, **durum)
+    k = depo.sor()
+    assert k.cikis == 1 and k.uc == yakin and any(kelime in s and BACKEND in s for s in k.dur), k
+    # karşıt: iş doğup yeşil bitince atanın tam koşusu geçerlidir
+    depo.tablo["uclar"][yakin] = []
+    _parcali(depo, yakin, 3, backend={})
+    k = depo.sor()
+    assert (k.cikis, k.uc) == (0, aday), k.dur
+
+
+def test_eski_kosunun_bitmemis_parcalari_YENI_yesil_kosuyu_durdurmaz(depo):
+    """Yeniden itilince iptal edilen koşunun parçaları kayıtta kalır; karar en yeni koşunundur."""
+    sha = depo.bas()
+    _parcali(depo, sha, 2, p1={"conclusion": "cancelled"})
+    depo.kostu(sha, no=3)
+    assert depo.sor().cikis == 0
+
+
+@pytest.mark.parametrize("sonra", [{"conclusion": "failure"}, SURUYOR], ids=["kirmizi", "suruyor"])
+def test_KRITIK_tam_kosu_yesilken_SONRAKI_hizli_kosu_kirmiziysa_durur(depo, sonra):
+    depo.kostu(depo.bas())
+    assert depo.sor().cikis == 0
+    depo.kostu(depo.bas(), no=2, tam=False, isler={BACKEND: sonra})
+    k = depo.sor()
+    assert k.cikis == 1 and any(BACKEND in s for s in k.dur), k
+
+
+def test_KRITIK_sozlesmedeki_parca_adlari_is_akisindakilerle_AYNI():
+    # sağlam: kaynak-metni — iş adı GitHub'daki kaydın adıdır; akışta değişip sözleşmede kalırsa kapı parçaları görmez
+    akis = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    parcalar = next(g["parcalar"] for g in SOZ["gerekli_isler"] if g["ad"] == BACKEND)
+    assert parcalar == ["backend toplama", "backend parça "]
+    assert "'backend toplama'" in akis and "format('backend parça {0}/{1}'" in akis
+
+
 def test_KRITIK_yalniz_HIZLI_kosu_yesilse_durur(depo):
     depo.kostu(depo.bas(), tam=False)
     k = depo.sor()

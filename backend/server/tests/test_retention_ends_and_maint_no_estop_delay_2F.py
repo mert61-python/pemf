@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
-from pemf_testkit.time_limit import en_kisa
+from pemf_testkit.time_limit import sinir_asanlar
 
 
 @pytest.fixture
@@ -128,8 +128,8 @@ def test_KRITIK_retention_onay_yazimlari_ve_bakim_turu_KILITTE_beklerken_ACIL_DU
         )
         return sure
 
-    sure = en_kisa(_dene, 0.999, 3)
-    assert sure < 1.0, f"saklama uçları / bakım turu kilitte beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
+    asan = sinir_asanlar(_dene, 0.999)
+    assert len(asan) <= 1, f"saklama uçları / bakım turu kilitte beklerken ACİL DURDUR {asan} sn bekledi (Ö.4-Y8)"
 
 
 def test_KRITIK_PII_sure_ve_onay_yazimlari_KILITTE_beklerken_ACIL_DURDUR_gecikmez(o):
@@ -166,8 +166,8 @@ def test_KRITIK_PII_sure_ve_onay_yazimlari_KILITTE_beklerken_ACIL_DURDUR_gecikme
         )
         return sure
 
-    sure = en_kisa(_dene, 0.999, 3)
-    assert sure < 1.0, f"PII onay yazımları kilitte beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
+    asan = sinir_asanlar(_dene, 0.999)
+    assert len(asan) <= 1, f"PII onay yazımları kilitte beklerken ACİL DURDUR {asan} sn bekledi (Ö.4-Y8)"
 
 
 def test_KARSIT_kilit_GERCEKTEN_yazimi_bekletiyor(o):

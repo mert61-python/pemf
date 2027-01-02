@@ -324,9 +324,27 @@ def aday_uclar(kok: Path, yollar: list[str]) -> list[str]:
     return adaylar
 
 
+def dogmamis_isler(sozlesme: dict, kosular: list[dict]) -> dict[str, dict]:
+    """Parçalı işin (`parcalar`: ad başlangıçları) sonucunu veren kayıt ancak parçaları bitince DOĞAR. En yeni koşuda daha yoksa yerine geçen
+    kayıt: kırmızı parça varsa kırmızı, yoksa sürüyor. Daha eski koşuların kalan parçaları sayılmaz."""
+    yerine: dict[str, dict] = {}
+    for g in sozlesme["gerekli_isler"]:
+        onekler = tuple(g.get("parcalar", ()))
+        ilgili = [k for k in kosular if str(k.get("name", "")).startswith((g["ad"], *onekler))] if onekler else []
+        en_yeni = max((int(kosu_kimligi(k) or 0) for k in ilgili), default=0)
+        son = en_sonlar([k for k in ilgili if int(kosu_kimligi(k) or 0) == en_yeni])
+        if not son or g["ad"] in son:
+            continue
+        kirmizi = [k for k in son.values() if k.get("status") == "completed" and k.get("conclusion") not in YESIL]
+        yerine[g["ad"]] = (
+            kirmizi[0] if kirmizi else {**next(iter(son.values())), "status": "in_progress", "conclusion": None}
+        )
+    return yerine
+
+
 def bozuk_isler(sozlesme: dict, kosular: list[dict]) -> list[str]:
-    """Kipine bakılmadan: bu uçta süren ya da yeşil bitmeyen işler. Yakın uçta kırmızı varken daha eski ucun yeşiline geçilmez."""
-    son = en_sonlar(kosular)
+    """Kipine bakılmadan: bu uçta süren ya da yeşil bitmeyen işler. Uçta ya da yakınında kırmızı varken hiçbir eski yeşile geçilmez."""
+    son = en_sonlar(kosular) | dogmamis_isler(sozlesme, kosular)
     bozuk = []
     for g in [*sozlesme["gerekli_isler"], *sozlesme.get("kosulluysa_gerekli", [])]:
         k = son.get(g["ad"])
@@ -352,7 +370,7 @@ class Karar(NamedTuple):
 def aday_sor(sozlesme: dict, depo: str | None = None, dal: str | None = None, kok: Path = KOK) -> Karar:
     """Y877: bu ağaçtan yayın çıkabilir mi? Aday uç = HEAD ya da farkı yalnız yayın kimliği (`ci_contract.json` → `yayin_kimligi`)
     olan atası; orada GitHub'ın TAM koşusu ve gerekli işlerin hepsi yeşil olmalı. Ağaç kirli, yanıt yok, koşu sürüyor, kırmızı, tam
-    kipte koşmamış → DURUR. Yakın uçtaki kırmızı / süren iş (hızlı koşu dahil) daha eski ucun yeşiliyle örtülmez."""
+    kipte koşmamış → DURUR. Uçtaki ya da yakın uçtaki kırmızı / süren iş (hızlı koşu, henüz bitmemiş parçalar dahil) eski yeşille örtülmez."""
     depo = depo or sozlesme["depo"]
     try:
         kirli = kirli_dosyalar(kok)
@@ -382,11 +400,9 @@ def aday_sor(sozlesme: dict, depo: str | None = None, dal: str | None = None, ko
             dur, uyari, yesil = degerlendir(
                 sozlesme, kosular, gece, _onceki_kosular(sozlesme, kosular, depo, uc, dal, kok)
             )
-            if not dur:
-                return Karar(uc, [], uyari, yesil, 0)
             bozuk = bozuk_isler(sozlesme, kosular)
-            if bozuk:
-                return Karar(uc, [*bozuk, *dur], uyari, yesil, 1)
+            if bozuk or not dur:
+                return Karar(uc, [*bozuk, *dur], uyari, yesil, 1 if bozuk else 0)
             ilk = ilk or Karar(uc, dur, uyari, yesil, 1)
             yakin = [k for k in kosular if k.get("name") in kosullu]
         return ilk or Karar(None, ["uç commit okunamadı (git rev-list HEAD boş)"], [], [], 2)

@@ -198,6 +198,20 @@ def en_kisa(dene, sinir_sn: float, deneme: int = 5) -> float:
     return en_iyi
 
 
+def sinir_asanlar(dene, sinir_sn: float, deneme: int = 3, izin: int = 1) -> list[float]:
+    """ACİL DURDUR süresi: `deneme` ölçümün en çok `izin` tanesi sınırı aşabilir → aşanların süreleri (`len(...) <= izin` beklenir). `en_kisa`
+    tek iyi denemeyle yetinir, ara sıra olan gecikmeyi kaçırır. Sonuç kesinleşince durur."""
+    asan, uygun = [], 0
+    with onde_kos():
+        while uygun < deneme - izin and len(asan) <= izin:
+            sure = dene()
+            if sure <= sinir_sn:
+                uygun += 1
+            else:
+                asan.append(sure)
+    return asan
+
+
 def sure_sinirli(is_, *, sinir_sn: float, ad: str):
     """`is_()`in dönüşü; istisnası AYNEN yükselir; `sinir_sn` içinde bitmezse tanılı `pytest.fail`."""
     sonuc: dict = {}

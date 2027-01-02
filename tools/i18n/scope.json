@@ -15220,7 +15220,7 @@
      ]
     },
     {
-     "metin": "yazma yarıda kesildi; önceki yazılım geri yazıldı",
+     "metin": "yazma yarıda kesildi; kart önceki yazılımıyla çalışıyor",
      "gerekce": "kart yazılımı güncelleme servisinin destek metni (günlük + `/api/health` · destek paketi `onerilen.neden`); ekrana gitmez — ekran `kartGuncelleme.durum / eylem` kodlarından arayüz kataloğuyla yazar (Y843)",
      "turler": [
       "sozluk"
@@ -15266,6 +15266,13 @@
    "metin": 50,
    "kritik": true,
    "muaf": [
+    {
+     "metin": "karşılaştırma dosyası okunamadı: {{e}}",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
     {
      "metin": "SERİ PORT AÇILAMADI",
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",

@@ -31,6 +31,31 @@ function Read-KapiCiktisi {
   try { return (New-Object IO.StreamReader($akis, [Text.Encoding]::UTF8)).ReadToEnd().TrimEnd() } finally { $akis.Dispose() }
 }
 
+# Sureci ve butun torunlarini kapatir: once surecin KENDISI, sonra cocuklari. taskkill /T agacin resmini once cekiyordu, tam o anda dogan
+# torun sahipsiz kaliyordu; olmus surec ise yeni cocuk acamaz. Yabanci surece dokunulmaz: tutamak acikken surec numarasi yeniden verilmez,
+# cocuk annesinden once dogmus olamaz, acilan surecin dogum saati listedekiyle ayni olmalidir.
+function Stop-KapiAgaci {
+  param([Diagnostics.Process]$Kok)
+  $duzey = @($Kok)
+  while ($duzey.Count -gt 0) {
+    $olen = @{}
+    foreach ($s in $duzey) {
+      $olen[[int]$s.Id] = $s.StartTime
+      try { $s.Kill() } catch { Write-Verbose "surec zaten bitmis: $($s.Id)" }
+      $null = $s.WaitForExit(5000)
+    }
+    $cocuk = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, CreationDate | Where-Object {
+        $_.CreationDate -and $olen.ContainsKey([int]$_.ParentProcessId) -and $_.CreationDate -ge $olen[[int]$_.ParentProcessId].AddMilliseconds(-1) })
+    $duzey = @(foreach ($c in $cocuk) {
+        try {
+          $s = [Diagnostics.Process]::GetProcessById([int]$c.ProcessId)
+          $null = $s.Handle
+          if ([Math]::Abs(($s.StartTime - $c.CreationDate).TotalMilliseconds) -lt 2) { $s }
+        } catch { Write-Verbose "surec listelendikten sonra bitti: $($c.ProcessId)" }
+      })
+  }
+}
+
 # Kapilar: @{ Ad; Program; Argumanlar; Hata } ('{0}' = cikis kodu). Hepsi 0 ise sessizce doner, degilse firlatir.
 function Invoke-KapilarYanYana {
   param([object[]]$Kapilar, [string]$Dizin)
@@ -69,7 +94,8 @@ function Invoke-KapilarYanYana {
   } finally {
     # Yarida kesilen ya da baslatilamayan dizi: yalniz BURADA baslatilan surecler agaciyla kapatilir, yetim suit kalmaz.
     foreach ($b in $kosan) {
-      if (-not $b.Surec.HasExited) { & "$env:SystemRoot\System32\taskkill.exe" /PID $b.Surec.Id /T /F *> $null }
+      if ($b.Surec.HasExited) { continue }
+      try { Stop-KapiAgaci $b.Surec } catch { Write-Host "!!! [KAPI] $($b.Kapi.Ad): cocuk surecleri aranamadi, elle bakin: $($_.Exception.Message)" }
     }
     Remove-Item -LiteralPath $gecici -Recurse -Force -ErrorAction SilentlyContinue
   }
