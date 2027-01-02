@@ -26,7 +26,7 @@ jest.mock("@/services/apiClient", () => ({
 }));
 jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(async () => null) }));
 jest.mock("@/services/accountHop", () => ({ onaySonrasiEngel: jest.fn(async () => null) }));
-jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true) }));
+jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true), closeToast: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn(() => "") }));
 jest.mock("@/services/discovery", () => ({
   checkHealth: jest.fn(() => new Promise(() => {})),

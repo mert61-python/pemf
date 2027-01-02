@@ -12,7 +12,7 @@ jest.mock("@/hooks/useResponsive", () => {
 });
 
 import React from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { render } from "@testing-library/react-native";
 import { getDesign } from "@/theme/design";
 import { colors } from "@/theme/tokens";
@@ -61,11 +61,27 @@ describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
     return n!;
   };
 
-  it("KRİTİK: yüzde ilerleme çubuğunun satırında, yoğunluğun yanında değil; satır çubuk kadar yüksek → ACİL DURDUR yerinden oynamaz", () => {
+  /**
+   * Çubuk satırının yüksekliğini belirleyen her şey: satırın biçimi, çubuğun 8 px'i, yazının biçimi. 164-D (1): 8 px çubuğun KENDİSİNDE; satırın
+   * sabit yüksekliği yazıyı düğmelerin üstüne taşırıyordu. Değer değişince bu ölçüler aynı kalır → satır, altındaki ACİL DURDUR'u oynatmaz.
+   */
+  const satirOlcusu = (u: ReturnType<typeof render>, yazi: string) => {
+    const e = u.getByText(yazi);
+    const satir = satiri(e);
+    const cubuk = u.UNSAFE_getAllByType(View).find((v) => satiri(v) === satir && bicim(v as unknown as Dugum).height !== undefined);
+    return { satir: bicim(satir), cubuk: cubuk && bicim(cubuk as unknown as Dugum).height, yazi: StyleSheet.flatten(e.props.style as never) };
+  };
+
+  it("KRİTİK: yüzde ilerleme çubuğunun satırında, yoğunluğun yanında değil; satırın yüksekliği değerle değişmez → ACİL DURDUR yerinden oynamaz", () => {
     const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
     const cubuk = satiri(u.getByText("%8"));
     expect(cubuk).not.toBe(satiri(u.getByText(/mT$/)));
-    expect(bicim(cubuk).height).toBe(8);
+    const olcu = satirOlcusu(u, "%8");
+    expect(olcu.cubuk).toBe(8);
+    expect(olcu.satir).not.toHaveProperty("height");
+    expect(olcu.satir).not.toHaveProperty("flexWrap"); // "%100" alt satıra inmez
+    u.rerender(<SessionProgressCard {...temel} remainingSec={0} elapsedSec={7200} />);
+    expect(satirOlcusu(u, "%100")).toEqual(olcu);
   });
 
   it.each([[360, true, 0], [412, true, 1], [1366, false, 1]])("GB-4: %s px'te ACİL DURDUR'un adı tam; telefonda iki satır, dar telefonda simgesiz; erişim adı aynı", (width, phone, icons) => {
@@ -80,7 +96,10 @@ describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
 
   it("süresiz seansta yüzde yerine ∞, yine çubuğun satırında", () => {
     const u = render(<SessionProgressCard {...temel} durationSec={0} />);
-    expect(bicim(satiri(u.getByText("∞"))).height).toBe(8);
+    const suresiz = satirOlcusu(u, "∞");
+    expect(suresiz.cubuk).toBe(8);
+    u.rerender(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
+    expect(suresiz).toEqual(satirOlcusu(u, "%8"));
   });
 
   it("KRİTİK: süre satırı sığmayınca sarar, süre bloğu daralmaz", () => {

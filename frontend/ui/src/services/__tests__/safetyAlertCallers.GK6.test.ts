@@ -19,11 +19,15 @@ function calls(src: string): string[] {
     let depth = 1;
     let at = from;
     while (depth > 0) { depth += src[at] === "(" ? 1 : src[at] === ")" ? -1 : 0; at += 1; }
-    out.push(src.slice(from, at - 1));
+    const text = src.slice(from, at - 1);
+    out.push(/^\s*baslik\b/.test(text) && FROM_ESTOP.test(src.slice(0, m.index)) ? `[estopWarning]${text}` : text);
   }
   return out;
 }
-const DRIVE_UNKNOWN = /"(guvenlik\.acilDurdur\.(teyitsiz|kartRed)Baslik|kontrol\.ekran\.(durdurmaOnaylanamadi|guncellenemedi)|ai\.pro\.uyari\.durdurulamadi)"/;
+const KEYS = /"(guvenlik\.acilDurdur\.(teyitsiz|kartRed)Baslik|kontrol\.ekran\.(durdurmaOnaylanamadi|guncellenemedi)|ai\.pro\.uyari\.durdurulamadi)"/;
+/** 164-D (6): ACİL DURDUR uyarısının metnini tek yer (`estopWarning`) seçer; çağıran yalnız `baslik` taşır → o değişken de «sürüyor olabilir» demektir. */
+const FROM_ESTOP = /const \{ baslik, govde \} = estopWarning\(result\);\s*$/;
+const DRIVE_UNKNOWN = { test: (text: string) => KEYS.test(text) || text.startsWith("[estopWarning]") };
 const all = files(SRC).flatMap((file) => calls(readFileSync(file, "utf8")).map((text) => ({ file: relative(SRC, file).replace(/\\/g, "/"), text })));
 const marked = (text: string) => /\{ guvenlik: true \}\s*,?\s*$/.test(text);
 
@@ -32,8 +36,7 @@ it("bobinin sürüyor olabileceğini söyleyen HER uyarı güvenlik işaretli", 
   expect(unknown.filter((c) => !marked(c.text)).map((c) => c.file)).toEqual([]);
   expect(unknown.map((c) => c.file).sort()).toEqual([
     "components/domain/AiProPanel.tsx",
-    "components/ui/GlobalEmergencyStop.tsx",
-    "components/ui/GlobalEmergencyStop.tsx",
+    "components/ui/GlobalEmergencyStop.tsx", // kart reddi + teyitsiz: metni estopWarning seçer, çağrı tek
     "hooks/useSessionControl.ts",
     "hooks/useSessionControl.ts",
     "hooks/useSessionControl.ts",
@@ -43,6 +46,15 @@ it("bobinin sürüyor olabileceğini söyleyen HER uyarı güvenlik işaretli", 
     "screens/ControlScreen.tsx",
     "services/apiClient.ts",
   ]);
+});
+
+it("164-D (6): estopWarning'in seçtiği HER başlık «sürüyor olabilir» anahtarıdır; onu çağıran her dosya uyarıyı gösterir", () => {
+  const titles = [...readFileSync(join(SRC, "services/estopWarning.ts"), "utf8").matchAll(/baslik: (kritikMetin\([^)]*\))/g)].map((m) => m[1]);
+  expect(titles).toHaveLength(2);
+  expect(titles.filter((x) => !KEYS.test(x))).toEqual([]);
+  const callers = files(SRC).filter((f) => /= estopWarning\(/.test(readFileSync(f, "utf8"))).map((f) => relative(SRC, f).replace(/\\/g, "/"));
+  expect(callers.sort()).toEqual(["components/ui/GlobalEmergencyStop.tsx", "hooks/useSessionControl.ts", "hooks/useTeardownGuard.ts"]);
+  expect(all.filter((c) => c.text.startsWith("[estopWarning]")).map((c) => c.file).sort()).toEqual(callers);
 });
 
 it("KARŞIT: sıradan uyarı işaret taşımaz (işaret yayılırsa öncelik anlamını yitirir)", () => {

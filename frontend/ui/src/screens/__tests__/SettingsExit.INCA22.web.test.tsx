@@ -76,7 +76,7 @@ it("KRİTİK: kabuktaki AYNI korumalı yol — söküm kapısı + boşta onay; o
   await ekran();
   await s.testIdTikla("ayarlar-cikis");
   expect(mockKapi).toHaveBeenCalledWith(t("kabuk.cikis.eylemAdi"), {
-    confirmWhenIdle: { title: t("kabuk.cikis.baslik"), body: t("kabuk.cikis.govde"), confirmLabel: t("kabuk.cikis.etiket") },
+    confirmWhenIdle: { title: t("kabuk.cikis.baslik"), body: t("kabuk.cikis.govde"), confirmLabel: t("kabuk.cikis.etiket"), onConfirmed: expect.any(Function) },
   });
   expect(mockCikis).toHaveBeenCalledTimes(1);
 });
@@ -94,7 +94,7 @@ it("birden çok açık hesapta onay 'Tümünden çık' der (etiket gerçeği sö
   await ekran();
   await s.testIdTikla("ayarlar-cikis");
   expect(mockKapi).toHaveBeenLastCalledWith(t("kabuk.cikis.eylemAdi"), {
-    confirmWhenIdle: { title: t("kabuk.cikis.tumHesaplar"), body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi: 2 }), confirmLabel: t("kabuk.cikis.tumunden") },
+    confirmWhenIdle: { title: t("kabuk.cikis.tumHesaplar"), body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi: 2 }), confirmLabel: t("kabuk.cikis.tumunden"), onConfirmed: expect.any(Function) },
   });
   await s.sok();
   s = new Sahne();
