@@ -615,6 +615,151 @@ def test_KRITIK_Y876_donus_hakki_BITMISKEN_yinelenen_yeni_yazilim_tutmazsa_UCUNC
         assert k.ekran() == ("basarisiz", "destek") and pencere.baslatma_engeli() != "" and k.kayit()["sayi"] == 2
 
 
+def _sirayla(k, olaylar: str, acilis: int = 9) -> None:
+    """Her harf sıradaki karta yazmanın sonu: `y` / `e` (yeni / eski) tam yazılır, `Y` / `E` yarıda kesilir, `-`: o açılışta imaj ve internet yok."""
+    imaj = k.o.dizin / "firmware-images" / "kart.bin"
+    yeni = [h for h in olaylar if h in "yY"]
+    eski = [h for h in olaylar if h in "eE"]
+    asil = k._yazmada
+
+    def _yazmada(ikili):
+        sira = yeni if ikili.read_bytes() == YENI_IMAJ else eski
+        k.kes = ["yarisi"] if sira and sira.pop(0).isupper() else []
+        asil(ikili)
+
+    k.kart.yazmada = _yazmada
+    for h in olaylar.replace("y", "").replace("Y", "").replace("e", "").replace("E", "").ljust(acilis, "+"):
+        if h == "-":
+            imaj.rename(k.kok / "sakla.bin")
+        k.ac()
+        if h == "-":
+            (k.kok / "sakla.bin").rename(imaj)
+
+
+@pytest.mark.parametrize("tutmaz", [_bozuk_yazilir, _yakici_hatasi])
+@pytest.mark.parametrize(
+    "olaylar, sonuc",
+    [
+        ("ee", "eski"),  # hiç kesilmez
+        ("eE", "yarim"),  # ilk dönüş tamam, ikincisi kesilir: üçüncü eski yazılmaz (ölçülen `yeyee`)
+        ("Ee", "eski"),
+        ("EE", "yarim"),
+        ("YEe+-", "eski"),
+        ("Ee+-", "eski"),  # dönüş kesildi, imajsız açılış tamamladı: hakkı biten karta yeni yazılmaz (ölçülen `yeeye`)
+        ("EE+-", "yarim"),
+        ("YEE+--", "yarim"),
+        ("YeE+-", "yarim"),
+    ],
+)
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y883_hangi_sirayla_kesilirse_kesilsin_karta_en_cok_iki_yeni_iki_eski_yazilir(
+    k, zorunlu, olaylar, sonuc, tutmaz
+):
+    """Sahip (Y883): aynı karta aynı yazılım için en çok iki yeni + iki eski yazma; denemeler arasında da sıfırlanmaz."""
+    if zorunlu:
+        _zorunlu(k)
+    tutmaz(k)
+    _sirayla(k, olaylar)
+    assert k.yazma.count("yeni") <= 2 and k.yazma.count("eski") <= 2, k.yazma
+    assert (pencere.baslatma_engeli() == "") == (k.bellek() == "eski"), (k.bellek(), pencere.baslatma_engeli())
+    if not zorunlu:
+        assert k.bellek() == sonuc, (k.bellek(), k.yazma)
+
+
+def test_KRITIK_Y883_donus_hakki_biten_CALISAN_karta_yeni_yazilim_yazilmaz_bobin_acik(k):
+    """İki dönüş de harcandı, kart eski yazılımıyla çalışıyor: yeni yazma tutmazsa geri dönülemezdi. Kural zorunlu olsa da yazılmaz."""
+    _bozuk_yazilir(k)
+    _sirayla(k, "Ee+-", acilis=2)
+    yazilan = ["yeni", "eski", "eski"]
+    assert k.yazma == yazilan and k.bellek() == "eski" and pencere.baslatma_engeli() == ""
+    # onarılan kart yeniden başladı, aynı program onu denetliyor
+    k.fm.acilis_denetimi(firmware_surum=k.surum(), stm_bagli=True, uygula=True, banner_kaynagi=k.kaynak)
+    assert k.ekran() == ("eski_surumle", "destek") and k.yazma == yazilan
+    d = k.ac()
+    assert d["onerilen"]["durum"] == k.fm.OD_BIRAKILDI and d["istemciGeriAlinmali"] is False, d["onerilen"]
+    _zorunlu(k)
+    assert "(Y80)" in k.ac()["hata"] and k.yazma == yazilan and pencere.baslatma_engeli() == ""
+
+
+@pytest.mark.parametrize(
+    "zorunlu, onceki, yazilan",
+    [
+        (False, {}, ["yeni", "eski"]),  # sayı taşımayan eski kayıt: bir yeni yazma
+        (False, {"sayi": 2}, []),
+        (True, {"sayi": 2, "onerilen": True}, []),  # 2.4.5'in kaydı: eski yazma sayısı yok
+        (True, {"sayi": 1, "onerilen": True}, ["yeni", "eski"]),
+    ],
+)
+def test_KRITIK_Y883_onceki_surumun_deneme_kaydi_da_sayilir(k, zorunlu, onceki, yazilan):
+    if zorunlu:
+        _zorunlu(k)
+    _bozuk_yazilir(k)
+    deneme = {"sha256": _ozet(YENI_IMAJ), "hedef": YENI, "kart": TEK_SN, "kod": 15, **onceki}
+    k.fm._kayit_yaz(k.kok, k.fm.SON_YAKMA_DOSYASI, {**deneme, "denemeler": [deneme]})
+    for _ in range(4):
+        k.ac()
+    assert k.yazma == yazilan and k.bellek() == "eski"
+
+
+@pytest.mark.parametrize("an", ["dönüş biter bitmez", "kayıt silinince"])
+def test_KRITIK_Y883_donus_sayisi_program_SONUCU_yazamadan_olse_de_durur(k, an):
+    """Yarım kaydı silinip sonuç henüz yazılmamışken ölen program: sayı, karta yazmadan önce açılan denemede durur."""
+    _bozuk_yazilir(k)
+    k.yeni_surec()
+    asil_sil, asil_ac = k.fm._kayit_sil, k.yeni_surec
+
+    def _sil(kok, ad):
+        if an == "kayıt silinince":
+            asil_sil(kok, ad)
+        raise _Oldu
+
+    k.mp.setattr(k.fm, "_kayit_sil", _sil)
+    k.yeni_surec = lambda: None
+    k.ac()
+    k.yeni_surec = asil_ac
+    denemeler = k.fm._kayit_oku(k.kok, k.fm.SON_YAKMA_DOSYASI)["denemeler"]
+    assert k.yazma == ["yeni", "eski"] and [(d["sayi"], d["geri"]) for d in denemeler] == [(1, 1)]
+    _geri_yazma_kesilir(k, "yarisi")
+    for _ in range(5):
+        k.ac()
+    assert k.yazma.count("yeni") <= 2 and k.yazma.count("eski") == 2, k.yazma
+
+
+@pytest.mark.parametrize("onceki, kalan", [(1, ["yeni", "eski"]), (2, [])])
+def test_KRITIK_Y883_onerilen_yazma_ZORUNLUYA_donunce_sayac_sifirlanmaz(k, onceki, kalan):
+    """Önerilen deneme zorunlu yazmayı kapatmaz (INC4) ama hak ortaktır: toplam en çok iki yeni."""
+    _bozuk_yazilir(k)
+    for _ in range(onceki):
+        k.ac()
+    assert k.yazma == ["yeni", "eski"] * onceki
+    _zorunlu(k)
+    for _ in range(4):
+        d = k.ac()
+    assert k.yazma == ["yeni", "eski"] * onceki + kalan, k.yazma
+    assert "(Y80)" in d["hata"] and k.bellek() == "eski"
+
+
+@pytest.mark.parametrize("zorunlu", [False, True])
+def test_KRITIK_Y883_iki_yazilim_arasinda_gidip_gelince_sayac_sifirlanmaz(k, zorunlu):
+    """Araya başka yazılım girince önceki bir kez daha denenir (Y483); her biri yine en çok iki kez yazılır."""
+    imajlar, yazilan = {YENI: YENI_IMAJ, "2.6": _imaj("2.6", 3)}, []
+    asil, tam = k._yazmada, k.o.sy.geri_oku
+
+    def _yazmada(ikili):
+        yazilan.append(next((s for s, i in imajlar.items() if i == ikili.read_bytes()), "eski"))
+        asil(ikili)
+
+    k.kart.yazmada = _yazmada
+    k.mp.setattr(
+        k.o.sy, "geri_oku", lambda cli, i, h: (False, "sahte") if i.read_bytes() in imajlar.values() else tam(cli, i, h)
+    )
+    for tur, surum in enumerate([YENI, "2.6"] * 4):
+        kural = {**KURAL[0], "firmwareMin": surum} if zorunlu else KURAL[0]
+        k.o.paketle(imajlar[surum], surum=surum, onerilen=surum, revizyon=tur + 2, uyumluluk=[kural])
+        k.ac()
+    assert yazilan == [YENI, "eski", "2.6", "eski"] * 2 and k.bellek() == "eski", yazilan
+
+
 def test_KRITIK_Y876_araya_giren_YAZILMAYAN_deneme_harcanan_hakki_yenilemez(k):
     """Sonucu kaydedilemeyen yazmadan sonra bir açılışta yedek alınamıyor (karta yazılmıyor): önceki yazma yine sayılır."""
     _yeni_yazilim_tutmaz(k)

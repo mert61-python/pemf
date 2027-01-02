@@ -1061,17 +1061,32 @@ def _kart_kapisini_bagla() -> None:
 _kart_kapisini_bagla()
 
 
-def _deneme_sayisi(kart: str, sha: str) -> int:
-    """Y843: bu imaj bu karta kaç kez yazılmaya çalışıldı (kalıcı kayıt + bu süreçte yazılamadan duranlar)."""
-    ayni = [
+def _ayni_denemeler(kart: str, sha: str) -> list[dict]:
+    return [
         d
         for d in [*_denemeler(_kayit_oku(_yedek_dizini(), SON_YAKMA_DOSYASI)), *_surec_denemeleri]
         if str(d.get("sha256", "")).strip().lower() == sha and d.get("kart") in (kart, None, "")
     ]
-    yazilan = max(
-        (d["sayi"] if isinstance(d.get("sayi"), int) else 1 for d in ayni if not d.get("yazilmadi")), default=0
+
+
+def _yazma_sayilari(kart: str, sha: str) -> tuple[int, int]:
+    """Y883: bu imajla süren denemelerde bu karta kaç kez (yeni, eski) yazılım yazıldı; sıradaki deneme buradan sayar. Alanı taşımayan eski
+    kayıt: bir yeni, sıfır eski."""
+    yazilan = [d for d in _ayni_denemeler(kart, sha) if not d.get("yazilmadi")]
+    return (
+        max((_hak(d, "sayi") or 1 for d in yazilan), default=0),
+        max((_hak(d, "geri") for d in yazilan), default=0),
     )
-    return yazilan + sum(1 for d in ayni if d.get("yazilmadi"))
+
+
+def _deneme_sayisi(kart: str, sha: str) -> int:
+    """Y843: bu imaj bu karta kaç kez yazılmaya çalışıldı (kalıcı kayıt + bu süreçte yazılamadan duranlar)."""
+    return _yazma_sayilari(kart, sha)[0] + sum(1 for d in _ayni_denemeler(kart, sha) if d.get("yazilmadi"))
+
+
+def _hak_bitti_mi(kart: str, sha: str) -> bool:
+    """ÇALIŞAN karta yeni yazılım ancak hem yazma hem (tutmazsa) geri dönüş hakkı varken yazılır."""
+    return max(_deneme_sayisi(kart, sha), _yazma_sayilari(kart, sha)[1]) >= YAZMA_HAKKI
 
 
 def _denemeler(kayit: dict | None) -> list[dict]:
@@ -1088,7 +1103,8 @@ def _denemeleri_yaz(kok: Path | None, liste: list[dict]) -> None:
 
 
 def _acik_mi(deneme: dict, esit: dict) -> bool:
-    return deneme.get("kod") == ACIK_DENEME and all(deneme.get(a) == d for a, d in esit.items())
+    """`geri` eşlemeye girmez: aynı yazmanın sayacıdır, yazma sürerken artar."""
+    return deneme.get("kod") == ACIK_DENEME and all(deneme.get(a) == d for a, d in esit.items() if a != "geri")
 
 
 def _deneme_ac(kok: Path | None, deneme: dict) -> None:
@@ -1114,10 +1130,16 @@ def _acik_denemeleri_sil(kok: Path | None, **esit) -> None:
 
 
 def _deneme_kaydet(kok: Path | None, deneme: dict) -> None:
-    """Y80: her kartın SON denemesi; kartın açık denemelerinin yerine geçer. Yazılamazsa bellekte tutulur ve FIRLATIR."""
-    onceki = [
-        d for d in _denemeler(_kayit_oku(kok, SON_YAKMA_DOSYASI)) if d.get("kart") not in (None, "", deneme["kart"])
-    ]
+    """Y80: her kartın SON denemesi; kartın açık denemelerinin yerine geçer. Yazılamazsa bellekte tutulur ve FIRLATIR.
+
+    Kartın BAŞKA imajla denemesi artık son deneme değildir (`asildi`: o imaj dönerse bir deneme daha, Y483) ama yazma sayıları durur (Y883)."""
+    sha = str(deneme["sha256"]).lower()
+    onceki = []
+    for d in _denemeler(_kayit_oku(kok, SON_YAKMA_DOSYASI)):
+        if d.get("kart") not in (None, "", deneme["kart"]):
+            onceki.append(d)
+        elif str(d.get("sha256", "")).lower() != sha:
+            onceki.append({**d, "asildi": True})
     try:
         _denemeleri_yaz(kok, [*onceki, deneme])
     except OSError:
@@ -1132,11 +1154,13 @@ def _ayni_sha_denendi_mi(girdi: dict) -> dict | None:
     if kayit and kayit.get("bozuk"):
         return kayit
     sha = str(girdi.get("sha256", "")).strip().lower()
-    # Y843: ÖNERİLEN yolun denemesi zorunlu yazmayı kapatmaz (kablo çekilmesi yeterdi; kart artık uyumsuzsa bir kez daha denenir).
+    # Y843: ÖNERİLEN yolun denemesi zorunlu yazmayı kapatmaz (kablo çekilmesi yeterdi; kart artık uyumsuzsa bir kez daha denenir). Y483: araya
+    # giren imajın aştığı deneme de kapatmaz. Y883: ikisi de ancak kartın yazma hakkı bitmediyse.
     ayni = [
         d
         for d in [*_denemeler(kayit), *_surec_denemeleri]
-        if str(d.get("sha256", "")).strip().lower() == sha and not d.get("onerilen")
+        if str(d.get("sha256", "")).strip().lower() == sha
+        and (not (d.get("onerilen") or d.get("asildi")) or max(_hak(d, "sayi"), _hak(d, "geri")) >= YAZMA_HAKKI)
     ]
     if not sha or not ayni:
         return None
@@ -1335,10 +1359,25 @@ def _hak_dus(kok: Path | None, dosya: str, kayit: dict, alan: str) -> None:
     kayit.update(yeni)
 
 
+def _denemesi(kayit: dict) -> dict:
+    """Yarım kaydının `son_yakma.json`'daki denemesi: yarım kaydı silinince sayılar orada sürer."""
+    geri = {"geri": _hak(kayit, "geri")} if _hak(kayit, "geri") else {}
+    return {
+        "sha256": str(kayit.get("sha256", "")).lower(),
+        "hedef": str(kayit.get("hedef", "")),
+        "kart": str(kayit.get("kart") or ""),
+        "sayi": _hak(kayit, "sayi") or 1,
+        "onerilen": bool(kayit.get("onerilen")),
+        **geri,
+    }
+
+
 def _geri_hakki_dus(kok: Path | None, dosya: str, kayit: dict) -> None:
-    """Yeni yazılım tutmadı, eskisi geri yazılacak: bu da sayılır (en çok `YAZMA_HAKKI` eski yazma). Hak bittiyse ya da yazılamazsa FIRLATIR."""
-    if _hak(kayit, "geri") >= YAZMA_HAKKI:
+    """Karta eski yazılım yazılacak: bu da sayılır (en çok `YAZMA_HAKKI` eski yazma). Hak bittiyse ya da yazılamazsa FIRLATIR → yazılmaz."""
+    geri = _hak(kayit, "geri")
+    if geri >= YAZMA_HAKKI:
         raise RuntimeError("önceki yazılımı yazma hakkı bitti")
+    _deneme_ac(kok, {**_denemesi(kayit), "geri": geri + 1})
     _hak_dus(kok, dosya, kayit, "geri")
 
 
@@ -1437,8 +1476,7 @@ def _hedefi_yeniden_yaz(kayit: dict, kok: Path | None, dosya: str, kart: str, ye
         return None, None
 
     def _yazmayi_say(_yedek) -> None:
-        onerilen = bool(kayit.get("onerilen"))
-        _deneme_ac(kok, {"sha256": sha, "hedef": hedef, "kart": kart, "sayi": sayi + 1, "onerilen": onerilen})
+        _deneme_ac(kok, {**_denemesi(kayit), "sayi": sayi + 1})
         _hak_dus(kok, dosya, kayit, "sayi")
 
     try:
@@ -1568,7 +1606,7 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
                 banner_kaynagi=banner_kaynagi,
                 kok=kok,
                 stlink_sn=kart or None,
-                yazma_oncesi=lambda: _hak_dus(kok, dosya, kayit, "geri"),
+                yazma_oncesi=lambda: _geri_hakki_dus(kok, dosya, kayit),
             )
     for adim in sonuc.adimlar:
         logger.info("firmware kurtarma: %s", adim)
@@ -1576,22 +1614,18 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
     if sonuc.kod not in sy.YAZMADAN_ONCE_KODLARI or sonuc.kod in (sy.BIN_YOK, sy.YARIM_KAYIT_YAZILAMADI):
         _surec_kurtarmalari.add(kart)
     if sonuc.kod == sy.TAMAM:
-        sayi = _hak(kayit, "sayi") or 1
         _kayit_sil(kok, dosya)
-        _takista_denenen[str(kayit.get("sha256", "")).lower()] = EY_YOK if sayi < YAZMA_HAKKI else EY_DESTEK
+        bu = _denemesi(kayit)
+        _takista_denenen[bu["sha256"]] = EY_YOK if max(bu["sayi"], _hak(bu, "geri")) < YAZMA_HAKKI else EY_DESTEK
         deneme = {
-            "sha256": kayit.get("sha256", ""),
-            "hedef": hedef,
+            **bu,
             "kartin_bildirdigi": firmware_surum,
             "zaman": kayit.get("zaman") or _zaman(),
             "kod": "yarim_kaldi_geri_donuldu",
-            "kart": kart,
-            "sayi": sayi,
-            "onerilen": bool(kayit.get("onerilen")),
             "neden": "yazma yarıda kesildi; kart önceki yazılımıyla çalışıyor",
         }
         if yazilmadi:  # hak harcanmadı; yalnız bu açılışta yazılmaz, sonraki açılış yeni yedek alıp dener
-            _acik_denemeleri_sil(kok, **{a: deneme[a] for a in ("sha256", "hedef", "kart", "sayi", "onerilen")})
+            _acik_denemeleri_sil(kok, **bu)
             _surec_denemeleri.append({**deneme, "yazilmadi": deneme["neden"]})
         else:
             try:
@@ -1659,11 +1693,12 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
         _gecici_sil(yol)
         return _mesgul_yaz(str(e), kart_surum, plan.hedef_surum)
 
-    deneme = {"sha256": sha, "hedef": plan.hedef_surum, "kart": kart_sn, "sayi": 1, "onerilen": onerilen}
+    deneme = {"sha256": sha, "hedef": plan.hedef_surum, "onerilen": onerilen}
     yarim: dict = {}  # diskteki yarım kaydının eşi: geri dönüş yazmaları onun üstüne sayılır
 
     def _geri_yazmayi_say() -> None:
         _geri_hakki_dus(yedek_kok, YARIM_YAKMA_DOSYASI, yarim)
+        deneme["geri"] = yarim["geri"]
 
     def _yarim_kaydi_yaz(yedek: Path) -> None:
         # Y82: karta ilk yazımdan hemen ÖNCE; yazılamazsa `yakma_akisi` YAKMAZ (YARIM_KAYIT_YAZILAMADI). Y876: yedek de önce diske iner.
@@ -1695,7 +1730,9 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None, *, kart_su
                 engel = _onerilen_yazilmaz(plan, kart_surum, kart_sn, sha)
                 if engel is not None:
                     return engel
-                deneme.update(kart=kart_sn, sayi=1 + _deneme_sayisi(kart_sn, sha))
+            # Y883: sayaç kartın önceki denemelerinden sürer (önerilen yoldan zorunluya geçilse de).
+            yeni, eski = _yazma_sayilari(kart_sn, sha)
+            deneme.update(kart=kart_sn, sayi=yeni + 1, **({"geri": eski} if eski else {}))
             _ekran(KD_GUNCELLENIYOR)
             sonuc = _yaz(
                 yol,
@@ -1823,12 +1860,11 @@ def _onerilen_yazilmaz(plan: su.Plan, kart: str, kart_sn: str, sha: str) -> dict
         return _onerilen_yaz(
             plan, kart, OD_YAZILAMIYOR, "kartın ST-Link'i seçilemedi (kablo / sürücü / birden çok kart)"
         )
-    sayi = _deneme_sayisi(kart_sn, sha)
-    if sayi < YAZMA_HAKKI:
+    if not _hak_bitti_mi(kart_sn, sha):
         return None
     _takista_denenen[sha] = None  # bu takışta bir daha sorulmaz (soru kartı yeniden başlatır); satır da çıkmaz
-    son = [d for d in _denemeler(_kayit_oku(_yedek_dizini(), SON_YAKMA_DOSYASI)) if d.get("kart") == kart_sn]
-    neden = (son[-1].get("neden") if son else "") or "ayrıntı kayıtta yok"
+    sayi = _deneme_sayisi(kart_sn, sha)
+    neden = next((d["neden"] for d in reversed(_ayni_denemeler(kart_sn, sha)) if d.get("neden")), "ayrıntı kayıtta yok")
     return _onerilen_yaz(plan, kart, OD_BIRAKILDI, f"bu karta {sayi} kez yazılamadı, bir daha denenmez: {neden}")
 
 
@@ -1856,7 +1892,7 @@ def _onerilen_sonucu(sonuc, plan: su.Plan, kart: str, kart_sn: str, sha: str, ya
         return _durum_yaz(
             uygulandi=False, hata=neden, onerilen={"hedef": plan.hedef_surum, "durum": OD_TUTMADI, "neden": neden}
         )
-    _takista_denenen[sha] = EY_YOK if _deneme_sayisi(kart_sn, sha) < YAZMA_HAKKI else EY_DESTEK
+    _takista_denenen[sha] = EY_DESTEK if _hak_bitti_mi(kart_sn, sha) else EY_YOK
     return _onerilen_yaz(plan, kart, OD_TUTMADI, neden, _takista_denenen[sha])
 
 
