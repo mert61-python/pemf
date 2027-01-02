@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "1 Oca 2027",
+  "releaseDate": "2 Oca 2027",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,7 +242,7 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "1 Oca 2027",
+  "date": "2 Oca 2027",
   "notes": [
    "Uygulama artık telefonunuzda ve bilgisayarınızda seçili olan yazı tipini kullanır.",
    "Kart yazılırken program ya da bilgisayar kapanırsa kart, sonraki açılışta kendiliğinden tamamlanır; tamamlanamıyorsa program ne yapmanız gerektiğini söyler.",

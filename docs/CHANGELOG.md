@@ -6,7 +6,7 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 2.4.6 — [TARİH] · app 2.4.6 · mobile 2.4.6
+## launcher 2.4.6 — 2027-01-02 · app 2.4.6 · mobile 2.4.6
 
 > **İndirme:** 2.4.5'ten geçen bilgisayarda yaklaşık 0,4 GB iner (uygulama ~0,1 GB, başlatıcı ~0,3 GB). Kitaplıklar ve yapay zekâ paketleri değişmedi, yeniden inmez. 2.4.3 ya da daha eski bir sürümden
 > geçiyorsanız bir kez büyük iner (~1,8 GB; Veteriner Hekim bölümü kuruluysa ~2,2 GB). Hasta ve seans kayıtlarınız yerinde kalır. Kontrol kartının yazılım sürümü değişmedi (v2.7).
@@ -33,7 +33,7 @@
 
 **Teknik:** Android sürüm kodu 51. Uygulamanın içindeki Inter yazı tipi dosyaları kalktı. Kart yazılımı v2.7 ve geri dönüş için v2.6 dosyası uygulama paketinin içinde gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.11 (kullanım dışı; yalnız sürüm dosyası).
 
-## app 2.4.6 — [TARİH] (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.6 bölümünde)
+## app 2.4.6 — 2027-01-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.6 bölümünde)
 
 ## launcher 2.4.5 — 2027-01-01 · app 2.4.5 · mobile 2.4.5
 
