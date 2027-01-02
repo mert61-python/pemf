@@ -29,7 +29,12 @@
 - Yazımın son parçası eksik kalan kart da anlaşılır: program kartın belleğini karşılaştırır, eksikse yeniden yazar. Önceden böyle bir kart sağlam sayılabiliyordu.
 - Karta yalnız elde sağlam bir yedek varken yazılır. Yedek yoksa ama kart önceki yazılımıyla çalışıyorsa program sonraki açılışta yeni yedek alıp dener. Kart çalışmıyorsa ya da yazma üst üste yarıda kalırsa karta bir daha yazmaz ve teknik desteği aramanızı söyler.
 - Kart takılı değilken, seans sürerken ve ACİL DURDUR kilitliyken karta yazılmaz. ACİL DURDUR onarım sırasında da hemen çalışır.
+- Kart güncellenirken ACİL DURDUR'a basarsanız uyarı, USB kablosunu çıkarmadan güncellemenin bitmesini beklemenizi söyler.
 - Bu, sanal kartla denendi (gerçek kart yazılımı bilgisayarda koşturuldu), gerçek kartta henüz denenmedi.
+
+**Hesap**
+
+- Bilgisayara ulaşılamıyorken "Çıkış yap" artık bekletmez.
 
 **Teknik:** Android sürüm kodu 51. Uygulamanın içindeki Inter yazı tipi dosyaları kalktı. Kart yazılımı v2.7 ve geri dönüş için v2.6 dosyası uygulama paketinin içinde gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.11 (kullanım dışı; yalnız sürüm dosyası).
 
