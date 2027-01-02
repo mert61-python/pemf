@@ -7,8 +7,8 @@
     "win-x64": {
       "app": {
         "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.6/base-app.zip",
-        "sha256": "aaab36b8141882d9df894a1e4efd17615c953eef1de9f4fcfdf093ba0bd46695",
-        "size": 91728224,
+        "sha256": "d3be13d3f24be9a3807f39cb1c2572f145cdbac0f6f5fdaef5786960ba5205df",
+        "size": 91729549,
         "kind": "zip"
       },
       "deps": {
@@ -88,8 +88,8 @@
       "version": "2.4.6",
       "versionCode": 51,
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.6/PEMF_Vet_Mobil-2.4.6.apk",
-      "sha256": "be4c363523c0dafb52639c523862b2eae8b837e599c26801cc792a895602c1b5",
-      "size": 126166717,
+      "sha256": "894b742e2e8713605ac0dda8c7a1c2157b0c44344a4b4b3e62944eb8e1eb1658",
+      "size": 126166749,
       "notes": "Önce bilgisayardaki PEMF Vet'i 2.4.6'ya güncelleyin, sonra telefonu. Uygulama artık telefonunuzda seçili olan yazı tipini kullanır. Saniyeler ve ölçümler değişirken yazı sağa sola oynamaz. Bilgisayara ulaşılamıyorken \"Çıkış yap\" artık bekletmez. Kart güncellenirken ACİL DURDUR'a basarsanız uyarı, USB kablosunu çıkarmadan güncellemenin bitmesini beklemenizi söyler. Bu sürüm gerçek telefonda henüz denenmedi: süren seansı cihazın başında izleyin.",
       "notes_en": "Update PEMF Vet on the computer to 2.4.6 first, then the phone. The app now uses the font selected on your phone. Text no longer shifts from side to side as seconds and readings change. \"Sign out\" no longer keeps you waiting while the computer cannot be reached. If you press EMERGENCY STOP while the board is being updated, the warning tells you to leave the USB cable plugged in and wait for the update to finish. This version has not been tested on a real phone yet: watch a running session at the device."
     }
