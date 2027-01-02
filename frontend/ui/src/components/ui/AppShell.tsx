@@ -26,7 +26,7 @@ import { setShellStopSpace, useTopWindow } from "@/components/ui/openWindows";
 import { SessionChip } from "@/components/ui/SessionChip";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
-import { useNavLabelFit } from "@/hooks/useNavLabelFit";
+import { RAIL_MIN_FONT, useNavLabelFit } from "@/hooks/useNavLabelFit";
 import { bottomMenuSpace, contentEndSpace, STOP_BAR_CONTENT_GAP, STOP_BAR_GAP, STOP_BAR_MENU_MARGIN } from "@/components/ui/stopBarPlacement";
 import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { useFocusedFieldScroll } from "@/hooks/useFocusedFieldScroll";
@@ -171,7 +171,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const title = allNavItems.find((i) => i.key === activeRoute)?.label ?? "";
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
-  const navFit = useNavLabelFit();
+  const navFit = useNavLabelFit(allNavItems.map((i) => i.label).join("|"));
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
@@ -326,6 +326,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const { ana: anaOgeler, kalan: dahaOgeler } = menuyuBol(navItems, rail && responsive.isShort ? menuDuzeni.alt : menuDuzeni.ana);
   const [dahaAcik, setDahaAcik] = useState(false);
   const dahaGorunur = dahaAcik || dahaOgeler.some((i) => i.key === activeRoute);
+  const railFit = useNavLabelFit<ScrollView>([...anaOgeler, ...(dahaGorunur ? dahaOgeler : [])].map((i) => i.label).join("|"), RAIL_MIN_FONT / d.type.small);
+  const railNames = rail ? railFit.fit : undefined;
   // UX-111 / UX-109: alt menü = düzenin `alt` öğeleri (en çok 4) + kalan varsa "Daha Fazla" (5. yer). Ev sahibinde kalan yok → yalnız 4 öğe;
   // çıkış profil menüsünde (başlıktaki profil çipi — iki dokunuş, eskisi gibi).
   const { ana: primaryItems, kalan: moreRoutes } = menuyuBol(navItems, menuDuzeni.alt);
@@ -494,7 +496,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   );
 
   const cikisDugmesi = (
-    <ShellNavButton label={t("kabuk.cikis.baslik")} icon={LogOut} active={false} place={rail ? "rail" : "sidebar"} onPress={handleLogout} testID="menu-cikis" />
+    <ShellNavButton label={t("kabuk.cikis.baslik")} icon={LogOut} active={false} place={rail ? "rail" : "sidebar"} fit={railNames} onPress={handleLogout} testID="menu-cikis" />
   );
 
   return (
@@ -509,7 +511,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               <Text style={s.brandTitle}>PEMF Vet</Text>
             </View>
           )}
-          <ScrollView style={s.navScroll} contentContainerStyle={s.navList} showsVerticalScrollIndicator={false} testID="kabuk-menu-listesi">
+          <ScrollView ref={railFit.bar} onLayout={railFit.onLayout} style={s.navScroll} contentContainerStyle={s.navList} showsVerticalScrollIndicator={false} testID="kabuk-menu-listesi">
             {anaOgeler.map((item) => (
               <ShellNavButton
                 key={item.key}
@@ -517,6 +519,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                 icon={item.icon}
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
+                fit={railNames}
                 onPress={() => onRouteChange(item.key)}
                 testID={`menu-${item.key}`}
               />
@@ -530,6 +533,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                 active={false}
                 expanded={dahaGorunur}
                 place={rail ? "rail" : "sidebar"}
+                fit={railNames}
                 onPress={() => setDahaAcik(!dahaGorunur)}
                 testID="menu-daha-fazla"
               />
@@ -541,6 +545,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                 icon={item.icon}
                 active={activeRoute === item.key}
                 place={rail ? "rail" : "sidebar"}
+                fit={railNames}
                 nested
                 locked={routeLock(item.key)}
                 onPress={() => onRouteChange(item.key)}
