@@ -132,6 +132,10 @@ export function SessionProgressCard({
   const emergencyPress = useStopPress(onEmergencyStop, true, acilDurdurRef, true);
   // Telefonda seçilen yazı tipi genişse «EMERGENCY» düğmeden taşardı: düğme en uzun sözcükten dar olmaz (yalnız büyür, Y221).
   const emergencyMin = d.phone ? { minWidth: longestWordWidth(kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme"), d.type.body, fontScale) + 2 * d.space.xs } : null;
+  // Durdur'un eni iki hâlinin en uzun sözcüğüne göredir («Durd / ur» diye bölünmez) ve basınca değişmez: ACİL DURDUR parmağın altından kaymaz.
+  const stopLabels = [t("kontrol.panel.durdur"), t("kontrol.ekran.durduruluyor")];
+  const stopIcon = d.control.icon - 3;
+  const stopMin = d.phone ? { minWidth: longestWordWidth(stopLabels.join(" "), d.type.body, fontScale) + stopIcon + 3 * d.space.sm + 2 } : null;
   // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
@@ -259,15 +263,15 @@ export function SessionProgressCard({
           <Text style={styles.percent}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
         </View>
 
-        <View style={styles.buttons}>
+        <View style={[styles.buttons, d.phone && styles.buttonsPhone]}>
           {/* ⚠️ D1.82 · Y47 (sahip): durdurma düğmesi istek sürerken KİLİTLENMEZ. Eskiden `disabled={loading}` idi:
               başlatma ya da durdurma isteği askıdayken (≤ 8 sn) ikinci basış yutuluyordu. `loading` yalnız etikettir;
               ikinci basış yeni bir `/session/stop` gönderir (idempotent). Ortak `Button` çift basışı yuttuğu için burada kullanılmaz. */}
-          <TouchableOpacity style={styles.stop} {...stopPress}
+          <TouchableOpacity style={[styles.stop, d.phone && styles.stopPhone, stopMin]} {...stopPress}
             accessibilityRole="button" accessibilityState={{ busy: loading }}
             accessibilityLabel={inResearchProfile() ? t("seans.kart.durdurEtiketiArastirma") : t("seans.kart.durdurEtiketi")}>
-            <StopSquare color={colors.text} size={d.control.icon - 3} />
-            <Text style={styles.stopText}>{loading ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}</Text>
+            <StopSquare color={colors.text} size={stopIcon} />
+            <Text style={styles.stopText}>{loading ? stopLabels[1] : stopLabels[0]}</Text>
           </TouchableOpacity>
           {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. Eni ve boyu eski düğmeden
               küçük olamaz (Y221, Y551). */}
@@ -329,12 +333,16 @@ const createStyles = (d: Design) =>
     lastMinute: { color: colors.dangerText },
     quiet: { color: colors.textSecondary },
     figure: { color: colors.text, fontSize: d.type.section, fontWeight: "600", fontVariant: ["tabular-nums"] },
-    // Satır çubuğun boyundadır: yazı üstteki ve alttaki boşluğa taşar, ACİL DURDUR yerinden oynamaz.
-    progress: { height: d.space.sm, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    // Satırın boyu yazınındır, çubuğunki `track`'in: satıra sabit yükseklik verilince telefon yüzde yazısının altını kesiyordu.
+    progress: { flexDirection: "row", alignItems: "center", gap: d.space.md },
     percent: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     track: { flex: 1, height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, overflow: "hidden" },
     fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.accent },
     buttons: { flexDirection: "row", gap: d.space.md },
+    // Telefonda iki düğme en küçük enleriyle yan yana sığmıyorsa alt alta gelir, ikisi de satırı doldurur. Yan yanayken paylar eskisi gibidir
+    // (1 : 1,3) ve Durdur'a yer açmak için ACİL DURDUR daralmaz (Y221, Y551).
+    buttonsPhone: { flexWrap: "wrap" },
+    stopPhone: { flexShrink: 0, flexBasis: "41%" },
     stop: {
       flex: 1, minHeight: d.control.main, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm,
       paddingHorizontal: d.space.sm, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine,
@@ -345,7 +353,7 @@ const createStyles = (d: Design) =>
       flex: d.phone ? 1.3 : 2.4, minHeight: d.control.main, alignItems: "center", justifyContent: "center",
       paddingHorizontal: d.space.sm, borderRadius: radius.control, backgroundColor: colors.stop,
     },
-    emergencyPhone: { minHeight: 62, paddingHorizontal: d.space.xs },
+    emergencyPhone: { flexShrink: 0, flexBasis: "54%", minHeight: 62, paddingHorizontal: d.space.xs },
     emergencyNarrow: { fontSize: d.type.body },
     emergencyText: { color: colors.onStop, fontSize: d.type.body + 1, fontWeight: "800", textAlign: "center" },
   });
